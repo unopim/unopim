@@ -27,6 +27,7 @@
 - The AI category tree tool can be scoped to a family and ranks categories by relevance at any depth.
 - AI agent extensions can register result cards, composer controls and tool decorators.
 - The Add Attribute modal now collects the measurement family and unit for a measurement type and saves them on create, so the attribute is ready to use without a follow-up edit and no longer flashes the "family and unit required" warning.
+- Admins can sign in through any OpenID Connect provider such as Authentik or Keycloak. The provider is configured under System Settings → OpenID Connect SSO or with `UNOPIM_OIDC_*` environment variables, which take precedence and lock the matching fields. ID tokens are verified against the provider's published RS256/ES256 keys. Optional switches create admins on first sign-in, map identity provider groups to roles (refusing users without a mapped group), end the provider session on logout, and turn off password sign-in (`UNOPIM_OIDC_ONLY`). An existing admin is only linked by email when the provider marks the email as verified.
 
 ## Improvements
 
