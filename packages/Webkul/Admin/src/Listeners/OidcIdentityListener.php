@@ -58,10 +58,6 @@ class OidcIdentityListener
         $admin = $this->linkedAdmin($identity);
 
         if (! $admin && ($admin = $this->adminByEmail($identity))) {
-            if (($identity->raw['email_verified'] ?? null) !== true) {
-                throw SsoAuthenticationException::rejected($identity->email);
-            }
-
             $this->authenticator->ensureLinkable($admin, $identity);
         }
 
@@ -180,7 +176,8 @@ class OidcIdentityListener
      * authenticator refuses anyway) and except when it would demote the last
      * active admin holding full access: that sync is skipped and logged, the
      * login proceeds, and a later login applies it once another full-access
-     * admin exists.
+     * admin exists. An applied change fires `user.admin.update.before/after` as
+     * an update on the users screen does.
      */
     protected function syncRole(Admin $admin, Role $role): void
     {
@@ -206,7 +203,11 @@ class OidcIdentityListener
                 return;
             }
 
-            $this->adminRepository->update(['role_id' => $role->id], $current->id);
+            Event::dispatch('user.admin.update.before', $current->id);
+
+            $updated = $this->adminRepository->update(['role_id' => $role->id], $current->id);
+
+            Event::dispatch('user.admin.update.after', $updated);
         });
     }
 

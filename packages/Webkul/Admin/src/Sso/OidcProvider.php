@@ -25,6 +25,9 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
      */
     public const CACHE_TTL_SECONDS = 3600;
 
+    /**
+     * Session key holding the verified raw ID token, the `id_token_hint` for logout.
+     */
     public const ID_TOKEN_SESSION_KEY = 'sso_oidc.id_token';
 
     /**
@@ -261,6 +264,7 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
             email: trim($email),
             name: is_string($name) && $name !== '' ? $name : null,
             raw: $claims,
+            emailVerified: ($claims['email_verified'] ?? null) === true,
         );
     }
 
@@ -306,6 +310,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * Whether issuer, audience, authorized party, lifetime and nonce of the claims check out.
+     *
      * @param  array<string, mixed>  $claims
      */
     protected function claimsAreValid(array $claims, string $issuer, string $nonce): bool
@@ -345,6 +351,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * The single key for the token's algorithm, narrowed by `kid` when the token names one; null when none or several match.
+     *
      * @param  array<int, array{kid: ?string, key: Key}>  $keys
      */
     protected function pickKey(array $keys, string $algorithm, ?string $kid): ?Key
@@ -445,6 +453,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * Whether the ID token lacks the email, its verification flag or the groups a role map needs, and userinfo can supply them.
+     *
      * @param  array<string, mixed>  $claims
      */
     protected function needsUserInfo(array $claims): bool
@@ -458,6 +468,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * Claims from the userinfo endpoint, or null when it fails.
+     *
      * @return array<string, mixed>|null
      */
     protected function fetchUserInfo(string $accessToken): ?array
@@ -477,6 +489,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * JSON object from a provider endpoint, or null when the request fails or returns no object.
+     *
      * @return array<string, mixed>|null
      */
     protected function fetchJson(string $url): ?array
@@ -493,6 +507,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * Decoded JOSE header of a JWT, empty when it cannot be read.
+     *
      * @return array<string, mixed>
      */
     protected function decodeTokenHeader(string $jwt): array
@@ -503,6 +519,8 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
+     * URL with the query parameters appended to any it already has.
+     *
      * @param  array<string, string>  $query
      */
     protected function appendQuery(string $url, array $query): string

@@ -2,6 +2,7 @@
 
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Core\RequestMemo;
@@ -81,4 +82,25 @@ it('encrypts plain password-type settings on migrate and decrypts them on rollba
     $migration->down();
 
     expect(storedPasswordConfig())->toBe('legacy-plain-secret');
+});
+
+it('masks secrets that audit rows recorded before audit redaction existed', function (): void {
+    $config = CoreConfig::query()->updateOrCreate(['code' => passwordConfigCode()], ['value' => 'legacy-plain-secret']);
+
+    $auditId = DB::table('audits')->insertGetId([
+        'event'          => 'updated',
+        'auditable_type' => CoreConfig::class,
+        'auditable_id'   => $config->id,
+        'old_values'     => json_encode(['value' => 'older-plain-secret']),
+        'new_values'     => json_encode(['value' => 'legacy-plain-secret']),
+        'created_at'     => now(),
+        'updated_at'     => now(),
+    ]);
+
+    encryptPasswordConfigMigration()->up();
+
+    $audit = DB::table('audits')->where('id', $auditId)->first();
+
+    expect(json_decode($audit->old_values, true))->toBe(['value' => '••••••••'])
+        ->and(json_decode($audit->new_values, true))->toBe(['value' => '••••••••']);
 });
