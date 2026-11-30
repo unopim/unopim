@@ -709,14 +709,6 @@
                                                         autocomplete="new-password"
                                                         reveal
                                                     />
-                                                    <x-installer::form.control-group.control
-                                                        type="password"
-                                                        name="password"
-                                                        rules="required|min:{{ config('admin.auth.password_min') }}"
-                                                        :label="trans('installer::app.installer.index.create-administrator.password')"
-                                                        autocomplete="new-password"
-                                                        reveal
-                                                    />
 
                                                     <x-installer::form.control-group.error control-name="password" />
                                                 </x-installer::form.control-group>
