@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid, clickSaveAndExpect, findDataGridRow } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, clickSaveAndExpect, findDataGridRow, deleteImport } = require('../../../../utils/helpers');
 
 /**
  * Helper: Create a channel import job with given code and file.
@@ -15,17 +15,6 @@ async function createChannelImport(adminPage, code, filePath = 'assets/channels.
     const fileInput = adminPage.locator('input[type="file"]').first();
     await fileInput.setInputFiles(filePath);
     await clickSaveAndExpect(adminPage, 'Save changes', /Import created successfully/i);
-}
-
-/**
- * Helper: Delete an import job by code via search + delete action.
- */
-async function deleteImport(adminPage, code) {
-    await navigateTo(adminPage, 'imports');
-    const itemRow = await findDataGridRow(adminPage, code);
-    await itemRow.getByTitle('Delete', { exact: true }).click();
-    await adminPage.getByRole('button', { name: 'Delete' }).click();
-    await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
 }
 
 test.describe('UnoPim Channel Import Jobs', () => {

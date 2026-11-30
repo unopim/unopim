@@ -209,6 +209,22 @@ async function findDataGridRow(page, rowText) {
 }
 
 /**
+ * Delete an import job by its code from the imports grid. Fails when the search
+ * does not find exactly that one job, so it never deletes another spec's import.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} code — the import job's code
+ */
+async function deleteImport(page, code) {
+  const { expect } = require('@playwright/test');
+
+  await navigateTo(page, 'imports');
+  const row = await findDataGridRow(page, code);
+  await row.getByTitle('Delete', { exact: true }).click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
+}
+
+/**
  * Confirm the delete modal by clicking the Delete/Agree button.
  * @param {import('@playwright/test').Page} page
  */
@@ -470,6 +486,7 @@ module.exports = {
   clickEditOnRow,
   clickDeleteOnRow,
   findDataGridRow,
+  deleteImport,
   confirmDelete,
   expectSuccessToast,
   clickSave,

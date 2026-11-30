@@ -3,8 +3,6 @@ const { navigateTo, findDataGridRow } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Attribute Group Import', () => {
-    // Fixed code like locale-import: a retry re-evaluates the module in a new worker,
-    // so a per-module uid would no longer match the import Create made.
     const importCode = 'attribute-group-import-e2e';
 
     test('Create Attribute Group Import', async ({ adminPage }) => {
