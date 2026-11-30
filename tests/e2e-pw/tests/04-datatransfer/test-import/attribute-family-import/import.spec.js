@@ -23,7 +23,7 @@ test.describe('Attribute_Family_Import', () => {
 
         const itemRow = adminPage.locator('.row', { hasText: 'Attribute_Family_Import' });
         await expect(itemRow).toBeVisible({ timeout: 10000 });
-        await itemRow.getByTitle('Delete', { exact: true }).click();
+        await itemRow.locator('span[title="Delete"]').click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
     });
