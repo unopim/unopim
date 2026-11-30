@@ -2,7 +2,6 @@
     'type' => 'text',
     'name' => '',
     'reveal' => false,
-    'reveal' => false,
 ])
 
 @php
