@@ -342,6 +342,34 @@ it('refuses an issuer that does not use https', function (): void {
     Http::assertNothingSent();
 });
 
+it('refuses a discovery document advertising an endpoint that is not https', function (string $endpoint): void {
+    oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+
+    oidcFakeIdp(options: ['discovery' => [$endpoint => 'http://idp.example.test/application/o/'.$endpoint.'/']]);
+
+    $this->get(route('admin.session.sso.redirect', ['provider' => 'oidc']))
+        ->assertRedirect(route('admin.session.create'));
+
+    oidcAssertRejected(oidcCallback());
+
+    expect(oidcRecorded('https://idp.example.test/application/o/token/'))->toBe(0);
+})->with(['authorization_endpoint', 'token_endpoint', 'jwks_uri', 'userinfo_endpoint', 'end_session_endpoint']);
+
+it('does not follow a redirect from the token endpoint', function (): void {
+    oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+
+    Http::fake([
+        oidcIssuer().'.well-known/openid-configuration' => Http::response(oidcDiscovery()),
+        oidcIdpUrl('token/')                            => Http::response('', 302, ['Location' => 'http://evil.example.test/token']),
+        'http://evil.example.test/*'                    => Http::response(['access_token' => 'access-token', 'id_token' => oidcIdToken()]),
+        oidcIdpUrl('jwks/')                             => Http::response(oidcJwks('rsa-1')),
+    ]);
+
+    oidcAssertRejected(oidcCallback());
+
+    expect(oidcRecorded('http://evil.example.test/'))->toBe(0);
+});
+
 it('refuses a discovery document naming a different issuer', function (): void {
     oidcAdmin();
 
