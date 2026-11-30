@@ -14,9 +14,9 @@
 ## New features
 
 - The product grid's quick search reads the attribute codes it looks in from `products.search_fields`, so an EAN, a GTIN or a supplier article number can be searched from the one search box. An attribute marked `is_filterable` could already be filtered by substring on its own grid column with the `contains` operator; this saves adding the column and picking the operator, and covers identifier attributes that are not filterable, such as the seeded `product_number`. The SKU and the name are still searched by default, codes that do not resolve to a text attribute are skipped, and at most ten are searched.
-- Platform modules let packages run alongside PIM or without it. Packages register modules under `platform_modules`; switched-off modules are hidden from menus, ACL, the dashboard, data transfer job types and API scopes, and their named routes return 404. Modules are chosen in the general platform settings or with `unopim:install --modules`.
+- Platform modules let packages run alongside PIM or without it. Packages register modules under `platform_modules`, and switching one off hides its menus, ACL entries, dashboard widgets and API scopes, and makes its named routes return 404. Job types are gated per module: PIM-specific data (products, categories, families, associations) disappears when PIM is off, while the shared admin-data import/export types (attributes, attribute groups and options, channels, locales, currencies, users and roles) stay available. Choose modules in the general platform settings or with `unopim:install --modules`.
 - Packages can deliver their own events through the webhook pipeline with `WebhookService::deliverEvent()` and `deliverEvents()`, signed, SSRF-guarded and logged like product deliveries. The webhook form gains create/update events and a settings render event.
-- Added a "Display unit symbols" switch to the measurement settings. When on, product unit dropdowns, bulk edit, the product grid and its unit filter, and product exports show the unit symbol, falling back to the unit name. It is off by default, so existing exports are unchanged.
+- Measurement units show as their symbol by default (for example `°C`), falling back to the unit name when a unit has none. Toggle under Settings → Measurement. Upgrade note: the default is now on, so grids and exports show symbols instead of names unless you turn it off.
 - A package can mark its own attribute type as measurement-backed with `measurement_backed` on its `attribute_types` entry, and it is then treated like the core `measurement` type in the attribute form, validation and API.
 - Added view events to the dashboard sections, so packages can render their own widgets.
 - Publications gain releases, a cross-locale identifier for one publish moment.
@@ -26,6 +26,7 @@
 - The AI chat caches its instructions and tool definitions and tracks cached tokens in analytics.
 - The AI category tree tool can be scoped to a family and ranks categories by relevance at any depth.
 - AI agent extensions can register result cards, composer controls and tool decorators.
+- The Add Attribute modal now collects the measurement family and unit for a measurement type and saves them on create, so the attribute is ready to use without a follow-up edit and no longer flashes the "family and unit required" warning.
 
 ## Improvements
 
@@ -37,6 +38,9 @@
 
 ## Bug fixes
 
+- Fixed `php artisan db:seed` deleting custom attributes, attribute groups, options, families, categories, channels, locales, currencies and admin users on an existing install, and failing once products existed. It now keeps existing data: it adds back any missing default attributes, attribute groups, options and default family mappings, fills the other tables only when they are empty, and no longer duplicates the Magic AI prompts or recreates measurement families. Use `unopim:install` to reset to defaults.
+- Fixed saving a new export failing with "The File Format field is required" after changing its job type. Filters that the new job type also supports, such as the file format, are now kept.
+- Fixed exports in the XLS format writing an XLSX workbook with an `.xls` name, which Excel opened with a format warning. The file is now a genuine Excel 97-2003 workbook. An XLS export is rejected before any batch runs when it needs more than 65,536 rows, 256 columns or 500,000 cells, the most that can be converted within a queue worker's timeout and memory, and the export is marked as failed with the reason. Larger product exports, such as about 3,300 products with 150 columns in one channel and locale, that previously produced the mislabelled XLSX file must use the XLSX or CSV format.
 - Fixed saving a product with an unchanged status recording a status change in its history on PostgreSQL. `status` is now cast to a boolean on every database, so code comparing it with `=== 1` or `=== 0` should use a truthy check instead.
 - Fixed the Magic AI system prompt form accepting a Max Tokens value outside the 100 to 5000 range its help text gives; the server allowed 1 to 32768. A saved prompt already outside the range keeps its value and is still used as is when generating content, but its Max Tokens must be brought within 100 to 5000 before the prompt can be saved again.
 - Fixed Magic AI offering chat models such as `gpt-4o` as image models, and image edits with `chatgpt-image-latest` or `openai/gpt-image-1` failing with "Unknown parameter: 'response_format'". The image model list now offers only models whose names match a known image model (`dall-e`, `gpt-image` or `image` for OpenAI, `imagen` or `image` for Gemini, `image` or `grok…vision` for xAI), and is empty when none match or the platform cannot be found. A platform on a custom API URL, such as a proxy or gateway, still offers its full model list when no name matches.
