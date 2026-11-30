@@ -32,7 +32,7 @@ class EnrichmentService
     /**
      * Output budget (maxTokens) of a single enrichment call.
      */
-    public const MAX_OUTPUT_TOKENS = 2048;
+    public const int MAX_OUTPUT_TOKENS = 2048;
 
     public function __construct(
         protected AiApiClient $apiClient,

@@ -21,12 +21,12 @@ class BulkEnrichmentEstimator
     /**
      * Products whose prompts are built to derive the estimate.
      */
-    public const SAMPLE_SIZE = 20;
+    public const int SAMPLE_SIZE = 20;
 
     /**
      * Selections larger than this get the estimate shown on the confirmation step.
      */
-    public const BULK_THRESHOLD = 10;
+    public const int BULK_THRESHOLD = 10;
 
     /**
      * Create a new estimator instance.

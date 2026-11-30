@@ -8,6 +8,9 @@ use Webkul\AiAgent\Services\EnrichmentService;
 use Webkul\AiAgent\Services\TokenEstimator;
 use Webkul\Product\Models\Product;
 
+/**
+ * Create a selection of products for the estimator, ordered by id.
+ */
 function bulkEstimatorSelection(int $count): Builder
 {
     $ids = Product::factory()->count($count)->create()->pluck('id');
