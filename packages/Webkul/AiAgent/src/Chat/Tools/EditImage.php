@@ -14,11 +14,12 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
-use Webkul\AiAgent\Chat\ImageModelSelector;
+use Webkul\AiAgent\Chat\ImageModelResolver;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Filesystem\FileStorer;
 use Webkul\Core\Helpers\Database\GrammarQueryManager;
 use Webkul\MagicAI\Enums\AiProvider;
+use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Services\ScopedProviderConfig;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
@@ -90,7 +91,9 @@ class EditImage implements PimTool
                 $resolvedIndex = $sourceResult['index'];
                 $scope = $sourceResult['scope'];
 
-                $aiProvider = AiProvider::from($this->context->platform->provider);
+                $platform = $this->outer->resolveImagePlatform($this->context);
+
+                $aiProvider = AiProvider::from($platform->provider);
 
                 if (! $aiProvider->supportsImages()) {
                     return json_encode([
@@ -99,7 +102,7 @@ class EditImage implements PimTool
                 }
 
                 try {
-                    $imageModel = $this->outer->resolveImageModel($this->context);
+                    $imageModel = $this->outer->resolveImageModel($this->context, $platform);
 
                     $sizeMap = [
                         '1024x1024' => '1:1',
@@ -107,10 +110,10 @@ class EditImage implements PimTool
                         '1792x1024' => '3:2',
                     ];
 
-                    $overrides = ['key' => $this->context->platform->api_key];
+                    $overrides = ['key' => $platform->api_key];
 
-                    if ($this->context->platform->api_url) {
-                        $overrides['url'] = $this->context->platform->api_url;
+                    if ($platform->api_url) {
+                        $overrides['url'] = $platform->api_url;
                     }
 
                     $response = ScopedProviderConfig::run(
@@ -171,6 +174,8 @@ class EditImage implements PimTool
                         'product_url'  => $result['product_url'],
                     ]);
                 } catch (\Throwable $e) {
+                    resolve(ImageModelResolver::class)->forgetServedModels($platform);
+
                     return json_encode(['error' => 'Image editing failed: '.$e->getMessage()]);
                 }
             }
@@ -350,14 +355,20 @@ class EditImage implements PimTool
     }
 
     /**
-     * Resolve an image-editing capable model for the provider.
+     * Resolve the platform that serves image editing, the configured image platform when set.
      */
-    public function resolveImageModel(ChatContext $context): string
+    public function resolveImagePlatform(ChatContext $context): MagicAIPlatform
     {
-        return ImageModelSelector::select(
-            $context->platform->provider,
-            $context->model,
-            $context->platform->model_list ?? [],
-        );
+        return resolve(ImageModelResolver::class)->platform($context);
+    }
+
+    /**
+     * Resolve the image model to call on the platform, the conversation's platform by default.
+     *
+     * @throws \RuntimeException
+     */
+    public function resolveImageModel(ChatContext $context, ?MagicAIPlatform $platform = null): string
+    {
+        return resolve(ImageModelResolver::class)->model($context, $platform ?? $context->platform);
     }
 }

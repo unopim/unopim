@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'The AI provider rate limit has been reached. Please try again in :seconds seconds.',
         'error-overloaded'              => 'The AI provider is currently overloaded. Please try again in a few moments.',
         'error-request-too-large'       => 'Your request is too large for the AI provider. Please shorten your message or remove some attachments and try again.',
+        'no-image-model'                => 'The AI platform ":platform" has no image model the provider currently serves. Add an image model to the platform\'s models.',
         'error-image-input-unsupported' => 'The selected model can\'t read images. Choose a model that supports images, or send your message without an image.',
         'upload-exceeds-server-limit'   => 'The file is larger than the server allows (:size per file). Upload a smaller file or ask your administrator to raise the limit.',
         'unknown-api-error'             => 'Unknown API error',

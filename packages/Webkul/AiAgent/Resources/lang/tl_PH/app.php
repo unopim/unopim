@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Naabot na ang limit ng mga kahilingan ng AI provider. Subukang muli pagkatapos ng :seconds segundo.',
         'error-overloaded'              => 'Ang AI provider ay kasalukuyang sobra sa karga. Subukang muli pagkatapos ng ilang sandali.',
         'error-request-too-large'       => 'Ang iyong kahilingan ay masyadong malaki para sa AI provider. Paikliin ang iyong mensahe o alisin ang ilang kalakip at subukang muli.',
+        'no-image-model'                => 'Walang image model ang AI platform na ":platform" na kasalukuyang inihahatid ng provider. Magdagdag ng image model sa mga model ng platform.',
         'error-image-input-unsupported' => 'Hindi kayang basahin ng napiling model ang mga larawan. Pumili ng model na sumusuporta sa larawan, o ipadala ang mensahe nang walang larawan.',
         'upload-exceeds-server-limit'   => 'Mas malaki ang file kaysa pinapayagan ng server (:size bawat file). Mag-upload ng mas maliit na file o hilingin sa administrator na taasan ang limitasyon.',
         'unknown-api-error'             => 'Hindi kilalang API error',

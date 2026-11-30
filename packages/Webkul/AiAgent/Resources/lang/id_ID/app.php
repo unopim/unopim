@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Batas permintaan penyedia AI telah tercapai. Silakan coba lagi dalam :seconds detik.',
         'error-overloaded'              => 'Penyedia AI sedang kelebihan beban. Silakan coba lagi dalam beberapa saat.',
         'error-request-too-large'       => 'Permintaan Anda terlalu besar untuk penyedia AI. Silakan perpendek pesan Anda atau hapus beberapa lampiran dan coba lagi.',
+        'no-image-model'                => 'Platform AI ":platform" tidak memiliki model gambar yang saat ini disediakan oleh penyedia. Tambahkan model gambar ke model platform.',
         'error-image-input-unsupported' => 'Model yang dipilih tidak dapat membaca gambar. Pilih model yang mendukung gambar, atau kirim pesan Anda tanpa gambar.',
         'upload-exceeds-server-limit'   => 'Ukuran file melebihi batas server (:size per file). Unggah file yang lebih kecil atau minta administrator menaikkan batasnya.',
         'unknown-api-error'             => 'Kesalahan API tidak dikenal',

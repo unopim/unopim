@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'AI sağlayıcısının istek sınırına ulaşıldı. Lütfen :seconds saniye sonra tekrar deneyin.',
         'error-overloaded'              => 'AI sağlayıcısı şu anda aşırı yüklü. Lütfen birkaç dakika sonra tekrar deneyin.',
         'error-request-too-large'       => 'İsteğiniz AI sağlayıcısı için çok büyük. Lütfen mesajınızı kısaltın veya bazı ekleri kaldırın ve tekrar deneyin.',
+        'no-image-model'                => '":platform" yapay zekâ platformunda sağlayıcının şu anda sunduğu bir görsel modeli yok. Platformun modellerine bir görsel modeli ekleyin.',
         'error-image-input-unsupported' => 'Seçilen model görselleri okuyamıyor. Görselleri destekleyen bir model seçin veya mesajınızı görsel olmadan gönderin.',
         'upload-exceeds-server-limit'   => 'Dosya, sunucunun izin verdiği boyuttan büyük (dosya başına :size). Daha küçük bir dosya yükleyin veya yöneticinizden sınırı artırmasını isteyin.',
         'unknown-api-error'             => 'Bilinmeyen API hatası',

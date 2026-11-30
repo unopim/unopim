@@ -1,15 +1,18 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Mockery\MockInterface;
 use Webkul\AiAgent\Chat\ChatContext;
-use Webkul\AiAgent\Chat\ImageModelSelector;
 use Webkul\AiAgent\Chat\Tools\EditImage;
 use Webkul\AiAgent\Chat\Tools\GenerateImage;
+use Webkul\AiAgent\Services\ServedModelCatalog;
 use Webkul\Core\RequestMemo;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
 
 /**
+ * Build an unsaved platform with the given attributes.
+ *
  * @param  array<string, mixed>  $attributes
  */
 function imagePlatform(array $attributes): MagicAIPlatform
@@ -26,6 +29,9 @@ function imagePlatform(array $attributes): MagicAIPlatform
     return $platform;
 }
 
+/**
+ * Build a chat context running on the platform with the given chat model.
+ */
 function imageChatContext(MagicAIPlatform $platform, string $model = ''): ChatContext
 {
     $reflection = new ReflectionClass(ChatContext::class);
@@ -39,6 +45,9 @@ function imageChatContext(MagicAIPlatform $platform, string $model = ''): ChatCo
     return $context;
 }
 
+/**
+ * Store an image generation setting and drop the memoized config.
+ */
 function setImageGenerationConfig(string $code, string $value): void
 {
     DB::table('core_config')->updateOrInsert(
@@ -49,7 +58,21 @@ function setImageGenerationConfig(string $code, string $value): void
     app(RequestMemo::class)->forget('core_config.');
 }
 
-it('falls back to the conversation platform when no image platform is configured', function () {
+/**
+ * Make the provider list the given models with their release timestamps, or be unreachable when null.
+ *
+ * @param  array<string, int|null>|null  $served
+ */
+function serveImagePlatformModels(?array $served): void
+{
+    $catalog = Mockery::mock(ServedModelCatalog::class);
+    $catalog->shouldReceive('served')->andReturn($served);
+    $catalog->shouldReceive('forget');
+
+    app()->instance(ServedModelCatalog::class, $catalog);
+}
+
+it('falls back to the conversation platform when no image platform is configured', function (): void {
     setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '0');
 
     $chatPlatform = imagePlatform(['id' => 7, 'provider' => 'openai', 'models' => 'gpt-image-1']);
@@ -57,13 +80,13 @@ it('falls back to the conversation platform when no image platform is configured
     expect((new GenerateImage)->resolveImagePlatform(imageChatContext($chatPlatform))->id)->toBe(7);
 });
 
-it('uses the configured image platform instead of the chat platform', function () {
+it('uses the configured image platform instead of the chat platform', function (): void {
     setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '405');
 
     $chatPlatform = imagePlatform(['id' => 7, 'provider' => 'groq', 'models' => 'gpt-oss-120b']);
     $imagePlatform = imagePlatform(['id' => 405, 'provider' => 'openai', 'models' => 'gpt-image-1']);
 
-    $this->mock(MagicAIPlatformRepository::class, function ($mock) use ($imagePlatform) {
+    $this->mock(MagicAIPlatformRepository::class, function (MockInterface $mock) use ($imagePlatform): void {
         $mock->shouldReceive('find')->with(405)->andReturn($imagePlatform);
     });
 
@@ -73,49 +96,46 @@ it('uses the configured image platform instead of the chat platform', function (
     expect($resolved->provider)->toBe('openai');
 });
 
-it('ignores a configured image platform that cannot generate images', function () {
+it('edits images on the configured image platform instead of the chat platform', function (): void {
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '405');
+
+    $chatPlatform = imagePlatform(['id' => 7, 'provider' => 'groq', 'models' => 'gpt-oss-120b']);
+    $imagePlatform = imagePlatform(['id' => 405, 'provider' => 'openai', 'models' => 'gpt-image-2']);
+
+    $this->mock(MagicAIPlatformRepository::class, function (MockInterface $mock) use ($imagePlatform): void {
+        $mock->shouldReceive('find')->with(405)->andReturn($imagePlatform);
+    });
+
+    expect((new EditImage)->resolveImagePlatform(imageChatContext($chatPlatform))->id)->toBe(405);
+});
+
+it('ignores a configured image platform that cannot generate images', function (): void {
     setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '9');
 
     $chatPlatform = imagePlatform(['id' => 7, 'provider' => 'openai', 'models' => 'gpt-image-1']);
     $textOnly = imagePlatform(['id' => 9, 'provider' => 'groq', 'models' => 'gpt-oss-120b']);
 
-    $this->mock(MagicAIPlatformRepository::class, function ($mock) use ($textOnly) {
+    $this->mock(MagicAIPlatformRepository::class, function (MockInterface $mock) use ($textOnly): void {
         $mock->shouldReceive('find')->with(9)->andReturn($textOnly);
     });
 
     expect((new GenerateImage)->resolveImagePlatform(imageChatContext($chatPlatform))->id)->toBe(7);
 });
 
-it('ignores a disabled image platform', function () {
+it('ignores a disabled image platform', function (): void {
     setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '11');
 
     $chatPlatform = imagePlatform(['id' => 7, 'provider' => 'openai', 'models' => 'gpt-image-1']);
     $disabled = imagePlatform(['id' => 11, 'provider' => 'openai', 'models' => 'gpt-image-1', 'status' => 0]);
 
-    $this->mock(MagicAIPlatformRepository::class, function ($mock) use ($disabled) {
+    $this->mock(MagicAIPlatformRepository::class, function (MockInterface $mock) use ($disabled): void {
         $mock->shouldReceive('find')->with(11)->andReturn($disabled);
     });
 
     expect((new GenerateImage)->resolveImagePlatform(imageChatContext($chatPlatform))->id)->toBe(7);
 });
 
-it('prefers the configured image model when the platform exposes it', function (): void {
-    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', 'gpt-image-2.6-sunburst');
-
-    $platform = imagePlatform(['id' => 405, 'provider' => 'openai', 'models' => 'gpt-image-2.6-flare,gpt-image-2.6-sunburst']);
-
-    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform), $platform))->toBe('gpt-image-2.6-sunburst');
-});
-
-it('skips a configured image model the provider has retired', function (): void {
-    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', 'dall-e-3');
-
-    $platform = imagePlatform(['id' => 405, 'provider' => 'openai', 'models' => 'gpt-5.4,dall-e-3']);
-
-    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform), $platform))->toBe('gpt-image-2.6-flare');
-});
-
-it('scopes the image platform credentials instead of mutating provider config', function () {
+it('scopes the image platform credentials instead of mutating provider config', function (): void {
     $source = file_get_contents(base_path('packages/Webkul/AiAgent/src/Chat/Tools/GenerateImage.php'));
 
     expect($source)->toContain('ScopedProviderConfig::run');
@@ -123,109 +143,124 @@ it('scopes the image platform credentials instead of mutating provider config', 
     expect($source)->not->toContain('config($originalConfig)');
 });
 
+it('prefers the configured image model while the provider serves it', function (): void {
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', 'gpt-image-1.5');
+    serveImagePlatformModels(['gpt-image-1.5' => 1765000000, 'gpt-image-2' => 1770000000]);
+
+    $platform = imagePlatform(['provider' => 'openai', 'models' => 'gpt-image-1.5,gpt-image-2']);
+
+    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform), $platform))->toBe('gpt-image-1.5')
+        ->and((new EditImage)->resolveImageModel(imageChatContext($platform), $platform))->toBe('gpt-image-1.5');
+});
+
+it('skips a configured image model the provider no longer serves', function (): void {
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', 'dall-e-3');
+    serveImagePlatformModels(['gpt-5.4' => 1772000000, 'gpt-image-2' => 1770000000]);
+
+    $platform = imagePlatform(['provider' => 'openai', 'models' => 'gpt-5.4,dall-e-3']);
+
+    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform), $platform))->toBe('gpt-image-2')
+        ->and((new EditImage)->resolveImageModel(imageChatContext($platform), $platform))->toBe('gpt-image-2');
+});
+
 dataset('image model choices', [
-    'openai text models only falls back to a current model'         => ['openai', 'gpt-5.4', 'gpt-5.4,gpt-5.4-mini', 'gpt-image-2.6-flare'],
-    'openai skips gpt-image-1.5 when a current model is listed'     => ['openai', 'gpt-5.4', 'gpt-5.4,gpt-image-1.5,gpt-image-2.6-flare', 'gpt-image-2.6-flare'],
-    'openai skips a list holding only retired image models'         => ['openai', 'gpt-5.4', 'gpt-5.4,gpt-image-1,gpt-image-1-mini,gpt-image-1.5,dall-e-3,dall-e-2', 'gpt-image-2.6-flare'],
-    'openai keeps the current image model the platform lists'       => ['openai', 'gpt-5.4', 'gpt-5.4,gpt-image-2.6-sunburst', 'gpt-image-2.6-sunburst'],
-    'openai picks an unknown newer image model from the list'       => ['openai', 'gpt-5.4', 'gpt-5.4,gpt-image-3-preview', 'gpt-image-3-preview'],
-    'openai uses an image model chosen as the chat model'           => ['openai', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-sunburst,gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'],
-    'openai ignores a retired image model chosen as the chat model' => ['openai', 'dall-e-3', 'dall-e-3', 'gpt-image-2.6-flare'],
-    'gemini never returns the text chat model'                      => ['gemini', 'gemini-2.5-flash', 'gemini-2.5-flash,gemini-3.1-flash-image', 'gemini-3.1-flash-image'],
-    'gemini never returns a text model from the list'               => ['gemini', 'gemini-3-flash', 'gemini-2.5-pro,gemini-3-flash,gemini-3.1-flash-image', 'gemini-3.1-flash-image'],
-    'gemini finds nano banana in the list'                          => ['gemini', 'gemini-3-flash', 'gemini-3-flash,gemini-nano-banana-2.1', 'gemini-nano-banana-2.1'],
-    'gemini text models only falls back to a current model'         => ['gemini', 'gemini-3-flash', 'gemini-3-flash,gemini-3.1-flash-lite', 'gemini-nano-banana-2.1'],
-    'gemini skips retired image models'                             => ['gemini', 'gemini-3-flash', 'gemini-3-flash,gemini-2.0-flash-preview-image-generation,imagen-4.0-generate-001,gemini-3-pro-image-preview', 'gemini-nano-banana-2.1'],
-    'xai never returns the text chat model'                         => ['xai', 'grok-4', 'grok-4,grok-imagine-image-2.0', 'grok-imagine-image-2.0'],
-    'xai text models only falls back to a current model'            => ['xai', 'grok-4', 'grok-4', 'grok-imagine-image-2.0'],
-    'a provider without image support keeps the chat model'         => ['anthropic', 'claude-sonnet-4-5', 'claude-sonnet-4-5', 'claude-sonnet-4-5'],
+    'the newest served image model the platform saved' => [
+        'openai', 'gpt-5.4', 'gpt-5.4,gpt-image-1,gpt-image-2',
+        ['gpt-5.4' => 1772000000, 'gpt-image-1' => 1745000000, 'gpt-image-2' => 1770000000],
+        'gpt-image-2',
+    ],
+    'a saved model the provider no longer serves is skipped' => [
+        'openai', 'gpt-5.4', 'gpt-5.4,dall-e-3,gpt-image-1.5',
+        ['gpt-5.4' => 1772000000, 'gpt-image-1.5' => 1765000000],
+        'gpt-image-1.5',
+    ],
+    'a served image model the platform did not save, never a video model' => [
+        'openai', 'gpt-5.4', 'gpt-5.4',
+        ['gpt-5.4' => 1772000000, 'gpt-image-2' => 1770000000, 'sora-2' => 1771000000],
+        'gpt-image-2',
+    ],
+    'an image model chosen as the chat model' => [
+        'openai', 'gpt-image-1.5', 'gpt-image-1.5,gpt-image-2',
+        ['gpt-image-1.5' => 1765000000, 'gpt-image-2' => 1770000000],
+        'gpt-image-1.5',
+    ],
+    'a chat model the provider no longer serves is skipped' => [
+        'openai', 'dall-e-3', 'dall-e-3,gpt-image-2',
+        ['gpt-image-2' => 1770000000],
+        'gpt-image-2',
+    ],
+    'gemini never returns the text chat model' => [
+        'gemini', 'gemini-3-flash', 'gemini-3-flash,gemini-3.1-flash-image',
+        ['gemini-3-flash' => null, 'gemini-3.1-flash-image' => null],
+        'gemini-3.1-flash-image',
+    ],
+    'gemini finds nano banana the provider serves' => [
+        'gemini', 'gemini-3-flash', 'gemini-3-flash',
+        ['gemini-3-flash' => null, 'gemini-nano-banana-2.1' => null, 'veo-3.1-generate-preview' => null],
+        'gemini-nano-banana-2.1',
+    ],
+    'gemini ranks by version when the provider reports no release dates' => [
+        'gemini', 'gemini-3-flash', 'gemini-3-flash,gemini-2.5-flash-image,gemini-3.1-flash-image',
+        ['gemini-3-flash' => null, 'gemini-2.5-flash-image' => null, 'gemini-3.1-flash-image' => null],
+        'gemini-3.1-flash-image',
+    ],
+    'xai drops grok-2-image once the provider stops serving it' => [
+        'xai', 'grok-4', 'grok-4,grok-2-image',
+        ['grok-4' => 1760000000, 'grok-imagine-image' => 1761000000],
+        'grok-imagine-image',
+    ],
+    'xai never returns a video model' => [
+        'xai', 'grok-4', 'grok-4,grok-imagine-video',
+        ['grok-4' => 1760000000, 'grok-imagine-video' => 1765000000, 'grok-imagine-image' => 1761000000],
+        'grok-imagine-image',
+    ],
+    'an unreachable provider falls back to the newest saved image model' => [
+        'openai', 'gpt-5.4', 'gpt-5.4,gpt-image-1.5,gpt-image-2',
+        null,
+        'gpt-image-2',
+    ],
 ]);
 
-it('picks a working image model for image generation', function (string $provider, string $chatModel, string $models, string $expected): void {
+it('picks a served image model for image generation', function (string $provider, string $chatModel, string $models, ?array $served, string $expected): void {
+    serveImagePlatformModels($served);
+
     $platform = imagePlatform(['provider' => $provider, 'models' => $models]);
 
     expect((new GenerateImage)->resolveImageModel(imageChatContext($platform, $chatModel), $platform))->toBe($expected);
 })->with('image model choices');
 
-it('picks a working image model for image editing', function (string $provider, string $chatModel, string $models, string $expected): void {
+it('picks a served image model for image editing', function (string $provider, string $chatModel, string $models, ?array $served, string $expected): void {
+    serveImagePlatformModels($served);
+
     $platform = imagePlatform(['provider' => $provider, 'models' => $models]);
 
-    expect((new EditImage)->resolveImageModel(imageChatContext($platform, $chatModel)))->toBe($expected);
+    expect((new EditImage)->resolveImageModel(imageChatContext($platform, $chatModel), $platform))->toBe($expected);
 })->with('image model choices');
 
-it('treats shut down and retiring image models as retired', function (string $model): void {
-    expect(ImageModelSelector::isRetired($model))->toBeTrue();
-})->with([
-    'dall-e-2',
-    'dall-e-3',
-    'gpt-image-1',
-    'gpt-image-1-mini',
-    'gpt-image-1.5',
-    'gpt-image-1.5-2025-12-16',
-    'gemini-2.0-flash-preview-image-generation',
-    'gemini-2.0-flash-exp-image-generation',
-    'gemini-3-pro-image-preview',
-    'imagen-3.0-generate-002',
-    'imagen-4.0-generate-001',
-]);
-
-it('keeps current image models usable', function (string $provider, string $model): void {
-    expect(ImageModelSelector::isRetired($model))->toBeFalse()
-        ->and(ImageModelSelector::isUsableImageModel($provider, $model))->toBeTrue();
-})->with([
-    ['openai', 'gpt-image-2.6-flare'],
-    ['openai', 'gpt-image-2.6-sunburst'],
-    ['openai', 'gpt-image-2.5-flare'],
-    ['openai', 'gpt-image-2'],
-    ['gemini', 'gemini-nano-banana-2.1'],
-    ['gemini', 'gemini-3.1-flash-image'],
-    ['gemini', 'gemini-3-pro-image'],
-    ['gemini', 'gemini-2.5-flash-image'],
-    ['xai', 'grok-imagine-image-2.0'],
-]);
-
-it('never treats a text model as an image model', function (string $provider, string $model): void {
-    expect(ImageModelSelector::isUsableImageModel($provider, $model))->toBeFalse();
-})->with([
-    ['openai', 'gpt-5.4'],
-    ['gemini', 'gemini-2.5-flash'],
-    ['gemini', 'gemini-2.5-pro'],
-    ['gemini', 'gemini-3-flash'],
-    ['xai', 'grok-4'],
-    ['xai', 'grok-imagine-video'],
-]);
-
-it('skips a model an install retires in config', function (): void {
-    config(['ai-agent.image_models.retired' => [...config('ai-agent.image_models.retired'), '/^gpt-image-2\.6-flare$/']]);
-
-    $platform = imagePlatform(['provider' => 'openai', 'models' => 'gpt-5.4,gpt-image-2.6-flare,gpt-image-2.6-sunburst']);
-
-    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform, 'gpt-5.4'), $platform))->toBe('gpt-image-2.6-sunburst')
-        ->and((new EditImage)->resolveImageModel(imageChatContext($platform, 'gpt-5.4')))->toBe('gpt-image-2.6-sunburst');
-});
-
-it('falls back to the image model an install configures for the provider', function (): void {
-    config(['ai-agent.image_models.providers.gemini.fallback' => 'gemini-nano-banana-3']);
-
-    $platform = imagePlatform(['provider' => 'gemini', 'models' => 'gemini-3-flash']);
-
-    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform, 'gemini-3-flash'), $platform))->toBe('gemini-nano-banana-3')
-        ->and((new EditImage)->resolveImageModel(imageChatContext($platform, 'gemini-3-flash')))->toBe('gemini-nano-banana-3');
-});
-
 it('ignores the chat model of another platform when a dedicated image platform is set', function (): void {
+    serveImagePlatformModels(['grok-4' => 1760000000, 'grok-imagine-image' => 1761000000]);
+
     $chatPlatform = imagePlatform(['id' => 7, 'provider' => 'gemini', 'models' => 'gemini-2.5-flash-image']);
     $imagePlatform = imagePlatform(['id' => 405, 'provider' => 'xai', 'models' => 'grok-4']);
 
     expect((new GenerateImage)->resolveImageModel(imageChatContext($chatPlatform, 'gemini-2.5-flash-image'), $imagePlatform))
-        ->toBe('grok-imagine-image-2.0');
+        ->toBe('grok-imagine-image');
 });
 
-it('skips a fallback model an install retires in config', function (): void {
-    config(['ai-agent.image_models.retired' => [...config('ai-agent.image_models.retired'), '/^gpt-image-2\.6-flare$/']]);
+it('keeps a managed platform on its saved models', function (): void {
+    serveImagePlatformModels(['gpt-5.4' => 1772000000, 'gpt-image-2' => 1770000000]);
 
-    $platform = imagePlatform(['provider' => 'openai', 'models' => 'gpt-5.4']);
+    $platform = imagePlatform(['provider' => 'openai', 'models' => 'gpt-5.4', 'is_managed' => 1]);
 
-    expect((new GenerateImage)->resolveImageModel(imageChatContext($platform, 'gpt-5.4'), $platform))->toBe('gpt-image-2.6-sunburst')
-        ->and((new EditImage)->resolveImageModel(imageChatContext($platform, 'gpt-5.4')))->toBe('gpt-image-2.6-sunburst');
+    expect(fn (): string => (new GenerateImage)->resolveImageModel(imageChatContext($platform, 'gpt-5.4'), $platform))
+        ->toThrow(RuntimeException::class, trans('ai-agent::app.common.no-image-model', ['platform' => 'Platform']));
+});
+
+it('reports a platform without any served image model instead of sending a text model', function (): void {
+    serveImagePlatformModels(['grok-4' => 1760000000, 'grok-imagine-video' => 1765000000]);
+
+    $platform = imagePlatform(['provider' => 'xai', 'models' => 'grok-4']);
+
+    expect(fn (): string => (new EditImage)->resolveImageModel(imageChatContext($platform, 'grok-4'), $platform))
+        ->toThrow(RuntimeException::class, trans('ai-agent::app.common.no-image-model', ['platform' => 'Platform']));
 });

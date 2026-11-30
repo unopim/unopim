@@ -12,11 +12,10 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
-use Webkul\AiAgent\Chat\ImageModelSelector;
+use Webkul\AiAgent\Chat\ImageModelResolver;
 use Webkul\Core\Filesystem\FileStorer;
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Models\MagicAIPlatform;
-use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
 use Webkul\MagicAI\Services\ScopedProviderConfig;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -167,6 +166,8 @@ class GenerateImage implements PimTool
                         'product_url'  => $result['product_url'] ?? null,
                     ]);
                 } catch (\Throwable $e) {
+                    resolve(ImageModelResolver::class)->forgetServedModels($platform);
+
                     return json_encode(['error' => 'Image generation failed: '.$e->getMessage()]);
                 }
             }
@@ -175,54 +176,19 @@ class GenerateImage implements PimTool
 
     /**
      * Resolve the platform that should serve image generation.
-     *
-     * The admin can point image generation at a dedicated platform, which is
-     * often not the text platform the conversation runs on. That setting wins
-     * whenever it names an enabled, image-capable platform.
      */
     public function resolveImagePlatform(ChatContext $context): MagicAIPlatform
     {
-        $platformId = (int) core()->getConfigData('general.magic_ai.image_generation.ai_platform');
-
-        if ($platformId === 0) {
-            return $context->platform;
-        }
-
-        $platform = resolve(MagicAIPlatformRepository::class)->find($platformId);
-
-        if (! $platform instanceof MagicAIPlatform || ! $platform->status) {
-            return $context->platform;
-        }
-
-        if (! AiProvider::tryFrom($platform->provider)?->supportsImages()) {
-            return $context->platform;
-        }
-
-        return $platform->apiKeyError() ? $context->platform : $platform;
+        return resolve(ImageModelResolver::class)->platform($context);
     }
 
     /**
-     * Resolve an image-generation capable model for the provider.
+     * Resolve the image model to call on the platform, the conversation's platform by default.
      *
-     * The configured image generation model wins when the platform lists it and it is not retired;
-     * otherwise ImageModelSelector picks one, using the chat model only when it belongs to this platform.
+     * @throws \RuntimeException
      */
     public function resolveImageModel(ChatContext $context, ?MagicAIPlatform $platform = null): string
     {
-        $platform ??= $context->platform;
-
-        $provider = $platform->provider;
-
-        $configuredModel = (string) core()->getConfigData('general.magic_ai.image_generation.ai_model');
-
-        if ($configuredModel !== ''
-            && in_array($configuredModel, $platform->model_list ?? [], true)
-            && ! ImageModelSelector::isRetired($configuredModel)) {
-            return $configuredModel;
-        }
-
-        $chatModel = $platform->is($context->platform) ? $context->model : '';
-
-        return ImageModelSelector::select($provider, $chatModel, $platform->model_list ?? []);
+        return resolve(ImageModelResolver::class)->model($context, $platform ?? $context->platform);
     }
 }

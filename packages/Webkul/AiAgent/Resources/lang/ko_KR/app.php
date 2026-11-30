@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'AI 제공자의 요청 한도에 도달했습니다. :seconds초 후에 다시 시도해 주세요.',
         'error-overloaded'              => 'AI 제공자가 현재 과부하 상태입니다. 잠시 후 다시 시도해 주세요.',
         'error-request-too-large'       => '요청이 AI 제공자에게 너무 큽니다. 메시지를 줄이거나 첨부 파일을 제거한 후 다시 시도해 주세요.',
+        'no-image-model'                => 'AI 플랫폼 ":platform"에 제공업체가 현재 제공하는 이미지 모델이 없습니다. 플랫폼 모델에 이미지 모델을 추가하세요.',
         'error-image-input-unsupported' => '선택한 모델은 이미지를 읽을 수 없습니다. 이미지를 지원하는 모델을 선택하거나 이미지 없이 메시지를 보내세요.',
         'upload-exceeds-server-limit'   => '파일이 서버에서 허용하는 크기(파일당 :size)를 초과합니다. 더 작은 파일을 업로드하거나 관리자에게 한도를 늘려 달라고 요청하세요.',
         'unknown-api-error'             => '알 수 없는 API 오류',

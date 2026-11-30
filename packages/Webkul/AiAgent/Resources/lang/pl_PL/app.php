@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Osiągnięto limit żądań dostawcy AI. Spróbuj ponownie za :seconds sekund.',
         'error-overloaded'              => 'Dostawca AI jest obecnie przeciążony. Spróbuj ponownie za chwilę.',
         'error-request-too-large'       => 'Twoje żądanie jest za duże dla dostawcy AI. Skróć wiadomość lub usuń niektóre załączniki i spróbuj ponownie.',
+        'no-image-model'                => 'Platforma AI ":platform" nie ma modelu obrazów, który dostawca obecnie udostępnia. Dodaj model obrazów do modeli platformy.',
         'error-image-input-unsupported' => 'Wybrany model nie potrafi odczytywać obrazów. Wybierz model obsługujący obrazy lub wyślij wiadomość bez obrazu.',
         'upload-exceeds-server-limit'   => 'Plik jest większy, niż pozwala serwer (:size na plik). Prześlij mniejszy plik lub poproś administratora o zwiększenie limitu.',
         'unknown-api-error'             => 'Nieznany błąd API',
