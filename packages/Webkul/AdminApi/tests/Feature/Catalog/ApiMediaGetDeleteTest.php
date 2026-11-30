@@ -52,6 +52,18 @@ it('returns 404 for product media on an unknown sku', function (): void {
         ->assertNotFound();
 });
 
+it('rejects reading or deleting product media without a sku', function (string $method, string $route): void {
+    $attribute = Attribute::factory()->create(['type' => 'image', 'value_per_channel' => 0, 'value_per_locale' => 0]);
+
+    $this->withHeaders($this->headers)
+        ->json($method, route($route, ['attribute' => $attribute->code]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('sku');
+})->with([
+    'get'    => ['GET', 'admin.api.media-files.product.get'],
+    'delete' => ['DELETE', 'admin.api.media-files.product.delete'],
+]);
+
 it('refuses to read or delete media through an attribute that does not hold media', function (string $method, string $route): void {
     $attribute = Attribute::factory()->create(['type' => 'text', 'value_per_channel' => 0, 'value_per_locale' => 0]);
     $product = Product::factory()->create();

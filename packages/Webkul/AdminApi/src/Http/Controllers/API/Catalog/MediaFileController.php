@@ -363,10 +363,8 @@ class MediaFileController extends ApiController
 
     /**
      * Resolve the requested attribute option for a swatch, or a 404 response.
-     *
-     * @return AttributeOption|JsonResponse
      */
-    private function findSwatchOption(SwatchMediaRequest $request)
+    private function findSwatchOption(SwatchMediaRequest $request): AttributeOption|JsonResponse
     {
         $attribute = $this->attributeRepository->findOneByField('code', $request->input('attribute_code'));
         if (! $attribute) {
