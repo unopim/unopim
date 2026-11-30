@@ -1,9 +1,12 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, waitForAppReady } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, waitForAppReady } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Currency Import', () => {
-    const importCode = 'currency-import-e2e';
+    test.describe.configure({ mode: 'serial' });
+
+    const uid = generateUid();
+    const importCode = `currency-import-${uid}`;
 
     test('Create Currency Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
