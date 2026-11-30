@@ -41,7 +41,7 @@ it('leaves value-list rules to the server on option fields, whose client value i
     expect(app(CoreConfigRepository::class)->getValidations(['type' => $type, 'validation' => 'required|in:pim,dam']))->toBe('required');
 })->with(['select', 'multiselect']);
 
-it('checks the maximum of a number field as a value, not as a string length', function () {
+it('checks the maximum of a number field as a value, not as a string length', function (): void {
     $validations = app(CoreConfigRepository::class)->getValidations([
         'type'       => 'number',
         'validation' => ['nullable', 'integer', 'min:1', 'max:1000'],
@@ -50,6 +50,6 @@ it('checks the maximum of a number field as a value, not as a string length', fu
     expect($validations)->toBe('integer|min_value:1|max_value:1000');
 });
 
-it('keeps max as a length rule on text fields', function () {
+it('keeps max as a length rule on text fields', function (): void {
     expect(app(CoreConfigRepository::class)->getValidations(['type' => 'text', 'validation' => 'string|max:20']))->toBe('string|max:20');
 });

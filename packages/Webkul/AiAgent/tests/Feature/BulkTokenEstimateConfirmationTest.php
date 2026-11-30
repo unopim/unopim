@@ -152,6 +152,15 @@ it('falls back to the default threshold when the setting is empty', function ():
         ->and(BulkEnrichmentEstimator::enabled())->toBeTrue();
 });
 
+it('keeps a stored threshold within the settings range', function (string $stored, int $threshold): void {
+    setBulkEstimateConfig(BulkEnrichmentEstimator::THRESHOLD_CONFIG, $stored);
+
+    expect(BulkEnrichmentEstimator::threshold())->toBe($threshold);
+})->with([
+    'above the maximum' => ['5000', BulkEnrichmentEstimator::MAX_THRESHOLD],
+    'negative'          => ['-3', 1],
+]);
+
 it('adds the cost rule with the configured threshold to the agent prompt', function (): void {
     setBulkEstimateConfig(BulkEnrichmentEstimator::THRESHOLD_CONFIG, '25');
 

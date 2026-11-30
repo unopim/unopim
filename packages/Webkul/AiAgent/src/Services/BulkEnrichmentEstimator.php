@@ -29,6 +29,11 @@ class BulkEnrichmentEstimator
     public const int BULK_THRESHOLD = 10;
 
     /**
+     * Largest threshold the settings form accepts.
+     */
+    public const int MAX_THRESHOLD = 1000;
+
+    /**
      * Configuration key of the switch that turns the bulk estimate on or off.
      */
     public const string ENABLED_CONFIG = 'general.magic_ai.agentic_pim.bulk_estimate_enabled';
@@ -56,10 +61,13 @@ class BulkEnrichmentEstimator
 
     /**
      * Get the configured selection size above which the estimate is shown.
+     *
+     * The stored value is clamped to the settings range, since the configuration
+     * save does not enforce the field's validation rules on the server.
      */
     public static function threshold(): int
     {
-        return max((int) core()->getConfigData(self::THRESHOLD_CONFIG) ?: self::BULK_THRESHOLD, 1);
+        return min(max((int) core()->getConfigData(self::THRESHOLD_CONFIG) ?: self::BULK_THRESHOLD, 1), self::MAX_THRESHOLD);
     }
 
     /**
