@@ -5,11 +5,15 @@ namespace Webkul\Measurement\Listeners;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Measurement\Helpers\MeasurementHelper;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 
 class SaveAttributeMeasurementAfterUpdate
 {
-    public function __construct(protected AttributeMeasurementRepository $attributeMeasurementRepository) {}
+    public function __construct(
+        protected AttributeMeasurementRepository $attributeMeasurementRepository,
+        protected MeasurementHelper $measurementHelper
+    ) {}
 
     /**
      * Save the measurement configuration after the attribute has been updated.
@@ -17,12 +21,14 @@ class SaveAttributeMeasurementAfterUpdate
      * The attribute's own audit (and its translations) are created during the
      * update. We pin the measurement audit to that same timestamp so the audits
      * trigger assigns it the same version, keeping a single history entry.
-     *
-     * @param  Attribute  $attribute
      */
-    public function handle($attribute): void
+    public function handle(?Attribute $attribute): void
     {
-        if (! $attribute || $attribute->type !== 'measurement') {
+        if (! request()->hasSession()) {
+            return;
+        }
+
+        if (! $attribute instanceof Attribute || ! $this->measurementHelper->isMeasurementBacked($attribute->type)) {
             return;
         }
 

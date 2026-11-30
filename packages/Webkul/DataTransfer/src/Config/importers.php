@@ -16,6 +16,7 @@ use Webkul\DataTransfer\Validators\JobInstances\Import\UserJobValidator;
 
 return [
     'products' => [
+        'module'             => 'pim',
         'title'              => 'data_transfer::app.importers.products.title',
         'importer'           => Importer::class,
         'sample_path'        => 'data-transfer/samples/import/products.csv',
@@ -39,6 +40,7 @@ return [
     ],
 
     'categories' => [
+        'module'           => 'pim',
         'title'            => 'data_transfer::app.importers.categories.title',
         'importer'         => Webkul\DataTransfer\Helpers\Importers\Category\Importer::class,
         'sample_path'      => 'data-transfer/samples/import/categories.csv',
@@ -67,6 +69,7 @@ return [
     ],
 
     'category-fields' => [
+        'module'           => 'pim',
         'title'            => 'data_transfer::app.importers.category-fields.title',
         'importer'         => Webkul\DataTransfer\Helpers\Importers\CategoryField\Importer::class,
         'sample_path'      => 'data-transfer/samples/import/category-fields.csv',
@@ -81,6 +84,7 @@ return [
     ],
 
     'product-associations' => [
+        'module'           => 'pim',
         'title'            => 'data_transfer::app.importers.product-associations.title',
         'importer'         => 'Webkul\DataTransfer\Helpers\Importers\ProductAssociation\Importer',
         'sample_path'      => 'data-transfer/samples/import/product-associations.csv',
@@ -113,6 +117,7 @@ return [
     ],
 
     'attribute-families' => [
+        'module'           => 'pim',
         'title'            => 'data_transfer::app.importers.attribute-families.title',
         'importer'         => Webkul\DataTransfer\Helpers\Importers\AttributeFamily\Importer::class,
         'sample_path'      => 'data-transfer/samples/import/attribute-families.csv',

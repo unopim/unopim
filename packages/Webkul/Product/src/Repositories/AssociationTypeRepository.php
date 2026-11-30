@@ -4,7 +4,6 @@ namespace Webkul\Product\Repositories;
 
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Product\Contracts\AssociationType;
@@ -101,12 +100,9 @@ class AssociationTypeRepository extends Repository
                     continue;
                 }
 
-                /**
-                 * An existing field keeps its identity: renaming or retyping it
-                 * would orphan the values products store under its code, and the
-                 * single-field endpoint refuses both, so this path does too.
-                 */
-                $this->associationTypeFieldRepository->update(Arr::except($fieldData, ['association_type_id', 'code', 'type']), $resolvedId);
+                $this->associationTypeFieldRepository->update(array_merge($fieldData, [
+                    'association_type_id' => $associationType->id,
+                ]), $resolvedId);
             }
 
             return $associationType;

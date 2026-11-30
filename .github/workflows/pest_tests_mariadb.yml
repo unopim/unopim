@@ -1,9 +1,7 @@
 name: Pest Tests (MariaDB)
 
-# A pull request gets the fast signal (code style, static analysis, translations
-# and Pest on MySQL); the full database matrix and the end-to-end suite run in
-# the merge queue and on the release lines, so they gate every merge without
-# holding up review.
+# Every pull request runs the full database matrix and the end-to-end suite, so
+# nothing reaches a release line without passing them.
 on:
   push:
     branches: [master, '3.0', '3.x']
@@ -20,7 +18,7 @@ permissions:
 
 jobs:
   pest-mariadb:
-    if: github.repository == 'unopim/unopim' && github.event_name != 'pull_request'
+    if: github.repository == 'unopim/unopim'
     runs-on: ubuntu-24.04
     name: Pest Tests (MariaDB ${{ matrix.mariadb }})
     strategy:
@@ -44,7 +42,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -66,7 +64,7 @@ jobs:
           composer-options: "--optimize-autoloader"
 
       - name: Setup Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
 
@@ -111,17 +109,3 @@ jobs:
           name: pest-mariadb-${{ matrix.mariadb }}-teamcity
           path: pest-teamcity.log
           if-no-files-found: ignore
-
-  # A skipped matrix job reports its check under the unexpanded name, which can
-  # never satisfy a required check. This stand-in reports the expanded names on
-  # a pull request so it can enter the merge queue, where the real job runs.
-  pest-mariadb-pull-request:
-    if: github.repository == 'unopim/unopim' && github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    name: Pest Tests (MariaDB ${{ matrix.mariadb }})
-    strategy:
-      matrix:
-        mariadb: ['10.11', '11.8']
-    steps:
-      - name: Defer to the merge queue
-        run: echo "::notice::Pest on MariaDB runs in the merge queue and on the release lines."

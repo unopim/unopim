@@ -47,11 +47,11 @@ class SimpleProductController extends ProductController
         try {
             $product = $this->findProductOr404($code);
 
-            Event::dispatch('catalog.product.delete.before', $code);
+            Event::dispatch('catalog.product.delete.before', $product->id);
 
             $product->delete();
 
-            Event::dispatch('catalog.product.delete.after', $code);
+            Event::dispatch('catalog.product.delete.after', $product->id);
 
             return response()->json([
                 'success' => true,
@@ -96,7 +96,7 @@ class SimpleProductController extends ProductController
 
             $this->validateRichAssociationsBeforeCreate($data);
 
-            if ($data['parent']) {
+            if (! empty($data['parent'])) {
                 $data[AbstractType::PRODUCT_VALUES_KEY][AbstractType::COMMON_VALUES_KEY] = array_merge(
                     $data[AbstractType::PRODUCT_VALUES_KEY][AbstractType::COMMON_VALUES_KEY],
                     ($data['variant']['attributes'] ?? [])

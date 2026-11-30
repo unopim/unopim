@@ -144,6 +144,40 @@
                                         :checked="(bool) $selectedOption"
                                     />
                                 </x-admin::form.control-group>
+
+                                @if (in_array($attribute->type, ['text', 'textarea']))
+                                    <x-admin::form.control-group>
+                                        <x-admin::form.control-group.label>
+                                            @lang('admin::app.catalog.attributes.create.enable-templates')
+                                        </x-admin::form.control-group.label>
+
+                                        <input
+                                            type="hidden"
+                                            name="enable_templates"
+                                            value="0"
+                                        />
+
+                                        <x-admin::form.control-group.control
+                                            type="switch"
+                                            id="enable_templates"
+                                            name="enable_templates"
+                                            :value="1"
+                                            v-model="enableTemplates"
+                                            ::checked="enableTemplates"
+                                            ::disabled="! templatesSupported"
+                                            :label="trans('admin::app.catalog.attributes.create.enable-templates')"
+                                        />
+
+                                        <p
+                                            v-if="! templatesSupported"
+                                            class="mt-1 text-xs text-gray-500 dark:text-gray-400"
+                                        >
+                                            @lang('admin::app.catalog.attributes.create.templates-unsupported')
+                                        </p>
+
+                                        <x-admin::form.control-group.error control-name="enable_templates" />
+                                    </x-admin::form.control-group>
+                                @endif
                         </div>
 
                         {!! view_render_event('unopim.admin.catalog.attributes.edit.card.label.after', ['attribute' => $attribute]) !!}
@@ -739,15 +773,19 @@
                     return {
                         showSwatch: {{ in_array($attribute->type, ['select', 'multiselect']) ? 'true' : 'false' }},
 
-                        swatchType: "{{ $attribute->swatch_type == '' ? 'text' : $attribute->swatch_type }}",
+                        swatchType: {!! json_encode($attribute->swatch_type == '' ? 'text' : (string) $attribute->swatch_type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
-                        selectedSwatchType: "{{ $attribute->swatch_type == '' ? 'text' : $attribute->swatch_type }}",
+                        selectedSwatchType: {!! json_encode($attribute->swatch_type == '' ? 'text' : (string) $attribute->swatch_type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
                         validationType: {!! json_encode((string) $attribute->validation, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
                         selectedValidationType: {!! json_encode((string) $attribute->validation, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
-                        selectedAttributeType: "{{ $attribute->type }}",
+                        selectedAttributeType: {!! json_encode((string) $attribute->type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
+
+                        isUnique: @json((bool) $attribute->is_unique),
+
+                        enableTemplates: @json((bool) (old('enable_templates') ?? $attribute->enable_templates)),
 
                         swatchValue: [
                             {
@@ -777,10 +815,21 @@
                     },
                     swatchType(value) {
                         this.selectedSwatchType = this.parseValue(value)?.id;
+                    },
+                    templatesSupported(supported) {
+                        if (! supported) {
+                            this.enableTemplates = false;
+                        }
                     }
                 },
 
                 computed: {
+                    templatesSupported() {
+                        return ['text', 'textarea'].includes(this.selectedAttributeType)
+                            && ['', 'none', null, undefined].includes(this.selectedValidationType)
+                            && ! this.isUnique;
+                    },
+
                     isSortable() {
                         return this.$refs.optionsDataGrid.applied.filters.columns.filter(
                             item => item.index === 'all' && item.value == ''

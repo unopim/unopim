@@ -31,7 +31,7 @@ it('keeps a stored regex pattern inside the value attribute of its edit control'
         ->toContain('value="'.e(BREAKOUT_REGEX_PATTERN).'"');
 })->with('regex pattern edit pages');
 
-it('renders a stored validation type ending in a backslash as one script string literal', function (string $url): void {
+it('renders stored type settings ending in a backslash as one script string literal', function (string $url): void {
     $this->loginAsAdmin();
 
     $html = get($url)->assertOk()->getContent();
@@ -52,3 +52,18 @@ it('renders a stored validation type ending in a backslash as one script string 
         ]),
     ],
 ]);
+
+it('renders a stored attribute type and swatch type ending in a backslash as one script string literal', function (): void {
+    $this->loginAsAdmin();
+
+    $attribute = Attribute::factory()->create(['type' => 'text']);
+
+    Attribute::query()->whereKey($attribute->id)->update(['type' => 'x\\', 'swatch_type' => 'y\\']);
+
+    $html = get(route('admin.catalog.attributes.edit', ['id' => $attribute->id]))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('selectedAttributeType: "x\\\\"')
+        ->toContain('swatchType: "y\\\\"')
+        ->toContain('selectedSwatchType: "y\\\\"');
+});

@@ -693,7 +693,7 @@
                     return {
                         showSwatch: {{ in_array($categoryField->type, ['select', 'checkbox', 'price', 'multiselect']) ? 'true' : 'false' }},
 
-                        swatchType: "{{ $categoryField->swatch_type == '' ? 'dropdown' : $categoryField->swatch_type }}",
+                        swatchType: {!! json_encode($categoryField->swatch_type == '' ? 'dropdown' : (string) $categoryField->swatch_type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
                         validationType: {!! json_encode((string) $categoryField->validation, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
