@@ -205,7 +205,7 @@ class AdminServiceProvider extends ServiceProvider
 
         $allowed = array_diff_key($allowed, $deniedByRoute);
 
-        $visibleKeys = array_diff(array_column($visible, 'key'), array_column($deniedByRoute, 'key'));
+        $visibleKeys = array_values(array_diff(array_column($visible, 'key'), array_column($deniedByRoute, 'key')));
 
         $allowedKeys = array_column($allowed, 'key');
 
