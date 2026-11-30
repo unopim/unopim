@@ -14,9 +14,7 @@ use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
-use Webkul\Attribute\Rules\SwatchTypes;
 use Webkul\Core\Repositories\LocaleRepository;
-use Webkul\Core\Rules\Code;
 use Webkul\Product\Repositories\ProductRepository;
 
 class AttributeController extends Controller
@@ -113,19 +111,9 @@ class AttributeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(AttributeForm $request, int $id): RedirectResponse
     {
-        $this->validate(request(), [
-            'code'        => ['required', 'unique:attributes,code,'.$id, new Code],
-            'type'        => 'required',
-            'swatch_type' => [
-                'required_if:type,select,multiselect',
-                'prohibited_unless:type,select,multiselect',
-                new SwatchTypes,
-            ],
-        ]);
-
-        $requestData = request()->except(['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique']);
+        $requestData = $request->except(['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique']);
 
         if (empty($requestData['ai_translate'])) {
             $requestData['ai_translate'] = self::AI_TRANSLATE_DISABLED;
