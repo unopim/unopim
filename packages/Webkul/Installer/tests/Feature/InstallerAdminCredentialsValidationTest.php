@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Testing\TestResponse;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\EnvironmentManager;
 
@@ -62,7 +63,7 @@ afterEach(function () {
 /**
  * Post the admin credentials to one of the two entry points and return the response with its error key prefix.
  *
- * @return array{0: \Illuminate\Testing\TestResponse, 1: string}
+ * @return array{0: TestResponse, 1: string}
  */
 function postAdminCredentials(string $endpoint, array $admin): array
 {
