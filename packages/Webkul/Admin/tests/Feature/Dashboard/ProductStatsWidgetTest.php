@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Helpers\Dashboard;
+use Webkul\Core\Models\ChannelProxy;
 use Webkul\Product\Models\Product;
 
 beforeEach(function () {
@@ -92,4 +94,41 @@ it('does not count a bare configurable without variants in withVariants', functi
 
     // The count must not move when a configurable has no child rows.
     expect($stats['withVariants'])->toBe($baseline);
+});
+
+it('counts only fully complete products in the enriched stats by when their score last changed', function () {
+    $channel = ChannelProxy::first();
+    $locales = $channel->locales()->take(2)->get();
+
+    $seed = function (array $scores, $updatedAt) use ($channel, $locales): void {
+        $product = Product::factory()->create();
+
+        DB::table('product_completeness')->where('product_id', $product->id)->delete();
+
+        foreach ($locales as $index => $locale) {
+            DB::table('product_completeness')->insert([
+                'product_id'    => $product->id,
+                'channel_id'    => $channel->id,
+                'locale_id'     => $locale->id,
+                'score'         => $scores[$index] ?? $scores[0],
+                'missing_count' => ($scores[$index] ?? $scores[0]) === 100 ? 0 : 1,
+                'created_at'    => $updatedAt,
+                'updated_at'    => $updatedAt,
+            ]);
+        }
+    };
+
+    $baseline = app(Dashboard::class)->getProductStats();
+
+    $seed([100], now()->subDay());
+    $seed([100], now()->subDays(2));
+    $seed([100, 60], now()->subDay());
+    $seed([40], now()->subDay());
+    $seed([100], now()->subDays(10));
+
+    Cache::forget('dashboard.product_stats');
+    $stats = app(Dashboard::class)->getProductStats();
+
+    expect($stats['enrichedThisWeek'])->toBe($baseline['enrichedThisWeek'] + 2)
+        ->and($stats['enrichedLastWeek'])->toBe($baseline['enrichedLastWeek'] + 1);
 });

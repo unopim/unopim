@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Helpers;
 
+use DateTimeInterface;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -204,15 +205,8 @@ class Dashboard
             $enrichedLastWeek = 0;
 
             if (Schema::hasTable('product_completeness')) {
-                $enrichedThisWeek = DB::table('product_completeness')
-                    ->where('updated_at', '>=', now()->subDays(7))
-                    ->distinct()
-                    ->count('product_id');
-
-                $enrichedLastWeek = DB::table('product_completeness')
-                    ->whereBetween('updated_at', [now()->subDays(14), now()->subDays(7)])
-                    ->distinct()
-                    ->count('product_id');
+                $enrichedThisWeek = $this->countEnrichedProducts(now()->subDays(7));
+                $enrichedLastWeek = $this->countEnrichedProducts(now()->subDays(14), now()->subDays(7));
             }
 
             return [
@@ -231,6 +225,24 @@ class Dashboard
                 'enrichedLastWeek'  => $enrichedLastWeek,
             ];
         });
+    }
+
+    /**
+     * Count products scored 100 in every channel and locale whose latest score change falls in the window.
+     */
+    protected function countEnrichedProducts(DateTimeInterface $from, ?DateTimeInterface $to = null): int
+    {
+        $enriched = DB::table('product_completeness')
+            ->select('product_id')
+            ->groupBy('product_id')
+            ->havingRaw('MIN(score) = 100')
+            ->havingRaw('MAX(updated_at) >= ?', [$from]);
+
+        if ($to) {
+            $enriched->havingRaw('MAX(updated_at) < ?', [$to]);
+        }
+
+        return DB::query()->fromSub($enriched, 'enriched_products')->count();
     }
 
     /**
