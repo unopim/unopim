@@ -20,7 +20,7 @@ function recordingWriter(): object
     {
         public array $rows = [];
 
-        public function addRow($row): void
+        public function addRow(Row $row): void
         {
             $this->rows[] = array_map(fn (Cell $cell): mixed => $cell->getValue(), $row->cells);
         }
