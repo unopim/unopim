@@ -1299,7 +1299,10 @@
                                 aria-hidden="true"
                             ></span>
 
-                            <span v-text="optionLabel(option)"></span>
+                            <v-select-option-label
+                                :option="option"
+                                :label-by="labelBy"
+                            ></v-select-option-label>
                         </div>
                     </template>
                 @endisset
@@ -1699,14 +1702,6 @@
                     }
 
                     return this.selectedValue.some((selected) => selected?.[this.trackBy] === option?.[this.trackBy]);
-                },
-
-                optionLabel(option) {
-                    if (option?.isTag) {
-                        return option.label;
-                    }
-
-                    return option?.[this.labelBy] ?? option?.[this.trackBy] ?? '';
                 },
 
                 previewImage(option) {
