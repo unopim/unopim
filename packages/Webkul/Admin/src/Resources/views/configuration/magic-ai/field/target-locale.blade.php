@@ -85,11 +85,8 @@
                     }
                 });
                 this.$emitter.on('config-target-channel-changed', (data) => {
-                    if (data) {
-                        const parsedData = JSON.parse(data).id;
-                        this.channelTarget = parsedData;
-                        this.fetchlocales(true);
-                    }
+                    this.channelTarget = data ? JSON.parse(data)?.id ?? null : null;
+                    this.fetchlocales(true);
                 });
 
             },
@@ -97,7 +94,8 @@
             methods: {
                 fetchlocales(resetSelection = false) {
                     if (! this.channelTarget) {
-                        this.localeOption = '[]';
+                        this.localeOption = null;
+                        this.selectedTargets = '';
 
                         return;
                     }
@@ -114,6 +112,10 @@
                             }
                         })
                         .then((response) => {
+                            if (channelId !== this.channelTarget) {
+                                return;
+                            }
+
                             let options = [];
                             if (this.sourceChannel === this.channelTarget) {
                                 options = response.data?.locales.filter(option => option.id != this.localeSource);
