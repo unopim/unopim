@@ -27,6 +27,8 @@
 - The AI category tree tool can be scoped to a family and ranks categories by relevance at any depth.
 - AI agent extensions can register result cards, composer controls and tool decorators.
 - The Add Attribute modal now collects the measurement family and unit for a measurement type and saves them on create, so the attribute is ready to use without a follow-up edit and no longer flashes the "family and unit required" warning.
+- Text, textarea and rich text attributes can hold dynamic templates: turn on Enable Templates on the attribute and write attribute codes with optional filters in double curly braces, such as `{{ name | upper }}`. The product keeps the template and the edit form shows it with help, autocomplete and a preview; fields a variant inherits show the preview. Every other output shows the rendered value for its channel and locale: the product grid and its quick export, product exports, the REST API, Elasticsearch, webhooks, product passports, Magic AI prompts, and the AI agent's product details, chat exports and embeddings. Magic AI translations translate the template itself. Re-importing an export replaces a template with its rendered text.
+- The REST API product endpoints return rendered template values. Pass `render_templates=0` to read the stored templates, and `channel` or `locale` to set the channel or locale for values that are not scoped to one; an unknown channel or an inactive locale returns 422.
 
 ## Improvements
 
@@ -35,6 +37,7 @@
 - Admin AJAX navigation replays page scripts through a `<script>` element instead of `new Function()`, so a nonce-based Content Security Policy can apply without `unsafe-eval`.
 - The Docker Elasticsearch readiness probe authenticates with the configured credentials, passes them on stdin rather than in the process arguments, and is time-boxed.
 - Compatible with `laravel/framework` 13.37 and `laravel/ai` 1.2.
+- Product imports and `php artisan unopim:product:index` index the values a variant inherits from its parent, as saving a product already did, so Elasticsearch search and filters match them.
 
 ## Bug fixes
 
