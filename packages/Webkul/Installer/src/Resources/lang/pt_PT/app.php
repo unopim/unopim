@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count registo(s) receberam a primeira versão do histórico.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Atualização do UnoPim',
         'complete'              => 'Atualização concluída. A aplicação está novamente online.',

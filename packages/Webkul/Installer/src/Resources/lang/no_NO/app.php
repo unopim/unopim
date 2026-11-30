@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count post(er) har fått sin første historikkversjon.',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim-oppgradering',
         'complete'              => 'Oppgraderingen er fullført. Applikasjonen er tilbake på nett.',

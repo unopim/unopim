@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count record hanno ricevuto la prima versione della cronologia.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Aggiornamento di UnoPim',
         'complete'              => 'Aggiornamento completato. L\'applicazione è di nuovo online.',

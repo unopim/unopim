@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count kayıt ilk geçmiş sürümünü aldı.',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim yükseltmesi',
         'complete'              => 'Yükseltme tamamlandı. Uygulama yeniden çevrimiçi.',

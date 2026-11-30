@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count record(s) hebben hun eerste geschiedenisversie gekregen.',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim-upgrade',
         'complete'              => 'Upgrade voltooid. De applicatie is weer online.',

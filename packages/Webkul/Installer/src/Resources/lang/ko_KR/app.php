@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count개의 레코드에 첫 번째 기록 버전이 생성되었습니다.',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim 업그레이드',
         'complete'              => '업그레이드가 완료되었습니다. 애플리케이션이 다시 온라인 상태입니다.',

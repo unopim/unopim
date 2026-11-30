@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count 条记录已生成第一个历史版本。',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim 升级',
         'complete'              => '升级完成。应用已重新上线。',

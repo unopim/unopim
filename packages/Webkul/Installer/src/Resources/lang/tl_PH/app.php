@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count record ang nakatanggap ng kanilang unang bersyon ng kasaysayan.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Pag-upgrade ng UnoPim',
         'complete'              => 'Tapos na ang pag-upgrade. Muling online ang aplikasyon.',

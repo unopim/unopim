@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count 筆記錄已產生第一個歷史版本。',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim 升級',
         'complete'              => '升級完成。應用程式已重新上線。',

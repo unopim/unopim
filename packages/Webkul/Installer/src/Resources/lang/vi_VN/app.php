@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count bản ghi đã nhận phiên bản lịch sử đầu tiên.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Nâng cấp UnoPim',
         'complete'              => 'Nâng cấp hoàn tất. Ứng dụng đã hoạt động trở lại.',

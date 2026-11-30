@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count enregistrement(s) ont reçu leur première version d\'historique.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Mise à niveau d\'UnoPim',
         'complete'              => 'Mise à niveau terminée. L\'application est de nouveau en ligne.',

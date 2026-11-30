@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count 件のレコードに最初の履歴バージョンが記録されました。',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim のアップグレード',
         'complete'              => 'アップグレードが完了しました。アプリケーションはオンラインに復帰しました。',

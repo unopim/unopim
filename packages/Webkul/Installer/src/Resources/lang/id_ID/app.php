@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count catatan menerima versi riwayat pertamanya.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Peningkatan UnoPim',
         'complete'              => 'Peningkatan selesai. Aplikasi kembali daring.',

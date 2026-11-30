@@ -4,6 +4,7 @@ namespace Webkul\Installer\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Webkul\AiAgent\Database\Seeders\AgenticPimConfigSeeder;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Database\Seeders\Attribute\DatabaseSeeder as AttributeSeeder;
 use Webkul\Installer\Database\Seeders\Category\DatabaseSeeder as CategorySeeder;
 use Webkul\Installer\Database\Seeders\Core\DatabaseSeeder as CoreSeeder;
@@ -15,7 +16,7 @@ use Webkul\Measurement\Database\Seeders\MeasurementFamilySeeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the application's database, then give the seeded entities their first history version.
      *
      * @param  array  $parameters
      */
@@ -29,5 +30,7 @@ class DatabaseSeeder extends Seeder
         $this->call(MagicAiPromptSeeder::class, false, ['parameters' => $parameters]);
         $this->call(MagicAISystemPromptSeeder::class, false, ['parameters' => $parameters]);
         $this->call(AgenticPimConfigSeeder::class);
+
+        app(BaselineHistory::class)->recordMissing();
     }
 }

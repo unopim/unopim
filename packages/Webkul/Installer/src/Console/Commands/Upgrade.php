@@ -188,6 +188,8 @@ class Upgrade extends Command
 
             $this->runStep('migrate', ['--force' => true]);
 
+            $this->runStep('unopim:history:baseline');
+
             $this->runStep('storage:link', ['--relative' => true]);
 
             $this->runStep('optimize:clear');

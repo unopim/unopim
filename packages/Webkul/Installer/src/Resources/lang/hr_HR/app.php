@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count zapis(a) dobilo je svoju prvu verziju povijesti.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Nadogradnja UnoPima',
         'complete'              => 'Nadogradnja je dovršena. Aplikacija je ponovno dostupna.',

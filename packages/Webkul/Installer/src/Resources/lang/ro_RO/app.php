@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count înregistrare/înregistrări au primit prima versiune din istoric.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Actualizare UnoPim',
         'complete'              => 'Actualizare finalizată. Aplicația este din nou online.',

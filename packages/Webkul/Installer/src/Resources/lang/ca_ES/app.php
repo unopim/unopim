@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count registre(s) han rebut la seva primera versió a l\'historial.',
+    ],
+
     'upgrade' => [
         'title'                 => 'Actualització d\'UnoPim',
         'complete'              => 'Actualització completada. L\'aplicació torna a estar en línia.',

@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count tietue(tta) sai ensimmäisen historiaversionsa.',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPimin päivitys',
         'complete'              => 'Päivitys valmis. Sovellus on jälleen käytettävissä.',

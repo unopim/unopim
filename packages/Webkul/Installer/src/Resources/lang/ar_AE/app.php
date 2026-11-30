@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => 'حصل :count سجل على أول إصدار في السجل التاريخي.',
+    ],
+
     'upgrade' => [
         'title'                 => 'ترقية UnoPim',
         'complete'              => 'اكتملت الترقية. عاد التطبيق إلى العمل.',

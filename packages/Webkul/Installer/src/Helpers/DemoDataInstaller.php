@@ -9,6 +9,7 @@ use Throwable;
 use Webkul\Completeness\Console\RecalculateCompletenessCommand;
 use Webkul\ElasticSearch\Console\Command\CategoryIndexer;
 use Webkul\ElasticSearch\Console\Command\ProductIndexer;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Database\Seeders\Demo\DemoAssociationSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoAttributeSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoCategorySeeder;
@@ -90,6 +91,9 @@ class DemoDataInstaller
 
             $report('Seeding import and export profiles...');
             resolve(DemoJobSeeder::class)->run();
+
+            $report('Recording the first history version of the demo data...');
+            resolve(BaselineHistory::class)->recordMissing();
 
             if ($large) {
                 $report('Padding the catalog for scale testing...');

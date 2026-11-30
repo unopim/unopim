@@ -114,6 +114,10 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded' => ':count Datensatz/Datensätze haben ihre erste Verlaufsversion erhalten.',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim-Upgrade',
         'complete'              => 'Upgrade abgeschlossen. Die Anwendung ist wieder online.',
