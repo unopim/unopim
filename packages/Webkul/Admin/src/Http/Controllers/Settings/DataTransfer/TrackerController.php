@@ -157,7 +157,7 @@ class TrackerController extends Controller
                     return $disk->download($jobTrack->file_path);
                 }
             }
-        } catch (FilesystemException $e) {
+        } catch (FilesystemException) {
             abort(404);
         }
 
@@ -228,7 +228,7 @@ class TrackerController extends Controller
 
         try {
             $files = $disk->allFiles($folderPath);
-        } catch (FilesystemException $e) {
+        } catch (FilesystemException) {
             abort(404, trans('admin::app.settings.data-transfer.tracker.nothing-to-archive'));
         }
 
