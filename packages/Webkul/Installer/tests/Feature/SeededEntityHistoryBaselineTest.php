@@ -72,6 +72,9 @@ it('does not add history to entities that already have it or when the seeder run
     $this->seed(InstallerSeeder::class);
 
     $group = AttributeGroup::query()->where('code', 'general')->firstOrFail();
+
+    $this->travel(1)->minute();
+
     $group->translate('en_US')->update(['name' => 'General Information']);
 
     $before = DB::table('audits')->count();
