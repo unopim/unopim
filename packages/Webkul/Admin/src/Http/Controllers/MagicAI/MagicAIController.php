@@ -428,11 +428,10 @@ class MagicAIController extends Controller
 
         foreach ($targetLocales as $locale) {
             $p = $this->translationInstruction($field, $locale);
-            $prompt = $this->promptService->getPrompt(
+            $prompt = $this->promptService->getSourcePrompt(
                 $p,
                 $request->validated('resource_id'),
-                $request->validated('resource_type'),
-                renderTemplates: false,
+                $request->validated('resource_type')
             );
 
             $response = $magicAi
@@ -530,11 +529,10 @@ class MagicAIController extends Controller
 
                 $p = $this->translationInstruction($field, $locale);
 
-                $prompt = $this->promptService->getPrompt(
+                $prompt = $this->promptService->getSourcePrompt(
                     $p,
                     $request->validated('resource_id'),
-                    $request->validated('resource_type'),
-                    renderTemplates: false,
+                    $request->validated('resource_type')
                 );
 
                 $response = $magicAi

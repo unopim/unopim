@@ -36,7 +36,7 @@ it('keeps the template source when the prompt does not render templates', functi
         'tpl_ai_title' => '{{ tpl_ai_name | upper }} deal',
     ]]]);
 
-    expect(app(Prompt::class)->getPrompt('Translate @tpl_ai_title', $product->id, 'product', renderTemplates: false))
+    expect(app(Prompt::class)->getSourcePrompt('Translate @tpl_ai_title', $product->id, 'product'))
         ->toBe('Translate {{ tpl_ai_name | upper }} deal');
 });
 

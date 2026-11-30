@@ -36,7 +36,20 @@ class ProductPrompt extends AbstractPrompt
     /**
      * Replaces placeholders in the prompt with product attribute values.
      */
-    public function updatePrompt(string $prompt, int $productId, bool $renderTemplates = true): string
+    public function updatePrompt(string $prompt, int $productId): string
+    {
+        return $this->replacePlaceholders($prompt, $productId, true);
+    }
+
+    /**
+     * Replaces placeholders in the prompt with product attribute values, keeping template sources.
+     */
+    public function updateSourcePrompt(string $prompt, int $productId): string
+    {
+        return $this->replacePlaceholders($prompt, $productId, false);
+    }
+
+    private function replacePlaceholders(string $prompt, int $productId, bool $renderTemplates): string
     {
         $product = $this->getProductById($productId);
 
