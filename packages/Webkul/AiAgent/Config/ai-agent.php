@@ -134,14 +134,6 @@ return [
         'min_input_window' => (int) env('AI_AGENT_MIN_INPUT_WINDOW', 1024),
     ],
 
-    /**
-     * How long the models a provider serves are cached per platform, in seconds.
-     *
-     * The generate and edit image tools use only models the provider still
-     * lists, so a model it shuts down drops out once the cache expires, or at
-     * once when a call fails. An unreachable provider is asked again after
-     * `retry_after` seconds; until then the platform's saved models are used.
-     */
     'model_catalog' => [
         'cache_ttl'   => (int) env('AI_AGENT_MODEL_CATALOG_CACHE_TTL', 21600),
         'retry_after' => (int) env('AI_AGENT_MODEL_CATALOG_RETRY_AFTER', 300),
