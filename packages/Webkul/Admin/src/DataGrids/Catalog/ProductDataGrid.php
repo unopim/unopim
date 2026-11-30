@@ -1443,13 +1443,13 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
      * to `VariantValueResolver::resolveBatch()` -- shared with the AdminApi
      * and export paths so there is one merge implementation, not several.
      *
-     * @param  string  $valuesKey  Property holding the row's stored values: `raw_values` for
-     *                             the grid page, `values` for the export rows.
+     * `$valuesKey` is `raw_values` for grid page rows and `values` for export rows.
+     *
      * @return array<int, array>
      */
     protected function resolveMergedValuesForPage(iterable $records, string $valuesKey = 'raw_values'): array
     {
-        $rows = collect($records)->map(fn ($record) => [
+        $rows = collect($records)->map(fn (object $record): array => [
             'id'        => $record->product_id,
             'parent_id' => $record->parent_id ?? null,
             'values'    => $record->{$valuesKey} ?? null,
