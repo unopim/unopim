@@ -29,7 +29,7 @@ test.describe('Attribute Group Import', () => {
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('domcontentloaded');
 
-        const itemRow = adminPage.locator('div', { hasText: importCode });
+        const itemRow = adminPage.locator('.row', { hasText: importCode });
         await itemRow.locator('span[title="Delete"]').first().click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
 
