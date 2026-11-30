@@ -326,7 +326,8 @@ it('masks every credential a URL may carry', function (string $url, string $expe
     'several values'         => ['https://example.com/hook?a=1&secret=2', 'https://example.com/MASK?a=MASK&secret=MASK'],
     'value without key'      => ['https://example.com/hook?=abc', 'https://example.com/MASK?=MASK'],
     'item without value'     => ['https://example.com/?abc123secret&debug', 'https://example.com/?MASK&MASK'],
-    'everything'             => ['http://u:p@example.com:8080/a/b?key=v#part', 'http://MASK@example.com:8080/MASK/MASK?key=MASK#part'],
+    'everything'             => ['http://u:p@example.com:8080/a/b?key=v#part', 'http://MASK@example.com:8080/MASK/MASK?key=MASK#MASK'],
+    'fragment token'         => ['https://example.com/#access_token=abc123', 'https://example.com/#MASK'],
     'chat path token'        => ['https://chat.example.com/services/T0A1B2C3D/B0E4F5G6H/Xy12AbCdEf34GhIjKl56MnOp', 'https://chat.example.com/MASK/MASK/MASK/MASK'],
     'id and token path'      => ['https://example.com/api/webhooks/123456789012345678/AbCdEf_12-GhIjKlMnOpQrStUvWxYz0123456789', 'https://example.com/MASK/MASK/MASK/MASK'],
     'uuid path segment'      => ['https://example.com/hook/0f8fad5b-d9cb-469f-a165-70867728950e/', 'https://example.com/MASK/MASK/'],
@@ -336,12 +337,13 @@ it('masks every credential a URL may carry', function (string $url, string $expe
     'not an absolute url'    => ['example.com/hook/secret', 'MASK'],
 ]);
 
-it('leaves the scheme, host, port and fragment of a URL readable', function (mixed $url): void {
+it('leaves the scheme, host, port and an empty fragment of a URL readable', function (mixed $url): void {
     expect(Webhook::maskUrl($url))->toBe($url);
 })->with([
     'host only'         => ['https://8.8.8.8'],
     'root path'         => ['https://8.8.8.8/'],
-    'port and fragment' => ['https://example.com:8443/#part'],
+    'port'              => ['https://example.com:8443/'],
+    'empty fragment'    => ['https://example.com/#'],
     'empty query'       => ['https://example.com/?'],
     'token-like host'   => ['https://wh824cd96eb956450f94.free.beeceptor.com/'],
     'null'              => [null],

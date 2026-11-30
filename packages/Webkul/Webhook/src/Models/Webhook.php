@@ -92,9 +92,9 @@ class Webhook extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Mask everything in a URL that can carry a credential: userinfo, every path segment and every query value.
+     * Mask everything in a URL that can carry a credential: userinfo, every path segment, every query value and the fragment.
      *
-     * Scheme, host, port, query keys and the fragment stay readable. A string that is not an absolute URL is masked whole.
+     * Scheme, host, port and query keys stay readable. A string that is not an absolute URL is masked whole.
      */
     public static function maskUrl(mixed $url): mixed
     {
@@ -111,7 +111,15 @@ class Webhook extends Model implements HistoryAuditable, PresentableHistoryInter
             .$parts[3]
             .preg_replace('#[^/]+#', self::MASKED_VALUE, $parts[4])
             .static::maskQuery($parts[5] ?? '')
-            .($parts[6] ?? '');
+            .static::maskFragment($parts[6] ?? '');
+    }
+
+    /**
+     * Mask a non-empty URL fragment whole, since it can carry a token.
+     */
+    protected static function maskFragment(string $fragment): string
+    {
+        return in_array($fragment, ['', '#'], true) ? $fragment : '#'.self::MASKED_VALUE;
     }
 
     /**
