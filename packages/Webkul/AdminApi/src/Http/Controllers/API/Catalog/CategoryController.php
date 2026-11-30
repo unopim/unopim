@@ -11,7 +11,7 @@ use Webkul\AdminApi\Http\Controllers\API\ApiController;
 use Webkul\AdminApi\Http\Requests\Catalog\PartialUpdateCategoryRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreCategoryRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateCategoryRequest;
-use Webkul\Category\Models\Category;
+use Webkul\Category\Contracts\Category;
 use Webkul\Category\Repositories\CategoryFieldRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Category\Validator\Catalog\CategoryValidator;
@@ -257,11 +257,6 @@ class CategoryController extends ApiController
     }
 
     /**
-     * Retrieves the ID of a category based on its code.
-     *
-     * @return int|null The ID of the category if found, otherwise null.
-     */
-    /**
      * Turn the request's `parent` code into `parent_id`, leaving it out when the request sends no parent.
      *
      * Answers 422 when the category would become its own parent or a child of one of its descendants,
@@ -286,6 +281,11 @@ class CategoryController extends ApiController
         return null;
     }
 
+    /**
+     * Retrieves the ID of a category based on its code.
+     *
+     * @return int|null The ID of the category if found, otherwise null.
+     */
     private function getParentIdByCode(?string $code)
     {
         if ($code === null || $code === '') {
