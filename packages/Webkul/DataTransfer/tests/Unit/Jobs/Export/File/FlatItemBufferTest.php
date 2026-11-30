@@ -1,6 +1,7 @@
 <?php
 
 use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Row;
 use Webkul\DataTransfer\Jobs\Export\File\FlatItemBuffer;
 
 function bufferProp(object $buffer, string $property, mixed $value): void
