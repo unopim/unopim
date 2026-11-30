@@ -90,6 +90,8 @@ function optionalVariantStructureSource(array $rows): AbstractSource
         private array $lines;
 
         /**
+         * Keep the rows behind a header line built from their column names.
+         *
          * @param  array<int, array<string, string>>  $rows
          */
         public function __construct(array $rows)

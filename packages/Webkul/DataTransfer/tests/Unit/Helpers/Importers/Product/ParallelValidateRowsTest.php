@@ -49,12 +49,23 @@ function parallelValidationImporter(array $badSkus, ?string $faultySku = null, s
 {
     return new class($badSkus, $faultySku, $fault) extends Importer
     {
+        /**
+         * @var array<int, string>
+         */
         public array $parentValidatedSkus = [];
 
+        /**
+         * @var array<int, string>
+         */
         public array $invalidSkus = [];
 
         protected int $parentPid;
 
+        /**
+         * Create the importer with the skus it rejects and the fault to raise in a worker.
+         *
+         * @param  array<int, string>  $badSkus
+         */
         public function __construct(
             public array $badSkus,
             public ?string $faultySku,
@@ -64,6 +75,11 @@ function parallelValidationImporter(array $badSkus, ?string $faultySku = null, s
             $this->import = (new JobTrack)->forceFill(['id' => 0]);
         }
 
+        /**
+         * Record the row as validated, raise the configured fault in a worker, and reject bad skus.
+         *
+         * @param  array<string, mixed>  $rowData
+         */
         public function validateRow(array $rowData, int $rowNumber): bool
         {
             $inWorker = getmypid() !== $this->parentPid;
@@ -90,11 +106,17 @@ function parallelValidationImporter(array $badSkus, ?string $faultySku = null, s
             return $valid;
         }
 
+        /**
+         * Number of rows counted as processed.
+         */
         public function processedRows(): int
         {
             return $this->processedRowsCount;
         }
 
+        /**
+         * Number of rows marked as validated.
+         */
         public function validatedRowCount(): int
         {
             return count($this->validatedRows);
@@ -111,6 +133,9 @@ function parallelValidationShortReadingSource(string $fileName, int $stopAtRow):
     {
         protected int $parentPid;
 
+        /**
+         * Open the CSV and remember the parent process.
+         */
         public function __construct(string $fileName, protected int $stopAtRow)
         {
             parent::__construct($fileName, ',');
@@ -118,6 +143,9 @@ function parallelValidationShortReadingSource(string $fileName, int $stopAtRow):
             $this->parentPid = getmypid();
         }
 
+        /**
+         * Move to the next row, ending early in a forked reader.
+         */
         public function next(): void
         {
             parent::next();
@@ -140,6 +168,9 @@ function parallelValidationSharedHandleSource(string $fileName): CSV
 
         protected bool $reopened = false;
 
+        /**
+         * Open the CSV and remember the parent process.
+         */
         public function __construct(string $fileName)
         {
             parent::__construct($fileName, ',');
@@ -147,6 +178,9 @@ function parallelValidationSharedHandleSource(string $fileName): CSV
             $this->parentPid = getmypid();
         }
 
+        /**
+         * Reopen the file and note that it was reopened.
+         */
         public function reopen(): void
         {
             parent::reopen();
@@ -154,6 +188,9 @@ function parallelValidationSharedHandleSource(string $fileName): CSV
             $this->reopened = true;
         }
 
+        /**
+         * Move to the next row, ending at once in a forked reader that did not reopen.
+         */
         public function next(): void
         {
             parent::next();
