@@ -18,10 +18,12 @@ it('reports a changed template with its rendered old and new values', function (
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
     ]]]);
 
-    $product->update(['values' => ['common' => [
+    $product->values = ['common' => [
         'tpl_wh_name'  => 'Lamp',
         'tpl_wh_title' => '{{ tpl_wh_name | upper }} deal',
-    ]]]);
+    ]];
+
+    $product->save();
 
     $changes = app(WebhookService::class)->getProductChangesForWebhook($product);
 
@@ -36,10 +38,12 @@ it('reports a template whose output changed because a variable it reads changed'
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
     ]]]);
 
-    $product->update(['values' => ['common' => [
+    $product->values = ['common' => [
         'tpl_wh_name'  => 'Desk Lamp',
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
-    ]]]);
+    ]];
+
+    $product->save();
 
     $changes = app(WebhookService::class)->getProductChangesForWebhook($product);
 
@@ -53,10 +57,12 @@ it('reports nothing when a template source changes but its output does not', fun
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
     ]]]);
 
-    $product->update(['values' => ['common' => [
+    $product->values = ['common' => [
         'tpl_wh_name'  => 'lamp',
         'tpl_wh_title' => '{{ tpl_wh_name | lower }} deal',
-    ]]]);
+    ]];
+
+    $product->save();
 
     expect(app(WebhookService::class)->getProductChangesForWebhook($product))->toBe([]);
 });
@@ -80,7 +86,9 @@ it('renders a template of the variant with the values it inherits', function () 
         'values'    => ['common' => ['tpl_wh_title' => '{{ tpl_wh_name }} deal']],
     ]);
 
-    $variant->update(['values' => ['common' => ['tpl_wh_title' => '{{ tpl_wh_name | upper }} deal']]]);
+    $variant->values = ['common' => ['tpl_wh_title' => '{{ tpl_wh_name | upper }} deal']];
+
+    $variant->save();
 
     $changes = app(WebhookService::class)->getProductChangesForWebhook($variant);
 
@@ -99,7 +107,9 @@ it('does not report a template the variant only inherits', function () {
         'values'    => ['common' => ['tpl_wh_color' => 'Graphite']],
     ]);
 
-    $variant->update(['values' => ['common' => ['tpl_wh_color' => 'Silver']]]);
+    $variant->values = ['common' => ['tpl_wh_color' => 'Silver']];
+
+    $variant->save();
 
     $changes = app(WebhookService::class)->getProductChangesForWebhook($variant);
 
