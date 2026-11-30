@@ -86,6 +86,14 @@
                 });
                 this.$emitter.on('config-target-channel-changed', (data) => {
                     this.channelTarget = data ? JSON.parse(data)?.id ?? null : null;
+
+                    if (! this.channelTarget) {
+                        this.localeOption = null;
+                        this.selectedTargets = '';
+
+                        return;
+                    }
+
                     this.fetchlocales(true);
                 });
 
@@ -94,8 +102,7 @@
             methods: {
                 fetchlocales(resetSelection = false) {
                     if (! this.channelTarget) {
-                        this.localeOption = null;
-                        this.selectedTargets = '';
+                        this.localeOption = '[]';
 
                         return;
                     }

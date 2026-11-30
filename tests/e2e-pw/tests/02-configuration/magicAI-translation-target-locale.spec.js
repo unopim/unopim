@@ -4,27 +4,37 @@ const MAGIC_AI_CONFIG_URL = '/admin/magic-ai/settings';
 const TARGET_CHANNEL = 'general[magic_ai][translation][target_channel]';
 const TARGET_LOCALE = 'general[magic_ai][translation][target_locale]';
 
-async function chooseOption(page, fieldName, optionName) {
-  await page.locator(`[id="${fieldName}"]`).getByRole('combobox').click();
-  await page.getByRole('option', { name: optionName }).first().click();
-}
-
 test.describe('Magic AI translation — target locale follows the target channel', () => {
   test('hides the target locales when the target channel is cleared and shows them again when one is chosen', async ({ adminPage }) => {
     await adminPage.goto(MAGIC_AI_CONFIG_URL, { waitUntil: 'networkidle' });
 
-    const targetChannel = adminPage.locator(`[id="${TARGET_CHANNEL}"]`);
+    const channelSelect = adminPage.locator(`[id="${TARGET_CHANNEL}"]`).getByRole('combobox');
     const targetLocales = adminPage.locator(`[id="${TARGET_LOCALE}"]`);
 
-    await chooseOption(adminPage, TARGET_CHANNEL, 'Default');
+    const currentChannel = (await channelSelect.innerText()).trim();
+
+    await channelSelect.click();
+
+    const channelNames = (await adminPage.getByRole('option').allInnerTexts()).map((text) => text.split('\n')[0].trim());
+    const channelName = channelNames.find((name) => name && ! currentChannel.includes(name));
+
+    const toggleChannel = async () => {
+      if ((await channelSelect.getAttribute('aria-expanded')) !== 'true') {
+        await channelSelect.click();
+      }
+
+      await adminPage.getByRole('option', { name: channelName }).first().click();
+    };
+
+    await toggleChannel();
+    await expect(channelSelect).toContainText(channelName);
     await expect(targetLocales).toBeVisible();
 
-    await chooseOption(adminPage, TARGET_CHANNEL, 'Default');
-
-    await expect(targetChannel.getByRole('combobox')).not.toContainText('Default');
+    await toggleChannel();
+    await expect(channelSelect).not.toContainText(channelName);
     await expect(targetLocales).toBeHidden();
 
-    await chooseOption(adminPage, TARGET_CHANNEL, 'Default');
+    await toggleChannel();
     await expect(targetLocales).toBeVisible();
   });
 });
