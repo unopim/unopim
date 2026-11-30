@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Webkul\Core\Rules\AlphaNumericSpace;
 use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
@@ -162,7 +163,7 @@ class InstallerController extends Controller
         $label = fn (string $key): string => trans('installer::app.installer.index.create-administrator.'.$key);
 
         $validator = Validator::make($payload, [
-            $prefix.'admin'    => ['required', 'string', 'max:191', 'regex:/^[^<>&"]+$/u'],
+            $prefix.'admin'    => ['required', 'string', new AlphaNumericSpace],
             $prefix.'email'    => ['required', 'string', 'email:rfc', 'max:191', 'regex:/@[^@\s]+\.[^@\s]+$/'],
             $prefix.'password' => ['required', 'string', 'min:'.$passwordMin, 'max:72', new PasswordWithoutSurroundingWhitespace],
         ], [], [
