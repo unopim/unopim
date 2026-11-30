@@ -15,6 +15,7 @@ use Webkul\AiAgent\Chat\ToolRegistry;
 use Webkul\AiAgent\Chat\Tools\EstimateTokens;
 use Webkul\AiAgent\Services\BulkEnrichmentEstimator;
 use Webkul\Core\Models\CoreConfig;
+use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\Product\Models\Product;
 use Webkul\User\Models\Admin;
@@ -273,4 +274,18 @@ it('renders the estimate card as an info notice with its own buttons and no feed
     foreach (['title', 'action', 'products', 'usage', 'total', 'details', 'breakdown', 'sampled', 'measured', 'no-cost', 'confirm', 'cancel', 'confirmed', 'cancelled'] as $key) {
         expect(trans('ai-agent::app.widget.token-estimate.'.$key))->not->toBe('ai-agent::app.widget.token-estimate.'.$key);
     }
+});
+
+it('gives the settings form the switch on and the threshold at 10 with numeric limits when nothing is stored', function (): void {
+    CoreConfig::query()->whereIn('code', [BulkEnrichmentEstimator::ENABLED_CONFIG, BulkEnrichmentEstimator::THRESHOLD_CONFIG])->delete();
+
+    $repository = app(CoreConfigRepository::class);
+    $switch = core()->getConfigField(BulkEnrichmentEstimator::ENABLED_CONFIG);
+    $threshold = core()->getConfigField(BulkEnrichmentEstimator::THRESHOLD_CONFIG);
+
+    expect(core()->getConfigData(BulkEnrichmentEstimator::ENABLED_CONFIG) ?? $repository->getDefaultValue($switch))->toBe('1')
+        ->and(core()->getConfigData(BulkEnrichmentEstimator::THRESHOLD_CONFIG) ?? $repository->getDefaultValue($threshold))->toBe('10')
+        ->and($repository->getValidations($threshold))->toBe('integer|min_value:1|max_value:1000')
+        ->and(BulkEnrichmentEstimator::enabled())->toBeTrue()
+        ->and(BulkEnrichmentEstimator::threshold())->toBe(BulkEnrichmentEstimator::BULK_THRESHOLD);
 });

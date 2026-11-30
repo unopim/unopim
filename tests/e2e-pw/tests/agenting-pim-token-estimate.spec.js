@@ -231,19 +231,110 @@ test.describe('agenting pim bulk token estimate', () => {
 
     await page.context().clearCookies({ name: 'dark_mode' });
   });
+});
 
-  test('exposes the bulk estimate switch and threshold in the Agentic PIM settings', { tag: '@global-state' }, async ({ adminPageWithWidget: page }) => {
+test.describe.serial('agenting pim bulk estimate settings', { tag: '@global-state' }, () => {
+  /**
+   * @param {import('@playwright/test').Page} page
+   */
+  const fields = (page) => ({
+    toggle: page.getByRole('checkbox', { name: /Bulk AI Usage Estimate/ }),
+    threshold: page.getByRole('spinbutton', { name: 'Bulk Estimate Threshold' }),
+  });
+
+  /**
+   * Save the Magic AI settings form through its Save button, which appears once a field changes.
+   * @param {import('@playwright/test').Page} page
+   */
+  const save = async (page) => {
+    await expect(page.getByRole('button', { name: 'Save' }).first()).toBeVisible();
+    await Promise.all([
+      page.waitForResponse((response) => response.url().includes(MAGIC_AI_CONFIG_URL) && response.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Save' }).first().click(),
+    ]);
+    await page.waitForLoadState('domcontentloaded');
+  };
+
+  /**
+   * Put the switch and threshold back, through the same form, whatever a test left behind.
+   * @param {import('@playwright/test').Page} page
+   * @param {{ enabled: boolean, threshold: string }} original
+   */
+  const restore = async (page, original) => {
     await page.goto(MAGIC_AI_CONFIG_URL);
 
-    const toggle = page.getByRole('checkbox', { name: /Bulk AI Usage Estimate/ });
+    if ((await fields(page).threshold.inputValue()) !== original.threshold) {
+      await fields(page).threshold.fill(original.threshold);
+      await save(page);
+    }
 
-    await expect(toggle).toBeChecked();
-    await expect(page.getByRole('spinbutton', { name: 'Bulk Estimate Threshold' })).toHaveValue('10');
+    await setMagicAISection(page, 'agentic_pim', original.enabled, 'bulk_estimate_enabled');
+  };
 
-    await setMagicAISection(page, 'agentic_pim', false, 'bulk_estimate_enabled');
-    await expect(toggle).not.toBeChecked();
+  test('saves the switch off and on and keeps it across reloads', async ({ adminPage: page }) => {
+    await page.goto(MAGIC_AI_CONFIG_URL);
 
-    await setMagicAISection(page, 'agentic_pim', true, 'bulk_estimate_enabled');
-    await expect(toggle).toBeChecked();
+    const original = { enabled: await fields(page).toggle.isChecked(), threshold: await fields(page).threshold.inputValue() };
+
+    try {
+      await setMagicAISection(page, 'agentic_pim', true, 'bulk_estimate_enabled');
+      await expect(fields(page).toggle).toBeChecked();
+
+      await fields(page).toggle.locator('xpath=..').click();
+      await expect(fields(page).toggle).not.toBeChecked();
+      await save(page);
+
+      await page.reload();
+      await expect(fields(page).toggle).not.toBeChecked();
+
+      await fields(page).toggle.locator('xpath=..').click();
+      await save(page);
+
+      await page.reload();
+      await expect(fields(page).toggle).toBeChecked();
+    } finally {
+      await restore(page, original);
+    }
+  });
+
+  test('rejects an out of range or fractional threshold and keeps a valid one', async ({ adminPage: page }) => {
+    await page.goto(MAGIC_AI_CONFIG_URL);
+
+    const original = { enabled: await fields(page).toggle.isChecked(), threshold: await fields(page).threshold.inputValue() };
+
+    let saves = 0;
+
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().includes(MAGIC_AI_CONFIG_URL)) {
+        saves++;
+      }
+    });
+
+    try {
+      for (const [value, message] of [
+        ['0', 'The Bulk Estimate Threshold field must be 1 or more'],
+        ['1001', 'The Bulk Estimate Threshold field must be 1000 or less'],
+        ['2.5', 'The Bulk Estimate Threshold field must be an integer'],
+      ]) {
+        await page.goto(MAGIC_AI_CONFIG_URL);
+        await fields(page).threshold.fill(value);
+        await page.getByRole('button', { name: 'Save' }).first().click();
+
+        await expect(page.getByText(message, { exact: true })).toBeVisible();
+
+        await page.goto(MAGIC_AI_CONFIG_URL);
+        await expect(fields(page).threshold).toHaveValue(original.threshold);
+      }
+
+      expect(saves).toBe(0);
+
+      await fields(page).threshold.fill('25');
+      await save(page);
+
+      await page.reload();
+      await expect(fields(page).threshold).toHaveValue('25');
+    } finally {
+      await restore(page, original);
+    }
   });
 });
