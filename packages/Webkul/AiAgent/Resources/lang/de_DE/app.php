@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Stichprobe von :sampled aus :count Produkten, etwa 4 Zeichen pro Token.',
             'measured'  => 'Alle :count Produkte gemessen, etwa 4 Zeichen pro Token.',
             'no-cost'   => 'Kosten werden nicht angezeigt, da keine Modellpreise konfiguriert sind.',
-            'confirm'   => 'Generieren (:count)',
+            'confirm'   => 'Generieren',
             'cancel'    => 'Abbrechen',
             'confirmed' => 'Für :count Produkte bestätigt',
             'cancelled' => 'Abgebrochen',

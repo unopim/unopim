@@ -366,7 +366,7 @@
                                             <div v-if="estimateNeedsDecision(msg, idx)" class="ap-confirm-row">
                                                 <button type="button" @click="confirmAction('yes', idx)" :disabled="isLoading" class="ap-confirm-primary">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                                                    <span v-text="trans.tokenEstimateConfirm.replace(':count', formatTokenCount(msg.token_estimate.products))"></span>
+                                                    <span v-text="trans.tokenEstimateConfirm"></span>
                                                 </button>
                                                 <button type="button" @click="confirmAction('no', idx)" :disabled="isLoading" class="ap-confirm-secondary text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800">
                                                     <span v-text="trans.tokenEstimateCancel"></span>

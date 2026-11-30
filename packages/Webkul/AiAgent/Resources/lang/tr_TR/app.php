@@ -278,7 +278,7 @@ return [
             'sampled'   => ':count üründen :sampled tanesi örneklendi, token başına yaklaşık 4 karakter.',
             'measured'  => ':count ürünün tamamı ölçüldü, token başına yaklaşık 4 karakter.',
             'no-cost'   => 'Model fiyatlandırması yapılandırılmadığı için maliyet gösterilmiyor.',
-            'confirm'   => 'Oluştur (:count)',
+            'confirm'   => 'Oluştur',
             'cancel'    => 'İptal',
             'confirmed' => ':count ürün için onaylandı',
             'cancelled' => 'İptal edildi',

@@ -94,7 +94,7 @@ test.describe('agenting pim bulk token estimate', () => {
     await expect(card).toContainText('Sampled 20 of 1,250 products, about 4 characters per token.');
     await expect(card).toContainText('Cost is not shown because no model pricing is configured.');
 
-    const confirm = card.getByRole('button', { name: 'Generate (1,250)' });
+    const confirm = card.getByRole('button', { name: 'Generate', exact: true });
 
     await expect(confirm).toBeVisible();
     await expect(card.getByRole('button', { name: 'Cancel' })).toBeVisible();
@@ -128,7 +128,7 @@ test.describe('agenting pim bulk token estimate', () => {
 
     const card = estimateCard(page);
 
-    await card.getByRole('button', { name: 'Generate (1,250)' }).click();
+    await card.getByRole('button', { name: 'Generate', exact: true }).click();
 
     await expect(card.getByRole('status')).toHaveText('Confirmed for 1,250 products');
     await expect(card.getByRole('button')).toHaveCount(0);

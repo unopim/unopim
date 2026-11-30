@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Mostra de :sampled de :count productes, uns 4 caràcters per token.',
             'measured'  => 'S\'han mesurat tots els :count productes, uns 4 caràcters per token.',
             'no-cost'   => 'No es mostra el cost perquè no hi ha cap preu de model configurat.',
-            'confirm'   => 'Genera (:count)',
+            'confirm'   => 'Genera',
             'cancel'    => 'Cancel·la',
             'confirmed' => 'Confirmat per a :count productes',
             'cancelled' => 'Cancel·lat',

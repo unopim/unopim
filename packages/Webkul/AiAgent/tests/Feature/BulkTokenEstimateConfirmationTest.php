@@ -268,7 +268,7 @@ it('renders the estimate card as an info notice with its own buttons and no feed
         ->and($template)->toContain('<details class="ap-estimate-details">')
         ->and($template)->toContain("tokenEstimateConfirm: `@lang('ai-agent::app.widget.token-estimate.confirm')`")
         ->and($template)->not->toMatch('/\.ap-(estimate|confirm)[^{]*\{[^}]*#[0-9a-fA-F]{3,6}/')
-        ->and(trans('ai-agent::app.widget.token-estimate.confirm', ['count' => 242]))->toBe('Generate (242)');
+        ->and(trans('ai-agent::app.widget.token-estimate.confirm'))->toBe('Generate');
 
     foreach (['title', 'action', 'products', 'usage', 'total', 'details', 'breakdown', 'sampled', 'measured', 'no-cost', 'confirm', 'cancel', 'confirmed', 'cancelled'] as $key) {
         expect(trans('ai-agent::app.widget.token-estimate.'.$key))->not->toBe('ai-agent::app.widget.token-estimate.'.$key);

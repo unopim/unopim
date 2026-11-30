@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Steekproef van :sampled van :count producten, ongeveer 4 tekens per token.',
             'measured'  => 'Alle :count producten gemeten, ongeveer 4 tekens per token.',
             'no-cost'   => 'Kosten worden niet getoond omdat er geen modelprijzen zijn ingesteld.',
-            'confirm'   => 'Genereren (:count)',
+            'confirm'   => 'Genereren',
             'cancel'    => 'Annuleren',
             'confirmed' => 'Bevestigd voor :count producten',
             'cancelled' => 'Geannuleerd',

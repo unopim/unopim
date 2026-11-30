@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Échantillon de :sampled produits sur :count, environ 4 caractères par jeton.',
             'measured'  => 'Les :count produits ont tous été mesurés, environ 4 caractères par jeton.',
             'no-cost'   => 'Le coût n\'est pas affiché, car aucun tarif de modèle n\'est configuré.',
-            'confirm'   => 'Générer (:count)',
+            'confirm'   => 'Générer',
             'cancel'    => 'Annuler',
             'confirmed' => 'Confirmé pour :count produits',
             'cancelled' => 'Annulé',

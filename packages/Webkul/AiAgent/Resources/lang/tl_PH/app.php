@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Sample na :sampled sa :count produkto, mga 4 na karakter bawat token.',
             'measured'  => 'Nasukat ang lahat ng :count produkto, mga 4 na karakter bawat token.',
             'no-cost'   => 'Hindi ipinapakita ang gastos dahil walang naka-configure na presyo ng model.',
-            'confirm'   => 'Gumawa (:count)',
+            'confirm'   => 'Gumawa',
             'cancel'    => 'Kanselahin',
             'confirmed' => 'Nakumpirma para sa :count produkto',
             'cancelled' => 'Kinansela',

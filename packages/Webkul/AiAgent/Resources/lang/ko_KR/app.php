@@ -278,7 +278,7 @@ return [
             'sampled'   => ':count개 중 :sampled개 제품 샘플링, 토큰당 약 4자.',
             'measured'  => ':count개 제품 모두 측정, 토큰당 약 4자.',
             'no-cost'   => '모델 가격이 설정되지 않아 비용이 표시되지 않습니다.',
-            'confirm'   => '생성 (:count)',
+            'confirm'   => '생성',
             'cancel'    => '취소',
             'confirmed' => '제품 :count개에 대해 확인됨',
             'cancelled' => '취소됨',

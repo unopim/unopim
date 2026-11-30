@@ -273,7 +273,7 @@ return [
             'sampled'   => 'Campione di :sampled prodotti su :count, circa 4 caratteri per token.',
             'measured'  => 'Misurati tutti i :count prodotti, circa 4 caratteri per token.',
             'no-cost'   => 'Il costo non viene mostrato perché non è configurato alcun prezzo del modello.',
-            'confirm'   => 'Genera (:count)',
+            'confirm'   => 'Genera',
             'cancel'    => 'Annulla',
             'confirmed' => 'Confermato per :count prodotti',
             'cancelled' => 'Annullato',

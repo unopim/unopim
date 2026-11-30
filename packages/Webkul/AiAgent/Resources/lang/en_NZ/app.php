@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Sampled :sampled of :count products, about 4 characters per token.',
             'measured'  => 'Measured all :count products, about 4 characters per token.',
             'no-cost'   => 'Cost is not shown because no model pricing is configured.',
-            'confirm'   => 'Generate (:count)',
+            'confirm'   => 'Generate',
             'cancel'    => 'Cancel',
             'confirmed' => 'Confirmed for :count products',
             'cancelled' => 'Cancelled',

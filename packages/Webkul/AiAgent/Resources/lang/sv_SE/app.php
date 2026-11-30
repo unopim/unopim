@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Urval på :sampled av :count produkter, cirka 4 tecken per token.',
             'measured'  => 'Alla :count produkter har mätts, cirka 4 tecken per token.',
             'no-cost'   => 'Kostnaden visas inte eftersom inga modellpriser är konfigurerade.',
-            'confirm'   => 'Generera (:count)',
+            'confirm'   => 'Generera',
             'cancel'    => 'Avbryt',
             'confirmed' => 'Bekräftat för :count produkter',
             'cancelled' => 'Avbrutet',

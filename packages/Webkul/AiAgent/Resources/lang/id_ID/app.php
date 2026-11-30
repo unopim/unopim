@@ -273,7 +273,7 @@ return [
             'sampled'   => 'Sampel :sampled dari :count produk, sekitar 4 karakter per token.',
             'measured'  => 'Semua :count produk diukur, sekitar 4 karakter per token.',
             'no-cost'   => 'Biaya tidak ditampilkan karena harga model belum dikonfigurasi.',
-            'confirm'   => 'Buat (:count)',
+            'confirm'   => 'Buat',
             'cancel'    => 'Batal',
             'confirmed' => 'Dikonfirmasi untuk :count produk',
             'cancelled' => 'Dibatalkan',
