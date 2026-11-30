@@ -1,10 +1,9 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid } = require('../../../../utils/helpers');
+const { navigateTo, waitForAppReady } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Currency Import', () => {
-    const uid = generateUid();
-    const importCode = `currency-import-${uid}`;
+    const importCode = 'currency-import-e2e';
 
     test('Create Currency Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
@@ -43,9 +42,10 @@ test.describe('Currency Import', () => {
         await itemRow.getByTitle('Import', { exact: true }).click();
 
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
+        await waitForAppReady(adminPage);
 
         const importNowBtn = adminPage.getByRole('button', { name: 'Import Now' });
-        await expect(importNowBtn).toBeVisible({ timeout: 5000 });
+        await expect(importNowBtn).toBeVisible();
         await importNowBtn.click();
 
         await expect(adminPage.locator('.overflow-hidden.box-shadow').getByText(/Job queued|Queued|Processing|Completed/i).first()).toBeVisible({ timeout: 20000 });
