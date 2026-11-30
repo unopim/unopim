@@ -15,9 +15,8 @@ use Webkul\Core\Repositories\LocaleRepository;
 class ChannelCompletenessColumn
 {
     /**
-     * Requested channel and locale codes the memoized scope below was resolved
-     * for. `false` means nothing has been resolved yet, since every string
-     * pair — including the empty one — is a valid request.
+     * Channel/locale pair the memoized scope was resolved for; `false` means
+     * nothing has been resolved yet, since any string pair is a valid request.
      */
     protected array|false $resolvedFor = false;
 
@@ -29,6 +28,8 @@ class ChannelCompletenessColumn
     ) {}
 
     /**
+     * Resolve the channel and locale the completeness score is read in.
+     *
      * @return array{channel: Channel, locale: Locale}|null
      */
     public function resolve(): ?array
@@ -47,12 +48,7 @@ class ChannelCompletenessColumn
     }
 
     /**
-     * Elasticsearch indexes the cross-channel average only, so per-channel
-     * scoping stays off while it is enabled and both the displayed column and
-     * the filtered rows keep reading that average. `channel-readiness.blade.php`
-     * hides the drill-down link under the same condition, since the widget's
-     * own percentage is still computed per channel/locale from
-     * `product_completeness` and would otherwise disagree with the list.
+     * Resolve the scope, or null while Elasticsearch is on since it only indexes the average.
      */
     protected function resolveScope(?string $channelCode): ?array
     {

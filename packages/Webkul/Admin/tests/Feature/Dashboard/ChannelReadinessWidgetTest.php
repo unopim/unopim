@@ -11,6 +11,9 @@ use Webkul\Core\Models\Locale;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Models\ProductProxy;
 
+/**
+ * Seed one product with a completeness score in the given channel and locale.
+ */
 function scoreProductIn(Channel $channel, Locale $locale, int $score): void
 {
     $product = ProductProxy::factory()->create([
@@ -26,6 +29,9 @@ function scoreProductIn(Channel $channel, Locale $locale, int $score): void
     ]);
 }
 
+/**
+ * Create a channel carrying the given number of locales.
+ */
 function channelWithLocales(string $code, int $localeCount = 1): Channel
 {
     $locales = Locale::query()->orderBy('id')->limit($localeCount)->get();
@@ -40,6 +46,9 @@ function channelWithLocales(string $code, int $localeCount = 1): Channel
     return $channel->load('locales');
 }
 
+/**
+ * Fetch the readiness row for one channel, in the given locale.
+ */
 function readinessFor(string $channelCode, ?string $localeCode = null): ?array
 {
     Cache::forget('dashboard.channel_readiness_by_locale');
@@ -114,4 +123,12 @@ it('hides the drill-down link when Elasticsearch is enabled, since the list woul
     $this->get(route('admin.dashboard.index'))
         ->assertOk()
         ->assertSee('esEnabled: true', false);
+});
+
+it('hides the drill-down link for an admin without catalog.products permission', function (): void {
+    $this->loginWithPermissions('custom', ['dashboard']);
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertSee('canViewProducts: false', false);
 });
