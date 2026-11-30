@@ -31,8 +31,9 @@ test.describe('Locale Import', () => {
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('networkidle');
 
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Import"]').first().click();
+        const itemRow = adminPage.locator('.row', { hasText: importCode });
+        await expect(itemRow).toBeVisible({ timeout: 10000 });
+        await itemRow.getByTitle('Import', { exact: true }).click();
 
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
         await waitForAppReady(adminPage);
@@ -50,8 +51,9 @@ test.describe('Locale Import', () => {
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('networkidle');
 
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Delete"]').first().click();
+        const itemRow = adminPage.locator('.row', { hasText: importCode });
+        await expect(itemRow).toBeVisible({ timeout: 10000 });
+        await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
 
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
