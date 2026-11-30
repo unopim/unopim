@@ -272,7 +272,7 @@ abstract class DataGrid
             'sort.column'         => ['sometimes', 'nullable', 'string', 'max:255'],
             'sort.order'          => ['sometimes', 'nullable', 'in:asc,desc'],
             'pagination'          => ['sometimes', 'required', 'array'],
-            'pagination.per_page' => ['sometimes', 'integer', 'min:1', 'max:'.max(static::PER_PAGE_OPTIONS)],
+            'pagination.per_page' => ['sometimes', 'integer', 'min:1'],
             'pagination.page'     => ['sometimes', 'integer', 'min:1'],
             'export'              => ['sometimes', 'required', 'boolean'],
             'format'              => ['required_with:export', 'in:csv,xls,xlsx'],
@@ -410,7 +410,13 @@ abstract class DataGrid
             $this->sortColumn = $this->primaryColumn;
         }
 
-        return $this->queryBuilder->orderBy($requestedSort['column'] ?? $this->sortColumn, $requestedSort['order'] ?? $this->sortOrder);
+        $sortColumn = collect($this->columns)
+            ->first(fn ($column): bool => $column->sortable && $column->index === ($requestedSort['column'] ?? null))
+            ?->index ?? $this->sortColumn;
+
+        $sortOrder = strtolower((string) ($requestedSort['order'] ?? $this->sortOrder)) === 'asc' ? 'asc' : 'desc';
+
+        return $this->queryBuilder->orderBy($sortColumn, $sortOrder);
     }
 
     /**
@@ -419,7 +425,7 @@ abstract class DataGrid
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {
         return $this->queryBuilder->paginate(
-            $requestedPagination['per_page'] ?? $this->itemsPerPage,
+            min((int) ($requestedPagination['per_page'] ?? $this->itemsPerPage), max(static::PER_PAGE_OPTIONS)),
             ['*'],
             'page',
             $requestedPagination['page'] ?? 1
@@ -439,12 +445,8 @@ abstract class DataGrid
          */
         $requestedParams = $this->validatedRequest();
 
-        if (! empty($requestedParams['productIds'])) {
-            $this->queryBuilder->whereIn('products.id', $requestedParams['productIds']);
-        } else {
-            $this->queryBuilder = $this->processRequestedFilters($requestedParams['filters'] ?? []);
-            $this->queryBuilder = $this->processRequestedSorting($requestedParams['sort'] ?? []);
-        }
+        $this->queryBuilder = $this->processRequestedFilters($requestedParams['filters'] ?? []);
+        $this->queryBuilder = $this->processRequestedSorting($requestedParams['sort'] ?? []);
 
         if (isset($requestedParams['export']) && (bool) $requestedParams['export']) {
             $this->exportable = true;

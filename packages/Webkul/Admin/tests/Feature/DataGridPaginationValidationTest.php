@@ -28,7 +28,13 @@ it('rejects page sizes outside the supported range', function (int|string $perPa
     gridPage(['per_page' => $perPage, 'page' => 1])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('pagination.per_page');
-})->with([0, -5, 51, 100000, 'abc']);
+})->with([0, -5, 'abc']);
+
+it('clamps an oversized page size instead of rejecting it', function (int $perPage): void {
+    gridPage(['per_page' => $perPage, 'page' => 1])
+        ->assertOk()
+        ->assertJsonPath('meta.per_page', max(DataGrid::PER_PAGE_OPTIONS));
+})->with([51, 100, 100000]);
 
 it('rejects invalid page numbers', function (int|string $page): void {
     gridPage(['per_page' => 10, 'page' => $page])
@@ -54,4 +60,12 @@ it('rejects a scalar filter value and an export without a format', function (): 
     gridRequest(['filters' => ['id' => 1]])->assertUnprocessable()->assertJsonValidationErrors('filters.id');
 
     gridRequest(['export' => 1])->assertUnprocessable()->assertJsonValidationErrors('format');
+});
+
+it('ignores an unknown sort column instead of failing', function (): void {
+    gridRequest(['sort' => ['column' => 'no_such_column', 'order' => 'asc']])->assertOk();
+});
+
+it('ignores productIds on a non-product grid', function (): void {
+    gridRequest(['productIds' => [1]])->assertOk();
 });
