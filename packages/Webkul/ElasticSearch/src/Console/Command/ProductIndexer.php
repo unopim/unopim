@@ -29,11 +29,16 @@ class ProductIndexer extends Command
      */
     const BULK_DOCUMENTS = 500;
 
-    public function __construct(
-        protected ProductNormalizer $productIndexingNormalizer,
-        protected ProductValuesRenderer $productValuesRenderer,
-    ) {
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
+
+    public function __construct(protected ProductNormalizer $productIndexingNormalizer)
+    {
         parent::__construct();
+    }
+
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
     public function handle(): void
@@ -205,7 +210,7 @@ class ProductIndexer extends Command
                 $progressBar?->advance();
             }
 
-            $renderedValues = $this->productValuesRenderer->renderRows($staleProducts);
+            $renderedValues = $this->productValuesRenderer()->renderRows($staleProducts);
 
             foreach ($staleProducts as $productId => $product) {
                 if (! empty($product->values)) {

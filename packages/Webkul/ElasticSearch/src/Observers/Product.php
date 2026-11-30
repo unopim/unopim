@@ -48,11 +48,16 @@ class Product implements ShouldHandleEventsAfterCommit
      */
     private $indexPrefix;
 
-    public function __construct(
-        protected ProductNormalizer $productIndexingNormalizer,
-        protected ProductValuesRenderer $productValuesRenderer,
-    ) {
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
+
+    public function __construct(protected ProductNormalizer $productIndexingNormalizer)
+    {
         $this->indexPrefix = config('elasticsearch.prefix');
+    }
+
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
     public function created(Products $product): void
@@ -63,7 +68,7 @@ class Product implements ShouldHandleEventsAfterCommit
             $productArray = $this->sanitizeProductArray($productArray);
 
             if (isset($productArray['values'])) {
-                $productArray['values'] = $this->productIndexingNormalizer->normalize($this->productValuesRenderer->renderRows([$product])[$product->id]);
+                $productArray['values'] = $this->productIndexingNormalizer->normalize($this->productValuesRenderer()->renderRows([$product])[$product->id]);
             }
 
             try {
@@ -90,7 +95,7 @@ class Product implements ShouldHandleEventsAfterCommit
                 $productArray = $this->sanitizeProductArray($productArray);
 
                 if (isset($productArray['values'])) {
-                    $productArray['values'] = $this->productIndexingNormalizer->normalize($this->productValuesRenderer->renderRows([$product])[$product->id]);
+                    $productArray['values'] = $this->productIndexingNormalizer->normalize($this->productValuesRenderer()->renderRows([$product])[$product->id]);
                 }
 
                 ElasticSearch::index([
