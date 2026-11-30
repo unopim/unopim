@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, findDataGridRow } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Currency Import', () => {
@@ -35,11 +35,7 @@ test.describe('Currency Import', () => {
 
     test('Run Currency Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-
-        const itemRow = adminPage.locator('.row', { hasText: importCode });
-        await expect(itemRow).toBeVisible({ timeout: 10000 });
+        const itemRow = await findDataGridRow(adminPage, importCode);
         // exact: the import code contains the word "import", so a loose title match
         // would hit the code cell instead of the action icon.
         await itemRow.getByTitle('Import', { exact: true }).click();
@@ -55,11 +51,7 @@ test.describe('Currency Import', () => {
 
     test('Delete Currency Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-
-        const itemRow = adminPage.locator('.row', { hasText: importCode });
-        await expect(itemRow).toBeVisible({ timeout: 10000 });
+        const itemRow = await findDataGridRow(adminPage, importCode);
         await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
 

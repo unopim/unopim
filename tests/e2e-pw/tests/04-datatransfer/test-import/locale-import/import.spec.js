@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, clickSaveAndExpect } = require('../../../../utils/helpers');
+const { navigateTo, clickSaveAndExpect, findDataGridRow } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Locale Import', () => {
@@ -27,12 +27,8 @@ test.describe('Locale Import', () => {
 
     test('Run Locale Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('networkidle');
-
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Import"]').first().click();
+        const itemRow = await findDataGridRow(adminPage, importCode);
+        await itemRow.getByTitle('Import', { exact: true }).click();
 
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
 
@@ -45,12 +41,8 @@ test.describe('Locale Import', () => {
 
     test('Delete Locale Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('networkidle');
-
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Delete"]').first().click();
+        const itemRow = await findDataGridRow(adminPage, importCode);
+        await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
 
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
