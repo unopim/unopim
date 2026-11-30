@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Helpers\Dashboard;
 use Webkul\Core\Models\ChannelProxy;
+use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
 
 beforeEach(function () {
@@ -98,7 +99,11 @@ it('does not count a bare configurable without variants in withVariants', functi
 
 it('counts only fully complete products in the enriched stats by when their score last changed', function () {
     $channel = ChannelProxy::first();
-    $locales = $channel->locales()->take(2)->get();
+    $locales = Locale::query()->take(2)->get();
+
+    if ($locales->count() < 2) {
+        $locales->push(Locale::factory()->create());
+    }
 
     $seed = function (array $scores, $updatedAt) use ($channel, $locales): void {
         $product = Product::factory()->create();
