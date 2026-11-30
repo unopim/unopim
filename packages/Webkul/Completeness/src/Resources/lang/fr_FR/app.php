@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Couleurs du score de complétude',
+            'title'           => 'Complétude',
             'info'            => 'Définissez les scores à partir desquels les indicateurs de complétude passent au vert ou au rouge.',
             'green-from'      => 'Vert à partir de (%)',
             'green-from-info' => 'Les scores supérieurs ou égaux à cette valeur s\'affichent en vert.',
