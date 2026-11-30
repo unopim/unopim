@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo } = require('../../../../utils/helpers');
+const { navigateTo, findDataGridRow } = require('../../../../utils/helpers');
 
 test.describe('Attribute_Family_Import', () => {
 
@@ -18,12 +18,8 @@ test.describe('Attribute_Family_Import', () => {
 
     test('Delete Attribute_Family_Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill('Attribute_Family_Import');
-        await adminPage.keyboard.press('Enter');
-
-        const itemRow = adminPage.locator('.row', { hasText: 'Attribute_Family_Import' });
-        await expect(itemRow).toBeVisible({ timeout: 10000 });
-        await itemRow.locator('span[title="Delete"]').click();
+        const itemRow = await findDataGridRow(adminPage, 'Attribute_Family_Import');
+        await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
     });

@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, clickSaveAndExpect } = require('../../../../utils/helpers');
+const { navigateTo, clickSaveAndExpect, findDataGridRow } = require('../../../../utils/helpers');
 
 test.describe('Category_Fields_Import', () => {
 
@@ -19,11 +19,8 @@ test.describe('Category_Fields_Import', () => {
 
     test('Delete Category_Fields_Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill('Category_Fields_Import');
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('networkidle');
-        const itemRow = await adminPage.locator('div', { hasText: 'Category_Fields_Import' });
-        await itemRow.locator('span[title="Delete"]').first().click();
+        const itemRow = await findDataGridRow(adminPage, 'Category_Fields_Import');
+        await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
     });

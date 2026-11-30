@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid, submitDataGridSearch, confirmDelete } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, findDataGridRow, confirmDelete } = require('../../../../utils/helpers');
 const path = require('path');
 
 test('Create and delete an attribute group import', async ({ adminPage }) => {
@@ -24,10 +24,8 @@ test('Create and delete an attribute group import', async ({ adminPage }) => {
 
     await test.step('Delete Attribute Group Import', async () => {
         await navigateTo(adminPage, 'imports');
-        await submitDataGridSearch(adminPage, adminPage.getByRole('textbox', { name: 'Search' }), importCode);
-
-        const row = adminPage.locator('.row').filter({ has: adminPage.getByText(importCode, { exact: true }) });
-        await row.locator('span[title="Delete"]').click();
+        const row = await findDataGridRow(adminPage, importCode);
+        await row.getByTitle('Delete', { exact: true }).click();
         await confirmDelete(adminPage);
 
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
