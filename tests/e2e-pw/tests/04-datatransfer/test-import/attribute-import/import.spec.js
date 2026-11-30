@@ -22,7 +22,7 @@ test.describe('Attribute_Import', () => {
         await adminPage.getByRole('textbox', { name: 'Search' }).fill('Attribute_Import');
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('networkidle');
-        const itemRow = await adminPage.locator('div', { hasText: 'Attribute_Import' });
+        const itemRow = await adminPage.locator('.row', { hasText: 'Attribute_Import' });
         await itemRow.locator('span[title="Delete"]').first().click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
