@@ -151,6 +151,57 @@ it('gets and deletes swatch media', function (): void {
     expect($option->fresh()->swatch_value)->toBeNull();
 });
 
+it('rejects a missing or unknown attribute or option code when reading or deleting swatch media', function (string $method, string $route, string $field, ?string $code): void {
+    $attribute = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'image']);
+    $option = AttributeOption::factory()->create(['attribute_id' => $attribute->id]);
+    $path = 'attribute_option/'.$option->id.'/swatch.png';
+    Storage::put($path, 'x');
+    $option->swatch_value = $path;
+    $option->save();
+
+    $query = array_filter([
+        'attribute_code' => $attribute->code,
+        'code'           => $option->code,
+        $field           => $code,
+    ]);
+
+    $this->withHeaders($this->headers)
+        ->json($method, route($route, $query))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$field]);
+
+    Storage::assertExists($path);
+    expect($option->fresh()->swatch_value)->toBe($path);
+})->with([
+    'get'    => ['GET', 'admin.api.media-files.attribute.options.get'],
+    'delete' => ['DELETE', 'admin.api.media-files.attribute.options.delete'],
+])->with([
+    'missing attribute code' => ['attribute_code', null],
+    'unknown attribute code' => ['attribute_code', 'unknown_attribute'],
+    'missing option code'    => ['code', null],
+    'unknown option code'    => ['code', 'unknown_option'],
+]);
+
+it('answers not found for a swatch option that belongs to another attribute', function (string $method, string $route): void {
+    $attribute = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'image']);
+    $otherAttribute = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'image']);
+    $option = AttributeOption::factory()->create(['attribute_id' => $otherAttribute->id]);
+    $path = 'attribute_option/'.$option->id.'/swatch.png';
+    Storage::put($path, 'x');
+    $option->swatch_value = $path;
+    $option->save();
+
+    $this->withHeaders($this->headers)
+        ->json($method, route($route, ['attribute_code' => $attribute->code, 'code' => $option->code]))
+        ->assertNotFound();
+
+    Storage::assertExists($path);
+    expect($option->fresh()->swatch_value)->toBe($path);
+})->with([
+    'get'    => ['GET', 'admin.api.media-files.attribute.options.get'],
+    'delete' => ['DELETE', 'admin.api.media-files.attribute.options.delete'],
+]);
+
 it('deletes category media', function (): void {
     $field = CategoryField::factory()->create(['type' => 'image', 'value_per_locale' => 0]);
     $category = Category::factory()->create();

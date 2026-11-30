@@ -19,6 +19,7 @@ use Webkul\AdminApi\Http\Requests\Catalog\ProductMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreCategoryMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreProductMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreSwatchMediaRequest;
+use Webkul\AdminApi\Http\Requests\Catalog\SwatchMediaRequest;
 use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -90,10 +91,12 @@ class MediaFileController extends ApiController
 
             try {
                 $this->assignMediaToProductAttribute($product, $attribute, $filePath);
-            } catch (ValidationException $e) {
+            } catch (ValidationException|ModelNotFoundException $e) {
                 $this->deleteFiles($filePath, $this->productMediaFolder($productId, $attribute).'/');
 
-                return $this->validateErrorResponse($e->validator->errors()->messages());
+                return $e instanceof ValidationException
+                    ? $this->validateErrorResponse($e->validator->errors()->messages())
+                    : $this->storeExceptionLog($e);
             }
 
             return $this->successResponse(
@@ -323,9 +326,9 @@ class MediaFileController extends ApiController
     /**
      * Return the swatch image path for an attribute option.
      */
-    public function getSwatchMedia(): JsonResponse
+    public function getSwatchMedia(SwatchMediaRequest $request): JsonResponse
     {
-        $option = $this->findSwatchOption();
+        $option = $this->findSwatchOption($request);
         if (! $option instanceof Model) {
             return $option;
         }
@@ -336,9 +339,9 @@ class MediaFileController extends ApiController
     /**
      * Delete an attribute option's swatch image from storage and clear the value.
      */
-    public function deleteSwatchMedia(): JsonResponse
+    public function deleteSwatchMedia(SwatchMediaRequest $request): JsonResponse
     {
-        $option = $this->findSwatchOption();
+        $option = $this->findSwatchOption($request);
         if (! $option instanceof Model) {
             return $option;
         }
@@ -363,20 +366,20 @@ class MediaFileController extends ApiController
      *
      * @return AttributeOption|JsonResponse
      */
-    private function findSwatchOption()
+    private function findSwatchOption(SwatchMediaRequest $request)
     {
-        $attribute = $this->attributeRepository->findOneByField('code', request('attribute_code'));
+        $attribute = $this->attributeRepository->findOneByField('code', $request->input('attribute_code'));
         if (! $attribute) {
-            return $this->modelNotFoundResponse(trans('admin::app.catalog.attributes.not-found', ['code' => request('attribute_code')]));
+            return $this->modelNotFoundResponse(trans('admin::app.catalog.attributes.not-found', ['code' => $request->input('attribute_code')]));
         }
 
         $option = $this->attributeOptionRepository->findOneWhere([
-            'code'         => request('code'),
+            'code'         => $request->input('code'),
             'attribute_id' => $attribute->id,
         ]);
         if (! $option) {
             return $this->modelNotFoundResponse(
-                trans('admin::app.catalog.products.edit.types.configurable.variant-attribute-option-not-found', ['attributes' => request('code')])
+                trans('admin::app.catalog.products.edit.types.configurable.variant-attribute-option-not-found', ['attributes' => $request->input('code')])
             );
         }
 
@@ -454,6 +457,7 @@ class MediaFileController extends ApiController
      * @param  array<int, string>  $filePaths
      *
      * @throws ValidationException when the gallery would exceed its file count or total size limit
+     * @throws ModelNotFoundException when the product was deleted before the upload was saved
      */
     protected function assignMediaToProductAttribute(Product $product, string $attributeCode, array $filePaths): void
     {
@@ -462,7 +466,7 @@ class MediaFileController extends ApiController
         }
 
         DB::transaction(function () use ($product, $attributeCode, $filePaths): void {
-            $lockedProduct = $this->productRepository->getModel()::query()->whereKey($product->id)->lockForUpdate()->first();
+            $lockedProduct = $this->productRepository->getModel()::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
             [$attribute, $values, $path] = $this->resolveProductMediaSlot($lockedProduct, $attributeCode);
 
