@@ -1,11 +1,15 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductImageFallbackResolver as ProductImageFallbackResolverContract;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\AssociationTypeRepository;
+use Webkul\Product\Repositories\ProductAssociationRepository;
+use Webkul\Product\Repositories\ProductRepository;
 
 function productWithImage(array $overrides = [], ?string $image = null): Product
 {
@@ -148,4 +152,114 @@ it('does not ask the bound fallback resolver when a parent image is inherited', 
     $child = productWithImage(['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
 
     expect($child->normalizeWithImage()['image'])->toBe(Storage::url('product/11/parent.jpg'));
+});
+
+it('inherits a channel scoped image only for the channel it is set on', function (): void {
+    $attribute = Attribute::factory()->create(['code' => 'scoped_image', 'type' => 'image', 'value_per_channel' => 1]);
+
+    $parent = Product::factory()->create(['type' => ProductType::Configurable->value]);
+    $parent->values = ['channel_specific' => ['default' => ['scoped_image' => 'product/13/parent.jpg']]];
+    $parent->save();
+
+    $child = productWithImage(['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    expect($child->getProductDisplayImage('default', 'en_US', collect([$attribute])))->toBe('product/13/parent.jpg')
+        ->and($child->getProductDisplayImage('other', 'en_US', collect([$attribute])))->toBeNull();
+});
+
+it('resolves the display image url through the fallback resolver only when nothing is inherited', function (): void {
+    Attribute::firstOrCreate(['code' => 'image'], ['type' => 'image']);
+
+    app()->bind(ProductImageFallbackResolverContract::class, fn (): ProductImageFallbackResolverContract => new class implements ProductImageFallbackResolverContract
+    {
+        public function resolveFallbackUrl(ProductContract $product, ?string $currentChannelCode = null, ?string $currentLocaleCode = null): ?string
+        {
+            return 'https://dam.example.test/assets/'.$product->id;
+        }
+    });
+
+    $parent = productWithImage(['type' => ProductType::Configurable->value]);
+    $child = productWithImage(['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    expect($child->getDisplayImageUrl())->toBe('https://dam.example.test/assets/'.$child->id);
+
+    $parent->values = ['common' => ['image' => 'product/14/parent.jpg']];
+    $parent->save();
+
+    expect($child->refresh()->getDisplayImageUrl())->toBe(Storage::url('product/14/parent.jpg'));
+});
+
+/**
+ * @param  Closure(): void  $callback
+ * @return array<int, string>
+ */
+function queriesDuring(Closure $callback): array
+{
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $callback();
+
+    $queries = array_column(DB::getQueryLog(), 'query');
+
+    DB::disableQueryLog();
+
+    return $queries;
+}
+
+it('adds no query per row when the picker lists children that inherit an image', function (): void {
+    Attribute::firstOrCreate(['code' => 'image'], ['type' => 'image']);
+
+    $parent = productWithImage(['type' => ProductType::Configurable->value], 'product/15/parent.jpg');
+
+    $children = fn (int $count): array => collect(range(1, $count))
+        ->map(fn (int $index): int => productWithImage(['type' => ProductType::Simple->value, 'parent_id' => $parent->id])->id)
+        ->all();
+
+    $render = function (array $ids): void {
+        [$query] = app(ProductRepository::class)->queryBuilderFromDatabase(['ids' => $ids]);
+
+        foreach ($query->paginate(50) as $product) {
+            expect($product->normalizeWithImage()['image'])->toBe(Storage::url('product/15/parent.jpg'));
+        }
+    };
+
+    $few = $children(2);
+    $many = [...$few, ...$children(4)];
+
+    $render($few);
+
+    expect(queriesDuring(fn () => $render($many)))->toHaveCount(count(queriesDuring(fn () => $render($few))));
+});
+
+it('adds no query per link when the association links show children that inherit an image', function (): void {
+    Attribute::firstOrCreate(['code' => 'image'], ['type' => 'image']);
+
+    $parent = productWithImage(['type' => ProductType::Configurable->value], 'product/16/parent.jpg');
+    $source = productWithImage(['type' => ProductType::Simple->value]);
+    $typeId = app(AssociationTypeRepository::class)->findByCode('related_products')->id;
+    $repository = app(ProductAssociationRepository::class);
+
+    $link = function (int $count) use ($parent, $source, $typeId, $repository): void {
+        foreach (range(1, $count) as $position) {
+            $related = productWithImage(['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+            $repository->upsertLink($source->id, $typeId, $related->id, $position, null);
+        }
+    };
+
+    $render = function () use ($source, $repository): void {
+        foreach ($repository->getLinksForProduct($source->id) as $linkRow) {
+            expect($linkRow->relatedProduct->normalizeWithImage()['image'])->toBe(Storage::url('product/16/parent.jpg'));
+        }
+    };
+
+    $link(4);
+
+    $lazyAncestorLoads = array_filter(
+        queriesDuring($render),
+        fn (string $query): bool => str_contains($query, 'from "products" where "products"."id" = ?'),
+    );
+
+    expect($lazyAncestorLoads)->toBe([]);
 });

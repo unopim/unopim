@@ -3,6 +3,8 @@
 namespace Webkul\Product\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -405,14 +407,20 @@ class ProductRepository extends Repository
         return $query->paginate($limit);
     }
 
-    public function queryBuilderFromDatabase($params): array
+    /**
+     * Build the product query for the search and picker lists, with the ancestor chain eager loaded for display images.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array{0: static}
+     */
+    public function queryBuilderFromDatabase(array $params): array
     {
         $query = $this->with([
             'attribute_family',
             'parent.parent',
             'super_attributes',
             'variants',
-        ])->scopeQuery(function ($query) use ($params) {
+        ])->scopeQuery(function (Model|Builder $query) use ($params): Builder {
             $qb = $query->select('products.*');
 
             if (! empty($params['type'])) {

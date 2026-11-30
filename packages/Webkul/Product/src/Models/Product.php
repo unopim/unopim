@@ -306,13 +306,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Checks this product's own value, then recurses down into its variants for
-     * a representative image. Never walks up to an ancestor itself, so that only
-     * the top-level `getProductDisplayImage()` call does that once: `variants()`
-     * is a plain `hasMany` with no `chaperone()`, so every level visited here is
-     * a fresh query, and each one already knows its ancestor has no image (we
-     * just came from there), so repeating the up-walk at every level would only
-     * add queries for nothing.
+     * Find an image on this product or its variants, never on an ancestor.
      */
     protected function getOwnOrVariantDisplayImage(iterable $imageAttributes, string $currentChannelCode, string $currentLocaleCode): ?string
     {
@@ -334,10 +328,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Checks only the given values for an image, without walking the family
-     * tree. Defaults to this product's own stored values; pass
-     * `resolvedValues()` to check the value merged root -> leaf instead,
-     * which is how a configurable ancestor's common-level image is found.
+     * Find the first image attribute with a value in the given values, own values by default.
      */
     protected function getOwnDisplayImage(iterable $imageAttributes, string $currentChannelCode, string $currentLocaleCode, ?array $values = null): ?string
     {
@@ -353,11 +344,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Kept as a public BC shim for extensions that called this directly: finds
-     * a representative image by walking down into this product's variants,
-     * without checking its own value first or walking up to an ancestor.
-     * Internal callers use `getOwnOrVariantDisplayImage()` instead, which also
-     * checks the product's own value first.
+     * Find a representative image among this product's variants.
      */
     public function getVariantDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
@@ -381,9 +368,9 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Normalize product data with product image displaye url
+     * Resolve the display image URL: the inherited image, else the bound fallback resolver's URL.
      */
-    public function normalizeWithImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): array
+    public function getDisplayImageUrl(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
         $currentChannelCode ??= core()->getRequestedChannelCode();
 
@@ -391,9 +378,17 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
         $image = $this->getProductDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
 
-        $image = $image
+        return $image
             ? Storage::url($image)
             : app(ProductImageFallbackResolver::class)->resolveFallbackUrl($this, $currentChannelCode, $currentLocaleCode);
+    }
+
+    /**
+     * Normalize product data with its display image URL.
+     */
+    public function normalizeWithImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): array
+    {
+        $image = $this->getDisplayImageUrl($currentChannelCode, $currentLocaleCode, $imageAttributes);
 
         return [
             'id'              => $this->id,

@@ -4,9 +4,12 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Webkul\Admin\Http\Controllers\Catalog\ProductController;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Contracts\Product as ProductContract;
+use Webkul\Product\Contracts\ProductImageFallbackResolver;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
@@ -174,6 +177,36 @@ it('shows the configurable\'s inherited image on a variant_group child with none
     expect($options)->toHaveCount(1)
         ->and($options[0]['id'])->toBe($group->id)
         ->and($options[0]['image'])->toBe(Storage::url('product/configurable/image.jpg'));
+});
+
+it('routes the variant list and the variant tree images through the fallback resolver', function (): void {
+    [$configurable, $color, , $colorCode, $sizeCode] = makeConfigurableForVariantChildren();
+
+    app()->bind(ProductImageFallbackResolver::class, fn (): ProductImageFallbackResolver => new class implements ProductImageFallbackResolver
+    {
+        public function resolveFallbackUrl(ProductContract $product, ?string $currentChannelCode = null, ?string $currentLocaleCode = null): ?string
+        {
+            return 'https://dam.example.test/assets/'.$product->id;
+        }
+    });
+
+    $group = $configurable->getTypeInstance()->createVariantGroup($configurable->refresh(), [
+        'group_axis_code'   => $colorCode,
+        'group_axis_option' => $color->options->first()->code,
+        'group_values'      => [],
+        'sku'               => $configurable->sku.'-'.$color->options->first()->code,
+    ]);
+
+    $response = $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson(route('admin.catalog.products.variant_children', $configurable->id).'?'.http_build_query(['axis' => $colorCode]))
+        ->assertOk();
+
+    expect($response->json('options.0.image'))->toBe('https://dam.example.test/assets/'.$group->id);
+
+    $nodes = (new ReflectionMethod(ProductController::class, 'buildVariantNodeAncestry'))
+        ->invoke(app(ProductController::class), $configurable, $group->refresh(), [$colorCode, $sizeCode]);
+
+    expect($nodes[(string) $group->id]['image'])->toBe('https://dam.example.test/assets/'.$group->id);
 });
 
 it('paginates children according to page/perPage', function () {
