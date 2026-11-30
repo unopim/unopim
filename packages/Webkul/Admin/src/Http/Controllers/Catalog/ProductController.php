@@ -1149,7 +1149,7 @@ class ProductController extends Controller
             return [];
         }
 
-        $products = $this->productRepository->with(['attribute_family'])->findWhereIn('sku', $skus);
+        $products = $this->productRepository->with(['attribute_family', 'parent.parent'])->findWhereIn('sku', $skus);
 
         /**
          * Image attributes are resolved once per attribute family (not once
