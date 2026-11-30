@@ -1,6 +1,15 @@
 <?php
 
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Core\Models\CoreConfig;
+
+function storeTranslationConfig(string $key, string $value): void
+{
+    CoreConfig::query()->updateOrCreate(
+        ['code' => 'general.magic_ai.translation.'.$key, 'channel_code' => core()->getRequestedChannelCode(), 'locale_code' => core()->getRequestedLocaleCode()],
+        ['value' => $value],
+    );
+}
 
 const HOSTILE_FIELD_LABEL = "x') + alert(document.domain) + ('";
 
@@ -28,4 +37,42 @@ it('binds the stored field label and codes to the translate button as inert JSON
         ->toContain(":model='\"m\\u0027odel\"'")
         ->toContain(":current-local-code='\"en\\u0027_US\"'")
         ->toContain(":current-channel='\"de\\u0027fault\"'");
+});
+
+it('binds the stored model and source locale of the translate menu entry as inert JSON string literals', function (): void {
+    $this->loginAsAdmin();
+
+    storeTranslationConfig('ai_model', "x') + alert(1) + ('");
+    storeTranslationConfig('source_locale', "en'_US");
+
+    $html = view('admin::catalog.products.edit.more-actions.translate-action')->render();
+
+    preg_match("/\\s:model='([^']*)'/", $html, $model);
+    preg_match("/\\s:locale-value='([^']*)'/", $html, $locale);
+
+    expect($model)->not->toBeEmpty()
+        ->and(json_decode($model[1]))->toBe("x') + alert(1) + ('")
+        ->and($locale)->not->toBeEmpty()
+        ->and(json_decode($locale[1]))->toBe("en'_US")
+        ->and($html)->not->toContain(":model=\"'");
+});
+
+it('binds the source locale of the field translate button as an inert JSON string literal', function (): void {
+    $this->loginAsAdmin();
+
+    $html = view('admin::catalog.products.edit.fields.translate-button', [
+        'field'              => Attribute::factory()->make(['code' => 'name', 'type' => 'text']),
+        'fieldLabel'         => 'Name',
+        'fieldType'          => 'text',
+        'value'              => '',
+        'model'              => 'gpt',
+        'currentLocaleCode'  => 'en_US',
+        'currentChannelCode' => 'default',
+        'localeValue'        => "en'_US",
+    ])->render();
+
+    preg_match("/\\s:locale-value='([^']*)'/", $html, $locale);
+
+    expect($locale)->not->toBeEmpty()
+        ->and(json_decode($locale[1]))->toBe("en'_US");
 });

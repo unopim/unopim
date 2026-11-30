@@ -6,14 +6,21 @@
     $targetlocales = core()->getConfigData('general.magic_ai.translation.target_locale');
     $targetlocales = json_encode(explode(',', $targetlocales) ?? []);
     $model = core()->getConfigData('general.magic_ai.translation.ai_model');
+
+    /**
+     * Stored settings are bound as JSON string literals: Blade's HTML escaping is not
+     * JavaScript quoting, and the browser decodes it back before Vue compiles the
+     * binding as an expression.
+     */
+    $asJsString = fn ($value): string => json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 @endphp
 
 <v-translate-attribute
     :channel-value="{{ json_encode($channelValue) }}"
-    :locale-value='@json($localeValue)'
+    :locale-value='{!! $asJsString($localeValue) !!}'
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
-    :model="'{{$model}}'"
+    :model='{!! $asJsString($model) !!}'
 >
 </v-translate-attribute>
 

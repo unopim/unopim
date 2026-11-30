@@ -18,7 +18,7 @@
 
 <v-translate-form
     :channel-value="{{ json_encode($channelValue) }}"
-    :locale-value='@json($localeValue)'
+    :locale-value='{!! $asJsString($localeValue) !!}'
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
     :id='{!! $asJsString($field->code) !!}'
