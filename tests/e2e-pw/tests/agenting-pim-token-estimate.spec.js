@@ -1,5 +1,5 @@
 const { test, expect } = require('../utils/fixtures');
-const { ensureAiPlatform } = require('../utils/magic-ai-helpers');
+const { ensureAiPlatform, setMagicAISection } = require('../utils/magic-ai-helpers');
 
 const ESTIMATE = {
   products: 1250,
@@ -7,18 +7,28 @@ const ESTIMATE = {
   sampled_estimate: true,
   estimated_input_tokens: 812500,
   max_output_tokens: 2560000,
+  confirm: true,
+  channel: 'default',
+  locale: 'en_US',
 };
 
+const CARD_TITLE = 'Review bulk AI action';
+
+const MAGIC_AI_CONFIG_URL = '/admin/magic-ai/settings';
+
 /**
- * Answer the chat turn with a canned agent reply so no AI provider is called.
+ * Answer each chat turn with the next canned agent reply so no AI provider is called.
  * The queued endpoint declines, which sends the widget down its streaming path.
  * @param {import('@playwright/test').Page} page
- * @param {object} reply
+ * @param {...object} replies
  */
-const mockAgentReply = async (page, reply) => {
+const mockAgentReplies = async (page, ...replies) => {
+  let turn = 0;
+  const next = (route) => route.fulfill({ json: { action: 'agent_response', ...replies[Math.min(turn++, replies.length - 1)] } });
+
   await page.route('**/admin/ai-agent/chat/send-async', (route) => route.fulfill({ status: 409, json: {} }));
-  await page.route('**/admin/ai-agent/chat/stream', (route) => route.fulfill({ json: { action: 'agent_response', ...reply } }));
-  await page.route('**/admin/ai-agent/chat', (route) => route.fulfill({ json: { action: 'agent_response', ...reply } }));
+  await page.route('**/admin/ai-agent/chat/stream', next);
+  await page.route('**/admin/ai-agent/chat', next);
 };
 
 /**
@@ -33,6 +43,23 @@ const ask = async (page, message) => {
   await page.getByRole('button', { name: 'Send' }).click();
 };
 
+/**
+ * @param {import('@playwright/test').Page} page
+ */
+const estimateCard = (page) => page.getByRole('note').filter({ hasText: CARD_TITLE });
+
+/**
+ * Vertical gap in pixels between the bottom of one element and the top of the next.
+ * @param {import('@playwright/test').Locator} upper
+ * @param {import('@playwright/test').Locator} lower
+ */
+const verticalGap = async (upper, lower) => {
+  const top = await upper.boundingBox();
+  const bottom = await lower.boundingBox();
+
+  return bottom.y - (top.y + top.height);
+};
+
 test.describe('agenting pim bulk token estimate', () => {
   test.use({ locale: 'en-US' });
 
@@ -44,68 +71,174 @@ test.describe('agenting pim bulk token estimate', () => {
     test.skip(! visible, 'Agenting PIM widget not active in this environment');
   });
 
-  test('shows the estimate card above the Yes/No buttons on a bulk confirmation', async ({ adminPageWithWidget: page }) => {
-    await mockAgentReply(page, {
-      reply: 'This will write descriptions for 1,250 products. Shall I proceed?',
+  test('shows the estimate as an info notice with action buttons and no feedback row', async ({ adminPageWithWidget: page }) => {
+    await mockAgentReplies(page, {
+      reply: 'I can write new descriptions for 1,250 active products.',
       token_estimate: ESTIMATE,
     });
 
     await ask(page, 'Write descriptions for all active products');
 
-    const card = page.getByRole('note').filter({ hasText: 'Estimated AI usage' });
+    const card = estimateCard(page);
 
     await expect(card).toBeVisible();
-    await expect(card).toContainText('1,250');
-    await expect(card).toContainText('~812,500');
-    await expect(card).toContainText('2,560,000');
-    await expect(card).toContainText('Extrapolated from a sample of 20 products.');
+    await expect(card).toContainText('Generate AI content');
+    await expect(card).toContainText('1,250 products · en_US · default');
+    await expect(card).toContainText('~3.4M tokens (max)');
+
+    const breakdown = card.getByText('Input ~812.5K · Output up to 2.6M');
+
+    await expect(breakdown).toBeHidden();
+    await card.getByText('Estimate details').click();
+    await expect(breakdown).toBeVisible();
+    await expect(card).toContainText('Sampled 20 of 1,250 products, about 4 characters per token.');
     await expect(card).toContainText('Cost is not shown because no model pricing is configured.');
 
-    const yes = page.getByRole('button', { name: 'Yes, proceed' });
+    const confirm = card.getByRole('button', { name: 'Generate content for 1,250 products' });
 
-    await expect(yes).toBeVisible();
-    await expect(page.getByRole('button', { name: 'No', exact: true })).toBeVisible();
+    await expect(confirm).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Yes, proceed' })).toHaveCount(0);
+
+    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Copy' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Helpful', exact: true })).toHaveCount(0);
+
+    expect(await verticalGap(card.locator('details'), confirm)).toBeGreaterThan(0);
 
     const cardBox = await card.boundingBox();
-    const yesBox = await yes.boundingBox();
+    const confirmBox = await confirm.boundingBox();
 
-    expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(yesBox.y);
+    expect(cardBox.y + cardBox.height - (confirmBox.y + confirmBox.height)).toBeGreaterThan(0);
   });
 
-  test('shows the estimate card without Yes/No when the reply only answers a cost question', async ({ adminPageWithWidget: page }) => {
-    await mockAgentReply(page, {
+  test('replaces the buttons with a confirmed state after the user confirms', async ({ adminPageWithWidget: page }) => {
+    await mockAgentReplies(
+      page,
+      { reply: 'I can write new descriptions for 1,250 active products.', token_estimate: ESTIMATE },
+      { reply: 'Started writing descriptions for 1,250 products.' },
+    );
+
+    await ask(page, 'Write descriptions for all active products');
+
+    const card = estimateCard(page);
+
+    await card.getByRole('button', { name: 'Generate content for 1,250 products' }).click();
+
+    await expect(card.getByRole('status')).toHaveText('Confirmed for 1,250 products');
+    await expect(card.getByRole('button')).toHaveCount(0);
+    await expect(page.getByText('Started writing descriptions for 1,250 products.')).toBeVisible();
+  });
+
+  test('replaces the buttons with a cancelled state after the user cancels', async ({ adminPageWithWidget: page }) => {
+    await mockAgentReplies(
+      page,
+      { reply: 'I can write new descriptions for 1,250 active products.', token_estimate: ESTIMATE },
+      { reply: 'Okay, nothing was changed.' },
+    );
+
+    await ask(page, 'Write descriptions for all active products');
+
+    const card = estimateCard(page);
+
+    await card.getByRole('button', { name: 'Cancel' }).click();
+
+    await expect(card.getByRole('status')).toHaveText('Cancelled');
+    await expect(card.getByRole('button')).toHaveCount(0);
+  });
+
+  test('shows the estimate without buttons when the reply only answers a cost question', async ({ adminPageWithWidget: page }) => {
+    await mockAgentReplies(page, {
       reply: 'Generating descriptions for these products would use roughly 812,500 input tokens.',
-      token_estimate: ESTIMATE,
+      token_estimate: { ...ESTIMATE, confirm: false },
     });
 
     await ask(page, 'How many tokens would describing all active products use?');
 
-    await expect(page.getByRole('note').filter({ hasText: 'Estimated AI usage' })).toBeVisible();
+    const card = estimateCard(page);
+
+    await expect(card).toBeVisible();
+    await expect(card.getByRole('button')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Yes, proceed' })).toHaveCount(0);
   });
 
-  test('shows no estimate card on a reply without an estimate', async ({ adminPageWithWidget: page }) => {
-    await mockAgentReply(page, {
+  test('keeps spaced Yes/No buttons and the feedback row on a reply without an estimate', async ({ adminPageWithWidget: page }) => {
+    await mockAgentReplies(page, {
       reply: 'I will update these 3 products. Shall I proceed?',
     });
 
     await ask(page, 'Write descriptions for these 3 products');
 
-    await expect(page.getByRole('button', { name: 'Yes, proceed' })).toBeVisible();
-    await expect(page.getByText('Estimated AI usage')).toHaveCount(0);
+    const yes = page.getByRole('button', { name: 'Yes, proceed' });
+    const retry = page.getByRole('button', { name: 'Retry' });
+
+    await expect(yes).toBeVisible();
+    await expect(retry).toBeVisible();
+    await expect(page.getByText(CARD_TITLE)).toHaveCount(0);
+
+    const reply = page.locator('.ap-ai-response').last();
+
+    expect(await verticalGap(reply, yes)).toBeGreaterThan(0);
+    expect(await verticalGap(yes, retry)).toBeGreaterThan(0);
   });
 
-  test('hides the sampled note when every product was measured', async ({ adminPageWithWidget: page }) => {
-    await mockAgentReply(page, {
-      reply: 'This will write descriptions for 12 products. Shall I proceed?',
+  test('says every product was measured when nothing was sampled', async ({ adminPageWithWidget: page }) => {
+    await mockAgentReplies(page, {
+      reply: 'I can write new descriptions for 12 shoes.',
       token_estimate: { ...ESTIMATE, products: 12, sampled: 12, sampled_estimate: false },
     });
 
     await ask(page, 'Write descriptions for the 12 shoes');
 
-    const card = page.getByRole('note').filter({ hasText: 'Estimated AI usage' });
+    const card = estimateCard(page);
+
+    await card.getByText('Estimate details').click();
+    await expect(card).toContainText('Measured all 12 products, about 4 characters per token.');
+    await expect(card).not.toContainText('Sampled');
+  });
+
+  test('tints the notice with the dark info token in dark mode', async ({ adminPageWithWidget: page }) => {
+    await page.context().addCookies([{ name: 'dark_mode', value: 'dark', url: page.url() }]);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    await mockAgentReplies(page, {
+      reply: 'I can write new descriptions for 1,250 active products.',
+      token_estimate: ESTIMATE,
+    });
+
+    await ask(page, 'Write descriptions for all active products');
+
+    const card = estimateCard(page);
 
     await expect(card).toBeVisible();
-    await expect(card).not.toContainText('Extrapolated from a sample');
+
+    const colors = await card.evaluate((node) => ({
+      info: getComputedStyle(document.documentElement).getPropertyValue('--c-info').trim(),
+      title: getComputedStyle(node.querySelector('.ap-estimate-title')).color,
+      background: getComputedStyle(node).backgroundColor,
+      text: getComputedStyle(node.querySelector('.ap-estimate-body p')).color,
+    }));
+
+    expect(colors.title).toBe(`rgb(${colors.info.split(/\s+/).join(', ')})`);
+    expect(colors.background).not.toBe('rgb(255, 255, 255)');
+    expect(colors.text).not.toBe('rgb(31, 41, 55)');
+
+    await page.context().clearCookies({ name: 'dark_mode' });
+  });
+
+  test('exposes the bulk estimate switch and threshold in the Agentic PIM settings', { tag: '@global-state' }, async ({ adminPageWithWidget: page }) => {
+    await page.goto(MAGIC_AI_CONFIG_URL);
+
+    const toggle = page.getByRole('checkbox', { name: /Bulk AI Usage Estimate/ });
+
+    await expect(toggle).toBeChecked();
+    await expect(page.getByRole('spinbutton', { name: 'Bulk Estimate Threshold' })).toHaveValue('10');
+
+    await setMagicAISection(page, 'agentic_pim', false, 'bulk_estimate_enabled');
+    await expect(toggle).not.toBeChecked();
+
+    await setMagicAISection(page, 'agentic_pim', true, 'bulk_estimate_enabled');
+    await expect(toggle).toBeChecked();
   });
 });
