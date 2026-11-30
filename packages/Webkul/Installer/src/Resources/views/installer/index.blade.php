@@ -728,14 +728,6 @@
                                                         autocomplete="new-password"
                                                         reveal
                                                     />
-                                                    <x-installer::form.control-group.control
-                                                        type="password"
-                                                        name="confirm_password"
-                                                        rules="required|confirmed:@password"
-                                                        :label="trans('installer::app.installer.index.create-administrator.confirm-password')"
-                                                        autocomplete="new-password"
-                                                        reveal
-                                                    />
 
                                                     <x-installer::form.control-group.error control-name="confirm_password" />
                                                 </x-installer::form.control-group>
