@@ -239,8 +239,6 @@ return [
                 'password'                => 'Senha',
                 'show-password'           => 'Mostrar senha',
                 'hide-password'           => 'Ocultar senha',
-                'suggest-password'        => 'Sugerir uma senha forte',
-                'suggest-password-hint'   => 'Gera uma senha aleatória de 16 caracteres. Guarde-a em um local seguro antes de continuar.',
                 'title'                   => 'Criar administrador',
                 'seed-sample-data'        => 'Instalar produtos de amostra e dados de demonstração',
                 'seeding-sample-data'     => 'Semeando produtos de amostra e dados de demonstração, isso pode levar alguns minutos...',

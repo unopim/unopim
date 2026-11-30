@@ -249,8 +249,6 @@ return [
                 'password'                 => 'Password',
                 'show-password'            => 'Show password',
                 'hide-password'            => 'Hide password',
-                'suggest-password'         => 'Suggest a strong password',
-                'suggest-password-hint'    => 'Generates a random 16-character password. Save it somewhere safe before continuing.',
                 'title'                    => 'Create Administrator',
                 'seed-sample-data'         => 'Install sample products and demo data',
                 'seeding-sample-data'      => 'Seeding sample products and demo data, this may take a few minutes...',

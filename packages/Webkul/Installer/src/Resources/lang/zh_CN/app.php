@@ -239,8 +239,6 @@ return [
                 'password'                => '密码',
                 'show-password'           => '显示密码',
                 'hide-password'           => '隐藏密码',
-                'suggest-password'        => '建议使用强密码',
-                'suggest-password-hint'   => '生成一个 16 位的随机密码。继续之前请将其保存在安全的地方。',
                 'title'                   => '创建管理员',
                 'seed-sample-data'        => '安装示例产品和演示数据',
                 'seeding-sample-data'     => '正在生成示例产品和演示数据，这可能需要几分钟...',

@@ -239,8 +239,6 @@ return [
                 'password'                => 'Lösenord',
                 'show-password'           => 'Visa lösenord',
                 'hide-password'           => 'Dölj lösenord',
-                'suggest-password'        => 'Föreslå ett starkt lösenord',
-                'suggest-password-hint'   => 'Skapar ett slumpmässigt lösenord på 16 tecken. Spara det på ett säkert ställe innan du fortsätter.',
                 'title'                   => 'Skapa Administratör',
                 'seed-sample-data'        => 'Installera exempelprodukter och demodata',
                 'seeding-sample-data'     => 'Skapar exempelprodukter och demodata, detta kan ta några minuter...',

@@ -239,8 +239,6 @@ return [
                 'password'                => 'Hasło',
                 'show-password'           => 'Pokaż hasło',
                 'hide-password'           => 'Ukryj hasło',
-                'suggest-password'        => 'Zaproponuj silne hasło',
-                'suggest-password-hint'   => 'Generuje losowe hasło o długości 16 znaków. Zapisz je w bezpiecznym miejscu przed kontynuowaniem.',
                 'title'                   => 'Utwórz Administratora',
                 'seed-sample-data'        => 'Zainstaluj przykładowe produkty i dane demonstracyjne',
                 'seeding-sample-data'     => 'Ładowanie przykładowych produktów i danych demonstracyjnych, może to potrwać kilka minut...',

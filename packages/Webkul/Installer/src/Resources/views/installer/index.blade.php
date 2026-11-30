@@ -644,7 +644,7 @@
                                     v-if="currentStep == 'createAdmin'"
                                 >
                                     <x-installer::form
-                                        v-slot="{ meta, errors, handleSubmit, setFieldValue }"
+                                        v-slot="{ meta, errors, handleSubmit }"
                                         as="div"
                                         ref="createAdmin"
                                     >
@@ -709,24 +709,18 @@
                                                         autocomplete="new-password"
                                                         reveal
                                                     />
+                                                    <x-installer::form.control-group.control
+                                                        type="password"
+                                                        name="password"
+                                                        rules="required|min:{{ config('admin.auth.password_min') }}"
+                                                        :label="trans('installer::app.installer.index.create-administrator.password')"
+                                                        autocomplete="new-password"
+                                                        reveal
+                                                    />
 
                                                     <x-installer::form.control-group.error control-name="password" />
                                                 </x-installer::form.control-group>
 
-                                                <!-- Suggest strong password -->
-                                                <div class="flex flex-col items-start gap-1 -mt-1 mb-2.5">
-                                                    <button
-                                                        type="button"
-                                                        class="text-[13px] font-semibold text-primary-700 hover:underline cursor-pointer bg-transparent border-0 p-0"
-                                                        @click="suggestPassword(setFieldValue)"
-                                                    >
-                                                        @lang('installer::app.installer.index.create-administrator.suggest-password')
-                                                    </button>
-
-                                                    <p class="text-[12px] text-gray-500">
-                                                        @lang('installer::app.installer.index.create-administrator.suggest-password-hint')
-                                                    </p>
-                                                </div>
 
                                                 <!-- Confirm Password -->
                                                 <x-installer::form.control-group class="mb-2.5">
@@ -734,6 +728,14 @@
                                                         @lang('installer::app.installer.index.create-administrator.confirm-password')
                                                     </x-installer::form.control-group.label>
 
+                                                    <x-installer::form.control-group.control
+                                                        type="password"
+                                                        name="confirm_password"
+                                                        rules="required|confirmed:@password"
+                                                        :label="trans('installer::app.installer.index.create-administrator.confirm-password')"
+                                                        autocomplete="new-password"
+                                                        reveal
+                                                    />
                                                     <x-installer::form.control-group.control
                                                         type="password"
                                                         name="confirm_password"
@@ -1209,54 +1211,6 @@
                     },
 
                     methods: {
-                        /**
-                         * Fill password + confirmation with a cryptographically
-                         * random strong password and reveal it so it can be saved.
-                         */
-                        suggestPassword(setFieldValue) {
-                            const sets = {
-                                upper: 'ABCDEFGHJKLMNPQRSTUVWXYZ',
-                                lower: 'abcdefghijkmnpqrstuvwxyz',
-                                digit: '23456789',
-                                symbol: '!@#$%^&*-_=+?',
-                            };
-
-                            const all = Object.values(sets).join('');
-                            const length = 16;
-
-                            const rand = (max) => {
-                                const limit = Math.floor(0x100000000 / max) * max;
-                                const buf = new Uint32Array(1);
-
-                                do {
-                                    crypto.getRandomValues(buf);
-                                } while (buf[0] >= limit);
-
-                                return buf[0] % max;
-                            };
-
-                            const pick = (chars) => chars[rand(chars.length)];
-
-                            const chars = Object.values(sets).map(pick);
-
-                            while (chars.length < length) {
-                                chars.push(pick(all));
-                            }
-
-                            for (let i = chars.length - 1; i > 0; i--) {
-                                const j = rand(i + 1);
-
-                                [chars[i], chars[j]] = [chars[j], chars[i]];
-                            }
-
-                            const password = chars.join('');
-
-                            setFieldValue('password', password);
-                            setFieldValue('confirm_password', password);
-
-                            this.showPassword = true;
-                        },
-
                         togglePackage(key) {
                             const index = this.selectedPackages.indexOf(key);
 

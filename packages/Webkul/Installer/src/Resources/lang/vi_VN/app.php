@@ -239,8 +239,6 @@ return [
                 'password'                => 'Mật khẩu',
                 'show-password'           => 'Hiện mật khẩu',
                 'hide-password'           => 'Ẩn mật khẩu',
-                'suggest-password'        => 'Đề xuất mật khẩu mạnh',
-                'suggest-password-hint'   => 'Tạo mật khẩu ngẫu nhiên gồm 16 ký tự. Hãy lưu mật khẩu ở nơi an toàn trước khi tiếp tục.',
                 'title'                   => 'Tạo quản trị viên',
                 'seed-sample-data'        => 'Cài đặt sản phẩm mẫu và dữ liệu demo',
                 'seeding-sample-data'     => 'Đang tạo sản phẩm mẫu và dữ liệu demo, quá trình này có thể mất vài phút...',

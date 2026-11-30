@@ -239,8 +239,6 @@ return [
                 'password'                => '비밀번호',
                 'show-password'           => '비밀번호 표시',
                 'hide-password'           => '비밀번호 숨기기',
-                'suggest-password'        => '강력한 비밀번호 제안',
-                'suggest-password-hint'   => '16자의 무작위 비밀번호를 생성합니다. 계속하기 전에 안전한 곳에 저장하세요.',
                 'title'                   => '관리자 생성',
                 'seed-sample-data'        => '샘플 제품 및 데모 데이터 설치',
                 'seeding-sample-data'     => '샘플 제품 및 데모 데이터를 생성 중입니다. 몇 분 정도 걸릴 수 있습니다...',

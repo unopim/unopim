@@ -239,8 +239,6 @@ return [
                 'password'                => 'Contraseña',
                 'show-password'           => 'Mostrar contraseña',
                 'hide-password'           => 'Ocultar contraseña',
-                'suggest-password'        => 'Sugerir una contraseña segura',
-                'suggest-password-hint'   => 'Genera una contraseña aleatoria de 16 caracteres. Guárdela en un lugar seguro antes de continuar.',
                 'title'                   => 'Crear administrador',
                 'seed-sample-data'        => 'Instalar productos de muestra y datos de demostración',
                 'seeding-sample-data'     => 'Sembrando productos de muestra y datos de demostración, esto puede tardar unos minutos...',

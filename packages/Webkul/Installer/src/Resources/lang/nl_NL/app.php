@@ -239,8 +239,6 @@ return [
                 'password'                => 'Wachtwoord',
                 'show-password'           => 'Wachtwoord tonen',
                 'hide-password'           => 'Wachtwoord verbergen',
-                'suggest-password'        => 'Een sterk wachtwoord voorstellen',
-                'suggest-password-hint'   => 'Genereert een willekeurig wachtwoord van 16 tekens. Bewaar het op een veilige plek voordat u doorgaat.',
                 'title'                   => 'Beheerder aanmaken',
                 'seed-sample-data'        => 'Voorbeeldproducten en demogegevens installeren',
                 'seeding-sample-data'     => 'Voorbeeldproducten en demogegevens worden geladen, dit kan enkele minuten duren...',

@@ -239,8 +239,6 @@ return [
                 'password'                => 'Passord',
                 'show-password'           => 'Vis passord',
                 'hide-password'           => 'Skjul passord',
-                'suggest-password'        => 'Foreslå et sterkt passord',
-                'suggest-password-hint'   => 'Genererer et tilfeldig passord på 16 tegn. Lagre det på et trygt sted før du fortsetter.',
                 'title'                   => 'Opprett Administrator',
                 'seed-sample-data'        => 'Installer demoprodukter og demodata',
                 'seeding-sample-data'     => 'Laster demoprodukter og demodata, dette kan ta noen minutter...',

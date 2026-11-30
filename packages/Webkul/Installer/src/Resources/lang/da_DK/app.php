@@ -239,8 +239,6 @@ return [
                 'password'                => 'Adgangskode',
                 'show-password'           => 'Vis adgangskode',
                 'hide-password'           => 'Skjul adgangskode',
-                'suggest-password'        => 'Foreslå en stærk adgangskode',
-                'suggest-password-hint'   => 'Genererer en tilfældig adgangskode på 16 tegn. Gem den et sikkert sted, før du fortsætter.',
                 'title'                   => 'Opret administrator',
                 'seed-sample-data'        => 'Installer demoprodukter og demodata',
                 'seeding-sample-data'     => 'Indlæser demoprodukter og demodata, dette kan tage et par minutter...',

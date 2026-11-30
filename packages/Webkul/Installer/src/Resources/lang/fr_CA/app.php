@@ -239,8 +239,6 @@ return [
                 'password'                => 'Mot de passe',
                 'show-password'           => 'Afficher le mot de passe',
                 'hide-password'           => 'Masquer le mot de passe',
-                'suggest-password'        => 'Suggérer un mot de passe robuste',
-                'suggest-password-hint'   => 'Génère un mot de passe aléatoire de 16 caractères. Conservez-le dans un endroit sûr avant de continuer.',
                 'title'                   => 'Créer un administrateur',
                 'seed-sample-data'        => 'Installer les produits d\'exemple et les données de démonstration',
                 'seeding-sample-data'     => 'Création des produits d\'exemple et des données de démonstration, cela peut prendre quelques minutes...',

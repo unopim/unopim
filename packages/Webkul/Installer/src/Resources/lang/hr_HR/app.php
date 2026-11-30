@@ -239,8 +239,6 @@ return [
                 'password'                => 'Lozinka',
                 'show-password'           => 'Prikaži lozinku',
                 'hide-password'           => 'Sakrij lozinku',
-                'suggest-password'        => 'Predloži jaku lozinku',
-                'suggest-password-hint'   => 'Generira nasumičnu lozinku od 16 znakova. Spremite je na sigurno mjesto prije nastavka.',
                 'title'                   => 'Kreiraj Administratora',
                 'seed-sample-data'        => 'Instaliraj ogledne proizvode i demo podatke',
                 'seeding-sample-data'     => 'Stvaranje oglednih proizvoda i demo podataka, ovo može potrajati nekoliko minuta...',

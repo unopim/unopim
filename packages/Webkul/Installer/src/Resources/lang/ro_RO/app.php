@@ -239,8 +239,6 @@ return [
                 'password'                => 'Parolă',
                 'show-password'           => 'Afișează parola',
                 'hide-password'           => 'Ascunde parola',
-                'suggest-password'        => 'Sugerează o parolă puternică',
-                'suggest-password-hint'   => 'Generează o parolă aleatorie de 16 caractere. Salvați-o într-un loc sigur înainte de a continua.',
                 'title'                   => 'Creare Administrator',
                 'seed-sample-data'        => 'Instalează produse de eșantion și date demo',
                 'seeding-sample-data'     => 'Se inserează produse de eșantion și date demo, această operațiune poate dura câteva minute...',

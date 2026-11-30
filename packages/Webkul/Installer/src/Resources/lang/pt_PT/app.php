@@ -239,8 +239,6 @@ return [
                 'password'                => 'Palavra-passe',
                 'show-password'           => 'Mostrar palavra-passe',
                 'hide-password'           => 'Ocultar palavra-passe',
-                'suggest-password'        => 'Sugerir uma palavra-passe forte',
-                'suggest-password-hint'   => 'Gera uma palavra-passe aleatória de 16 caracteres. Guarde-a num local seguro antes de continuar.',
                 'title'                   => 'Criar Administrador',
                 'seed-sample-data'        => 'Instalar produtos de amostra e dados de demonstração',
                 'seeding-sample-data'     => 'A semear produtos de amostra e dados de demonstração, isto pode demorar alguns minutos...',

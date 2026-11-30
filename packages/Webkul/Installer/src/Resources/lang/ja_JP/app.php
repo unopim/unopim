@@ -239,8 +239,6 @@ return [
                 'password'                => 'パスワード',
                 'show-password'           => 'パスワードを表示',
                 'hide-password'           => 'パスワードを非表示',
-                'suggest-password'        => '強力なパスワードを提案',
-                'suggest-password-hint'   => '16文字のランダムなパスワードを生成します。続行する前に安全な場所に保存してください。',
                 'title'                   => '管理者の作成',
                 'seed-sample-data'        => 'サンプル商品とデモデータをインストール',
                 'seeding-sample-data'     => 'サンプル商品とデモデータを生成しています。数分かかる場合があります…',

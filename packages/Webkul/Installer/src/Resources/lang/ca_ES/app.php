@@ -239,8 +239,6 @@ return [
                 'password'                => 'Contrasenya',
                 'show-password'           => 'Mostra la contrasenya',
                 'hide-password'           => 'Amaga la contrasenya',
-                'suggest-password'        => 'Suggereix una contrasenya segura',
-                'suggest-password-hint'   => 'Genera una contrasenya aleatòria de 16 caràcters. Deseu-la en un lloc segur abans de continuar.',
                 'title'                   => 'Crea administrador',
                 'seed-sample-data'        => 'Instal·la productes de mostra i dades de demostració',
                 'seeding-sample-data'     => 'Carregant productes de mostra i dades de demostració, això pot trigar uns minuts...',

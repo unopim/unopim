@@ -239,8 +239,6 @@ return [
                 'password'                => 'Kata Sandi',
                 'show-password'           => 'Tampilkan kata sandi',
                 'hide-password'           => 'Sembunyikan kata sandi',
-                'suggest-password'        => 'Sarankan kata sandi yang kuat',
-                'suggest-password-hint'   => 'Membuat kata sandi acak sepanjang 16 karakter. Simpan di tempat yang aman sebelum melanjutkan.',
                 'title'                   => 'Buat Administrator',
                 'seed-sample-data'        => 'Instal produk contoh dan data demo',
                 'seeding-sample-data'     => 'Menanamkan produk contoh dan data demo, ini mungkin memakan waktu beberapa menit...',

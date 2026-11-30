@@ -239,8 +239,6 @@ return [
                 'password'                => 'Şifre',
                 'show-password'           => 'Parolayı göster',
                 'hide-password'           => 'Parolayı gizle',
-                'suggest-password'        => 'Güçlü bir parola öner',
-                'suggest-password-hint'   => '16 karakterlik rastgele bir parola oluşturur. Devam etmeden önce güvenli bir yerde saklayın.',
                 'title'                   => 'Yönetici Oluştur',
                 'seed-sample-data'        => 'Örnek ürünleri ve demo verileri kur',
                 'seeding-sample-data'     => 'Örnek ürünler ve demo veriler oluşturuluyor, bu işlem birkaç dakika sürebilir...',

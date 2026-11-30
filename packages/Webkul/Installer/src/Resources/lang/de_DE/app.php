@@ -239,8 +239,6 @@ return [
                 'password'                => 'Passwort',
                 'show-password'           => 'Passwort anzeigen',
                 'hide-password'           => 'Passwort verbergen',
-                'suggest-password'        => 'Sicheres Passwort vorschlagen',
-                'suggest-password-hint'   => 'Erzeugt ein zufälliges Passwort mit 16 Zeichen. Speichern Sie es an einem sicheren Ort, bevor Sie fortfahren.',
                 'title'                   => 'Erstellen Sie einen Administrator',
                 'seed-sample-data'        => 'Beispielprodukte und Demodaten installieren',
                 'seeding-sample-data'     => 'Beispielprodukte und Demodaten werden geladen, dies kann einige Minuten dauern...',

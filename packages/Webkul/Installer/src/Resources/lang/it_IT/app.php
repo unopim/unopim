@@ -239,8 +239,6 @@ return [
                 'password'                => 'Password',
                 'show-password'           => 'Mostra password',
                 'hide-password'           => 'Nascondi password',
-                'suggest-password'        => 'Suggerisci una password sicura',
-                'suggest-password-hint'   => 'Genera una password casuale di 16 caratteri. Salvala in un luogo sicuro prima di continuare.',
                 'title'                   => 'Crea Amministratore',
                 'seed-sample-data'        => 'Installa prodotti di esempio e dati demo',
                 'seeding-sample-data'     => 'Caricamento prodotti di esempio e dati demo, l\'operazione potrebbe richiedere alcuni minuti...',
