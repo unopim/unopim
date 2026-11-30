@@ -1,7 +1,7 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { test, expect } = require('../../utils/fixtures');
-const { navigateTo, generateUid, createCsvImportJob } = require('../../utils/helpers');
+const { generateUid, createCsvImportJob, deleteImport } = require('../../utils/helpers');
 
 const FIXTURE = path.join(__dirname, '../../assets/categories-with-product-counts.csv');
 const APP_ROOT = path.join(__dirname, '../../../..');
@@ -39,17 +39,6 @@ test.describe('Category Import - Exported productCounts Column (#1019)', () => {
     expect(body).not.toMatch(/invalid attribute/i);
     expect(body).not.toMatch(/productCounts/);
 
-    await navigateTo(adminPage, 'imports');
-    await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
-    await adminPage.keyboard.press('Enter');
-    await adminPage.waitForLoadState('domcontentloaded');
-
-    const deleteBtn = adminPage.locator('span[title="Delete"]').first();
-
-    if (await deleteBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await deleteBtn.click();
-      await adminPage.getByRole('button', { name: 'Delete' }).click();
-      await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
-    }
+    await deleteImport(adminPage, code);
   });
 });

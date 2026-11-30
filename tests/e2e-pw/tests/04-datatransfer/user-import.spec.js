@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/fixtures');
-const { navigateTo, generateUid, clickSaveAndExpect } = require('../../utils/helpers');
+const { navigateTo, generateUid, clickSaveAndExpect, deleteImport } = require('../../utils/helpers');
 
 async function createUserImport(adminPage, code, filePath = 'assets/users.csv') {
   await navigateTo(adminPage, 'imports');
@@ -13,19 +13,6 @@ async function createUserImport(adminPage, code, filePath = 'assets/users.csv') 
   await fileInput.setInputFiles(filePath);
   
   await clickSaveAndExpect(adminPage, 'Save changes', /Import created successfully/i);
-}
-
-async function deleteImport(adminPage, code) {
-  await navigateTo(adminPage, 'imports');
-  await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
-  await adminPage.keyboard.press('Enter');
-  await adminPage.waitForLoadState('domcontentloaded');
-  const deleteBtn = adminPage.locator('span[title="Delete"]').first();
-  if (await deleteBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await deleteBtn.click();
-    await adminPage.getByRole('button', { name: 'Delete' }).click();
-    await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
-  }
 }
 
 test.describe('User Import Jobs', () => {
