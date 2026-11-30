@@ -729,11 +729,11 @@ body.overlay-open .ap-fab { display: none; }
 .ap-estimate-details ul { margin: 4px 0 0; padding-left: 14px; list-style: disc; display: flex; flex-direction: column; gap: 2px; }
 .ap-estimate-decision { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; }
 .ap-confirm-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
-.ap-estimate .ap-confirm-row { margin-bottom: 0; }
-.ap-confirm-primary { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; color: rgb(var(--c-primary-50)); background: rgb(var(--c-primary-600)); cursor: pointer; transition: background 0.15s; }
+.ap-estimate .ap-confirm-row { flex-wrap: nowrap; margin-bottom: 0; }
+.ap-confirm-primary { display: inline-flex; align-items: center; white-space: nowrap; gap: 6px; padding: 8px 16px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; color: rgb(var(--c-primary-50)); background: rgb(var(--c-primary-600)); cursor: pointer; transition: background 0.15s; }
 .ap-confirm-primary:hover { background: rgb(var(--c-primary-700)); }
 .ap-confirm-primary:disabled, .ap-confirm-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
-.ap-confirm-secondary { display: inline-flex; align-items: center; padding: 8px 16px; border-width: 1px; border-style: solid; border-radius: 8px; font-size: 12px; font-weight: 600; background: transparent; cursor: pointer; transition: background 0.15s; }
+.ap-confirm-secondary { display: inline-flex; align-items: center; white-space: nowrap; padding: 8px 16px; border-width: 1px; border-style: solid; border-radius: 8px; font-size: 12px; font-weight: 600; background: transparent; cursor: pointer; transition: background 0.15s; }
 
 .ap-context-banner {
     display:flex; align-items:center; gap:8px; padding:6px 16px;

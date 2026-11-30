@@ -273,7 +273,7 @@ return [
             'sampled'   => 'Uzorak od :sampled od :count proizvoda, oko 4 znaka po tokenu.',
             'measured'  => 'Izmjereno svih :count proizvoda, oko 4 znaka po tokenu.',
             'no-cost'   => 'Trošak nije prikazan jer cijene modela nisu konfigurirane.',
-            'confirm'   => 'Generiraj sadržaj za :count proizvoda',
+            'confirm'   => 'Generiraj (:count)',
             'cancel'    => 'Odustani',
             'confirmed' => 'Potvrđeno za :count proizvoda',
             'cancelled' => 'Otkazano',

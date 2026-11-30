@@ -273,7 +273,7 @@ return [
             'sampled'   => ':count 件中 :sampled 件をサンプリング（1 トークンあたり約 4 文字）。',
             'measured'  => ':count 件すべてを計測（1 トークンあたり約 4 文字）。',
             'no-cost'   => 'モデルの料金が設定されていないため、費用は表示されません。',
-            'confirm'   => ':count 件の商品のコンテンツを生成',
+            'confirm'   => '生成 (:count)',
             'cancel'    => 'キャンセル',
             'confirmed' => ':count 件の商品で確定しました',
             'cancelled' => 'キャンセルしました',

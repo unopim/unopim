@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Eșantion de :sampled din :count produse, aproximativ 4 caractere pe token.',
             'measured'  => 'Toate cele :count produse au fost măsurate, aproximativ 4 caractere pe token.',
             'no-cost'   => 'Costul nu este afișat deoarece nu este configurat niciun preț de model.',
-            'confirm'   => 'Generează conținut pentru :count produse',
+            'confirm'   => 'Generează (:count)',
             'cancel'    => 'Anulează',
             'confirmed' => 'Confirmat pentru :count produse',
             'cancelled' => 'Anulat',

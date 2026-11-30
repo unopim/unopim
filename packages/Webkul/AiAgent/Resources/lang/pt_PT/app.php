@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Amostra de :sampled de :count produtos, cerca de 4 caracteres por token.',
             'measured'  => 'Todos os :count produtos foram medidos, cerca de 4 caracteres por token.',
             'no-cost'   => 'O custo não é apresentado porque não está configurado nenhum preço de modelo.',
-            'confirm'   => 'Gerar conteúdo para :count produtos',
+            'confirm'   => 'Gerar (:count)',
             'cancel'    => 'Cancelar',
             'confirmed' => 'Confirmado para :count produtos',
             'cancelled' => 'Cancelado',

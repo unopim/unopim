@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Utvalg på :sampled av :count produkter, omtrent 4 tegn per token.',
             'measured'  => 'Alle :count produkter er målt, omtrent 4 tegn per token.',
             'no-cost'   => 'Kostnaden vises ikke fordi ingen modellpriser er konfigurert.',
-            'confirm'   => 'Generer innhold for :count produkter',
+            'confirm'   => 'Generer (:count)',
             'cancel'    => 'Avbryt',
             'confirmed' => 'Bekreftet for :count produkter',
             'cancelled' => 'Avbrutt',

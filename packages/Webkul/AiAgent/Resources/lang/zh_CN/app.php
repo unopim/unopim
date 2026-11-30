@@ -278,7 +278,7 @@ return [
             'sampled'   => '从 :count 个产品中抽样 :sampled 个，约每令牌 4 个字符。',
             'measured'  => '已测量全部 :count 个产品，约每令牌 4 个字符。',
             'no-cost'   => '未配置模型价格，因此不显示费用。',
-            'confirm'   => '为 :count 个产品生成内容',
+            'confirm'   => '生成 (:count)',
             'cancel'    => '取消',
             'confirmed' => '已为 :count 个产品确认',
             'cancelled' => '已取消',

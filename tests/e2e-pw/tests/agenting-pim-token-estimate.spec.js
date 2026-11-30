@@ -94,7 +94,7 @@ test.describe('agenting pim bulk token estimate', () => {
     await expect(card).toContainText('Sampled 20 of 1,250 products, about 4 characters per token.');
     await expect(card).toContainText('Cost is not shown because no model pricing is configured.');
 
-    const confirm = card.getByRole('button', { name: 'Generate content for 1,250 products' });
+    const confirm = card.getByRole('button', { name: 'Generate (1,250)' });
 
     await expect(confirm).toBeVisible();
     await expect(card.getByRole('button', { name: 'Cancel' })).toBeVisible();
@@ -110,6 +110,11 @@ test.describe('agenting pim bulk token estimate', () => {
     const confirmBox = await confirm.boundingBox();
 
     expect(cardBox.y + cardBox.height - (confirmBox.y + confirmBox.height)).toBeGreaterThan(0);
+
+    const cancelBox = await card.getByRole('button', { name: 'Cancel' }).boundingBox();
+
+    expect(Math.abs(cancelBox.y - confirmBox.y)).toBeLessThanOrEqual(3);
+    expect(cancelBox.x).toBeGreaterThan(confirmBox.x + confirmBox.width);
   });
 
   test('replaces the buttons with a confirmed state after the user confirms', async ({ adminPageWithWidget: page }) => {
@@ -123,7 +128,7 @@ test.describe('agenting pim bulk token estimate', () => {
 
     const card = estimateCard(page);
 
-    await card.getByRole('button', { name: 'Generate content for 1,250 products' }).click();
+    await card.getByRole('button', { name: 'Generate (1,250)' }).click();
 
     await expect(card.getByRole('status')).toHaveText('Confirmed for 1,250 products');
     await expect(card.getByRole('button')).toHaveCount(0);

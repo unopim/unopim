@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Lấy mẫu :sampled trên :count sản phẩm, khoảng 4 ký tự mỗi token.',
             'measured'  => 'Đã đo toàn bộ :count sản phẩm, khoảng 4 ký tự mỗi token.',
             'no-cost'   => 'Không hiển thị chi phí vì chưa cấu hình giá mô hình.',
-            'confirm'   => 'Tạo nội dung cho :count sản phẩm',
+            'confirm'   => 'Tạo (:count)',
             'cancel'    => 'Hủy',
             'confirmed' => 'Đã xác nhận cho :count sản phẩm',
             'cancelled' => 'Đã hủy',

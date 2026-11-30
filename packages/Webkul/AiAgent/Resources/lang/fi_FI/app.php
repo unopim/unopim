@@ -278,7 +278,7 @@ return [
             'sampled'   => 'Otos: :sampled / :count tuotetta, noin 4 merkkiä tokenia kohden.',
             'measured'  => 'Kaikki :count tuotetta mitattu, noin 4 merkkiä tokenia kohden.',
             'no-cost'   => 'Hintaa ei näytetä, koska mallin hinnoittelua ei ole määritetty.',
-            'confirm'   => 'Luo sisältö :count tuotteelle',
+            'confirm'   => 'Luo (:count)',
             'cancel'    => 'Peruuta',
             'confirmed' => 'Vahvistettu :count tuotteelle',
             'cancelled' => 'Peruutettu',

@@ -278,7 +278,7 @@ return [
             'sampled'   => '從 :count 個產品中抽樣 :sampled 個，約每個權杖 4 個字元。',
             'measured'  => '已測量全部 :count 個產品，約每個權杖 4 個字元。',
             'no-cost'   => '未設定模型價格，因此不顯示費用。',
-            'confirm'   => '為 :count 個產品產生內容',
+            'confirm'   => '產生 (:count)',
             'cancel'    => '取消',
             'confirmed' => '已為 :count 個產品確認',
             'cancelled' => '已取消',
