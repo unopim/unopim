@@ -532,6 +532,14 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
+     * The product grid selects from `products`, so `productIds` can narrow it to specific rows.
+     */
+    protected function supportsProductIdScope(): bool
+    {
+        return true;
+    }
+
+    /**
      * Process request.
      */
     public function processRequest(): void

@@ -433,6 +433,15 @@ abstract class DataGrid
     }
 
     /**
+     * Whether `productIds` may narrow this grid to specific rows of the `products` table.
+     * Only grids that select from `products` opt in; every other grid ignores the parameter.
+     */
+    protected function supportsProductIdScope(): bool
+    {
+        return false;
+    }
+
+    /**
      * Process request.
      *
      * The `export` flag is read with `isset()` plus a bool cast rather than `empty()`, since
@@ -445,8 +454,12 @@ abstract class DataGrid
          */
         $requestedParams = $this->validatedRequest();
 
-        $this->queryBuilder = $this->processRequestedFilters($requestedParams['filters'] ?? []);
-        $this->queryBuilder = $this->processRequestedSorting($requestedParams['sort'] ?? []);
+        if (! empty($requestedParams['productIds']) && $this->supportsProductIdScope()) {
+            $this->queryBuilder->whereIn('products.id', $requestedParams['productIds']);
+        } else {
+            $this->queryBuilder = $this->processRequestedFilters($requestedParams['filters'] ?? []);
+            $this->queryBuilder = $this->processRequestedSorting($requestedParams['sort'] ?? []);
+        }
 
         if (isset($requestedParams['export']) && (bool) $requestedParams['export']) {
             $this->exportable = true;
