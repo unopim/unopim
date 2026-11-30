@@ -288,8 +288,9 @@ test.describe('UnoPim Import Jobs', () => {
     await adminPage.waitForLoadState('domcontentloaded');
 
     // Test Delete action (opens confirmation modal)
-    const itemRow3 = adminPage.locator('div', { hasText: code });
-    await itemRow3.locator('span[title="Delete"]').first().click();
+    const itemRow3 = adminPage.locator('.row', { hasText: code });
+    await expect(itemRow3).toBeVisible({ timeout: 10000 });
+    await itemRow3.getByTitle('Delete', { exact: true }).click();
     await expect(adminPage.locator('text=Are you sure you want to delete?')).toBeVisible();
 
     // Confirm delete to clean up

@@ -23,8 +23,9 @@ test.describe('Attribute_Options_Import', () => {
         await adminPage.getByRole('textbox', { name: 'Search' }).fill('Attribute_Options_Import');
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('domcontentloaded');
-        const itemRow = await adminPage.locator('div', { hasText: 'Attribute_Options_Import' });
-        await itemRow.locator('span[title="Delete"]').first().click();
+        const itemRow = adminPage.locator('.row', { hasText: 'Attribute_Options_Import' });
+        await expect(itemRow).toBeVisible({ timeout: 10000 });
+        await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
     });

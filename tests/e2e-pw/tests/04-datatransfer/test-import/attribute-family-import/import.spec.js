@@ -18,8 +18,12 @@ test.describe('Attribute_Family_Import', () => {
 
     test('Delete Attribute_Family_Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        const itemRow = await adminPage.locator('div', { hasText: 'Attribute_Family_Import' });
-        await itemRow.locator('span[title="Delete"]').first().click();
+        await adminPage.getByRole('textbox', { name: 'Search' }).fill('Attribute_Family_Import');
+        await adminPage.keyboard.press('Enter');
+
+        const itemRow = adminPage.locator('.row', { hasText: 'Attribute_Family_Import' });
+        await expect(itemRow).toBeVisible({ timeout: 10000 });
+        await itemRow.getByTitle('Delete', { exact: true }).click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
     });
