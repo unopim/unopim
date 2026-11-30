@@ -7,18 +7,27 @@
     'model'                    => core()->getConfigData('general.magic_ai.translation.ai_model'),
 ])
 
+@php
+    /**
+     * Stored values (the attribute code and label, the locale and channel codes) are
+     * bound as JSON string literals: Blade's HTML escaping is not JavaScript quoting,
+     * and the browser decodes it back before Vue compiles the binding as an expression.
+     */
+    $asJsString = fn ($value): string => json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+@endphp
+
 <v-translate-form
     :channel-value="{{ json_encode($channelValue) }}"
     :locale-value='@json($localeValue)'
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
-    :id="'{{$field->code}}'"
-    :value="'{{ json_encode(e($value)) }}'"
-    :field="'{{$fieldLabel}}'"
-    :field-type="'{{$fieldType}}'"
-    :model="'{{$model}}'"
-    :current-local-code="'{{ $currentLocaleCode }}'"
-    :current-channel="'{{ $currentChannelCode }}'"
+    :id='{!! $asJsString($field->code) !!}'
+    :value='{!! $asJsString(json_encode(e($value))) !!}'
+    :field='{!! $asJsString($fieldLabel) !!}'
+    :field-type='{!! $asJsString($fieldType) !!}'
+    :model='{!! $asJsString($model) !!}'
+    :current-local-code='{!! $asJsString($currentLocaleCode) !!}'
+    :current-channel='{!! $asJsString($currentChannelCode) !!}'
 >
     <div class="flex  gap-4 justify-between items-center max-sm:flex-wrap">
         <div class="flex gap-x-2.5 items-center">
