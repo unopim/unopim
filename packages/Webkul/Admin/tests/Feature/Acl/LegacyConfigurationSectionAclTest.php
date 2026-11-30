@@ -145,7 +145,7 @@ it('denies the slug-less configuration post that targets every section at once',
     ]);
 });
 
-it('allows writing a section the role is explicitly granted', function () use ($debugPayload) {
+it('allows writing a section the role is explicitly granted', function () use ($debugPayload): void {
     $this->loginWithPermissions(permissions: [
         'dashboard',
         'configuration',
@@ -162,7 +162,7 @@ it('allows writing a section the role is explicitly granted', function () use ($
     ]);
 });
 
-it('isolates sections on the legacy route: the debug grant does not unlock platform', function () {
+it('isolates sections on the legacy route: the debug grant does not unlock platform', function (): void {
     $this->loginWithPermissions(permissions: [
         'dashboard',
         'configuration',
@@ -179,7 +179,7 @@ it('isolates sections on the legacy route: the debug grant does not unlock platf
     ]);
 });
 
-it('denies writing email settings with only the delegated email grant', function () use ($emailPayload) {
+it('denies writing email settings with only the delegated email grant', function () use ($emailPayload): void {
     $this->loginWithPermissions(permissions: [
         'dashboard',
         'configuration',
@@ -200,7 +200,7 @@ it('denies writing email settings with only the delegated email grant', function
     ]);
 });
 
-it('allows a full-access admin to write email settings', function () use ($emailPayload) {
+it('allows a full-access admin to write email settings', function () use ($emailPayload): void {
     $this->loginWithPermissions(permissionType: 'all', permissions: []);
 
     $this->post(route('admin.configuration.store', ['slug' => 'emails', 'slug2' => 'configure']), $emailPayload)
@@ -210,6 +210,26 @@ it('allows a full-access admin to write email settings', function () use ($email
         'code'  => 'emails.configure.email_settings.mail_host',
         'value' => 'evil.smtp.example',
     ]);
+});
+
+it('no longer offers the email section in the role permission tree', function (): void {
+    $this->loginWithPermissions(permissionType: 'all', permissions: []);
+
+    expect(collect(config('acl'))->pluck('key'))->not->toContain('configuration.system_settings.email');
+
+    $this->get(route('admin.settings.roles.create'))
+        ->assertOk()
+        ->assertDontSee('configuration.system_settings.email');
+});
+
+it('keeps the email section open to a full-access admin without a permission row', function (): void {
+    $this->loginWithPermissions(permissionType: 'all', permissions: []);
+
+    $this->get(route('admin.settings.system.index'))
+        ->assertOk()
+        ->assertSee(route('admin.settings.system.edit', 'system.email'));
+
+    $this->get(route('admin.settings.system.edit', 'system.email'))->assertOk();
 });
 
 it('denies reading a hub-owned section through the legacy configuration route', function () use ($restricted) {
