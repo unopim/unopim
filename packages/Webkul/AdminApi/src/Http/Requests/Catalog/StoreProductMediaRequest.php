@@ -15,7 +15,6 @@ class StoreProductMediaRequest extends ProductMediaRequest
     {
         return [
             'file' => ['required', new FileNameWithoutComma],
-            'sku'  => 'required',
             ...parent::rules(),
         ];
     }

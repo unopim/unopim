@@ -29,6 +29,7 @@ class ProductMediaRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
+            'sku'       => ['required', 'string'],
             'attribute' => ['required', 'string', Rule::exists('attributes', 'code')->whereIn('type', self::MEDIA_ATTRIBUTE_TYPES)],
             'channel'   => ['nullable', 'string', Rule::exists('channels', 'code')],
             'locale'    => ['nullable', 'string', Rule::exists('locales', 'code')->where('status', 1)],
