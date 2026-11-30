@@ -46,7 +46,7 @@ it('denies writing microsoft sso settings through the legacy configuration route
     ]);
 });
 
-it('denies writing oidc sso settings through the legacy configuration route', function () use ($restricted, $oidcPayload) {
+it('denies writing oidc sso settings through the legacy configuration route', function () use ($restricted, $oidcPayload): void {
     $this->loginWithPermissions(permissions: $restricted);
 
     $this->post(route('admin.configuration.store', ['slug' => 'general', 'slug2' => 'oidc_sso']), $oidcPayload)
@@ -58,7 +58,7 @@ it('denies writing oidc sso settings through the legacy configuration route', fu
     ]);
 });
 
-it('denies writing oidc sso settings with only the delegated oidc sso grant', function () use ($oidcPayload) {
+it('denies writing oidc sso settings with only the delegated oidc sso grant', function () use ($oidcPayload): void {
     config()->set('services.oidc_sso.issuer', null);
 
     $this->loginWithPermissions(permissions: [
@@ -79,7 +79,7 @@ it('denies writing oidc sso settings with only the delegated oidc sso grant', fu
     ]);
 });
 
-it('allows a full-access admin to write oidc sso settings', function () use ($oidcPayload) {
+it('allows a full-access admin to write oidc sso settings', function () use ($oidcPayload): void {
     config()->set('services.oidc_sso.issuer', null);
 
     $this->loginWithPermissions(permissionType: 'all', permissions: []);
@@ -92,7 +92,15 @@ it('allows a full-access admin to write oidc sso settings', function () use ($oi
     ]);
 });
 
-it('denies writing microsoft sso settings with only the delegated microsoft sso grant', function () use ($ssoPayload) {
+it('leaves the full-access settings out of the role editor tree', function (): void {
+    $keys = collect(config('acl'))->pluck('key');
+
+    expect($keys)->not->toContain('configuration.system_settings.oidc_sso')
+        ->and($keys)->not->toContain('configuration.system_settings.microsoft_sso')
+        ->and($keys)->toContain('configuration.system_settings.debug');
+});
+
+it('denies writing microsoft sso settings with only the delegated microsoft sso grant', function () use ($ssoPayload): void {
     $this->loginWithPermissions(permissions: [
         'dashboard',
         'configuration',
