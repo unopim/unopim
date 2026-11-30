@@ -7,6 +7,7 @@ use Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Validator\API\UploadMediaValidator;
 
 beforeEach(function (): void {
     $this->headers = $this->getAuthenticationHeaders();
@@ -304,6 +305,28 @@ it('merges into the gallery stored now, not the one the request loaded', functio
         'product/existing/one.png',
         'product/'.$this->product->id.'/'.$gallery->code.'/two.png',
     ]);
+});
+
+it('answers not found and keeps no file when the product is deleted while its upload is stored', function (): void {
+    $gallery = apiGalleryMediaAttribute('gallery');
+    $productId = $this->product->id;
+
+    $validator = Mockery::mock(UploadMediaValidator::class);
+    $validator->shouldReceive('validate')->once()->andReturnUsing(function () use ($productId): void {
+        Product::query()->whereKey($productId)->delete();
+    });
+    app()->instance(UploadMediaValidator::class, $validator);
+
+    $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.product.store'), [
+            'sku'       => $this->product->sku,
+            'attribute' => $gallery->code,
+            'file'      => UploadedFile::fake()->image('first.png'),
+        ])
+        ->assertNotFound();
+
+    expect(Product::query()->whereKey($productId)->exists())->toBeFalse()
+        ->and(Storage::allFiles('product/'.$productId))->toBe([]);
 });
 
 it('rejects a locale the channel does not hold for a channel and locale scoped attribute', function (string $method, string $route): void {
