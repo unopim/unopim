@@ -345,7 +345,7 @@
 
                                     <div v-if="msg.token_estimate" class="ap-estimate" role="note" :aria-label="trans.tokenEstimateTitle">
                                         <div class="ap-estimate-head">
-                                            <svg class="ap-estimate-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                            <span class="icon-information ap-estimate-icon" aria-hidden="true"></span>
                                             <p class="ap-estimate-title" v-text="trans.tokenEstimateTitle"></p>
                                         </div>
                                         <div class="ap-estimate-body">
@@ -365,7 +365,7 @@
                                             </details>
                                             <div v-if="estimateNeedsDecision(msg, idx)" class="ap-confirm-row">
                                                 <button type="button" @click="confirmAction('yes', idx)" :disabled="isLoading" class="ap-confirm-primary">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                                    <span class="icon-done ap-estimate-glyph" aria-hidden="true"></span>
                                                     <span v-text="trans.tokenEstimateConfirm"></span>
                                                 </button>
                                                 <button type="button" @click="confirmAction('no', idx)" :disabled="isLoading" class="ap-confirm-secondary text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800">
@@ -373,7 +373,7 @@
                                                 </button>
                                             </div>
                                             <p v-else-if="msg._confirmed" class="ap-estimate-decision" :class="estimateDecision(msg, idx) === 'cancelled' ? 'text-gray-500 dark:text-gray-400' : 'text-success'" role="status">
-                                                <svg v-if="estimateDecision(msg, idx) !== 'cancelled'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                                <span v-if="estimateDecision(msg, idx) !== 'cancelled'" class="icon-done ap-estimate-glyph" aria-hidden="true"></span>
                                                 <span v-text="estimateDecision(msg, idx) === 'cancelled' ? trans.tokenEstimateCancelled : trans.tokenEstimateConfirmed.replace(':count', formatTokenCount(msg.token_estimate.products))"></span>
                                             </p>
                                         </div>
@@ -718,8 +718,10 @@ body.overlay-open .ap-fab { display: none; }
 
 .ap-estimate { margin-top: 4px; border: 1px solid rgb(var(--c-info) / 0.35); border-radius: 12px; background: rgb(var(--c-info) / 0.06); overflow: hidden; }
 .dark .ap-estimate { border-color: rgb(var(--c-info) / 0.4); background: rgb(var(--c-info) / 0.1); }
-.ap-estimate-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; }
-.ap-estimate-icon { flex-shrink: 0; color: rgb(var(--c-info)); }
+.ap-estimate-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; color: rgb(var(--c-info)); }
+.ap-estimate-icon { flex-shrink: 0; font-size: 16px; }
+.ap-estimate-glyph { font-size: 14px; }
+html.dark .ap-estimate [class^="icon-"], html.dark .ap-estimate [class*=" icon-"] { color: inherit; }
 .ap-estimate-title { font-size: 12px; font-weight: 700; color: rgb(var(--c-info)); }
 .ap-estimate-body { padding: 6px 14px 12px 38px; display: flex; flex-direction: column; gap: 4px; }
 .ap-estimate-scope { font-size: 11px; }

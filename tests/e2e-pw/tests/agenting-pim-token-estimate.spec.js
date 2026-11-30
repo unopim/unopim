@@ -221,11 +221,13 @@ test.describe('agenting pim bulk token estimate', () => {
     const colors = await card.evaluate((node) => ({
       info: getComputedStyle(document.documentElement).getPropertyValue('--c-info').trim(),
       title: getComputedStyle(node.querySelector('.ap-estimate-title')).color,
+      icon: getComputedStyle(node.querySelector('.ap-estimate-icon')).color,
       background: getComputedStyle(node).backgroundColor,
       text: getComputedStyle(node.querySelector('.ap-estimate-body p')).color,
     }));
 
     expect(colors.title).toBe(`rgb(${colors.info.split(/\s+/).join(', ')})`);
+    expect(colors.icon).toBe(colors.title);
     expect(colors.background).not.toBe('rgb(255, 255, 255)');
     expect(colors.text).not.toBe('rgb(31, 41, 55)');
 
