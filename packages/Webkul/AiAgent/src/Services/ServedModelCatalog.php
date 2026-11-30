@@ -77,7 +77,7 @@ class ServedModelCatalog
      */
     protected function cacheKey(MagicAIPlatform $platform): string
     {
-        return 'ai-agent.served-models.'.$platform->id.'.'.md5(implode('|', [
+        return 'ai-agent.served-models.'.$platform->id.'.'.hash('xxh128', implode('|', [
             $platform->provider,
             $platform->api_url,
             $platform->updated_at,
