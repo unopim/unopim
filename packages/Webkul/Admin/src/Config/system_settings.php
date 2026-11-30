@@ -15,6 +15,8 @@
 |   'icon'  => icon class (optional)
 |   'sort'  => ordering within its level
 |   'acl'   => permission key; the row is hidden when the admin lacks it (optional)
+|   'full_access' => true reserves the row for roles with full access; its acl
+|                    key then has no entry in the role editor (optional)
 |   'route' => named route the row links to (mutually exclusive with 'fields')
 |   'fields'=> inline field definitions persisted to DB core-config (see Task 4)
 |   'validator' => ConfigValidator class run on save for cross-field rules (optional)

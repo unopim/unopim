@@ -121,7 +121,7 @@ it('matches on the subject id after the directory changes the email', function (
     $this->assertAuthenticatedAs($admin, 'admin');
 });
 
-it('never links an admin whose email only collates with the directory address', function () {
+it('never links an admin whose email only collates with the directory address', function (): void {
     $admin = Admin::factory()->create([
         'email'    => 'jose@corp.com',
         'password' => Hash::make('password'),
@@ -143,7 +143,7 @@ it('never links an admin whose email only collates with the directory address', 
     expect($admin->fresh()->sso_identifier)->toBeNull();
 });
 
-it('refuses to re-bind an admin linked through another sso driver', function () {
+it('refuses to re-bind an admin linked through another sso driver', function (): void {
     $admin = Admin::factory()->create([
         'email'          => 'oidc-bound@example.com',
         'password'       => Hash::make('password'),
@@ -443,7 +443,29 @@ it('does not allow inactive matched admin via microsoft sso', function () {
         ->and($admin->fresh()->sso_identifier)->toBeNull();
 });
 
-it('never links an api user matched by email', function () {
+it('never links an admin by a directory mail that differs from the user principal name', function (): void {
+    microsoftSsoConfig();
+
+    $admin = Admin::factory()->create([
+        'email'    => 'ceo@example.com',
+        'password' => Hash::make('password'),
+        'status'   => 1,
+    ]);
+
+    fakeMicrosoftEndpoints([
+        'id'                => 'object-id-rewritten-mail',
+        'mail'              => 'ceo@example.com',
+        'userPrincipalName' => 'intruder@example.com',
+    ]);
+
+    callbackWith(ssoHandshake())->assertRedirect(route('admin.session.create'));
+
+    $this->assertGuest('admin');
+
+    expect($admin->fresh()->sso_identifier)->toBeNull();
+});
+
+it('never links an api user matched by email', function (): void {
     microsoftSsoConfig();
 
     $admin = Admin::factory()->create([

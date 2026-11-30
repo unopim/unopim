@@ -680,6 +680,30 @@ it('syncs the mapped role on every login', function (): void {
     expect($admin->fresh()->role_id)->toBe($mapped->id);
 });
 
+it('fires the admin update events when the mapped role changes', function (): void {
+    $mapped = oidcRole();
+
+    $admin = oidcAdmin(['role_id' => oidcRole()->id, 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+
+    $fired = [];
+
+    Event::listen('user.admin.update.before', function (int $id) use (&$fired): void {
+        $fired[] = 'before:'.$id;
+    });
+
+    Event::listen('user.admin.update.after', function (Admin $updated) use (&$fired): void {
+        $fired[] = 'after:'.$updated->role_id;
+    });
+
+    oidcConfigure(['role_map' => json_encode(['pim-editors' => $mapped->name])]);
+
+    oidcFakeIdp(oidcIdToken(['groups' => ['pim-editors']]));
+
+    oidcCallback();
+
+    expect($fired)->toBe(['before:'.$admin->id, 'after:'.$mapped->id]);
+});
+
 it('reads the groups from a custom claim', function (): void {
     $mapped = oidcRole();
 

@@ -80,14 +80,15 @@ class SsoAuthenticator
     }
 
     /**
-     * Refuse linking an email-matched admin by subject when the account is
-     * already bound, is an API user or is inactive, before anything is written.
+     * Refuse linking an email-matched admin by subject when the provider does
+     * not vouch for the address, or the account is already bound, is an API
+     * user or is inactive, before anything is written.
      *
      * @throws SsoAuthenticationException
      */
     public function ensureLinkable(Admin $admin, SsoIdentity $identity): void
     {
-        if ($admin->sso_identifier !== null || $admin->isApiUser()) {
+        if (! $identity->emailVerified || $admin->sso_identifier !== null || $admin->isApiUser()) {
             throw SsoAuthenticationException::rejected($identity->email);
         }
 
@@ -134,6 +135,8 @@ class SsoAuthenticator
     }
 
     /**
+     * Admins whose email equals the given one under the column collation, look-alikes included.
+     *
      * @return Collection<int, Admin>
      */
     protected function adminsCollatingWithEmail(string $email): Collection
