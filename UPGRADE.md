@@ -285,6 +285,22 @@ php artisan unopim:product:index
 
 For a small catalog you can fold it into the upgrade with `--with-reindex`.
 
+### Move job-tracker files off the public disk
+
+Export and import job trackers write to the private disk now; downloads fall
+back to the public disk only so files a pre-upgrade job already wrote there
+keep working. Nothing forces that move — it stays web-reachable under
+`public/storage` until you run it:
+
+```bash
+php artisan unopim:data-transfer:migrate-tracked-files           # lists what would move
+php artisan unopim:data-transfer:migrate-tracked-files --move     # moves it
+```
+
+It is not part of `unopim:upgrade` on purpose: it touches arbitrary files the
+upgrade otherwise never writes to, so review the list once before moving
+anything.
+
 ### Merge what phase 2 reported
 
 Re-apply your `config/` changes and re-add your own Composer requirements.
@@ -398,6 +414,13 @@ php artisan unopim:upgrade [options]
 Thresholds — the supported version floor, sizing throughputs, required
 extensions, the inline reindex limit — live in `config/upgrade.php` and can be
 tuned per installation.
+
+```bash
+php artisan unopim:data-transfer:migrate-tracked-files [--move]
+```
+
+Lists job-tracker files still on the public disk; add `--move` to move them to
+the private disk. See [After the upgrade](#after-the-upgrade).
 
 ---
 

@@ -6,6 +6,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 use Webkul\DataTransfer\Console\JobExecuteCommand;
+use Webkul\DataTransfer\Console\MigrateTrackedFilesCommand;
 use Webkul\DataTransfer\Console\ReapStalledJobsCommand;
 use Webkul\DataTransfer\Queue\Worker;
 use Webkul\DataTransfer\Repositories\JobInstancesRepository;
@@ -97,6 +98,7 @@ class DataTransferServiceProvider extends ServiceProvider
             $this->commands([
                 JobExecuteCommand::class,
                 ReapStalledJobsCommand::class,
+                MigrateTrackedFilesCommand::class,
             ]);
         }
 

@@ -6,7 +6,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use League\Flysystem\FilesystemException;
+use League\Flysystem\PathTraversalDetected;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\DataGrids\Settings\DataTransfer\JobTrackerGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Traits\GatesJobTypes;
@@ -139,7 +141,7 @@ class TrackerController extends Controller
      * A tracked path that climbs out of the disk root (e.g. "../../.env") is reported by Flysystem as a
      * path-traversal attempt rather than a missing file, so it is treated the same as "not found" below.
      */
-    public function download(int $id)
+    public function download(int $id): StreamedResponse|BinaryFileResponse|JsonResponse
     {
         if (! bouncer()->hasPermission('data_transfer.job_tracker')) {
             abort(403, trans('admin::app.common.unauthorized'));
@@ -157,7 +159,7 @@ class TrackerController extends Controller
                     return $disk->download($jobTrack->file_path);
                 }
             }
-        } catch (FilesystemException) {
+        } catch (PathTraversalDetected) {
             abort(404);
         }
 
@@ -170,7 +172,7 @@ class TrackerController extends Controller
      * Reads from the private disk the exporters write to, and refuses an empty export up front:
      * a zip with no entries is never written to disk, so the download would fail on a missing file.
      */
-    public function downloadArchive(int $id)
+    public function downloadArchive(int $id): BinaryFileResponse|JsonResponse
     {
         if (! bouncer()->hasPermission('data_transfer.job_tracker')) {
             abort(403, trans('admin::app.common.unauthorized'));
@@ -199,7 +201,7 @@ class TrackerController extends Controller
     /**
      * Zip everything a job wrote and stream it back.
      */
-    protected function archiveJobFiles(JobTrackContract $jobTrack): mixed
+    protected function archiveJobFiles(JobTrackContract $jobTrack): BinaryFileResponse|JsonResponse
     {
         $folderPath = trim((string) $jobTrack->file_path, " \t\n\r\0\x0B/");
 
@@ -228,7 +230,7 @@ class TrackerController extends Controller
 
         try {
             $files = $disk->allFiles($folderPath);
-        } catch (FilesystemException) {
+        } catch (PathTraversalDetected) {
             abort(404, trans('admin::app.settings.data-transfer.tracker.nothing-to-archive'));
         }
 
