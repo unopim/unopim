@@ -14,6 +14,7 @@ use Webkul\AiAgent\Chat\MessageDisplay;
 use Webkul\AiAgent\Chat\ToolRegistry;
 use Webkul\AiAgent\Chat\Tools\EstimateTokens;
 use Webkul\AiAgent\Services\BulkEnrichmentEstimator;
+use Webkul\Core\Models\CoreConfig;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\Product\Models\Product;
 use Webkul\User\Models\Admin;
@@ -48,11 +49,32 @@ function bulkEstimateChatContext(?Admin $user = null): ChatContext
  *
  * @return array{products?: int, sampled?: int, sampled_estimate?: bool, estimated_input_tokens?: int, max_output_tokens?: int, estimated_output_tokens?: int, estimated_total_tokens?: int, note?: string, token_estimate?: array<string, int|bool>, error?: string}
  */
-function runBulkEstimateTool(int $limit, ?Admin $user = null): array
+function runBulkEstimateTool(int $limit, ?Admin $user = null, ?string $purpose = null): array
 {
     $tool = resolve(EstimateTokens::class)->register(bulkEstimateChatContext($user));
 
-    return json_decode((string) $tool->handle(new Request(['filter_by' => 'all', 'limit' => $limit])), true);
+    return json_decode((string) $tool->handle(new Request(array_filter(['filter_by' => 'all', 'limit' => $limit, 'purpose' => $purpose]))), true);
+}
+
+/**
+ * Store an Agentic PIM bulk estimate setting.
+ */
+function setBulkEstimateConfig(string $code, string $value): void
+{
+    CoreConfig::query()->updateOrCreate(
+        ['code' => $code, 'channel_code' => null, 'locale_code' => null],
+        ['value' => $value],
+    );
+}
+
+/**
+ * Build the agent system prompt for the bulk estimate chat context.
+ */
+function bulkEstimateSystemPrompt(): string
+{
+    $runner = new AgentRunner(app(ToolRegistry::class));
+
+    return (new ReflectionMethod($runner, 'buildSystemPrompt'))->invoke($runner, bulkEstimateChatContext());
 }
 
 /**
@@ -83,9 +105,77 @@ it('attaches a confirmation estimate when the bulk request covers more than the 
     expect($payload['token_estimate'] ?? null)->toBeArray()
         ->and($payload['token_estimate']['products'])->toBe(BulkEnrichmentEstimator::BULK_THRESHOLD + 5)
         ->and($payload['token_estimate']['estimated_input_tokens'])->toBeGreaterThan(0)
+        ->and($payload['token_estimate']['confirm'])->toBeTrue()
+        ->and($payload['token_estimate']['channel'])->toBe('default')
+        ->and($payload['token_estimate']['locale'])->toBe('en_US')
         ->and(BulkEnrichmentEstimator::normalize($payload['token_estimate']))->toBe($payload['token_estimate']);
 
     Http::assertNothingSent();
+});
+
+it('marks the estimate as informational when the agent only answers a cost question', function (): void {
+    Product::factory()->count(BulkEnrichmentEstimator::BULK_THRESHOLD + 2)->create();
+
+    $payload = runBulkEstimateTool(BulkEnrichmentEstimator::BULK_THRESHOLD + 2, purpose: 'question');
+
+    expect($payload['token_estimate']['confirm'])->toBeFalse();
+});
+
+it('attaches no estimate card when the bulk estimate setting is off', function (): void {
+    setBulkEstimateConfig(BulkEnrichmentEstimator::ENABLED_CONFIG, '0');
+    Product::factory()->count(BulkEnrichmentEstimator::BULK_THRESHOLD + 5)->create();
+
+    $payload = runBulkEstimateTool(BulkEnrichmentEstimator::BULK_THRESHOLD + 5);
+
+    expect($payload)->toHaveKey('estimated_total_tokens')
+        ->and($payload)->not->toHaveKey('token_estimate');
+});
+
+it('uses the configured threshold instead of the default', function (int $threshold, int $products, bool $attached): void {
+    setBulkEstimateConfig(BulkEnrichmentEstimator::THRESHOLD_CONFIG, (string) $threshold);
+    Product::factory()->count($products)->create();
+
+    $payload = runBulkEstimateTool($products);
+
+    expect(array_key_exists('token_estimate', $payload))->toBe($attached);
+})->with([
+    'raised above the selection'  => [20, 15, false],
+    'lowered below the selection' => [3, 5, true],
+    'equal to the selection'      => [5, 5, false],
+]);
+
+it('falls back to the default threshold when the setting is empty', function (): void {
+    setBulkEstimateConfig(BulkEnrichmentEstimator::THRESHOLD_CONFIG, '');
+
+    expect(BulkEnrichmentEstimator::threshold())->toBe(BulkEnrichmentEstimator::BULK_THRESHOLD)
+        ->and(BulkEnrichmentEstimator::enabled())->toBeTrue();
+});
+
+it('adds the cost rule with the configured threshold to the agent prompt', function (): void {
+    setBulkEstimateConfig(BulkEnrichmentEstimator::THRESHOLD_CONFIG, '25');
+
+    expect(bulkEstimateSystemPrompt())->toContain('- COST: Before asking confirmation for bulk AI content generation/enrichment over more than 25 products, call estimate_tokens')
+        ->and(bulkEstimateSystemPrompt())->toContain('do not repeat the token numbers or ask for yes/no');
+});
+
+it('leaves the cost rule out of the agent prompt when the setting is off', function (): void {
+    setBulkEstimateConfig(BulkEnrichmentEstimator::ENABLED_CONFIG, '0');
+
+    expect(bulkEstimateSystemPrompt())->not->toContain('- COST:');
+});
+
+it('rejects an estimate with an unsafe scope or a non boolean confirm flag', function (array $extra): void {
+    expect(BulkEnrichmentEstimator::normalize(validBulkTokenEstimate() + $extra))->toBeNull();
+})->with([
+    'markup channel'    => [['channel' => '<b>x</b>']],
+    'non string locale' => [['locale' => 12]],
+    'string confirm'    => [['confirm' => 'yes']],
+]);
+
+it('keeps the optional confirm flag and scope of a valid estimate', function (): void {
+    $estimate = validBulkTokenEstimate() + ['confirm' => true, 'channel' => 'default', 'locale' => 'en_US'];
+
+    expect(BulkEnrichmentEstimator::normalize($estimate))->toBe($estimate);
 });
 
 it('does not attach a confirmation estimate for a small request', function (): void {
@@ -163,19 +253,23 @@ it('rejects a malformed estimate when a conversation message is saved', function
     app(MessageDisplay::class)->normalize(['role' => 'assistant', 'content' => 'Shall I proceed?', 'token_estimate' => ['products' => '<b>']]);
 })->throws(ValidationException::class);
 
-it('renders the estimate card above the confirmation buttons in the chat widget', function (): void {
+it('renders the estimate card as an info notice with its own buttons and no feedback row', function (): void {
     $template = (string) file_get_contents(base_path('packages/Webkul/AiAgent/Resources/views/components/chat-widget.blade.php'));
 
-    $card = strpos($template, 'v-if="msg.token_estimate" class="rounded-xl');
-    $buttons = strpos($template, 'v-if="needsConfirmation(msg, idx)" class="flex gap-2 mt-1"');
+    $card = strpos($template, 'v-if="msg.token_estimate" class="ap-estimate" role="note"');
+    $cardButtons = strpos($template, 'v-if="estimateNeedsDecision(msg, idx)" class="ap-confirm-row"');
+    $legacyButtons = strpos($template, 'v-if="needsConfirmation(msg, idx)" class="ap-confirm-row"');
+    $feedback = strpos($template, 'v-if="!msg.isStreaming && !msg.isRedirect && !msg.token_estimate" class="flex items-center gap-0.5 ap-msg-actions"');
 
     expect($card)->not->toBeFalse()
-        ->and($buttons)->not->toBeFalse()
-        ->and($card)->toBeLessThan($buttons)
-        ->and($template)->toContain("tokenEstimateTitle: `@lang('ai-agent::app.widget.token-estimate.title')`")
-        ->and($template)->not->toContain('if (msg.token_estimate');
+        ->and($cardButtons)->toBeGreaterThan($card)
+        ->and($legacyButtons)->toBeGreaterThan($cardButtons)
+        ->and($feedback)->toBeGreaterThan($legacyButtons)
+        ->and($template)->toContain('<details class="ap-estimate-details">')
+        ->and($template)->toContain("tokenEstimateConfirm: `@lang('ai-agent::app.widget.token-estimate.confirm')`")
+        ->and($template)->not->toMatch('/\.ap-(estimate|confirm)[^{]*\{[^}]*#[0-9a-fA-F]{3,6}/');
 
-    foreach (['title', 'products', 'input-tokens', 'output-budget', 'approximate', 'sampled', 'no-cost'] as $key) {
+    foreach (['title', 'action', 'products', 'usage', 'total', 'details', 'breakdown', 'sampled', 'measured', 'no-cost', 'confirm', 'cancel', 'confirmed', 'cancelled'] as $key) {
         expect(trans('ai-agent::app.widget.token-estimate.'.$key))->not->toBe('ai-agent::app.widget.token-estimate.'.$key);
     }
 });

@@ -40,7 +40,7 @@ class EstimateTokens implements PimTool
 
             public function description(): string
             {
-                return 'Estimate the AI token cost of a bulk content operation BEFORE running it. Pass the same filter you would give bulk_edit / the products you plan to enrich; returns product count, estimated input tokens and the maximum output budget of one generate_content call per product. Always call this before confirming bulk AI content generation over many products; the estimate is shown to the user as a card, and Yes/No buttons appear only when your reply ends with "Shall I proceed?", so use that phrase when asking for confirmation and not when only answering a cost question.';
+                return 'Estimate the AI token cost of a bulk content operation BEFORE running it. Pass the same filter you would give bulk_edit / the products you plan to enrich; returns product count, estimated input tokens and the maximum output budget of one generate_content call per product. When the selection is large the estimate is shown to the user as a review card with the confirm and cancel buttons. Set purpose to "confirm" when you are about to ask the user to approve the bulk run, and to "question" when you only answer a cost question. After a "confirm" call, reply with ONE short sentence that names the action and the product count; do not repeat the token numbers and do not ask the user to confirm or reply yes/no, because the card does that.';
             }
 
             public function schema(JsonSchema $schema): array
@@ -50,6 +50,7 @@ class EstimateTokens implements PimTool
                     'filter_value' => $schema->string()->description('Filter value (e.g. "active", category code, family code)'),
                     'limit'        => $schema->integer()->description('Max products the bulk operation would touch (default 50, max 1000)'),
                     'instruction'  => $schema->string()->description('Optional content instructions the generation would use'),
+                    'purpose'      => $schema->string()->description('"confirm" before asking the user to approve the bulk run (default), "question" when only answering a cost question')->enum(['confirm', 'question']),
                 ];
             }
 
@@ -106,8 +107,12 @@ class EstimateTokens implements PimTool
                     'note'                    => 'Approximate (~4 chars/token): input from the generate_content prompts of up to '.BulkEnrichmentEstimator::SAMPLE_SIZE.' sampled products, extrapolated to the selection; output is the per-call max_tokens budget, an upper bound. No cost is shown because no per-model pricing is configured.',
                 ];
 
-                if ($canEdit && $estimate['products'] > BulkEnrichmentEstimator::BULK_THRESHOLD) {
-                    $payload['token_estimate'] = $estimate;
+                if ($canEdit && BulkEnrichmentEstimator::enabled() && $estimate['products'] > BulkEnrichmentEstimator::threshold()) {
+                    $payload['token_estimate'] = $estimate + [
+                        'confirm' => $request->string('purpose')->toString() !== 'question',
+                        'channel' => $this->context->channel,
+                        'locale'  => $this->context->locale,
+                    ];
                 }
 
                 return json_encode($payload);

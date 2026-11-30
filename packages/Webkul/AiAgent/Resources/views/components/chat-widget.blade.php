@@ -343,8 +343,54 @@
                                         </button>
                                     </div>
 
-                                    {{-- Message actions: retry, copy, helpful, not helpful — shown AFTER result card --}}
-                                    <div v-if="!msg.isStreaming && !msg.isRedirect" class="flex items-center gap-0.5 ap-msg-actions" style="margin-top:2px;">
+                                    <div v-if="msg.token_estimate" class="ap-estimate" role="note" :aria-label="trans.tokenEstimateTitle">
+                                        <div class="ap-estimate-head">
+                                            <svg class="ap-estimate-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                            <p class="ap-estimate-title" v-text="trans.tokenEstimateTitle"></p>
+                                        </div>
+                                        <div class="ap-estimate-body">
+                                            <p class="text-xs font-semibold text-gray-800 dark:text-gray-200" v-text="trans.tokenEstimateAction"></p>
+                                            <p class="ap-estimate-scope text-gray-600 dark:text-gray-300" v-text="estimateScope(msg.token_estimate)"></p>
+                                            <div class="ap-estimate-total">
+                                                <span class="text-gray-600 dark:text-gray-300" v-text="trans.tokenEstimateUsage"></span>
+                                                <span class="font-bold text-gray-800 dark:text-gray-200" v-text="trans.tokenEstimateTotal.replace(':tokens', formatCompact(msg.token_estimate.estimated_input_tokens + msg.token_estimate.max_output_tokens))"></span>
+                                            </div>
+                                            <details class="ap-estimate-details">
+                                                <summary v-text="trans.tokenEstimateDetails"></summary>
+                                                <ul class="text-gray-600 dark:text-gray-300">
+                                                    <li v-text="trans.tokenEstimateBreakdown.replace(':input', formatCompact(msg.token_estimate.estimated_input_tokens)).replace(':output', formatCompact(msg.token_estimate.max_output_tokens))"></li>
+                                                    <li v-text="(msg.token_estimate.sampled_estimate ? trans.tokenEstimateSampled : trans.tokenEstimateMeasured).replace(':sampled', formatTokenCount(msg.token_estimate.sampled)).replace(':count', formatTokenCount(msg.token_estimate.products))"></li>
+                                                    <li v-text="trans.tokenEstimateNoCost"></li>
+                                                </ul>
+                                            </details>
+                                            <div v-if="estimateNeedsDecision(msg, idx)" class="ap-confirm-row">
+                                                <button type="button" @click="confirmAction('yes', idx)" :disabled="isLoading" class="ap-confirm-primary">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                                    <span v-text="trans.tokenEstimateConfirm.replace(':count', formatTokenCount(msg.token_estimate.products))"></span>
+                                                </button>
+                                                <button type="button" @click="confirmAction('no', idx)" :disabled="isLoading" class="ap-confirm-secondary text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800">
+                                                    <span v-text="trans.tokenEstimateCancel"></span>
+                                                </button>
+                                            </div>
+                                            <p v-else-if="msg._confirmed" class="ap-estimate-decision" :class="estimateDecision(msg, idx) === 'cancelled' ? 'text-gray-500 dark:text-gray-400' : 'text-success'" role="status">
+                                                <svg v-if="estimateDecision(msg, idx) !== 'cancelled'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                                <span v-text="estimateDecision(msg, idx) === 'cancelled' ? trans.tokenEstimateCancelled : trans.tokenEstimateConfirmed.replace(':count', formatTokenCount(msg.token_estimate.products))"></span>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div v-if="needsConfirmation(msg, idx)" class="ap-confirm-row">
+                                        <button @click="confirmAction('yes', idx)" :disabled="isLoading" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white px-4 py-2 rounded-lg transition-all hover:shadow-md" style="background:linear-gradient(135deg,rgb(var(--c-primary-600)),rgb(var(--c-primary-500)));">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                            <span v-text="trans.yesProceed"></span>
+                                        </button>
+                                        <button @click="confirmAction('no', idx)" :disabled="isLoading" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800 transition-all">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                            <span v-text="trans.no"></span>
+                                        </button>
+                                    </div>
+
+                                    <div v-if="!msg.isStreaming && !msg.isRedirect && !msg.token_estimate" class="flex items-center gap-0.5 ap-msg-actions" style="margin-top:2px;">
                                         <button @click="retryFrom(idx)" :title="trans.retry" :aria-label="trans.retry" class="ap-action-btn">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                                         </button>
@@ -357,41 +403,6 @@
                                         </button>
                                         <button @click="rateMessage(idx, 'not_helpful')" :title="trans.notHelpful" :aria-label="trans.notHelpful" class="ap-action-btn" :class="{ 'ap-action-active': msg._rating === 'not_helpful' }">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
-                                        </button>
-                                    </div>
-
-                                    <div v-if="msg.token_estimate" class="rounded-xl border border-primary-200 dark:border-cherry-700 overflow-hidden mt-1" role="note">
-                                        <div class="px-4 py-2 border-b border-primary-100 dark:border-cherry-700 bg-primary-50 dark:bg-cherry-900">
-                                            <p class="text-[10px] font-bold text-primary-500 dark:text-primary-400 uppercase tracking-wider" v-text="trans.tokenEstimateTitle"></p>
-                                        </div>
-                                        <div class="px-4 py-3 space-y-2 bg-white dark:bg-cherry-800 text-xs">
-                                            <div class="flex justify-between gap-4">
-                                                <span class="text-gray-600 dark:text-gray-300" v-text="trans.tokenEstimateProducts"></span>
-                                                <span class="font-bold text-gray-800 dark:text-gray-200" v-text="formatTokenCount(msg.token_estimate.products)"></span>
-                                            </div>
-                                            <div class="flex justify-between gap-4">
-                                                <span class="text-gray-600 dark:text-gray-300" v-text="trans.tokenEstimateInput"></span>
-                                                <span class="font-bold text-gray-800 dark:text-gray-200" v-text="'~' + formatTokenCount(msg.token_estimate.estimated_input_tokens)"></span>
-                                            </div>
-                                            <div v-if="msg.token_estimate.max_output_tokens" class="flex justify-between gap-4">
-                                                <span class="text-gray-600 dark:text-gray-300" v-text="trans.tokenEstimateOutput"></span>
-                                                <span class="font-bold text-gray-800 dark:text-gray-200" v-text="formatTokenCount(msg.token_estimate.max_output_tokens)"></span>
-                                            </div>
-                                            <p class="pt-1 text-[11px] text-gray-500 dark:text-gray-400" v-text="trans.tokenEstimateApproximate"></p>
-                                            <p v-if="msg.token_estimate.sampled_estimate" class="text-[11px] text-gray-500 dark:text-gray-400" v-text="trans.tokenEstimateSampled.replace(':count', formatTokenCount(msg.token_estimate.sampled))"></p>
-                                            <p class="text-[11px] text-gray-500 dark:text-gray-400" v-text="trans.tokenEstimateNoCost"></p>
-                                        </div>
-                                    </div>
-
-                                    {{-- Confirmation buttons — at the very bottom --}}
-                                    <div v-if="needsConfirmation(msg, idx)" class="flex gap-2 mt-1">
-                                        <button @click="confirmAction('yes', idx)" :disabled="isLoading" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white px-4 py-2 rounded-lg transition-all hover:shadow-md" style="background:linear-gradient(135deg,rgb(var(--c-primary-600)),rgb(var(--c-primary-500)));">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                            <span v-text="trans.yesProceed"></span>
-                                        </button>
-                                        <button @click="confirmAction('no', idx)" :disabled="isLoading" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800 transition-all">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                            <span v-text="trans.no"></span>
                                         </button>
                                     </div>
                                 </div>
@@ -704,6 +715,25 @@ body.overlay-open .ap-fab { display: none; }
 .dark .ap-action-btn.ap-action-active { color: rgb(var(--c-primary-400)); }
 .ap-msg-actions { opacity: 0.4; transition: opacity 0.2s; }
 .ap-msg-actions:hover { opacity: 1; }
+
+.ap-estimate { margin-top: 4px; border: 1px solid rgb(var(--c-info) / 0.35); border-radius: 12px; background: rgb(var(--c-info) / 0.06); overflow: hidden; }
+.dark .ap-estimate { border-color: rgb(var(--c-info) / 0.4); background: rgb(var(--c-info) / 0.1); }
+.ap-estimate-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; }
+.ap-estimate-icon { flex-shrink: 0; color: rgb(var(--c-info)); }
+.ap-estimate-title { font-size: 12px; font-weight: 700; color: rgb(var(--c-info)); }
+.ap-estimate-body { padding: 6px 14px 12px 38px; display: flex; flex-direction: column; gap: 4px; }
+.ap-estimate-scope { font-size: 11px; }
+.ap-estimate-total { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12px; }
+.ap-estimate-details { font-size: 11px; }
+.ap-estimate-details summary { cursor: pointer; width: fit-content; color: rgb(var(--c-info)); font-weight: 600; }
+.ap-estimate-details ul { margin: 4px 0 0; padding-left: 14px; list-style: disc; display: flex; flex-direction: column; gap: 2px; }
+.ap-estimate-decision { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; }
+.ap-confirm-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.ap-estimate .ap-confirm-row { margin-bottom: 0; }
+.ap-confirm-primary { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; color: rgb(var(--c-primary-50)); background: rgb(var(--c-primary-600)); cursor: pointer; transition: background 0.15s; }
+.ap-confirm-primary:hover { background: rgb(var(--c-primary-700)); }
+.ap-confirm-primary:disabled, .ap-confirm-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+.ap-confirm-secondary { display: inline-flex; align-items: center; padding: 8px 16px; border-width: 1px; border-style: solid; border-radius: 8px; font-size: 12px; font-weight: 600; background: transparent; cursor: pointer; transition: background 0.15s; }
 
 .ap-context-banner {
     display:flex; align-items:center; gap:8px; padding:6px 16px;
@@ -1026,12 +1056,19 @@ app.component('v-agenting-pim', {
             yesProceed: `@lang('ai-agent::app.widget.yes-proceed')`,
             noCancel: `@lang('ai-agent::app.widget.no-cancel')`,
             tokenEstimateTitle: `@lang('ai-agent::app.widget.token-estimate.title')`,
+            tokenEstimateAction: `@lang('ai-agent::app.widget.token-estimate.action')`,
             tokenEstimateProducts: `@lang('ai-agent::app.widget.token-estimate.products')`,
-            tokenEstimateInput: `@lang('ai-agent::app.widget.token-estimate.input-tokens')`,
-            tokenEstimateOutput: `@lang('ai-agent::app.widget.token-estimate.output-budget')`,
-            tokenEstimateApproximate: `@lang('ai-agent::app.widget.token-estimate.approximate')`,
+            tokenEstimateUsage: `@lang('ai-agent::app.widget.token-estimate.usage')`,
+            tokenEstimateTotal: `@lang('ai-agent::app.widget.token-estimate.total')`,
+            tokenEstimateDetails: `@lang('ai-agent::app.widget.token-estimate.details')`,
+            tokenEstimateBreakdown: `@lang('ai-agent::app.widget.token-estimate.breakdown')`,
             tokenEstimateSampled: `@lang('ai-agent::app.widget.token-estimate.sampled')`,
+            tokenEstimateMeasured: `@lang('ai-agent::app.widget.token-estimate.measured')`,
             tokenEstimateNoCost: `@lang('ai-agent::app.widget.token-estimate.no-cost')`,
+            tokenEstimateConfirm: `@lang('ai-agent::app.widget.token-estimate.confirm')`,
+            tokenEstimateCancel: `@lang('ai-agent::app.widget.token-estimate.cancel')`,
+            tokenEstimateConfirmed: `@lang('ai-agent::app.widget.token-estimate.confirmed')`,
+            tokenEstimateCancelled: `@lang('ai-agent::app.widget.token-estimate.cancelled')`,
             analyzingFiles: `@lang('ai-agent::app.widget.analyzing-files')`,
             thinking: `@lang('ai-agent::app.widget.thinking')`,
             refreshingPage: `@lang('ai-agent::app.widget.refreshing-page')`,
@@ -2215,22 +2252,45 @@ app.component('v-agenting-pim', {
             }
         },
 
-        needsConfirmation(msg, idx) {
-            // Only show buttons for the LAST assistant message, not already confirmed, and not loading
+        canConfirm(msg, idx) {
             if (msg.role !== 'assistant' || msg._confirmed || this.isLoading || msg.isStreaming || msg.isRedirect) return false;
-            if (idx !== this.messages.length - 1) return false;
-            const text = (msg.content || '').toLowerCase();
-            return /shall i proceed|do you want me to|should i (go ahead|proceed|create|update|delete|continue)|confirm.*(yes|no)|proceed\?|want me to (create|update|apply|execute)/i.test(text);
+            return idx === this.messages.length - 1;
+        },
+
+        asksConfirmation(msg) {
+            return /shall i proceed|do you want me to|should i (go ahead|proceed|create|update|delete|continue)|confirm.*(yes|no)|proceed\?|want me to (create|update|apply|execute)/i.test(msg.content || '');
+        },
+
+        needsConfirmation(msg, idx) {
+            return !msg.token_estimate && this.canConfirm(msg, idx) && this.asksConfirmation(msg);
+        },
+
+        estimateNeedsDecision(msg, idx) {
+            return Boolean(msg.token_estimate) && this.canConfirm(msg, idx) && (msg.token_estimate.confirm === true || this.asksConfirmation(msg));
+        },
+
+        estimateDecision(msg, idx) {
+            if (msg._decision) return msg._decision;
+            const reply = this.messages[idx + 1];
+            return reply?.role === 'user' && reply.content === 'No, cancel' ? 'cancelled' : 'confirmed';
+        },
+
+        estimateScope(estimate) {
+            return [this.trans.tokenEstimateProducts.replace(':count', this.formatTokenCount(estimate.products)), estimate.locale, estimate.channel]
+                .filter(Boolean)
+                .join(' · ');
         },
 
         formatTokenCount(value) {
             return Number(value || 0).toLocaleString();
         },
 
+        formatCompact(value) {
+            return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0));
+        },
+
         confirmAction(answer, idx) {
-            // Mark this message as confirmed so buttons disappear
-            this.messages[idx] = { ...this.messages[idx], _confirmed: true };
-            // Send the user's answer as a chat message
+            this.messages[idx] = { ...this.messages[idx], _confirmed: true, _decision: answer === 'yes' ? 'confirmed' : 'cancelled' };
             this.inputText = answer === 'yes' ? 'Yes, proceed' : 'No, cancel';
             this.scrollBottom(true);
             this.$nextTick(() => this.send());
@@ -2349,7 +2409,7 @@ app.component('v-agenting-pim', {
         renderContent(msg, idx) {
             let text = msg.content || '';
             // Strip the confirmation prompt text when buttons are shown OR after user has confirmed
-            if (this.needsConfirmation(msg, idx) || msg._confirmed) {
+            if (this.needsConfirmation(msg, idx) || this.estimateNeedsDecision(msg, idx) || msg._confirmed) {
                 text = text.replace(/\n*(?:shall i proceed|do you want me to proceed|should i (?:go ahead|proceed|create|update|delete|continue)|confirm.*(?:yes|no)|proceed)\s*[\?\.]?\s*\(?\s*(?:yes\s*[\/\\|]\s*no)?\s*\)?\s*$/i, '').trimEnd();
             }
             return text;
@@ -2537,7 +2597,7 @@ app.component('v-agenting-pim', {
                     selectedModel: this.selectedModel,
                     activeSessionId: this.activeSessionId,
                     deletedMessageIds: this.deletedMessageIds,
-                    messages: this.messages.filter(m => !m.isRedirect && !(m.isStreaming && !m.replyId && !m.content)).map(m => ({ message_id: m.message_id || null, request_id: m.request_id || null, presentation: m.presentation || null, extensions: m.extensions || null, role: m.role, content: m.content, action: m.action || null, result: m.result || null, token_estimate: m.token_estimate || null, product_url: m.product_url || null, download_url: m.download_url || null, _confirmed: m._confirmed || false, isStreaming: !!(m.isStreaming && m.replyId), replyId: m.replyId || null })),
+                    messages: this.messages.filter(m => !m.isRedirect && !(m.isStreaming && !m.replyId && !m.content)).map(m => ({ message_id: m.message_id || null, request_id: m.request_id || null, presentation: m.presentation || null, extensions: m.extensions || null, role: m.role, content: m.content, action: m.action || null, result: m.result || null, token_estimate: m.token_estimate || null, product_url: m.product_url || null, download_url: m.download_url || null, _confirmed: m._confirmed || false, _decision: m._decision || null, isStreaming: !!(m.isStreaming && m.replyId), replyId: m.replyId || null })),
                 }));
 
                 // Auto-save current session to localStorage

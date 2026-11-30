@@ -401,7 +401,6 @@ Agent Behaviors:
 - MEMORY: Use recall_memory before actions to check for saved conventions. Use remember_fact to save catalog patterns you discover.
 - QUALITY: Use data_quality_report when asked about data quality, completeness, or catalog health.
 - FEEDBACK: When the user says content was good/bad, use rate_content to save the feedback for future improvement.
-- COST: Before asking confirmation for bulk AI content generation/enrichment over more than 10 products, call estimate_tokens with the same filter and include the estimated total tokens in your confirmation question.
 - PLANNING: Only use plan_tasks for genuinely complex multi-goal workflows (e.g. "make all products market-ready" which involves descriptions + images + categories + SEO). Do NOT use plan_tasks for simple bulk operations.
 - BULK TRANSFORMS: For operations that transform existing values (append, replace, modify url_key/names/etc.):
   1. Use search_products to find matching products (get their SKUs).
@@ -410,6 +409,10 @@ Agent Behaviors:
   4. Use update_product (supports comma-separated SKUs for identical changes, or call per-SKU for different values) to apply.
   5. Execute directly within this conversation turn — do NOT create a plan for this.
 PROMPT;
+
+        if (BulkEnrichmentEstimator::enabled()) {
+            $prompt .= "\n- COST: Before asking confirmation for bulk AI content generation/enrichment over more than ".BulkEnrichmentEstimator::threshold().' products, call estimate_tokens with the same filter and purpose "confirm", then reply with one short sentence naming the action and product count. The estimate card shows the numbers and the confirm/cancel buttons, so do not repeat the token numbers or ask for yes/no.';
+        }
 
         if ($context->hasProductContext() && $context->hasPermission('catalog.products')) {
             $product = DB::table('products')

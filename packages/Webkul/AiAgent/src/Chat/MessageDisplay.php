@@ -12,7 +12,7 @@ class MessageDisplay
      * Extract and validate the inert display fields of a widget message.
      *
      * @param  array<string, mixed>  $message
-     * @return array{result?: array<array-key, mixed>, product_url?: string, download_url?: string, _confirmed?: bool, action?: string, token_estimate?: array<string, int|bool>}
+     * @return array{result?: array<array-key, mixed>, product_url?: string, download_url?: string, _confirmed?: bool, action?: string, token_estimate?: array<string, int|bool|string>}
      *
      * @throws ValidationException
      */

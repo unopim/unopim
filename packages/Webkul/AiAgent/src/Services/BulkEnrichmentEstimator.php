@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
  * of the selection and extrapolates to the full count, so a huge selection is
  * never loaded into memory.
  *
- * @phpstan-type TokenEstimate array{products: int, sampled: int, sampled_estimate: bool, estimated_input_tokens: int, max_output_tokens: int}
+ * @phpstan-type TokenEstimate array{products: int, sampled: int, sampled_estimate: bool, estimated_input_tokens: int, max_output_tokens: int, confirm?: bool, channel?: string, locale?: string}
  */
 class BulkEnrichmentEstimator
 {
@@ -24,9 +24,19 @@ class BulkEnrichmentEstimator
     public const int SAMPLE_SIZE = 20;
 
     /**
-     * Selections larger than this get the estimate shown on the confirmation step.
+     * Default size above which a selection gets the estimate on the confirmation step.
      */
     public const int BULK_THRESHOLD = 10;
+
+    /**
+     * Configuration key of the switch that turns the bulk estimate on or off.
+     */
+    public const string ENABLED_CONFIG = 'general.magic_ai.agentic_pim.bulk_estimate_enabled';
+
+    /**
+     * Configuration key of the selection size above which the estimate is shown.
+     */
+    public const string THRESHOLD_CONFIG = 'general.magic_ai.agentic_pim.bulk_estimate_threshold';
 
     /**
      * Create a new estimator instance.
@@ -35,6 +45,22 @@ class BulkEnrichmentEstimator
         protected EnrichmentService $enrichmentService,
         protected TokenEstimator $tokenEstimator,
     ) {}
+
+    /**
+     * Determine whether the bulk token estimate is turned on in the configuration.
+     */
+    public static function enabled(): bool
+    {
+        return (bool) (core()->getConfigData(self::ENABLED_CONFIG) ?? true);
+    }
+
+    /**
+     * Get the configured selection size above which the estimate is shown.
+     */
+    public static function threshold(): int
+    {
+        return max((int) core()->getConfigData(self::THRESHOLD_CONFIG) ?: self::BULK_THRESHOLD, 1);
+    }
 
     /**
      * Estimate the tokens one content generation call per product would use.
@@ -133,12 +159,37 @@ class BulkEnrichmentEstimator
             $normalized[$key] = $value;
         }
 
-        return [
+        foreach (['channel', 'locale'] as $key) {
+            $value = $estimate[$key] ?? null;
+
+            if ($value === null) {
+                continue;
+            }
+
+            if (! is_string($value) || ! preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $value)) {
+                return null;
+            }
+
+            $normalized[$key] = $value;
+        }
+
+        if (isset($estimate['confirm'])) {
+            if (! is_bool($estimate['confirm'])) {
+                return null;
+            }
+
+            $normalized['confirm'] = $estimate['confirm'];
+        }
+
+        return array_filter([
             'products'               => $normalized['products'],
             'sampled'                => $normalized['sampled'],
             'sampled_estimate'       => $normalized['sampled_estimate'],
             'estimated_input_tokens' => $normalized['estimated_input_tokens'],
             'max_output_tokens'      => $normalized['max_output_tokens'],
-        ];
+            'confirm'                => $normalized['confirm'] ?? null,
+            'channel'                => $normalized['channel'] ?? null,
+            'locale'                 => $normalized['locale'] ?? null,
+        ], fn (int|bool|string|null $value): bool => $value !== null);
     }
 }
