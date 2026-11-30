@@ -12,6 +12,9 @@ use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\Product\Services\ChannelCompletenessColumn;
 
+/**
+ * Create a channel ready to use for scoping tests.
+ */
 function channelReadyForTest(string $code): Channel
 {
     return app(ChannelRepository::class)->create([
@@ -22,7 +25,10 @@ function channelReadyForTest(string $code): Channel
     ])->load('locales');
 }
 
-function drilldownProduct(Channel $channel, int $locale_id, int $channelScore, int $avgScore): Product
+/**
+ * Create a product with a channel score and a separate cross-channel average.
+ */
+function drilldownProduct(Channel $channel, int $localeId, int $channelScore, int $avgScore): Product
 {
     $familyId = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create()->id;
 
@@ -37,7 +43,7 @@ function drilldownProduct(Channel $channel, int $locale_id, int $channelScore, i
     ProductCompletenessScore::create([
         'product_id'    => $product->id,
         'channel_id'    => $channel->id,
-        'locale_id'     => $locale_id,
+        'locale_id'     => $localeId,
         'score'         => $channelScore,
         'missing_count' => 0,
     ]);

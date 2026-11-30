@@ -15,6 +15,7 @@ use Webkul\Admin\Helpers\Reporting\Channel;
 use Webkul\Admin\Helpers\Reporting\Currency;
 use Webkul\Admin\Helpers\Reporting\Locale;
 use Webkul\Admin\Helpers\Reporting\Product;
+use Webkul\Core\Models\Channel as ChannelModel;
 use Webkul\Product\Enums\ProductType;
 
 class Dashboard
@@ -354,7 +355,7 @@ class Dashboard
         $rowsByChannel = collect($readiness)->groupBy('channel');
 
         return core()->getAllChannels()->loadMissing('locales')
-            ->map(function ($channel) use ($rowsByChannel, $requestedLocaleCode): ?array {
+            ->map(function (ChannelModel $channel) use ($rowsByChannel, $requestedLocaleCode): ?array {
                 $channelRows = $rowsByChannel->get($channel->code, collect());
 
                 $localeCode = $channel->locales->contains('code', $requestedLocaleCode)
