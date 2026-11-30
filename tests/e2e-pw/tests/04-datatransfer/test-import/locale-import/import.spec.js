@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, clickSaveAndExpect } = require('../../../../utils/helpers');
+const { navigateTo, clickSaveAndExpect, waitForAppReady } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Locale Import', () => {
@@ -35,9 +35,10 @@ test.describe('Locale Import', () => {
         await itemRow.locator('span[title="Import"]').first().click();
 
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
+        await waitForAppReady(adminPage);
 
         const importNowBtn = adminPage.getByRole('button', { name: 'Import Now' });
-        await expect(importNowBtn).toBeVisible({ timeout: 5000 });
+        await expect(importNowBtn).toBeVisible();
         await importNowBtn.click();
 
         await expect(adminPage.locator('.overflow-hidden.box-shadow').getByText(/Job queued|Queued|Processing|Completed/i).first()).toBeVisible({ timeout: 20000 });
