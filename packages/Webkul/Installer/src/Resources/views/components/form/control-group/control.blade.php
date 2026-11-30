@@ -47,7 +47,6 @@
             <input
                 @if ('' !== $controlId) id="{{ $controlId }}" @endif
                 @if ($revealable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif
-                @if ($revealable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif
                 name="{{ $name }}"
                 v-bind="field"
                 :class="[errors['{{ $name }}'] ? 'border border-red-600 hover:border-red-600' : '']"
