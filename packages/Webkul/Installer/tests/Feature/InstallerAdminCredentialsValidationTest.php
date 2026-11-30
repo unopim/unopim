@@ -108,7 +108,9 @@ it('rejects invalid admin credentials on both entry points', function (string $e
 it('does not touch the seeded admin when admin-config-setup input is invalid', function () {
     $before = DB::table('admins')->where('id', 1)->first();
 
-    postAdminCredentials('admin-config-setup', ['email' => 'not-an-email'])->assertUnprocessable();
+    [$response] = postAdminCredentials('admin-config-setup', ['email' => 'not-an-email']);
+
+    $response->assertUnprocessable();
 
     $after = DB::table('admins')->where('id', 1)->first();
 
