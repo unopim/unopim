@@ -436,7 +436,7 @@ test.describe.serial('EU battery Digital Product Passport', { tag: '@global-stat
     const badge = capacity.locator('xpath=ancestor::div[.//*[@data-requirement="dpp"]][1]').locator('[data-requirement="dpp"]').first();
     const localeRow = page.locator('[data-section-id="passport"] tr[data-locale-code]').first();
     const publish = localeRow.locator('.passport-publish-btn');
-    const missing = localeRow.getByRole('button', { name: 'Missing Fields' });
+    const missing = localeRow.locator('button[aria-label="Missing Fields"]');
     const save = async () => {
       await page.getByRole('button', { name: /Save changes|Save Product/ }).last().click();
       await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
