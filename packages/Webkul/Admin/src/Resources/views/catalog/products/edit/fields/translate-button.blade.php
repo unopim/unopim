@@ -1,3 +1,5 @@
+@use('Webkul\Core\Helpers\JsLiteral')
+
 @props([
     'globaltranslationEnabled' => core()->getConfigData('general.magic_ai.translation.enabled'),
     'channelValue'             => core()->getConfigData('general.magic_ai.translation.source_channel'),
@@ -8,26 +10,20 @@
 ])
 
 @php
-    /**
-     * Stored values (the attribute code and label, the locale and channel codes) are
-     * bound as JSON string literals: Blade's HTML escaping is not JavaScript quoting,
-     * and the browser decodes it back before Vue compiles the binding as an expression.
-     */
-    $asJsString = fn ($value): string => json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 @endphp
 
 <v-translate-form
-    :channel-value="{{ json_encode($channelValue) }}"
-    :locale-value='{!! $asJsString($localeValue) !!}'
-    :channel-target="{{ json_encode($targetChannel) }}"
-    :target-locales="{{$targetlocales}}"
-    :id='{!! $asJsString($field->code) !!}'
-    :value='{!! $asJsString(json_encode(e($value))) !!}'
-    :field='{!! $asJsString($fieldLabel) !!}'
-    :field-type='{!! $asJsString($fieldType) !!}'
-    :model='{!! $asJsString($model) !!}'
-    :current-local-code='{!! $asJsString($currentLocaleCode) !!}'
-    :current-channel='{!! $asJsString($currentChannelCode) !!}'
+    :channel-value='{!! JsLiteral::encode($channelValue) !!}'
+    :locale-value='{!! JsLiteral::string($localeValue) !!}'
+    :channel-target='{!! JsLiteral::encode($targetChannel) !!}'
+    :target-locales="{{ $targetlocales }}"
+    :id='{!! JsLiteral::string($field->code) !!}'
+    :value='{!! JsLiteral::string(json_encode(e($value))) !!}'
+    :field='{!! JsLiteral::string($fieldLabel) !!}'
+    :field-type='{!! JsLiteral::string($fieldType) !!}'
+    :model='{!! JsLiteral::string($model) !!}'
+    :current-local-code='{!! JsLiteral::string($currentLocaleCode) !!}'
+    :current-channel='{!! JsLiteral::string($currentChannelCode) !!}'
 >
     <div class="flex  gap-4 justify-between items-center max-sm:flex-wrap">
         <div class="flex gap-x-2.5 items-center">
@@ -146,7 +142,7 @@
                                                     'label' => empty($channelName) ? "[$channel->code]" : $channelName,
                                                 ];
                                             }
-                                            $optionsInJson = json_encode($options);
+                                            $optionsInJson = JsLiteral::encode($options);
                                         @endphp
 
                                         <x-admin::form.control-group>

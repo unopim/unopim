@@ -1,5 +1,7 @@
 @inject('coreConfigRepository', 'Webkul\Core\Repositories\CoreConfigRepository')
 
+@use('Webkul\Core\Helpers\JsLiteral')
+
 @php
     $nameKey = $item['key'] . '.' . $field['name'];
     $name = $coreConfigRepository->getNameField($nameKey);
@@ -9,7 +11,7 @@
 <v-translation-target-channel
     label="@lang($field['title'])"
     name="{{ $name }}"
-    :value='@json($value)'>
+    :value='{!! JsLiteral::encode($value) !!}'>
 </v-translation-target-channel>
 
 @pushOnce('scripts')
@@ -40,7 +42,7 @@
                     ::rules="{ 'required': isTranslationEnabled }"
                     v-model="sourceChannel"
                     ::label="label"
-                    :options="json_encode($options)"
+                    :options="JsLiteral::encode($options)"
                     ::value="value"
                     track-by="id"
                     label-by="label"

@@ -1,3 +1,4 @@
+@use('Webkul\Core\Helpers\JsLiteral')
 @inject('coreConfigRepository', 'Webkul\Core\Repositories\CoreConfigRepository')
 
 @php
@@ -7,15 +8,15 @@
     $sourceLocale = core()->getConfigData('general.magic_ai.translation.source_locale');
     $targetChannel = core()->getConfigData('general.magic_ai.translation.target_channel');
     $selectedOptions = core()->getConfigData($nameKey);
-    $targetlocales = json_encode(explode(',', $selectedOptions) ?? []);
+    $targetlocales = JsLiteral::encode(explode(',', (string) $selectedOptions));
 @endphp
 
 <v-translation-target-locale
     label="@lang($field['title'])"
     name="{{ $name }}"
-    :target-locales="{{$targetlocales}}"
-    :source-locale="'{{$sourceLocale}}'"
-    :target-channel="'{{$targetChannel}}'"
+    :target-locales="{{ $targetlocales }}"
+    :source-locale='{!! JsLiteral::string($sourceLocale) !!}'
+    :target-channel='{!! JsLiteral::string($targetChannel) !!}'
     channel="{{ $channel }}">
 </v-translation-target-locale>
 

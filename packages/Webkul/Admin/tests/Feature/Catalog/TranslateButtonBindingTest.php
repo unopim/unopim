@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Blade;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Models\CoreConfig;
 
@@ -75,4 +76,46 @@ it('binds the source locale of the field translate button as an inert JSON strin
 
     expect($locale)->not->toBeEmpty()
         ->and(json_decode($locale[1]))->toBe("en'_US");
+});
+
+it('binds the stored translation settings of the settings page as inert JSON string literals', function (): void {
+    $this->loginAsAdmin();
+
+    storeTranslationConfig('source_locale', "en'_US");
+    storeTranslationConfig('target_channel', "de') + alert(1) + ('");
+
+    $html = view('admin::configuration.magic-ai.field.target-locale', [
+        'item'  => ['key' => 'general.magic_ai.translation'],
+        'field' => ['name' => 'target_locale', 'title' => 'Target locale'],
+    ])->render();
+
+    preg_match("/\\s:source-locale='([^']*)'/", $html, $locale);
+    preg_match("/\\s:target-channel='([^']*)'/", $html, $channel);
+
+    expect($locale)->not->toBeEmpty()
+        ->and(json_decode($locale[1]))->toBe("en'_US")
+        ->and($channel)->not->toBeEmpty()
+        ->and(json_decode($channel[1]))->toBe("de') + alert(1) + ('")
+        ->and($html)->not->toContain(":source-locale=\"'")
+        ->not->toContain(":target-channel=\"'");
+});
+
+it('keeps a channel name from breaking out of the translate panel script', function (): void {
+    $this->loginAsAdmin();
+
+    $channel = core()->getAllChannels()->first();
+    $original = $channel->name;
+
+    $channel->update(['name' => '<!--<script>alert(1)</script>']);
+
+    try {
+        $html = Blade::render("@include('admin::catalog.products.edit.more-actions.translate-action')@stack('scripts')");
+    } finally {
+        $channel->update(['name' => $original]);
+    }
+
+    expect($html)
+        ->toContain('channelOptions: ')
+        ->not->toContain('<!--<script>alert(1)')
+        ->toContain('\u003C!--\u003Cscript\u003E');
 });
