@@ -20,6 +20,8 @@ class BadgeVariants
     ];
 
     /**
+     * Return the colour classes of every badge variant, keyed by variant.
+     *
      * @return array<string, string>
      */
     public static function all(): array
@@ -27,6 +29,9 @@ class BadgeVariants
         return self::CLASSES;
     }
 
+    /**
+     * Return the colour classes of one variant, falling back to neutral.
+     */
     public static function classesFor(string $variant): string
     {
         return self::CLASSES[$variant] ?? self::CLASSES['neutral'];

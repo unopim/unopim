@@ -170,6 +170,8 @@ class PassportReadinessService
     }
 
     /**
+     * Map each attribute id to the code of the first family group that holds it.
+     *
      * @param  list<int>  $attributeIds
      * @return array<int, string>
      */

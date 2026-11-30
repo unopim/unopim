@@ -42,7 +42,7 @@ class ProductPassportController extends Controller
             ->where('product_id', $product->id)
             ->where('channel_id', $channel->id)
             ->where('type', 'dpp')
-            ->with(['versions' => fn (Relation $query) => $query->where('is_current', true)->with('locale')])
+            ->with(['versions' => fn (Relation $query): Relation => $query->where('is_current', true)->with('locale')])
             ->first();
 
         $currentByLocale = $publication?->versions->keyBy('locale_id') ?? collect();

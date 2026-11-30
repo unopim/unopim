@@ -330,6 +330,9 @@ it('explains that an enabled template is required before publishing', function (
     $this->assertDatabaseMissing('publications', ['product_id' => $product->id]);
 });
 
+/**
+ * Return the id of the `src_` attribute the DPP fixture seeds.
+ */
 function passportMaterialAttributeId(): int
 {
     return (int) AttributeProxy::modelClass()::query()->where('code', 'like', 'src\_%')->value('id');
