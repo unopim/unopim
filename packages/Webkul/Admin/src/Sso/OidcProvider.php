@@ -31,6 +31,18 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     public const ID_TOKEN_SESSION_KEY = 'sso_oidc.id_token';
 
     /**
+     * Discovery entries that are fetched or visited; each one, when present,
+     * must be an https URL.
+     */
+    protected const DISCOVERY_ENDPOINTS = [
+        'authorization_endpoint',
+        'token_endpoint',
+        'jwks_uri',
+        'userinfo_endpoint',
+        'end_session_endpoint',
+    ];
+
+    /**
      * Accepted ID token algorithms and the key type each one needs. Symmetric
      * algorithms and `none` are refused, so a client secret can never stand in
      * for the provider's signature.
@@ -175,7 +187,7 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
             'client_id'     => $this->settings->clientId(),
         ];
 
-        $request = Http::asForm()->acceptJson()->timeout(10);
+        $request = Http::asForm()->acceptJson()->withoutRedirecting()->timeout(10);
 
         if (in_array('client_secret_post', (array) ($discovery['token_endpoint_auth_methods_supported'] ?? []), true)) {
             $payload['client_secret'] = $this->settings->clientSecret();
@@ -415,8 +427,9 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
-     * The provider's discovery document. The issuer must use https, since the
-     * client secret and authorization codes travel to its endpoints. Its `issuer`
+     * The provider's discovery document. The issuer and every endpoint the
+     * document advertises must be absolute https URLs, since the client secret,
+     * authorization codes, tokens and signing keys travel through them. Its `issuer`
      * must name the configured issuer (a trailing slash on either side is
      * ignored); the ID token's `iss` is then compared exactly against the
      * document's value.
@@ -447,9 +460,25 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
                     }
                 }
 
+                foreach (self::DISCOVERY_ENDPOINTS as $endpoint) {
+                    if (array_key_exists($endpoint, $document) && ! $this->isHttpsUrl($document[$endpoint])) {
+                        return null;
+                    }
+                }
+
                 return rtrim($document['issuer'], '/') === rtrim($issuer, '/') ? $document : null;
             }
         );
+    }
+
+    /**
+     * Whether the value is an absolute https URL with a host.
+     */
+    protected function isHttpsUrl(mixed $url): bool
+    {
+        return is_string($url)
+            && strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https'
+            && (string) parse_url($url, PHP_URL_HOST) !== '';
     }
 
     /**
@@ -477,6 +506,7 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
         try {
             $response = Http::withToken($accessToken)
                 ->acceptJson()
+                ->withoutRedirecting()
                 ->timeout(10)
                 ->get($this->discovery()['userinfo_endpoint']);
         } catch (ConnectionException) {
@@ -496,7 +526,7 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     protected function fetchJson(string $url): ?array
     {
         try {
-            $response = Http::acceptJson()->timeout(10)->get($url);
+            $response = Http::acceptJson()->withoutRedirecting()->timeout(10)->get($url);
         } catch (ConnectionException) {
             return null;
         }
