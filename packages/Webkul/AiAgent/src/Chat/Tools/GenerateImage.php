@@ -73,15 +73,13 @@ class GenerateImage implements PimTool
                     ]);
                 }
 
-                $overrides = ['key' => $platform->api_key];
-
-                if ($platform->api_url) {
-                    $overrides['url'] = $platform->api_url;
+                try {
+                    $imageModel = $this->outer->resolveImageModel($this->context, $platform);
+                } catch (\RuntimeException $e) {
+                    return json_encode(['error' => $e->getMessage()]);
                 }
 
                 try {
-                    $imageModel = $this->outer->resolveImageModel($this->context, $platform);
-
                     $sizeMap = [
                         '1024x1024' => '1:1',
                         '1024x1792' => '2:3',
@@ -90,7 +88,7 @@ class GenerateImage implements PimTool
 
                     $response = ScopedProviderConfig::run(
                         $aiProvider->configKey(),
-                        $overrides,
+                        $platform->providerOverrides(),
                         fn (): ImageResponse => Image::of($prompt)
                             ->size($sizeMap[$size] ?? '1:1')
                             ->quality('high')
@@ -128,6 +126,7 @@ class GenerateImage implements PimTool
 
                     $result = [
                         'generated'    => true,
+                        'model'        => $imageModel,
                         'filename'     => $filename,
                         'download_url' => asset('storage/'.$storagePath),
                     ];

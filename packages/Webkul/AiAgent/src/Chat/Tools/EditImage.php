@@ -103,22 +103,20 @@ class EditImage implements PimTool
 
                 try {
                     $imageModel = $this->outer->resolveImageModel($this->context, $platform);
+                } catch (\RuntimeException $e) {
+                    return json_encode(['error' => $e->getMessage()]);
+                }
 
+                try {
                     $sizeMap = [
                         '1024x1024' => '1:1',
                         '1024x1792' => '2:3',
                         '1792x1024' => '3:2',
                     ];
 
-                    $overrides = ['key' => $platform->api_key];
-
-                    if ($platform->api_url) {
-                        $overrides['url'] = $platform->api_url;
-                    }
-
                     $response = ScopedProviderConfig::run(
                         $aiProvider->configKey(),
-                        $overrides,
+                        $platform->providerOverrides(),
                         fn (): ImageResponse => Image::of($instruction)
                             ->attachments([
                                 AiImage::fromPath($imagePath),
@@ -154,6 +152,7 @@ class EditImage implements PimTool
 
                     $result = [
                         'edited'       => true,
+                        'model'        => $imageModel,
                         'sku'          => $sku,
                         'attribute'    => $resolvedAttribute->code,
                         'instruction'  => $instruction,

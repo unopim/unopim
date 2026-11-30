@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Laravel\Ai\Image;
+use Laravel\Ai\Tools\Request;
 use Mockery\MockInterface;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Tools\EditImage;
@@ -70,6 +72,35 @@ function serveImagePlatformModels(?array $served): void
     $catalog->shouldReceive('forget');
 
     app()->instance(ServedModelCatalog::class, $catalog);
+}
+
+/**
+ * Make the provider list the given models and expect the listing to be forgotten the given number of times.
+ *
+ * @param  array<string, int|null>  $served
+ */
+function expectServedImageModelsForgotten(array $served, int $times): void
+{
+    $catalog = Mockery::mock(ServedModelCatalog::class);
+    $catalog->shouldReceive('served')->andReturn($served);
+    $catalog->shouldReceive('forget')->times($times);
+
+    app()->instance(ServedModelCatalog::class, $catalog);
+}
+
+/**
+ * Run the generate_image tool on the conversation platform and decode its answer.
+ *
+ * @return array<string, mixed>
+ */
+function runGenerateImageTool(ChatContext $context): array
+{
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '0');
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', '');
+
+    $answer = (new GenerateImage)->register($context)->handle(new Request(['prompt' => 'A red coffee mug on a white background']));
+
+    return json_decode($answer, true, 512, JSON_THROW_ON_ERROR);
 }
 
 it('falls back to the conversation platform when no image platform is configured', function (): void {
@@ -263,4 +294,38 @@ it('reports a platform without any served image model instead of sending a text 
 
     expect(fn (): string => (new EditImage)->resolveImageModel(imageChatContext($platform, 'grok-4'), $platform))
         ->toThrow(RuntimeException::class, trans('ai-agent::app.common.no-image-model', ['platform' => 'Platform']));
+});
+
+it('reports the image model it generated with and keeps the served models cached', function (): void {
+    Image::fake();
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000, 'gpt-image-2' => 1770000000], 0);
+
+    $result = runGenerateImageTool(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']));
+
+    @unlink(storage_path('app/public/ai-agent/generated/'.$result['result']['filename']));
+
+    expect($result['result']['generated'])->toBeTrue()
+        ->and($result['result']['model'])->toBe('gpt-image-2');
+});
+
+it('forgets the served models when the provider rejects the image call', function (): void {
+    Image::fake(fn (): never => throw new RuntimeException('The model gpt-image-2 does not exist.'));
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000, 'gpt-image-2' => 1770000000], 1);
+
+    $result = runGenerateImageTool(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']));
+
+    expect($result['error'])->toBe('Image generation failed: The model gpt-image-2 does not exist.');
+});
+
+it('reports a platform without an image model without asking the provider again', function (): void {
+    Image::fake();
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000], 0);
+
+    $context = aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']);
+
+    $result = runGenerateImageTool($context);
+
+    expect($result['error'])->toBe(trans('ai-agent::app.common.no-image-model', ['platform' => (string) $context->platform->label]));
+
+    Image::assertNothingGenerated();
 });
