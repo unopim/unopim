@@ -352,7 +352,7 @@ it('refuses a category media upload whose file name contains a comma', function 
     expect(Storage::allFiles('category/'.$category->id))->toBe([]);
 });
 
-it('refuses a swatch upload whose file name contains a comma', function (): void {
+it('stores a swatch upload whose file name contains a comma under a generated name', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'image']);
     $option = AttributeOption::factory()->create(['attribute_id' => $attribute->id]);
 
@@ -362,8 +362,10 @@ it('refuses a swatch upload whose file name contains a comma', function (): void
             'code'           => $option->code,
             'file'           => UploadedFile::fake()->image('red,blue.png'),
         ])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors(['file']);
+        ->assertOk();
 
-    expect($option->fresh()->swatch_value)->toBeNull();
+    $swatchValue = $option->fresh()->swatch_value;
+
+    expect($swatchValue)->not->toContain(',')
+        ->and(Storage::exists($swatchValue))->toBeTrue();
 });
