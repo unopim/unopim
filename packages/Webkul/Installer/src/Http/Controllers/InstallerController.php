@@ -9,17 +9,16 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
-use Webkul\Core\Rules\AlphaNumericSpace;
-use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
+use Webkul\Installer\Http\Requests\AdminConfigSetupRequest;
+use Webkul\Installer\Http\Requests\PrepareInstallRequest;
 
 class InstallerController extends Controller
 {
@@ -143,43 +142,6 @@ class InstallerController extends Controller
                 || (time() - $createdAt) > self::ADMIN_SEED_PROMOTION_WINDOW,
             403
         );
-    }
-
-    /**
-     * Validate the administrator name, email and password before any install
-     * state is written.
-     *
-     * The password must not open or close with whitespace: every other password
-     * entry point (user forms, account settings, reset) applies the same rule,
-     * and the login page strips a leading space on the assumption that no
-     * stored password starts with one — so the installer must never mint the
-     * account that breaks that assumption.
-     *
-     * @param  string  $prefix  Payload key prefix, e.g. 'admin.' for nested payloads.
-     */
-    protected function validateAdminCredentials(array $payload, string $prefix = ''): ?JsonResponse
-    {
-        $passwordMin = (int) config('admin.auth.password_min', 8) ?: 8;
-        $label = fn (string $key): string => trans('installer::app.installer.index.create-administrator.'.$key);
-
-        $validator = Validator::make($payload, [
-            $prefix.'admin'    => ['required', 'string', new AlphaNumericSpace],
-            $prefix.'email'    => ['required', 'string', 'email:rfc', 'max:191', 'regex:/@[^@\s]+\.[^@\s]+$/'],
-            $prefix.'password' => ['required', 'string', 'min:'.$passwordMin, 'max:72', new PasswordWithoutSurroundingWhitespace],
-        ], [], [
-            $prefix.'admin'    => $label('admin'),
-            $prefix.'email'    => $label('email'),
-            $prefix.'password' => $label('password'),
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'error'  => $validator->errors()->first(),
-                'errors' => $validator->errors()->toArray(),
-            ], 422);
-        }
-
-        return null;
     }
 
     /**
@@ -405,7 +367,7 @@ class InstallerController extends Controller
      *
      * @return void
      */
-    public function adminConfigSetup()
+    public function adminConfigSetup(AdminConfigSetupRequest $request)
     {
         $this->abortIfInstalled();
 
@@ -414,10 +376,6 @@ class InstallerController extends Controller
 
         // Only ever promote the seeder's freshly-created default admin.
         $this->abortUnlessAdminIsFreshlySeeded();
-
-        if (($invalid = $this->validateAdminCredentials(request()->all())) instanceof JsonResponse) {
-            return $invalid;
-        }
 
         $this->reloadDatabaseConfigFromEnv();
 
@@ -491,7 +449,7 @@ class InstallerController extends Controller
      * travels in a query string; it is read back from the state file inside
      * the SSE stream.
      */
-    public function prepareInstall(Request $request): JsonResponse
+    public function prepareInstall(PrepareInstallRequest $request): JsonResponse
     {
         $this->abortIfInstalled();
 
@@ -500,12 +458,6 @@ class InstallerController extends Controller
         $this->abortIfDatabasePopulated();
 
         $this->reloadDatabaseConfigFromEnv();
-
-        $payload = $request->all();
-
-        if (($invalid = $this->validateAdminCredentials($payload, 'admin.')) instanceof JsonResponse) {
-            return $invalid;
-        }
 
         $admin = $request->input('admin', []);
 

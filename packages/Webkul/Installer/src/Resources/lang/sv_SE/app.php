@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-post',
                 'password'                => 'Lösenord',
+                'password-max-bytes'      => ':attribute får inte vara längre än :max byte (vissa tecken tar mer än en byte).',
                 'title'                   => 'Skapa Administratör',
                 'seed-sample-data'        => 'Installera exempelprodukter och demodata',
                 'seeding-sample-data'     => 'Skapar exempelprodukter och demodata, detta kan ta några minuter...',
