@@ -1240,6 +1240,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         return $this->templateRenderer ??= app(TemplateRenderer::class);
     }
 
+    /**
+     * Get the product values renderer instance.
+     */
     protected function productValuesRenderer(): ProductValuesRenderer
     {
         return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);

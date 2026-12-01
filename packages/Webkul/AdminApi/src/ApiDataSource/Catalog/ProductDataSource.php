@@ -52,6 +52,9 @@ class ProductDataSource extends ApiDataSource
         return $this->variantValueResolver ??= app(VariantValueResolver::class);
     }
 
+    /**
+     * Get the product values renderer instance.
+     */
     protected function productValuesRenderer(): ProductValuesRenderer
     {
         return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);

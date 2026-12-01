@@ -7,13 +7,13 @@ use Webkul\Webhook\Services\WebhookService;
 
 uses(InteractsWithTemplates::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->variableAttribute('tpl_wh_name');
     $this->variableAttribute('tpl_wh_color');
     $this->templateAttribute('tpl_wh_title');
 });
 
-it('reports a changed template with its rendered old and new values', function () {
+it('reports a changed template with its rendered old and new values', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_wh_name'  => 'Lamp',
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
@@ -33,7 +33,7 @@ it('reports a changed template with its rendered old and new values', function (
         ->and($product->fresh()->values['common']['tpl_wh_title'])->toBe('{{ tpl_wh_name | upper }} deal');
 });
 
-it('reports a template whose output changed because a variable it reads changed', function () {
+it('reports a template whose output changed because a variable it reads changed', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_wh_name'  => 'Lamp',
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
@@ -52,7 +52,7 @@ it('reports a template whose output changed because a variable it reads changed'
         ->and($changes['changed']['common']['tpl_wh_title'])->toBe(['old' => 'Lamp deal', 'new' => 'Desk Lamp deal']);
 });
 
-it('reports a changed template source even when its rendered output stays the same', function () {
+it('reports a changed template source even when its rendered output stays the same', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_wh_name'  => 'lamp',
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
@@ -71,7 +71,7 @@ it('reports a changed template source even when its rendered output stays the sa
         ->and(json_encode($changes))->not->toContain('{{');
 });
 
-it('reports a common template source edit that only changes the output of another locale', function () {
+it('reports a common template source edit that only changes the output of another locale', function (): void {
     $this->variableAttribute('tpl_wh_local_name', 'text', ['value_per_locale' => 1]);
 
     $defaultLocale = core()->getDefaultLocaleCodeFromDefaultChannel();
@@ -99,7 +99,7 @@ it('reports a common template source edit that only changes the output of anothe
         ->and(json_encode($changes))->not->toContain('{{');
 });
 
-it('reports a created product with its rendered templates', function () {
+it('reports a created product with its rendered templates', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_wh_name'  => 'Lamp',
         'tpl_wh_title' => '{{ tpl_wh_name | upper }} deal',
@@ -110,7 +110,7 @@ it('reports a created product with its rendered templates', function () {
     expect($changes['added']['common']['tpl_wh_title'])->toBe('LAMP deal');
 });
 
-it('renders a template of the variant with the values it inherits', function () {
+it('renders a template of the variant with the values it inherits', function (): void {
     $parent = Product::factory()->configurable()->create(['values' => ['common' => ['tpl_wh_name' => 'Lamp']]]);
 
     $variant = Product::factory()->simple()->create([
@@ -129,7 +129,7 @@ it('renders a template of the variant with the values it inherits', function () 
         ->and($changes['added'])->toBe([]);
 });
 
-it('resolves the ancestors of a variant once for its old and new values', function () {
+it('resolves the ancestors of a variant once for its old and new values', function (): void {
     $parent = Product::factory()->configurable()->create(['values' => ['common' => ['tpl_wh_name' => 'Lamp']]]);
 
     $variant = Product::factory()->simple()->create([
@@ -155,7 +155,7 @@ it('resolves the ancestors of a variant once for its old and new values', functi
         ->and($ancestorLookups)->toHaveCount(1);
 });
 
-it('does not report a template the variant only inherits', function () {
+it('does not report a template the variant only inherits', function (): void {
     $parent = Product::factory()->configurable()->create(['values' => ['common' => [
         'tpl_wh_title' => 'Color is {{ tpl_wh_color }}',
     ]]]);

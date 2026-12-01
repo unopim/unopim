@@ -126,6 +126,9 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         return $ownValues;
     }
 
+    /**
+     * Replace the template sources in the own values with their rendered output.
+     */
     private function replaceTemplateSources(array $ownValues, array $renderedValues): array
     {
         foreach ($ownValues as $key => $value) {
@@ -141,6 +144,9 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         return $ownValues;
     }
 
+    /**
+     * Get the value path, channel and locale of every scope the values carry.
+     */
     private function allScopeSlices(array $values, ?string $channel, ?string $locale): array
     {
         $baseChannel = $channel ?? $this->defaultChannel();
@@ -164,6 +170,9 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         return $slices;
     }
 
+    /**
+     * Render the template sources of each slice, keeping the stored source once the rendered byte budget is spent.
+     */
     private function renderSlices(array $values, array $slices, int &$remainingBytes = PHP_INT_MAX): array
     {
         $templates = [];
@@ -201,6 +210,9 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         return $rendered;
     }
 
+    /**
+     * Get the values at the path, or an empty array when the path holds none.
+     */
     private function slice(array $values, array $path): array
     {
         $slice = data_get($values, $path);
@@ -208,11 +220,17 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         return is_array($slice) ? $slice : [];
     }
 
+    /**
+     * Get the code of the default channel.
+     */
     private function defaultChannel(): string
     {
         return (string) core()->getDefaultChannelCode();
     }
 
+    /**
+     * Get the default locale code of the channel, falling back to the default channel locale.
+     */
     private function channelLocale(string $channel): string
     {
         $this->channelLocales ??= core()->getAllChannels()

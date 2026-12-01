@@ -48,6 +48,9 @@ class Product implements ShouldHandleEventsAfterCommit
      */
     private $indexPrefix;
 
+    /**
+     * Product values renderer, resolved on first use.
+     */
     protected ?ProductValuesRenderer $productValuesRenderer = null;
 
     public function __construct(protected ProductNormalizer $productIndexingNormalizer)
@@ -55,6 +58,9 @@ class Product implements ShouldHandleEventsAfterCommit
         $this->indexPrefix = config('elasticsearch.prefix');
     }
 
+    /**
+     * Get the product values renderer instance.
+     */
     protected function productValuesRenderer(): ProductValuesRenderer
     {
         return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);

@@ -469,11 +469,17 @@ class WebhookService
         return [];
     }
 
+    /**
+     * Get the product values renderer instance.
+     */
     protected function productValuesRenderer(): ProductValuesRenderer
     {
         return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
+    /**
+     * Render the template sources in the audited product values, keeping only the keys the product owns.
+     */
     protected function renderAuditValues(Product $product, array $audits): array
     {
         $rows = [];
@@ -499,6 +505,9 @@ class WebhookService
         return $audits;
     }
 
+    /**
+     * Add the rendered old and new values of every template source edit the rendered diff does not show.
+     */
     protected function withSourceChanges(array $changed, array $sourceChanged, array $oldRendered, array $newRendered): array
     {
         $oldValues = json_decode((string) ($oldRendered['values'] ?? ''), true) ?: [];
@@ -516,6 +525,9 @@ class WebhookService
         return $changed;
     }
 
+    /**
+     * Get the value path of every attribute in the changed values of each scope.
+     */
     protected function changedValuePaths(array $changed): array
     {
         $paths = [];

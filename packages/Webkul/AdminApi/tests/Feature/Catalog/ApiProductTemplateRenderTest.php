@@ -6,7 +6,7 @@ use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 
 uses(InteractsWithTemplates::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->headers = $this->getAuthenticationHeaders();
 
     $this->channel = $this->templateChannel(['EUR'], ['en_US', 'de_DE']);
@@ -34,7 +34,7 @@ beforeEach(function () {
     ];
 });
 
-it('returns rendered templates of every scope and keeps the stored sources', function () {
+it('returns rendered templates of every scope and keeps the stored sources', function (): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $stored = $product->fresh()->values;
@@ -51,7 +51,7 @@ it('returns rendered templates of every scope and keeps the stored sources', fun
     expect($product->fresh()->values)->toBe($stored);
 });
 
-it('returns the stored template sources when rendering is turned off', function () {
+it('returns the stored template sources when rendering is turned off', function (): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $this->withHeaders($this->headers)
@@ -62,7 +62,7 @@ it('returns the stored template sources when rendering is turned off', function 
         ->assertJsonPath('values.channel_specific.'.$this->channel->code.'.tpl_api_banner', '{{ tpl_api_tagline }}: {{ tpl_api_name }}');
 });
 
-it('renders templates in the product listing', function () {
+it('renders templates in the product listing', function (): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $this->withHeaders($this->headers)
@@ -75,7 +75,7 @@ it('renders templates in the product listing', function () {
         ->assertJsonPath('data.0.values.channel_specific.'.$this->channel->code.'.tpl_api_banner', 'Online: Sunglasses');
 });
 
-it('renders a template inherited from the parent with the values of the variant', function () {
+it('renders a template inherited from the parent with the values of the variant', function (): void {
     $parent = Product::factory()->configurable()->create(['sku' => 'TPL-API-PARENT', 'values' => ['common' => [
         'sku'           => 'TPL-API-PARENT',
         'tpl_api_brand' => 'Acme',
@@ -102,7 +102,7 @@ it('renders a template inherited from the parent with the values of the variant'
         ->and($parent->fresh()->values['common']['tpl_api_title'])->toBe('{{ tpl_api_brand }} {{ sku }}');
 });
 
-it('renders the scopes without a channel or locale in the requested ones', function () {
+it('renders the scopes without a channel or locale in the requested ones', function (): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $this->withHeaders($this->headers)
@@ -113,7 +113,7 @@ it('renders the scopes without a channel or locale in the requested ones', funct
         ->assertJsonPath('values.channel_specific.'.$this->channel->code.'.tpl_api_banner', 'Online: Sonnenbrille');
 });
 
-it('rejects an unknown channel or locale', function (array $scope, string $field) {
+it('rejects an unknown channel or locale', function (array $scope, string $field): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $this->withHeaders($this->headers)
@@ -130,7 +130,7 @@ it('rejects an unknown channel or locale', function (array $scope, string $field
     'unknown locale'  => [['locale' => 'xx_XX'], 'locale'],
 ]);
 
-it('rejects a locale the requested channel does not have', function () {
+it('rejects a locale the requested channel does not have', function (): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $scope = ['channel' => $this->templateChannel(['EUR'], [$this->defaultLocale])->code, 'locale' => 'de_DE'];
@@ -147,7 +147,7 @@ it('rejects a locale the requested channel does not have', function () {
         ->assertJsonValidationErrors('locale');
 });
 
-it('rejects an inactive locale', function () {
+it('rejects an inactive locale', function (): void {
     $locale = Locale::factory()->create(['status' => 0]);
 
     $this->withHeaders($this->headers)

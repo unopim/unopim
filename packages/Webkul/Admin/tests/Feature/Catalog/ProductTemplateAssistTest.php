@@ -91,7 +91,7 @@ it('does not add the template assist without a product', function () {
     expect(templateAssistCodes(renderTemplateAssistFields($this, ['templateProductId' => null])))->toBe([]);
 });
 
-it('adds only the template preview to locked variant fields', function () {
+it('adds only the template preview to locked variant fields', function (): void {
     $html = renderTemplateAssistFields($this, [
         'lockedFields' => ['tpl_plain' => ['level' => 'common', 'value' => 'Inherited {{ tpl_text }}']],
     ]);

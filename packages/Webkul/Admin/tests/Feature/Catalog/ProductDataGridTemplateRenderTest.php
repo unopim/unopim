@@ -9,7 +9,7 @@ use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 
 uses(InteractsWithTemplates::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['elasticsearch.enabled' => false]);
 
     $this->loginAsAdmin();
@@ -51,7 +51,7 @@ function templateGridRecords(array $productIds, array $columns, string $channel,
         ->all();
 }
 
-it('shows rendered templates for the grid channel and locale and keeps the stored sources', function () {
+it('shows rendered templates for the grid channel and locale and keeps the stored sources', function (): void {
     $product = Product::factory()->create(['values' => [
         'common' => [
             'tpl_grid_brand' => 'Acme',
@@ -81,7 +81,7 @@ it('shows rendered templates for the grid channel and locale and keeps the store
         ->and($product->fresh()->values)->toBe($stored);
 });
 
-it('renders a template inherited from the parent with the values of the variant row', function () {
+it('renders a template inherited from the parent with the values of the variant row', function (): void {
     $parent = Product::factory()->configurable()->create(['values' => [
         'common' => [
             'tpl_grid_brand' => 'Acme',
@@ -106,7 +106,7 @@ it('renders a template inherited from the parent with the values of the variant 
         ->and($variant->fresh()->values)->toBe($storedVariant);
 });
 
-it('renders templates in the grid when Elasticsearch is enabled', function () {
+it('renders templates in the grid when Elasticsearch is enabled', function (): void {
     $product = Product::factory()->create(['values' => [
         'common'          => ['tpl_grid_brand' => 'Acme', 'tpl_grid_title' => '{{ tpl_grid_name }} by {{ tpl_grid_brand }}'],
         'locale_specific' => $this->names,
@@ -132,7 +132,7 @@ it('renders templates in the grid when Elasticsearch is enabled', function () {
     expect($record['tpl_grid_title'])->toBe('Sonnenbrille by Acme');
 });
 
-it('skips the template renderer when no listed product holds a template', function () {
+it('skips the template renderer when no listed product holds a template', function (): void {
     $this->mock(TemplateRenderer::class, fn (MockInterface $mock): mixed => $mock->shouldNotReceive('render'));
 
     $product = Product::factory()->create(['values' => [

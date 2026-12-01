@@ -49,6 +49,9 @@ class ProductPrompt extends AbstractPrompt
         return $this->replacePlaceholders($prompt, $productId, false);
     }
 
+    /**
+     * Replace the prompt placeholders with product values, rendering template sources when asked.
+     */
     private function replacePlaceholders(string $prompt, int $productId, bool $renderTemplates): string
     {
         $product = $this->getProductById($productId);

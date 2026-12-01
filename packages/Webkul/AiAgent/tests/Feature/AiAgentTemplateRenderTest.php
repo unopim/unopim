@@ -1,6 +1,7 @@
 <?php
 
 use Laravel\Ai\Embeddings;
+use Laravel\Ai\Prompts\EmbeddingsPrompt;
 use Laravel\Ai\Tools\Request;
 use Webkul\Admin\Tests\Support\InMemoryEmbeddingElasticSearch;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -40,12 +41,12 @@ function templateRenderProductDetails(Product $product, ?ChatContext $context = 
     return json_decode((string) $tool->handle(new Request(['sku' => $product->sku])), true);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->variableAttribute('tpl_ai_name');
     $this->templateAttribute('tpl_ai_title');
 });
 
-it('returns rendered values and the template sources from the product details tool', function () {
+it('returns rendered values and the template sources from the product details tool', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_ai_name'  => 'Lamp',
         'tpl_ai_title' => '{{ tpl_ai_name }} deal',
@@ -59,7 +60,7 @@ it('returns rendered values and the template sources from the product details to
         ->and($product->fresh()->values['common']['tpl_ai_title'])->toBe('{{ tpl_ai_name }} deal');
 });
 
-it('renders a variant template with inherited values and returns only the keys the variant owns', function () {
+it('renders a variant template with inherited values and returns only the keys the variant owns', function (): void {
     $parent = Product::factory()->configurable()->create([
         'values' => ['common' => ['tpl_ai_name' => 'Lamp']],
     ]);
@@ -75,7 +76,7 @@ it('renders a variant template with inherited values and returns only the keys t
         ->and($details['values']['common'])->not->toHaveKey('tpl_ai_name');
 });
 
-it('renders the product details in the channel and locale of the chat', function () {
+it('renders the product details in the channel and locale of the chat', function (): void {
     $this->variableAttribute('tpl_ai_local_name', 'text', ['value_per_locale' => 1]);
     $this->variableAttribute('tpl_ai_tagline', 'text', ['value_per_channel' => 1]);
     $this->templateAttribute('tpl_ai_headline', ['value_per_locale' => 1]);
@@ -100,7 +101,7 @@ it('renders the product details in the channel and locale of the chat', function
         ->and($details['values']['locale_specific']['en_US']['tpl_ai_headline'])->toBe('Online');
 });
 
-it('lists only the values of attributes that can hold a template as template sources', function () {
+it('lists only the values of attributes that can hold a template as template sources', function (): void {
     $this->variableAttribute('tpl_ai_plain');
 
     $product = Product::factory()->simple()->create(['values' => ['common' => [
@@ -115,13 +116,13 @@ it('lists only the values of attributes that can hold a template as template sou
         ->and($details['template_sources'])->toBe(['common.tpl_ai_title' => '{{ tpl_ai_name }} deal']);
 });
 
-it('leaves the product details without template sources when no value holds a template', function () {
+it('leaves the product details without template sources when no value holds a template', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => ['tpl_ai_name' => 'Lamp']]]);
 
     expect(templateRenderProductDetails($product))->not->toHaveKey('template_sources');
 });
 
-it('writes the rendered description into the chat export rows', function () {
+it('writes the rendered description into the chat export rows', function (): void {
     Attribute::query()->where('code', 'description')->update(['enable_templates' => 1, 'validation' => null]);
 
     $product = Product::factory()->simple()->create(['values' => [
@@ -140,7 +141,7 @@ it('writes the rendered description into the chat export rows', function () {
         ->and($rows[1][4])->toBe('<p>Lamp for every desk</p>');
 });
 
-it('embeds the rendered template output instead of the source', function () {
+it('embeds the rendered template output instead of the source', function (): void {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_ai_name'  => 'Lamp',
         'tpl_ai_title' => '{{ tpl_ai_name }} deal',
@@ -154,5 +155,5 @@ it('embeds the rendered template output instead of the source', function () {
 
     (new IndexProductEmbeddingsJob([$product->id]))->handle(new ProductEmbeddingIndex, new ProductEmbeddingDocumentBuilder);
 
-    Embeddings::assertGenerated(fn ($prompt): bool => $prompt->contains('tpl_ai_title: Lamp deal') && ! $prompt->contains('{{'));
+    Embeddings::assertGenerated(fn (EmbeddingsPrompt $prompt): bool => $prompt->contains('tpl_ai_title: Lamp deal') && ! $prompt->contains('{{'));
 });

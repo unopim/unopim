@@ -7,7 +7,7 @@ use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 
 uses(InteractsWithTemplates::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->onlineChannel = $this->templateChannel(['EUR'], ['en_US', 'de_DE']);
     $this->storeChannel = $this->templateChannel(['EUR'], ['de_DE']);
     $this->defaultChannel = core()->getDefaultChannelCode();
@@ -47,7 +47,7 @@ beforeEach(function () {
     $this->valuesRenderer = app(ProductValuesRenderer::class);
 });
 
-it('renders only the scopes visible in the channel and locale', function () {
+it('renders only the scopes visible in the channel and locale', function (): void {
     $rendered = $this->valuesRenderer->renderScope($this->values, $this->onlineChannel->code, 'de_DE');
 
     expect($rendered['common'])->toBe([
@@ -62,20 +62,20 @@ it('renders only the scopes visible in the channel and locale', function () {
         ->and($rendered['channel_locale_specific'][$this->onlineChannel->code]['de_DE']['rv_caption'])->toBe('Sonnenbrillen @ Online');
 });
 
-it('renders the default channel and its default locale when no scope is given', function () {
+it('renders the default channel and its default locale when no scope is given', function (): void {
     $rendered = $this->valuesRenderer->renderScope($this->values);
 
     expect($rendered['common']['rv_description'])->toBe('Sunglasses / Everywhere');
 });
 
-it('renders the locale of the channel when only the channel is given', function () {
+it('renders the locale of the channel when only the channel is given', function (): void {
     $rendered = $this->valuesRenderer->renderScope($this->values, $this->storeChannel->code);
 
     expect($rendered['common']['rv_description'])->toBe('Sonnenbrillen / In store')
         ->and($rendered['channel_specific'][$this->storeChannel->code]['rv_banner'])->toBe('In store (Sonnenbrillen)');
 });
 
-it('renders every scope in the channel and locale that scope resolves to', function () {
+it('renders every scope in the channel and locale that scope resolves to', function (): void {
     $rendered = $this->valuesRenderer->renderAllScopes($this->values);
 
     expect($rendered['common']['rv_description'])->toBe('Sunglasses / Everywhere')
@@ -87,7 +87,7 @@ it('renders every scope in the channel and locale that scope resolves to', funct
         ->and($rendered['channel_locale_specific'][$this->onlineChannel->code]['de_DE']['rv_caption'])->toBe('Sonnenbrillen @ Online');
 });
 
-it('fills the channel and locale a scope does not carry from the given ones', function () {
+it('fills the channel and locale a scope does not carry from the given ones', function (): void {
     $rendered = $this->valuesRenderer->renderAllScopes($this->values, $this->onlineChannel->code, 'de_DE');
 
     $storeOnly = $this->valuesRenderer->renderAllScopes($this->values, $this->storeChannel->code);
@@ -101,7 +101,7 @@ it('fills the channel and locale a scope does not carry from the given ones', fu
         ->and($storeOnly['channel_specific'][$this->onlineChannel->code]['rv_banner'])->toBe('Online (Sunglasses)');
 });
 
-it('returns the values unchanged when nothing holds a template', function () {
+it('returns the values unchanged when nothing holds a template', function (): void {
     $values = [
         'common'          => ['rv_color' => 'Red', 'rv_unknown' => '{{ rv_color }}'],
         'locale_specific' => ['de_DE' => ['rv_name' => 'Sonnenbrillen']],
@@ -111,7 +111,7 @@ it('returns the values unchanged when nothing holds a template', function () {
         ->and($this->valuesRenderer->renderAllScopes($values))->toBe($values);
 });
 
-it('renders a template inherited from the parent with the variant values', function () {
+it('renders a template inherited from the parent with the variant values', function (): void {
     $parent = Product::factory()->configurable()->create([
         'values' => ['common' => ['rv_description' => '{{ rv_color }} edition']],
     ]);
@@ -127,7 +127,7 @@ it('renders a template inherited from the parent with the variant values', funct
         ->and($parent->fresh()->values['common']['rv_description'])->toBe('{{ rv_color }} edition');
 });
 
-it('renders the own template sources of a row with inherited values and keeps only its own keys', function () {
+it('renders the own template sources of a row with inherited values and keeps only its own keys', function (): void {
     $parent = Product::factory()->configurable()->create([
         'values' => ['common' => ['rv_color' => 'Red']],
     ]);
@@ -143,7 +143,7 @@ it('renders the own template sources of a row with inherited values and keeps on
     ]);
 });
 
-it('returns the decoded own values of a row that holds no template', function () {
+it('returns the decoded own values of a row that holds no template', function (): void {
     $parent = Product::factory()->configurable()->create([
         'values' => ['common' => ['rv_color' => 'Red']],
     ]);

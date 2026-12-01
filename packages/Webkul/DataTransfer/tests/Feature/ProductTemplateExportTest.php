@@ -316,7 +316,7 @@ it('resolves referenced attributes that the profile does not export', function (
         ->and($row)->not->toHaveKey('tpl_exp_name');
 });
 
-it('renders templates whatever the profile filters say', function (array $option) {
+it('renders templates whatever the profile filters say', function (array $option): void {
     $product = Product::factory()->create(['values' => [
         'common'          => ['tpl_exp_brand' => 'Acme', 'tpl_exp_title' => '{{ tpl_exp_name }} by {{ tpl_exp_brand | upper }}'],
         'locale_specific' => $this->names,
@@ -330,11 +330,11 @@ it('renders templates whatever the profile filters say', function (array $option
     'profile saved with it off' => [['render_templates' => '0']],
 ]);
 
-it('does not offer a render templates option on the export profile', function () {
+it('does not offer a render templates option on the export profile', function (): void {
     expect(collect(config('exporters.products.filters.fields'))->firstWhere('name', 'render_templates'))->toBeNull();
 });
 
-it('leaves the render templates option out of the output section of the export profile pages', function () {
+it('leaves the render templates option out of the output section of the export profile pages', function (): void {
     $profile = JobInstances::create([
         'code'                => 'tpl_export_'.uniqid(),
         'entity_type'         => 'products',

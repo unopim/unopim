@@ -9,7 +9,7 @@ use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 
 uses(InteractsWithTemplates::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     config([
         'elasticsearch.enabled'                     => true,
         'elasticsearch.prefix'                      => 'testing',
@@ -48,7 +48,7 @@ function templateIndexFamily(): array
     return [$parent, $variant];
 }
 
-it('indexes the rendered templates of every scope when a product is saved', function () {
+it('indexes the rendered templates of every scope when a product is saved', function (): void {
     $indexed = null;
 
     ElasticSearch::shouldReceive('index')
@@ -75,7 +75,7 @@ it('indexes the rendered templates of every scope when a product is saved', func
         ->and($product->fresh()->values['common']['tpl_es_title'])->toBe('{{ tpl_es_brand | upper }} {{ sku }}');
 });
 
-it('indexes a template inherited from the parent with the values of the variant when the variant is saved', function () {
+it('indexes a template inherited from the parent with the values of the variant when the variant is saved', function (): void {
     [, $variant] = templateIndexFamily();
 
     $indexed = null;
@@ -96,7 +96,7 @@ it('indexes a template inherited from the parent with the values of the variant 
         ->and($variant->fresh()->values['common'])->not->toHaveKey('tpl_es_title');
 });
 
-it('indexes rendered and inherited templates when the whole catalog is reindexed', function () {
+it('indexes rendered and inherited templates when the whole catalog is reindexed', function (): void {
     [$parent, $variant] = templateIndexFamily();
 
     $indicesMock = Mockery::mock('Elastic\Elasticsearch\Endpoints\Indices');
@@ -128,7 +128,7 @@ it('indexes rendered and inherited templates when the whole catalog is reindexed
         ->and($documents[$variant->id]['values']['common']['tpl_es_title-textarea'])->toBe('ACME TPL-ES-RED');
 });
 
-it('indexes rendered and inherited templates for an import batch', function () {
+it('indexes rendered and inherited templates for an import batch', function (): void {
     [$parent, $variant] = templateIndexFamily();
 
     $batch = JobTrackBatch::factory()->create([

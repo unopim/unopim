@@ -3545,10 +3545,6 @@ class Importer extends AbstractImporter
         foreach ($products as $productDB) {
             $productDB = (array) $productDB;
 
-            /**
-             * Use raw string json_decode only once, and use substr for date
-             * year extraction where applicable — avoid DateTime object creation.
-             */
             $productDB['values'] = $productIndexingNormalizer->normalize($renderedValues[$productDB['id']]);
 
             /**

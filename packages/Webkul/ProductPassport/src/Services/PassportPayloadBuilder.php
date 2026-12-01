@@ -149,6 +149,9 @@ class PassportPayloadBuilder implements PayloadBuilder
         ];
     }
 
+    /**
+     * Get the product values renderer instance.
+     */
     private function productValuesRenderer(): ProductValuesRenderer
     {
         return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
