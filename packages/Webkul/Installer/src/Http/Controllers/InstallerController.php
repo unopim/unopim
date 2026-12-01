@@ -552,17 +552,23 @@ class InstallerController extends Controller
 
     /**
      * Delete the transient installer state file (it holds the admin password
-     * in plaintext). Idempotent; a failed delete is logged rather than hidden.
+     * in plaintext). Idempotent; a failed delete is reported rather than hidden.
+     *
+     * @return bool True when the file is gone, false when it could not be deleted.
      */
-    protected function deleteInstallerState(string $path): void
+    protected function deleteInstallerState(string $path): bool
     {
         if (! file_exists($path)) {
-            return;
+            return true;
         }
 
         if (! @unlink($path) && file_exists($path)) {
             report(new \RuntimeException("Could not delete installer state file [{$path}]; remove it manually, it contains the admin password."));
+
+            return false;
         }
+
+        return true;
     }
 
     /**
@@ -691,7 +697,10 @@ class InstallerController extends Controller
                 $this->createAdminFromSession($admin);
                 $administratorCreated = true;
 
-                $this->deleteInstallerState($statePath);
+                if (! $this->deleteInstallerState($statePath)) {
+                    $emit(trans('installer::app.installer.index.terminal.state-file-not-deleted', ['path' => $statePath]));
+                }
+
                 $emit(trans('installer::app.installer.index.terminal.admin-created'));
 
                 // e. Sample data (optional)
