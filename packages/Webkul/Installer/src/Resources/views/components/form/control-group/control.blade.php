@@ -57,13 +57,13 @@
         @if ($revealable)
                 <button
                     type="button"
-                    class="text-gray-500 hover:text-gray-700"
+                    class="group"
                     style="position: absolute; top: 0; bottom: 0; inset-inline-end: 0; display: flex; align-items: center; padding: 0 0.75rem; background: none; border: 0; cursor: pointer;"
                     :aria-label="showPassword ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
                     :title="showPassword ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
                     @click="showPassword = ! showPassword"
                 >
-                    <span :class="showPassword ? 'icon-view-close' : 'icon-view'" style="font-size: 1.5rem;" aria-hidden="true"></span>
+                    <span class="text-gray-500 group-hover:text-gray-700" :class="showPassword ? 'icon-view-close' : 'icon-view'" style="font-size: 1.5rem;" aria-hidden="true"></span>
                 </button>
             </div>
         @endif

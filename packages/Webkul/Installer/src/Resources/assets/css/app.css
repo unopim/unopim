@@ -43,7 +43,6 @@
 		font-display: block;
 	}
 
-	/* Eye glyphs for the password visibility toggle, shared with the admin login page. */
 	@font-face {
 		font-family: 'unopim-admin';
 		src: url('../fonts/unopim-admin.woff') format('woff');

@@ -668,7 +668,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="admin"
-                                                        rules="required|max:191|regex:^[^<>&&quot;]+$"
+                                                        rules="required|max:60"
                                                         value="Admin"
                                                         :label="trans('installer::app.installer.index.create-administrator.admin')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.unopim')"
@@ -704,7 +704,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="password"
                                                         name="password"
-                                                        rules="required|min:{{ config('admin.auth.password_min', 8) }}|max:72|regex:^\S(.*\S)?$"
+                                                        rules="required|min:{{ config('admin.auth.password_min', 8) }}|regex:^\S(.*\S)?$"
                                                         :label="trans('installer::app.installer.index.create-administrator.password')"
                                                         autocomplete="new-password"
                                                         reveal
@@ -712,7 +712,6 @@
 
                                                     <x-installer::form.control-group.error control-name="password" />
                                                 </x-installer::form.control-group>
-
 
                                                 <!-- Confirm Password -->
                                                 <x-installer::form.control-group class="mb-2.5">
