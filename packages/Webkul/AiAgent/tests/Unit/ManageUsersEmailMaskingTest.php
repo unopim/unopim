@@ -59,13 +59,13 @@ it('always contains at least 6 consecutive asterisks for visibility', function (
     }
 });
 
-it('masks a multibyte local part by characters and keeps it valid UTF-8', function () {
+it('masks a multibyte local part by characters and keeps it valid UTF-8', function (): void {
     $masked = maskEmail('张三丰李四@example.com');
 
     $this->assertEquals('张三******李四@example.com', $masked);
     $this->assertNotFalse(json_encode(['email' => $masked]));
 });
 
-it('masks a short multibyte local part by characters', function () {
+it('masks a short multibyte local part by characters', function (): void {
     $this->assertEquals('张三******@example.com', maskEmail('张三丰@example.com'));
 });
