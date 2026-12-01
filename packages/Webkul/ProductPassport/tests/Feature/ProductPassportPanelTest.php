@@ -335,5 +335,5 @@ it('explains that an enabled template is required before publishing', function (
  */
 function passportMaterialAttributeId(): int
 {
-    return (int) AttributeProxy::modelClass()::query()->where('code', 'like', 'src\_%')->value('id');
+    return (int) AttributeProxy::modelClass()::query()->where('code', 'like', 'src\_%')->latest('id')->value('id');
 }

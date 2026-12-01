@@ -22,7 +22,7 @@
             <button
                 type="button"
                 class="passport-publish-all-btn primary-button shrink-0"
-                data-gated="{{ (! $passportPublicAccess || $passportOffline) ? 1 : 0 }}"
+                data-gated="{{ $passportPublishGated ? 1 : 0 }}"
                 data-locale-ids="{{ json_encode($passportRows->where('ready', true)->pluck('locale_id')->values()) }}"
                 title="{{ ! $passportPublicAccess
                     ? trans('passport::app.publications.public-access-disabled')
@@ -31,7 +31,7 @@
                         : ($passportRows->every('ready')
                             ? trans('passport::app.catalog.products.edit.passport.publish-all')
                             : trans('passport::app.catalog.products.edit.passport.publish-blocked'))) }}"
-                @disabled(! $passportPublicAccess || $passportOffline || ! $passportRows->every('ready'))
+                @disabled($passportPublishGated || ! $passportRows->every('ready'))
             >
                 {{ trans('passport::app.catalog.products.edit.passport.publish-all') }}
             </button>
@@ -159,7 +159,7 @@
                                                         <button
                                                             type="button"
                                                             class="passport-publish-btn primary-button"
-                                                            data-gated="{{ (! $passportPublicAccess || $passportOffline) ? 1 : 0 }}"
+                                                            data-gated="{{ $passportPublishGated ? 1 : 0 }}"
                                                             data-locale-id="{{ $row['locale_id'] }}"
                                                             title="{{ ! $passportPublicAccess
                                                                 ? trans('passport::app.publications.public-access-disabled')
@@ -168,7 +168,7 @@
                                                                     : ($row['ready']
                                                                         ? trans('passport::app.catalog.products.edit.passport.publish')
                                                                         : trans('passport::app.catalog.products.edit.passport.publish-blocked'))) }}"
-                                                            @disabled(! $passportPublicAccess || $passportOffline || ! $row['ready'])
+                                                            @disabled($passportPublishGated || ! $row['ready'])
                                                         >
                                                             {{ $row['version'] === null
                                                                 ? trans('passport::app.catalog.products.edit.passport.publish')
@@ -492,7 +492,7 @@
             rows.forEach(function (row) {
                 var button = document.querySelector('.passport-publish-btn[data-locale-id="' + row.locale_id + '"]');
 
-                if (! button || button.dataset.gated === '1') {
+                if (! button || button.dataset.gated === '1' || button.dataset.busy === '1') {
                     return;
                 }
 
@@ -523,7 +523,7 @@
 
             var all = document.querySelector('.passport-publish-all-btn');
 
-            if (all && all.dataset.gated !== '1') {
+            if (all && all.dataset.gated !== '1' && all.dataset.busy !== '1') {
                 var everyReady = rows.length > 0 && rows.every(function (row) { return row.ready; });
 
                 all.disabled = ! everyReady;
@@ -602,6 +602,7 @@
                     if (attempt >= pollLimit) {
                         button.textContent = original;
                         button.disabled = false;
+                        delete button.dataset.busy;
 
                         flash('warning', @json(trans('passport::app.publications.mass-publish.publish-still-running')));
 
@@ -614,6 +615,8 @@
                 }
 
                 button.disabled = false;
+
+                delete button.dataset.busy;
                 button.textContent = original;
 
                 applyLocaleState(data.locales);
@@ -642,6 +645,7 @@
             .catch(function () {
                 button.textContent = original;
                 button.disabled = false;
+                delete button.dataset.busy;
 
                 flash('error', @json(trans('admin::app.components.form.ajax-error')));
             });
@@ -649,6 +653,7 @@
 
         function publish(button, localeIds) {
             button.disabled = true;
+            button.dataset.busy = '1';
 
             var original = button.textContent;
             button.textContent = @json(trans('passport::app.catalog.products.edit.passport.publishing'));
@@ -668,6 +673,7 @@
                 if (! result.ok) {
                     button.textContent = original;
                     button.disabled = false;
+                    delete button.dataset.busy;
 
                     flash('error', result.data.message || @json(trans('admin::app.components.form.ajax-error')));
 
@@ -679,6 +685,7 @@
             .catch(function () {
                 button.textContent = original;
                 button.disabled = false;
+                delete button.dataset.busy;
 
                 flash('error', @json(trans('admin::app.components.form.ajax-error')));
             });

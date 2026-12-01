@@ -6,6 +6,8 @@ use WeakMap;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
+use Webkul\ProductPassport\Contracts\PassportTemplateField as PassportTemplateFieldContract;
+use Webkul\ProductPassport\DataTransferObjects\PassportReadiness;
 use Webkul\ProductPassport\Enums\PassportFieldSource;
 
 class PassportAttributeRequirements
@@ -40,6 +42,35 @@ class PassportAttributeRequirements
     }
 
     /**
+     * Map each required attribute id of the assessed template to its "Required for DPP" badge.
+     *
+     * @return array<int, list<array{key: string, label: string, title: string, variant: string}>>
+     */
+    public static function forAssessment(PassportReadiness $assessment): array
+    {
+        if ($assessment->template === null) {
+            return [];
+        }
+
+        $missingAttributeIds = $assessment->missingFields
+            ->where('source_type', PassportFieldSource::Attribute)
+            ->pluck('attribute_id')
+            ->filter()
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+
+        return $assessment->template->fields
+            ->where('is_required', true)
+            ->where('source_type', PassportFieldSource::Attribute)
+            ->whereNotNull('attribute_id')
+            ->unique('attribute_id')
+            ->mapWithKeys(fn (PassportTemplateFieldContract $field): array => [
+                (int) $field->attribute_id => [self::indicator(in_array((int) $field->attribute_id, $missingAttributeIds, true))],
+            ])
+            ->all();
+    }
+
+    /**
      * @return array<int, list<array{key: string, label: string, title: string, variant: string}>>
      */
     public function for(Product $product, Channel $channel, Locale $locale): array
@@ -67,24 +98,7 @@ class PassportAttributeRequirements
             return [];
         }
 
-        $missingAttributeIds = $assessment->missingFields
-            ->where('source_type', PassportFieldSource::Attribute)
-            ->pluck('attribute_id')
-            ->filter()
-            ->map(fn ($id): int => (int) $id)
-            ->all();
-
-        $productRequirements[$scopeKey] = $assessment->template->fields
-            ->where('is_required', true)
-            ->where('source_type', PassportFieldSource::Attribute)
-            ->whereNotNull('attribute_id')
-            ->unique('attribute_id')
-            ->mapWithKeys(function ($field) use ($missingAttributeIds): array {
-                $missing = in_array((int) $field->attribute_id, $missingAttributeIds, true);
-
-                return [(int) $field->attribute_id => [self::indicator($missing)]];
-            })
-            ->all();
+        $productRequirements[$scopeKey] = self::forAssessment($assessment);
 
         $this->resolved[$product] = $productRequirements;
 

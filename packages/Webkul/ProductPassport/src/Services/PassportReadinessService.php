@@ -141,20 +141,10 @@ class PassportReadinessService
                 ];
             })->all();
 
-            $missingAttributeIds = array_column($missingFields, 'attribute_id');
-
-            $requirements = $assessment->template === null ? [] : $assessment->template->fields
-                ->where('is_required', true)
-                ->where('source_type', PassportFieldSource::Attribute)
-                ->whereNotNull('attribute_id')
-                ->unique('attribute_id')
-                ->mapWithKeys(fn (PassportTemplateFieldContract $field): array => [
-                    (int) $field->attribute_id => Arr::only(
-                        PassportAttributeRequirements::indicator(in_array((int) $field->attribute_id, $missingAttributeIds, true)),
-                        ['variant', 'title'],
-                    ),
-                ])
-                ->all();
+            $requirements = array_map(
+                fn (array $badges): array => Arr::only($badges[0], ['variant', 'title']),
+                PassportAttributeRequirements::forAssessment($assessment),
+            );
 
             return [$locale->id => [
                 'ready'          => $assessment->isReady(),

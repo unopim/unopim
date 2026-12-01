@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\Locale;
-use Webkul\Product\Models\Product;
 use Webkul\ProductPassport\Services\PassportFeature;
 use Webkul\ProductPassport\Services\PassportReadinessService;
 use Webkul\Publication\Models\PublicationProxy;
@@ -107,6 +106,9 @@ class PassportPanelComposer
             ->limit(self::HISTORY_LIMIT)
             ->get();
 
+        $offline = $publication !== null && ! $publication->status->acceptsNewVersions();
+        $publicAccess = $this->publicAccess->enabledForChannel($channel->code);
+
         $view->with([
             'passportChannel'         => $channel,
             'passportRows'            => $rows,
@@ -118,12 +120,13 @@ class PassportPanelComposer
             'passportHistoryTotal'    => $publication === null ? 0 : $publication->versions()->count(),
             'passportRepublishUrl'    => $publication === null ? null : route('admin.catalog.passports.republish', $publication->id),
             'passportCanPublish'      => bouncer()->hasPermission('catalog.passport.publish'),
-            'passportOffline'         => $publication !== null && ! $publication->status->acceptsNewVersions(),
+            'passportOffline'         => $offline,
+            'passportPublishGated'    => ! $publicAccess || $offline,
             'passportStatusLabel'     => $publication === null ? null : trans($publication->status->label()),
             'passportHistoryUrl'      => $publication === null ? null : route('admin.catalog.passports.versions', $publication->id),
             'passportEnabled'         => true,
             'passportAutoPublish'     => $this->feature->autoPublishEnabledFor($channel),
-            'passportPublicAccess'    => $this->publicAccess->enabledForChannel($channel->code),
+            'passportPublicAccess'    => $publicAccess,
             'passportSettingsUrl'     => bouncer()->hasPermission('configuration.system_settings.publication')
                 ? route('admin.settings.system.edit', ['key' => 'digital_product_passport.publication'])
                 : null,

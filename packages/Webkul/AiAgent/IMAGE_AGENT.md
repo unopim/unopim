@@ -7,7 +7,7 @@
 - **Input**: Image URL, file path, or base64 data
 - **Output**: Structured product data (name, category, colors, materials, quality, etc.)
 - **Execution**: Sync (blocking) or Async (queued)
-- **Injection**: Full constructor dependency injection.
+- **Injection**: Full constructor dependency injection
 
 ---
 
