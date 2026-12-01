@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
@@ -8,6 +9,8 @@ return new class extends Migration
     /**
      * Stamp score rows written without timestamps with their product's last change,
      * so the dashboard does not count every complete product as enriched this week.
+     *
+     * Runs in chunks by id so a large catalogue is not locked by one table-wide update.
      */
     public function up(): void
     {
@@ -22,12 +25,19 @@ return new class extends Migration
             $grammar->wrap('product_completeness.product_id'),
         );
 
+        $createdAt = DB::raw(sprintf('COALESCE(%s, %s)', $grammar->wrap('created_at'), $productChangedAt));
+
         DB::table('product_completeness')
             ->whereNull('updated_at')
-            ->update([
-                'updated_at' => DB::raw($productChangedAt),
-                'created_at' => DB::raw(sprintf('COALESCE(%s, %s)', $grammar->wrap('created_at'), $productChangedAt)),
-            ]);
+            ->select('id')
+            ->chunkById(1000, function (Collection $rows) use ($productChangedAt, $createdAt): void {
+                DB::table('product_completeness')
+                    ->whereIn('id', $rows->pluck('id')->all())
+                    ->update([
+                        'updated_at' => DB::raw($productChangedAt),
+                        'created_at' => $createdAt,
+                    ]);
+            });
     }
 
     /**

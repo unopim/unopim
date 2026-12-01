@@ -179,7 +179,7 @@ it('counts a zero attribute value as filled', function (mixed $value) {
     'integer zero' => [0],
 ]);
 
-it('stamps score rows and moves updated_at only when the score changes', function () {
+it('stamps score rows and moves updated_at only when the score changes', function (): void {
     $channel = ChannelProxy::first();
 
     $attribute = AttributeProxy::factory()->create([
@@ -204,7 +204,7 @@ it('stamps score rows and moves updated_at only when the score changes', functio
 
     ProductCompletenessJob::dispatchSync([$product->id]);
 
-    $row = fn () => DB::table('product_completeness')
+    $row = fn (): ?object => DB::table('product_completeness')
         ->where('product_id', $product->id)
         ->where('channel_id', $channel->id)
         ->first();

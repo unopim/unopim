@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Helpers\Dashboard;
@@ -97,39 +98,60 @@ it('does not count a bare configurable without variants in withVariants', functi
     expect($stats['withVariants'])->toBe($baseline);
 });
 
-it('counts only fully complete products in the enriched stats by when their score last changed', function () {
-    $channel = ChannelProxy::first();
-    $locales = Locale::query()->take(2)->get();
+/**
+ * Make sure the channel has two active locales and return them.
+ */
+function enrichedStatsLocales(object $channel): Collection
+{
+    $locales = $channel->locales()->where('status', 1)->get();
 
-    if ($locales->count() < 2) {
-        $locales->push(Locale::factory()->create());
+    while ($locales->count() < 2) {
+        $locale = Locale::factory()->create(['status' => 1]);
+        $channel->locales()->attach($locale->id);
+        $locales->push($locale);
     }
 
-    $seed = function (array $scores, $updatedAt) use ($channel, $locales): void {
-        $product = Product::factory()->create();
+    return $locales->take(2)->values();
+}
 
-        DB::table('product_completeness')->where('product_id', $product->id)->delete();
+/**
+ * Seed one product with a score row per locale, all changed at the given time.
+ */
+function seedEnrichedProduct(object $channel, Collection $locales, array $scores, DateTimeInterface $updatedAt): Product
+{
+    $product = Product::factory()->create();
 
-        foreach ($locales as $index => $locale) {
-            DB::table('product_completeness')->insert([
-                'product_id'    => $product->id,
-                'channel_id'    => $channel->id,
-                'locale_id'     => $locale->id,
-                'score'         => $scores[$index] ?? $scores[0],
-                'missing_count' => ($scores[$index] ?? $scores[0]) === 100 ? 0 : 1,
-                'created_at'    => $updatedAt,
-                'updated_at'    => $updatedAt,
-            ]);
-        }
-    };
+    DB::table('product_completeness')->where('product_id', $product->id)->delete();
+
+    foreach ($locales as $index => $locale) {
+        $score = $scores[$index] ?? $scores[0];
+
+        DB::table('product_completeness')->insert([
+            'product_id'    => $product->id,
+            'channel_id'    => $channel->id,
+            'locale_id'     => $locale->id,
+            'score'         => $score,
+            'missing_count' => $score === 100 ? 0 : 1,
+            'created_at'    => $updatedAt,
+            'updated_at'    => $updatedAt,
+        ]);
+    }
+
+    return $product;
+}
+
+it('counts only fully complete products in the enriched stats by when their score last changed', function (): void {
+    $channel = ChannelProxy::first();
+    $locales = enrichedStatsLocales($channel);
 
     $baseline = app(Dashboard::class)->getProductStats();
 
-    $seed([100], now()->subDay());
-    $seed([100], now()->subDays(2));
-    $seed([100, 60], now()->subDay());
-    $seed([40], now()->subDay());
-    $seed([100], now()->subDays(10));
+    seedEnrichedProduct($channel, $locales, [100], now()->subDay());
+    seedEnrichedProduct($channel, $locales, [100], now()->subDays(2));
+    seedEnrichedProduct($channel, $locales, [100, 60], now()->subDay());
+    seedEnrichedProduct($channel, $locales, [40], now()->subDay());
+    seedEnrichedProduct($channel, $locales, [100], now()->subDays(10));
+    seedEnrichedProduct($channel, $locales, [100], now()->subDays(20));
 
     Cache::forget('dashboard.product_stats');
     $stats = app(Dashboard::class)->getProductStats();
@@ -137,3 +159,38 @@ it('counts only fully complete products in the enriched stats by when their scor
     expect($stats['enrichedThisWeek'])->toBe($baseline['enrichedThisWeek'] + 2)
         ->and($stats['enrichedLastWeek'])->toBe($baseline['enrichedLastWeek'] + 1);
 });
+
+it('ignores score rows left behind for a locale the channel no longer scores', function (string $staleLocale): void {
+    $channel = ChannelProxy::first();
+    $locales = enrichedStatsLocales($channel);
+
+    $baseline = app(Dashboard::class)->getProductStats();
+
+    $product = seedEnrichedProduct($channel, $locales, [100], now()->subDay());
+
+    $locale = match ($staleLocale) {
+        'removed from the channel' => Locale::factory()->create(['status' => 1]),
+        'deactivated'              => tap(Locale::factory()->create(['status' => 1]), function (Locale $locale) use ($channel): void {
+            $channel->locales()->attach($locale->id);
+            $locale->update(['status' => 0]);
+        }),
+    };
+
+    DB::table('product_completeness')->insert([
+        'product_id'    => $product->id,
+        'channel_id'    => $channel->id,
+        'locale_id'     => $locale->id,
+        'score'         => 50,
+        'missing_count' => 1,
+        'created_at'    => now()->subMonths(3),
+        'updated_at'    => now()->subMonths(3),
+    ]);
+
+    Cache::forget('dashboard.product_stats');
+    $stats = app(Dashboard::class)->getProductStats();
+
+    expect($stats['enrichedThisWeek'])->toBe($baseline['enrichedThisWeek'] + 1);
+})->with([
+    'removed from the channel' => ['removed from the channel'],
+    'deactivated'              => ['deactivated'],
+]);
