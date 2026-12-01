@@ -37,7 +37,7 @@ it('shows the use default hint instead of the warning when a platform is active'
 it('marks the default platform with an asterisk in every platform field', function (string $field): void {
     MagicAIPlatform::query()->update(['is_default' => false]);
 
-    $platform = MagicAIPlatform::factory()->create(['label' => 'Hint Default Platform', 'is_default' => true]);
+    $platform = MagicAIPlatform::factory()->default()->create(['label' => 'Hint Default Platform']);
 
     expect(magicAiPlatformHintRender($field))->toContain(e(json_encode($platform->label.' (Openai) *')));
 })->with('magic ai platform fields');
