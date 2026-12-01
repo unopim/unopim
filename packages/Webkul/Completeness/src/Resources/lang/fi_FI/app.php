@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Täydellisyyspisteiden värit',
+            'title'           => 'Täydellisyys',
             'info'            => 'Määritä pisteet, joilla täydellisyysilmaisimet muuttuvat vihreiksi tai punaisiksi.',
             'green-from'      => 'Vihreä alkaen (%)',
             'green-from-info' => 'Tämän arvon suuruiset tai suuremmat pisteet näytetään vihreänä.',

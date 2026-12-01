@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Kleuren voor volledigheidsscore',
+            'title'           => 'Datavolledigheid',
             'info'            => 'Stel de scores in waarbij volledigheidsindicatoren groen of rood worden.',
             'green-from'      => 'Groen vanaf (%)',
             'green-from-info' => 'Scores gelijk aan of hoger dan deze waarde worden groen weergegeven.',
