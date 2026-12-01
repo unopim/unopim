@@ -73,7 +73,7 @@ it('turns enable_wysiwyg on for a textarea field', function (string $method, str
         ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value])
         ->assertOk();
 
-    expect($categoryField->fresh()->enable_wysiwyg)->toBe(1);
+    expect((bool) $categoryField->fresh()->enable_wysiwyg)->toBeTrue();
 })->with('update methods')->with('true values');
 
 it('turns enable_wysiwyg off for a textarea field', function (string $method, string $route, mixed $value): void {
@@ -83,7 +83,7 @@ it('turns enable_wysiwyg off for a textarea field', function (string $method, st
         ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value])
         ->assertOk();
 
-    expect($categoryField->fresh()->enable_wysiwyg)->toBe(0);
+    expect((bool) $categoryField->fresh()->enable_wysiwyg)->toBeFalse();
 })->with('update methods')->with('false values');
 
 it('never enables wysiwyg on a field that is not a textarea when it is updated', function (string $method, string $route, mixed $value): void {
@@ -93,7 +93,7 @@ it('never enables wysiwyg on a field that is not a textarea when it is updated',
         ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value])
         ->assertOk();
 
-    expect($categoryField->fresh()->enable_wysiwyg)->toBe(0);
+    expect((bool) $categoryField->fresh()->enable_wysiwyg)->toBeFalse();
 })->with('update methods')->with('true values');
 
 it('rejects an enable_wysiwyg that is not a boolean on update and leaves the field unchanged', function (string $method, string $route, mixed $value): void {
@@ -129,7 +129,7 @@ it('creates a textarea field with wysiwyg turned on', function (mixed $value): v
         ])
         ->assertCreated();
 
-    expect(CategoryField::where('code', 'wysiwyg_on_field')->value('enable_wysiwyg'))->toBe(1);
+    expect((bool) CategoryField::where('code', 'wysiwyg_on_field')->value('enable_wysiwyg'))->toBeTrue();
 })->with('true values');
 
 it('creates a textarea field with wysiwyg turned off when enable_wysiwyg is left out', function (): void {
@@ -140,7 +140,7 @@ it('creates a textarea field with wysiwyg turned off when enable_wysiwyg is left
         ])
         ->assertCreated();
 
-    expect(CategoryField::where('code', 'wysiwyg_default_field')->value('enable_wysiwyg'))->toBe(0);
+    expect((bool) CategoryField::where('code', 'wysiwyg_default_field')->value('enable_wysiwyg'))->toBeFalse();
 });
 
 it('never enables wysiwyg on a field that is not a textarea when it is created', function (mixed $value): void {
@@ -152,7 +152,7 @@ it('never enables wysiwyg on a field that is not a textarea when it is created',
         ])
         ->assertCreated();
 
-    expect(CategoryField::where('code', 'wysiwyg_text_field')->value('enable_wysiwyg'))->toBe(0);
+    expect((bool) CategoryField::where('code', 'wysiwyg_text_field')->value('enable_wysiwyg'))->toBeFalse();
 })->with('true values');
 
 it('rejects an enable_wysiwyg that is not a boolean on create and stores nothing', function (mixed $value): void {

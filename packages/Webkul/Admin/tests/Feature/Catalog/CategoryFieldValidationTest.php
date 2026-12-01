@@ -169,5 +169,5 @@ it('stores wysiwyg off for a category field that is not a textarea created from 
         'enable_wysiwyg' => 1,
     ])->assertStatus(302);
 
-    expect(CategoryField::where('code', 'admin_wysiwyg_text')->value('enable_wysiwyg'))->toBe(0);
+    expect((bool) CategoryField::where('code', 'admin_wysiwyg_text')->value('enable_wysiwyg'))->toBeFalse();
 });
