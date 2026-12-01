@@ -49,11 +49,15 @@ class Bouncer
     /**
      * Checks if user allowed or not for certain action
      *
+     * Kept for extensions that still call it; core no longer does.
+     *
+     * @deprecated Use {@see self::canAccessRoute()} for route checks, or `hasPermission()` for a permission key.
+     *
      * @param  string  $permission
      */
     public static function allow($permission): void
     {
         abort_if(! auth()->guard('admin')->check()
-        || ! auth()->guard('admin')->user()->hasPermission($permission), 403, 'This action is unauthorized');
+        || ! auth()->guard('admin')->user()->hasPermission($permission), 403);
     }
 }

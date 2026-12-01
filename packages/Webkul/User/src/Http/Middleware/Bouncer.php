@@ -61,7 +61,7 @@ class Bouncer
      */
     public function isPermissionsEmpty(): bool
     {
-        abort_unless($role = auth()->guard('admin')->user()->role, 403, 'This action is unauthorized.');
+        abort_unless($role = auth()->guard('admin')->user()->role, 403);
 
         if ($role->permission_type === 'all') {
             return false;
@@ -84,6 +84,6 @@ class Bouncer
      */
     public function checkIfAuthorized(): void
     {
-        abort_unless(bouncer()->canAccessRoute(Route::currentRouteName()), 403, 'This action is unauthorized');
+        abort_unless(bouncer()->canAccessRoute(Route::currentRouteName()), 403);
     }
 }
