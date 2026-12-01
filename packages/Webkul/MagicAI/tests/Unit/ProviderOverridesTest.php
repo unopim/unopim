@@ -59,10 +59,10 @@ it('builds platform overrides from its key, url and extras', function () {
     ]);
 });
 
-it('leaves the provider default url in place when the platform has none', function () {
+it('clears the url when the platform has none, so a nested scope never keeps an outer host', function () {
     $platform = new MagicAIPlatform(['provider' => 'openai', 'api_key' => 'sk-real', 'api_url' => null]);
 
-    expect($platform->providerOverrides())->toBe(['key' => 'sk-real']);
+    expect($platform->providerOverrides())->toBe(['key' => 'sk-real', 'url' => null]);
 });
 
 it('drops every extras key outside the allowlist, so extras cannot swap the driver or move the host', function (string $key) {

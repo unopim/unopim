@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Services\ScopedProviderConfig;
 use Webkul\Webhook\Validators\SafeWebhookUrl;
 
@@ -142,4 +143,19 @@ it('leaves the local Ollama daemon default unpinned, with redirects still off', 
 it('refuses a loopback url for any provider other than the Ollama default', function (): void {
     expect(fn () => ScopedProviderConfig::run('openai', ['url' => 'http://localhost:11434'], fn () => null))
         ->toThrow(RuntimeException::class);
+});
+
+it('sends a nested platform without its own url to the provider default, not the outer platform host', function (): void {
+    $outer = new MagicAIPlatform(['provider' => 'openai', 'api_key' => 'outer-key', 'api_url' => 'https://1.1.1.1/v1']);
+    $inner = new MagicAIPlatform(['provider' => 'openai', 'api_key' => 'inner-key', 'api_url' => null]);
+
+    $seen = ScopedProviderConfig::run('openai', $outer->providerOverrides(), fn (): array => ScopedProviderConfig::run(
+        'openai',
+        $inner->providerOverrides(),
+        fn (): array => config('ai.providers.openai'),
+    ));
+
+    expect($seen['key'])->toBe('inner-key')
+        ->and($seen['url'])->toBeNull()
+        ->and(config('ai.providers.openai'))->toBe(['key' => 'env-key', 'url' => 'https://api.openai.com/v1']);
 });
