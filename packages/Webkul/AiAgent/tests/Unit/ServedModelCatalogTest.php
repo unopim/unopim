@@ -76,14 +76,38 @@ it('asks the provider again once the platform is edited', function (): void {
 });
 
 it('reports an unreachable provider as unknown and waits before asking again', function (): void {
+    config(['ai-agent.model_catalog.retry_after' => 60, 'ai-agent.model_catalog.cache_ttl' => 21600]);
+
     $this->mock(ModelDiscovery::class, function (MockInterface $mock): void {
-        $mock->shouldReceive('discover')->once()->andThrow(new RuntimeException('Connection refused'));
+        $mock->shouldReceive('discover')->twice()->andReturnUsing(
+            fn () => throw new RuntimeException('Connection refused'),
+            fn (): array => servedCatalogDiscovery(['gpt-image-2' => 1770000000]),
+        );
     });
 
     $catalog = app(ServedModelCatalog::class);
 
     expect($catalog->served(servedCatalogPlatform()))->toBeNull()
         ->and($catalog->served(servedCatalogPlatform()))->toBeNull();
+
+    $this->travel(61)->seconds();
+
+    expect($catalog->served(servedCatalogPlatform()))->toBe(['gpt-image-2' => 1770000000]);
+});
+
+it('keeps a served listing past the retry delay of an unreachable provider', function (): void {
+    config(['ai-agent.model_catalog.retry_after' => 60, 'ai-agent.model_catalog.cache_ttl' => 21600]);
+
+    $this->mock(ModelDiscovery::class, function (MockInterface $mock): void {
+        $mock->shouldReceive('discover')->once()->andReturn(servedCatalogDiscovery(['gpt-image-2' => 1770000000]));
+    });
+
+    $catalog = app(ServedModelCatalog::class);
+    $catalog->served(servedCatalogPlatform());
+
+    $this->travel(61)->seconds();
+
+    expect($catalog->served(servedCatalogPlatform()))->toBe(['gpt-image-2' => 1770000000]);
 });
 
 it('does not ask the provider for a platform without an API key', function (): void {
