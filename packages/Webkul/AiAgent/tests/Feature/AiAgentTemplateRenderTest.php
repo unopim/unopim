@@ -100,6 +100,21 @@ it('renders the product details in the channel and locale of the chat', function
         ->and($details['values']['locale_specific']['en_US']['tpl_ai_headline'])->toBe('Online');
 });
 
+it('lists only the values of attributes that can hold a template as template sources', function () {
+    $this->variableAttribute('tpl_ai_plain');
+
+    $product = Product::factory()->simple()->create(['values' => ['common' => [
+        'tpl_ai_name'  => 'Lamp',
+        'tpl_ai_plain' => 'Use {{ tpl_ai_name }} as is',
+        'tpl_ai_title' => '{{ tpl_ai_name }} deal',
+    ]]]);
+
+    $details = templateRenderProductDetails($product);
+
+    expect($details['values']['common']['tpl_ai_plain'])->toBe('Use {{ tpl_ai_name }} as is')
+        ->and($details['template_sources'])->toBe(['common.tpl_ai_title' => '{{ tpl_ai_name }} deal']);
+});
+
 it('leaves the product details without template sources when no value holds a template', function () {
     $product = Product::factory()->simple()->create(['values' => ['common' => ['tpl_ai_name' => 'Lamp']]]);
 

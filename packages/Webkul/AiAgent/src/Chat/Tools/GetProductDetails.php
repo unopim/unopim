@@ -10,8 +10,10 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
+use Webkul\Attribute\Services\AttributeService;
 use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Templates\TemplateParser;
+use Webkul\Product\Type\AbstractType;
 
 class GetProductDetails implements PimTool
 {
@@ -74,15 +76,57 @@ class GetProductDetails implements PimTool
                     'values' => resolve(ProductValuesRenderer::class)->renderOwnRows([$product], $this->context->channel, $this->context->locale)[$product->id] ?? $values,
                 ];
 
-                $templateParser = resolve(TemplateParser::class);
-
-                $templateSources = array_filter(Arr::dot($values), fn (mixed $value): bool => $templateParser->containsTemplate($value));
+                $templateSources = $this->templateSources($values);
 
                 if ($templateSources !== []) {
                     $details['template_sources'] = $templateSources;
                 }
 
                 return json_encode($details);
+            }
+
+            protected function templateSources(array $values): array
+            {
+                $templateParser = resolve(TemplateParser::class);
+
+                $sources = [];
+
+                $codes = [];
+
+                foreach (Arr::dot($values) as $path => $value) {
+                    $code = $this->attributeCodeOf((string) $path);
+
+                    if ($code !== null && $templateParser->containsTemplate($value)) {
+                        $sources[$path] = $value;
+                        $codes[$path] = $code;
+                    }
+                }
+
+                if ($sources === []) {
+                    return [];
+                }
+
+                $attributes = resolve(AttributeService::class)->findByCodes(array_values(array_unique($codes))) ?? [];
+
+                return array_filter(
+                    $sources,
+                    fn (string $path): bool => isset($attributes[$codes[$path]]) && $attributes[$codes[$path]]->canHoldTemplate(),
+                    ARRAY_FILTER_USE_KEY,
+                );
+            }
+
+            protected function attributeCodeOf(string $path): ?string
+            {
+                $segments = explode('.', $path);
+
+                $depth = match ($segments[0]) {
+                    AbstractType::COMMON_VALUES_KEY                                    => 1,
+                    AbstractType::LOCALE_VALUES_KEY, AbstractType::CHANNEL_VALUES_KEY  => 2,
+                    AbstractType::CHANNEL_LOCALE_VALUES_KEY                            => 3,
+                    default                                                            => null,
+                };
+
+                return $depth !== null && count($segments) === $depth + 1 ? $segments[$depth] : null;
             }
         };
     }
