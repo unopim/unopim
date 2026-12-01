@@ -16,7 +16,7 @@ final readonly class PassportPublishRefusal
     /**
      * Build the 422 response body shared by the admin and API publish endpoints.
      *
-     * @return array<string, mixed>
+     * @return array{message: string, errors: array<string, array<int, string>>, blocked_locales?: array<int, array{locale_code: string, status: string, missing_fields: array<int, array{code: string, label: string, source: string}>}>}
      */
     public function toArray(): array
     {
