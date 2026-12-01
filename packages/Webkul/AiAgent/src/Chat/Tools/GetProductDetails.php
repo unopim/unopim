@@ -71,7 +71,7 @@ class GetProductDetails implements PimTool
                     'type'   => $product->type,
                     'status' => $product->status ? 'active' : 'inactive',
                     'family' => $family,
-                    'values' => resolve(ProductValuesRenderer::class)->renderOwnRows([$product])[$product->id] ?? $values,
+                    'values' => resolve(ProductValuesRenderer::class)->renderOwnRows([$product], $this->context->channel, $this->context->locale)[$product->id] ?? $values,
                 ];
 
                 $templateParser = resolve(TemplateParser::class);

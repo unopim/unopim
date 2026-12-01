@@ -17,7 +17,7 @@ use Webkul\User\Models\Admin;
 
 uses(InteractsWithTemplates::class);
 
-function templateRenderChatContext(): ChatContext
+function templateRenderChatContext(string $locale = 'en_US', string $channel = 'default'): ChatContext
 {
     return new ChatContext(
         message: 'Show the product',
@@ -25,17 +25,17 @@ function templateRenderChatContext(): ChatContext
         productId: null,
         productSku: null,
         productName: null,
-        locale: 'en_US',
-        channel: 'default',
+        locale: $locale,
+        channel: $channel,
         platform: new MagicAIPlatform(['provider' => 'openai', 'models' => 'gpt-4o']),
         model: 'gpt-4o',
         user: Admin::query()->firstOrFail(),
     );
 }
 
-function templateRenderProductDetails(Product $product): array
+function templateRenderProductDetails(Product $product, ?ChatContext $context = null): array
 {
-    $tool = resolve(GetProductDetails::class)->register(templateRenderChatContext());
+    $tool = resolve(GetProductDetails::class)->register($context ?? templateRenderChatContext());
 
     return json_decode((string) $tool->handle(new Request(['sku' => $product->sku])), true);
 }
@@ -73,6 +73,31 @@ it('renders a variant template with inherited values and returns only the keys t
 
     expect($details['values']['common']['tpl_ai_title'])->toBe('Lamp deal')
         ->and($details['values']['common'])->not->toHaveKey('tpl_ai_name');
+});
+
+it('renders the product details in the channel and locale of the chat', function () {
+    $this->variableAttribute('tpl_ai_local_name', 'text', ['value_per_locale' => 1]);
+    $this->variableAttribute('tpl_ai_tagline', 'text', ['value_per_channel' => 1]);
+    $this->templateAttribute('tpl_ai_headline', ['value_per_locale' => 1]);
+
+    $channel = $this->templateChannel(['EUR'], ['en_US', 'de_DE']);
+
+    $product = Product::factory()->simple()->create(['values' => [
+        'common'          => ['tpl_ai_title' => '{{ tpl_ai_local_name }} deal'],
+        'locale_specific' => [
+            'en_US' => ['tpl_ai_local_name' => 'Lamp', 'tpl_ai_headline' => '{{ tpl_ai_tagline }}'],
+            'de_DE' => ['tpl_ai_local_name' => 'Lampe'],
+        ],
+        'channel_specific' => [
+            core()->getDefaultChannelCode() => ['tpl_ai_tagline' => 'Store'],
+            $channel->code                  => ['tpl_ai_tagline' => 'Online'],
+        ],
+    ]]);
+
+    $details = templateRenderProductDetails($product, templateRenderChatContext('de_DE', $channel->code));
+
+    expect($details['values']['common']['tpl_ai_title'])->toBe('Lampe deal')
+        ->and($details['values']['locale_specific']['en_US']['tpl_ai_headline'])->toBe('Online');
 });
 
 it('leaves the product details without template sources when no value holds a template', function () {

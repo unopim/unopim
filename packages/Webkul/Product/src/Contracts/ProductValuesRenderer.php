@@ -15,12 +15,12 @@ interface ProductValuesRenderer
     public function renderAllScopes(array $values, ?string $channel = null, ?string $locale = null): array;
 
     /**
-     * Render every scope of each row (id, parent_id, values) with its inherited values, keyed by row id.
+     * Render every scope of each row (id, parent_id, values) with its inherited values, filling the channel or locale a scope does not carry from the given ones, keyed by row id.
      */
-    public function renderRows(iterable $rows): array;
+    public function renderRows(iterable $rows, ?string $channel = null, ?string $locale = null): array;
 
     /**
-     * Render the template sources of each row (id, parent_id, values) with its inherited values, keeping only the row's own keys, keyed by row id.
+     * Render the template sources of each row (id, parent_id, values) with its inherited values in the given channel and locale, keeping only the row's own keys, keyed by row id.
      */
-    public function renderOwnRows(iterable $rows): array;
+    public function renderOwnRows(iterable $rows, ?string $channel = null, ?string $locale = null): array;
 }
