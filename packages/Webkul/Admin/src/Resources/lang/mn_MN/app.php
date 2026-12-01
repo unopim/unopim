@@ -175,7 +175,7 @@ return [
                 'fri' => 'Баа',
                 'sat' => 'Бям',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Бүтээгдэхүүн',
                 'category'         => 'Ангилал',
                 'attribute'        => 'Шинж чанар',

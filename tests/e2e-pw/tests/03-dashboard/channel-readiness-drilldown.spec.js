@@ -6,8 +6,8 @@ const REAL_LOCALE = process.env.API_DEFAULT_LOCALE || 'en_US';
 
 const STUB_READINESS = {
   statistics: [
-    { channel: 'pw_readiness_a', locale: 'en_US', total: 10, ready: 3, percentage: 30 },
-    { channel: 'pw_readiness_b', locale: 'fr_FR', total: 10, ready: 9, percentage: 90 },
+    { channel: 'pw_readiness_a', locale: 'en_US', total: 10, ready: 3, percentage: 30, readyThreshold: 80 },
+    { channel: 'pw_readiness_b', locale: 'fr_FR', total: 10, ready: 9, percentage: 90, readyThreshold: 80 },
   ],
 };
 
@@ -87,7 +87,7 @@ test('the grid request carries the channel from the link, not a stored view scop
 });
 
 test('every row the drill-down lists scores below the readiness threshold in that channel', async ({ adminPage }) => {
-  const row = { channel: REAL_CHANNEL, locale: REAL_LOCALE, total: 10, ready: 1, percentage: 10 };
+  const row = { channel: REAL_CHANNEL, locale: REAL_LOCALE, total: 10, ready: 1, percentage: 10, readyThreshold: 80 };
 
   await adminPage.route('**/admin/dashboard/stats*', (route) => {
     const url = new URL(route.request().url());
@@ -115,12 +115,15 @@ test('every row the drill-down lists scores below the readiness threshold in tha
 
   expect(new URL((await gridResponse).url()).searchParams.get('channel')).toBe(row.channel);
 
-  for (const record of body.records ?? []) {
+  const records = body.records ?? [];
+
+  expect(records).not.toHaveLength(0);
+
+  for (const record of records) {
     const score = String(record.completeness ?? '').match(/(\d+(?:\.\d+)?)\s*%/);
 
-    if (score) {
-      expect(Number(score[1])).toBeLessThan(80);
-    }
+    expect(score).not.toBeNull();
+    expect(Number(score[1])).toBeLessThan(row.readyThreshold);
   }
 });
 

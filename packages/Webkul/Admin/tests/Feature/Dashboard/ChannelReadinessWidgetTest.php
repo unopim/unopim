@@ -3,12 +3,9 @@
 use Illuminate\Support\Facades\Cache;
 use Webkul\Admin\Helpers\Dashboard;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
-use Webkul\Category\Models\Category;
 use Webkul\Completeness\Models\ProductCompletenessScore;
 use Webkul\Core\Models\Channel;
-use Webkul\Core\Models\Currency;
 use Webkul\Core\Models\Locale;
-use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Models\ProductProxy;
 
 /**
@@ -27,23 +24,6 @@ function scoreProductIn(Channel $channel, Locale $locale, int $score): void
         'score'         => $score,
         'missing_count' => 0,
     ]);
-}
-
-/**
- * Create a channel carrying the given number of locales.
- */
-function channelWithLocales(string $code, int $localeCount = 1): Channel
-{
-    $locales = Locale::query()->orderBy('id')->limit($localeCount)->get();
-
-    $channel = app(ChannelRepository::class)->create([
-        'code'             => $code,
-        'root_category_id' => Category::whereIsRoot()->first()->id,
-        'locales'          => $locales->pluck('id')->all(),
-        'currencies'       => Currency::where('status', 1)->limit(1)->pluck('id')->all(),
-    ]);
-
-    return $channel->load('locales');
 }
 
 /**
@@ -99,6 +79,18 @@ it('falls back to a locale the channel carries when the requested one is foreign
 
     expect(readinessFor('foreign-locale', $foreign->code))
         ->toHaveKey('locale', core()->getLocaleCodeInChannel($channel));
+})->skip(fn (): bool => Locale::query()->count() < 2, 'needs at least two locales');
+
+it('never falls back to a stale completeness row left over from a locale the channel no longer carries', function (): void {
+    $channel = channelWithLocales('stale-locale-row');
+
+    $own = $channel->locales->first();
+
+    $orphan = Locale::query()->whereKeyNot($own->id)->first();
+
+    scoreProductIn($channel, $orphan, 10);
+
+    expect(readinessFor('stale-locale-row', $own->code))->toBeNull();
 })->skip(fn (): bool => Locale::query()->count() < 2, 'needs at least two locales');
 
 it('serves the channel readiness payload from the dashboard stats endpoint', function (): void {

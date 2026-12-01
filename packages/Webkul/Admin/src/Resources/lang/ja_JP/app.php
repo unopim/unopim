@@ -174,7 +174,7 @@ return [
                 'fri' => '金',
                 'sat' => '土',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => '製品',
                 'category'         => 'カテゴリ',
                 'attribute'        => '属性',

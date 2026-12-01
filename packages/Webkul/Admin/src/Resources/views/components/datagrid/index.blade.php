@@ -1765,6 +1765,7 @@
                     this.applied.sort = { column: null, order: null };
                     this.applied.pagination.perPage = this.defaultPerPage;
                     this.viewScope = null;
+                    this.urlScope = null;
                 },
 
                 closeSavedFilters() {
@@ -1840,6 +1841,8 @@
                         channel: payload.channel ?? null,
                         locale: payload.locale ?? null,
                     };
+
+                    this.urlScope = null;
 
                     this.appliedViewId = view.id;
                     this.appliedViewLabel = view.name;

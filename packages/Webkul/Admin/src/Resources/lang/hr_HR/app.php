@@ -174,7 +174,7 @@ return [
                 'fri' => 'pet',
                 'sat' => 'sub',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Proizvod',
                 'category'         => 'Kategorija',
                 'attribute'        => 'Atribut',
