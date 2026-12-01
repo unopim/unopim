@@ -13,6 +13,8 @@ use Webkul\Product\Type\AbstractType;
 
 class ProductValuesRenderer implements ProductValuesRendererContract
 {
+    public const int MAX_BATCH_RENDERED_BYTES = 50_000_000;
+
     /**
      * Default locale code of each channel, keyed by channel code, loaded on first use.
      *
@@ -28,6 +30,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         protected TemplateParser $parser,
         protected AttributeService $attributeService,
         protected VariantValueResolver $variantValueResolver,
+        protected int $maxBatchRenderedBytes = self::MAX_BATCH_RENDERED_BYTES,
     ) {}
 
     /**
@@ -52,25 +55,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
      */
     public function renderAllScopes(array $values, ?string $channel = null, ?string $locale = null): array
     {
-        $baseChannel = $channel ?? $this->defaultChannel();
-
-        $slices = [[[AbstractType::COMMON_VALUES_KEY], $baseChannel, $locale ?? $this->channelLocale($baseChannel)]];
-
-        foreach (array_keys($this->slice($values, [AbstractType::LOCALE_VALUES_KEY])) as $scopeLocale) {
-            $slices[] = [[AbstractType::LOCALE_VALUES_KEY, (string) $scopeLocale], $baseChannel, (string) $scopeLocale];
-        }
-
-        foreach (array_keys($this->slice($values, [AbstractType::CHANNEL_VALUES_KEY])) as $scopeChannel) {
-            $slices[] = [[AbstractType::CHANNEL_VALUES_KEY, (string) $scopeChannel], (string) $scopeChannel, $locale ?? $this->channelLocale((string) $scopeChannel)];
-        }
-
-        foreach ($this->slice($values, [AbstractType::CHANNEL_LOCALE_VALUES_KEY]) as $scopeChannel => $scopeLocales) {
-            foreach (array_keys(is_array($scopeLocales) ? $scopeLocales : []) as $scopeLocale) {
-                $slices[] = [[AbstractType::CHANNEL_LOCALE_VALUES_KEY, (string) $scopeChannel, (string) $scopeLocale], (string) $scopeChannel, (string) $scopeLocale];
-            }
-        }
-
-        return $this->renderSlices($values, $slices);
+        return $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale));
     }
 
     /**
@@ -94,10 +79,16 @@ class ProductValuesRenderer implements ProductValuesRendererContract
             array_filter($decodedRows, fn (array $row): bool => ! empty($row['parent_id'])),
         );
 
+        $remainingBytes = $this->maxBatchRenderedBytes;
+
         $renderedRows = [];
 
         foreach ($decodedRows as $id => $row) {
-            $renderedRows[$id] = $this->renderAllScopes($resolvedValues[$id] ?? $row['values'], $channel, $locale);
+            $values = $resolvedValues[$id] ?? $row['values'];
+
+            $renderedRows[$id] = $remainingBytes > 0
+                ? $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale), $remainingBytes)
+                : $values;
         }
 
         return $renderedRows;
@@ -150,7 +141,30 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         return $ownValues;
     }
 
-    private function renderSlices(array $values, array $slices): array
+    private function allScopeSlices(array $values, ?string $channel, ?string $locale): array
+    {
+        $baseChannel = $channel ?? $this->defaultChannel();
+
+        $slices = [[[AbstractType::COMMON_VALUES_KEY], $baseChannel, $locale ?? $this->channelLocale($baseChannel)]];
+
+        foreach (array_keys($this->slice($values, [AbstractType::LOCALE_VALUES_KEY])) as $scopeLocale) {
+            $slices[] = [[AbstractType::LOCALE_VALUES_KEY, (string) $scopeLocale], $baseChannel, (string) $scopeLocale];
+        }
+
+        foreach (array_keys($this->slice($values, [AbstractType::CHANNEL_VALUES_KEY])) as $scopeChannel) {
+            $slices[] = [[AbstractType::CHANNEL_VALUES_KEY, (string) $scopeChannel], (string) $scopeChannel, $locale ?? $this->channelLocale((string) $scopeChannel)];
+        }
+
+        foreach ($this->slice($values, [AbstractType::CHANNEL_LOCALE_VALUES_KEY]) as $scopeChannel => $scopeLocales) {
+            foreach (array_keys(is_array($scopeLocales) ? $scopeLocales : []) as $scopeLocale) {
+                $slices[] = [[AbstractType::CHANNEL_LOCALE_VALUES_KEY, (string) $scopeChannel, (string) $scopeLocale], (string) $scopeChannel, (string) $scopeLocale];
+            }
+        }
+
+        return $slices;
+    }
+
+    private function renderSlices(array $values, array $slices, int &$remainingBytes = PHP_INT_MAX): array
     {
         $templates = [];
 
@@ -171,8 +185,16 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         $rendered = $values;
 
         foreach ($templates as [$path, $code, $source, $channel, $locale]) {
+            if ($remainingBytes <= 0) {
+                break;
+            }
+
             if (isset($attributes[$code])) {
-                data_set($rendered, $path, $this->renderer->render($source, $attributes[$code], $values, $channel, $locale)->output);
+                $output = $this->renderer->render($source, $attributes[$code], $values, $channel, $locale)->output;
+
+                $remainingBytes -= strlen($output);
+
+                data_set($rendered, $path, $output);
             }
         }
 

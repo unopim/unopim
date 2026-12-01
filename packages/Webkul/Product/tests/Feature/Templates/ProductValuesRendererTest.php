@@ -151,3 +151,16 @@ it('returns the decoded own values of a row that holds no template', function ()
 
     expect($this->valuesRenderer->renderOwnRows([$row]))->toBe([999999 => ['common' => ['rv_plain' => 'Plain text']]]);
 });
+
+it('keeps the stored sources of the rows left once a batch has spent its rendered byte budget', function (): void {
+    $rows = [
+        ['id' => 1, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'Red', 'rv_description' => '{{ rv_color }} lamp']]],
+        ['id' => 2, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'Blue', 'rv_description' => '{{ rv_color }} lamp']]],
+        ['id' => 3, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'Green', 'rv_description' => '{{ rv_color }} lamp']]],
+    ];
+
+    $descriptions = fn (array $renderedRows): array => array_map(fn (array $values): string => $values['common']['rv_description'], $renderedRows);
+
+    expect($descriptions($this->valuesRenderer->renderRows($rows)))->toBe([1 => 'Red lamp', 2 => 'Blue lamp', 3 => 'Green lamp'])
+        ->and($descriptions(app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 12])->renderRows($rows)))->toBe([1 => 'Red lamp', 2 => 'Blue lamp', 3 => '{{ rv_color }} lamp']);
+});
