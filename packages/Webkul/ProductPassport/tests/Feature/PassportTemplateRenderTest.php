@@ -10,14 +10,13 @@ use Webkul\Publication\Services\Publisher;
 uses(InteractsWithTemplates::class);
 
 beforeEach(function (): void {
-    $this->variableAttribute('tpl_dpp_name');
-    $this->variableAttribute('tpl_dpp_local_name', 'text', ['value_per_locale' => 1]);
-
     $this->family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create();
 
     $this->passportTemplateFor($this->family, [
-        'dpp_title' => ['attribute' => $this->templateAttribute('tpl_dpp_title')],
-        'dpp_care'  => ['attribute' => $this->templateAttribute('tpl_dpp_care', ['enable_wysiwyg' => 1])],
+        'dpp_name'       => ['attribute' => $this->variableAttribute('tpl_dpp_name')],
+        'dpp_local_name' => ['attribute' => $this->variableAttribute('tpl_dpp_local_name', 'text', ['value_per_locale' => 1])],
+        'dpp_title'      => ['attribute' => $this->templateAttribute('tpl_dpp_title')],
+        'dpp_care'       => ['attribute' => $this->templateAttribute('tpl_dpp_care', ['enable_wysiwyg' => 1])],
     ]);
 });
 
@@ -86,6 +85,37 @@ it('renders a rich-text template before it sanitizes it', function (): void {
     expect($field['value'])->toContain('<p>Wash the Lamp by hand.</p>')
         ->and($field['value'])->not->toContain('<script>')
         ->and($field['value_text'])->toBe('Wash the Lamp by hand.');
+});
+
+it('renders a template only with the attributes the passport publishes at or below the field tier', function (): void {
+    $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create();
+
+    $this->variableAttribute('tpl_dpp_cost');
+
+    $this->passportTemplateFor($family, [
+        'dpp_brand'    => ['attribute' => $this->variableAttribute('tpl_dpp_brand')],
+        'dpp_supplier' => ['attribute' => $this->variableAttribute('tpl_dpp_supplier'), 'tier' => 'operator'],
+        'dpp_summary'  => ['attribute' => $this->templateAttribute('tpl_dpp_summary')],
+        'dpp_audit'    => ['attribute' => $this->templateAttribute('tpl_dpp_audit'), 'tier' => 'operator'],
+    ]);
+
+    $product = ProductProxy::factory()->create([
+        'attribute_family_id' => $family->id,
+        'values'              => ['common' => [
+            'tpl_dpp_brand'    => 'Lumo',
+            'tpl_dpp_supplier' => 'Acme',
+            'tpl_dpp_cost'     => 'EUR 4.20',
+            'tpl_dpp_summary'  => '{{ tpl_dpp_brand }}/{{ tpl_dpp_supplier }}/{{ tpl_dpp_cost }}',
+            'tpl_dpp_audit'    => '{{ tpl_dpp_brand }}/{{ tpl_dpp_supplier }}/{{ tpl_dpp_cost }}',
+        ]],
+    ]);
+
+    $payload = resolve(PassportPayloadBuilder::class)->build($product, $this->publicationContextFor($product));
+
+    expect(collect($payload['tiers']['consumer']['fields'])->firstWhere('code', 'dpp_summary')['value'])->toBe('Lumo//')
+        ->and(collect($payload['tiers']['operator']['fields'])->firstWhere('code', 'dpp_audit')['value'])->toBe('Lumo/Acme/')
+        ->and(json_encode($payload['tiers']['consumer']))->not->toContain('Acme')
+        ->and(json_encode($payload))->not->toContain('EUR 4.20');
 });
 
 it('mints no new version when a passport with a template is published again', function (): void {
