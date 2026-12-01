@@ -73,19 +73,27 @@
                 });
                 
                 this.$emitter.on('source-channel-changed', (data) => {
-                    if (data) {
-                        this.sourceChannel = JSON.parse(data).id;
+                    this.sourceChannel = this.parseId(data);
+
+                    if (this.$refs['localeRef']) {
                         this.$refs['localeRef'].selectedValue = null;
                     }
                 });
                 this.$emitter.on('source-locale-changed', (data) => {
-                    if (data) {
-                        this.localeSource = JSON.parse(data).id;
+                    const localeSource = this.parseId(data);
+
+                    if (localeSource === this.localeSource) {
+                        return;
+                    }
+
+                    this.localeSource = localeSource;
+
+                    if (this.channelTarget) {
                         this.fetchlocales(true);
                     }
                 });
                 this.$emitter.on('config-target-channel-changed', (data) => {
-                    this.channelTarget = data ? JSON.parse(data)?.id ?? null : null;
+                    this.channelTarget = this.parseId(data);
 
                     if (! this.channelTarget) {
                         this.localeOption = null;
@@ -100,9 +108,17 @@
             },
 
             methods: {
+                parseId(data) {
+                    try {
+                        return data ? JSON.parse(data)?.id ?? null : null;
+                    } catch (error) {
+                        return null;
+                    }
+                },
+
                 fetchlocales(resetSelection = false) {
                     if (! this.channelTarget) {
-                        this.localeOption = '[]';
+                        this.localeOption = null;
 
                         return;
                     }
