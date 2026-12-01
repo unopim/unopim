@@ -58,3 +58,14 @@ it('always contains at least 6 consecutive asterisks for visibility', function (
         $this->assertNotEquals($email, $masked, "Email '{$email}' should be masked");
     }
 });
+
+it('masks a multibyte local part by characters and keeps it valid UTF-8', function () {
+    $masked = maskEmail('张三丰李四@example.com');
+
+    $this->assertEquals('张三******李四@example.com', $masked);
+    $this->assertNotFalse(json_encode(['email' => $masked]));
+});
+
+it('masks a short multibyte local part by characters', function () {
+    $this->assertEquals('张三******@example.com', maskEmail('张三丰@example.com'));
+});
