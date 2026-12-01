@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Kaavaa ei voitu jäsentää: :detail',
+            'syntax'              => 'Kaavaa ei voitu jäsentää (kohta :position).',
             'unknown-variable'    => 'Tuntematon attribuutti tai muuttuja ":name" kaavassa.',
             'disallowed-function' => 'Funktio ":name" ei ole sallittu kaavassa.',
             'disallowed-operator' => 'Operaattori ":name" ei ole sallittu kaavassa.',

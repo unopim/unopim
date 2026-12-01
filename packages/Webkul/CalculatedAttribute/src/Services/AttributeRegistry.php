@@ -43,6 +43,9 @@ class AttributeRegistry
      */
     protected int $version = 0;
 
+    /**
+     * Create the attribute registry.
+     */
     public function __construct(
         protected AttributeRepository $attributeRepository,
     ) {}
@@ -98,27 +101,24 @@ class AttributeRegistry
     }
 
     /**
-     * The scope a computed value is shared across: the channel only when the
-     * attribute is per channel, the locale only when it is per locale.
+     * Determine if the attribute is of the calculated type.
      */
-    public function scopeKey(string $code, ?string $channel, ?string $locale): string
-    {
-        $meta = $this->all()[$code] ?? null;
-
-        return ($meta['per_channel'] ?? false ? (string) $channel : '*')
-            .'|'.($meta['per_locale'] ?? false ? (string) $locale : '*');
-    }
-
     public function isCalculated(string $code): bool
     {
         return ($this->all()[$code]['type'] ?? null) === Attribute::CALCULATED_FIELD_TYPE;
     }
 
+    /**
+     * Determine if an attribute with the given code exists.
+     */
     public function exists(string $code): bool
     {
         return isset($this->all()[$code]);
     }
 
+    /**
+     * Get the stored formula of an attribute, or null when it has none.
+     */
     public function formula(string $code): ?string
     {
         return $this->all()[$code]['formula'] ?? null;

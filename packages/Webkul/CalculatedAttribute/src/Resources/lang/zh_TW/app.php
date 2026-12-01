@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => '無法解析公式：:detail',
+            'syntax'              => '無法解析公式（位置 :position）。',
             'unknown-variable'    => '公式中有未知的屬性或變數「:name」。',
             'disallowed-function' => '公式中不允許使用函式「:name」。',
             'disallowed-operator' => '公式中不允許使用運算子「:name」。',

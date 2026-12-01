@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Rumus tidak dapat diuraikan: :detail',
+            'syntax'              => 'Rumus tidak dapat diuraikan (posisi :position).',
             'unknown-variable'    => 'Atribut atau variabel ":name" tidak dikenal dalam rumus.',
             'disallowed-function' => 'Fungsi ":name" tidak diizinkan dalam rumus.',
             'disallowed-operator' => 'Operator ":name" tidak diizinkan dalam rumus.',

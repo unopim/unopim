@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\CalculatedAttribute\Services\AttributeRegistry;
+use Webkul\CalculatedAttribute\Services\FormulaValidator;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -114,4 +115,34 @@ it('answers whether anything is calculated with one count query and no full load
     expect($queries)->toHaveCount(1)
         ->and($queries[0])->toContain('count(')
         ->and($queries[0])->not->toContain('formula');
+});
+
+it('checks attribute deletion without loading the attribute table when nothing is calculated', function (): void {
+    Attribute::query()->where('type', Attribute::CALCULATED_FIELD_TYPE)->delete();
+
+    app(AttributeRegistry::class)->flush();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    expect(app(FormulaValidator::class)->dependents('sku'))->toBe([]);
+
+    $queries = array_column(DB::getQueryLog(), 'query');
+
+    DB::disableQueryLog();
+
+    expect($queries)->toHaveCount(1)
+        ->and($queries[0])->toContain('count(');
+});
+
+it('shows the read-only hint through the admin help component', function (): void {
+    $html = view('calculated_attribute::catalog.products.calculated-field', [
+        'field'     => (object) ['code' => 'calc_code'],
+        'fieldName' => 'values[common][calc_code]',
+        'value'     => 'X',
+    ])->render();
+
+    expect($html)->toContain('<p class="mt-1 text-xs text-gray-600 dark:text-gray-300">')
+        ->and($html)->toContain(trans('calculated_attribute::app.formula.read-only-hint'))
+        ->and($html)->not->toContain('<span class="text-xs');
 });

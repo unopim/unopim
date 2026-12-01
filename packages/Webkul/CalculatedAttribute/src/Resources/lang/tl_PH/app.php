@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Hindi ma-parse ang pormula: :detail',
+            'syntax'              => 'Hindi ma-parse ang pormula (posisyon :position).',
             'unknown-variable'    => 'Hindi kilalang attribute o variable na ":name" sa pormula.',
             'disallowed-function' => 'Hindi pinapayagan ang function na ":name" sa isang pormula.',
             'disallowed-operator' => 'Hindi pinapayagan ang operator na ":name" sa isang pormula.',

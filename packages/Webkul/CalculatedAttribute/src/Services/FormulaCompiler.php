@@ -3,6 +3,7 @@
 namespace Webkul\CalculatedAttribute\Services;
 
 use Symfony\Component\ExpressionLanguage\Node\BinaryNode;
+use Symfony\Component\ExpressionLanguage\Node\FunctionNode;
 use Symfony\Component\ExpressionLanguage\Node\NameNode;
 use Symfony\Component\ExpressionLanguage\Node\Node;
 use Symfony\Component\ExpressionLanguage\SyntaxError;
@@ -56,12 +57,17 @@ class FormulaCompiler
 
     protected ?int $snapshot = null;
 
+    /**
+     * Create the formula compiler.
+     */
     public function __construct(
         protected SafeExpressionLanguage $expressionLanguage,
         protected AttributeRegistry $registry,
     ) {}
 
     /**
+     * Parse and check a formula, or return the cached result.
+     *
      * @throws InvalidFormulaException
      */
     public function compile(?string $formula): CompiledFormula
@@ -100,7 +106,7 @@ class FormulaCompiler
             }
         }
 
-        return $this->cache[$formula] = new CompiledFormula($formula, $parsed, $dependencies);
+        return $this->cache[$formula] = new CompiledFormula($formula, $parsed, $dependencies, $this->collectFunctions($nodes));
     }
 
     /**
@@ -135,10 +141,14 @@ class FormulaCompiler
             return InvalidFormulaException::disallowedFunction($matches[1]);
         }
 
-        return InvalidFormulaException::syntax($message);
+        preg_match('/around position (\d+)/', $message, $position);
+
+        return InvalidFormulaException::syntax(isset($position[1]) ? (int) $position[1] + 1 : 1);
     }
 
     /**
+     * Reject the formula when any node uses a forbidden operator.
+     *
      * @throws InvalidFormulaException
      */
     protected function assertNoForbiddenOperator(Node $node): void
@@ -176,6 +186,31 @@ class FormulaCompiler
         foreach ($node->nodes as $child) {
             if ($child instanceof Node) {
                 $this->collectNames($child, $found);
+            }
+        }
+
+        return array_keys($found);
+    }
+
+    /**
+     * Every function name the expression calls, deduplicated.
+     *
+     * @param  array<string, true>  $found
+     * @return array<int, string>
+     */
+    protected function collectFunctions(Node $node, array &$found = []): array
+    {
+        if ($node instanceof FunctionNode) {
+            $name = $node->attributes['name'] ?? null;
+
+            if (is_string($name)) {
+                $found[$name] = true;
+            }
+        }
+
+        foreach ($node->nodes as $child) {
+            if ($child instanceof Node) {
+                $this->collectFunctions($child, $found);
             }
         }
 

@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => "No s'ha pogut analitzar la fórmula: :detail",
+            'syntax'              => "No s'ha pogut analitzar la fórmula (posició :position).",
             'unknown-variable'    => 'Atribut o variable «:name» desconegut a la fórmula.',
             'disallowed-function' => 'La funció «:name» no es permet en una fórmula.',
             'disallowed-operator' => "L'operador «:name» no es permet en una fórmula.",

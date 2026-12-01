@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'सूत्र को पढ़ा नहीं जा सका: :detail',
+            'syntax'              => 'सूत्र को पढ़ा नहीं जा सका (स्थान :position).',
             'unknown-variable'    => 'सूत्र में अज्ञात विशेषता या चर ":name"।',
             'disallowed-function' => 'फ़ंक्शन ":name" सूत्र में अनुमत नहीं है।',
             'disallowed-operator' => 'ऑपरेटर ":name" सूत्र में अनुमत नहीं है।',

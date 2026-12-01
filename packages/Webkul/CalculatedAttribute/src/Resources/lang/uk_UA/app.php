@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Не вдалося розібрати формулу: :detail',
+            'syntax'              => 'Не вдалося розібрати формулу (позиція :position).',
             'unknown-variable'    => 'Невідомий атрибут або змінна «:name» у формулі.',
             'disallowed-function' => 'Функція «:name» не дозволена у формулі.',
             'disallowed-operator' => 'Оператор «:name» не дозволений у формулі.',

@@ -15,11 +15,15 @@ use Symfony\Component\ExpressionLanguage\ParsedExpression;
 final class CompiledFormula
 {
     /**
+     * Create a compiled formula.
+     *
      * @param  array<int, string>  $dependencies  variable names the formula reads
+     * @param  array<int, string>  $functions  function names the formula calls
      */
     public function __construct(
         public readonly string $expression,
         public readonly ParsedExpression $parsed,
         public readonly array $dependencies,
+        public readonly array $functions = [],
     ) {}
 }

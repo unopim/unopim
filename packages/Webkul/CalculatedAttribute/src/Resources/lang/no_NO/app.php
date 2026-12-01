@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Formelen kunne ikke tolkes: :detail',
+            'syntax'              => 'Formelen kunne ikke tolkes (posisjon :position).',
             'unknown-variable'    => 'Ukjent attributt eller variabel ":name" i formelen.',
             'disallowed-function' => 'Funksjonen ":name" er ikke tillatt i en formel.',
             'disallowed-operator' => 'Operatoren ":name" er ikke tillatt i en formel.',
