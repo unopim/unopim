@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Warna Skor Kelengkapan',
+            'title'           => 'Kelengkapan',
             'info'            => 'Tetapkan skor saat indikator kelengkapan berubah menjadi hijau atau merah.',
             'green-from'      => 'Hijau Mulai (%)',
             'green-from-info' => 'Skor yang sama dengan atau di atas nilai ini ditampilkan dengan warna hijau.',
