@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\DataTransfer\Models\JobTrackBatch;
+use Webkul\ElasticSearch\Observers\Product as ProductIndexObserver;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 
@@ -73,6 +75,30 @@ it('indexes the rendered templates of every scope when a product is saved', func
     expect($indexed['common']['tpl_es_title-textarea'])->toBe('ACME TPL-ES-SIMPLE')
         ->and($indexed['locale_specific']['de_DE']['tpl_es_headline-textarea'])->toBe('SONNENBRILLE')
         ->and($product->fresh()->values['common']['tpl_es_title'])->toBe('{{ tpl_es_brand | upper }} {{ sku }}');
+});
+
+it('loads no channel or locale when it indexes a saved product that holds no template', function (): void {
+    config(['elasticsearch.enabled' => false]);
+
+    $product = Product::factory()->simple()->create(['sku' => 'TPL-ES-PLAIN', 'values' => ['common' => [
+        'sku'          => 'TPL-ES-PLAIN',
+        'tpl_es_brand' => 'Acme',
+    ]]]);
+
+    config(['elasticsearch.enabled' => true]);
+
+    ElasticSearch::shouldReceive('index')->once();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    app(ProductIndexObserver::class)->updated($product);
+
+    $channelQueries = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], 'channel'));
+
+    DB::disableQueryLog();
+
+    expect($channelQueries)->toBe([]);
 });
 
 it('indexes a template inherited from the parent with the values of the variant when the variant is saved', function (): void {

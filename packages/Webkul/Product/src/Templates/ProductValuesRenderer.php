@@ -38,6 +38,10 @@ class ProductValuesRenderer implements ProductValuesRendererContract
      */
     public function renderScope(array $values, ?string $channel = null, ?string $locale = null): array
     {
+        if (! $this->holdsTemplate($values)) {
+            return $values;
+        }
+
         $channel ??= $this->defaultChannel();
 
         $locale ??= $this->channelLocale($channel);
@@ -55,6 +59,10 @@ class ProductValuesRenderer implements ProductValuesRendererContract
      */
     public function renderAllScopes(array $values, ?string $channel = null, ?string $locale = null): array
     {
+        if (! $this->holdsTemplate($values)) {
+            return $values;
+        }
+
         return $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale));
     }
 
@@ -66,12 +74,10 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         $decodedRows = [];
 
         foreach ($rows as $row) {
-            $values = data_get($row, 'values');
-
             $decodedRows[(int) data_get($row, 'id')] = [
                 'id'        => (int) data_get($row, 'id'),
                 'parent_id' => data_get($row, 'parent_id'),
-                'values'    => is_string($values) ? (json_decode($values, true) ?? []) : (array) $values,
+                'values'    => $this->decodeValues(data_get($row, 'values')),
             ];
         }
 
@@ -86,7 +92,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         foreach ($decodedRows as $id => $row) {
             $values = $resolvedValues[$id] ?? $row['values'];
 
-            $renderedRows[$id] = $remainingBytes > 0
+            $renderedRows[$id] = $remainingBytes > 0 && $this->holdsTemplate($values)
                 ? $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale), $remainingBytes)
                 : $values;
         }
@@ -106,11 +112,9 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         foreach ($rows as $row) {
             $id = (int) data_get($row, 'id');
 
-            $values = data_get($row, 'values');
+            $ownValues[$id] = $this->decodeValues(data_get($row, 'values'));
 
-            $ownValues[$id] = is_string($values) ? (json_decode($values, true) ?? []) : (array) $values;
-
-            if (str_contains((string) json_encode($ownValues[$id]), '{{')) {
+            if ($this->holdsTemplate($ownValues[$id])) {
                 $templateRows[$id] = ['id' => $id, 'parent_id' => data_get($row, 'parent_id'), 'values' => $ownValues[$id]];
             }
         }
@@ -218,6 +222,24 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         $slice = data_get($values, $path);
 
         return is_array($slice) ? $slice : [];
+    }
+
+    /**
+     * Determine if any of the values holds a template expression.
+     */
+    private function holdsTemplate(array $values): bool
+    {
+        return str_contains((string) json_encode($values), '{{');
+    }
+
+    /**
+     * Decode the stored values of a row, or an empty array when they hold no JSON object or array.
+     */
+    private function decodeValues(mixed $values): array
+    {
+        $decoded = is_string($values) ? json_decode($values, true) : $values;
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     /**

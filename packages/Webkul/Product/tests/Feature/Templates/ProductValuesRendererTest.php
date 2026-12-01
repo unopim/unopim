@@ -111,6 +111,29 @@ it('returns the values unchanged when nothing holds a template', function (): vo
         ->and($this->valuesRenderer->renderAllScopes($values))->toBe($values);
 });
 
+it('runs no query when nothing holds a template', function (): void {
+    $values = [
+        'common'          => ['rv_color' => 'Red'],
+        'locale_specific' => ['de_DE' => ['rv_name' => 'Sonnenbrillen']],
+    ];
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $rendered = [
+        $this->valuesRenderer->renderScope($values),
+        $this->valuesRenderer->renderAllScopes($values),
+        $this->valuesRenderer->renderRows([['id' => 1, 'parent_id' => null, 'values' => $values]])[1],
+    ];
+
+    $queries = DB::getQueryLog();
+
+    DB::disableQueryLog();
+
+    expect($rendered)->toBe([$values, $values, $values])
+        ->and($queries)->toBe([]);
+});
+
 it('renders a template inherited from the parent with the variant values', function (): void {
     $parent = Product::factory()->configurable()->create([
         'values' => ['common' => ['rv_description' => '{{ rv_color }} edition']],
@@ -151,6 +174,23 @@ it('returns the decoded own values of a row that holds no template', function ()
     $row = ['id' => 999999, 'parent_id' => $parent->id, 'values' => json_encode(['common' => ['rv_plain' => 'Plain text']])];
 
     expect($this->valuesRenderer->renderOwnRows([$row]))->toBe([999999 => ['common' => ['rv_plain' => 'Plain text']]]);
+});
+
+it('treats stored values that decode to a JSON scalar as empty without failing the rest of the batch', function (): void {
+    $rows = [
+        ['id' => 1, 'parent_id' => null, 'values' => '"plain text"'],
+        ['id' => 2, 'parent_id' => null, 'values' => '42'],
+        ['id' => 3, 'parent_id' => null, 'values' => json_encode(['common' => ['rv_color' => 'Red', 'rv_description' => '{{ rv_color }} lamp']])],
+    ];
+
+    $expected = [
+        1 => [],
+        2 => [],
+        3 => ['common' => ['rv_color' => 'Red', 'rv_description' => 'Red lamp']],
+    ];
+
+    expect($this->valuesRenderer->renderRows($rows))->toBe($expected)
+        ->and($this->valuesRenderer->renderOwnRows($rows))->toBe($expected);
 });
 
 it('keeps the stored sources of the rows left once a batch has spent its rendered byte budget', function (): void {
