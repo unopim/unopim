@@ -41,7 +41,7 @@ function datagridInputOrderBy(string $route, array $query, string $table): strin
     DB::listen(function (QueryExecuted $executed) use (&$orderBy, $table): void {
         $sql = strtolower(str_replace(['"', '`'], '', $executed->sql));
 
-        if (str_contains($sql, 'from '.DB::getTablePrefix().$table) && str_contains($sql, ' order by ')) {
+        if (str_contains($sql, 'from '.Str::lower(DB::getTablePrefix().$table)) && str_contains($sql, ' order by ')) {
             $orderBy = trim(substr($sql, strrpos($sql, ' order by ') + 10));
         }
     });
@@ -179,7 +179,7 @@ describe('Product grid sort input', function (): void {
         $orderBy = datagridInputOrderBy('admin.catalog.products.index', ['sort' => ['column' => $code, 'order' => 'asc']], 'products');
 
         expect($orderBy)->toContain($code)
-            ->and($orderBy)->not->toStartWith(DB::getTablePrefix().'products.updated_at');
+            ->and($orderBy)->not->toStartWith(Str::lower(DB::getTablePrefix()).'products.updated_at');
     });
 
     it('falls back to the default sort for a name that is neither a column nor an attribute', function (): void {
@@ -187,7 +187,7 @@ describe('Product grid sort input', function (): void {
 
         $orderBy = datagridInputOrderBy('admin.catalog.products.index', ['sort' => ['column' => 'not_an_attribute', 'order' => 'asc']], 'products');
 
-        expect($orderBy)->toStartWith(DB::getTablePrefix().'products.updated_at asc')
+        expect($orderBy)->toStartWith(Str::lower(DB::getTablePrefix()).'products.updated_at asc')
             ->and($orderBy)->not->toContain('not_an_attribute');
     });
 });
