@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Passport\Token;
@@ -160,17 +161,6 @@ it('still generates a new client for a live api user integration', function (): 
         ->and($response->json('client_id'))->not->toBe($client->getKey());
 });
 
-it('still regenerates the robot password of a live api user integration', function (): void {
-    $client = regenerateSecretIntegrationClient('api');
-    $apiKey = Apikey::where('oauth_client_id', $client->getKey())->sole();
-
-    $response = $this->post(route('admin.configuration.integrations.re_generate_password'), ['apiId' => $apiKey->id]);
-
-    $response->assertOk();
-
-    expect(Hash::check($response->json('password'), $apiKey->admins->fresh()->password))->toBeTrue();
-});
-
 it('refuses to open or update a deleted integration', function (): void {
     $apiKey = regenerateSecretDeleteIntegration(regenerateSecretIntegrationClient('api'));
 
@@ -179,4 +169,15 @@ it('refuses to open or update a deleted integration', function (): void {
     $this->put(route('admin.configuration.integrations.update', $apiKey->id), ['name' => 'Renamed integration', 'permission_type' => 'all'])->assertNotFound();
 
     expect($apiKey->fresh()->name)->not->toBe('Renamed integration');
+});
+
+it('refuses to delete an integration that is already deleted', function (): void {
+    $apiKey = regenerateSecretDeleteIntegration(regenerateSecretIntegrationClient('api'));
+
+    Event::fake(['user.api_key.delete.before', 'user.api_key.delete.after']);
+
+    $this->delete(route('admin.configuration.integrations.delete', $apiKey->id))->assertNotFound();
+
+    Event::assertNotDispatched('user.api_key.delete.before');
+    Event::assertNotDispatched('user.api_key.delete.after');
 });

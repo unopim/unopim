@@ -17,6 +17,7 @@ use Webkul\AdminApi\Http\Requests\Integrations\RegeneratePasswordRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\RegenerateSecretKeyRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\StoreApiKeyRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\UpdateApiKeyRequest;
+use Webkul\AdminApi\Models\Apikey;
 use Webkul\AdminApi\Repositories\ApiKeyRepository;
 use Webkul\AdminApi\Traits\OauthClientGenerator;
 use Webkul\Core\Platform\ModuleGate;
@@ -98,9 +99,7 @@ class ApiKeysController extends Controller
      */
     public function edit(int $id): View
     {
-        $apiKey = $this->apiKeyRepository->findOrFail($id);
-
-        abort_if($apiKey->revoked, 404);
+        $apiKey = $this->findLiveIntegrationOrFail($id);
 
         return view('admin_api::integrations.api-keys.edit', $this->getDefaultDetails($apiKey));
     }
@@ -114,9 +113,7 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($id);
-
-        abort_if($apiKey->revoked, 404);
+        $apiKey = $this->findLiveIntegrationOrFail($id);
 
         $data = array_merge($request->only([
             'name',
@@ -137,6 +134,18 @@ class ApiKeysController extends Controller
         session()->flash('success', trans('admin::app.configuration.integrations.update-success'));
 
         return redirect()->route('admin.configuration.integrations.edit', $id);
+    }
+
+    /**
+     * Find an integration that has not been deleted, or abort with a 404.
+     */
+    private function findLiveIntegrationOrFail(int $id): Apikey
+    {
+        $apiKey = $this->apiKeyRepository->findOrFail($id);
+
+        abort_if($apiKey->revoked, 404);
+
+        return $apiKey;
     }
 
     /**
@@ -170,11 +179,9 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($request->input('apiId'));
+        $apiKey = $this->findLiveIntegrationOrFail($request->integer('apiId'));
 
-        if ($apiKey->revoked || ! $apiKey->admins?->isApiUser()) {
-            abort(404);
-        }
+        abort_unless($apiKey->admins?->isApiUser(), 404);
 
         $client = $this->generateClientIdAndSecretKey($apiKey->admin_id, $apiKey->name);
 
@@ -227,13 +234,11 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($request->input('apiId'));
+        $apiKey = $this->findLiveIntegrationOrFail($request->integer('apiId'));
 
         $robot = $apiKey->admins;
 
-        if ($apiKey->revoked || ! $robot?->isApiUser()) {
-            abort(404);
-        }
+        abort_unless($robot?->isApiUser(), 404);
 
         $password = Str::random(32);
 
@@ -258,12 +263,12 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($id);
+        $apiKey = $this->findLiveIntegrationOrFail($id);
 
         try {
             Event::dispatch('user.api_key.delete.before', $id);
 
-            if ($apiKey?->oauthClients) {
+            if ($apiKey->oauthClients) {
                 $this->clients->delete($apiKey->oauthClients);
             }
 
