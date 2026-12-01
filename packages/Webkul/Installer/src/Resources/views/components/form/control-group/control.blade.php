@@ -15,11 +15,6 @@
         default                    => [],
     };
 
-    /**
-     * Adds a show/hide toggle to a password input. The visibility flag is the
-     * `showPassword` data property of the enclosing Vue app, so a parent can
-     * reveal several fields at once (e.g. password and its confirmation).
-     */
     $revealable = 'password' === $type && filter_var($reveal, FILTER_VALIDATE_BOOLEAN);
 
     $controlId = (string) $attributes->get('id');
@@ -35,7 +30,7 @@
     @case('password')
     @case('number')
         @if ($revealable)
-            <div style="position: relative;">
+            <div class="relative">
         @endif
 
         <v-field
@@ -49,21 +44,19 @@
                 name="{{ $name }}"
                 v-bind="field"
                 :class="[errors['{{ $name }}'] ? 'border border-red-600 hover:border-red-600' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'text-[14px] text-gray-600 appearance-none border rounded-md w-full py-2 px-3 transition-all hover:border-gray-400'] + $accessibleName) }}
-                @if ($revealable) style="padding-inline-end: 2.5rem;" @endif
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'text-[14px] text-gray-600 appearance-none border rounded-md w-full py-2 px-3 transition-all hover:border-gray-400'.($revealable ? ' pe-10' : '')] + $accessibleName) }}
             >
         </v-field>
 
         @if ($revealable)
                 <button
                     type="button"
-                    class="group"
-                    style="position: absolute; top: 0; bottom: 0; inset-inline-end: 0; display: flex; align-items: center; padding: 0 0.75rem; background: none; border: 0; cursor: pointer;"
+                    class="group absolute inset-y-0 end-0 flex items-center px-3 bg-transparent border-0 cursor-pointer"
                     :aria-label="showPassword ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
                     :title="showPassword ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
                     @click="showPassword = ! showPassword"
                 >
-                    <span class="text-gray-500 group-hover:text-gray-700" :class="showPassword ? 'icon-view-close' : 'icon-view'" style="font-size: 1.5rem;" aria-hidden="true"></span>
+                    <span :class="showPassword ? 'icon-view-close' : 'icon-view'" class="text-[24px] text-gray-500 group-hover:text-gray-700" aria-hidden="true"></span>
                 </button>
             </div>
         @endif

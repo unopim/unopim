@@ -48,3 +48,28 @@ it('renders a caller id once, on the control and not on its checkbox label', fun
         ->and($html)->toMatch('/<input[^>]*\bid="currency_usd"/')
         ->and($html)->toMatch('/<label[^>]*\bfor="currency_usd"/');
 });
+
+it('renders a translated show/hide toggle on a revealable password control', function () {
+    $html = Blade::render('<x-installer::form.control-group.control type="password" name="password" label="Password" reveal />');
+
+    expect($html)->toContain(':type="showPassword ? \'text\' : \'password\'"')
+        ->and($html)->toMatch('/<button[^>]*type="button"/')
+        ->and($html)->toContain(e(trans('installer::app.installer.index.create-administrator.show-password')))
+        ->and($html)->toContain(e(trans('installer::app.installer.index.create-administrator.hide-password')))
+        ->and($html)->toContain('@click="showPassword = ! showPassword"');
+});
+
+it('ignores reveal on a non-password control', function () {
+    $html = Blade::render('<x-installer::form.control-group.control type="text" name="field" label="Field" reveal />');
+
+    expect($html)->not->toContain('<button')
+        ->and($html)->not->toContain('showPassword')
+        ->and($html)->toContain('type="text"');
+});
+
+it('does not render a toggle on a password control without reveal', function () {
+    $html = Blade::render('<x-installer::form.control-group.control type="password" name="password" label="Password" />');
+
+    expect($html)->not->toContain('<button')
+        ->and($html)->toContain('type="password"');
+});

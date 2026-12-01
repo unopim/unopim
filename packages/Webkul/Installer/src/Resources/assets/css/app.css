@@ -43,14 +43,6 @@
 		font-display: block;
 	}
 
-	@font-face {
-		font-family: 'unopim-admin';
-		src: url('../fonts/unopim-admin.woff') format('woff');
-		font-weight: normal;
-		font-style: normal;
-		font-display: block;
-	}
-
 	[class^="icon-"],
 	[class*=" icon-"] {
 		/* use !important to prevent issues with browser extensions that change fonts */
@@ -96,17 +88,12 @@
 		content: "\e906";
 	}
 
-	.icon-view,
-	.icon-view-close {
-		font-family: 'unopim-admin', sans-serif !important;
-	}
-
 	.icon-view:before {
-		content: "\e910";
+		content: "\e907";
 	}
 
 	.icon-view-close:before {
-		content: "\e91c";
+		content: "\e908";
 	}
 
 	.required:after {
