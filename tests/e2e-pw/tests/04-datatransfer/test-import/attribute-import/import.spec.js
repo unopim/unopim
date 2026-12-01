@@ -1,5 +1,5 @@
-const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, clickSaveAndExpect, findDataGridRow } = require('../../../../utils/helpers');
+const { test } = require('../../../../utils/fixtures');
+const { navigateTo, clickSaveAndExpect, deleteImport } = require('../../../../utils/helpers');
 
 test.describe('Attribute_Import', () => {
 
@@ -18,11 +18,7 @@ test.describe('Attribute_Import', () => {
     });
 
     test('Delete Attribute_Import', async ({ adminPage }) => {
-        await navigateTo(adminPage, 'imports');
-        const itemRow = await findDataGridRow(adminPage, 'Attribute_Import');
-        await itemRow.getByTitle('Delete', { exact: true }).click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
-        await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
+        await deleteImport(adminPage, 'Attribute_Import');
     });
 
 });
