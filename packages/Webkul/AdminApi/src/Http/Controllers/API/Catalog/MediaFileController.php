@@ -352,7 +352,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored, 'attribute_option/');
+            $this->deleteFiles(array_filter($stored, fn (string $path): bool => $this->isOwnSwatchFile($path, $option->id)), 'attribute_option/');
             $this->attributeOptionRepository->update(['swatch_value' => null], $option->id);
 
             return $this->successResponse(trans('admin::app.catalog.attribute-options.delete-success'));
@@ -433,6 +433,17 @@ class MediaFileController extends ApiController
         return str_starts_with($path, $folder)
             && ! str_contains($path, '..')
             && ! str_contains($path, '\\');
+    }
+
+    /**
+     * Whether a swatch path is the option's own upload or a flat file the admin form stored, never another option's folder.
+     */
+    private function isOwnSwatchFile(string $path, int $optionId): bool
+    {
+        $relative = substr($path, strlen('attribute_option/'));
+
+        return str_starts_with($path, 'attribute_option/')
+            && (! str_contains($relative, '/') || str_starts_with($relative, $optionId.'/'));
     }
 
     /**

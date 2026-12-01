@@ -333,6 +333,7 @@ it('deletes a swatch stored by the admin form and leaves a swatch value pointing
     'admin form swatch'   => ['attribute_option/AbCdEf0123456789.png', true],
     'product image'       => ['product/1/gallery/kept.png', false],
     'path stepping out'   => ['attribute_option/../channel/logo.png', false],
+    'another option file' => ['attribute_option/999999999/other-option.png', false],
 ]);
 
 it('refuses a category media upload whose file name contains a comma', function (): void {
