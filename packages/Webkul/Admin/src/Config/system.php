@@ -1,5 +1,7 @@
 <?php
 
+use Webkul\Admin\Sso\OidcSettings;
+use Webkul\Admin\Sso\OidcSettingsValidator;
 use Webkul\Core\Platform\ModuleGate;
 use Webkul\Core\Rules\HideableSections;
 use Webkul\Core\Rules\IpPatternRule;
@@ -278,16 +280,18 @@ return [
             ],
         ],
     ], [
-        'key'  => 'general.oidc_sso',
-        'name' => 'admin::app.configuration.index.general.oidc-sso.title',
-        'info' => 'admin::app.configuration.index.general.oidc-sso.info',
-        'sort' => 5,
+        'key'       => 'general.oidc_sso',
+        'name'      => 'admin::app.configuration.index.general.oidc-sso.title',
+        'info'      => 'admin::app.configuration.index.general.oidc-sso.info',
+        'validator' => OidcSettingsValidator::class,
+        'sort'      => 6,
     ], [
-        'key'    => 'general.oidc_sso.settings',
-        'name'   => 'admin::app.configuration.index.general.oidc-sso.settings.title',
-        'info'   => 'admin::app.configuration.index.general.oidc-sso.settings.info',
-        'sort'   => 1,
-        'fields' => [
+        'key'       => 'general.oidc_sso.settings',
+        'name'      => 'admin::app.configuration.index.general.oidc-sso.settings.title',
+        'info'      => 'admin::app.configuration.index.general.oidc-sso.settings.info',
+        'validator' => OidcSettingsValidator::class,
+        'sort'      => 1,
+        'fields'    => [
             [
                 'name'      => 'enabled',
                 'title'     => 'admin::app.configuration.index.general.oidc-sso.settings.enabled',
@@ -344,11 +348,12 @@ return [
                 'type'      => 'boolean',
                 'locked_by' => 'services.oidc_sso.auto_provision',
             ], [
-                'name'      => 'default_role',
-                'title'     => 'admin::app.configuration.index.general.oidc-sso.settings.default-role',
-                'info'      => 'admin::app.configuration.index.general.oidc-sso.settings.default-role-info',
-                'type'      => 'text',
-                'locked_by' => 'services.oidc_sso.default_role',
+                'name'       => 'default_role',
+                'title'      => 'admin::app.configuration.index.general.oidc-sso.settings.default-role',
+                'info'       => 'admin::app.configuration.index.general.oidc-sso.settings.default-role-info',
+                'type'       => 'select',
+                'repository' => OidcSettings::class.'@roleOptions',
+                'locked_by'  => 'services.oidc_sso.default_role',
             ], [
                 'name'        => 'groups_claim',
                 'title'       => 'admin::app.configuration.index.general.oidc-sso.settings.groups-claim',
@@ -375,7 +380,7 @@ return [
         'key'  => 'general.platform',
         'name' => 'admin::app.configuration.index.general.platform.title',
         'info' => 'admin::app.configuration.index.general.platform.info',
-        'sort' => 6,
+        'sort' => 7,
     ], [
         'key'    => 'general.platform.settings',
         'name'   => 'admin::app.configuration.index.general.platform.settings.title',

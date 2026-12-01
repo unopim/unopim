@@ -68,6 +68,8 @@ it('denies writing oidc sso settings with only the delegated oidc sso grant', fu
         'configuration.system_settings.oidc_sso',
     ]);
 
+    $this->get(route('admin.configuration.edit', ['slug' => 'general', 'slug2' => 'oidc_sso']))->assertStatus(403);
+
     $this->put(route('admin.settings.system.update', 'system.oidc_sso'), $oidcPayload)->assertStatus(403);
 
     $this->post(route('admin.configuration.store', ['slug' => 'general', 'slug2' => 'oidc_sso']), $oidcPayload)

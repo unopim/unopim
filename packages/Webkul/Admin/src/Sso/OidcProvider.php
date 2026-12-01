@@ -11,9 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
+use Webkul\Admin\Contracts\DisablesPasswordSignIn;
 use Webkul\Admin\Contracts\SsoLogoutProvider;
 
-class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
+class OidcProvider extends AbstractOAuthProvider implements DisablesPasswordSignIn, SsoLogoutProvider
 {
     /**
      * Seconds of clock difference tolerated on `exp`, `iat` and `nbf`.
@@ -26,9 +27,19 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     public const CACHE_TTL_SECONDS = 3600;
 
     /**
+     * Longest stored subject identifier, the size of the `sso_identifier` column.
+     */
+    public const IDENTIFIER_MAX_LENGTH = 255;
+
+    /**
      * Session key holding the verified raw ID token, the `id_token_hint` for logout.
      */
     public const ID_TOKEN_SESSION_KEY = 'sso_oidc.id_token';
+
+    /**
+     * Session key holding the provider's end-session endpoint, captured at sign-in.
+     */
+    public const END_SESSION_SESSION_KEY = 'sso_oidc.end_session_endpoint';
 
     /**
      * Discovery entries that are fetched or visited; each one, when present,
@@ -53,10 +64,15 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     ];
 
     /**
+     * Verified claims of the ID token handled in this request.
+     *
      * @var array<string, mixed>|null
      */
     protected ?array $idTokenClaims = null;
 
+    /**
+     * Raw ID token handled in this request, set once it is verified.
+     */
     protected ?string $idToken = null;
 
     public function __construct(protected readonly OidcSettings $settings) {}
@@ -126,19 +142,50 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     }
 
     /**
-     * Provider end-session URL for a session opened through OpenID Connect, or null to log out locally only.
+     * Stored subject of an admin linked through OpenID Connect. A `sub` is only
+     * unique per issuer, so it is prefixed with a digest of the issuer: after
+     * the issuer changes, a user of the new provider who happens to carry the
+     * same `sub` does not match an account linked through the old one.
+     */
+    public static function subjectIdentifier(string $issuer, string $subject): string
+    {
+        return substr(hash('sha256', rtrim($issuer, '/')), 0, 32).':'.$subject;
+    }
+
+    /**
+     * Password sign-in is closed while SSO-only mode is on and the provider is usable.
+     */
+    public function disablesPasswordSignIn(): bool
+    {
+        return $this->settings->isSsoOnly();
+    }
+
+    /**
+     * End-session endpoint the discovery document advertises, or null when it has none.
+     */
+    public function endSessionEndpoint(): ?string
+    {
+        $endpoint = $this->discovery()['end_session_endpoint'] ?? null;
+
+        return is_string($endpoint) && $endpoint !== '' ? $endpoint : null;
+    }
+
+    /**
+     * Provider end-session URL for a session opened through OpenID Connect, or
+     * null to log out locally only. The endpoint comes from the session, stored
+     * at sign-in, so logout never fetches the discovery document.
      */
     public function logoutUrl(Request $request): ?string
     {
         $idToken = $request->session()->pull(self::ID_TOKEN_SESSION_KEY);
 
+        $endpoint = $request->session()->pull(self::END_SESSION_SESSION_KEY);
+
         if (! is_string($idToken) || $idToken === '' || ! $this->settings->performsRpLogout()) {
             return null;
         }
 
-        $endpoint = $this->discovery()['end_session_endpoint'] ?? null;
-
-        if (! is_string($endpoint) || $endpoint === '') {
+        if (! is_string($endpoint) || ! $this->isHttpsUrl($endpoint)) {
             return null;
         }
 
@@ -240,7 +287,13 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
     {
         $claims = array_filter($this->idTokenClaims ?? [], fn (mixed $value): bool => $value !== null);
 
-        if (! isset($claims['sub'])) {
+        if (! is_string($claims['sub'] ?? null) || $claims['sub'] === '' || ! is_string($claims['iss'] ?? null)) {
+            return null;
+        }
+
+        $identifier = self::subjectIdentifier($claims['iss'], $claims['sub']);
+
+        if (strlen($identifier) > self::IDENTIFIER_MAX_LENGTH) {
             return null;
         }
 
@@ -272,7 +325,7 @@ class OidcProvider extends AbstractOAuthProvider implements SsoLogoutProvider
         $name = $claims['name'] ?? $claims['preferred_username'] ?? null;
 
         return new SsoIdentity(
-            identifier: $claims['sub'],
+            identifier: $identifier,
             email: trim($email),
             name: is_string($name) && $name !== '' ? $name : null,
             raw: $claims,

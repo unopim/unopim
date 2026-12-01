@@ -8,7 +8,6 @@ use Illuminate\View\View;
 use Webkul\Admin\Contracts\SsoLogoutProvider;
 use Webkul\Admin\Contracts\SsoProvider;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Sso\OidcSettings;
 use Webkul\Admin\Sso\SsoManager;
 use Webkul\Admin\Traits\ResolvesLandingUrl;
 
@@ -16,10 +15,7 @@ class SessionController extends Controller
 {
     use ResolvesLandingUrl;
 
-    public function __construct(
-        protected readonly SsoManager $ssoManager,
-        protected readonly OidcSettings $oidcSettings,
-    ) {}
+    public function __construct(protected readonly SsoManager $ssoManager) {}
 
     /**
      * Show the form for creating a new resource.
@@ -48,7 +44,7 @@ class SessionController extends Controller
 
         return view('admin::users.sessions.create', [
             'ssoProviders'   => $this->ssoManager->enabled(),
-            'passwordSignIn' => ! $this->oidcSettings->isSsoOnly(),
+            'passwordSignIn' => ! $this->ssoManager->passwordSignInDisabled(),
         ]);
     }
 

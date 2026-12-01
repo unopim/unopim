@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Hash;
+use Webkul\Admin\Contracts\DisablesPasswordSignIn;
 use Webkul\Admin\Sso\OidcProvider;
 use Webkul\Admin\Sso\SsoManager;
 use Webkul\Admin\Tests\Support\FakeSsoProvider;
@@ -8,7 +9,7 @@ use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\get;
 
-beforeEach(function () {
+beforeEach(function (): void {
     FakeSsoProvider::$enabled = true;
     FakeSsoProvider::$email = 'fake-sso-user@example.com';
     FakeSsoProvider::$emailVerified = true;
@@ -108,6 +109,31 @@ it('hides a driver and refuses its routes once it reports itself disabled', func
 
     get(route('admin.session.sso.redirect', ['provider' => 'fake']))
         ->assertRedirect(route('admin.session.create'));
+});
+
+it('lets any enabled driver close password sign-in', function (): void {
+    config()->set('sso.providers.fake', fn (): FakeSsoProvider => new class extends FakeSsoProvider implements DisablesPasswordSignIn
+    {
+        public function disablesPasswordSignIn(): bool
+        {
+            return true;
+        }
+    });
+
+    app()->forgetInstance(SsoManager::class);
+
+    get(route('admin.session.create'))
+        ->assertOk()
+        ->assertDontSee('name="password"', false);
+
+    $this->postJson(route('admin.session.store'), ['email' => 'fake-sso-user@example.com', 'password' => 'password'])
+        ->assertForbidden();
+
+    FakeSsoProvider::$enabled = false;
+
+    app()->forgetInstance(SsoManager::class);
+
+    get(route('admin.session.create'))->assertSee('name="password"', false);
 });
 
 it('refuses an unregistered driver code', function () {

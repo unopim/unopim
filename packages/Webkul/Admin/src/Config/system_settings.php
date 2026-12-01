@@ -83,7 +83,7 @@ return [
         'config_group' => 'general.oidc_sso.settings',
         'acl'          => 'configuration.system_settings.oidc_sso',
         'full_access'  => true,
-        'sort'         => 4,
+        'sort'         => 5,
     ],
 
     [
@@ -93,6 +93,6 @@ return [
         'icon'         => 'icon-setting',
         'config_group' => 'general.platform.settings',
         'acl'          => 'configuration.system_settings.platform',
-        'sort'         => 5,
+        'sort'         => 6,
     ],
 ];

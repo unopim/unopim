@@ -85,7 +85,8 @@ return new class extends Migration
         $audits = DB::table($table)
             ->whereIn('auditable_type', array_unique([CoreConfig::class, (new CoreConfig)->getMorphClass()]))
             ->whereIn('auditable_id', $configIds)
-            ->get(['id', 'old_values', 'new_values']);
+            ->select(['id', 'old_values', 'new_values'])
+            ->lazyById();
 
         foreach ($audits as $audit) {
             $changes = array_filter([
