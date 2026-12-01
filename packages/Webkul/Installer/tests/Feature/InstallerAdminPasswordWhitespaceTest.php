@@ -11,7 +11,7 @@ use Webkul\Installer\Helpers\EnvironmentManager;
  * admin account whose password the login page's leading-space guard can
  * never reproduce.
  */
-beforeEach(function () {
+beforeEach(function (): void {
     $this->withoutMiddleware();
 
     app()->instance(DatabaseManager::class, new class extends DatabaseManager
@@ -49,7 +49,7 @@ beforeEach(function () {
     }
 });
 
-afterEach(function () {
+afterEach(function (): void {
     File::delete(storage_path('app/installer-state.json'));
 
     if ($this->markerExisted && ! file_exists($this->marker)) {
@@ -57,7 +57,7 @@ afterEach(function () {
     }
 });
 
-it('rejects an admin password that begins or ends with whitespace', function (string $password) {
+it('rejects an admin password that begins or ends with whitespace', function (string $password): void {
     $this->postJson('/install/api/prepare', [
         'admin' => [
             'admin'    => 'Admin',
@@ -75,7 +75,7 @@ it('rejects an admin password that begins or ends with whitespace', function (st
     'spaces only'    => ['        '],
 ]);
 
-it('accepts an admin password with only interior spaces', function () {
+it('accepts an admin password with only interior spaces', function (): void {
     $this->postJson('/install/api/prepare', [
         'admin' => [
             'admin'    => 'Admin',
@@ -112,7 +112,7 @@ function freshenSeededAdmin(): void
     DB::table('admins')->where('id', 1)->update(['created_at' => now()]);
 }
 
-it('rejects an invalid admin name, email or password on both endpoints', function (string $url, string $prefix, array $overrides, string $field) {
+it('rejects an invalid admin name, email or password on both endpoints', function (string $url, string $prefix, array $overrides, string $field): void {
     freshenSeededAdmin();
 
     $this->postJson($url, installerAdminPayload($prefix, $overrides))
@@ -128,7 +128,7 @@ it('rejects an invalid admin name, email or password on both endpoints', functio
     'password too short'       => [['password' => 'short'], 'password'],
 ]);
 
-it('does not cap the admin password length', function () {
+it('does not cap the admin password length', function (): void {
     $this->postJson('/install/api/prepare', installerAdminPayload('admin.', ['password' => str_repeat('a', 73)]))
         ->assertOk();
 });

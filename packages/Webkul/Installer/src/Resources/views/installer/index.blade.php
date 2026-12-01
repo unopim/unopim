@@ -668,7 +668,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="admin"
-                                                        rules="required|max:60"
+                                                        rules="required|max:60|regex:^[a-zA-Z0-9\s'\u0600-\u06FF\u0750-\u077F]+$"
                                                         value="Admin"
                                                         :label="trans('installer::app.installer.index.create-administrator.admin')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.unopim')"
