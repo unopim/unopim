@@ -130,8 +130,8 @@ async function revealTranslationLocaleFields(page) {
 
 module.exports = {
   ensureAiPlatform,
-  revealTranslationLocaleFields,
   ensureMagicAITextEnabled,
   ensureMagicAITranslationEnabled,
   ensureMagicAITranslationDisabled,
+  revealTranslationLocaleFields,
 };
