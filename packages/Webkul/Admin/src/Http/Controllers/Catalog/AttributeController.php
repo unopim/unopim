@@ -113,7 +113,19 @@ class AttributeController extends Controller
      */
     public function update(AttributeForm $request, int $id): RedirectResponse
     {
-        $requestData = $request->except(['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique']);
+        $attribute = $this->attributeRepository->findOrFail($id);
+
+        $immutable = ['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique'];
+
+        if (! in_array($attribute->type, ['select', 'multiselect'], true) || $attribute->swatch_type) {
+            $immutable[] = 'swatch_type';
+        }
+
+        $requestData = $request->except($immutable);
+
+        if (($requestData['validation'] ?? null) === 'none') {
+            $requestData['validation'] = null;
+        }
 
         if (empty($requestData['ai_translate'])) {
             $requestData['ai_translate'] = self::AI_TRANSLATE_DISABLED;
