@@ -99,6 +99,7 @@ it('leaves the full-access settings out of the role editor tree', function (): v
 
     expect($keys)->not->toContain('configuration.system_settings.oidc_sso')
         ->and($keys)->not->toContain('configuration.system_settings.microsoft_sso')
+        ->and($keys)->not->toContain('configuration.system_settings.email')
         ->and($keys)->toContain('configuration.system_settings.debug');
 });
 
@@ -187,6 +188,12 @@ it('denies writing email settings with only the delegated email grant', function
         'configuration.system_settings.email',
     ]);
 
+    $this->get(route('admin.settings.system.index'))
+        ->assertOk()
+        ->assertDontSee(route('admin.settings.system.edit', 'system.email'));
+
+    $this->get(route('admin.configuration.edit', ['slug' => 'emails', 'slug2' => 'configure']))->assertStatus(403);
+
     $this->get(route('admin.settings.system.edit', 'system.email'))->assertStatus(403);
 
     $this->put(route('admin.settings.system.update', 'system.email'), $emailPayload)->assertStatus(403);
@@ -203,19 +210,26 @@ it('denies writing email settings with only the delegated email grant', function
 it('allows a full-access admin to write email settings', function () use ($emailPayload): void {
     $this->loginWithPermissions(permissionType: 'all', permissions: []);
 
-    $this->post(route('admin.configuration.store', ['slug' => 'emails', 'slug2' => 'configure']), $emailPayload)
-        ->assertRedirect();
+    $this->put(route('admin.settings.system.update', 'system.email'), $emailPayload)
+        ->assertRedirect(route('admin.settings.system.edit', 'system.email'));
 
     $this->assertDatabaseHas('core_config', [
         'code'  => 'emails.configure.email_settings.mail_host',
         'value' => 'evil.smtp.example',
     ]);
+
+    $this->post(route('admin.configuration.store', ['slug' => 'emails', 'slug2' => 'configure']), [
+        'emails' => ['configure' => ['email_settings' => ['mail_host' => 'legacy.smtp.example']]],
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('core_config', [
+        'code'  => 'emails.configure.email_settings.mail_host',
+        'value' => 'legacy.smtp.example',
+    ]);
 });
 
 it('no longer offers the email section in the role permission tree', function (): void {
     $this->loginWithPermissions(permissionType: 'all', permissions: []);
-
-    expect(collect(config('acl'))->pluck('key'))->not->toContain('configuration.system_settings.email');
 
     $this->get(route('admin.settings.roles.create'))
         ->assertOk()
@@ -239,7 +253,7 @@ it('denies reading a hub-owned section through the legacy configuration route', 
         ->assertStatus(403);
 });
 
-it('allows reading a hub-owned section with the matching permission', function () {
+it('allows reading a hub-owned section with the matching permission', function (): void {
     $this->loginWithPermissions(permissions: [
         'dashboard',
         'configuration',
