@@ -11,6 +11,7 @@ use Webkul\Core\Models\ChannelProxy;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\ProductPassport\DataTransferObjects\PassportPublishRefusal;
 use Webkul\ProductPassport\Http\Controllers\PublicationController as PassportFeature;
+use Webkul\ProductPassport\Services\PassportFeature as PassportChannelFeature;
 use Webkul\ProductPassport\Services\PassportPublishGuard;
 use Webkul\Publication\Exceptions\InvalidPublicationTransitionException;
 use Webkul\Publication\Jobs\PublishPassportForProductChannelJob;
@@ -70,6 +71,7 @@ class PassportController extends ApiController
         PublishPassportApiRequest $request,
         string $sku,
         PassportPublishGuard $publishGuard,
+        PassportChannelFeature $channelFeature,
     ): JsonResponse {
         abort_unless(PassportFeature::featureEnabled(), 404);
 
@@ -80,10 +82,7 @@ class PassportController extends ApiController
 
         $channel = ChannelProxy::modelClass()::findOrFail($request->integer('channel_id'));
 
-        abort_unless(
-            (bool) (core()->getConfigData('catalog.product_passport.settings.enabled', $channel->code) ?? false),
-            403,
-        );
+        abort_unless($channelFeature->enabledFor($channel), 403);
 
         $localeIds = $request->collect('locale_ids')->map(fn (mixed $id): int => (int) $id)->values()->all();
 

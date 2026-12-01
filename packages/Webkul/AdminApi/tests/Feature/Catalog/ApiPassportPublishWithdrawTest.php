@@ -127,6 +127,20 @@ it('queues a passport publish job', function (): void {
     Queue::assertPushed(PublishPassportForProductChannelJob::class);
 });
 
+it('refuses to publish on a channel that has the passport feature switched off', function (): void {
+    [$channel, $locale] = apiPassportChannel();
+    Queue::fake();
+
+    CoreConfig::query()->updateOrCreate(
+        ['code' => 'catalog.product_passport.settings.enabled', 'channel_code' => $channel->code, 'locale_code' => null],
+        ['value' => '0'],
+    );
+
+    postApiPassportPublish($this, apiPassportProduct(), $channel->id, [$locale->id])->assertForbidden();
+
+    Queue::assertNotPushed(PublishPassportForProductChannelJob::class);
+});
+
 it('refuses a locale that is not assigned to the channel', function (): void {
     [$channel] = apiPassportChannel();
     $otherLocale = Locale::factory()->create();
