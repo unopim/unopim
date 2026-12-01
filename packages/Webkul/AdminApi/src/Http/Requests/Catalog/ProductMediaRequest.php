@@ -2,13 +2,12 @@
 
 namespace Webkul\AdminApi\Http\Requests\Catalog;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use Webkul\AdminApi\Http\Requests\ApiFormRequest;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\AttributeTypes;
-use Webkul\Core\Models\ChannelProxy;
+use Webkul\Core\Repositories\ChannelRepository;
 
 class ProductMediaRequest extends ApiFormRequest
 {
@@ -51,10 +50,7 @@ class ProductMediaRequest extends ApiFormRequest
             $channelCode = $this->input('channel') ?: core()->getDefaultChannelCode();
             $localeCode = $this->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel();
 
-            $channelHoldsLocale = ChannelProxy::modelClass()::query()
-                ->where('code', $channelCode)
-                ->whereHas('locales', fn (Builder $query): Builder => $query->where('code', $localeCode))
-                ->exists();
+            $channelHoldsLocale = (bool) app(ChannelRepository::class)->findOneByField('code', $channelCode)?->locales->contains('code', $localeCode);
 
             if (! $channelHoldsLocale) {
                 $validator->errors()->add('locale', trans('validation.exists', ['attribute' => 'locale']));
