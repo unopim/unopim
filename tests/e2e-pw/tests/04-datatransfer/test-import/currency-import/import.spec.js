@@ -1,8 +1,10 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid, searchInDataGrid } = require('../../../../utils/helpers');
+const { navigateTo, generateUid } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Currency Import', () => {
+    test.describe.configure({ mode: 'serial' });
+
     const uid = generateUid();
     const importCode = `currency-import-${uid}`;
 
@@ -33,7 +35,8 @@ test.describe('Currency Import', () => {
 
     test('Run Currency Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await searchInDataGrid(adminPage, importCode);
+        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
+        await adminPage.keyboard.press('Enter');
 
         const itemRow = adminPage.locator('.row', { hasText: importCode });
         await expect(itemRow).toBeVisible({ timeout: 10000 });
@@ -52,7 +55,8 @@ test.describe('Currency Import', () => {
 
     test('Delete Currency Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
-        await searchInDataGrid(adminPage, importCode);
+        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
+        await adminPage.keyboard.press('Enter');
 
         const itemRow = adminPage.locator('.row', { hasText: importCode });
         await expect(itemRow).toBeVisible({ timeout: 10000 });
