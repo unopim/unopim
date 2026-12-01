@@ -2,32 +2,12 @@
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
-use Webkul\Category\Models\Category;
 use Webkul\Completeness\Models\ProductCompletenessScore;
 use Webkul\Core\Models\Channel;
-use Webkul\Core\Models\Currency;
-use Webkul\Core\Models\Locale;
-use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\Product\Services\ChannelCompletenessColumn;
 
-/**
- * Create a channel ready to use for scoping tests.
- */
-function channelReadyForTest(string $code): Channel
-{
-    return app(ChannelRepository::class)->create([
-        'code'             => $code,
-        'root_category_id' => Category::whereIsRoot()->first()->id,
-        'locales'          => Locale::where('status', 1)->limit(1)->pluck('id')->all(),
-        'currencies'       => Currency::where('status', 1)->limit(1)->pluck('id')->all(),
-    ])->load('locales');
-}
-
-/**
- * Create a product with a channel score and a separate cross-channel average.
- */
 function drilldownProduct(Channel $channel, int $localeId, int $channelScore, int $avgScore): Product
 {
     $familyId = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create()->id;
@@ -58,16 +38,14 @@ beforeEach(function (): void {
 });
 
 it('filters by the requested channel\'s own completeness score, not the cross-channel average', function (): void {
-    $channel = channelReadyForTest('erp');
+    $channel = channelWithLocales('erp');
     $locale = $channel->locales()->first();
 
     $incompleteForChannel = drilldownProduct($channel, $locale->id, channelScore: 50, avgScore: 100);
     $readyForChannel = drilldownProduct($channel, $locale->id, channelScore: 90, avgScore: 10);
 
     $response = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
-        ->json('GET', route('admin.catalog.products.index'), [
-            'channel'        => $channel->code,
-            'locale'         => $locale->code,
+        ->json('GET', route('admin.catalog.products.index', ['channel' => $channel->code, 'locale' => $locale->code]), [
             'pagination'     => ['page' => 1, 'per_page' => 50],
             'managedColumns' => ['sku', 'completeness'],
             'filters'        => [
@@ -83,7 +61,7 @@ it('filters by the requested channel\'s own completeness score, not the cross-ch
 });
 
 it('keeps using the cross-channel average when no channel is requested', function (): void {
-    $channel = channelReadyForTest('print');
+    $channel = channelWithLocales('print');
     $locale = $channel->locales()->first();
 
     $product = drilldownProduct($channel, $locale->id, channelScore: 95, avgScore: 40);
@@ -103,7 +81,7 @@ it('keeps using the cross-channel average when no channel is requested', functio
 });
 
 it('drops the per-channel scoping while Elasticsearch is enabled, so the displayed column and the filtered rows stay on the average it indexes', function (): void {
-    $channel = channelReadyForTest('marketplace');
+    $channel = channelWithLocales('marketplace');
     $locale = $channel->locales()->first();
 
     request()->merge(['channel' => $channel->code, 'locale' => $locale->code]);

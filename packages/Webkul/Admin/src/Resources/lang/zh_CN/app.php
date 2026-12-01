@@ -174,7 +174,7 @@ return [
                 'fri' => '周五',
                 'sat' => '周六',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => '产品',
                 'category'         => '分类',
                 'attribute'        => '属性',

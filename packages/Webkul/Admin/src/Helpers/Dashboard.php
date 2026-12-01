@@ -15,6 +15,7 @@ use Webkul\Admin\Helpers\Reporting\Channel;
 use Webkul\Admin\Helpers\Reporting\Currency;
 use Webkul\Admin\Helpers\Reporting\Locale;
 use Webkul\Admin\Helpers\Reporting\Product;
+use Webkul\Completeness\Services\ScoreThresholds;
 use Webkul\Core\Models\Channel as ChannelModel;
 use Webkul\Product\Enums\ProductType;
 
@@ -46,7 +47,7 @@ class Dashboard
         'total-configurations' => 'dashboard.total_configurations',
         'product-stats'        => 'dashboard.product_stats',
         'needs-attention'      => 'dashboard.needs_attention',
-        'channel-readiness'    => 'dashboard.channel_readiness',
+        'channel-readiness'    => 'dashboard.channel_readiness_by_locale',
     ];
 
     /**
@@ -62,8 +63,11 @@ class Dashboard
         protected Category $category,
         protected Locale $locale,
         protected Channel $channel,
-        protected Currency $currency
-    ) {}
+        protected Currency $currency,
+        protected ?ScoreThresholds $scoreThresholds = null,
+    ) {
+        $this->scoreThresholds ??= app(ScoreThresholds::class);
+    }
 
     /**
      * Invalidate all product-related dashboard cache keys.
@@ -305,9 +309,11 @@ class Dashboard
     /**
      * Get channel readiness data, counted in the same locale the drill-down link filters by.
      */
-    public function getChannelReadiness()
+    public function getChannelReadiness(): array
     {
-        $readiness = Cache::remember('dashboard.channel_readiness_by_locale', self::CACHE_TTL, function (): array {
+        $readyThreshold = $this->scoreThresholds->greenFrom();
+
+        $readiness = Cache::remember('dashboard.channel_readiness_by_locale', self::CACHE_TTL, function () use ($readyThreshold): array {
             if (! Schema::hasTable('product_completeness')) {
                 return [];
             }
@@ -322,7 +328,7 @@ class Dashboard
                     'channels.code as channel',
                     'locales.code as locale',
                     DB::raw("COUNT(DISTINCT {$productIdColumn}) as total"),
-                    DB::raw("COUNT(DISTINCT CASE WHEN {$scoreColumn} >= 80 THEN {$productIdColumn} END) as ready")
+                    DB::raw("COUNT(DISTINCT CASE WHEN {$scoreColumn} >= {$readyThreshold} THEN {$productIdColumn} END) as ready")
                 )
                 ->groupBy('channels.code', 'locales.code')
                 ->get()
@@ -333,9 +339,10 @@ class Dashboard
 
         $labelsByCode = $this->channel->getLabelsByCode();
 
-        return array_map(fn (array $row) => [
+        return array_map(fn (array $row): array => [
             ...$row,
-            'label' => $labelsByCode[$row['channel']] ?? "[{$row['channel']}]",
+            'label'          => $labelsByCode[$row['channel']] ?? "[{$row['channel']}]",
+            'readyThreshold' => $readyThreshold,
         ], $readiness);
     }
 
@@ -344,9 +351,11 @@ class Dashboard
      *
      * Completeness data can lag behind a channel's locale membership (e.g. a
      * locale just added to the channel has no `product_completeness` row
-     * yet). Falling back to any row the channel does have, rather than
-     * dropping it, keeps the channel visible; the link always uses the
-     * locale of the row actually displayed, so the two stay in agreement.
+     * yet). Falling back to one of the channel's own other locales, in a
+     * stable (alphabetical) order, keeps the channel visible without ever
+     * picking a locale the channel doesn't actually carry; the link always
+     * uses the locale of the row actually displayed, so the two stay in
+     * agreement.
      */
     protected function channelReadinessInDrilldownLocale(array $readiness): array
     {
@@ -362,7 +371,8 @@ class Dashboard
                     ? $requestedLocaleCode
                     : core()->getLocaleCodeInChannel($channel);
 
-                $row = $channelRows->firstWhere('locale', $localeCode) ?? $channelRows->first();
+                $row = $channelRows->firstWhere('locale', $localeCode)
+                    ?? $channelRows->whereIn('locale', $channel->locales->pluck('code')->all())->sortBy('locale')->first();
 
                 if (! $row) {
                     return null;

@@ -86,13 +86,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
     protected $productQueryBuilder;
 
-    /**
-     * Whether `prepareQueryBuilder()` added the `product_completeness` join for this
-     * request; threaded into every filter's `$options` so `CompletenessFilter` reads
-     * the column the join actually adds instead of resolving the scope a second time.
-     */
-    protected bool $completenessJoined = false;
-
     protected $defaultColumns = [
         'sku',
         'image',
@@ -162,8 +155,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         $queryBuilder = $this->prepareQuery->getQueryManager();
 
         $completenessScope = $this->channelCompletenessColumn->resolve();
-
-        $this->completenessJoined = (bool) $completenessScope;
 
         if ($completenessScope) {
             $this->joinChannelCompleteness($queryBuilder, $completenessScope);
@@ -849,7 +840,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         $context = [
             'locale'                        => core()->getRequestedLocaleCode(),
             'channel'                       => core()->getRequestedChannelCode(),
-            'channel_completeness_joined'   => $this->completenessJoined,
+            'channel_completeness_joined'   => (bool) $this->channelCompletenessColumn->resolve(),
         ];
 
         $queryBuilder = $this->prepareQuery->setQueryManager($this->queryBuilder);

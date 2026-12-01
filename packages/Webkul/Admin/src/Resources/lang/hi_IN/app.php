@@ -174,7 +174,7 @@ return [
                 'fri' => 'शुक्र',
                 'sat' => 'शनि',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'उत्पाद',
                 'category'         => 'श्रेणी',
                 'attribute'        => 'गुण',
