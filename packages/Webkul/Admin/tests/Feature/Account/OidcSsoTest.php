@@ -561,22 +561,18 @@ it('lets an admin already linked by subject id in with an unverified email once 
     $this->assertAuthenticatedAs($admin, 'admin');
 });
 
-it('provisions an unverified email once the switch is off', function (): void {
-    $role = oidcRole();
+it('never provisions an admin from an unverified email, even with the switch off', function (?bool $verified): void {
+    oidcConfigure(['require_verified_email' => false, 'auto_provision' => true, 'default_role' => oidcRole()->name]);
 
-    oidcConfigure(['require_verified_email' => false, 'auto_provision' => true, 'default_role' => $role->name]);
+    oidcFakeIdp(oidcIdToken(['email' => 'new-unverified@example.com', 'email_verified' => $verified]));
 
-    oidcFakeIdp(oidcIdToken(['email' => 'new-unverified@example.com', 'email_verified' => false]));
+    oidcAssertRejected(oidcCallback());
 
-    oidcCallback();
-
-    $admin = Admin::query()->where('email', 'new-unverified@example.com')->first();
-
-    expect($admin)->not->toBeNull()
-        ->and($admin->role_id)->toBe($role->id);
-
-    $this->assertAuthenticatedAs($admin, 'admin');
-});
+    $this->assertDatabaseMissing('admins', ['email' => 'new-unverified@example.com']);
+})->with([
+    'flag false'   => false,
+    'flag missing' => null,
+]);
 
 it('refuses to hijack an admin linked to a different subject through its email', function (): void {
     $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('original-subject')]);

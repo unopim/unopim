@@ -128,8 +128,10 @@ class OidcIdentityListener
     /**
      * Create the admin with an unusable random password, linked to the subject.
      * Without a role map the role comes from the configured default role; with
-     * neither, nothing is created and the login is refused. The login is also
-     * refused when the address already belongs to an admin under the column
+     * neither, nothing is created and the login is refused. Only an address the
+     * provider marks as verified creates an account, whatever the verified-email
+     * switch says, so an unverified claim cannot occupy someone else's address.
+     * The login is also refused when the address already belongs to an admin under the column
      * collation, look-alikes included, since that admin's account must not be
      * matched or shadowed. The `user.admin.create.before/after` events fire as
      * for an admin created on the users screen.
@@ -144,7 +146,7 @@ class OidcIdentityListener
 
         $role ??= $this->roleByName($this->settings->defaultRole());
 
-        if (! $role || $this->authenticator->emailCollidesWithAdmin($identity->email)) {
+        if (! $role || ! $identity->emailVerified || $this->authenticator->emailCollidesWithAdmin($identity->email)) {
             throw SsoAuthenticationException::rejected($identity->email);
         }
 
