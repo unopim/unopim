@@ -2,6 +2,8 @@
 
 ## Security
 
+- A stored `validation` or `regex_pattern` setting of an attribute, category field or association type field can no longer add rules on the server. Only the validation types the admin forms offer (`regex`, `number`, `decimal`, `email`, `url`) become a rule, and the pattern is checked through a rule object instead of a `regex:` rule string, so a pipe or quote in it cannot be read as further rules. A pattern that does not compile fails the field instead of raising a warning. The admin attribute routes only accept an offered validation type and a registered attribute type, and the attribute and category field edit pages write the stored type settings into their script as JSON, so a value ending in a backslash can no longer leave the page blank.
+
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
 - Updated `symfony/http-foundation` to 8.1.9 for CVE-2026-108082, a ReDoS in `HeaderUtils::split()` reachable without authentication through the `Cache-Control` request header.
 - Updated the npm lockfiles to patched releases of vite, follow-redirects, source-map-js and fast-uri.
@@ -83,6 +85,10 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+
+## Upgrade notes
+
+- A stored `validation` value that is not one of `regex`, `number`, `decimal`, `email` or `url` is now ignored, in the admin forms and when product, category and association values are validated, where it used to be passed on as a rule name. The legacy `numeric` spelling still works. Before upgrading, list affected fields with `select code, validation from attributes where validation is not null and validation not in ('regex', 'number', 'numeric', 'decimal', 'email', 'url')`; run the same query on `category_fields` and `association_type_fields`. Set those fields to an offered type if the rule is still wanted.
 
 # 3.1.3 — September 29th, 2026
 

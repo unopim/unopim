@@ -1,19 +1,22 @@
+@use('Webkul\Core\Helpers\JsLiteral')
+
 
 @php
     $channelValue = core()->getConfigData('general.magic_ai.translation.source_channel');
     $localeValue = core()->getConfigData('general.magic_ai.translation.source_locale');
     $targetChannel = core()->getConfigData('general.magic_ai.translation.target_channel');
     $targetlocales = core()->getConfigData('general.magic_ai.translation.target_locale');
-    $targetlocales = json_encode(explode(',', $targetlocales) ?? []);
+    $targetlocales = JsLiteral::encode(explode(',', (string) $targetlocales));
     $model = core()->getConfigData('general.magic_ai.translation.ai_model');
+
 @endphp
 
 <v-translate-attribute
-    :channel-value="{{ json_encode($channelValue) }}"
-    :locale-value='@json($localeValue)'
-    :channel-target="{{ json_encode($targetChannel) }}"
-    :target-locales="{{$targetlocales}}"
-    :model="'{{$model}}'"
+    :channel-value='{!! JsLiteral::encode($channelValue) !!}'
+    :locale-value='{!! JsLiteral::string($localeValue) !!}'
+    :channel-target='{!! JsLiteral::encode($targetChannel) !!}'
+    :target-locales="{{ $targetlocales }}"
+    :model='{!! JsLiteral::string($model) !!}'
 >
 </v-translate-attribute>
 
@@ -97,7 +100,7 @@
                                         ];
                                     }
 
-                                    $optionsInJson = json_encode($options);
+                                    $optionsInJson = JsLiteral::encode($options);
                                 @endphp
 
                                 <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-5 dark:border-cherry-700 dark:bg-cherry-800">

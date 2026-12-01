@@ -773,15 +773,15 @@
                     return {
                         showSwatch: {{ in_array($attribute->type, ['select', 'multiselect']) ? 'true' : 'false' }},
 
-                        swatchType: "{{ $attribute->swatch_type == '' ? 'text' : $attribute->swatch_type }}",
+                        swatchType: {!! json_encode($attribute->swatch_type == '' ? 'text' : (string) $attribute->swatch_type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
-                        selectedSwatchType: "{{ $attribute->swatch_type == '' ? 'text' : $attribute->swatch_type }}",
+                        selectedSwatchType: {!! json_encode($attribute->swatch_type == '' ? 'text' : (string) $attribute->swatch_type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
-                        validationType: "{{ $attribute->validation }}",
+                        validationType: {!! json_encode((string) $attribute->validation, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
-                        selectedValidationType: "{{ $attribute->validation }}",
+                        selectedValidationType: {!! json_encode((string) $attribute->validation, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
-                        selectedAttributeType: "{{ $attribute->type }}",
+                        selectedAttributeType: {!! json_encode((string) $attribute->type, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
 
                         isUnique: @json((bool) $attribute->is_unique),
 

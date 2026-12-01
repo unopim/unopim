@@ -1,3 +1,5 @@
+@use('Webkul\Core\Helpers\JsLiteral')
+
 @props([
     'globaltranslationEnabled' => core()->getConfigData('general.magic_ai.translation.enabled'),
     'channelValue'             => core()->getConfigData('general.magic_ai.translation.source_channel'),
@@ -7,18 +9,21 @@
     'model'                    => core()->getConfigData('general.magic_ai.translation.ai_model'),
 ])
 
+@php
+@endphp
+
 <v-translate-form
-    :channel-value="{{ json_encode($channelValue) }}"
-    :locale-value='@json($localeValue)'
-    :channel-target="{{ json_encode($targetChannel) }}"
-    :target-locales="{{$targetlocales}}"
-    :id="'{{$field->code}}'"
-    :value="'{{ json_encode(e($value)) }}'"
-    :field="'{{$fieldLabel}}'"
-    :field-type="'{{$fieldType}}'"
-    :model="'{{$model}}'"
-    :current-local-code="'{{ $currentLocaleCode }}'"
-    :current-channel="'{{ $currentChannelCode }}'"
+    :channel-value='{!! JsLiteral::encode($channelValue) !!}'
+    :locale-value='{!! JsLiteral::string($localeValue) !!}'
+    :channel-target='{!! JsLiteral::encode($targetChannel) !!}'
+    :target-locales="{{ $targetlocales }}"
+    :id='{!! JsLiteral::string($field->code) !!}'
+    :value='{!! JsLiteral::string(json_encode(e($value))) !!}'
+    :field='{!! JsLiteral::string($fieldLabel) !!}'
+    :field-type='{!! JsLiteral::string($fieldType) !!}'
+    :model='{!! JsLiteral::string($model) !!}'
+    :current-local-code='{!! JsLiteral::string($currentLocaleCode) !!}'
+    :current-channel='{!! JsLiteral::string($currentChannelCode) !!}'
 >
     <div class="flex  gap-4 justify-between items-center max-sm:flex-wrap">
         <div class="flex gap-x-2.5 items-center">
@@ -137,7 +142,7 @@
                                                     'label' => empty($channelName) ? "[$channel->code]" : $channelName,
                                                 ];
                                             }
-                                            $optionsInJson = json_encode($options);
+                                            $optionsInJson = JsLiteral::encode($options);
                                         @endphp
 
                                         <x-admin::form.control-group>
