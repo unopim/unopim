@@ -237,12 +237,7 @@ Read the [UnoPim at Scale whitepaper (PDF)](https://unopim.com/wp-content/upload
 
 ## Supported versions
 
-| Version | Status | Bug fixes | Security fixes |
-| --- | --- | --- | --- |
-| 3.1 | Current stable | Yes | Yes |
-| 3.0 and earlier | Unsupported | No | No |
-
-Only the latest 3.x minor receives patch releases. Upgrade with the steps in [UPGRADE.md](UPGRADE.md). The release process is described in [RELEASE.md](RELEASE.md).
+Only the latest 3.x minor receives patch releases. [SECURITY.md](SECURITY.md) lists the supported versions and their end dates. Upgrade with the steps in [UPGRADE.md](UPGRADE.md). The release process is described in [RELEASE.md](RELEASE.md).
 
 ## Community and support
 

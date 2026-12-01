@@ -1,8 +1,5 @@
 name: Nightly Compatibility
 
-# Covers what the pull request matrix leaves out: newer and minimum-supported
-# database servers, the next PHP release and the lowest dependency versions
-# composer.json allows. Nobody watches it, so a failure opens a tracking issue.
 on:
   schedule:
     - cron: '0 1 * * *'

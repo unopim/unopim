@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   help-wanted:
-    if: github.repository == 'unopim/unopim' && github.event.label.name == 'Help wanted'
+    if: github.repository == 'unopim/unopim' && github.event.label.name == 'help wanted'
     runs-on: ubuntu-24.04
     permissions:
       issues: write

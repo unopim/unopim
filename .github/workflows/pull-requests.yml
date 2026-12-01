@@ -1,7 +1,5 @@
 name: Pull Request Welcome
 
-# pull_request_target gives the token write access on fork PRs. This workflow
-# never checks out or runs pull request code, so that access stays safe.
 on:
   pull_request_target:
     types: [opened]
