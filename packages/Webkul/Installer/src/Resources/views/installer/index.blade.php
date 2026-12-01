@@ -684,7 +684,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="email"
-                                                        rules="required|email|max:191"
+                                                        rules="required|email|max:191|regex:@[^@\s]+\.[^@\s]+$"
                                                         value="admin@example.com"
                                                         :label="trans('installer::app.installer.index.create-administrator.email')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.email-address')"
@@ -1354,6 +1354,31 @@
                                     this.installing = false;
 
                                     alert('Installation failed at the ' + this.installStage + ' step: ' + detail);
+
+                                    const adminErrors = {};
+
+                                    Object.entries(data.errors || {}).forEach(([key, messages]) => {
+                                        if (key.startsWith('admin.')) {
+                                            adminErrors[key.slice('admin.'.length)] = messages;
+                                        }
+                                    });
+
+                                    if (Object.keys(adminErrors).length) {
+                                        this.stepStates.addOns = 'pending';
+                                        this.stepStates.createAdmin = 'active';
+                                        this.currentStep = 'createAdmin';
+
+                                        this.$nextTick(() => {
+                                            const form = this.$refs.createAdmin;
+
+                                            if (form) {
+                                                form.setValues(this.adminParams);
+                                                form.setErrors(adminErrors);
+                                            }
+                                        });
+
+                                        return;
+                                    }
 
                                     // Return to the install step so the user can retry.
                                     this.currentStep = 'readyForInstallation';
