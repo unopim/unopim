@@ -243,6 +243,47 @@ it('exports values a two-level variant inherits from its root, including a local
         ->and($row['categories'])->toBe('root_cat');
 });
 
+it('renders a template only the parent holds on a variant that has none', function (): void {
+    $parent = Product::factory()->configurable()->create(['values' => [
+        'common' => [
+            'tpl_qexp_brand' => 'Acme',
+            'tpl_qexp_title' => '{{ tpl_qexp_brand }} {{ tpl_qexp_color }}',
+        ],
+    ]]);
+
+    $variant = Product::factory()->create([
+        'parent_id' => $parent->id,
+        'values'    => ['common' => ['tpl_qexp_color' => 'blue']],
+    ]);
+
+    $row = quickTemplateDownloadRows([$variant->id])[$variant->sku][$this->channel->code];
+
+    expect($row['en_US']['tpl_qexp_title'])->toBe('Acme Blue')
+        ->and($row['de_DE']['tpl_qexp_title'])->toBe('Acme Blau');
+});
+
+it('writes inherited and rendered variant values to the queued select-all export file', function (string $format): void {
+    $parent = Product::factory()->configurable()->create([
+        'sku'    => 'QTPL-INH-P-'.$format,
+        'values' => [
+            'common'     => ['tpl_qexp_brand' => 'Acme', 'tpl_qexp_title' => '{{ tpl_qexp_brand }} {{ tpl_qexp_color }}'],
+            'categories' => ['parent_cat'],
+        ],
+    ]);
+
+    $variant = Product::factory()->create([
+        'sku'       => 'QTPL-INH-V-'.$format,
+        'parent_id' => $parent->id,
+        'values'    => ['common' => ['tpl_qexp_color' => 'blue']],
+    ]);
+
+    $rows = quickTemplateQueuedRows('QTPL-INH-V-', $format)[$variant->sku][$this->channel->code];
+
+    expect($rows['en_US']['tpl_qexp_title'])->toBe('Acme Blue')
+        ->and($rows['en_US']['tpl_qexp_brand'])->toBe('Acme')
+        ->and($rows['en_US']['categories'])->toBe('parent_cat');
+})->with('quick template export formats');
+
 it('empties missing or unknown references and keeps the source of a broken template', function () {
     $product = Product::factory()->create(['values' => [
         'common'                  => ['tpl_qexp_title' => 'Tag: {{ tpl_qexp_tagline }}{{ tpl_qexp_unknown }}.'],

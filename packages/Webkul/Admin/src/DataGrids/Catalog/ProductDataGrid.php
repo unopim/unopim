@@ -1179,12 +1179,13 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         $contexts = [];
 
         foreach ($products as $product) {
-            if (! is_string($product->values ?? null) || ! str_contains($product->values, '{{')) {
+            $values = $inheritedValues[$product->product_id] ?? $this->getProductValues(['values' => $product->values]);
+
+            if (! str_contains(json_encode($values, JSON_THROW_ON_ERROR), '{{')) {
                 continue;
             }
 
-            $contexts[$product->product_id] = $inheritedValues[$product->product_id]
-                ?? $this->getProductValues(['values' => $product->values]);
+            $contexts[$product->product_id] = $values;
         }
 
         return $contexts;
