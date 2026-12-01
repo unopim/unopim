@@ -472,7 +472,9 @@ class MediaFileController extends ApiController
             return;
         }
 
-        DB::transaction(function () use ($product, $attributeCode, $filePaths): void {
+        $storedSizes = $this->storedGalleryFileSizes($product, $attributeCode);
+
+        DB::transaction(function () use ($product, $attributeCode, $filePaths, $storedSizes): void {
             $lockedProduct = $this->productRepository->getModel()::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
             [$attribute, $values, $path] = $this->resolveProductMediaSlot($lockedProduct, $attributeCode);
@@ -484,7 +486,7 @@ class MediaFileController extends ApiController
             if ($attribute->type === AttributeTypes::GALLERY_ATTRIBUTE_TYPE) {
                 $gallery = array_values(array_unique([...$this->splitPaths(Arr::get($values, $path)), ...$filePaths]));
 
-                $this->ensureGalleryWithinLimits($gallery);
+                $this->ensureGalleryWithinLimits($gallery, $storedSizes);
 
                 Arr::set($values, $path, $gallery);
             } else {
@@ -505,13 +507,43 @@ class MediaFileController extends ApiController
     }
 
     /**
+     * Size the files a product gallery already holds, before its row is locked.
+     *
+     * @return array<string, int>
+     */
+    private function storedGalleryFileSizes(Product $product, string $attributeCode): array
+    {
+        [$attribute, $values, $path] = $this->resolveProductMediaSlot($product, $attributeCode);
+
+        if ($attribute?->type !== AttributeTypes::GALLERY_ATTRIBUTE_TYPE) {
+            return [];
+        }
+
+        return $this->mediaFileSizes($this->splitPaths(Arr::get($values, $path)));
+    }
+
+    /**
+     * Size each stored file, counting a missing one as empty.
+     *
+     * @param  array<int, string>  $paths
+     * @return array<string, int>
+     */
+    private function mediaFileSizes(array $paths): array
+    {
+        return collect($paths)
+            ->mapWithKeys(fn (string $path): array => [$path => Storage::exists($path) ? Storage::size($path) : 0])
+            ->all();
+    }
+
+    /**
      * Refuse a gallery holding more files or bytes than the product form accepts.
      *
      * @param  array<int, string>  $paths
+     * @param  array<string, int>  $knownSizes
      *
      * @throws ValidationException
      */
-    private function ensureGalleryWithinLimits(array $paths): void
+    private function ensureGalleryWithinLimits(array $paths, array $knownSizes = []): void
     {
         $maxFiles = (int) config('media.gallery.max_files', 50);
 
@@ -522,7 +554,8 @@ class MediaFileController extends ApiController
         }
 
         $maxTotalKilobytes = (int) config('media.gallery.max_total_size_kilobytes', 51200);
-        $totalBytes = array_sum(array_map(fn (string $path): int => Storage::exists($path) ? Storage::size($path) : 0, $paths));
+        $sizes = $knownSizes + $this->mediaFileSizes(array_diff($paths, array_keys($knownSizes)));
+        $totalBytes = array_sum(array_map(fn (string $path): int => $sizes[$path], $paths));
 
         if ($maxTotalKilobytes > 0 && $totalBytes > $maxTotalKilobytes * 1024) {
             throw ValidationException::withMessages([
