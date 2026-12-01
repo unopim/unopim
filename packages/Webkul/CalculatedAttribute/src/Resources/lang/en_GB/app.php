@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'The formula could not be parsed: :detail',
+            'syntax'              => 'The formula could not be parsed (position :position).',
             'unknown-variable'    => 'Unknown attribute or variable ":name" in the formula.',
             'disallowed-function' => 'Function ":name" is not allowed in a formula.',
             'disallowed-operator' => 'The ":name" operator is not allowed in a formula.',

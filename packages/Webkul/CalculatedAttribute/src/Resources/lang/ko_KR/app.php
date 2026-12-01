@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => '수식을 해석할 수 없습니다: :detail',
+            'syntax'              => '수식을 해석할 수 없습니다 (위치 :position).',
             'unknown-variable'    => '수식에 알 수 없는 속성 또는 변수 ":name"이(가) 있습니다.',
             'disallowed-function' => '함수 ":name"은(는) 수식에서 사용할 수 없습니다.',
             'disallowed-operator' => '연산자 ":name"은(는) 수식에서 사용할 수 없습니다.',

@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'De formule kon niet worden gelezen: :detail',
+            'syntax'              => 'De formule kon niet worden gelezen (positie :position).',
             'unknown-variable'    => 'Onbekend attribuut of onbekende variabele ":name" in de formule.',
             'disallowed-function' => 'De functie ":name" is niet toegestaan in een formule.',
             'disallowed-operator' => 'De operator ":name" is niet toegestaan in een formule.',

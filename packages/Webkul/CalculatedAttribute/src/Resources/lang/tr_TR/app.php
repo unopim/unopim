@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Formül çözümlenemedi: :detail',
+            'syntax'              => 'Formül çözümlenemedi (konum :position).',
             'unknown-variable'    => 'Formülde bilinmeyen öznitelik veya değişken ":name".',
             'disallowed-function' => '":name" fonksiyonuna bir formülde izin verilmez.',
             'disallowed-operator' => '":name" operatörüne bir formülde izin verilmez.',
