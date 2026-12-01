@@ -56,6 +56,9 @@ class CategoryPathResolver implements CategoryPathProvider
      */
     protected const MAX_DEPTH = 100;
 
+    /**
+     * Create the category path resolver.
+     */
     public function __construct(
         protected CategoryRepository $categoryRepository,
     ) {}
@@ -267,6 +270,9 @@ class CategoryPathResolver implements CategoryPathProvider
         }
     }
 
+    /**
+     * Start a query on the category repository's model.
+     */
     protected function query(): Builder
     {
         return $this->categoryRepository
@@ -275,6 +281,9 @@ class CategoryPathResolver implements CategoryPathProvider
             ->select(['id', 'code', 'parent_id', '_lft', '_rgt', 'additional_data']);
     }
 
+    /**
+     * Keep loaded categories for the rest of the snapshot.
+     */
     protected function remember(object $node): void
     {
         $id = (int) $node->id;

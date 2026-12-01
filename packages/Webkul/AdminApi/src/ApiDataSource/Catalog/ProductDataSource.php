@@ -327,6 +327,8 @@ class ProductDataSource extends ApiDataSource
      * Normalize product data for API response
      */
     /**
+     * Shape one product row for the API response.
+     *
      * @param  array<string, list<array<string, mixed>>>|null  $completenessByProduct
      * @param  array|null  $mergedValues  This row's `values`, already merged with its
      *                                    ancestor chain by `VariantValueResolver::resolveBatch()`.

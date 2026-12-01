@@ -14,6 +14,8 @@ use Webkul\CalculatedAttribute\Services\AttributeRegistry;
 class InMemoryAttributeRegistry extends AttributeRegistry
 {
     /**
+     * Create the registry from literal attribute definitions.
+     *
      * @param  array<string, array{type?: string, formula?: string|null, per_locale?: bool, per_channel?: bool}>  $definitions
      */
     public function __construct(array $definitions = [])

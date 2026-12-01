@@ -18,6 +18,9 @@ use Webkul\CalculatedAttribute\Services\FormulaValidator;
  */
 class ValidFormula implements ValidationRule
 {
+    /**
+     * Create the rule for the attribute with the given code.
+     */
     public function __construct(
         protected string $code,
         protected ?FormulaValidator $validator = null,
