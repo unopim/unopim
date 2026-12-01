@@ -4,7 +4,6 @@ use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Services\Normalizers\PriceNormalizer;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Currency;
-use Webkul\Core\RequestMemo;
 
 beforeEach(function () {
     $this->normalizer = app(PriceNormalizer::class);
@@ -65,8 +64,6 @@ describe('PriceNormalizer - datagrid format', function () {
 
     it('shows the stored currency symbol in the datagrid format', function (): void {
         Currency::query()->updateOrCreate(['code' => 'UAH'], ['symbol' => '₴']);
-
-        app(RequestMemo::class)->forget('core.currency_symbols');
 
         expect($this->normalizer->normalize(['UAH' => '10'], null, ['format' => 'datagrid']))->toBe('₴ 10');
     });

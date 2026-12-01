@@ -132,7 +132,9 @@ class CoreServiceProvider extends ServiceProvider
         CoreConfig::saved($forgetConfigMemo);
         CoreConfig::deleted($forgetConfigMemo);
 
-        $forgetCurrencySymbolsMemo = fn () => resolve(RequestMemo::class)->forget('core.currency_symbols');
+        $forgetCurrencySymbolsMemo = static function (): void {
+            resolve(RequestMemo::class)->forget('core.currency_symbols');
+        };
         Currency::saved($forgetCurrencySymbolsMemo);
         Currency::deleted($forgetCurrencySymbolsMemo);
     }
