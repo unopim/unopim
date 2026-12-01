@@ -22,6 +22,8 @@ class AttributeValidationRules
     public const EVENT = 'catalog.attribute.validate.rules';
 
     /**
+     * Merge the rules packages contribute for an attribute write into the given rules.
+     *
      * @param  array<string, mixed>  $rules  the caller's own rules
      * @param  array<string, mixed>  $data  the submitted payload
      * @param  int|null  $attributeId  the attribute being updated, or null on create

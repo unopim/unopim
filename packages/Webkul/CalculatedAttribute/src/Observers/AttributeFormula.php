@@ -21,6 +21,9 @@ use Webkul\Attribute\Models\Attribute;
  */
 class AttributeFormula
 {
+    /**
+     * Persist the submitted formula, or clear it when the type is not calculated.
+     */
     public function saving(Model $attribute): void
     {
         $isCalculated = $attribute->type === Attribute::CALCULATED_FIELD_TYPE;

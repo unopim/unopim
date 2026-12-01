@@ -22,12 +22,6 @@ it('keeps calculated attributes out of the completeness attribute picker', funct
         'type' => 'text',
     ]);
 
-    /*
-     * Read the grid's own builder rather than rendering the grid, so the
-     * assertion is about the SQL filter and not about family wiring. The joins
-     * are dropped so both attributes are in scope regardless of family
-     * membership; only the type filter is under test.
-     */
     $query = app(AttributeCompletenessDataGrid::class)
         ->setAttributeFamilyId(0)
         ->prepareQueryBuilder();
@@ -72,11 +66,6 @@ it('discards a calculated column instead of writing it during import', function 
 
     $importer = app(Importer::class);
 
-    /*
-     * Drive the generic value-mapping pass directly. A full import run would
-     * pull in job tracks, batching and a file source without telling us
-     * anything more about whether this one column is written.
-     */
     $reflection = new ReflectionClass($importer);
 
     $setPrivate = function (string $property, mixed $value) use ($reflection, $importer): void {

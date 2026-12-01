@@ -16,7 +16,7 @@
         class="bg-gray-50 dark:bg-cherry-800 cursor-not-allowed"
     />
 
-    <span class="text-xs text-gray-500 dark:text-gray-400">
+    <x-admin::form.control-group.help>
         @lang('calculated_attribute::app.formula.read-only-hint')
-    </span>
+    </x-admin::form.control-group.help>
 </div>

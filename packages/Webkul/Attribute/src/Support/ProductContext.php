@@ -20,6 +20,8 @@ use Webkul\Attribute\Contracts\DerivedValueResolver;
 final class ProductContext
 {
     /**
+     * Create a product context.
+     *
      * @param  array<string, mixed>  $values  variant-resolved product values
      * @param  array<int, string>  $categories  assigned category codes
      */
@@ -94,6 +96,8 @@ final class ProductContext
     }
 
     /**
+     * Get the category codes of a product, however it carries them.
+     *
      * @param  array<string, mixed>  $values
      * @return array<int, string>
      */

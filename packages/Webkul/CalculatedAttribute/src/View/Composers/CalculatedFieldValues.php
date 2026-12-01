@@ -16,10 +16,16 @@ use Webkul\CalculatedAttribute\Services\CalculatedValueResolver;
  */
 class CalculatedFieldValues
 {
+    /**
+     * Create the view composer.
+     */
     public function __construct(
         private readonly CalculatedValueResolver $resolver,
     ) {}
 
+    /**
+     * Hand the product's stored and calculated values to the attribute panel.
+     */
     public function compose(View $view): void
     {
         if (! $this->resolver->hasDerivedValues()) {

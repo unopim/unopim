@@ -15,6 +15,8 @@ use Webkul\CalculatedAttribute\Contracts\CategoryPathProvider;
 class FakeCategoryPaths implements CategoryPathProvider
 {
     /**
+     * Create the fake over an in-memory category tree.
+     *
      * @param  array<string, array{parent?: string|null, names?: array<string, string>}>  $tree
      */
     public function __construct(
@@ -56,6 +58,8 @@ class FakeCategoryPaths implements CategoryPathProvider
     }
 
     /**
+     * Get the codes from the root down to the given category.
+     *
      * @return array<int, string>
      */
     protected function chain(string $code): array
@@ -72,6 +76,9 @@ class FakeCategoryPaths implements CategoryPathProvider
         return $chain;
     }
 
+    /**
+     * Get the label of a category in a locale, falling back to its code.
+     */
     protected function render(string $code, ?string $locale): string
     {
         if ($locale === null) {

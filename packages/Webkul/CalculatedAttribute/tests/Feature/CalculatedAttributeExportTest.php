@@ -129,10 +129,6 @@ function calcProduct(array $values): Product
         'attribute_family_id' => $family->id,
     ]);
 
-    /*
-     * `values` is deliberately absent from Product's Fillable list, so mass
-     * assignment would drop it without a word. Assign it explicitly.
-     */
     $product->values = $values;
     $product->save();
 
