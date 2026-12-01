@@ -38,7 +38,8 @@ trait CoreConfigField
      *
      * `nullable` is a Laravel-only modifier with no vee-validate rule registered
      * for it, so it is dropped here rather than forwarded to the frontend. Rule names
-     * are mapped one by one to their vee-validate names; `in` and `not_in` stay
+     * are mapped one by one to their vee-validate names; `max` on a number field becomes
+     * `max_value`, since vee-validate's `max` checks length; `in` and `not_in` stay
      * server-side on select fields, whose client value is the option object.
      *
      * @return string
@@ -56,12 +57,14 @@ trait CoreConfigField
 
         $optionField = in_array($field['type'] ?? null, ['select', 'multiselect'], true);
 
+        $numberField = ($field['type'] ?? null) === 'number';
+
         return collect(explode('|', (string) $field['validation']))
             ->reject(fn (string $rule): bool => $optionField && in_array(explode(':', $rule, 2)[0], ['in', 'not_in'], true))
-            ->map(function (string $rule): string {
+            ->map(function (string $rule) use ($numberField): string {
                 [$name, $parameters] = array_pad(explode(':', $rule, 2), 2, null);
 
-                $name = $this->veeValidateMappings[$name] ?? $name;
+                $name = $numberField && $name === 'max' ? 'max_value' : ($this->veeValidateMappings[$name] ?? $name);
 
                 return $parameters === null ? $name : $name.':'.$parameters;
             })
