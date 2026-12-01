@@ -181,3 +181,19 @@ it('refuses to delete an integration that is already deleted', function (): void
     Event::assertNotDispatched('user.api_key.delete.before');
     Event::assertNotDispatched('user.api_key.delete.after');
 });
+
+it('rejects a malformed integration id instead of casting it', function (string $routeName): void {
+    $client = regenerateSecretIntegrationClient('api');
+    $apiKey = Apikey::where('oauth_client_id', $client->getKey())->sole();
+    $passwordBefore = Admin::query()->findOrFail($apiKey->admin_id)->password;
+
+    $this->postJson(route($routeName), ['name' => $apiKey->name, 'apiId' => $apiKey->id.'abc'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['apiId']);
+
+    expect($apiKey->fresh()->oauth_client_id)->toBe($client->getKey())
+        ->and(Admin::query()->findOrFail($apiKey->admin_id)->password)->toBe($passwordBefore);
+})->with([
+    'generate key'        => ['admin.configuration.integrations.generate_key'],
+    'regenerate password' => ['admin.configuration.integrations.re_generate_password'],
+]);
