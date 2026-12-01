@@ -581,6 +581,26 @@ class InstallerController extends Controller
     }
 
     /**
+     * Prepare the process for a long-running, live-streamed response.
+     */
+    protected function prepareStreamOutput(): void
+    {
+        // Best effort for shared hosting: lift the execution-time limit and
+        // keep running even if the browser disconnects mid-install.
+        @set_time_limit(0);
+        @ignore_user_abort(true);
+
+        // Disable output buffering/compression so the terminal streams live
+        // where the host permits; the install still completes if it buffers.
+        @ini_set('zlib.output_compression', '0');
+        @ini_set('output_buffering', '0');
+        while (ob_get_level() > 0) {
+            @ob_end_flush();
+        }
+        @ob_implicit_flush(true);
+    }
+
+    /**
      * Run the entire installation server-side and stream it to the browser.
      *
      * Returns a Server-Sent Events stream (consumed by an EventSource in the
@@ -633,19 +653,7 @@ class InstallerController extends Controller
                 }
             };
 
-            // Best effort for shared hosting: lift the execution-time limit and
-            // keep running even if the browser disconnects mid-install.
-            @set_time_limit(0);
-            @ignore_user_abort(true);
-
-            // Disable output buffering/compression so the terminal streams live
-            // where the host permits; the install still completes if it buffers.
-            @ini_set('zlib.output_compression', '0');
-            @ini_set('output_buffering', '0');
-            while (ob_get_level() > 0) {
-                @ob_end_flush();
-            }
-            @ob_implicit_flush(true);
+            $this->prepareStreamOutput();
 
             // Once the admin is committed, a later failure must still seal the
             // installer so the half-completed install cannot be re-driven.
