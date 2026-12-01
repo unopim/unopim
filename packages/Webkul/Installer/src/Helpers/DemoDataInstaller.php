@@ -22,6 +22,8 @@ use Webkul\Installer\Database\Seeders\Demo\DemoPassportSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoProductSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoScaleSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoWorkspaceSeeder;
+use Webkul\Product\Models\ProductProxy;
+use Webkul\Publication\Models\PublicationProxy;
 
 /**
  * Runs the demo extras, demo categories, and sample products seeders
@@ -92,8 +94,11 @@ class DemoDataInstaller
             $report('Seeding import and export profiles...');
             resolve(DemoJobSeeder::class)->run();
 
-            $report('Recording the first history version of the demo data...');
-            resolve(BaselineHistory::class)->recordMissing();
+            $report(trans('installer::app.history-baseline.demo-data'));
+
+            $baselineHistory = resolve(BaselineHistory::class);
+
+            $baselineHistory->recordMissing([...$baselineHistory->models(), ProductProxy::class, PublicationProxy::class]);
 
             if ($large) {
                 $report('Padding the catalog for scale testing...');

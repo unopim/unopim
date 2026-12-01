@@ -5,6 +5,7 @@ namespace Webkul\Measurement\Providers;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Attribute\Services\AttributeNormalizerFactory;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\Measurement\Console\Commands\RecalculateMeasurementValues;
 use Webkul\Measurement\Filter\Database\MeasurementFilter;
 use Webkul\Measurement\Filter\ElasticSearch\MeasurementFilter as MeasurementElasticSearchFilter;
@@ -14,6 +15,8 @@ use Webkul\Product\Models\Product;
 
 class MeasurementServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -59,6 +62,8 @@ class MeasurementServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->app->register(MeasurementEventServiceProvider::class);
 
         $this->app->extend(AttributeNormalizerFactory::class, function (?object $factory): ?object {

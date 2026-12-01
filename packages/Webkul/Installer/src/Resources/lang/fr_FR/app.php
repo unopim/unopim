@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count enregistrement(s) ont reçu leur première version d\'historique.',
+        'recorded'  => ':count enregistrement(s) ont reçu leur première version d\'historique.',
+        'demo-data' => 'Enregistrement de la première version d\'historique des données de démonstration...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'La mise à niveau ne s\'est pas terminée. L\'application est en mode maintenance.',
             'body'    => 'Pour revenir en arrière : restaurez la sauvegarde de la base de données, faites pointer votre serveur web vers le répertoire de la version précédente, puis exécutez-y « php artisan up ».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'La première version d\'historique des enregistrements existants n\'a pas été enregistrée (:error). Leur onglet Historique restera vide tant que vous n\'aurez pas exécuté ceci une fois le site de nouveau en ligne :',
         ],
 
         'reindex'               => [

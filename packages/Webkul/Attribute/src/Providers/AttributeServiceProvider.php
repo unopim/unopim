@@ -5,9 +5,12 @@ namespace Webkul\Attribute\Providers;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Services\AttributeService;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 
 class AttributeServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -28,5 +31,13 @@ class AttributeServiceProvider extends ServiceProvider
     public function registerConfig(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/attribute_types.php', 'attribute_types');
+    }
+
+    /**
+     * Register services.
+     */
+    public function register(): void
+    {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
     }
 }

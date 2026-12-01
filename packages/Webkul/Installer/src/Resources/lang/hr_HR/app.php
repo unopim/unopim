@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count zapis(a) dobilo je svoju prvu verziju povijesti.',
+        'recorded'  => ':count zapis(a) dobilo je svoju prvu verziju povijesti.',
+        'demo-data' => 'Bilježi se prva verzija povijesti demo podataka...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Nadogradnja nije dovršena. Aplikacija je u načinu održavanja.',
             'body'    => 'Za povratak: vratite sigurnosnu kopiju baze podataka, usmjerite web-poslužitelj natrag na mapu prethodnog izdanja i ondje pokrenite «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Prva verzija povijesti postojećih zapisa nije zabilježena (:error). Kartica Povijest ostat će prazna dok ovo ne pokrenete kada stranica ponovno bude dostupna:',
         ],
 
         'reindex'               => [

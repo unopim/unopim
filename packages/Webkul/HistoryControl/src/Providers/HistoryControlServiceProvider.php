@@ -19,8 +19,5 @@ class HistoryControlServiceProvider extends ServiceProvider
     /**
      * Register the history control services.
      */
-    public function register(): void
-    {
-        $this->mergeConfigFrom(__DIR__.'/../Config/history.php', 'history');
-    }
+    public function register(): void {}
 }

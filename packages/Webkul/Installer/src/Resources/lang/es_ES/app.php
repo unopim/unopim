@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count registro(s) han recibido su primera versión en el historial.',
+        'recorded'  => ':count registro(s) han recibido su primera versión en el historial.',
+        'demo-data' => 'Registrando la primera versión del historial de los datos de demostración...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'La actualización no se completó. La aplicación está en modo mantenimiento.',
             'body'    => 'Para revertir: restaura la copia de seguridad de la base de datos, apunta de nuevo el servidor web al directorio de la versión anterior y ejecuta allí «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'No se ha registrado la primera versión del historial de los registros existentes (:error). La pestaña Historial seguirá vacía hasta que ejecutes esto cuando el sitio vuelva a estar en línea:',
         ],
 
         'reindex'               => [

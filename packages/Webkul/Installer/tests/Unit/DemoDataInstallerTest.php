@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Database\Seeders\Demo\DemoAssociationSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoAttributeSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoCategorySeeder;
@@ -13,6 +14,9 @@ use Webkul\Installer\Database\Seeders\Demo\DemoPassportSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoProductSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoWorkspaceSeeder;
 use Webkul\Installer\Helpers\DemoDataInstaller;
+use Webkul\Product\Models\ProductProxy;
+use Webkul\Publication\Models\PublicationProxy;
+use Webkul\User\Models\AdminProxy;
 
 /**
  * The seeders in the order DemoDataInstaller must run them: configuration
@@ -36,7 +40,15 @@ function demoSeederOrder(): array
 }
 
 /**
- * Replace every demo seeder with a spy that records the order it ran in.
+ * The demo seeders followed by the baseline history they leave behind.
+ */
+function demoInstallOrder(): array
+{
+    return [...demoSeederOrder(), BaselineHistory::class];
+}
+
+/**
+ * Replace every demo seeder and the baseline history with spies that record the order they ran in.
  */
 function bindDemoSeederSpies(array &$calls): void
 {
@@ -51,6 +63,22 @@ function bindDemoSeederSpies(array &$calls): void
             }
         });
     }
+
+    app()->instance(BaselineHistory::class, new class($calls) extends BaselineHistory
+    {
+        public ?array $recordedModels = null;
+
+        public function __construct(private array &$calls) {}
+
+        public function recordMissing(?array $models = null, array $except = []): int
+        {
+            $this->calls[] = BaselineHistory::class;
+
+            $this->recordedModels = $models;
+
+            return 0;
+        }
+    });
 }
 
 /**
@@ -99,7 +127,9 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
         });
 
         expect($result)->toBe(['success' => true])
-            ->and($calls)->toBe(demoSeederOrder())
+            ->and($calls)->toBe(demoInstallOrder())
+            ->and(app(BaselineHistory::class)->recordedModels)->toContain(ProductProxy::class, PublicationProxy::class, AdminProxy::class)
+            ->and($messages)->toContain(trans('installer::app.history-baseline.demo-data'))
             ->and($messages)->toContain('Seeding demo attributes...')
             ->and($messages)->toContain('Seeding demo categories...')
             ->and($messages)->toContain('Seeding demo catalog...')
@@ -150,7 +180,7 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
         $result = demoInstaller(alreadySeeded: true)->seed(null, force: true);
 
         expect($result)->toBe(['success' => true])
-            ->and($calls)->toBe(demoSeederOrder());
+            ->and($calls)->toBe(demoInstallOrder());
     });
 
     it('returns success=false when the default attribute family has no group mappings after seeding', function () {

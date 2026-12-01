@@ -12,6 +12,7 @@ use Webkul\Installer\Database\Seeders\User\DatabaseSeeder as UserSeeder;
 use Webkul\MagicAI\Database\Seeders\MagicAiPromptSeeder;
 use Webkul\MagicAI\Database\Seeders\MagicAISystemPromptSeeder;
 use Webkul\Measurement\Database\Seeders\MeasurementFamilySeeder;
+use Webkul\User\Models\AdminProxy;
 
 class DatabaseSeeder extends Seeder
 {
@@ -31,6 +32,6 @@ class DatabaseSeeder extends Seeder
         $this->call(MagicAISystemPromptSeeder::class, false, ['parameters' => $parameters]);
         $this->call(AgenticPimConfigSeeder::class);
 
-        app(BaselineHistory::class)->recordMissing();
+        resolve(BaselineHistory::class)->recordMissing(except: [AdminProxy::class]);
     }
 }

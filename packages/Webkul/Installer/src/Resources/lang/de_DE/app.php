@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count Datensatz/Datensätze haben ihre erste Verlaufsversion erhalten.',
+        'recorded'  => ':count Datensatz/Datensätze haben ihre erste Verlaufsversion erhalten.',
+        'demo-data' => 'Erste Verlaufsversion der Demodaten wird erfasst...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Das Upgrade wurde nicht abgeschlossen. Die Anwendung befindet sich im Wartungsmodus.',
             'body'    => 'So machen Sie es rückgängig: Spielen Sie die Datenbanksicherung ein, richten Sie Ihren Webserver wieder auf das bisherige Release-Verzeichnis aus und führen Sie dort "php artisan up" aus.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Die erste Verlaufsversion der vorhandenen Datensätze wurde nicht erfasst (:error). Der Tab „Verlauf“ bleibt leer, bis Sie Folgendes ausführen, sobald die Website wieder online ist:',
         ],
 
         'reindex'               => [

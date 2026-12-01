@@ -14,11 +14,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
+use Webkul\User\Models\AdminProxy;
 
 class InstallerController extends Controller
 {
@@ -427,6 +429,8 @@ class InstallerController extends Controller
                     'status'       => 1,
                 ]
             );
+
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
         } catch (\Throwable $th) {
             report($th);
 
@@ -760,6 +764,8 @@ class InstallerController extends Controller
                 'status'       => 1,
             ]
         );
+
+        resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
     }
 
     /**

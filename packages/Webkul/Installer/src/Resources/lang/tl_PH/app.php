@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count record ang nakatanggap ng kanilang unang bersyon ng kasaysayan.',
+        'recorded'  => ':count record ang nakatanggap ng kanilang unang bersyon ng kasaysayan.',
+        'demo-data' => 'Itinatala ang unang bersyon ng kasaysayan ng demo data...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Hindi natapos ang pag-upgrade. Nasa maintenance mode ang aplikasyon.',
             'body'    => 'Para bumalik: ibalik ang backup ng database, ituro muli ang web server sa direktoryo ng naunang bersyon, at patakbuhin doon ang «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Hindi naitala ang unang bersyon ng kasaysayan ng mga kasalukuyang record (:error). Mananatiling walang laman ang tab na Kasaysayan hanggang patakbuhin mo ito kapag online na ulit ang site:',
         ],
 
         'reindex'               => [

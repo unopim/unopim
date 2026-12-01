@@ -188,8 +188,6 @@ class Upgrade extends Command
 
             $this->runStep('migrate', ['--force' => true]);
 
-            $this->runStep('unopim:history:baseline');
-
             $this->runStep('storage:link', ['--relative' => true]);
 
             $this->runStep('optimize:clear');
@@ -212,6 +210,8 @@ class Upgrade extends Command
         $this->call('up');
 
         $this->reportReindex();
+
+        $this->recordBaselineHistory();
 
         $this->newLine();
         $this->info(trans('installer::app.upgrade.complete'));
@@ -303,6 +303,33 @@ class Upgrade extends Command
         foreach (['unopim:elastic:clear', 'unopim:category:index', 'unopim:product:index'] as $command) {
             $this->line('  php artisan '.$command);
         }
+    }
+
+    /**
+     * Seeded and imported records get their first history version after cutover: the
+     * backfill is not part of the schema, so a failure only warns instead of failing the upgrade.
+     */
+    protected function recordBaselineHistory(): void
+    {
+        $command = 'unopim:history:baseline';
+
+        try {
+            $code = $this->call($command);
+
+            if ($code === self::SUCCESS) {
+                return;
+            }
+
+            $error = trans('installer::app.upgrade.step-failed', ['command' => $command, 'code' => $code]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            $error = $e->getMessage();
+        }
+
+        $this->newLine();
+        $this->warn(trans('installer::app.upgrade.history-baseline.failed', ['error' => $error]));
+        $this->line('  php artisan '.$command);
     }
 
     protected function renderRestoreRecipe(): void

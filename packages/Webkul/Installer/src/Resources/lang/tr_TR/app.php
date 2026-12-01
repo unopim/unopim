@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count kayıt ilk geçmiş sürümünü aldı.',
+        'recorded'  => ':count kayıt ilk geçmiş sürümünü aldı.',
+        'demo-data' => 'Demo verilerinin ilk geçmiş sürümü kaydediliyor...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Yükseltme tamamlanmadı. Uygulama bakım modunda.',
             'body'    => 'Geri almak için: veritabanı yedeğini geri yükleyin, web sunucunuzu önceki sürüm dizinine geri yönlendirin ve orada «php artisan up» çalıştırın.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Mevcut kayıtların ilk geçmiş sürümü kaydedilemedi (:error). Site yeniden çevrimiçi olduğunda bunu çalıştırana kadar Geçmiş sekmesi boş kalır:',
         ],
 
         'reindex'               => [

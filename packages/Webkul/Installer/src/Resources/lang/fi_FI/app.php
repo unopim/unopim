@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count tietue(tta) sai ensimmäisen historiaversionsa.',
+        'recorded'  => ':count tietue(tta) sai ensimmäisen historiaversionsa.',
+        'demo-data' => 'Tallennetaan esittelytietojen ensimmäistä historiaversiota...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Päivitys ei valmistunut. Sovellus on huoltotilassa.',
             'body'    => 'Palautus: palauta tietokannan varmuuskopio, osoita verkkopalvelin takaisin aiemman julkaisun hakemistoon ja suorita siellä ”php artisan up”.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Olemassa olevien tietueiden ensimmäistä historiaversiota ei tallennettu (:error). Historia-välilehti pysyy tyhjänä, kunnes suoritat tämän sivuston palattua verkkoon:',
         ],
 
         'reindex'               => [

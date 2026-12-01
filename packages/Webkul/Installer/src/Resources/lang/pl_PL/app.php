@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count rekord(y) otrzymały pierwszą wersję historii.',
+        'recorded'  => ':count rekord(y) otrzymały pierwszą wersję historii.',
+        'demo-data' => 'Zapisywanie pierwszej wersji historii danych demonstracyjnych...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Aktualizacja nie została ukończona. Aplikacja jest w trybie konserwacji.',
             'body'    => 'Aby się wycofać: przywróć kopię zapasową bazy danych, przekieruj serwer WWW z powrotem na katalog poprzedniej wersji i uruchom tam «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Nie zapisano pierwszej wersji historii istniejących rekordów (:error). Karta Historia pozostanie pusta, dopóki nie uruchomisz tego polecenia po ponownym uruchomieniu witryny:',
         ],
 
         'reindex'               => [

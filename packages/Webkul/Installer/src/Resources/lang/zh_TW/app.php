@@ -115,7 +115,8 @@ return [
         ],
     ],
     'history-baseline' => [
-        'recorded' => ':count 筆記錄已產生第一個歷史版本。',
+        'recorded'  => ':count 筆記錄已產生第一個歷史版本。',
+        'demo-data' => '正在記錄示範資料的第一個歷史版本...',
     ],
 
     'upgrade' => [
@@ -213,6 +214,10 @@ return [
         'restore'               => [
             'heading' => '升級未完成。應用程式處於維護模式。',
             'body'    => '回復方式：回復資料庫備份，將網頁伺服器指回先前的版本目錄，並在該目錄執行「php artisan up」。',
+        ],
+
+        'history-baseline' => [
+            'failed' => '未能記錄現有記錄的第一個歷史版本（:error）。在網站恢復上線後執行以下指令之前，其歷史記錄分頁將保持空白：',
         ],
 
         'reindex'               => [
