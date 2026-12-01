@@ -15,6 +15,11 @@ interface ProductValuesRenderer
     public function renderAllScopes(array $values, ?string $channel = null, ?string $locale = null): array;
 
     /**
+     * Render the own template sources visible in the channel and locale against the resolved values, keeping only the own keys.
+     */
+    public function renderOwnScope(array $ownValues, array $resolvedValues, ?string $channel = null, ?string $locale = null): array;
+
+    /**
      * Render every scope of each row (id, parent_id, values) with its inherited values, filling the channel or locale a scope does not carry from the given ones, keyed by row id.
      *
      * @param  iterable<array{id: int, parent_id: ?int, values: array|string}|object>  $rows

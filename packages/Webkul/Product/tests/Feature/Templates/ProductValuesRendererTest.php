@@ -124,13 +124,14 @@ it('runs no query when nothing holds a template', function (): void {
         $this->valuesRenderer->renderScope($values),
         $this->valuesRenderer->renderAllScopes($values),
         $this->valuesRenderer->renderRows([['id' => 1, 'parent_id' => null, 'values' => $values]])[1],
+        $this->valuesRenderer->renderOwnScope($values, $values),
     ];
 
     $queries = DB::getQueryLog();
 
     DB::disableQueryLog();
 
-    expect($rendered)->toBe([$values, $values, $values])
+    expect($rendered)->toBe([$values, $values, $values, $values])
         ->and($queries)->toBe([]);
 });
 
@@ -163,6 +164,26 @@ it('renders the own template sources of a row with inherited values and keeps on
     expect($this->valuesRenderer->renderOwnRows([$variant])[$variant->id]['common'])->toBe([
         'sku'            => $parent->sku.'-red',
         'rv_description' => 'Red edition',
+    ]);
+});
+
+it('renders the own template sources visible in the channel and locale against the resolved values and keeps only the own keys', function (): void {
+    $ownValues = [
+        'common'          => ['rv_description' => '{{ rv_name }} / {{ rv_tagline }}'],
+        'locale_specific' => [
+            $this->defaultLocale => ['rv_headline' => '{{ rv_name | upper }}'],
+            'de_DE'              => ['rv_headline' => '{{ rv_name | upper }}'],
+        ],
+    ];
+
+    $rendered = $this->valuesRenderer->renderOwnScope($ownValues, array_replace_recursive($this->values, $ownValues), $this->onlineChannel->code, 'de_DE');
+
+    expect($rendered)->toBe([
+        'common'          => ['rv_description' => 'Sonnenbrillen / Online'],
+        'locale_specific' => [
+            $this->defaultLocale => ['rv_headline' => '{{ rv_name | upper }}'],
+            'de_DE'              => ['rv_headline' => 'SONNENBRILLEN'],
+        ],
     ]);
 });
 

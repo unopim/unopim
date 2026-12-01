@@ -67,6 +67,18 @@ class ProductValuesRenderer implements ProductValuesRendererContract
     }
 
     /**
+     * Render the own template sources visible in the channel and locale against the resolved values, keeping only the own keys.
+     */
+    public function renderOwnScope(array $ownValues, array $resolvedValues, ?string $channel = null, ?string $locale = null): array
+    {
+        if (! $this->holdsTemplate($ownValues)) {
+            return $ownValues;
+        }
+
+        return $this->replaceTemplateSources($ownValues, $this->renderScope($resolvedValues, $channel, $locale));
+    }
+
+    /**
      * Render every scope of each row (id, parent_id, values) with its inherited values, filling the channel or locale a scope does not carry from the given ones, keyed by row id.
      */
     public function renderRows(iterable $rows, ?string $channel = null, ?string $locale = null): array
