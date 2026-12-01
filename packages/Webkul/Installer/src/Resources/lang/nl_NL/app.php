@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'beheerder@voorbeeld.com',
                 'email'                   => 'E-mail',
                 'password'                => 'Wachtwoord',
+                'password-max-bytes'      => ':attribute mag niet langer zijn dan :max bytes (sommige tekens nemen meer dan één byte in).',
                 'title'                   => 'Beheerder aanmaken',
                 'seed-sample-data'        => 'Voorbeeldproducten en demogegevens installeren',
                 'seeding-sample-data'     => 'Voorbeeldproducten en demogegevens worden geladen, dit kan enkele minuten duren...',

@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@exemple.com',
                 'email'                   => 'E-mail',
                 'password'                => 'Mot de passe',
+                'password-max-bytes'      => 'Le champ :attribute ne doit pas dépasser :max octets (certains caractères occupent plus d\'un octet).',
                 'title'                   => 'Créer un administrateur',
                 'seed-sample-data'        => 'Installer les produits d\'exemple et les données de démonstration',
                 'seeding-sample-data'     => 'Création des produits d\'exemple et des données de démonstration, cela peut prendre quelques minutes...',

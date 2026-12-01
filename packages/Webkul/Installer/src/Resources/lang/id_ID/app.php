@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Email',
                 'password'                => 'Kata Sandi',
+                'password-max-bytes'      => ':attribute tidak boleh lebih dari :max byte (beberapa karakter memakai lebih dari satu byte).',
                 'title'                   => 'Buat Administrator',
                 'seed-sample-data'        => 'Instal produk contoh dan data demo',
                 'seeding-sample-data'     => 'Menanamkan produk contoh dan data demo, ini mungkin memakan waktu beberapa menit...',

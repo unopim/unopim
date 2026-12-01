@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => '電子郵件',
                 'password'                => '密碼',
+                'password-max-bytes'      => ':attribute 不可超過 :max 位元組(部分字元佔用多個位元組)。',
                 'title'                   => '建立管理員',
                 'seed-sample-data'        => '安裝範例產品與示範資料',
                 'seeding-sample-data'     => '正在建立範例產品與示範資料，這可能需要幾分鐘...',
