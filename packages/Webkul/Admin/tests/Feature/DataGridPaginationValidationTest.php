@@ -89,6 +89,8 @@ it('clamps an oversized page size on the product grid', function (): void {
 });
 
 it('narrows the product grid to the given productIds', function (): void {
+    config(['elasticsearch.enabled' => false]);
+
     $kept = Product::factory()->simple()->create(['sku' => 'scope-kept']);
     Product::factory()->simple()->create(['sku' => 'scope-other']);
 
