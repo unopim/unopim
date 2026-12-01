@@ -221,7 +221,13 @@ class Publisher
      */
     public function withdraw(Publication $publication): void
     {
-        $this->transition($publication, PublicationStatus::Published, PublicationStatus::Withdrawn, 'is not published; only a published publication can be withdrawn.', PublicationWithdrawn::class);
+        $this->transition(
+            publication: $publication,
+            from: PublicationStatus::Published,
+            to: PublicationStatus::Withdrawn,
+            message: 'is not published; only a published publication can be withdrawn.',
+            event: PublicationWithdrawn::class,
+        );
     }
 
     /**
@@ -229,7 +235,13 @@ class Publisher
      */
     public function reinstate(Publication $publication): void
     {
-        $this->transition($publication, PublicationStatus::Withdrawn, PublicationStatus::Published, 'is not withdrawn; only a withdrawn publication can be reinstated.', PublicationReinstated::class);
+        $this->transition(
+            publication: $publication,
+            from: PublicationStatus::Withdrawn,
+            to: PublicationStatus::Published,
+            message: 'is not withdrawn; only a withdrawn publication can be reinstated.',
+            event: PublicationReinstated::class,
+        );
     }
 
     /**
