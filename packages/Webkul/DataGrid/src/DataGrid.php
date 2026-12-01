@@ -376,7 +376,7 @@ abstract class DataGrid
      *
      * @return array<int, int>
      */
-    protected function getPerPageOptions(): array
+    public function getPerPageOptions(): array
     {
         return collect($this->perPageOptions)
             ->push((int) $this->itemsPerPage)
