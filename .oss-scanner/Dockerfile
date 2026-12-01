@@ -38,6 +38,7 @@ RUN printf '#!/bin/sh\nset -e\nmkdir -p /run/mysqld && chown mysql:mysql /run/my
 RUN cp .env.example .env \
     && sed -i \
         -e 's/^APP_ENV=.*/APP_ENV=testing/' \
+        -e 's|^APP_URL=.*|APP_URL=http://127.0.0.1:8000|' \
         -e 's/^DB_CONNECTION=.*/DB_CONNECTION=mariadb/' \
         -e 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' \
         -e 's/^DB_DATABASE=.*/DB_DATABASE=unopim/' \

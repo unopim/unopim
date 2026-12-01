@@ -73,6 +73,11 @@ Less important: the `Installer` web flow before installation is complete
 - A Pest feature test that logs in as a user with a limited role and sends a
   request with `$this->get()`/`$this->post()`/`$this->json()` is the preferred
   reproducer.
+- Tests do not prove CSRF, session or queue findings. Laravel skips CSRF
+  checks while unit tests run, and `phpunit.xml` forces the `array` session
+  driver and the `sync` queue. Confirm those against `php artisan serve` with
+  real HTTP requests (for CSRF, a request without the `_token` field or
+  `X-CSRF-TOKEN` header).
 - Run one test suite at a time. Tests that call external services (AI
   providers, webhook targets, Elasticsearch) fail in the offline container;
   those failures are expected. The SSRF guard
