@@ -319,12 +319,37 @@ class AttributeFamilyRepository extends Repository
             $oldValue[$groupCode] = implode(', ', $old);
         }
 
+        $removedGroupAttributeIds = [];
+
         foreach ($this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data) as $mappingId) {
+            $removedGroupAttributeIds = array_merge(
+                $removedGroupAttributeIds,
+                DB::table('attribute_group_mappings')->where('attribute_family_group_id', $mappingId)->pluck('attribute_id')->all()
+            );
+
             $attributeGroup = $this->attributeGroupRepository->find(['id' => $mappingId]);
 
             $oldValue['attribute_group'][] = $attributeGroup->first()?->toArray()['code'];
 
             $this->attributeFamilyGroupMappingRepository->delete($mappingId);
+        }
+
+        if ($removedGroupAttributeIds !== []) {
+            $stillAssigned = DB::table('attribute_group_mappings')
+                ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+                ->where('attribute_family_group_mappings.attribute_family_id', $id)
+                ->whereIn('attribute_group_mappings.attribute_id', $removedGroupAttributeIds)
+                ->pluck('attribute_group_mappings.attribute_id')
+                ->all();
+
+            $orphanedIds = array_diff($removedGroupAttributeIds, $stillAssigned);
+
+            if ($orphanedIds !== []) {
+                $addedAndRemovedAttributes['removed'] = array_merge(
+                    $addedAndRemovedAttributes['removed'],
+                    $this->attributeRepository->findWhereIn('id', array_values($orphanedIds))->pluck('code')->all()
+                );
+            }
         }
 
         if (isset($addedAndRemovedAttributes['added']) && $addedAndRemovedAttributes['added'] !== [] || isset($addedAndRemovedAttributes['removed']) && $addedAndRemovedAttributes['removed'] !== []) {

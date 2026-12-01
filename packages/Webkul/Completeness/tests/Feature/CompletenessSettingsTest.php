@@ -330,6 +330,62 @@ it('rejects a single update for an attribute that is not in the family', functio
     Queue::assertNotPushed(BulkProductCompletenessJob::class);
 });
 
+it('answers 422 instead of a server error for nested ids on a mass update', function (): void {
+    Queue::fake();
+
+    [$family] = familyWithAttributes('nested_mass_', 1);
+
+    Channel::factory()->create(['code' => 'nested_mass_ch']);
+
+    $this->postJson(route('admin.catalog.families.completeness.mass_update'), [
+        'familyId'             => $family->id,
+        'indices'              => [[1]],
+        'channel_requirements' => 'nested_mass_ch',
+    ])->assertUnprocessable();
+
+    Queue::assertNotPushed(BulkProductCompletenessJob::class);
+});
+
+it('answers 422 instead of a server error for a nested attribute id on a single update', function (): void {
+    Queue::fake();
+
+    [$family] = familyWithAttributes('nested_single_', 1);
+
+    Channel::factory()->create(['code' => 'nested_single_ch']);
+
+    $this->postJson(route('admin.catalog.families.completeness.update'), [
+        'familyId'             => $family->id,
+        'attributeId'          => [[1]],
+        'channel_requirements' => 'nested_single_ch',
+    ])->assertUnprocessable();
+
+    Queue::assertNotPushed(BulkProductCompletenessJob::class);
+});
+
+it('drops the completeness settings of attributes whose whole group is removed from the family', function (): void {
+    Queue::fake();
+
+    [$family, [$attributeId]] = familyWithAttributes('grp_removed_', 1);
+
+    $channel = Channel::factory()->create(['code' => 'grp_removed_ch']);
+
+    app(CompletenessSettingsRepository::class)->create([
+        'family_id'    => $family->id,
+        'attribute_id' => $attributeId,
+        'channel_id'   => $channel->id,
+    ]);
+
+    $this->put(route('admin.catalog.families.update', $family->id), [
+        'code'             => $family->code,
+        'attribute_groups' => [],
+    ])->assertRedirect();
+
+    $this->assertDatabaseMissing('completeness_settings', [
+        'family_id'    => $family->id,
+        'attribute_id' => $attributeId,
+    ]);
+});
+
 it('answers a single update without a family or attribute with a validation error', function (): void {
     Queue::fake();
 
