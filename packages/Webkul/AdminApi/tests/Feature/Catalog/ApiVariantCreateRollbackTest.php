@@ -201,11 +201,12 @@ it('rolls back a configurable product whose variant cannot be created', function
 
     $announced = apiVariantRollbackAnnouncedSkus();
 
-    $response = $this->withHeaders($this->headers)
-        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload(apiVariantRollbackConfigurableFamily(), 'vrb-config-rollback', 'vrb-taken-variant'));
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload(apiVariantRollbackConfigurableFamily(), 'vrb-config-rollback', 'vrb-taken-variant'))
+        ->assertStatus(422)
+        ->assertJsonStructure(['errors' => ['variants.0.sku']]);
 
-    expect($response->isSuccessful())->toBeFalse()
-        ->and($announced->getArrayCopy())->not->toContain('vrb-config-rollback');
+    expect($announced->getArrayCopy())->not->toContain('vrb-config-rollback');
 
     $this->assertDatabaseMissing('products', ['sku' => 'vrb-config-rollback']);
 });
@@ -226,4 +227,64 @@ it('creates the configurable product when the rejected request is retried with a
 
     expect($parent)->not->toBeNull()
         ->and(Product::where('sku', 'vrb-free-variant')->value('parent_id'))->toBe($parent->id);
+});
+
+it('rolls back a variant created under a configurable parent when its save fails after the insert', function (): void {
+    $family = apiVariantRollbackConfigurableFamily();
+
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-plain-parent', 'vrb-plain-first'))
+        ->assertCreated();
+
+    $configurableAttributes = $family->getConfigurableAttributes();
+    $first = $configurableAttributes->first();
+    $second = $configurableAttributes->skip(1)->first();
+
+    Product::created(function (Product $product): void {
+        if ($product->sku === 'vrb-plain-leaf') {
+            throw new RuntimeException('The variant save failed after its insert.');
+        }
+    });
+
+    $response = $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.products.store'), [
+            'parent'  => 'vrb-plain-parent',
+            'family'  => $family->code,
+            'values'  => ['common' => ['sku' => 'vrb-plain-leaf']],
+            'variant' => ['attributes' => [$first->code => $first->options->last()->code, $second->code => $second->options->last()->code]],
+        ]);
+
+    expect($response->isSuccessful())->toBeFalse();
+
+    $this->assertDatabaseMissing('products', ['sku' => 'vrb-plain-leaf']);
+
+    expect(Product::where('sku', 'vrb-plain-parent')->sole()->variants()->pluck('sku')->all())->toBe(['vrb-plain-first']);
+});
+
+it('rolls back a configurable product update that fails after the parent is saved', function (): void {
+    $family = apiVariantRollbackConfigurableFamily();
+
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-update-parent', 'vrb-update-variant'))
+        ->assertCreated();
+
+    $parent = Product::where('sku', 'vrb-update-parent')->sole();
+    $parent->update(['status' => 1]);
+
+    Product::updated(function (Product $product): void {
+        if ($product->sku === 'vrb-update-parent') {
+            throw new RuntimeException('The configurable update failed after the parent was saved.');
+        }
+    });
+
+    $response = $this->withHeaders($this->headers)
+        ->json('PUT', route('admin.api.configrable_products.update', ['code' => 'vrb-update-parent']), [
+            'status' => false,
+            'parent' => null,
+            'family' => $family->code,
+            'values' => ['common' => ['sku' => 'vrb-update-parent']],
+        ]);
+
+    expect($response->isSuccessful())->toBeFalse()
+        ->and($parent->fresh()->status)->toBeTrue();
 });

@@ -96,7 +96,7 @@ class SimpleProductController extends ProductController
 
             $this->validateRichAssociationsBeforeCreate($data);
 
-            $this->persistNewProductAsOneUnit(fn (): Product => $this->persistNewSimpleProduct($data));
+            $this->persistProductAsOneUnit(fn (): Product => $this->persistNewSimpleProduct($data));
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.create-success'),

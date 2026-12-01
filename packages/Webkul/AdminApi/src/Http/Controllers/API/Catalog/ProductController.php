@@ -376,11 +376,11 @@ class ProductController extends ApiController
     }
 
     /**
-     * Run a product create as one unit and announce it only after every write has committed.
+     * Run a product save as one unit and announce it only after every write has committed.
      *
      * @param  Closure(): Product  $persist
      */
-    protected function persistNewProductAsOneUnit(Closure $persist): Product
+    protected function persistProductAsOneUnit(Closure $persist): Product
     {
         return Event::defer(
             fn (): Product => DB::transaction($persist),

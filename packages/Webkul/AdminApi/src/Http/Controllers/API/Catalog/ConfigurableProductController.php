@@ -155,7 +155,7 @@ class ConfigurableProductController extends ProductController
 
             $this->validateRichAssociationsBeforeCreate($data);
 
-            $this->persistNewProductAsOneUnit(fn (): Product => $this->persistNewConfigurableProduct($data));
+            $this->persistProductAsOneUnit(fn (): Product => $this->persistNewConfigurableProduct($data));
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.create-success'),
@@ -290,9 +290,11 @@ class ConfigurableProductController extends ProductController
                 $data['variants'] = $this->setVaraints($product, $data, $data['sku']);
             }
 
-            Event::dispatch('catalog.product.update.before', $id);
+            $this->persistProductAsOneUnit(function () use ($data, $product, $id): Product {
+                Event::dispatch('catalog.product.update.before', $id);
 
-            $this->updateProduct($data, $product);
+                return $this->updateProduct($data, $product);
+            });
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.update-success'),
@@ -405,7 +407,7 @@ class ConfigurableProductController extends ProductController
             [
                 'variants'              => ['array'],
                 'variants.*'            => ['required', 'array'],
-                'variants.*.sku'        => ['required', 'string', new Sku],
+                'variants.*.sku'        => ['required', 'string', new Sku, 'distinct', 'unique:products,sku'],
                 'variants.*.attributes' => ['required', 'array'],
             ]
         );
