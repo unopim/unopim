@@ -235,6 +235,10 @@ All MIT licensed.
 
 Read the [UnoPim at Scale whitepaper (PDF)](https://unopim.com/wp-content/uploads/2026/08/unopim-at-scale-10m-whitepaper.pdf) for full benchmarks.
 
+## Supported versions
+
+Only the latest 3.x minor receives patch releases. [SECURITY.md](SECURITY.md) lists the supported versions and their end dates. Upgrade with the steps in [UPGRADE.md](UPGRADE.md). The release process is described in [RELEASE.md](RELEASE.md).
+
 ## Community and support
 
 - [GitHub Discussions](https://github.com/unopim/unopim/discussions) for questions and ideas
