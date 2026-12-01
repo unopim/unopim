@@ -439,8 +439,7 @@ class WebhookService
         $oldRaw = $latestChanges->old_values ?? [];
         $newRaw = $latestChanges->new_values ?? [];
 
-        $oldRendered = $this->renderAuditValues($product, $oldRaw);
-        $newRendered = $this->renderAuditValues($product, $newRaw);
+        [$oldRendered, $newRendered] = $this->renderAuditValues($product, [$oldRaw, $newRaw]);
 
         $diff = ProductComparer::compare($oldRendered, $newRendered);
 
@@ -475,29 +474,29 @@ class WebhookService
         return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
-    protected function renderAuditValues(Product $product, array $auditValues): array
+    protected function renderAuditValues(Product $product, array $audits): array
     {
-        $values = $auditValues['values'] ?? null;
+        $rows = [];
 
-        if (! is_string($values) || ! str_contains($values, '{{')) {
-            return $auditValues;
+        foreach ($audits as $index => $auditValues) {
+            $values = $auditValues['values'] ?? null;
+
+            $ownValues = is_string($values) && str_contains($values, '{{') ? json_decode($values, true) : null;
+
+            if (is_array($ownValues)) {
+                $rows[] = ['id' => $index, 'parent_id' => $product->parent_id, 'values' => $ownValues];
+            }
         }
 
-        $ownValues = json_decode($values, true);
-
-        if (! is_array($ownValues)) {
-            return $auditValues;
+        if ($rows === []) {
+            return $audits;
         }
 
-        $rendered = $this->productValuesRenderer()->renderOwnRows([[
-            'id'        => $product->getKey(),
-            'parent_id' => $product->parent_id,
-            'values'    => $ownValues,
-        ]])[$product->getKey()] ?? $ownValues;
+        foreach ($this->productValuesRenderer()->renderOwnRows($rows) as $index => $rendered) {
+            $audits[$index]['values'] = json_encode($rendered);
+        }
 
-        $auditValues['values'] = json_encode($rendered);
-
-        return $auditValues;
+        return $audits;
     }
 
     protected function withSourceChanges(array $changed, array $sourceChanged, array $oldRendered, array $newRendered): array

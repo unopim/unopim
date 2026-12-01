@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 use Webkul\Webhook\Services\WebhookService;
@@ -126,6 +127,32 @@ it('renders a template of the variant with the values it inherits', function () 
     expect($changes['changed']['common']['tpl_wh_title'])->toBe(['old' => 'Lamp deal', 'new' => 'LAMP deal'])
         ->and($changes['changed']['common'])->not->toHaveKey('tpl_wh_name')
         ->and($changes['added'])->toBe([]);
+});
+
+it('resolves the ancestors of a variant once for its old and new values', function () {
+    $parent = Product::factory()->configurable()->create(['values' => ['common' => ['tpl_wh_name' => 'Lamp']]]);
+
+    $variant = Product::factory()->simple()->create([
+        'parent_id' => $parent->id,
+        'values'    => ['common' => ['tpl_wh_title' => '{{ tpl_wh_name }} deal']],
+    ]);
+
+    $variant->values = ['common' => ['tpl_wh_title' => '{{ tpl_wh_name | upper }} deal']];
+
+    $variant->save();
+
+    DB::enableQueryLog();
+
+    $changes = app(WebhookService::class)->getProductChangesForWebhook($variant);
+
+    $ancestorLookups = collect(DB::getQueryLog())->filter(
+        fn (array $entry): bool => str_contains($entry['query'], 'products') && str_contains(strtolower($entry['query']), ' in (')
+    );
+
+    DB::disableQueryLog();
+
+    expect($changes['changed']['common']['tpl_wh_title'])->toBe(['old' => 'Lamp deal', 'new' => 'LAMP deal'])
+        ->and($ancestorLookups)->toHaveCount(1);
 });
 
 it('does not report a template the variant only inherits', function () {
