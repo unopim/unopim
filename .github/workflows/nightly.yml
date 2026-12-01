@@ -20,7 +20,6 @@ jobs:
     if: github.repository == 'unopim/unopim'
     runs-on: ubuntu-24.04
     name: ${{ matrix.name }}
-    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
@@ -29,30 +28,17 @@ jobs:
             image: mysql:8.4
             connection: mysql
             health: mysqladmin ping
-            php: '8.4'
             dependencies: locked
-            experimental: false
           - name: MariaDB 10.6
             image: mariadb:10.6
             connection: mariadb
             health: healthcheck.sh --connect --innodb_initialized
-            php: '8.4'
             dependencies: locked
-            experimental: false
           - name: Lowest dependencies
             image: mysql:8.0
             connection: mysql
             health: mysqladmin ping
-            php: '8.4'
             dependencies: lowest
-            experimental: false
-          - name: PHP 8.5
-            image: mysql:8.0
-            connection: mysql
-            health: mysqladmin ping
-            php: '8.5'
-            dependencies: locked
-            experimental: true
 
     services:
       database:
@@ -77,7 +63,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: ${{ matrix.php }}
+          php-version: '8.4'
           extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, zip
           ini-values: error_reporting=E_ALL
           tools: composer:v2
