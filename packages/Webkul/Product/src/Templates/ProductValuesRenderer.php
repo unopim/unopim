@@ -13,6 +13,11 @@ use Webkul\Product\Type\AbstractType;
 
 class ProductValuesRenderer implements ProductValuesRendererContract
 {
+    /**
+     * Default locale code of each channel, keyed by channel code, loaded on first use.
+     *
+     * @var array<string, string|null>|null
+     */
     private ?array $channelLocales = null;
 
     /**
