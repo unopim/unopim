@@ -19,12 +19,17 @@ use Webkul\Core\Rules\Code;
  */
 class AttributeUpdateForm extends FormRequest
 {
+    /**
+     * Determine if the request is authorized.
+     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -43,6 +48,9 @@ class AttributeUpdateForm extends FormRequest
         ], $this->all(), $id);
     }
 
+    /**
+     * Get the id of the attribute being updated, if the route carries one.
+     */
     protected function attributeId(): ?int
     {
         $id = $this->route('id');

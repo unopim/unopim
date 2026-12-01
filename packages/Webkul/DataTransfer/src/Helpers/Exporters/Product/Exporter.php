@@ -723,6 +723,9 @@ class Exporter extends AbstractExporter
         );
     }
 
+    /**
+     * Get the derived value resolver, resolving it on first use.
+     */
     protected function derivedValueResolver(): DerivedValueResolver
     {
         return $this->derivedValueResolver ??= resolve(DerivedValueResolver::class);

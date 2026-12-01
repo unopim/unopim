@@ -19,12 +19,17 @@ use Webkul\Core\Rules\Code;
  */
 class AttributeStoreForm extends FormRequest
 {
+    /**
+     * Determine if the request is authorized.
+     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
