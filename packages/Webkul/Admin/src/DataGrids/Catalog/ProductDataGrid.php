@@ -1339,8 +1339,18 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $mergedValuesByProductId = $this->resolveMergedValuesForPage($paginator['data']);
 
+        $valuesByProductId = collect($paginator['data'])
+            ->mapWithKeys(fn (object $record): array => [
+                $record->product_id => $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record),
+            ])
+            ->all();
+
+        if ($this->attributeColumns !== []) {
+            $this->productValuesRenderer()->preloadOptionLabels($valuesByProductId);
+        }
+
         foreach ($paginator['data'] as $record) {
-            $values = $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record);
+            $values = $valuesByProductId[$record->product_id];
 
             $record = $this->sanitizeRow($record);
 

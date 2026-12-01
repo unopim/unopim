@@ -34,4 +34,11 @@ interface ProductValuesRenderer
      * @return array<int, array<string, mixed>>
      */
     public function renderOwnRows(iterable $rows, ?string $channel = null, ?string $locale = null): array;
+
+    /**
+     * Load the option labels the templates in each values array print, one query per attribute, so rendering them one by one runs no query per row.
+     *
+     * @param  array<array-key, array<string, mixed>|null>  $valuesList
+     */
+    public function preloadOptionLabels(array $valuesList): void;
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Webkul\Product\Templates;
 
+use Illuminate\Support\Arr;
+use Webkul\Attribute\Contracts\Attribute;
+use Webkul\Attribute\Models\Attribute as AttributeModel;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Models\Channel;
 use Webkul\Product\Contracts\ProductValuesRenderer as ProductValuesRendererContract;
@@ -14,6 +17,12 @@ use Webkul\Product\Type\AbstractType;
 class ProductValuesRenderer implements ProductValuesRendererContract
 {
     public const int MAX_BATCH_RENDERED_BYTES = 50_000_000;
+
+    private const array OPTION_TYPES = [
+        AttributeModel::SELECT_FIELD_TYPE,
+        AttributeModel::MULTISELECT_FIELD_TYPE,
+        AttributeModel::CHECKBOX_FIELD_TYPE,
+    ];
 
     /**
      * Default locale code of each channel, keyed by channel code, loaded on first use.
@@ -140,6 +149,49 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         }
 
         return $ownValues;
+    }
+
+    /**
+     * Load the option labels the templates in each values array print, one query per attribute, so rendering them one by one runs no query per row.
+     */
+    public function preloadOptionLabels(array $valuesList): void
+    {
+        $valuesList = array_filter($valuesList, fn (mixed $values): bool => is_array($values) && $this->holdsTemplate($values));
+
+        $codes = collect($valuesList)
+            ->flatMap(fn (array $values): array => array_values(array_filter(Arr::dot($values), $this->parser->containsTemplate(...))))
+            ->unique()
+            ->flatMap(fn (string $source): array => $this->parser->parse($source)->attributeCodes())
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($codes === []) {
+            return;
+        }
+
+        collect($this->attributeService->findByCodes($codes) ?? [])
+            ->filter(fn (Attribute $attribute): bool => in_array($attribute->type, self::OPTION_TYPES, true))
+            ->each(fn (Attribute $attribute) => $this->renderer->preloadOptionLabels(
+                $attribute,
+                collect($valuesList)->flatMap(fn (array $values): array => $this->attributeValues($values, $attribute->code))->all(),
+            ));
+    }
+
+    /**
+     * Get the attribute's value in every scope the values carry.
+     */
+    private function attributeValues(array $values, string $code): array
+    {
+        return [
+            $this->slice($values, [AbstractType::COMMON_VALUES_KEY])[$code] ?? null,
+            ...array_column($this->slice($values, [AbstractType::LOCALE_VALUES_KEY]), $code),
+            ...array_column($this->slice($values, [AbstractType::CHANNEL_VALUES_KEY]), $code),
+            ...array_merge([], ...array_values(array_map(
+                fn (mixed $locales): array => is_array($locales) ? array_column($locales, $code) : [],
+                $this->slice($values, [AbstractType::CHANNEL_LOCALE_VALUES_KEY]),
+            ))),
+        ];
     }
 
     /**

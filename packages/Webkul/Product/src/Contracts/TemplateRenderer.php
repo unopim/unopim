@@ -17,4 +17,9 @@ interface TemplateRenderer
      * Render the attribute's template stored on the product for the given channel and locale.
      */
     public function renderProduct(Product $product, Attribute $attribute, string $channel, string $locale): RenderResult;
+
+    /**
+     * Load the labels of the options the given values of the attribute select, so templates that print them run no query per value.
+     */
+    public function preloadOptionLabels(Attribute $attribute, array $values): void;
 }
