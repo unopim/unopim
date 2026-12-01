@@ -5,7 +5,6 @@ namespace Webkul\Product\Filter\Database\Property;
 use Illuminate\Support\Facades\DB;
 use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Filter\AbstractPropertyFilter;
-use Webkul\Product\Services\ChannelCompletenessColumn;
 
 /**
  * Completeness score filter for a database query
@@ -36,11 +35,9 @@ class CompletenessFilter extends AbstractPropertyFilter
             FilterOperators::IS_EMPTY,
             FilterOperators::IS_NOT_EMPTY,
         ],
-        protected ?ChannelCompletenessColumn $channelCompletenessColumn = null,
     ) {
         $this->allowedOperators = $allowedOperators;
         $this->supportedProperties = $supportedProperties;
-        $this->channelCompletenessColumn ??= app(ChannelCompletenessColumn::class);
     }
 
     /**
@@ -86,7 +83,7 @@ class CompletenessFilter extends AbstractPropertyFilter
      */
     protected function resolveColumn(array $options): string
     {
-        if ($this->channelCompletenessColumn->resolve()) {
+        if ($options['channel_completeness_joined'] ?? false) {
             return DB::getQueryGrammar()->wrap('product_completeness.score');
         }
 
