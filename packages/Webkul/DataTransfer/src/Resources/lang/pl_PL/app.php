@@ -323,5 +323,11 @@ return [
         'reaped'          => 'Oznaczono :count zatrzymanych zadań jako nieudane.',
         'stopped'         => 'Import zatrzymano po walidacji z liczbą błędów: :count. Nie zaimportowano żadnych wierszy.',
         'module-disabled' => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
+        'migrate'         => [
+            'nothing-pending' => 'Na publicznym dysku nie pozostały żadne śledzone pliki.',
+            'pending-heading' => 'Pliki nadal znajdujące się na publicznym dysku (uruchom ponownie z --move, aby je przenieść):',
+            'moved'           => 'Przeniesiono :count plik(ów) na prywatny dysk.',
+            'failed-heading'  => 'Nie udało się przenieść :count plik(ów); pozostały na publicznym dysku:',
+        ],
     ],
 ];

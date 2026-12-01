@@ -323,5 +323,11 @@ return [
         'reaped'          => ':count vastgelopen taken zijn als mislukt gemarkeerd.',
         'stopped'         => 'Import gestopt na validatie met :count fouten. Er zijn geen rijen geïmporteerd.',
         'module-disabled' => 'Het taaktype :type hoort bij een platformmodule die is uitgeschakeld en kan daarom niet worden uitgevoerd.',
+        'migrate'         => [
+            'nothing-pending' => 'Er staan geen gevolgde bestanden meer op de openbare schijf.',
+            'pending-heading' => 'Bestanden die nog op de openbare schijf staan (voer opnieuw uit met --move om ze te migreren):',
+            'moved'           => ':count bestand(en) verplaatst naar de privéschijf.',
+            'failed-heading'  => ':count bestand(en) konden niet worden verplaatst en bleven op de openbare schijf:',
+        ],
     ],
 ];

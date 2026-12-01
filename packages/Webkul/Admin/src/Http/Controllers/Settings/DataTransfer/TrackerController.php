@@ -200,6 +200,10 @@ class TrackerController extends Controller
 
     /**
      * Zip everything a job wrote and stream it back.
+     *
+     * The public disk is checked too: a 2.x media export tracked a folder, not a single
+     * file, so it never matched download()'s fileExists() fallback and stayed stuck on
+     * the public disk with no way to archive it.
      */
     protected function archiveJobFiles(JobTrackContract $jobTrack): BinaryFileResponse|JsonResponse
     {
@@ -226,15 +230,26 @@ class TrackerController extends Controller
             mkdir(dirname($zipFilePath), 0755, true);
         }
 
-        $disk = Storage::disk('private');
+        $disk = null;
+        $files = [];
 
         try {
-            $files = $disk->allFiles($folderPath);
+            foreach (['private', 'public'] as $diskName) {
+                $candidate = Storage::disk($diskName);
+                $candidateFiles = $candidate->allFiles($folderPath);
+
+                if ($candidateFiles !== []) {
+                    $disk = $candidate;
+                    $files = $candidateFiles;
+
+                    break;
+                }
+            }
         } catch (PathTraversalDetected) {
             abort(404, trans('admin::app.settings.data-transfer.tracker.nothing-to-archive'));
         }
 
-        if (empty($files)) {
+        if ($disk === null) {
             abort(404, trans('admin::app.settings.data-transfer.tracker.nothing-to-archive'));
         }
 

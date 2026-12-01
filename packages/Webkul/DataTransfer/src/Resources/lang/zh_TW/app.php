@@ -323,5 +323,11 @@ return [
         'reaped'          => '已將 :count 個停滯的工作標記為失敗。',
         'stopped'         => '驗證發現 :count 個錯誤，匯入已停止。未匯入任何資料列。',
         'module-disabled' => ':type 工作類型屬於已關閉的平台模組，因此無法執行。',
+        'migrate'         => [
+            'nothing-pending' => '公開磁碟上已沒有被追蹤的檔案。',
+            'pending-heading' => '仍在公開磁碟上的檔案（使用 --move 重新執行以遷移它們）：',
+            'moved'           => '已將 :count 個檔案移動到私人磁碟。',
+            'failed-heading'  => '無法移動 :count 個檔案，它們仍保留在公開磁碟上：',
+        ],
     ],
 ];

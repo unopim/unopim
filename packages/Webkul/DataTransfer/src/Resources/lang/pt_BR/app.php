@@ -323,5 +323,11 @@ return [
         'reaped'          => ':count tarefas travadas foram marcadas como falha.',
         'stopped'         => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
         'module-disabled' => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, por isso não pode ser executado.',
+        'migrate'         => [
+            'nothing-pending' => 'Não há mais arquivos rastreados no disco público.',
+            'pending-heading' => 'Arquivos ainda no disco público (execute novamente com --move para migrá-los):',
+            'moved'           => ':count arquivo(s) movido(s) para o disco privado.',
+            'failed-heading'  => 'Não foi possível mover :count arquivo(s), que permaneceram no disco público:',
+        ],
     ],
 ];

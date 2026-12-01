@@ -323,5 +323,11 @@ return [
         'reaped'          => ':count hängengebliebene Aufträge wurden als fehlgeschlagen markiert.',
         'stopped'         => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
         'module-disabled' => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
+        'migrate'         => [
+            'nothing-pending' => 'Es sind keine nachverfolgten Dateien mehr auf dem öffentlichen Laufwerk vorhanden.',
+            'pending-heading' => 'Dateien, die sich noch auf dem öffentlichen Laufwerk befinden (mit --move erneut ausführen, um sie zu verschieben):',
+            'moved'           => ':count Datei(en) auf das private Laufwerk verschoben.',
+            'failed-heading'  => ':count Datei(en) konnten nicht verschoben werden und blieben auf dem öffentlichen Laufwerk:',
+        ],
     ],
 ];
