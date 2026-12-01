@@ -8,6 +8,9 @@ return new class extends Migration
 {
     private const array COLUMNS = ['old_values', 'new_values'];
 
+    /**
+     * Mask header values and URL credentials in existing webhook audit rows.
+     */
     public function up(): void
     {
         DB::table('audits')
@@ -22,6 +25,9 @@ return new class extends Migration
             });
     }
 
+    /**
+     * Masked values cannot be restored, so there is nothing to roll back.
+     */
     public function down(): void {}
 
     /**
