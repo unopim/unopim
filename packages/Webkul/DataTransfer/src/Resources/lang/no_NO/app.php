@@ -325,5 +325,11 @@ return [
         'module-disabled'          => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
         'search-index-out-of-sync' => 'Søkeindeksen kunne ikke oppdateres for :count slettede produkter. Kjør produktreindekseringen for å fjerne dem fra søket.',
         'buffer-requeued'          => 'Eksportbufferen ble ikke funnet ved gjenopptakelse, så :count allerede behandlede satser eksporteres på nytt.',
+        'migrate'                  => [
+            'nothing-pending' => 'Det er ingen sporede filer igjen på den offentlige disken.',
+            'pending-heading' => 'Filer som fortsatt ligger på den offentlige disken (kjør på nytt med --move for å flytte dem):',
+            'moved'           => ':count fil(er) flyttet til den private disken.',
+            'failed-heading'  => ':count fil(er) kunne ikke flyttes og ble liggende på den offentlige disken:',
+        ],
     ],
 ];

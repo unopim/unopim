@@ -18,18 +18,21 @@ use Webkul\DataTransfer\Services\TrackedFileMigrator;
         { --move : Move the files instead of only listing them. }')]
 class MigrateTrackedFilesCommand extends Command
 {
+    /**
+     * List the tracked files still on the public disk, or move them with --move.
+     */
     public function handle(TrackedFileMigrator $migrator): int
     {
         if (! $this->option('move')) {
             $pending = $migrator->pending();
 
             if ($pending === []) {
-                $this->info('No tracked files are left on the public disk.');
+                $this->info(trans('data_transfer::app.job.migrate.nothing-pending'));
 
                 return self::SUCCESS;
             }
 
-            $this->line('Files still on the public disk (re-run with --move to migrate them):');
+            $this->line(trans('data_transfer::app.job.migrate.pending-heading'));
 
             foreach ($pending as $path) {
                 $this->line("  {$path}");
@@ -40,10 +43,10 @@ class MigrateTrackedFilesCommand extends Command
 
         $result = $migrator->migrate();
 
-        $this->info("Moved {$result['moved']} file(s) to the private disk.");
+        $this->info(trans('data_transfer::app.job.migrate.moved', ['count' => $result['moved']]));
 
         if ($result['failed'] !== []) {
-            $this->warn(sprintf('%d file(s) could not be moved and were left on the public disk:', count($result['failed'])));
+            $this->warn(trans('data_transfer::app.job.migrate.failed-heading', ['count' => count($result['failed'])]));
 
             foreach ($result['failed'] as $path) {
                 $this->line("  {$path}");

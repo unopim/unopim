@@ -325,5 +325,11 @@ return [
         'module-disabled'          => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
         'search-index-out-of-sync' => 'Hindi na-update ang search index para sa :count na binurang produkto. Patakbuhin ang product reindex para alisin ang mga ito sa search.',
         'buffer-requeued'          => 'Hindi nakita ang export buffer sa pagpapatuloy, kaya muling ine-export ang :count batch na naproseso na.',
+        'migrate'                  => [
+            'nothing-pending' => 'Wala nang natitirang na-track na file sa pampublikong disk.',
+            'pending-heading' => 'Mga file na nasa pampublikong disk pa rin (patakbuhin muli gamit ang --move para ilipat ang mga ito):',
+            'moved'           => 'Inilipat ang :count file sa pribadong disk.',
+            'failed-heading'  => 'Hindi na-ilipat ang :count file at nanatili sa pampublikong disk:',
+        ],
     ],
 ];

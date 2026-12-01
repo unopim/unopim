@@ -325,5 +325,11 @@ return [
         'module-disabled'          => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
         'search-index-out-of-sync' => 'Indeks pretraživanja nije moguće ažurirati za :count izbrisanih proizvoda. Pokrenite ponovno indeksiranje proizvoda kako biste ih uklonili iz pretraživanja.',
         'buffer-requeued'          => 'Međuspremnik izvoza nije pronađen pri nastavku pa se :count već obrađenih serija ponovno izvozi.',
+        'migrate'                  => [
+            'nothing-pending' => 'Na javnom disku više nema praćenih datoteka.',
+            'pending-heading' => 'Datoteke koje su i dalje na javnom disku (ponovno pokrenite s --move da ih premjestite):',
+            'moved'           => 'Premješteno :count datoteka(e) na privatni disk.',
+            'failed-heading'  => 'Nije bilo moguće premjestiti :count datoteka(e) pa su ostale na javnom disku:',
+        ],
     ],
 ];

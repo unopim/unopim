@@ -325,5 +325,11 @@ return [
         'module-disabled'          => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
         'search-index-out-of-sync' => 'Sökindexet kunde inte uppdateras för :count borttagna produkter. Kör omindexeringen av produkter för att ta bort dem från sökningen.',
         'buffer-requeued'          => 'Exportbufferten hittades inte vid återupptagning, så :count redan bearbetade batcher exporteras igen.',
+        'migrate'                  => [
+            'nothing-pending' => 'Det finns inga spårade filer kvar på den publika disken.',
+            'pending-heading' => 'Filer som fortfarande finns på den publika disken (kör igen med --move för att flytta dem):',
+            'moved'           => ':count fil(er) flyttades till den privata disken.',
+            'failed-heading'  => ':count fil(er) kunde inte flyttas och blev kvar på den publika disken:',
+        ],
     ],
 ];

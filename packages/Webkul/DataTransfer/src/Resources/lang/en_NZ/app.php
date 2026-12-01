@@ -325,5 +325,11 @@ return [
         'module-disabled'          => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
         'search-index-out-of-sync' => 'Search index could not be updated for :count deleted products. Run the product reindex to remove them from search.',
         'buffer-requeued'          => 'The export buffer was not found on resume, so :count already processed batches are being exported again.',
+        'migrate'                  => [
+            'nothing-pending' => 'No tracked files are left on the public disk.',
+            'pending-heading' => 'Files still on the public disk (re-run with --move to migrate them):',
+            'moved'           => 'Moved :count file(s) to the private disk.',
+            'failed-heading'  => ':count file(s) could not be moved and were left on the public disk:',
+        ],
     ],
 ];

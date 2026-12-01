@@ -325,5 +325,11 @@ return [
         'module-disabled'          => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
         'search-index-out-of-sync' => 'Nie udało się zaktualizować indeksu wyszukiwania dla :count usuniętych produktów. Uruchom ponowne indeksowanie produktów, aby usunąć je z wyszukiwania.',
         'buffer-requeued'          => 'Nie znaleziono bufora eksportu podczas wznawiania, dlatego :count już przetworzonych partii jest eksportowanych ponownie.',
+        'migrate'                  => [
+            'nothing-pending' => 'Na publicznym dysku nie pozostały żadne śledzone pliki.',
+            'pending-heading' => 'Pliki nadal znajdujące się na publicznym dysku (uruchom ponownie z --move, aby je przenieść):',
+            'moved'           => 'Przeniesiono :count plik(ów) na prywatny dysk.',
+            'failed-heading'  => 'Nie udało się przenieść :count plik(ów); pozostały na publicznym dysku:',
+        ],
     ],
 ];

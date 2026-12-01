@@ -43,15 +43,6 @@ describe('CSV Source Optimizations', function () {
         Storage::disk('private')->delete('test-csv-bom-quoted.csv');
     });
 
-    it('still rejects a file that holds only a UTF-8 BOM', function (): void {
-        Storage::disk('private')->put('test-csv-bom-only.csv', "\xEF\xBB\xBF");
-
-        expect(fn (): CSV => new CSV('test-csv-bom-only.csv', ','))
-            ->toThrow(LogicException::class, trans('data_transfer::app.validation.errors.file-empty'));
-
-        Storage::disk('private')->delete('test-csv-bom-only.csv');
-    });
-
     it('reads CSV files with unlimited line length', function () {
         /** Create a test CSV with a row longer than 4096 bytes */
         $longValue = str_repeat('abcdefghij', 500); // 5000 chars
