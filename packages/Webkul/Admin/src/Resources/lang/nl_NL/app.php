@@ -175,7 +175,7 @@ return [
                 'fri' => 'vr',
                 'sat' => 'za',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Product',
                 'category'         => 'Categorie',
                 'attribute'        => 'Attribuut',

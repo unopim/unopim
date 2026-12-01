@@ -24,7 +24,7 @@
                             :key="ch.channel"
                             :href="esEnabled || !canViewProducts ? undefined : productsUrl(ch)"
                             :title="esEnabled || !canViewProducts ? undefined : incompleteLinkTitle(ch)"
-                            class="block rounded-md -m-1 p-1 transition-colors hover:bg-gray-50 dark:hover:bg-cherry-800"
+                            class="block rounded-md -m-1 p-1 transition-colors hover:bg-zinc-50 dark:hover:bg-cherry-800/50"
                         >
                             <div class="flex items-center justify-between mb-1.5">
                                 <span class="text-sm font-semibold text-zinc-700 dark:text-slate-300">
@@ -124,7 +124,7 @@
                         channel: ch.channel,
                         locale: ch.locale,
                         'filters[completeness][operator]': 'lt',
-                        'filters[completeness][value]': '80',
+                        'filters[completeness][value]': ch.readyThreshold,
                     });
 
                     return "{{ route('admin.catalog.products.index') }}?" + params.toString();

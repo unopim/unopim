@@ -175,7 +175,7 @@ return [
                 'fri' => 'Sex',
                 'sat' => 'Sáb',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Produto',
                 'category'         => 'Categoria',
                 'attribute'        => 'Atributo',

@@ -174,7 +174,7 @@ return [
                 'fri' => 'جمعة',
                 'sat' => 'سبت',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'منتج',
                 'category'         => 'فئة',
                 'attribute'        => 'سمة',

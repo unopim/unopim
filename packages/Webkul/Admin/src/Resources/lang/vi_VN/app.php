@@ -174,7 +174,7 @@ return [
                 'fri' => 'T6',
                 'sat' => 'T7',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Sản phẩm',
                 'category'         => 'Danh mục',
                 'attribute'        => 'Thuộc tính',

@@ -174,7 +174,7 @@ return [
                 'fri' => 'pe',
                 'sat' => 'la',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Tuote',
                 'category'         => 'Kategoria',
                 'attribute'        => 'Attribuutti',
