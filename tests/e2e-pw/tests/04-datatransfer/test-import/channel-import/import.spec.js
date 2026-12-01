@@ -25,7 +25,7 @@ async function deleteImport(adminPage, code) {
     await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
     await adminPage.keyboard.press('Enter');
     await adminPage.waitForLoadState('domcontentloaded');
-    const deleteBtn = adminPage.locator('.row', { hasText: code }).getByTitle('Delete', { exact: true });
+    const deleteBtn = adminPage.locator('span[title="Delete"]').first();
     if (await deleteBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
         await deleteBtn.click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
