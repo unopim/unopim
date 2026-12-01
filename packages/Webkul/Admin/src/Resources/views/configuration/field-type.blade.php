@@ -41,7 +41,7 @@
 
         $field['locked'] = true;
 
-        $field['locked_info'] = trans('admin::app.configuration.index.env-locked');
+        $field['info'] = trim(($field['info'] ?? '').' '.trans('admin::app.configuration.index.env-locked'));
 
         $value = match ($field['type'] ?? '') {
             'password' => '********',
@@ -169,6 +169,7 @@
                     <input
                         type="color"
                         v-bind="field"
+                        :disabled="locked"
                         :class="[errors.length ? 'border border-red-500' : '']"
                         class="w-full appearance-none rounded-md border text-sm text-gray-600 transition-all hover:border-gray-400 dark:text-gray-300 dark:hover:border-gray-400"
                     />
@@ -180,6 +181,7 @@
                     type="select"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::rules="validations"
                     ::options="options"
                     ::value="value"
@@ -196,6 +198,7 @@
                     type="multiselect"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::rules="validations"
                     ::options="options"
                     ::value="value"
@@ -230,13 +233,6 @@
                     <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-primary-700"></div>
                 </label>
             </template>
-
-            <p
-                v-if="field.locked"
-                class="mt-1 text-xs text-gray-500 dark:text-gray-400"
-                v-text="field.locked_info"
-            >
-            </p>
 
             <span class="contents" :data-error-slot="name"></span>
 
@@ -283,6 +279,10 @@
 
                 maskedPassword() {
                     return this.value ? '********' : '';
+                },
+
+                locked() {
+                    return this.field.locked === true;
                 },
 
                 placeholder() {

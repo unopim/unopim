@@ -81,7 +81,7 @@ it('never applies the stored SMTP host to a mailer resolved under tests', functi
         ->and(config('mail.mailers.smtp.host'))->not->toBe('smtp.example.test');
 });
 
-it('keeps the stored password when the masked value is posted back', function (string $mask) {
+it('keeps the stored password when the masked value is posted back', function (string $mask): void {
     CoreConfig::updateOrCreate(
         ['code' => 'emails.configure.email_settings.mail_password'],
         ['value' => 'a-long-secret-password']
@@ -97,7 +97,7 @@ it('keeps the stored password when the masked value is posted back', function (s
         ->toBe('a-long-secret-password');
 })->with(['****', '********', '************']);
 
-it('stores a genuinely new password instead of treating it as unchanged', function () {
+it('stores a genuinely new password instead of treating it as unchanged', function (): void {
     CoreConfig::updateOrCreate(
         ['code' => 'emails.configure.email_settings.mail_password'],
         ['value' => 'a-long-secret-password']

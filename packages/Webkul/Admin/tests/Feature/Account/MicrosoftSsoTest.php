@@ -418,7 +418,7 @@ it('shows microsoft sign-in button only when sso is enabled', function () {
         ->assertSeeText(trans('admin::app.users.sessions.sso-sign-in-with-microsoft'));
 });
 
-it('does not allow inactive matched admin via microsoft sso', function () {
+it('does not allow inactive matched admin via microsoft sso', function (): void {
     microsoftSsoConfig();
 
     $admin = Admin::factory()->create([

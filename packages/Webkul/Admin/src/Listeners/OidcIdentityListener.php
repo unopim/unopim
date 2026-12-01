@@ -75,13 +75,16 @@ class OidcIdentityListener
     }
 
     /**
-     * Keep the verified ID token in the new session, the `id_token_hint` and the
-     * marker for RP-initiated logout.
+     * Keep the verified ID token and the provider's end-session endpoint in the
+     * new session: the `id_token_hint` and target for RP-initiated logout, so
+     * logout never waits on a discovery fetch.
      */
     public function rememberIdToken(Admin $admin, SsoProvider $provider): void
     {
         if ($provider instanceof OidcProvider && is_string($idToken = $provider->verifiedIdToken())) {
             session()->put(OidcProvider::ID_TOKEN_SESSION_KEY, $idToken);
+
+            session()->put(OidcProvider::END_SESSION_SESSION_KEY, $provider->endSessionEndpoint());
         }
     }
 
@@ -176,8 +179,9 @@ class OidcIdentityListener
      * authenticator refuses anyway) and except when it would demote the last
      * active admin holding full access: that sync is skipped and logged, the
      * login proceeds, and a later login applies it once another full-access
-     * admin exists. An applied change fires `user.admin.update.before/after` as
-     * an update on the users screen does.
+     * admin exists. An applied change fires `user.admin.update.before` inside the
+     * transaction and `user.admin.update.after` once it has committed, as an
+     * update on the users screen does.
      */
     protected function syncRole(Admin $admin, Role $role): void
     {
@@ -185,7 +189,7 @@ class OidcIdentityListener
             return;
         }
 
-        DB::transaction(function () use ($admin, $role): void {
+        $updated = DB::transaction(function () use ($admin, $role): ?Admin {
             $this->roleRepository->lockFullAccessRoles();
 
             $current = $this->adminRepository->find($admin->id);
@@ -200,15 +204,17 @@ class OidcIdentityListener
                     'role'     => $role->name,
                 ]);
 
-                return;
+                return null;
             }
 
             Event::dispatch('user.admin.update.before', $current->id);
 
-            $updated = $this->adminRepository->update(['role_id' => $role->id], $current->id);
-
-            Event::dispatch('user.admin.update.after', $updated);
+            return $this->adminRepository->update(['role_id' => $role->id], $current->id);
         });
+
+        if ($updated) {
+            Event::dispatch('user.admin.update.after', $updated);
+        }
     }
 
     /**
