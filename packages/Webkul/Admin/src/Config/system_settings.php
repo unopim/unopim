@@ -15,6 +15,8 @@
 |   'icon'  => icon class (optional)
 |   'sort'  => ordering within its level
 |   'acl'   => permission key; the row is hidden when the admin lacks it (optional)
+|   'full_access' => true reserves the row for roles with full access; its acl
+|                    key then has no entry in the role editor (optional)
 |   'route' => named route the row links to (mutually exclusive with 'fields')
 |   'fields'=> inline field definitions persisted to DB core-config (see Task 4)
 |   'validator' => ConfigValidator class run on save for cross-field rules (optional)
@@ -49,6 +51,7 @@ return [
         'icon'         => 'icon-at',
         'config_group' => 'emails.configure.email_settings',
         'acl'          => 'configuration.system_settings.email',
+        'full_access'  => true,
         'sort'         => 2,
     ],
 
@@ -69,7 +72,19 @@ return [
         'icon'         => 'icon-configuration',
         'config_group' => 'general.microsoft_sso.settings',
         'acl'          => 'configuration.system_settings.microsoft_sso',
+        'full_access'  => true,
         'sort'         => 4,
+    ],
+
+    [
+        'key'          => 'system.oidc_sso',
+        'name'         => 'admin::app.settings.system-settings.oidc-sso.title',
+        'info'         => 'admin::app.settings.system-settings.oidc-sso.info',
+        'icon'         => 'icon-configuration',
+        'config_group' => 'general.oidc_sso.settings',
+        'acl'          => 'configuration.system_settings.oidc_sso',
+        'full_access'  => true,
+        'sort'         => 5,
     ],
 
     [
@@ -79,6 +94,6 @@ return [
         'icon'         => 'icon-setting',
         'config_group' => 'general.platform.settings',
         'acl'          => 'configuration.system_settings.platform',
-        'sort'         => 5,
+        'sort'         => 6,
     ],
 ];

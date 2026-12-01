@@ -656,7 +656,27 @@ class Core
             return $this->getDefaultConfig($field);
         }
 
+        if (isset($this->passwordFieldCodes()[$field])) {
+            return $this->coreConfigRepository->decryptSecret($coreConfig->value);
+        }
+
         return $coreConfig->value;
+    }
+
+    /**
+     * Codes of the password-type config fields as a lookup set, resolved once per request.
+     *
+     * @return array<string, int>
+     */
+    protected function passwordFieldCodes(): array
+    {
+        $memo = app(RequestMemo::class);
+
+        if (! $memo->has('core.password_field_codes')) {
+            $memo->set('core.password_field_codes', array_flip($this->coreConfigRepository->passwordFieldCodes()));
+        }
+
+        return $memo->get('core.password_field_codes');
     }
 
     /**
