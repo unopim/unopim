@@ -22,7 +22,7 @@ it('warns that no platform is configured when none is active', function (string 
     $html = magicAiPlatformHintRender($field);
 
     expect($html)->toContain(trans('admin::app.configuration.platform.setup.no-platform-hint'))
-        ->not->toContain(e(trans('admin::app.configuration.platform.fields.use-default-hint')));
+        ->not->toContain(trans('admin::app.configuration.platform.fields.use-default-hint'));
 })->with('magic ai platform fields');
 
 it('shows the use default hint instead of the warning when a platform is active', function (string $field): void {
@@ -30,7 +30,7 @@ it('shows the use default hint instead of the warning when a platform is active'
 
     $html = magicAiPlatformHintRender($field);
 
-    expect($html)->toContain(e(trans('admin::app.configuration.platform.fields.use-default-hint')))
+    expect($html)->toContain(trans('admin::app.configuration.platform.fields.use-default-hint'))
         ->not->toContain(trans('admin::app.configuration.platform.setup.no-platform-hint'));
 })->with('magic ai platform fields');
 
