@@ -194,7 +194,29 @@ it('still replaces the value of an image attribute on a new upload', function ()
     apiGalleryUploadMedia($this->product->sku, $image->code, ['first.png']);
     apiGalleryUploadMedia($this->product->sku, $image->code, ['second.png']);
 
-    expect($this->product->fresh()->values['common'][$image->code])->toBe('product/'.$this->product->id.'/'.$image->code.'/second.png');
+    expect(apiGalleryUploadedNames([$this->product->fresh()->values['common'][$image->code]], 'product/'.$this->product->id.'/'.$image->code))->toBe(['second.png']);
+});
+
+it('keeps both files when an image with the same name is uploaded for two locales', function (): void {
+    $image = apiGalleryMediaAttribute('image', perLocale: true);
+
+    $channel = core()->getDefaultChannel();
+    $channel->locales()->attach(Locale::factory()->create(['status' => 1]));
+
+    $locales = $channel->fresh()->locales->pluck('code')->take(2)->values();
+
+    foreach ($locales as $locale) {
+        apiGalleryUploadMedia($this->product->sku, $image->code, ['same.png'], ['channel' => $channel->code, 'locale' => $locale]);
+    }
+
+    $values = $this->product->fresh()->values['locale_specific'];
+    $paths = [$values[$locales[0]][$image->code], $values[$locales[1]][$image->code]];
+
+    expect(apiGalleryUploadedNames($paths, 'product/'.$this->product->id.'/'.$image->code))->toBe(['same.png', 'same.png'])
+        ->and($paths[0])->not->toBe($paths[1]);
+
+    Storage::assertExists($paths[0]);
+    Storage::assertExists($paths[1]);
 });
 
 it('returns every path of a gallery saved as a list', function (): void {
