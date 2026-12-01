@@ -108,7 +108,7 @@ class CategoryController extends ApiController
             'additional_data',
         ]);
 
-        $parentId = $this->getParentIdByCode($requestData['parent'] ?? null);
+        $parentId = $this->getParentByCode($requestData['parent'] ?? null)?->id;
         unset($requestData['parent']);
         $requestData['parent_id'] = $parentId;
 
@@ -148,6 +148,7 @@ class CategoryController extends ApiController
         if ($invalidParent = $this->resolveParentChange($requestData, $category)) {
             return $invalidParent;
         }
+
         $id = $category->id;
 
         $validator = $this->categoryValidator->validate($requestData, $id);
@@ -265,9 +266,7 @@ class CategoryController extends ApiController
     private function resolveParentChange(array &$requestData, Category $category): ?JsonResponse
     {
         if (array_key_exists('parent', $requestData)) {
-            $parent = $requestData['parent'] === null || $requestData['parent'] === ''
-                ? null
-                : $this->categoryRepository->findOneByField('code', $requestData['parent']);
+            $parent = $this->getParentByCode($requestData['parent']);
 
             if ($parent && ($parent->id === $category->id || $parent->isDescendantOf($category))) {
                 return $this->validateErrorResponse(['parent' => [trans('admin::app.catalog.categories.invalid-parent')]]);
@@ -282,16 +281,14 @@ class CategoryController extends ApiController
     }
 
     /**
-     * Retrieves the ID of a category based on its code.
-     *
-     * @return int|null The ID of the category if found, otherwise null.
+     * Retrieves the category with the given code, or null when the code is empty or unknown.
      */
-    private function getParentIdByCode(?string $code)
+    private function getParentByCode(?string $code): ?Category
     {
         if ($code === null || $code === '') {
             return null;
         }
 
-        return $this->categoryRepository->findOneByField('code', $code)?->id;
+        return $this->categoryRepository->findOneByField('code', $code);
     }
 }
