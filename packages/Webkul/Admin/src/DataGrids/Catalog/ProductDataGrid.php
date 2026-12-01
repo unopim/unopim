@@ -1491,7 +1491,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             return;
         }
 
-        $rawValues = $mergedValues ?? json_decode($record->raw_values, true);
+        $rawValues = $mergedValues ?? json_decode($record->raw_values ?? '', true);
         $values = $this->attributeValueNormalizer->normalize($rawValues, [
             'locale'                 => core()->getRequestedLocaleCode(),
             'channel'                => core()->getRequestedChannelCode(),
