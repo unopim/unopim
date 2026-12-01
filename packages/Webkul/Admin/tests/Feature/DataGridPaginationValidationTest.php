@@ -2,6 +2,7 @@
 
 use Illuminate\Testing\TestResponse;
 use Webkul\DataGrid\DataGrid;
+use Webkul\Product\Models\Product;
 use Webkul\User\Tests\Concerns\UserAssertions;
 
 use function Pest\Laravel\getJson;
@@ -68,4 +69,30 @@ it('ignores an unknown sort column instead of failing', function (): void {
 
 it('ignores productIds on a non-product grid', function (): void {
     gridRequest(['productIds' => [1]])->assertOk();
+});
+
+function productGridRequest(array $query): TestResponse
+{
+    return getJson(route('admin.catalog.products.index', $query), [
+        'X-Requested-With' => 'XMLHttpRequest',
+    ]);
+}
+
+it('ignores an unknown sort column on the product grid instead of failing', function (): void {
+    productGridRequest(['sort' => ['column' => 'no_such_column', 'order' => 'asc']])->assertOk();
+});
+
+it('clamps an oversized page size on the product grid', function (): void {
+    productGridRequest(['pagination' => ['per_page' => 100000, 'page' => 1]])
+        ->assertOk()
+        ->assertJsonPath('meta.per_page', max(DataGrid::PER_PAGE_OPTIONS));
+});
+
+it('narrows the product grid to the given productIds', function (): void {
+    $kept = Product::factory()->simple()->create(['sku' => 'scope-kept']);
+    Product::factory()->simple()->create(['sku' => 'scope-other']);
+
+    $skus = collect(productGridRequest(['productIds' => [$kept->id]])->assertOk()->json('records'))->pluck('sku');
+
+    expect($skus->all())->toBe(['scope-kept']);
 });

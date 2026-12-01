@@ -586,7 +586,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         try {
             $pagination = $requestedParams['pagination'] ?? [];
-            $pagination['per_page'] ??= $this->itemsPerPage;
+            $pagination['per_page'] = $this->resolvePerPage($pagination['per_page'] ?? null);
             $pagination['page'] ??= 1;
 
             $this->setElasticSort($requestedParams['sort'] ?? []);
@@ -695,10 +695,14 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
      */
     public function processRequestedSorting($requestedSort)
     {
-        $sortColumn = $requestedSort['column'] ?? $this->sortColumn ?? $this->primaryColumn;
-        $sortOrder = strtolower($requestedSort['order'] ?? $this->sortOrder) === 'asc' ? 'asc' : 'desc';
+        $sortColumn = $requestedSort['column'] ?? null;
+        $sortOrder = strtolower(trim((string) ($requestedSort['order'] ?? $this->sortOrder))) === 'asc' ? 'asc' : 'desc';
 
-        $sortOrder = strtolower(trim((string) $sortOrder)) === 'asc' ? 'asc' : 'desc';
+        if ($sortColumn === null || ! $this->getAttributePathForSort($sortColumn)) {
+            $sortColumn = collect($this->columns)
+                ->first(fn (Column $column): bool => $column->sortable && $column->index === $sortColumn)
+                ?->index ?? $this->sortColumn ?? $this->primaryColumn;
+        }
 
         if ($attributePath = $this->getAttributePathForSort($sortColumn)) {
             $attribute = $this->attributeService->findAttributeByCode($sortColumn);
@@ -1128,7 +1132,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         $gridData = ! empty($parameters['productIds'])
             ? $this->queryBuilder->get()
             : $this->queryBuilder->paginate(
-                perPage: $parameters['pagination']['per_page'] ?? $this->itemsPerPage,
+                perPage: $this->resolvePerPage($parameters['pagination']['per_page'] ?? null),
                 page: $parameters['pagination']['page'] ?? 1
             );
 
@@ -1434,7 +1438,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'from'                 => $paginator['from'],
                 'to'                   => $paginator['to'],
                 'total'                => $paginator['total'],
-                'per_page_options'     => [10, 20, 30, 40, 50],
+                'per_page_options'     => static::PER_PAGE_OPTIONS,
                 'per_page'             => $paginator['per_page'],
                 'current_page'         => $paginator['current_page'],
                 'last_page'            => $paginator['last_page'],

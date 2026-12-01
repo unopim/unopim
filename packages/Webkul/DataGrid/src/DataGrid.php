@@ -411,7 +411,7 @@ abstract class DataGrid
         }
 
         $sortColumn = collect($this->columns)
-            ->first(fn ($column): bool => $column->sortable && $column->index === ($requestedSort['column'] ?? null))
+            ->first(fn (Column $column): bool => $column->sortable && $column->index === ($requestedSort['column'] ?? null))
             ?->index ?? $this->sortColumn;
 
         $sortOrder = strtolower((string) ($requestedSort['order'] ?? $this->sortOrder)) === 'asc' ? 'asc' : 'desc';
@@ -425,11 +425,19 @@ abstract class DataGrid
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {
         return $this->queryBuilder->paginate(
-            min((int) ($requestedPagination['per_page'] ?? $this->itemsPerPage), max(static::PER_PAGE_OPTIONS)),
+            $this->resolvePerPage($requestedPagination['per_page'] ?? null),
             ['*'],
             'page',
             $requestedPagination['page'] ?? 1
         );
+    }
+
+    /**
+     * Resolve the page size to query: the requested one, or the grid default, never above the largest offered option.
+     */
+    protected function resolvePerPage(mixed $requested): int
+    {
+        return max(1, min((int) ($requested ?? $this->itemsPerPage), max(static::PER_PAGE_OPTIONS)));
     }
 
     /**
