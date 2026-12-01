@@ -73,7 +73,7 @@ enum JobType: string
     }
 
     /**
-     * The job page runs a job again with its saved configuration; system jobs have no such page.
+     * Return the job page route that runs the job again; system jobs have none.
      */
     public function viewRouteName(): ?string
     {
