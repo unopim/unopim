@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
         'trailing-rows-ignored' => 'Rivit rivistä :row alkaen eivät sisällä arvoa yhdessäkään sarakkeista :columns, joten ne ohitettiin.',
         'module-disabled'       => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'migrate'               => [
+            'nothing-pending' => 'Julkisella levyllä ei ole enää seurattuja tiedostoja.',
+            'pending-heading' => 'Tiedostot, jotka ovat yhä julkisella levyllä (aja uudelleen --move-valinnalla siirtääksesi ne):',
+            'moved'           => ':count tiedosto(a) siirrettiin yksityiselle levylle.',
+            'failed-heading'  => ':count tiedosto(a) ei voitu siirtää ja ne jäivät julkiselle levylle:',
+        ],
     ],
 ];

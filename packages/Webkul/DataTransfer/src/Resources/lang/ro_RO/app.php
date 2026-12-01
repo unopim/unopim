@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Importul a fost oprit după validare cu :count erori. Niciun rând nu a fost importat.',
         'trailing-rows-ignored' => 'Rândurile începând cu rândul :row nu au nicio valoare în coloanele :columns și au fost ignorate.',
         'module-disabled'       => 'Tipul de job :type aparține unui modul al platformei care este dezactivat, așa că nu poate rula.',
+        'migrate'               => [
+            'nothing-pending' => 'Nu mai există fișiere urmărite pe discul public.',
+            'pending-heading' => 'Fișiere care sunt încă pe discul public (rulați din nou cu --move pentru a le muta):',
+            'moved'           => 'S-au mutat :count fișier(e) pe discul privat.',
+            'failed-heading'  => 'Nu s-au putut muta :count fișier(e) și au rămas pe discul public:',
+        ],
     ],
 ];

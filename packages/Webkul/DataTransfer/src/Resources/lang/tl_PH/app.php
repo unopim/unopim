@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
         'trailing-rows-ignored' => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
         'module-disabled'       => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
+        'migrate'               => [
+            'nothing-pending' => 'Wala nang natitirang na-track na file sa pampublikong disk.',
+            'pending-heading' => 'Mga file na nasa pampublikong disk pa rin (patakbuhin muli gamit ang --move para ilipat ang mga ito):',
+            'moved'           => 'Inilipat ang :count file sa pribadong disk.',
+            'failed-heading'  => 'Hindi na-ilipat ang :count file at nanatili sa pampublikong disk:',
+        ],
     ],
 ];

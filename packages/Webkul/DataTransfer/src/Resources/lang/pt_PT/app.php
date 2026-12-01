@@ -324,5 +324,11 @@ return [
         'stopped'               => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
         'trailing-rows-ignored' => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
         'module-disabled'       => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, pelo que não pode ser executado.',
+        'migrate'               => [
+            'nothing-pending' => 'Já não existem ficheiros monitorizados no disco público.',
+            'pending-heading' => 'Ficheiros ainda no disco público (execute novamente com --move para os migrar):',
+            'moved'           => ':count ficheiro(s) movido(s) para o disco privado.',
+            'failed-heading'  => 'Não foi possível mover :count ficheiro(s), que permaneceram no disco público:',
+        ],
     ],
 ];

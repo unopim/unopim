@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
         'trailing-rows-ignored' => 'Le righe a partire dalla riga :row non hanno alcun valore nelle colonne :columns e sono state ignorate.',
         'module-disabled'       => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
+        'migrate'               => [
+            'nothing-pending' => 'Non ci sono più file monitorati sul disco pubblico.',
+            'pending-heading' => 'File ancora presenti sul disco pubblico (rieseguire con --move per spostarli):',
+            'moved'           => ':count file spostati sul disco privato.',
+            'failed-heading'  => 'Impossibile spostare :count file, rimasti sul disco pubblico:',
+        ],
     ],
 ];

@@ -324,5 +324,11 @@ return [
         'stopped'               => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
         'trailing-rows-ignored' => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
         'module-disabled'       => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
+        'migrate'               => [
+            'nothing-pending' => 'No queden fitxers rastrejats al disc públic.',
+            'pending-heading' => 'Fitxers que encara són al disc públic (torneu a executar amb --move per migrar-los):',
+            'moved'           => 'S\'han mogut :count fitxer(s) al disc privat.',
+            'failed-heading'  => 'No s\'han pogut moure :count fitxer(s) i han quedat al disc públic:',
+        ],
     ],
 ];

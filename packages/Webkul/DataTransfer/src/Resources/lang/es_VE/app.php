@@ -324,5 +324,11 @@ return [
         'stopped'               => 'La importación se detuvo tras la validación con :count errores. No se importó ninguna fila.',
         'trailing-rows-ignored' => 'Las filas a partir de la fila :row no tienen ningún valor en las columnas :columns y fueron ignoradas.',
         'module-disabled'       => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
+        'migrate'               => [
+            'nothing-pending' => 'No quedan archivos rastreados en el disco público.',
+            'pending-heading' => 'Archivos que aún están en el disco público (vuelva a ejecutar con --move para migrarlos):',
+            'moved'           => 'Se movieron :count archivo(s) al disco privado.',
+            'failed-heading'  => 'No se pudieron mover :count archivo(s) y permanecieron en el disco público:',
+        ],
     ],
 ];
