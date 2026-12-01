@@ -160,12 +160,6 @@ it('honours the with_calculated query parameter on the product endpoints', funct
 it('passes a null values block through untouched', function (): void {
     app(AttributeRegistry::class)->flush();
 
-    /*
-     * A product's `values` may legitimately be null and the API has always
-     * carried that through. Coercing it to an array here would change the
-     * payload shape for every catalogue that does not use the feature — which
-     * is exactly what an earlier version of this code did.
-     */
     $family = AttributeFamily::factory()->create(['code' => 'fam_'.Str::random(6)]);
 
     $product = Product::create([

@@ -17,10 +17,16 @@ use Webkul\CalculatedAttribute\Services\FormulaValidator;
  */
 class FormulaReference
 {
+    /**
+     * Create the view composer.
+     */
     public function __construct(
         private readonly FormulaFunctions $functions,
     ) {}
 
+    /**
+     * Hand the function and variable reference to the formula editor.
+     */
     public function compose(View $view): void
     {
         $names = $this->functions->names();

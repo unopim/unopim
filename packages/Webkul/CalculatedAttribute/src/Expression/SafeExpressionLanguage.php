@@ -21,6 +21,9 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
  */
 class SafeExpressionLanguage extends ExpressionLanguage
 {
+    /**
+     * Create the expression language with only the whitelisted functions.
+     */
     public function __construct(FormulaFunctions $functions)
     {
         parent::__construct(null, [$functions]);

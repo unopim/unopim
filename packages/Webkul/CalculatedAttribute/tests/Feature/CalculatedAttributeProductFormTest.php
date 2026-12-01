@@ -114,14 +114,6 @@ it('keeps the calculated field out of the values the form submits', function ():
         ->assertOk()
         ->getContent();
 
-    /*
-     * A read-only input is still submitted by the browser, so the guarantee
-     * that a derived value is never persisted is that no control carries a name
-     * inside the form's `values` wrapper. Asserted against form controls
-     * specifically, not the whole page: the core template also prints the field
-     * name into the label's `for` attribute and into the validation-error
-     * binding, and neither of those submits a value.
-     */
     $submittable = preg_match(
         '/<(?:input|textarea|select)[^>]*name="'.preg_quote('values[common]['.$fixture['calculatedCode'].']', '/').'"/',
         $content

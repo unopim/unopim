@@ -97,9 +97,5 @@ it('reads a product\'s own categories and their ancestors, not the whole tree', 
     $loaded = (new ReflectionClass($resolver))->getProperty('byId');
     $loaded->setAccessible(true);
 
-    /*
-     * The child, its parent and the technical root — and none of the siblings,
-     * which is the difference between this and reading the whole table.
-     */
     expect($loaded->getValue($resolver))->toHaveCount(3);
 });
