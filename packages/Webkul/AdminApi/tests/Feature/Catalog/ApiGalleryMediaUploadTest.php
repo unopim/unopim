@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController;
@@ -428,4 +430,47 @@ it('keeps a stored gallery entry whose name holds a comma as one entry when appe
     expect($stored)->toHaveCount(2)
         ->and($stored[0])->toBe('product/existing/red,blue.png')
         ->and(apiGalleryUploadedNames([$stored[1]], 'product/'.$this->product->id.'/'.$gallery->code))->toBe(['two.png']);
+});
+
+it('sizes the stored gallery files before locking the product and only the new upload inside the lock', function (): void {
+    $gallery = apiGalleryMediaAttribute('gallery');
+
+    $stored = ['product/existing/one.png', 'product/existing/two.png'];
+
+    foreach ($stored as $path) {
+        Storage::put($path, 'x');
+    }
+
+    apiGalleryStoreValue($this->product, $gallery->code, $stored);
+
+    $fake = Storage::disk();
+    $baseLevel = DB::transactionLevel();
+
+    $recorder = new class($fake->getDriver(), $fake->getAdapter(), $fake->getConfig()) extends FilesystemAdapter
+    {
+        /** @var array<int, string> */
+        public array $sizedWhileLocked = [];
+
+        public int $baseLevel = 0;
+
+        /**
+         * Record the files sized inside the upload transaction.
+         */
+        public function size($path): int
+        {
+            if (DB::transactionLevel() > $this->baseLevel) {
+                $this->sizedWhileLocked[] = $path;
+            }
+
+            return parent::size($path);
+        }
+    };
+
+    $recorder->baseLevel = $baseLevel;
+
+    Storage::set(config('filesystems.default'), $recorder);
+
+    apiGalleryUploadMedia($this->product->sku, $gallery->code, ['third.png']);
+
+    expect(apiGalleryUploadedNames($recorder->sizedWhileLocked, 'product/'.$this->product->id.'/'.$gallery->code))->toBe(['third.png']);
 });
