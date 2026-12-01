@@ -11,6 +11,8 @@ use Webkul\AiAgent\Services\ServedModelCatalog;
 use Webkul\Core\RequestMemo;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
+use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
 
 /**
  * Build an unsaved platform with the given attributes.
@@ -99,6 +101,44 @@ function runGenerateImageTool(ChatContext $context): array
     setImageGenerationConfig('general.magic_ai.image_generation.ai_model', '');
 
     $answer = (new GenerateImage)->register($context)->handle(new Request(['prompt' => 'A red coffee mug on a white background']));
+
+    return json_decode($answer, true, 512, JSON_THROW_ON_ERROR);
+}
+
+/**
+ * Run the edit_image tool on a product with an uploaded source image and decode its answer.
+ *
+ * @return array<string, mixed>
+ */
+function runEditImageTool(ChatContext $context, ?EditImage $tool = null): array
+{
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '0');
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', '');
+
+    $product = Product::factory()->simple()->create();
+
+    $source = tempnam(sys_get_temp_dir(), 'edit-source').'.png';
+    imagepng(imagecreatetruecolor(4, 4), $source);
+
+    $context = new ChatContext(
+        message: $context->message,
+        history: [],
+        productId: null,
+        productSku: null,
+        productName: null,
+        locale: $context->locale,
+        channel: $context->channel,
+        platform: $context->platform,
+        model: $context->model,
+        uploadedImagePaths: [$source],
+        user: $context->user,
+    );
+
+    try {
+        $answer = ($tool ?? new EditImage)->register($context)->handle(new Request(['sku' => $product->sku, 'instruction' => 'Make the background white']));
+    } finally {
+        @unlink($source);
+    }
 
     return json_decode($answer, true, 512, JSON_THROW_ON_ERROR);
 }
@@ -328,4 +368,63 @@ it('reports a platform without an image model without asking the provider again'
     expect($result['error'])->toBe(trans('ai-agent::app.common.no-image-model', ['platform' => (string) $context->platform->label]));
 
     Image::assertNothingGenerated();
+});
+
+it('keeps the served models cached when attaching the generated image fails', function (): void {
+    Image::fake();
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000, 'gpt-image-2' => 1770000000], 0);
+
+    $this->mock(ProductRepository::class, function (MockInterface $mock): void {
+        $mock->shouldReceive('findOneByField')->andThrow(new RuntimeException('Database is read only.'));
+    });
+
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '0');
+    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', '');
+
+    $answer = (new GenerateImage)->register(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']))
+        ->handle(new Request(['prompt' => 'A red coffee mug', 'sku' => 'any-sku']));
+
+    expect(json_decode($answer, true)['error'])->toBe('Image generation failed: Database is read only.');
+});
+
+it('reports the image model it edited with and keeps the served models cached', function (): void {
+    Image::fake();
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000, 'gpt-image-2' => 1770000000], 0);
+
+    $result = runEditImageTool(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']));
+
+    @unlink(storage_path('app/public/ai-agent/edited/'.basename((string) $result['result']['download_url'])));
+
+    expect($result['result']['edited'])->toBeTrue()
+        ->and($result['result']['model'])->toBe('gpt-image-2');
+
+    Image::assertGenerated(fn (): bool => true);
+});
+
+it('forgets the served models when the provider rejects the edit call', function (): void {
+    Image::fake(fn (): never => throw new RuntimeException('The model gpt-image-2 does not exist.'));
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000, 'gpt-image-2' => 1770000000], 1);
+
+    $result = runEditImageTool(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']));
+
+    expect($result['error'])->toBe('Image editing failed: The model gpt-image-2 does not exist.');
+});
+
+it('keeps the served models cached when saving the edited image fails', function (): void {
+    Image::fake();
+    expectServedImageModelsForgotten(['gpt-4o' => 1715000000, 'gpt-image-2' => 1770000000], 0);
+
+    $tool = new class extends EditImage
+    {
+        public function saveToProduct($product, $attribute, int $imageIndex, string $scope, string $tempPath, $repo): array
+        {
+            @unlink($tempPath);
+
+            throw new RuntimeException('Disk is full.');
+        }
+    };
+
+    $result = runEditImageTool(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']), $tool);
+
+    expect($result['error'])->toBe('Image editing failed: Disk is full.');
 });

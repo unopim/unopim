@@ -79,13 +79,13 @@ class GenerateImage implements PimTool
                     return json_encode(['error' => $e->getMessage()]);
                 }
 
-                try {
-                    $sizeMap = [
-                        '1024x1024' => '1:1',
-                        '1024x1792' => '2:3',
-                        '1792x1024' => '3:2',
-                    ];
+                $sizeMap = [
+                    '1024x1024' => '1:1',
+                    '1024x1792' => '2:3',
+                    '1792x1024' => '3:2',
+                ];
 
+                try {
                     $response = ScopedProviderConfig::run(
                         $aiProvider->configKey(),
                         $platform->providerOverrides(),
@@ -97,7 +97,13 @@ class GenerateImage implements PimTool
                                 model: $imageModel,
                             ),
                     );
+                } catch (\Throwable $e) {
+                    resolve(ImageModelResolver::class)->forgetServedModels($platform);
 
+                    return json_encode(['error' => 'Image generation failed: '.$e->getMessage()]);
+                }
+
+                try {
                     if (empty($response->images)) {
                         return json_encode(['error' => 'Image generation returned no images.']);
                     }
@@ -165,8 +171,6 @@ class GenerateImage implements PimTool
                         'product_url'  => $result['product_url'] ?? null,
                     ]);
                 } catch (\Throwable $e) {
-                    resolve(ImageModelResolver::class)->forgetServedModels($platform);
-
                     return json_encode(['error' => 'Image generation failed: '.$e->getMessage()]);
                 }
             }
