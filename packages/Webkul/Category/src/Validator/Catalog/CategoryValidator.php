@@ -66,6 +66,11 @@ class CategoryValidator extends FieldValidator
             return $unknownFieldsValidate;
         }
 
+        $fieldScopeValidate = $this->fieldScopeValidate($requestData);
+        if ($fieldScopeValidate instanceof \Illuminate\Contracts\Validation\Validator && $fieldScopeValidate->fails()) {
+            return $fieldScopeValidate;
+        }
+
         $inputFieldsValidate = $this->inputFieldValidate($requestData, $id);
         if ($inputFieldsValidate instanceof \Illuminate\Contracts\Validation\Validator && $inputFieldsValidate->fails()) {
             return $inputFieldsValidate;
@@ -123,6 +128,59 @@ class CategoryValidator extends FieldValidator
         }
 
         return [];
+    }
+
+    /**
+     * Rejects fields sent under the wrong scope: a locale specific field under "common" or a common field under "locale_specific".
+     *
+     * Such values skip the scope-keyed validation rules and HTML purification, and are never read back by the admin.
+     *
+     * @return array|\Illuminate\Contracts\Validation\Validator
+     */
+    protected function fieldScopeValidate(array $requestData)
+    {
+        $additionalData = $requestData['additional_data'] ?? null;
+
+        if (! is_array($additionalData)) {
+            return [];
+        }
+
+        $commonCodes = is_array($additionalData['common'] ?? null) ? array_keys($additionalData['common']) : [];
+
+        $localeCodes = [];
+
+        foreach ((array) ($additionalData['locale_specific'] ?? []) as $values) {
+            $localeCodes = array_merge($localeCodes, is_array($values) ? array_keys($values) : []);
+        }
+
+        $localeCodes = array_unique($localeCodes);
+
+        if ($commonCodes === [] && $localeCodes === []) {
+            return [];
+        }
+
+        $perLocale = $this->getCategoryFields(array_unique(array_merge($commonCodes, $localeCodes)))
+            ->pluck('value_per_locale', 'code');
+
+        $misplacedLocaleFields = array_filter($commonCodes, fn (int|string $code): bool => (bool) $perLocale->get($code));
+        $misplacedCommonFields = array_filter($localeCodes, fn (int|string $code): bool => $perLocale->has($code) && ! $perLocale->get($code));
+
+        if ($misplacedLocaleFields === [] && $misplacedCommonFields === []) {
+            return [];
+        }
+
+        $validator = Validator::make([], []);
+        $validator->after(function ($validator) use ($misplacedLocaleFields, $misplacedCommonFields): void {
+            if ($misplacedLocaleFields !== []) {
+                $validator->errors()->add('additional_data', trans('admin::app.catalog.categories.locale-specific-fields', ['fields' => implode(', ', $misplacedLocaleFields)]));
+            }
+
+            if ($misplacedCommonFields !== []) {
+                $validator->errors()->add('additional_data', trans('admin::app.catalog.categories.common-fields', ['fields' => implode(', ', $misplacedCommonFields)]));
+            }
+        });
+
+        return $validator;
     }
 
     /**
