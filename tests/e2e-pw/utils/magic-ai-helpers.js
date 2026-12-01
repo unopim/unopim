@@ -105,8 +105,32 @@ const ensureMagicAITranslationEnabled = (page) => setMagicAISection(page, 'trans
  */
 const ensureMagicAITranslationDisabled = (page) => setMagicAISection(page, 'translation', false);
 
+/**
+ * Pick a source and a target channel on the Magic AI settings page, without
+ * saving, so the Source Locale and Target Locales fields appear. They stay
+ * hidden until their channel is chosen. A channel already chosen is kept.
+ */
+async function revealTranslationLocaleFields(page) {
+  const fields = [
+    ['general[magic_ai][translation][source_channel]', 'general[magic_ai][translation][source_locale]'],
+    ['general[magic_ai][translation][target_channel]', 'general[magic_ai][translation][target_locale]'],
+  ];
+
+  for (const [channelName, localeName] of fields) {
+    const channel = page.locator(`[id="${channelName}"]`);
+
+    if ((await channel.locator('.multiselect__single').count()) === 0) {
+      await channel.getByRole('combobox').click();
+      await channel.getByRole('option').first().click();
+    }
+
+    await expect(page.locator(`[id="${localeName}"]`)).toBeVisible();
+  }
+}
+
 module.exports = {
   ensureAiPlatform,
+  revealTranslationLocaleFields,
   ensureMagicAITextEnabled,
   ensureMagicAITranslationEnabled,
   ensureMagicAITranslationDisabled,

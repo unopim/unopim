@@ -19,6 +19,7 @@ const {
   ensureMagicAITextEnabled,
   ensureMagicAITranslationEnabled,
   ensureMagicAITranslationDisabled,
+  revealTranslationLocaleFields,
 } = require('../../utils/magic-ai-helpers');
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
@@ -223,9 +224,11 @@ test('2.5 - Verify Translation section fields', async ({ adminPage }) => {
   await expect(adminPage.locator('#app').getByText('Replace Existing Value')).toBeVisible();
   await expect(adminPage.locator('#app').getByText('Source Channel')).toBeVisible();
   await expect(adminPage.locator('#app').getByText('Target Channel')).toBeVisible();
+  await expect(adminPage.locator('#app').getByText('Translation Model')).toBeVisible();
+
+  await revealTranslationLocaleFields(adminPage);
   await expect(adminPage.locator('#app').getByText('Source Locale')).toBeVisible();
   await expect(adminPage.locator('#app').getByText('Target Locales')).toBeVisible();
-  await expect(adminPage.locator('#app').getByText('Translation Model')).toBeVisible();
 });
 
 test('2.6 - Verify platform dropdown shows OpenAI platform on config page', async ({ adminPage }) => {
