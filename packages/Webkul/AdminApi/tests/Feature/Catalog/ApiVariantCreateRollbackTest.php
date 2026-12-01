@@ -8,6 +8,7 @@ use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
+use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
 
 uses(DatabaseTransactions::class);
@@ -211,13 +212,33 @@ it('rolls back a configurable product whose variant cannot be created', function
     $this->assertDatabaseMissing('products', ['sku' => 'vrb-config-rollback']);
 });
 
+it('rolls back the configurable product when its variant fails after the parent insert', function (): void {
+    $announced = apiVariantRollbackAnnouncedSkus();
+
+    Product::created(function (Product $product): void {
+        if ($product->sku === 'vrb-after-insert-variant') {
+            throw new RuntimeException('The variant insert failed after the parent was saved.');
+        }
+    });
+
+    $response = $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload(apiVariantRollbackConfigurableFamily(), 'vrb-after-insert-parent', 'vrb-after-insert-variant'));
+
+    expect($response->isSuccessful())->toBeFalse()
+        ->and($announced->getArrayCopy())->not->toContain('vrb-after-insert-parent');
+
+    $this->assertDatabaseMissing('products', ['sku' => 'vrb-after-insert-parent']);
+    $this->assertDatabaseMissing('products', ['sku' => 'vrb-after-insert-variant']);
+});
+
 it('creates the configurable product when the rejected request is retried with a free variant sku', function (): void {
     Product::factory()->simple()->create(['sku' => 'vrb-taken-retry', 'values' => ['common' => ['sku' => 'vrb-taken-retry']]]);
 
     $family = apiVariantRollbackConfigurableFamily();
 
     $this->withHeaders($this->headers)
-        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-config-retry', 'vrb-taken-retry'));
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-config-retry', 'vrb-taken-retry'))
+        ->assertStatus(422);
 
     $this->withHeaders($this->headers)
         ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-config-retry', 'vrb-free-variant'))
@@ -278,7 +299,7 @@ it('rolls back a configurable product update that fails after the parent is save
     });
 
     $response = $this->withHeaders($this->headers)
-        ->json('PUT', route('admin.api.configrable_products.update', ['code' => 'vrb-update-parent']), [
+        ->json('PUT', route('admin.api.configurable_products.update', ['code' => 'vrb-update-parent']), [
             'status' => false,
             'parent' => null,
             'family' => $family->code,
@@ -288,3 +309,97 @@ it('rolls back a configurable product update that fails after the parent is save
     expect($response->isSuccessful())->toBeFalse()
         ->and($parent->fresh()->status)->toBeTrue();
 });
+
+it('refuses a variant under an existing product from a key that may only create products', function (): void {
+    $family = apiVariantRollbackConfigurableFamily();
+
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-scope-parent', 'vrb-scope-first'))
+        ->assertCreated();
+
+    $configurableAttributes = $family->getConfigurableAttributes();
+    $first = $configurableAttributes->first();
+    $second = $configurableAttributes->skip(1)->first();
+
+    $payload = [
+        'parent'  => 'vrb-scope-parent',
+        'family'  => $family->code,
+        'values'  => ['common' => ['sku' => 'vrb-scope-leaf']],
+        'variant' => ['attributes' => [$first->code => $first->options->last()->code, $second->code => $second->options->last()->code]],
+    ];
+
+    app('auth')->forgetGuards();
+
+    $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create']))
+        ->json('POST', route('admin.api.products.store'), $payload)
+        ->assertForbidden();
+
+    $this->assertDatabaseMissing('products', ['sku' => 'vrb-scope-leaf']);
+
+    app('auth')->forgetGuards();
+
+    $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create', 'api.catalog.products.edit']))
+        ->json('POST', route('admin.api.products.store'), $payload)
+        ->assertCreated();
+
+    expect(Product::where('sku', 'vrb-scope-leaf')->value('parent_id'))->toBe(Product::where('sku', 'vrb-scope-parent')->value('id'));
+});
+
+it('still lets a create only key create a product without a parent', function (): void {
+    $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create']))
+        ->json('POST', route('admin.api.products.store'), [
+            'family' => apiVariantRollbackConfigurableFamily()->code,
+            'values' => ['common' => ['sku' => 'vrb-scope-plain']],
+        ])
+        ->assertCreated();
+});
+
+it('rolls back a product update that fails after the row is saved', function (string $method, string $routeName, string $type): void {
+    $family = apiVariantRollbackConfigurableFamily();
+
+    if ($type === 'configurable') {
+        $this->withHeaders($this->headers)
+            ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-save-unit', 'vrb-save-unit-variant'))
+            ->assertCreated();
+    } else {
+        $this->withHeaders($this->headers)
+            ->json('POST', route('admin.api.products.store'), ['family' => $family->code, 'values' => ['common' => ['sku' => 'vrb-save-unit']]])
+            ->assertCreated();
+    }
+
+    $product = Product::where('sku', 'vrb-save-unit')->sole();
+    $product->update(['status' => 1]);
+
+    $announced = new ArrayObject;
+    Event::listen('catalog.product.update.after', function ($updated) use ($announced): void {
+        $announced[] = $updated->sku ?? null;
+    });
+
+    $rowSaved = new ArrayObject;
+
+    Product::updated(function (Product $updated) use ($rowSaved): void {
+        if ($updated->sku === 'vrb-save-unit') {
+            $rowSaved[] = true;
+        }
+    });
+
+    app()->resolving(ProductAssociationRepository::class, function () use ($rowSaved): void {
+        if (count($rowSaved) > 0) {
+            throw new RuntimeException('The association sync failed after the row was saved.');
+        }
+    });
+
+    $payload = $method === 'PUT'
+        ? ['status' => false, 'family' => $family->code, 'values' => ['common' => ['sku' => 'vrb-save-unit']]]
+        : ['status' => false];
+
+    $response = $this->withHeaders($this->headers)->json($method, route($routeName, ['vrb-save-unit']), $payload);
+
+    expect($response->isSuccessful())->toBeFalse()
+        ->and($product->fresh()->status)->toBeTrue()
+        ->and($announced->getArrayCopy())->toBe([]);
+})->with([
+    'simple PUT'         => ['PUT', 'admin.api.products.update', 'simple'],
+    'simple PATCH'       => ['PATCH', 'admin.api.products.patch', 'simple'],
+    'configurable PATCH' => ['PATCH', 'admin.api.configurable_products.patch', 'configurable'],
+]);

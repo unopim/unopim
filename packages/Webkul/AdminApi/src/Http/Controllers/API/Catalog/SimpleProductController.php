@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\AdminApi\ApiDataSource\Catalog\SimpleProductDataSource;
+use Webkul\AdminApi\Http\Middleware\ScopeMiddleware;
 use Webkul\AdminApi\Http\Requests\Catalog\PartialUpdateSimpleProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreSimpleProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateSimpleProductRequest;
@@ -79,6 +80,10 @@ class SimpleProductController extends ProductController
             'variant',
             'associations',
         ]);
+
+        if (! empty($data['parent']) && ! resolve(ScopeMiddleware::class)->hasPermission('api.catalog.products.edit')) {
+            return response()->json(['error' => 'This action is unauthorized'], Response::HTTP_FORBIDDEN);
+        }
 
         try {
             $family = $this->findFamilyOr404($data['family']);
@@ -161,9 +166,11 @@ class SimpleProductController extends ProductController
                 return $this->validateErrorResponse($e->validator->errors()->messages());
             }
 
-            Event::dispatch('catalog.product.update.before', $id);
+            $this->persistProductAsOneUnit(function () use ($data, $product, $id): Product {
+                Event::dispatch('catalog.product.update.before', $id);
 
-            $this->updateProduct($data, $product);
+                return $this->updateProduct($data, $product);
+            });
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.update-success'),
@@ -193,9 +200,11 @@ class SimpleProductController extends ProductController
                 $this->valuesValidator->validateOnlyExistingSectionData(data: $data[AbstractType::PRODUCT_VALUES_KEY], productId: $product->id);
             }
 
-            Event::dispatch('catalog.product.update.before', $product->id);
+            $this->persistProductAsOneUnit(function () use ($data, $product): Product {
+                Event::dispatch('catalog.product.update.before', $product->id);
 
-            $this->patchProduct($product, $data);
+                return $this->patchProduct($product, $data);
+            });
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.update-success'),

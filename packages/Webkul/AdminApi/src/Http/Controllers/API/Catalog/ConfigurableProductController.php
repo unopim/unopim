@@ -324,9 +324,11 @@ class ConfigurableProductController extends ProductController
                 $this->valuesValidator->validateOnlyExistingSectionData(data: $data[AbstractType::PRODUCT_VALUES_KEY], productId: $product->id);
             }
 
-            Event::dispatch('catalog.product.update.before', $product->id);
+            $this->persistProductAsOneUnit(function () use ($data, $product): Product {
+                Event::dispatch('catalog.product.update.before', $product->id);
 
-            $this->patchProduct($product, $data);
+                return $this->patchProduct($product, $data);
+            });
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.update-success'),
