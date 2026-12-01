@@ -145,25 +145,35 @@ class InstallerController extends Controller
     }
 
     /**
-     * Reject an admin password that opens or closes with whitespace, before
-     * any install state is written.
+     * Validate the administrator name, email and password before any install
+     * state is written.
      *
-     * Every other password entry point (user forms, account settings, reset)
-     * applies the same rule, and the login page strips a leading space on the
-     * assumption that no stored password starts with one — so the installer
-     * must never mint the account that breaks that assumption.
+     * The password must not open or close with whitespace: every other password
+     * entry point (user forms, account settings, reset) applies the same rule,
+     * and the login page strips a leading space on the assumption that no
+     * stored password starts with one — so the installer must never mint the
+     * account that breaks that assumption.
+     *
+     * @param  string  $prefix  Payload key prefix, e.g. 'admin.' for nested payloads.
      */
-    protected function validateAdminPassword(array $payload, string $attribute): ?JsonResponse
+    protected function validateAdminCredentials(array $payload, string $prefix = ''): ?JsonResponse
     {
+        $passwordMin = (int) config('admin.auth.password_min', 8) ?: 8;
+        $label = fn (string $key): string => trans('installer::app.installer.index.create-administrator.'.$key);
+
         $validator = Validator::make($payload, [
-            $attribute => ['nullable', 'string', new PasswordWithoutSurroundingWhitespace],
+            $prefix.'admin'    => ['required', 'string', 'max:191', 'regex:/^[^<>&"]+$/u'],
+            $prefix.'email'    => ['required', 'string', 'email:rfc', 'max:191', 'regex:/@[^@\s]+\.[^@\s]+$/'],
+            $prefix.'password' => ['required', 'string', 'min:'.$passwordMin, 'max:72', new PasswordWithoutSurroundingWhitespace],
         ], [], [
-            $attribute => trans('installer::app.installer.index.create-administrator.password'),
+            $prefix.'admin'    => $label('admin'),
+            $prefix.'email'    => $label('email'),
+            $prefix.'password' => $label('password'),
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'error'  => $validator->errors()->first($attribute),
+                'error'  => $validator->errors()->first(),
                 'errors' => $validator->errors()->toArray(),
             ], 422);
         }
@@ -404,7 +414,7 @@ class InstallerController extends Controller
         // Only ever promote the seeder's freshly-created default admin.
         $this->abortUnlessAdminIsFreshlySeeded();
 
-        if (($invalid = $this->validateAdminPassword(request()->all(), 'password')) instanceof JsonResponse) {
+        if (($invalid = $this->validateAdminCredentials(request()->all())) instanceof JsonResponse) {
             return $invalid;
         }
 
@@ -492,7 +502,7 @@ class InstallerController extends Controller
 
         $payload = $request->all();
 
-        if (($invalid = $this->validateAdminPassword($payload, 'admin.password')) instanceof JsonResponse) {
+        if (($invalid = $this->validateAdminCredentials($payload, 'admin.')) instanceof JsonResponse) {
             return $invalid;
         }
 
@@ -541,12 +551,53 @@ class InstallerController extends Controller
     }
 
     /**
+     * Delete the transient installer state file (it holds the admin password
+     * in plaintext). Idempotent; a failed delete is reported rather than hidden.
+     *
+     * @return bool True when the file is gone, false when it could not be deleted.
+     */
+    protected function deleteInstallerState(string $path): bool
+    {
+        if (! file_exists($path)) {
+            return true;
+        }
+
+        if (! @unlink($path) && file_exists($path)) {
+            report(new \RuntimeException("Could not delete installer state file [{$path}]; remove it manually, it contains the admin password."));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Path of the transient installer state file written by prepareInstall and
      * consumed (then deleted) by processInstall.
      */
     protected function installerStatePath(): string
     {
         return storage_path('app/installer-state.json');
+    }
+
+    /**
+     * Prepare the process for a long-running, live-streamed response.
+     */
+    protected function prepareStreamOutput(): void
+    {
+        // Best effort for shared hosting: lift the execution-time limit and
+        // keep running even if the browser disconnects mid-install.
+        @set_time_limit(0);
+        @ignore_user_abort(true);
+
+        // Disable output buffering/compression so the terminal streams live
+        // where the host permits; the install still completes if it buffers.
+        @ini_set('zlib.output_compression', '0');
+        @ini_set('output_buffering', '0');
+        while (ob_get_level() > 0) {
+            @ob_end_flush();
+        }
+        @ob_implicit_flush(true);
     }
 
     /**
@@ -602,19 +653,7 @@ class InstallerController extends Controller
                 }
             };
 
-            // Best effort for shared hosting: lift the execution-time limit and
-            // keep running even if the browser disconnects mid-install.
-            @set_time_limit(0);
-            @ignore_user_abort(true);
-
-            // Disable output buffering/compression so the terminal streams live
-            // where the host permits; the install still completes if it buffers.
-            @ini_set('zlib.output_compression', '0');
-            @ini_set('output_buffering', '0');
-            while (ob_get_level() > 0) {
-                @ob_end_flush();
-            }
-            @ob_implicit_flush(true);
+            $this->prepareStreamOutput();
 
             // Once the admin is committed, a later failure must still seal the
             // installer so the half-completed install cannot be re-driven.
@@ -665,6 +704,11 @@ class InstallerController extends Controller
                 $emit(trans('installer::app.installer.index.terminal.creating-admin'));
                 $this->createAdminFromSession($admin);
                 $administratorCreated = true;
+
+                if (! $this->deleteInstallerState($statePath)) {
+                    $emit(trans('installer::app.installer.index.terminal.state-file-not-deleted', ['path' => $statePath]));
+                }
+
                 $emit(trans('installer::app.installer.index.terminal.admin-created'));
 
                 // e. Sample data (optional)
@@ -716,9 +760,7 @@ class InstallerController extends Controller
                 @ob_flush();
                 @flush();
             } finally {
-                // Always remove the transient state file — it holds the admin
-                // password — whatever the outcome of the stream.
-                @unlink($statePath);
+                $this->deleteInstallerState($statePath);
             }
         });
 
