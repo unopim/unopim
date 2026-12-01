@@ -39,6 +39,30 @@ it('stores a password-type setting encrypted and reads it back in plain text', f
         ->and(readPasswordConfig())->toBe('smtp-secret');
 });
 
+it('keeps the stored ciphertext and adds no history row when the same secret is saved again', function (string $resubmitted): void {
+    app(CoreConfigRepository::class)->create([
+        'emails' => ['configure' => ['email_settings' => ['mail_password' => 'smtp-secret']]],
+    ]);
+
+    $stored = storedPasswordConfig();
+
+    $config = CoreConfig::query()->where('code', passwordConfigCode())->first();
+
+    $audits = $config->audits()->count();
+
+    resolve(RequestMemo::class)->forget('core_config.');
+
+    app(CoreConfigRepository::class)->create([
+        'emails' => ['configure' => ['email_settings' => ['mail_password' => $resubmitted]]],
+    ]);
+
+    expect(storedPasswordConfig())->toBe($stored)
+        ->and($config->fresh()->audits()->count())->toBe($audits);
+})->with([
+    'masked value posted back' => '********',
+    'same secret typed again'  => 'smtp-secret',
+]);
+
 it('keeps an empty password-type setting empty', function (): void {
     app(CoreConfigRepository::class)->create([
         'emails' => ['configure' => ['email_settings' => ['mail_password' => '']]],

@@ -29,6 +29,14 @@ function oidcIssuer(): string
     return 'https://idp.example.test/application/o/unopim/';
 }
 
+/**
+ * Stored identifier of an admin linked to the test issuer's subject.
+ */
+function oidcSubject(string $subject): string
+{
+    return OidcProvider::subjectIdentifier(oidcIssuer(), $subject);
+}
+
 function oidcIdpUrl(string $path): string
 {
     return 'https://idp.example.test/application/o/'.$path;
@@ -200,7 +208,7 @@ function oidcAssertRejected(TestResponse $response): void
 }
 
 it('logs in an admin already linked by subject id', function (): void {
-    $admin = oidcAdmin(['email' => 'renamed@example.com', 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['email' => 'renamed@example.com', 'sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     oidcFakeIdp();
 
@@ -219,7 +227,7 @@ it('links an existing admin by verified email on first sign in', function (): vo
     $this->assertAuthenticatedAs($admin, 'admin');
 
     expect($admin->fresh()->sso_provider)->toBe('oidc')
-        ->and($admin->fresh()->sso_identifier)->toBe('subject-1');
+        ->and($admin->fresh()->sso_identifier)->toBe(oidcSubject('subject-1'));
 });
 
 it('sends the code with the pkce verifier and the client secret in the body', function (): void {
@@ -289,7 +297,7 @@ it('builds the authorization request from discovery with pkce, nonce and openid 
 });
 
 it('signs in straight from the identity provider app tile without visiting the login page', function (): void {
-    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     $nonce = null;
 
@@ -343,7 +351,7 @@ it('refuses an issuer that does not use https', function (): void {
 });
 
 it('refuses a discovery document advertising an endpoint that is not https', function (string $endpoint): void {
-    oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     oidcFakeIdp(options: ['discovery' => [$endpoint => 'http://idp.example.test/application/o/'.$endpoint.'/']]);
 
@@ -356,7 +364,7 @@ it('refuses a discovery document advertising an endpoint that is not https', fun
 })->with(['authorization_endpoint', 'token_endpoint', 'jwks_uri', 'userinfo_endpoint', 'end_session_endpoint']);
 
 it('does not follow a redirect from the token endpoint', function (): void {
-    oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     Http::fake([
         oidcIssuer().'.well-known/openid-configuration' => Http::response(oidcDiscovery()),
@@ -542,7 +550,7 @@ it('never links an existing admin by an unverified email', function (): void {
 });
 
 it('lets an admin already linked by subject id in with an unverified email once the switch is off', function (): void {
-    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     oidcConfigure(['require_verified_email' => false]);
 
@@ -571,13 +579,13 @@ it('provisions an unverified email once the switch is off', function (): void {
 });
 
 it('refuses to hijack an admin linked to a different subject through its email', function (): void {
-    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'original-subject']);
+    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('original-subject')]);
 
     oidcFakeIdp();
 
     oidcAssertRejected(oidcCallback());
 
-    expect($admin->fresh()->sso_identifier)->toBe('original-subject');
+    expect($admin->fresh()->sso_identifier)->toBe(oidcSubject('original-subject'));
 });
 
 it('refuses to re-bind an admin linked through another sso driver', function (): void {
@@ -607,14 +615,24 @@ it('never links or provisions over an admin whose email only collates with the a
     'provisioning on'  => true,
 ]);
 
-it('never treats a subject that differs only in case as the linked one', function (): void {
-    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => 'SUBJECT-1']);
+it('never matches an admin linked to the same subject of a previous issuer', function (): void {
+    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => OidcProvider::subjectIdentifier('https://old-idp.example.test/application/o/unopim/', 'subject-1')]);
 
     oidcFakeIdp();
 
     oidcAssertRejected(oidcCallback());
 
-    expect($admin->fresh()->sso_identifier)->toBe('SUBJECT-1');
+    expect($admin->fresh()->sso_identifier)->toBe(OidcProvider::subjectIdentifier('https://old-idp.example.test/application/o/unopim/', 'subject-1'));
+});
+
+it('never treats a subject that differs only in case as the linked one', function (): void {
+    $admin = oidcAdmin(['sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('SUBJECT-1')]);
+
+    oidcFakeIdp();
+
+    oidcAssertRejected(oidcCallback());
+
+    expect($admin->fresh()->sso_identifier)->toBe(oidcSubject('SUBJECT-1'));
 });
 
 it('refuses an unknown user while provisioning is off', function (): void {
@@ -654,7 +672,7 @@ it('provisions a new admin with the mapped role', function (): void {
 
     oidcCallback()->assertRedirect();
 
-    $admin = Admin::query()->where('sso_identifier', 'new-subject')->first();
+    $admin = Admin::query()->where('sso_identifier', oidcSubject('new-subject'))->first();
 
     expect($admin)->not->toBeNull()
         ->and($admin->email)->toBe('Provisioned@Example.com')
@@ -687,7 +705,7 @@ it('fires the admin create events for a provisioned admin', function (): void {
 
     oidcCallback()->assertRedirect();
 
-    expect($fired)->toBe(['before', 'after:evented-subject']);
+    expect($fired)->toBe(['before', 'after:'.oidcSubject('evented-subject')]);
 });
 
 it('syncs the mapped role on every login', function (): void {
@@ -695,7 +713,7 @@ it('syncs the mapped role on every login', function (): void {
 
     $mapped = oidcRole();
 
-    $admin = oidcAdmin(['role_id' => $previous->id, 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['role_id' => $previous->id, 'sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     oidcConfigure(['role_map' => json_encode(['pim-editors' => $mapped->name])]);
 
@@ -711,7 +729,7 @@ it('syncs the mapped role on every login', function (): void {
 it('fires the admin update events when the mapped role changes', function (): void {
     $mapped = oidcRole();
 
-    $admin = oidcAdmin(['role_id' => oidcRole()->id, 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['role_id' => oidcRole()->id, 'sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     $fired = [];
 
@@ -773,7 +791,7 @@ it('refuses every login while the role map is not valid json', function (): void
 it('keeps the last active full-access admin from being demoted by the role map', function (): void {
     $fullAccess = oidcRole('all');
 
-    $admin = oidcAdmin(['role_id' => $fullAccess->id, 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['role_id' => $fullAccess->id, 'sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     Admin::query()
         ->whereKeyNot($admin->id)
@@ -798,7 +816,7 @@ it('demotes a full-access admin when another active full-access admin remains', 
 
     oidcAdmin(['email' => 'other-admin@example.com', 'role_id' => $fullAccess->id]);
 
-    $admin = oidcAdmin(['role_id' => $fullAccess->id, 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $admin = oidcAdmin(['role_id' => $fullAccess->id, 'sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     oidcConfigure(['role_map' => json_encode(['pim-editors' => $mapped->name])]);
 
@@ -842,7 +860,7 @@ it('never links an email-matched admin whose login is refused', function (array 
 it('refuses an api user and leaves its role alone', function (): void {
     $role = oidcRole();
 
-    $apiUser = oidcAdmin(['type' => 'api', 'role_id' => $role->id, 'sso_provider' => 'oidc', 'sso_identifier' => 'subject-1']);
+    $apiUser = oidcAdmin(['type' => 'api', 'role_id' => $role->id, 'sso_provider' => 'oidc', 'sso_identifier' => oidcSubject('subject-1')]);
 
     oidcConfigure(['role_map' => json_encode(['pim-editors' => oidcRole()->name])]);
 
@@ -974,6 +992,52 @@ it('ignores environment-locked fields on save', function (): void {
     ]);
 });
 
+it('refuses saving a role map or default role that does not resolve to roles', function (array $settings): void {
+    $this->loginAsAdmin(oidcAdmin(['email' => 'settings-admin@example.com', 'use_gravatar' => false]));
+
+    oidcConfigure(['role_map' => null, 'default_role' => null]);
+
+    $this->put(route('admin.settings.system.update', 'system.oidc_sso'), [
+        'general' => ['oidc_sso' => ['settings' => $settings]],
+    ])->assertSessionHasErrors();
+
+    foreach (array_keys($settings) as $name) {
+        $this->assertDatabaseMissing('core_config', ['code' => 'general.oidc_sso.settings.'.$name]);
+    }
+})->with([
+    'role map is not json'          => [['role_map' => '{not json']],
+    'role map is a list'            => [['role_map' => '["Administrator"]']],
+    'role map names a missing role' => [['role_map' => '{"pim-editors": "No Such Role"}']],
+    'default role does not exist'   => [['default_role' => 'No Such Role']],
+]);
+
+it('saves a role map and default role that name existing roles', function (): void {
+    $role = oidcRole();
+
+    $this->loginAsAdmin(oidcAdmin(['email' => 'settings-admin@example.com', 'use_gravatar' => false]));
+
+    oidcConfigure(['role_map' => null, 'default_role' => null]);
+
+    $map = json_encode(['pim-editors' => $role->name]);
+
+    $this->put(route('admin.settings.system.update', 'system.oidc_sso'), [
+        'general' => ['oidc_sso' => ['settings' => ['role_map' => $map, 'default_role' => $role->name]]],
+    ])->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('core_config', ['code' => 'general.oidc_sso.settings.role_map', 'value' => $map]);
+
+    $this->assertDatabaseHas('core_config', ['code' => 'general.oidc_sso.settings.default_role', 'value' => $role->name]);
+});
+
+it('offers the existing roles as default role options', function (): void {
+    $role = oidcRole();
+
+    $options = app(OidcSettings::class)->roleOptions();
+
+    expect($options[0])->toBe(['title' => '—', 'value' => ''])
+        ->and($options)->toContain(['title' => $role->name, 'value' => $role->name]);
+});
+
 it('hides password sign-in and refuses password posts in sso-only mode', function (): void {
     oidcConfigure(['sso_only' => true]);
 
@@ -1018,19 +1082,34 @@ it('stores the id token in the session after an oidc login', function (): void {
 
     oidcFakeIdp($idToken);
 
-    oidcCallback()->assertSessionHas(OidcProvider::ID_TOKEN_SESSION_KEY, $idToken);
+    oidcCallback()
+        ->assertSessionHas(OidcProvider::ID_TOKEN_SESSION_KEY, $idToken)
+        ->assertSessionHas(OidcProvider::END_SESSION_SESSION_KEY, oidcIdpUrl('unopim/end-session/'));
 });
 
-it('ends the provider session on logout of an oidc session', function (): void {
+/**
+ * Session an OpenID Connect sign-in leaves behind for RP-initiated logout.
+ *
+ * @return array<string, string>
+ */
+function oidcSignedInSession(): array
+{
+    return [
+        OidcProvider::ID_TOKEN_SESSION_KEY    => 'raw-id-token',
+        OidcProvider::END_SESSION_SESSION_KEY => oidcIdpUrl('unopim/end-session/'),
+    ];
+}
+
+it('ends the provider session on logout of an oidc session without fetching discovery', function (): void {
     $admin = oidcAdmin();
 
-    oidcFakeIdp();
-
     $response = $this->actingAs($admin, 'admin')
-        ->withSession([OidcProvider::ID_TOKEN_SESSION_KEY => 'raw-id-token'])
+        ->withSession(oidcSignedInSession())
         ->delete(route('admin.session.destroy'));
 
     $this->assertGuest('admin');
+
+    Http::assertNothingSent();
 
     $location = $response->assertRedirect()->headers->get('Location');
 
@@ -1042,6 +1121,20 @@ it('ends the provider session on logout of an oidc session', function (): void {
             'post_logout_redirect_uri' => route('admin.session.create'),
             'client_id'                => 'unopim-client',
         ]);
+});
+
+it('hands the end-session url to the ajax logout form as its redirect', function (): void {
+    $admin = oidcAdmin();
+
+    $response = $this->actingAs($admin, 'admin')
+        ->withSession(oidcSignedInSession())
+        ->withHeaders(['X-Ajax-Form' => 'true', 'Accept' => 'application/json'])
+        ->delete(route('admin.session.destroy'))
+        ->assertOk();
+
+    $this->assertGuest('admin');
+
+    expect($response->json('redirect_url'))->toStartWith(oidcIdpUrl('unopim/end-session/').'?id_token_hint=raw-id-token');
 });
 
 it('logs out locally only when rp logout is off or the session did not use oidc', function (array $session, array $settings): void {
@@ -1058,6 +1151,6 @@ it('logs out locally only when rp logout is off or the session did not use oidc'
 
     $this->assertGuest('admin');
 })->with([
-    'rp logout off'     => [[OidcProvider::ID_TOKEN_SESSION_KEY => 'raw-id-token'], ['rp_logout' => false]],
+    'rp logout off'     => [oidcSignedInSession(), ['rp_logout' => false]],
     'password session'  => [[], []],
 ]);

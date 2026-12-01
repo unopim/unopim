@@ -2,6 +2,9 @@
 
 namespace Webkul\Admin\Sso;
 
+use Webkul\User\Contracts\Role;
+use Webkul\User\Repositories\RoleRepository;
+
 /**
  * Single source of the OpenID Connect settings. A value set through the
  * environment (mapped to `services.oidc_sso.*`) wins over the value stored in
@@ -96,6 +99,22 @@ class OidcSettings
     public function defaultRole(): string
     {
         return $this->string('default_role');
+    }
+
+    /**
+     * Existing roles as select options for the default role setting, led by an empty choice.
+     *
+     * @return array<int, array{title: string, value: string}>
+     */
+    public function roleOptions(): array
+    {
+        return app(RoleRepository::class)
+            ->all(['name'])
+            ->sortBy('name')
+            ->map(fn (Role $role): array => ['title' => $role->name, 'value' => $role->name])
+            ->prepend(['title' => '—', 'value' => ''])
+            ->values()
+            ->all();
     }
 
     /**

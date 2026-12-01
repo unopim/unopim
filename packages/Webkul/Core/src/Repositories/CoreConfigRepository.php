@@ -69,7 +69,11 @@ class CoreConfigRepository extends Repository
                 }
 
                 if (($field['type'] ?? null) === 'password' && is_string($value)) {
-                    $value = $this->encryptSecret($value);
+                    $stored = (string) $this->model->where('code', $fieldName)->value('value');
+
+                    $value = $value !== '' && $this->isEncryptedPayload($stored) && $this->decryptSecret($stored) === $value
+                        ? $stored
+                        : $this->encryptSecret($value);
                 }
 
                 $coreConfigValue = $this->model->where('code', $fieldName)->get();
