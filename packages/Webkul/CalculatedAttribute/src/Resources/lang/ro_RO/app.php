@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Formula nu a putut fi analizată: :detail',
+            'syntax'              => 'Formula nu a putut fi analizată (poziția :position).',
             'unknown-variable'    => 'Atribut sau variabilă ":name" necunoscut în formulă.',
             'disallowed-function' => 'Funcția ":name" nu este permisă într-o formulă.',
             'disallowed-operator' => 'Operatorul ":name" nu este permis într-o formulă.',

@@ -37,6 +37,11 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
     public const LOCALE_KEY = '__locale';
 
     /**
+     * Functions whose result depends on the locale the formula is evaluated in.
+     */
+    public const LOCALE_DEPENDENT_FUNCTIONS = ['category_label_path', 'category_labels'];
+
+    /**
      * Prefix reserved for context keys the resolver injects. Formulas may not
      * use identifiers starting with it.
      */
@@ -62,11 +67,16 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
      */
     public const MAX_DECIMALS = 20;
 
+    /**
+     * Create the formula function provider.
+     */
     public function __construct(
         protected CategoryPathProvider $categories,
     ) {}
 
     /**
+     * Get every function a formula may call.
+     *
      * @return array<int, ExpressionFunction>
      */
     public function getFunctions(): array
@@ -196,6 +206,8 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
     }
 
     /**
+     * Get the numeric functions.
+     *
      * @return array<int, ExpressionFunction>
      */
     protected function numberFunctions(): array
@@ -254,6 +266,8 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
     }
 
     /**
+     * Get the functions that read the product's categories.
+     *
      * @return array<int, ExpressionFunction>
      */
     protected function categoryFunctions(): array
@@ -345,6 +359,8 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
     }
 
     /**
+     * Get the product's category codes from the evaluation context.
+     *
      * @param  array<string, mixed>  $context
      * @return array<int, string>
      */
@@ -356,6 +372,8 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
     }
 
     /**
+     * Get the evaluation locale from the evaluation context.
+     *
      * @param  array<string, mixed>  $context
      */
     protected static function contextLocale(array $context): ?string
@@ -445,6 +463,9 @@ class FormulaFunctions implements ExpressionFunctionProviderInterface
         return '';
     }
 
+    /**
+     * Parse a value into a date, or null when it is not one.
+     */
     protected static function toDate(mixed $value): ?Carbon
     {
         if (self::isBlank($value) || ! is_scalar($value)) {

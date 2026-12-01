@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Formlen kunne ikke læses: :detail',
+            'syntax'              => 'Formlen kunne ikke læses (position :position).',
             'unknown-variable'    => 'Ukendt attribut eller variabel ":name" i formlen.',
             'disallowed-function' => 'Funktionen ":name" er ikke tilladt i en formel.',
             'disallowed-operator' => 'Operatoren ":name" er ikke tilladt i en formel.',

@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Không thể phân tích công thức: :detail',
+            'syntax'              => 'Không thể phân tích công thức (vị trí :position).',
             'unknown-variable'    => 'Thuộc tính hoặc biến ":name" không xác định trong công thức.',
             'disallowed-function' => 'Hàm ":name" không được phép trong công thức.',
             'disallowed-operator' => 'Toán tử ":name" không được phép trong công thức.',

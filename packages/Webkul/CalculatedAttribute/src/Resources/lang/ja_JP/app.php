@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => '計算式を解析できませんでした: :detail',
+            'syntax'              => '計算式を解析できませんでした（位置 :position）。',
             'unknown-variable'    => '計算式に不明な属性または変数「:name」があります。',
             'disallowed-function' => '関数「:name」は計算式では使用できません。',
             'disallowed-operator' => '演算子「:name」は計算式では使用できません。',

@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'تعذر تحليل الصيغة: :detail',
+            'syntax'              => 'تعذر تحليل الصيغة (الموضع :position).',
             'unknown-variable'    => 'سمة أو متغير غير معروف ":name" في الصيغة.',
             'disallowed-function' => 'الدالة ":name" غير مسموح بها في الصيغة.',
             'disallowed-operator' => 'المعامل ":name" غير مسموح به في الصيغة.',
