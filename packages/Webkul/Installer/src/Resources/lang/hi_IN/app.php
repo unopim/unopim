@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'ईमेल',
                 'password'                => 'पासवर्ड',
+                'password-max-bytes'      => ':attribute :max बाइट से अधिक लंबा नहीं होना चाहिए (कुछ वर्ण एक से अधिक बाइट लेते हैं)।',
                 'title'                   => 'व्यवस्थापक बनाएँ',
                 'seed-sample-data'        => 'नमूना उत्पाद और डेमो डेटा स्थापित करें',
                 'seeding-sample-data'     => 'नमूना उत्पाद और डेमो डेटा बनाया जा रहा है, इसमें कुछ मिनट लग सकते हैं...',
