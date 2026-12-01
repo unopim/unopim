@@ -11,6 +11,7 @@ use Webkul\Product\Contracts\Product;
 use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Type\AbstractType;
 use Webkul\Webhook\Helpers\ProductComparer;
 use Webkul\Webhook\Models\Webhook;
 use Webkul\Webhook\Repositories\LogsRepository;
@@ -435,10 +436,22 @@ class WebhookService
             return [];
         }
 
-        $oldRaw = $this->renderAuditValues($product, $latestChanges->old_values ?? []);
-        $newRaw = $this->renderAuditValues($product, $latestChanges->new_values ?? []);
+        $oldRaw = $latestChanges->old_values ?? [];
+        $newRaw = $latestChanges->new_values ?? [];
 
-        $diff = ProductComparer::compare($oldRaw, $newRaw);
+        $oldRendered = $this->renderAuditValues($product, $oldRaw);
+        $newRendered = $this->renderAuditValues($product, $newRaw);
+
+        $diff = ProductComparer::compare($oldRendered, $newRendered);
+
+        if ($oldRendered !== $oldRaw || $newRendered !== $newRaw) {
+            $diff['changed'] = $this->withSourceChanges(
+                $diff['changed'],
+                ProductComparer::compare($oldRaw, $newRaw)['changed'],
+                $oldRendered,
+                $newRendered,
+            );
+        }
 
         if ($latestChanges->event === 'created') {
             $product->refresh();
@@ -485,5 +498,49 @@ class WebhookService
         $auditValues['values'] = json_encode($rendered);
 
         return $auditValues;
+    }
+
+    protected function withSourceChanges(array $changed, array $sourceChanged, array $oldRendered, array $newRendered): array
+    {
+        $oldValues = json_decode((string) ($oldRendered['values'] ?? ''), true) ?: [];
+        $newValues = json_decode((string) ($newRendered['values'] ?? ''), true) ?: [];
+
+        foreach ($this->changedValuePaths($sourceChanged) as $path) {
+            if (data_get($changed, $path) === null) {
+                data_set($changed, $path, [
+                    'old' => data_get($oldValues, $path),
+                    'new' => data_get($newValues, $path),
+                ]);
+            }
+        }
+
+        return $changed;
+    }
+
+    protected function changedValuePaths(array $changed): array
+    {
+        $paths = [];
+
+        foreach (array_keys($changed[AbstractType::COMMON_VALUES_KEY] ?? []) as $code) {
+            $paths[] = [AbstractType::COMMON_VALUES_KEY, (string) $code];
+        }
+
+        foreach ([AbstractType::LOCALE_VALUES_KEY, AbstractType::CHANNEL_VALUES_KEY] as $section) {
+            foreach ($changed[$section] ?? [] as $scope => $codes) {
+                foreach (array_keys($codes) as $code) {
+                    $paths[] = [$section, (string) $scope, (string) $code];
+                }
+            }
+        }
+
+        foreach ($changed[AbstractType::CHANNEL_LOCALE_VALUES_KEY] ?? [] as $channel => $locales) {
+            foreach ($locales as $locale => $codes) {
+                foreach (array_keys($codes) as $code) {
+                    $paths[] = [AbstractType::CHANNEL_LOCALE_VALUES_KEY, (string) $channel, (string) $locale, (string) $code];
+                }
+            }
+        }
+
+        return $paths;
     }
 }

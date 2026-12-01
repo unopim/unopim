@@ -51,7 +51,7 @@ it('reports a template whose output changed because a variable it reads changed'
         ->and($changes['changed']['common']['tpl_wh_title'])->toBe(['old' => 'Lamp deal', 'new' => 'Desk Lamp deal']);
 });
 
-it('reports nothing when a template source changes but its output does not', function () {
+it('reports a changed template source even when its rendered output stays the same', function () {
     $product = Product::factory()->simple()->create(['values' => ['common' => [
         'tpl_wh_name'  => 'lamp',
         'tpl_wh_title' => '{{ tpl_wh_name }} deal',
@@ -64,7 +64,38 @@ it('reports nothing when a template source changes but its output does not', fun
 
     $product->save();
 
-    expect(app(WebhookService::class)->getProductChangesForWebhook($product))->toBe([]);
+    $changes = app(WebhookService::class)->getProductChangesForWebhook($product);
+
+    expect($changes['changed']['common'])->toBe(['tpl_wh_title' => ['old' => 'lamp deal', 'new' => 'lamp deal']])
+        ->and(json_encode($changes))->not->toContain('{{');
+});
+
+it('reports a common template source edit that only changes the output of another locale', function () {
+    $this->variableAttribute('tpl_wh_local_name', 'text', ['value_per_locale' => 1]);
+
+    $defaultLocale = core()->getDefaultLocaleCodeFromDefaultChannel();
+
+    $localeValues = [
+        $defaultLocale => ['tpl_wh_local_name' => 'LAMP'],
+        'de_DE'        => ['tpl_wh_local_name' => 'lampe'],
+    ];
+
+    $product = Product::factory()->simple()->create(['values' => [
+        'common'          => ['tpl_wh_title' => '{{ tpl_wh_local_name }} deal'],
+        'locale_specific' => $localeValues,
+    ]]);
+
+    $product->values = [
+        'common'          => ['tpl_wh_title' => '{{ tpl_wh_local_name | upper }} deal'],
+        'locale_specific' => $localeValues,
+    ];
+
+    $product->save();
+
+    $changes = app(WebhookService::class)->getProductChangesForWebhook($product);
+
+    expect($changes['changed']['common']['tpl_wh_title'])->toBe(['old' => 'LAMP deal', 'new' => 'LAMP deal'])
+        ->and(json_encode($changes))->not->toContain('{{');
 });
 
 it('reports a created product with its rendered templates', function () {
