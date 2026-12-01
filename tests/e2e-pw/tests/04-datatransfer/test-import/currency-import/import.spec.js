@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid, findDataGridRow } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, findDataGridRow, deleteImport } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Currency Import', () => {
@@ -50,11 +50,6 @@ test.describe('Currency Import', () => {
     });
 
     test('Delete Currency Import', async ({ adminPage }) => {
-        await navigateTo(adminPage, 'imports');
-        const itemRow = await findDataGridRow(adminPage, importCode);
-        await itemRow.getByTitle('Delete', { exact: true }).click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
-
-        await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
+        await deleteImport(adminPage, importCode);
     });
 });

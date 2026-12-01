@@ -220,7 +220,7 @@ async function deleteImport(page, code) {
   await navigateTo(page, 'imports');
   const row = await findDataGridRow(page, code);
   await row.getByTitle('Delete', { exact: true }).click();
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await confirmDelete(page);
   await expect(page.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
 }
 
