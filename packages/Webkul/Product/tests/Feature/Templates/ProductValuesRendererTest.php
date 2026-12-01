@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
@@ -163,4 +164,65 @@ it('keeps the stored sources of the rows left once a batch has spent its rendere
 
     expect($descriptions($this->valuesRenderer->renderRows($rows)))->toBe([1 => 'Red lamp', 2 => 'Blue lamp', 3 => 'Green lamp'])
         ->and($descriptions(app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 12])->renderRows($rows)))->toBe([1 => 'Red lamp', 2 => 'Blue lamp', 3 => '{{ rv_color }} lamp']);
+});
+
+it('renders a mixed batch of parents, variants and JSON string values with a query count that stays flat as rows grow', function (): void {
+    $createFamily = function (int $number): array {
+        $parent = Product::factory()->configurable()->create([
+            'values' => ['common' => ['rv_color' => "Black {$number}", 'rv_description' => '{{ rv_color }} edition']],
+        ]);
+
+        $ownColorVariant = Product::factory()->create([
+            'parent_id' => $parent->id,
+            'values'    => ['common' => ['sku' => $parent->sku.'-red', 'rv_color' => "Red {$number}"]],
+        ]);
+
+        $inheritedColorVariant = Product::factory()->create([
+            'parent_id' => $parent->id,
+            'values'    => ['common' => ['sku' => $parent->sku.'-black']],
+        ]);
+
+        $simple = Product::factory()->create([
+            'values' => ['common' => ['rv_color' => "Green {$number}", 'rv_description' => '{{ rv_color }} lamp']],
+        ]);
+
+        return [
+            $parent->id                => "Black {$number} edition",
+            $ownColorVariant->id       => "Red {$number} edition",
+            $inheritedColorVariant->id => "Black {$number} edition",
+            $simple->id                => "Green {$number} lamp",
+        ];
+    };
+
+    $render = function (array $expectedDescriptions): array {
+        $rows = DB::table('products')->whereIn('id', array_keys($expectedDescriptions))->get(['id', 'parent_id', 'values']);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $descriptions = array_map(
+            fn (array $values): string => $values['common']['rv_description'],
+            $this->valuesRenderer->renderRows($rows),
+        );
+
+        $queryCount = count(DB::getQueryLog());
+
+        DB::disableQueryLog();
+
+        return [$descriptions, $queryCount];
+    };
+
+    $smallBatch = $createFamily(1);
+
+    $largeBatch = $smallBatch + $createFamily(2) + $createFamily(3) + $createFamily(4);
+
+    $render($smallBatch);
+
+    [$smallDescriptions, $smallQueryCount] = $render($smallBatch);
+
+    [$largeDescriptions, $largeQueryCount] = $render($largeBatch);
+
+    expect($smallDescriptions)->toEqual($smallBatch)
+        ->and($largeDescriptions)->toEqual($largeBatch)
+        ->and($largeQueryCount)->toBe($smallQueryCount);
 });
