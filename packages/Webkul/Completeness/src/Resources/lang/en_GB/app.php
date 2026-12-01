@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Completeness Score Colours',
+            'title'           => 'Completeness',
             'info'            => 'Set the scores at which completeness indicators turn green or red.',
             'green-from'      => 'Green From (%)',
             'green-from-info' => 'Scores at or above this value are shown in green.',
