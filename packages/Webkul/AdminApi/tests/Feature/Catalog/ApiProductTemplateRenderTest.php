@@ -130,6 +130,23 @@ it('rejects an unknown channel or locale', function (array $scope, string $field
     'unknown locale'  => [['locale' => 'xx_XX'], 'locale'],
 ]);
 
+it('rejects a locale the requested channel does not have', function () {
+    $product = Product::factory()->simple()->create(['values' => $this->values]);
+
+    $scope = ['channel' => $this->templateChannel(['EUR'], [$this->defaultLocale])->code, 'locale' => 'de_DE'];
+
+    $this->withHeaders($this->headers)
+        ->json('GET', route('admin.api.products.get', ['code' => $product->sku, ...$scope]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('locale')
+        ->assertJsonMissingValidationErrors('channel');
+
+    $this->withHeaders($this->headers)
+        ->json('GET', route('admin.api.products.index', $scope))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('locale');
+});
+
 it('rejects an inactive locale', function () {
     $locale = Locale::factory()->create(['status' => 0]);
 

@@ -9,6 +9,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\ApiDataSource;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Completeness\Repositories\ProductCompletenessScoreRepository;
+use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Database\Eloquent\Builder;
@@ -57,7 +58,7 @@ class ProductDataSource extends ApiDataSource
     }
 
     /**
-     * Resolve the requested template rendering, rejecting an unknown channel or inactive locale.
+     * Resolve the requested template rendering, rejecting an unknown channel, an inactive locale or a locale the channel does not have.
      *
      * @return array{render: bool, channel: ?string, locale: ?string}
      */
@@ -67,9 +68,16 @@ class ProductDataSource extends ApiDataSource
             return $this->templateRenderScope;
         }
 
+        $channelLocales = $this->channelLocaleCodes(request()->input('channel'));
+
         $scope = Validator::make(request()->only(['channel', 'locale']), [
             'channel' => ['nullable', 'string', Rule::exists('channels', 'code')],
-            'locale'  => ['nullable', 'string', Rule::exists('locales', 'code')->where('status', 1)],
+            'locale'  => [
+                'nullable',
+                'string',
+                Rule::exists('locales', 'code')->where('status', 1),
+                Rule::when($channelLocales !== null, [Rule::in($channelLocales ?? [])]),
+            ],
         ])->validate();
 
         return $this->templateRenderScope = [
@@ -77,6 +85,15 @@ class ProductDataSource extends ApiDataSource
             'channel' => $scope['channel'] ?? null,
             'locale'  => $scope['locale'] ?? null,
         ];
+    }
+
+    protected function channelLocaleCodes(mixed $channel): ?array
+    {
+        if (! is_string($channel) || $channel === '') {
+            return null;
+        }
+
+        return app(ChannelRepository::class)->findOneByField('code', $channel)?->locales->pluck('code')->all();
     }
 
     /**
