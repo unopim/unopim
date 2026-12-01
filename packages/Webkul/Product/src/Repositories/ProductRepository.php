@@ -404,11 +404,11 @@ class ProductRepository extends Repository
 
         $limit = $this->getPerPageLimit($params);
 
-        return $query->paginate($limit);
+        return $query->with('parent.parent')->paginate($limit);
     }
 
     /**
-     * Build the product query for the search and picker lists, with the ancestor chain eager loaded for display images.
+     * Build the product query for the search and picker lists, with the parent eager loaded for display images.
      *
      * @param  array<string, mixed>  $params
      * @return array{0: static}
@@ -417,7 +417,7 @@ class ProductRepository extends Repository
     {
         $query = $this->with([
             'attribute_family',
-            'parent.parent',
+            'parent',
             'super_attributes',
             'variants',
         ])->scopeQuery(function (Model|Builder $query) use ($params): Builder {

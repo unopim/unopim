@@ -282,8 +282,8 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
      * This will be the image to be displayed as product thumbnail from product values.
      *
      * Order is own value, then the most specific variant image found by walking
-     * down the tree, and only as a last resort the value a configurable ancestor
-     * owns at the common level — so a variant group with its own representative
+     * down the tree, and only as a last resort the value inherited from the
+     * configurable ancestors, so a variant group with its own representative
      * variant photos never gets outranked by a generic parent image.
      */
     public function getProductDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
@@ -310,21 +310,8 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
      */
     protected function getOwnOrVariantDisplayImage(iterable $imageAttributes, string $currentChannelCode, string $currentLocaleCode): ?string
     {
-        if ($productImage = $this->getOwnDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode)) {
-            return $productImage;
-        }
-
-        if (! $this->id) {
-            return null;
-        }
-
-        foreach ($this->variants as $variant) {
-            if ($variantImage = $variant->getOwnOrVariantDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode)) {
-                return $variantImage;
-            }
-        }
-
-        return null;
+        return $this->getOwnDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode)
+            ?? $this->getVariantDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
     }
 
     /**
@@ -393,7 +380,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
         return [
             'id'              => $this->id,
             'sku'             => $this->sku,
-            'parent'          => $this->parent,
+            'parent'          => $this->parent?->withoutRelations(),
             'values'          => $this->values,
             'additional_data' => $this->additional_data,
             'image'           => $image,

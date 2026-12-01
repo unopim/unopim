@@ -229,7 +229,7 @@ it('adds no query per row when the picker lists children that inherit an image',
 
     $render($few);
 
-    expect(queriesDuring(fn () => $render($many)))->toHaveCount(count(queriesDuring(fn () => $render($few))));
+    expect(queriesDuring(fn (): mixed => $render($many)))->toHaveCount(count(queriesDuring(fn (): mixed => $render($few))));
 });
 
 it('adds no query per link when the association links show children that inherit an image', function (): void {
@@ -258,7 +258,7 @@ it('adds no query per link when the association links show children that inherit
 
     $lazyAncestorLoads = array_filter(
         queriesDuring($render),
-        fn (string $query): bool => str_contains($query, 'from "products" where "products"."id" = ?'),
+        fn (string $query): bool => str_contains(str_replace(['`', '"'], '', $query), 'from products where products.id = ?'),
     );
 
     expect($lazyAncestorLoads)->toBe([]);

@@ -1071,7 +1071,7 @@ class ProductController extends Controller
 
         $channel = core()->getRequestedChannel();
         $locale = core()->getRequestedLocale();
-        $chainIds = array_map(fn (Product $n) => $n->id, $chain);
+        $chainIds = array_map(fn (Product $n): int => $n->id, $chain);
 
         $scoresByProduct = ($channel && $locale)
             ? DB::table('product_completeness')
@@ -1082,7 +1082,7 @@ class ProductController extends Controller
             : collect();
 
         $groupIds = array_values(array_filter(array_map(
-            fn (Product $n) => $n->type === ProductType::VariantGroup->value ? $n->id : null,
+            fn (Product $n): ?int => $n->type === ProductType::VariantGroup->value ? $n->id : null,
             $chain
         )));
 
