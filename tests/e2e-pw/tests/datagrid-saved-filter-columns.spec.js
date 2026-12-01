@@ -94,7 +94,7 @@ test.describe('product grid saved filters', () => {
           activeFilterIndices: [],
           columns: narrowed,
           sort: { column: 'sku', order: 'asc' },
-          perPage: 25,
+          perPage: 20,
         },
       },
     });
@@ -133,7 +133,7 @@ test.describe('product grid saved filters', () => {
           activeFilterIndices: [],
           columns: ['sku', 'name', 'status'],
           sort: { column: 'sku', order: 'asc' },
-          perPage: 25,
+          perPage: 20,
         },
       },
     });
@@ -269,7 +269,7 @@ test.describe('product grid saved filters', () => {
           activeFilterIndices: ['sku'],
           columns: ['sku', 'name'],
           sort: { column: 'sku', order: 'asc' },
-          perPage: 25,
+          perPage: 20,
         },
       },
     });
