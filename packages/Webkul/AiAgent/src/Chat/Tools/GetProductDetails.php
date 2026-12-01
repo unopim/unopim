@@ -89,30 +89,21 @@ class GetProductDetails implements PimTool
             {
                 $templateParser = resolve(TemplateParser::class);
 
-                $sources = [];
+                $sources = collect(Arr::dot($values))->filter(fn (mixed $value): bool => $templateParser->containsTemplate($value));
 
-                $codes = [];
+                $codes = $sources
+                    ->map(fn (mixed $value, int|string $path): ?string => $this->attributeCodeOf((string) $path))
+                    ->reject(fn (?string $code): bool => $code === null);
 
-                foreach (Arr::dot($values) as $path => $value) {
-                    $code = $this->attributeCodeOf((string) $path);
-
-                    if ($code !== null && $templateParser->containsTemplate($value)) {
-                        $sources[$path] = $value;
-                        $codes[$path] = $code;
-                    }
-                }
-
-                if ($sources === []) {
+                if ($codes->isEmpty()) {
                     return [];
                 }
 
-                $attributes = resolve(AttributeService::class)->findByCodes(array_values(array_unique($codes))) ?? [];
+                $attributes = resolve(AttributeService::class)->findByCodes($codes->unique()->values()->all()) ?? [];
 
-                return array_filter(
-                    $sources,
-                    fn (string $path): bool => isset($attributes[$codes[$path]]) && $attributes[$codes[$path]]->canHoldTemplate(),
-                    ARRAY_FILTER_USE_KEY,
-                );
+                return $sources
+                    ->only($codes->filter(fn (string $code): bool => isset($attributes[$code]) && $attributes[$code]->canHoldTemplate())->keys())
+                    ->all();
             }
 
             protected function attributeCodeOf(string $path): ?string
