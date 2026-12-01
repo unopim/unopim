@@ -93,14 +93,15 @@ function expectServedImageModelsForgotten(array $served, int $times): void
 /**
  * Run the generate_image tool on the conversation platform and decode its answer.
  *
+ * @param  array<string, string>  $arguments
  * @return array<string, mixed>
  */
-function runGenerateImageTool(ChatContext $context): array
+function runGenerateImageTool(ChatContext $context, array $arguments = []): array
 {
     setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '0');
     setImageGenerationConfig('general.magic_ai.image_generation.ai_model', '');
 
-    $answer = (new GenerateImage)->register($context)->handle(new Request(['prompt' => 'A red coffee mug on a white background']));
+    $answer = (new GenerateImage)->register($context)->handle(new Request(['prompt' => 'A red coffee mug on a white background', ...$arguments]));
 
     return json_decode($answer, true, 512, JSON_THROW_ON_ERROR);
 }
@@ -207,7 +208,7 @@ it('ignores a disabled image platform', function (): void {
 });
 
 it('scopes the image platform credentials instead of mutating provider config', function (): void {
-    $source = file_get_contents(base_path('packages/Webkul/AiAgent/src/Chat/Tools/GenerateImage.php'));
+    $source = file_get_contents(base_path('packages/Webkul/AiAgent/src/Chat/Concerns/RequestsImageModel.php'));
 
     expect($source)->toContain('ScopedProviderConfig::run');
     expect($source)->not->toContain('config(["ai.providers.');
@@ -378,13 +379,9 @@ it('keeps the served models cached when attaching the generated image fails', fu
         $mock->shouldReceive('findOneByField')->andThrow(new RuntimeException('Database is read only.'));
     });
 
-    setImageGenerationConfig('general.magic_ai.image_generation.ai_platform', '0');
-    setImageGenerationConfig('general.magic_ai.image_generation.ai_model', '');
+    $result = runGenerateImageTool(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']), ['sku' => 'any-sku']);
 
-    $answer = (new GenerateImage)->register(aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.edit']))
-        ->handle(new Request(['prompt' => 'A red coffee mug', 'sku' => 'any-sku']));
-
-    expect(json_decode($answer, true)['error'])->toBe('Image generation failed: Database is read only.');
+    expect($result['error'])->toBe('Image generation failed: Database is read only.');
 });
 
 it('reports the image model it edited with and keeps the served models cached', function (): void {

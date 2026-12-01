@@ -7,20 +7,19 @@ use Illuminate\Http\File;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Image;
-use Laravel\Ai\Responses\ImageResponse;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
+use Webkul\AiAgent\Chat\Concerns\RequestsImageModel;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
-use Webkul\AiAgent\Chat\ImageModelResolver;
 use Webkul\Core\Filesystem\FileStorer;
 use Webkul\MagicAI\Enums\AiProvider;
-use Webkul\MagicAI\Models\MagicAIPlatform;
-use Webkul\MagicAI\Services\ScopedProviderConfig;
 use Webkul\Product\Repositories\ProductRepository;
 
 class GenerateImage implements PimTool
 {
+    use RequestsImageModel;
+
     public function register(ChatContext $context): Tool
     {
         $outer = $this;
@@ -79,31 +78,15 @@ class GenerateImage implements PimTool
                     return json_encode(['error' => $e->getMessage()]);
                 }
 
-                $sizeMap = [
-                    '1024x1024' => '1:1',
-                    '1024x1792' => '2:3',
-                    '1792x1024' => '3:2',
-                ];
-
                 try {
-                    $response = ScopedProviderConfig::run(
-                        $aiProvider->configKey(),
-                        $platform->providerOverrides(),
-                        fn (): ImageResponse => Image::of($prompt)
-                            ->size($sizeMap[$size] ?? '1:1')
-                            ->quality('high')
-                            ->generate(
-                                provider: $aiProvider->toLab(),
-                                model: $imageModel,
-                            ),
+                    $response = $this->outer->requestImage(
+                        $platform,
+                        $aiProvider,
+                        Image::of($prompt),
+                        $size,
+                        $imageModel,
                     );
-                } catch (\Throwable $e) {
-                    resolve(ImageModelResolver::class)->forgetServedModels($platform);
 
-                    return json_encode(['error' => 'Image generation failed: '.$e->getMessage()]);
-                }
-
-                try {
                     if (empty($response->images)) {
                         return json_encode(['error' => 'Image generation returned no images.']);
                     }
@@ -175,23 +158,5 @@ class GenerateImage implements PimTool
                 }
             }
         };
-    }
-
-    /**
-     * Resolve the platform that should serve image generation.
-     */
-    public function resolveImagePlatform(ChatContext $context): MagicAIPlatform
-    {
-        return resolve(ImageModelResolver::class)->platform($context);
-    }
-
-    /**
-     * Resolve the image model to call on the platform, the conversation's platform by default.
-     *
-     * @throws \RuntimeException
-     */
-    public function resolveImageModel(ChatContext $context, ?MagicAIPlatform $platform = null): string
-    {
-        return resolve(ImageModelResolver::class)->model($context, $platform ?? $context->platform);
     }
 }

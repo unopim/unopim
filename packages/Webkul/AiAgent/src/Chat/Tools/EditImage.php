@@ -9,23 +9,22 @@ use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Files\Image as AiImage;
 use Laravel\Ai\Image;
-use Laravel\Ai\Responses\ImageResponse;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
+use Webkul\AiAgent\Chat\Concerns\RequestsImageModel;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
-use Webkul\AiAgent\Chat\ImageModelResolver;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Filesystem\FileStorer;
 use Webkul\Core\Helpers\Database\GrammarQueryManager;
 use Webkul\MagicAI\Enums\AiProvider;
-use Webkul\MagicAI\Models\MagicAIPlatform;
-use Webkul\MagicAI\Services\ScopedProviderConfig;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
 
 class EditImage implements PimTool
 {
+    use RequestsImageModel;
+
     public function register(ChatContext $context): Tool
     {
         $outer = $this;
@@ -107,34 +106,18 @@ class EditImage implements PimTool
                     return json_encode(['error' => $e->getMessage()]);
                 }
 
-                $sizeMap = [
-                    '1024x1024' => '1:1',
-                    '1024x1792' => '2:3',
-                    '1792x1024' => '3:2',
-                ];
-
                 try {
-                    $response = ScopedProviderConfig::run(
-                        $aiProvider->configKey(),
-                        $platform->providerOverrides(),
-                        fn (): ImageResponse => Image::of($instruction)
+                    $response = $this->outer->requestImage(
+                        $platform,
+                        $aiProvider,
+                        Image::of($instruction)
                             ->attachments([
                                 AiImage::fromPath($imagePath),
-                            ])
-                            ->size($sizeMap[$size] ?? '1:1')
-                            ->quality('high')
-                            ->generate(
-                                provider: $aiProvider->toLab(),
-                                model: $imageModel,
-                            ),
+                            ]),
+                        $size,
+                        $imageModel,
                     );
-                } catch (\Throwable $e) {
-                    resolve(ImageModelResolver::class)->forgetServedModels($platform);
 
-                    return json_encode(['error' => 'Image editing failed: '.$e->getMessage()]);
-                }
-
-                try {
                     if (empty($response->images)) {
                         return json_encode(['error' => 'Image editing returned no results.']);
                     }
@@ -355,23 +338,5 @@ class EditImage implements PimTool
         $repo->updateWithValues(['values' => $values], $product->id);
 
         return ['stored_path' => $storedPath];
-    }
-
-    /**
-     * Resolve the platform that serves image editing, the configured image platform when set.
-     */
-    public function resolveImagePlatform(ChatContext $context): MagicAIPlatform
-    {
-        return resolve(ImageModelResolver::class)->platform($context);
-    }
-
-    /**
-     * Resolve the image model to call on the platform, the conversation's platform by default.
-     *
-     * @throws \RuntimeException
-     */
-    public function resolveImageModel(ChatContext $context, ?MagicAIPlatform $platform = null): string
-    {
-        return resolve(ImageModelResolver::class)->model($context, $platform ?? $context->platform);
     }
 }
