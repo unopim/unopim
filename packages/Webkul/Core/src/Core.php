@@ -468,11 +468,11 @@ class Core
      */
     public function currencySymbol(Contracts\Currency|string $currency): string
     {
-        if ($currency instanceof Contracts\Currency) {
-            return $currency->symbol ?: $this->localeCurrencySymbol($currency->code);
-        }
+        $code = $currency instanceof Contracts\Currency ? $currency->code : $currency;
 
-        return ($this->storedCurrencySymbols()[$currency] ?? null) ?: $this->localeCurrencySymbol($currency);
+        $symbol = $currency instanceof Contracts\Currency ? $currency->symbol : ($this->storedCurrencySymbols()[$code] ?? null);
+
+        return $symbol && $symbol !== $code ? $symbol : $this->localeCurrencySymbol($code);
     }
 
     /**

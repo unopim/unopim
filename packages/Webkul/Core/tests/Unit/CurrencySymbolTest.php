@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Models\Currency;
+use Webkul\Core\Repositories\CurrencyRepository;
 use Webkul\Core\RequestMemo;
 
 beforeEach(function (): void {
@@ -10,12 +11,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Drop the core singleton and the memoised currency symbols so the next call reads the database.
+ * Drop the core singleton so the next call builds it again.
  */
 function currencySymbolTestResetCore(): void
 {
     app()->forgetInstance('core');
-    app(RequestMemo::class)->forget('core.currency_symbols');
 }
 
 /**
@@ -92,4 +92,31 @@ it('formats a price with the locale pattern when the stored symbol matches the l
     currencySymbolTestCurrency('EUR', '€');
 
     expect(core()->formatPrice(10, 'EUR'))->toBe((new NumberFormatter('en_US', NumberFormatter::CURRENCY))->formatCurrency(10, 'EUR'));
+});
+
+it('falls back to the locale symbol when the stored symbol is the ISO code', function (): void {
+    $currency = currencySymbolTestCurrency('AUD', 'AUD');
+
+    expect(core()->currencySymbol('AUD'))->toBe('A$')
+        ->and(core()->currencySymbol($currency))->toBe('A$');
+});
+
+it('sees a symbol saved after the stored symbols were read', function (): void {
+    $currency = currencySymbolTestCurrency('UAH', '₴');
+
+    core()->currencySymbol('UAH');
+
+    app(CurrencyRepository::class)->update(['symbol' => 'грн'], $currency->id);
+
+    expect(core()->currencySymbol('UAH'))->toBe('грн');
+});
+
+it('forgets the stored symbols when a currency is deleted', function (): void {
+    $currency = currencySymbolTestCurrency('UAH', '₴');
+
+    core()->currencySymbol('UAH');
+
+    app(CurrencyRepository::class)->delete($currency->id);
+
+    expect(app(RequestMemo::class)->has('core.currency_symbols'))->toBeFalse();
 });

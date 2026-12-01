@@ -33,6 +33,7 @@ use Webkul\Core\Helpers\Database\GrammarQueryManager;
 use Webkul\Core\Helpers\Locales as LocalesHelper;
 use Webkul\Core\Http\Middleware\EnableDebugForAllowedIps;
 use Webkul\Core\Models\CoreConfig;
+use Webkul\Core\Models\Currency;
 use Webkul\Core\Platform\ModuleGate;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
@@ -130,6 +131,10 @@ class CoreServiceProvider extends ServiceProvider
         $forgetConfigMemo = fn () => resolve(RequestMemo::class)->forget('core_config.');
         CoreConfig::saved($forgetConfigMemo);
         CoreConfig::deleted($forgetConfigMemo);
+
+        $forgetCurrencySymbolsMemo = fn () => resolve(RequestMemo::class)->forget('core.currency_symbols');
+        Currency::saved($forgetCurrencySymbolsMemo);
+        Currency::deleted($forgetCurrencySymbolsMemo);
     }
 
     /**
