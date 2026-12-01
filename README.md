@@ -235,6 +235,15 @@ All MIT licensed.
 
 Read the [UnoPim at Scale whitepaper (PDF)](https://unopim.com/wp-content/uploads/2026/08/unopim-at-scale-10m-whitepaper.pdf) for full benchmarks.
 
+## Supported versions
+
+| Version | Status | Bug fixes | Security fixes |
+| --- | --- | --- | --- |
+| 3.1 | Current stable | Yes | Yes |
+| 3.0 and earlier | Unsupported | No | No |
+
+Only the latest 3.x minor receives patch releases. Upgrade with the steps in [UPGRADE.md](UPGRADE.md). The release process is described in [RELEASE.md](RELEASE.md).
+
 ## Community and support
 
 - [GitHub Discussions](https://github.com/unopim/unopim/discussions) for questions and ideas

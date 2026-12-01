@@ -1,0 +1,38 @@
+name: Pull Request Welcome
+
+# pull_request_target gives the token write access on fork PRs. This workflow
+# never checks out or runs pull request code, so that access stays safe.
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  welcome:
+    if: >-
+      github.repository == 'unopim/unopim'
+      && github.event.pull_request.user.type != 'Bot'
+      && !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Explain how the pull request is reviewed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$NUMBER" --body-file - <<'EOF'
+          Thanks for your pull request!
+
+          A maintainer will review it against the [pull request template](https://github.com/unopim/unopim/blob/3.x/.github/PULL_REQUEST_TEMPLATE.md). To keep the queue moving, we close pull requests that:
+
+          - have no clear description, or don't explain why the change helps UnoPim users
+          - change behaviour without tests
+          - break existing installations, extensions or API clients without an upgrade path
+          - add a large feature that wasn't discussed first in [Discussions](https://github.com/unopim/unopim/discussions)
+
+          If yours is closed, the reason will be given and you are welcome to open a new one. See the [contributing guide](https://github.com/unopim/unopim/blob/3.x/.github/CONTRIBUTING.md) for details.
+          EOF

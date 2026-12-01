@@ -1,0 +1,211 @@
+name: Nightly Compatibility
+
+# Covers what the pull request matrix leaves out: newer and minimum-supported
+# database servers, the next PHP release and the lowest dependency versions
+# composer.json allows. Nobody watches it, so a failure opens a tracking issue.
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PEST_SUITES: "Api Feature Test,Core Unit Test,DataTransfer Unit Test,User Feature Test,Admin Feature Test,Installer Feature Test,ElasticSearch Feature Test,Completeness Feature Test,Product Unit Test,Product Feature Test,Attribute Unit Test,Category Unit Test,Measurement Feature Test,AiAgent Unit Test,AppUrlGuard Unit Test,Webhook Unit Test,Webhook Feature Test,AppUrlGuard Feature Test,Resource Unit Test,Resource Feature Test,Publication Feature Test,ProductPassport Feature Test"
+
+jobs:
+  mysql-family:
+    if: github.repository == 'unopim/unopim'
+    runs-on: ubuntu-24.04
+    name: ${{ matrix.name }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.4
+            image: mysql:8.4
+            connection: mysql
+            health: mysqladmin ping
+            php: '8.4'
+            dependencies: locked
+            experimental: false
+          - name: MariaDB 10.6
+            image: mariadb:10.6
+            connection: mariadb
+            health: healthcheck.sh --connect --innodb_initialized
+            php: '8.4'
+            dependencies: locked
+            experimental: false
+          - name: Lowest dependencies
+            image: mysql:8.0
+            connection: mysql
+            health: mysqladmin ping
+            php: '8.4'
+            dependencies: lowest
+            experimental: false
+          - name: PHP 8.5
+            image: mysql:8.0
+            connection: mysql
+            health: mysqladmin ping
+            php: '8.5'
+            dependencies: locked
+            experimental: true
+
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: unopim
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: unopim
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, zip
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+
+      - name: Install MariaDB client
+        if: matrix.connection == 'mariadb'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes mariadb-client
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+          composer-options: "--optimize-autoloader"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        run: npm ci --omit=dev --no-audit --no-fund --no-progress
+
+      - name: Setting Environment
+        env:
+          DB_CONNECTION: ${{ matrix.connection }}
+        run: |
+          cp .env.example .env
+          sed -i "s|^APP_ENV=.*|APP_ENV=testing|" .env
+          sed -i "s|^DB_CONNECTION=.*|DB_CONNECTION=$DB_CONNECTION|" .env
+          sed -i "s|^DB_HOST=.*|DB_HOST=127.0.0.1|" .env
+          sed -i "s|^DB_PORT=.*|DB_PORT=3306|" .env
+          sed -i "s|^DB_DATABASE=.*|DB_DATABASE=unopim|" .env
+          sed -i "s|^DB_USERNAME=.*|DB_USERNAME=root|" .env
+          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=root|" .env
+          sed -i "s|^DB_PREFIX=.*|DB_PREFIX=wk_|" .env
+          sed -i "s|^ELASTICSEARCH_ENABLED=.*|ELASTICSEARCH_ENABLED=false|" .env
+
+      - name: Running UnoPim Installer
+        run: php artisan unopim:install --skip-env-check --skip-admin-creation --with-demo-data --no-interaction
+
+      - name: Running Pest Tests
+        run: vendor/bin/pest --parallel --processes=4 --colors=always --testsuite "$PEST_SUITES"
+
+  postgres:
+    if: github.repository == 'unopim/unopim'
+    runs-on: ubuntu-24.04
+    name: PostgreSQL 18
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: unopim
+          POSTGRES_PASSWORD: unopim
+          POSTGRES_DB: unopim
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U unopim"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_pgsql, tokenizer, zip
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          composer-options: "--optimize-autoloader"
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        run: npm ci --omit=dev --no-audit --no-fund --no-progress
+
+      - name: Setting Environment
+        run: |
+          cp .env.example .env
+          sed -i "s|^APP_ENV=.*|APP_ENV=testing|" .env
+          sed -i "s|^DB_CONNECTION=.*|DB_CONNECTION=pgsql|" .env
+          sed -i "s|^DB_HOST=.*|DB_HOST=127.0.0.1|" .env
+          sed -i "s|^DB_PORT=.*|DB_PORT=5432|" .env
+          sed -i "s|^DB_DATABASE=.*|DB_DATABASE=unopim|" .env
+          sed -i "s|^DB_USERNAME=.*|DB_USERNAME=unopim|" .env
+          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=unopim|" .env
+          sed -i "s|^DB_PREFIX=.*|DB_PREFIX=wk_|" .env
+          sed -i "s|^ELASTICSEARCH_ENABLED=.*|ELASTICSEARCH_ENABLED=false|" .env
+
+      - name: Running UnoPim Installer
+        run: php artisan unopim:install --skip-env-check --skip-admin-creation --with-demo-data --no-interaction
+
+      - name: Running Pest Tests
+        run: vendor/bin/pest --parallel --processes=4 --colors=always --testsuite "$PEST_SUITES"
+
+  report:
+    needs: [mysql-family, postgres]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/actions
+
+      - name: Open or update the tracking issue
+        uses: ./.github/actions/nightly-failure-issue
+        with:
+          title: Nightly compatibility run is failing

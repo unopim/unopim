@@ -129,18 +129,15 @@ jobs:
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       issues: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/actions
+
       - name: Open or update the tracking issue
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          title="Nightly Playwright E2E is failing"
-          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body "Still failing: $RUN_URL"
-          else
-            gh issue create --title "$title" --body "The nightly Playwright run failed: $RUN_URL"
-          fi
+        uses: ./.github/actions/nightly-failure-issue
+        with:
+          title: Nightly Playwright E2E is failing
