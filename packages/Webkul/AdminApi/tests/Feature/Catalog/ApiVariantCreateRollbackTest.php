@@ -403,3 +403,38 @@ it('rolls back a product update that fails after the row is saved', function (st
     'simple PATCH'       => ['PATCH', 'admin.api.products.patch', 'simple'],
     'configurable PATCH' => ['PATCH', 'admin.api.configurable_products.patch', 'configurable'],
 ]);
+
+it('rejects a variant whose sku is the configurable parent sku', function (): void {
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload(apiVariantRollbackConfigurableFamily(), 'vrb-same-sku', 'vrb-same-sku'))
+        ->assertStatus(422)
+        ->assertJsonStructure(['errors' => ['variants.0.sku']]);
+
+    $this->assertDatabaseMissing('products', ['sku' => 'vrb-same-sku']);
+});
+
+it('refuses a variant group under an existing product from a key that may only create products', function (): void {
+    [, $color, , $group] = apiVariantRollbackGroup('vrbscope');
+
+    $payload = [
+        'type'   => ProductType::VariantGroup->value,
+        'parent' => Product::query()->whereKey($group->parent_id)->value('sku'),
+        'values' => ['common' => ['sku' => 'vrb-scope-new-group', $color->code => $color->options->last()->code]],
+    ];
+
+    app('auth')->forgetGuards();
+
+    $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create']))
+        ->json('POST', route('admin.api.configurable_products.store'), $payload)
+        ->assertForbidden();
+
+    $this->assertDatabaseMissing('products', ['sku' => 'vrb-scope-new-group']);
+
+    app('auth')->forgetGuards();
+
+    $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create', 'api.catalog.products.edit']))
+        ->json('POST', route('admin.api.configurable_products.store'), $payload)
+        ->assertCreated();
+
+    expect(Product::where('sku', 'vrb-scope-new-group')->value('parent_id'))->toBe($group->parent_id);
+});

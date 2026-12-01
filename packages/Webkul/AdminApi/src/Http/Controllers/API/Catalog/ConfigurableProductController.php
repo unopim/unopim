@@ -7,9 +7,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\AdminApi\ApiDataSource\Catalog\ConfigurableProductDataSource;
+use Webkul\AdminApi\Http\Middleware\ScopeMiddleware;
 use Webkul\AdminApi\Http\Requests\Catalog\PartialUpdateConfigurableProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreConfigurableProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateConfigurableProductRequest;
@@ -98,6 +100,10 @@ class ConfigurableProductController extends ProductController
     public function store(StoreConfigurableProductRequest $request): JsonResponse
     {
         if ($request->input('type') === ProductType::VariantGroup->value) {
+            if (! resolve(ScopeMiddleware::class)->hasPermission('api.catalog.products.edit')) {
+                return response()->json(['error' => 'This action is unauthorized'], Response::HTTP_FORBIDDEN);
+            }
+
             try {
                 return $this->storeVariantGroup($request);
             } catch (\Exception $e) {
@@ -147,7 +153,7 @@ class ConfigurableProductController extends ProductController
 
             if (! empty($data['variants']) && is_array($data['variants'])) {
                 try {
-                    $data['variants'] = $this->normalizeVariantsPayload($data['variants']);
+                    $data['variants'] = $this->normalizeVariantsPayload($data['variants'], $data['sku']);
                 } catch (ValidationException $e) {
                     return $this->validateErrorResponse($e->validator->errors()->messages());
                 }
@@ -402,14 +408,14 @@ class ConfigurableProductController extends ProductController
      *
      * @throws ValidationException
      */
-    protected function normalizeVariantsPayload(array $variants): array
+    protected function normalizeVariantsPayload(array $variants, string $parentSku): array
     {
         $validator = Validator::make(
             ['variants' => $variants],
             [
                 'variants'              => ['array'],
                 'variants.*'            => ['required', 'array'],
-                'variants.*.sku'        => ['required', 'string', new Sku, 'distinct', 'unique:products,sku'],
+                'variants.*.sku'        => ['required', 'string', new Sku, 'distinct', 'unique:products,sku', Rule::notIn([$parentSku])],
                 'variants.*.attributes' => ['required', 'array'],
             ]
         );
