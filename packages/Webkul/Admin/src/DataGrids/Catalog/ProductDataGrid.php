@@ -589,6 +589,8 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             $pagination['per_page'] = $this->resolvePerPage($pagination['per_page'] ?? null);
             $pagination['page'] ??= 1;
 
+            $requestedParams['pagination'] = $pagination;
+
             $this->setElasticSort($requestedParams['sort'] ?? []);
             $this->setElasticFilters($requestedParams['filters'] ?? []);
 
