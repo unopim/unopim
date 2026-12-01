@@ -210,32 +210,34 @@ class ProductIndexer extends Command
                 $progressBar?->advance();
             }
 
-            $renderedValues = $this->productValuesRenderer()->renderRows($staleProducts);
+            foreach (array_chunk($staleProducts, self::BULK_DOCUMENTS, true) as $staleChunk) {
+                $renderedValues = $this->productValuesRenderer()->renderRows($staleChunk);
 
-            foreach ($staleProducts as $productId => $product) {
-                if (! empty($product->values)) {
-                    $product->values = $this->productIndexingNormalizer->normalize($renderedValues[$productId]);
+                foreach ($staleChunk as $productId => $product) {
+                    if (! empty($product->values)) {
+                        $product->values = $this->productIndexingNormalizer->normalize($renderedValues[$productId]);
+                    }
+
+                    $product = $product->toArray();
+
+                    $product['status'] = (bool) ($product['status'] ?? true);
+                    if (isset($product['attribute_family']['status'])) {
+                        $product['attribute_family']['status'] = (bool) $product['attribute_family']['status'];
+                    }
+
+                    $product = $this->sanitizeDocumentKeys($product);
+
+                    $productsToUpdate['body'][] = [
+                        'index' => [
+                            '_index' => $productIndex,
+                            '_id'    => $productId,
+                        ],
+                    ];
+
+                    $productsToUpdate['body'][] = $product;
+
+                    $payloadByProductId[$productId] = $product;
                 }
-
-                $product = $product->toArray();
-
-                $product['status'] = (bool) ($product['status'] ?? true);
-                if (isset($product['attribute_family']['status'])) {
-                    $product['attribute_family']['status'] = (bool) $product['attribute_family']['status'];
-                }
-
-                $product = $this->sanitizeDocumentKeys($product);
-
-                $productsToUpdate['body'][] = [
-                    'index' => [
-                        '_index' => $productIndex,
-                        '_id'    => $productId,
-                    ],
-                ];
-
-                $productsToUpdate['body'][] = $product;
-
-                $payloadByProductId[$productId] = $product;
             }
 
             if ($productsToUpdate !== []) {

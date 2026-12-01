@@ -90,7 +90,9 @@ class ProductValuesRenderer implements ProductValuesRendererContract
             ];
         }
 
-        $resolvedValues = $this->variantValueResolver->resolveBatch($decodedRows);
+        $resolvedValues = $this->variantValueResolver->resolveBatch(
+            array_filter($decodedRows, fn (array $row): bool => ! empty($row['parent_id'])),
+        );
 
         $renderedRows = [];
 
