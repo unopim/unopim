@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => '完整度分數顏色',
+            'title'           => '完整性',
             'info'            => '設定完整度指示器變為綠色或紅色的分數。',
             'green-from'      => '綠色起始值 (%)',
             'green-from-info' => '等於或高於此值的分數顯示為綠色。',
