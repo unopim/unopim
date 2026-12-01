@@ -71,9 +71,7 @@ class MediaFileController extends ApiController
 
         $attributeValue = $requestData['file'];
         $attribute = $requestData['attribute'];
-        $storeOptions = $this->attributeRepository->findOneByField('code', $attribute)?->type === AttributeTypes::GALLERY_ATTRIBUTE_TYPE
-            ? [FileStorer::HASHED_FOLDER_NAME_KEY => true]
-            : [];
+        $storeOptions = [FileStorer::HASHED_FOLDER_NAME_KEY => true];
 
         try {
             $attributeValue = is_array($attributeValue) ? $attributeValue : [$attributeValue];
