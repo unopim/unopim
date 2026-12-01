@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Die Formel konnte nicht gelesen werden: :detail',
+            'syntax'              => 'Die Formel konnte nicht gelesen werden (Position :position).',
             'unknown-variable'    => 'Unbekanntes Attribut oder unbekannte Variable „:name“ in der Formel.',
             'disallowed-function' => 'Die Funktion „:name“ ist in einer Formel nicht erlaubt.',
             'disallowed-operator' => 'Der Operator „:name“ ist in einer Formel nicht erlaubt.',

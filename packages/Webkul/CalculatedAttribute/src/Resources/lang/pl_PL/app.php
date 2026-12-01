@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Nie udało się przetworzyć formuły: :detail',
+            'syntax'              => 'Nie udało się przetworzyć formuły (pozycja :position).',
             'unknown-variable'    => 'Nieznany atrybut lub zmienna „:name” w formule.',
             'disallowed-function' => 'Funkcja „:name” nie jest dozwolona w formule.',
             'disallowed-operator' => 'Operator „:name” nie jest dozwolony w formule.',

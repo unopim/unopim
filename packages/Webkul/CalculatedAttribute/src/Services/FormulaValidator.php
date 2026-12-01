@@ -28,6 +28,9 @@ class FormulaValidator
         'locale',
     ];
 
+    /**
+     * Create the formula validator.
+     */
     public function __construct(
         protected FormulaCompiler $compiler,
         protected AttributeRegistry $registry,
@@ -161,6 +164,10 @@ class FormulaValidator
      */
     public function dependents(string $code): array
     {
+        if (! $this->registry->hasCalculated()) {
+            return [];
+        }
+
         $dependents = [];
 
         foreach ($this->registry->formulasMentioning($code) as $candidate) {

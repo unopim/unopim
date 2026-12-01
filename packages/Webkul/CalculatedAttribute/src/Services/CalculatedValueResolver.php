@@ -20,11 +20,22 @@ class CalculatedValueResolver implements DerivedValueResolver
 {
     /**
      * Depth limit for calculated attributes referencing other calculated
-     * attributes. FormulaValidator keeps the stored graph acyclic, so this only
-     * fires on a graph edited directly in the database, where it degrades to an
-     * empty value instead of exhausting the stack.
+     * attributes. FormulaValidator keeps the stored graph acyclic, so this
+     * fires on a chain deeper than the limit or a graph edited directly in the
+     * database. The value is reported and degrades to empty instead of
+     * exhausting the stack.
      */
     protected const MAX_DEPTH = 16;
+
+    /**
+     * The scopes each calculated attribute's value actually varies by, for
+     * the registry snapshot in {@see $scopeVersion}.
+     *
+     * @var array<string, array{channel: bool, locale: bool}>
+     */
+    protected array $scopes = [];
+
+    protected ?int $scopeVersion = null;
 
     /**
      * Formulas already reported as broken in this process.
@@ -37,6 +48,9 @@ class CalculatedValueResolver implements DerivedValueResolver
      */
     protected array $reported = [];
 
+    /**
+     * Create the calculated value resolver.
+     */
     public function __construct(
         protected SafeExpressionLanguage $expressionLanguage,
         protected FormulaCompiler $compiler,
@@ -92,7 +106,7 @@ class CalculatedValueResolver implements DerivedValueResolver
                 $resolved = [];
 
                 foreach ($shared as $code => $byKey) {
-                    $key = $this->registry->scopeKey($code, $channel, $locale);
+                    $key = $this->scopeKey($code, $channel, $locale);
 
                     if (array_key_exists($key, $byKey)) {
                         $resolved[$code] = $byKey[$key];
@@ -104,7 +118,7 @@ class CalculatedValueResolver implements DerivedValueResolver
                 }
 
                 foreach ($resolved as $code => $value) {
-                    $shared[$code][$this->registry->scopeKey($code, $channel, $locale)] = $value;
+                    $shared[$code][$this->scopeKey($code, $channel, $locale)] = $value;
                 }
 
                 $scopes[$channel][(string) $locale] = array_intersect_key($resolved, array_flip($targets));
@@ -112,6 +126,77 @@ class CalculatedValueResolver implements DerivedValueResolver
         }
 
         return $scopes;
+    }
+
+    /**
+     * The key a computed value is shared under across the scopes of one
+     * product: the channel only when the value varies by channel, the locale
+     * only when it varies by locale.
+     */
+    protected function scopeKey(string $code, ?string $channel, ?string $locale): string
+    {
+        $varies = $this->variesBy($code);
+
+        return ($varies['channel'] ? (string) $channel : '*').'|'.($varies['locale'] ? (string) $locale : '*');
+    }
+
+    /**
+     * Whether a calculated attribute's value varies by channel and by locale.
+     *
+     * The attribute's own scope flags are not enough: a formula on an
+     * unscoped attribute may still read `locale`, `channel`, a per-locale or
+     * per-channel attribute, a locale-dependent function, or another
+     * calculated attribute that does. Reusing one scope's value for every row
+     * would then export the first locale's result everywhere, so the inputs
+     * are followed transitively.
+     *
+     * @param  array<string, true>  $visiting
+     * @return array{channel: bool, locale: bool}
+     */
+    protected function variesBy(string $code, array $visiting = []): array
+    {
+        if ($this->scopeVersion !== $this->registry->version()) {
+            $this->scopes = [];
+            $this->scopeVersion = $this->registry->version();
+        }
+
+        if (isset($this->scopes[$code])) {
+            return $this->scopes[$code];
+        }
+
+        $meta = $this->registry->all()[$code] ?? [];
+
+        $varies = [
+            'channel' => (bool) ($meta['per_channel'] ?? false),
+            'locale'  => (bool) ($meta['per_locale'] ?? false),
+        ];
+
+        if (isset($visiting[$code]) || ! $this->registry->isCalculated($code)) {
+            return $varies;
+        }
+
+        try {
+            $compiled = $this->compiler->compile((string) $this->registry->formula($code));
+        } catch (InvalidFormulaException) {
+            return $this->scopes[$code] = $varies;
+        }
+
+        if (array_intersect($compiled->functions, FormulaFunctions::LOCALE_DEPENDENT_FUNCTIONS) !== []) {
+            $varies['locale'] = true;
+        }
+
+        foreach ($compiled->dependencies as $name) {
+            $input = match ($name) {
+                'channel' => ['channel' => true, 'locale' => false],
+                'locale'  => ['channel' => false, 'locale' => true],
+                default   => $this->variesBy($name, $visiting + [$code => true]),
+            };
+
+            $varies['channel'] = $varies['channel'] || $input['channel'];
+            $varies['locale'] = $varies['locale'] || $input['locale'];
+        }
+
+        return $this->scopes[$code] = $varies;
     }
 
     /**
@@ -210,14 +295,20 @@ class CalculatedValueResolver implements DerivedValueResolver
             return $resolved[$code];
         }
 
-        if ($depth >= self::MAX_DEPTH) {
-            return null;
-        }
-
         $formula = $this->registry->formula($code);
 
         if ($formula === null || trim($formula) === '') {
             return null;
+        }
+
+        if ($depth >= self::MAX_DEPTH) {
+            $this->report($code, $formula, new \LengthException(sprintf(
+                'Calculated attribute "%s" is nested deeper than %d levels.',
+                $code,
+                self::MAX_DEPTH
+            )));
+
+            return $resolved[$code] = null;
         }
 
         try {

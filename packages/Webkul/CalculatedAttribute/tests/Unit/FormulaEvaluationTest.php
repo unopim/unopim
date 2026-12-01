@@ -387,3 +387,68 @@ it('derives nothing when no requested code is calculated', function (): void {
     expect($resolver->resolveScopes(new ProductContext(sku: 'ab'), ['default' => ['en_US']], ['sku', 'name']))->toBe([])
         ->and($resolver->evaluated)->toBe([]);
 });
+
+it('evaluates an unscoped attribute per row when its formula varies by scope', function (array $attributes, array $expected): void {
+    $resolver = calcCountingResolver($attributes);
+
+    $product = new ProductContext(
+        sku: 'ab',
+        values: ['locale_specific' => ['de_DE' => ['name' => 'Anzug'], 'en_US' => ['name' => 'Suit']]],
+    );
+
+    $scopes = $resolver->resolveScopes($product, ['default' => ['de_DE', 'en_US']]);
+
+    expect($scopes['default']['de_DE']['label'])->toBe($expected['de_DE'])
+        ->and($scopes['default']['en_US']['label'])->toBe($expected['en_US']);
+})->with([
+    'reads locale' => [
+        ['label' => ['type' => 'calculated', 'formula' => "concat('-', sku, locale)"]],
+        ['de_DE' => 'ab-de_DE', 'en_US' => 'ab-en_US'],
+    ],
+    'reads a per-locale attribute' => [
+        ['name' => ['type' => 'text', 'per_locale' => true], 'label' => ['type' => 'calculated', 'formula' => 'upper(name)']],
+        ['de_DE' => 'ANZUG', 'en_US' => 'SUIT'],
+    ],
+    'reads one transitively' => [
+        [
+            'name'  => ['type' => 'text', 'per_locale' => true],
+            'inner' => ['type' => 'calculated', 'formula' => 'lower(name)'],
+            'label' => ['type' => 'calculated', 'formula' => 'upper(inner)'],
+        ],
+        ['de_DE' => 'ANZUG', 'en_US' => 'SUIT'],
+    ],
+]);
+
+it('treats a locale-dependent category function as varying by locale', function (): void {
+    $registry = new InMemoryAttributeRegistry([
+        'path' => ['type' => 'calculated', 'formula' => "category_label_path('/')"],
+    ]);
+
+    $language = new SafeExpressionLanguage(new FormulaFunctions(new FakeCategoryPaths([
+        'suits' => ['parent' => null, 'names' => ['de_DE' => 'Anzüge', 'en_US' => 'Suits']],
+    ])));
+
+    $resolver = new CalculatedValueResolver($language, new FormulaCompiler($language, $registry), $registry);
+
+    $scopes = $resolver->resolveScopes(new ProductContext(categories: ['suits']), ['default' => ['de_DE', 'en_US']]);
+
+    expect($scopes['default']['de_DE']['path'])->toBe('Anzüge')
+        ->and($scopes['default']['en_US']['path'])->toBe('Suits');
+});
+
+it('reports a chain deeper than the nesting limit instead of rendering it blank silently', function (): void {
+    Exceptions::fake();
+
+    $attributes = ['level0' => ['type' => 'calculated', 'formula' => 'upper(sku)']];
+
+    foreach (range(1, 20) as $level) {
+        $attributes["level{$level}"] = ['type' => 'calculated', 'formula' => 'lower(level'.($level - 1).')'];
+    }
+
+    [$resolver] = calcResolver($attributes);
+
+    expect($resolver->resolveOne('level20', new ProductContext(sku: 'ab'), 'default', 'de_DE'))->toBe('');
+
+    Exceptions::assertReported(fn (RuntimeException $throwable): bool => $throwable->getPrevious() instanceof LengthException
+        && str_contains($throwable->getMessage(), 'nested deeper than 16 levels'));
+});

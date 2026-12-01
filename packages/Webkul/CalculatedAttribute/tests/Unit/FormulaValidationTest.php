@@ -209,6 +209,24 @@ it('rejects a syntactically broken formula', function (): void {
         ->toThrow(InvalidFormulaException::class);
 });
 
+it('reports a syntax error in the current locale, with only the position from the parser', function (): void {
+    $validator = calcValidator(['manufacturer' => ['type' => 'text']]);
+
+    app()->setLocale('de_DE');
+
+    try {
+        $validator->validate('out', "concat('-', manufacturer");
+    } catch (InvalidFormulaException $exception) {
+        expect($exception->getMessage())->toMatch('/^Die Formel konnte nicht gelesen werden \(Position \d+\)\.$/');
+
+        return;
+    } finally {
+        app()->setLocale('en_US');
+    }
+
+    $this->fail('No exception was thrown.');
+});
+
 it('treats a referenced plain attribute as a leaf, not a graph edge', function (): void {
     $validator = calcValidator([
         'plain' => ['type' => 'text'],

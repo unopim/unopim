@@ -33,7 +33,7 @@ return [
         ],
 
         'errors' => [
-            'syntax'              => 'Formulu nije bilo moguće raščlaniti: :detail',
+            'syntax'              => 'Formulu nije bilo moguće raščlaniti (pozicija :position).',
             'unknown-variable'    => 'Nepoznat atribut ili varijabla „:name” u formuli.',
             'disallowed-function' => 'Funkcija „:name” nije dopuštena u formuli.',
             'disallowed-operator' => 'Operator „:name” nije dopušten u formuli.',
