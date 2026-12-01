@@ -62,7 +62,6 @@ class CategoryFieldController extends ApiController
 
         $requestData = $this->setLabels($requestData);
         $requestData = $this->setDefaultValues($requestData);
-        $requestData = $this->withWysiwygOnlyForTextarea($requestData, $requestData['type']);
 
         try {
             Event::dispatch('catalog.category_field.create.before');
@@ -109,8 +108,6 @@ class CategoryFieldController extends ApiController
         if ($denied) {
             return $denied;
         }
-        $requestData = $this->withWysiwygOnlyForTextarea($requestData, $categoryField->type);
-
         $id = $categoryField->id;
 
         try {
@@ -161,18 +158,6 @@ class CategoryFieldController extends ApiController
         } catch (\Exception $e) {
             return $this->storeExceptionLog($e);
         }
-    }
-
-    /**
-     * Only a textarea field can use the wysiwyg editor.
-     */
-    private function withWysiwygOnlyForTextarea(array $requestData, string $type): array
-    {
-        if ($type !== 'textarea') {
-            $requestData['enable_wysiwyg'] = 0;
-        }
-
-        return $requestData;
     }
 
     /**

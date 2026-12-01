@@ -46,6 +46,7 @@ class CategoryFieldRepository extends Repository
     public function create(array $data)
     {
         $data = $this->withoutStaleRegexPattern($data);
+        $data = $this->withWysiwygOnlyForTextarea($data, $data['type'] ?? null);
 
         $categoryField = parent::create($data);
 
@@ -79,7 +80,11 @@ class CategoryFieldRepository extends Repository
             $this->ensureOptionsBelongToField($data['options'], (int) $id);
         }
 
-        $wasPerLocale = (bool) $this->find($id)?->value_per_locale;
+        $existing = $this->find($id);
+
+        $data = $this->withWysiwygOnlyForTextarea($data, $data['type'] ?? $existing?->type);
+
+        $wasPerLocale = (bool) $existing?->value_per_locale;
 
         $categoryField = parent::update($data, $id);
 
@@ -113,6 +118,18 @@ class CategoryFieldRepository extends Repository
         }
 
         return $categoryField;
+    }
+
+    /**
+     * Only a textarea field can use the wysiwyg editor.
+     */
+    protected function withWysiwygOnlyForTextarea(array $data, ?string $type): array
+    {
+        if ($type !== null && $type !== 'textarea') {
+            $data['enable_wysiwyg'] = 0;
+        }
+
+        return $data;
     }
 
     /**

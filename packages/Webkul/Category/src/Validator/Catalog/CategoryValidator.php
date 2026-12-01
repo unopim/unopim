@@ -13,6 +13,11 @@ use Webkul\Core\Rules\Code;
 class CategoryValidator extends FieldValidator
 {
     /**
+     * The category fields named in the request being validated, loaded once per validate() call.
+     */
+    protected ?Collection $requestedCategoryFields = null;
+
+    /**
      * Create a new controller instance.
      */
     public function __construct(
@@ -61,14 +66,22 @@ class CategoryValidator extends FieldValidator
             }
         }
 
-        $unknownFieldsValidate = $this->unknownFieldsValidate($requestData);
-        if ($unknownFieldsValidate instanceof \Illuminate\Contracts\Validation\Validator && $unknownFieldsValidate->fails()) {
-            return $unknownFieldsValidate;
-        }
+        $this->requestedCategoryFields = is_array($requestData['additional_data'] ?? null)
+            ? $this->getCategoryFields($this->getRequestFields($requestData))
+            : null;
 
-        $fieldScopeValidate = $this->fieldScopeValidate($requestData);
-        if ($fieldScopeValidate instanceof \Illuminate\Contracts\Validation\Validator && $fieldScopeValidate->fails()) {
-            return $fieldScopeValidate;
+        try {
+            $unknownFieldsValidate = $this->unknownFieldsValidate($requestData);
+            if ($unknownFieldsValidate instanceof \Illuminate\Contracts\Validation\Validator && $unknownFieldsValidate->fails()) {
+                return $unknownFieldsValidate;
+            }
+
+            $fieldScopeValidate = $this->fieldScopeValidate($requestData);
+            if ($fieldScopeValidate instanceof \Illuminate\Contracts\Validation\Validator && $fieldScopeValidate->fails()) {
+                return $fieldScopeValidate;
+            }
+        } finally {
+            $this->requestedCategoryFields = null;
         }
 
         $inputFieldsValidate = $this->inputFieldValidate($requestData, $id);
@@ -114,7 +127,7 @@ class CategoryValidator extends FieldValidator
 
         $requestedFields = $this->getRequestFields($requestData);
 
-        $existsFields = $this->getCategoryFields($requestedFields)?->pluck('code')->toArray();
+        $existsFields = ($this->requestedCategoryFields ?? $this->getCategoryFields($requestedFields))->pluck('code')->toArray();
 
         $unknownFields = array_diff($requestedFields, $existsFields);
 
@@ -131,35 +144,24 @@ class CategoryValidator extends FieldValidator
     }
 
     /**
-     * Rejects fields sent under the wrong scope: a locale specific field under "common" or a common field under "locale_specific".
+     * Reject fields sent under the wrong scope.
      *
-     * Such values skip the scope-keyed validation rules and HTML purification, and are never read back by the admin.
-     *
-     * @return array|\Illuminate\Contracts\Validation\Validator
+     * A locale specific field under "common" or a common field under "locale_specific" skips the scope-keyed validation rules and HTML purification, and is never read back by the admin.
      */
-    protected function fieldScopeValidate(array $requestData)
+    protected function fieldScopeValidate(array $requestData): array|\Illuminate\Contracts\Validation\Validator
     {
-        $additionalData = $requestData['additional_data'] ?? null;
-
-        if (! is_array($additionalData)) {
+        if (! is_array($requestData['additional_data'] ?? null)) {
             return [];
         }
 
-        $commonCodes = is_array($additionalData['common'] ?? null) ? array_keys($additionalData['common']) : [];
-
-        $localeCodes = [];
-
-        foreach ((array) ($additionalData['locale_specific'] ?? []) as $values) {
-            $localeCodes = array_merge($localeCodes, is_array($values) ? array_keys($values) : []);
-        }
-
-        $localeCodes = array_unique($localeCodes);
+        $commonCodes = $this->getCommonRequestFields($requestData);
+        $localeCodes = $this->getLocaleSpecificRequestFields($requestData);
 
         if ($commonCodes === [] && $localeCodes === []) {
             return [];
         }
 
-        $perLocale = $this->getCategoryFields(array_unique(array_merge($commonCodes, $localeCodes)))
+        $perLocale = ($this->requestedCategoryFields ?? $this->getCategoryFields($this->getRequestFields($requestData)))
             ->pluck('value_per_locale', 'code');
 
         $misplacedLocaleFields = array_filter($commonCodes, fn (int|string $code): bool => (bool) $perLocale->get($code));
@@ -170,7 +172,7 @@ class CategoryValidator extends FieldValidator
         }
 
         $validator = Validator::make([], []);
-        $validator->after(function ($validator) use ($misplacedLocaleFields, $misplacedCommonFields): void {
+        $validator->after(function (\Illuminate\Validation\Validator $validator) use ($misplacedLocaleFields, $misplacedCommonFields): void {
             if ($misplacedLocaleFields !== []) {
                 $validator->errors()->add('additional_data', trans('admin::app.catalog.categories.locale-specific-fields', ['fields' => implode(', ', $misplacedLocaleFields)]));
             }
@@ -215,17 +217,31 @@ class CategoryValidator extends FieldValidator
      */
     protected function getRequestFields(array $requestData): array
     {
-        $commonFields = array_key_exists('common', $requestData['additional_data']) ? array_keys($requestData['additional_data']['common']) : [];
+        return array_merge($this->getLocaleSpecificRequestFields($requestData), $this->getCommonRequestFields($requestData));
+    }
 
-        $localeSpecificFields = [];
+    /**
+     * Get the field codes sent under "common".
+     */
+    protected function getCommonRequestFields(array $requestData): array
+    {
+        $common = $requestData['additional_data']['common'] ?? null;
 
-        if (array_key_exists('locale_specific', $requestData['additional_data'])) {
-            foreach ($requestData['additional_data']['locale_specific'] as $details) {
-                $localeSpecificFields = array_unique(array_merge($localeSpecificFields, array_keys($details)));
-            }
+        return is_array($common) ? array_keys($common) : [];
+    }
+
+    /**
+     * Get the field codes sent under "locale_specific", across every locale.
+     */
+    protected function getLocaleSpecificRequestFields(array $requestData): array
+    {
+        $codes = [];
+
+        foreach ((array) ($requestData['additional_data']['locale_specific'] ?? []) as $details) {
+            $codes = array_merge($codes, is_array($details) ? array_keys($details) : []);
         }
 
-        return array_merge($localeSpecificFields, $commonFields);
+        return array_values(array_unique($codes));
     }
 
     /**
