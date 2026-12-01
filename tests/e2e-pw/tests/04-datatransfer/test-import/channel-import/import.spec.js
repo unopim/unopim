@@ -25,8 +25,8 @@ async function deleteImport(adminPage, code) {
     await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
     await adminPage.keyboard.press('Enter');
     await adminPage.waitForLoadState('domcontentloaded');
-    const deleteBtn = adminPage.locator('.row', { hasText: code }).locator('span[title="Delete"]').first();
-    if (await deleteBtn.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false)) {
+    const deleteBtn = adminPage.locator('span[title="Delete"]').first();
+    if (await deleteBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
         await deleteBtn.click();
         await adminPage.getByRole('button', { name: 'Delete' }).click();
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
@@ -75,7 +75,7 @@ test.describe('UnoPim Channel Import Jobs', () => {
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('domcontentloaded');
 
-        const itemRow = adminPage.locator('.row', { hasText: code });
+        const itemRow = adminPage.locator('div', { hasText: code });
 
         await itemRow.locator('span[title="Import"]').first().click();
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
@@ -86,7 +86,7 @@ test.describe('UnoPim Channel Import Jobs', () => {
         await adminPage.keyboard.press('Enter');
         await adminPage.waitForLoadState('domcontentloaded');
 
-        const itemRow2 = adminPage.locator('.row', { hasText: code });
+        const itemRow2 = adminPage.locator('div', { hasText: code });
         await itemRow2.locator('span[title="Edit"]').first().click();
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/edit/);
         await adminPage.goBack();
