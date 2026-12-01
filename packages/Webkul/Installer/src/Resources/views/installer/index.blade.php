@@ -1365,6 +1365,7 @@
 
                                     if (Object.keys(adminErrors).length) {
                                         this.stepStates.addOns = 'pending';
+                                        this.stepStates.readyForInstallation = 'pending';
                                         this.stepStates.createAdmin = 'active';
                                         this.currentStep = 'createAdmin';
 
