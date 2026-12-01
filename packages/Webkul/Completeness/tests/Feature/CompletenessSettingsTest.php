@@ -362,6 +362,28 @@ it('answers 422 instead of a server error for a nested attribute id on a single 
     Queue::assertNotPushed(BulkProductCompletenessJob::class);
 });
 
+it('rejects a boolean attribute id that the integer rule would save as 1', function (): void {
+    Queue::fake();
+
+    [$family] = familyWithAttributes('bool_id_', 1);
+
+    $channel = Channel::factory()->create(['code' => 'bool_id_ch']);
+
+    $this->postJson(route('admin.catalog.families.completeness.mass_update'), [
+        'familyId'             => $family->id,
+        'indices'              => [true],
+        'channel_requirements' => 'bool_id_ch',
+    ])->assertUnprocessable();
+
+    $this->postJson(route('admin.catalog.families.completeness.update'), [
+        'familyId'             => $family->id,
+        'attributeId'          => true,
+        'channel_requirements' => 'bool_id_ch',
+    ])->assertUnprocessable();
+
+    $this->assertDatabaseMissing('completeness_settings', ['family_id' => $family->id, 'channel_id' => $channel->id]);
+});
+
 it('drops the completeness settings of attributes whose whole group is removed from the family', function (): void {
     Queue::fake();
 

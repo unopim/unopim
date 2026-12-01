@@ -18,11 +18,14 @@ class AttributeInFamily implements ValidationRule
     public function __construct(private readonly int $familyId) {}
 
     /**
-     * Fail when any given attribute id is not assigned to the family; non-numeric values are left to the integer rule.
+     * Fail when any given attribute id is not assigned to the family; values the integer rule rejects are left to it, and the rest are checked as the integers it accepts.
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $ids = array_filter(is_array($value) ? $value : [$value], is_numeric(...));
+        $ids = array_filter(
+            array_map(fn (mixed $id): int|false => filter_var($id, FILTER_VALIDATE_INT), is_array($value) ? $value : [$value]),
+            fn (int|false $id): bool => $id !== false,
+        );
 
         $outside = resolve(AttributeFamilyRepository::class)->attributeIdsOutsideFamily($this->familyId, $ids);
 
