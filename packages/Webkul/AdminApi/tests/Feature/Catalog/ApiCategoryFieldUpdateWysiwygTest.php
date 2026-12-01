@@ -8,8 +8,37 @@ beforeEach(function (): void {
     $this->headers = $this->getAuthenticationHeaders();
 });
 
-it('keeps the stored enable_wysiwyg of a textarea field when the update leaves it out', function (string $method, string $route): void {
-    $categoryField = CategoryField::factory()->create(['type' => 'textarea', 'enable_wysiwyg' => 1]);
+dataset('update methods', [
+    'PUT'   => ['PUT', 'admin.api.category-fields.update'],
+    'PATCH' => ['PATCH', 'admin.api.category-fields.patch'],
+]);
+
+dataset('true values', [
+    'true'       => [true],
+    'integer 1'  => [1],
+    'string "1"' => ['1'],
+]);
+
+dataset('false values', [
+    'false'      => [false],
+    'integer 0'  => [0],
+    'string "0"' => ['0'],
+]);
+
+dataset('invalid values', [
+    'random text'     => ['any random text'],
+    'string "yes"'    => ['yes'],
+    'string "true"'   => ['true'],
+    'string "false"'  => ['false'],
+    'integer 2'       => [2],
+    'integer -1'      => [-1],
+    'empty string'    => [''],
+    'null'            => [null],
+    'array'           => [[1]],
+]);
+
+it('keeps the stored enable_wysiwyg of a textarea field when the update leaves it out', function (string $method, string $route, int $stored): void {
+    $categoryField = CategoryField::factory()->create(['type' => 'textarea', 'enable_wysiwyg' => $stored]);
 
     $localeCode = Locale::where('status', 1)->first()->code;
 
@@ -23,7 +52,7 @@ it('keeps the stored enable_wysiwyg of a textarea field when the update leaves i
 
     $this->assertDatabaseHas($this->getFullTableName(CategoryField::class), [
         'id'             => $categoryField->id,
-        'enable_wysiwyg' => 1,
+        'enable_wysiwyg' => $stored,
         'position'       => 3,
     ]);
 
@@ -32,63 +61,109 @@ it('keeps the stored enable_wysiwyg of a textarea field when the update leaves i
         'locale'            => $localeCode,
         'name'              => 'Erp Name',
     ]);
-})->with([
-    'PUT'   => ['PUT', 'admin.api.category-fields.update'],
-    'PATCH' => ['PATCH', 'admin.api.category-fields.patch'],
+})->with('update methods')->with([
+    'stored on'  => [1],
+    'stored off' => [0],
 ]);
 
-it('still turns off enable_wysiwyg when it is sent as false for a textarea field', function (): void {
+it('turns enable_wysiwyg on for a textarea field', function (string $method, string $route, mixed $value): void {
+    $categoryField = CategoryField::factory()->create(['type' => 'textarea', 'enable_wysiwyg' => 0]);
+
+    $this->withHeaders($this->headers)
+        ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value])
+        ->assertOk();
+
+    expect($categoryField->fresh()->enable_wysiwyg)->toBe(1);
+})->with('update methods')->with('true values');
+
+it('turns enable_wysiwyg off for a textarea field', function (string $method, string $route, mixed $value): void {
     $categoryField = CategoryField::factory()->create(['type' => 'textarea', 'enable_wysiwyg' => 1]);
 
     $this->withHeaders($this->headers)
-        ->json('PUT', route('admin.api.category-fields.update', $categoryField->code), ['enable_wysiwyg' => 0])
+        ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value])
         ->assertOk();
 
-    $this->assertDatabaseHas($this->getFullTableName(CategoryField::class), [
-        'id'             => $categoryField->id,
-        'enable_wysiwyg' => 0,
-    ]);
-});
+    expect($categoryField->fresh()->enable_wysiwyg)->toBe(0);
+})->with('update methods')->with('false values');
 
-it('never enables wysiwyg on a field that is not a textarea', function (): void {
+it('never enables wysiwyg on a field that is not a textarea when it is updated', function (string $method, string $route, mixed $value): void {
     $categoryField = CategoryField::factory()->create(['type' => 'text', 'enable_wysiwyg' => 0]);
 
     $this->withHeaders($this->headers)
-        ->json('PUT', route('admin.api.category-fields.update', $categoryField->code), ['enable_wysiwyg' => 1])
+        ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value])
         ->assertOk();
 
-    $this->assertDatabaseHas($this->getFullTableName(CategoryField::class), [
-        'id'             => $categoryField->id,
-        'enable_wysiwyg' => 0,
-    ]);
-});
+    expect($categoryField->fresh()->enable_wysiwyg)->toBe(0);
+})->with('update methods')->with('true values');
 
-it('rejects a non boolean enable_wysiwyg on update with a 422', function (string $method, string $route): void {
-    $categoryField = CategoryField::factory()->create(['type' => 'textarea', 'enable_wysiwyg' => 1]);
+it('rejects an enable_wysiwyg that is not a boolean on update and leaves the field unchanged', function (string $method, string $route, mixed $value): void {
+    $categoryField = CategoryField::factory()->create(['type' => 'textarea', 'enable_wysiwyg' => 1, 'position' => 1]);
 
     $this->withHeaders($this->headers)
-        ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => 'yes'])
+        ->json($method, route($route, $categoryField->code), ['enable_wysiwyg' => $value, 'position' => 9])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('enable_wysiwyg');
 
     $this->assertDatabaseHas($this->getFullTableName(CategoryField::class), [
         'id'             => $categoryField->id,
         'enable_wysiwyg' => 1,
+        'position'       => 1,
     ]);
-})->with([
-    'PUT'   => ['PUT', 'admin.api.category-fields.update'],
-    'PATCH' => ['PATCH', 'admin.api.category-fields.patch'],
-]);
+})->with('update methods')->with('invalid values');
 
-it('rejects a non boolean enable_wysiwyg on create with a 422', function (): void {
+it('rejects an enable_wysiwyg that is not a boolean on update of a field that is not a textarea', function (): void {
+    $categoryField = CategoryField::factory()->create(['type' => 'text', 'enable_wysiwyg' => 0]);
+
+    $this->withHeaders($this->headers)
+        ->json('PUT', route('admin.api.category-fields.update', $categoryField->code), ['enable_wysiwyg' => 'any random text'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('enable_wysiwyg');
+});
+
+it('creates a textarea field with wysiwyg turned on', function (mixed $value): void {
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.category-fields.store'), [
+            'code'           => 'wysiwyg_on_field',
+            'type'           => 'textarea',
+            'enable_wysiwyg' => $value,
+        ])
+        ->assertCreated();
+
+    expect(CategoryField::where('code', 'wysiwyg_on_field')->value('enable_wysiwyg'))->toBe(1);
+})->with('true values');
+
+it('creates a textarea field with wysiwyg turned off when enable_wysiwyg is left out', function (): void {
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.category-fields.store'), [
+            'code' => 'wysiwyg_default_field',
+            'type' => 'textarea',
+        ])
+        ->assertCreated();
+
+    expect(CategoryField::where('code', 'wysiwyg_default_field')->value('enable_wysiwyg'))->toBe(0);
+});
+
+it('never enables wysiwyg on a field that is not a textarea when it is created', function (mixed $value): void {
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.category-fields.store'), [
+            'code'           => 'wysiwyg_text_field',
+            'type'           => 'text',
+            'enable_wysiwyg' => $value,
+        ])
+        ->assertCreated();
+
+    expect(CategoryField::where('code', 'wysiwyg_text_field')->value('enable_wysiwyg'))->toBe(0);
+})->with('true values');
+
+it('rejects an enable_wysiwyg that is not a boolean on create and stores nothing', function (mixed $value): void {
     $this->withHeaders($this->headers)
         ->json('POST', route('admin.api.category-fields.store'), [
             'code'           => 'wysiwyg_check_field',
             'type'           => 'textarea',
-            'enable_wysiwyg' => 'yes',
+            'enable_wysiwyg' => $value,
         ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('enable_wysiwyg');
 
     $this->assertDatabaseMissing($this->getFullTableName(CategoryField::class), ['code' => 'wysiwyg_check_field']);
-});
+})->with('invalid values');
