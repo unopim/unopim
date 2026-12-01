@@ -61,7 +61,7 @@ class ProductDataSource extends ApiDataSource
     }
 
     /**
-     * Resolve the requested template rendering, rejecting an unknown channel, an inactive locale or a locale the channel does not have.
+     * Resolve the requested template rendering, rejecting an unknown channel, an inactive locale, a locale the channel does not have or a render flag other than 0, 1, true or false.
      *
      * @return array{render: bool, channel: ?string, locale: ?string}
      */
@@ -73,7 +73,7 @@ class ProductDataSource extends ApiDataSource
 
         $channelLocales = $this->channelLocaleCodes(request()->input('channel'));
 
-        $scope = Validator::make(request()->only(['channel', 'locale']), [
+        $scope = Validator::make(request()->only(['channel', 'locale', 'render_templates']), [
             'channel' => ['nullable', 'string', Rule::exists('channels', 'code')],
             'locale'  => [
                 'nullable',
@@ -81,10 +81,11 @@ class ProductDataSource extends ApiDataSource
                 Rule::exists('locales', 'code')->where('status', 1),
                 Rule::when($channelLocales !== null, [Rule::in($channelLocales ?? [])]),
             ],
+            'render_templates' => ['nullable', Rule::in(['0', '1', 'true', 'false'])],
         ])->validate();
 
         return $this->templateRenderScope = [
-            'render'  => filter_var(request()->input('render_templates', true), FILTER_VALIDATE_BOOLEAN),
+            'render'  => filter_var($scope['render_templates'] ?? true, FILTER_VALIDATE_BOOLEAN),
             'channel' => $scope['channel'] ?? null,
             'locale'  => $scope['locale'] ?? null,
         ];

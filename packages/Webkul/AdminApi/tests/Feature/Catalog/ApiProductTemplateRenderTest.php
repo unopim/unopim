@@ -51,16 +51,25 @@ it('returns rendered templates of every scope and keeps the stored sources', fun
     expect($product->fresh()->values)->toBe($stored);
 });
 
-it('returns the stored template sources when rendering is turned off', function (): void {
+it('returns the stored template sources when rendering is turned off', function (string $flag): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $this->withHeaders($this->headers)
-        ->json('GET', route('admin.api.products.get', ['code' => $product->sku, 'render_templates' => 0]))
+        ->json('GET', route('admin.api.products.get', ['code' => $product->sku, 'render_templates' => $flag]))
         ->assertOk()
         ->assertJsonPath('values.common.tpl_api_title', '{{ tpl_api_name }} by {{ tpl_api_brand | upper }}')
         ->assertJsonPath('values.locale_specific.de_DE.tpl_api_headline', '{{ tpl_api_name | upper }}')
         ->assertJsonPath('values.channel_specific.'.$this->channel->code.'.tpl_api_banner', '{{ tpl_api_tagline }}: {{ tpl_api_name }}');
-});
+})->with(['0', 'false']);
+
+it('renders templates when rendering is turned on explicitly', function (string $flag): void {
+    $product = Product::factory()->simple()->create(['values' => $this->values]);
+
+    $this->withHeaders($this->headers)
+        ->json('GET', route('admin.api.products.get', ['code' => $product->sku, 'render_templates' => $flag]))
+        ->assertOk()
+        ->assertJsonPath('values.common.tpl_api_title', 'Sunglasses by ACME');
+})->with(['1', 'true']);
 
 it('renders templates in the product listing', function (): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
@@ -113,7 +122,7 @@ it('renders the scopes without a channel or locale in the requested ones', funct
         ->assertJsonPath('values.channel_specific.'.$this->channel->code.'.tpl_api_banner', 'Online: Sonnenbrille');
 });
 
-it('rejects an unknown channel or locale', function (array $scope, string $field): void {
+it('rejects an unknown channel, locale or render flag', function (array $scope, string $field): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
     $this->withHeaders($this->headers)
@@ -126,8 +135,9 @@ it('rejects an unknown channel or locale', function (array $scope, string $field
         ->assertUnprocessable()
         ->assertJsonValidationErrors($field);
 })->with([
-    'unknown channel' => [['channel' => 'tpl_api_missing'], 'channel'],
-    'unknown locale'  => [['locale' => 'xx_XX'], 'locale'],
+    'unknown channel'     => [['channel' => 'tpl_api_missing'], 'channel'],
+    'unknown locale'      => [['locale' => 'xx_XX'], 'locale'],
+    'unknown render flag' => [['render_templates' => 'foo'], 'render_templates'],
 ]);
 
 it('rejects a locale the requested channel does not have', function (): void {
