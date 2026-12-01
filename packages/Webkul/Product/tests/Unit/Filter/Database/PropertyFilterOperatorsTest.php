@@ -1,10 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
-use Webkul\Category\Models\Category;
-use Webkul\Core\Models\Currency;
-use Webkul\Core\Models\Locale;
-use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Filter\Database\Property\CategoryFilter;
 use Webkul\Product\Filter\Database\Property\CompletenessFilter;
@@ -14,13 +10,13 @@ beforeEach(function (): void {
     config(['elasticsearch.enabled' => false]);
 });
 
-function applyPropertyFilter($filter, string $property, FilterOperators $operator, $value)
+function applyPropertyFilter($filter, string $property, FilterOperators $operator, $value, array $options = [])
 {
     $queryBuilder = DB::table('products');
 
     $filter->setQueryManager($queryBuilder);
 
-    $filter->applyPropertyFilter($property, $operator, $value);
+    $filter->applyPropertyFilter($property, $operator, $value, null, null, $options);
 
     return $queryBuilder;
 }
@@ -50,25 +46,14 @@ describe('CompletenessFilter', function (): void {
         applyPropertyFilter(app(CompletenessFilter::class), 'sku', FilterOperators::EQUAL, ['10']);
     })->throws(InvalidArgumentException::class);
 
-    it('falls back to the average when the requested channel code does not resolve', function (): void {
-        request()->merge(['channel' => 'does-not-exist']);
-
-        $queryBuilder = applyPropertyFilter(app(CompletenessFilter::class), 'completeness', FilterOperators::LESS_THAN, ['80']);
+    it('uses the average when the datagrid did not add the per-channel join', function (): void {
+        $queryBuilder = applyPropertyFilter(app(CompletenessFilter::class), 'completeness', FilterOperators::LESS_THAN, ['80'], ['channel_completeness_joined' => false]);
 
         expect($queryBuilder->toSql())->toContain(DB::getQueryGrammar()->wrap('products.avg_completeness_score').' < ?');
     });
 
-    it('compares the requested channel\'s own score once a real channel is in context', function (): void {
-        $channel = app(ChannelRepository::class)->create([
-            'code'             => 'drilldown-scope',
-            'root_category_id' => Category::whereIsRoot()->first()->id,
-            'locales'          => Locale::where('status', 1)->limit(1)->pluck('id')->all(),
-            'currencies'       => Currency::where('status', 1)->limit(1)->pluck('id')->all(),
-        ])->load('locales');
-
-        request()->merge(['channel' => $channel->code, 'locale' => $channel->locales->first()->code]);
-
-        $queryBuilder = applyPropertyFilter(app(CompletenessFilter::class), 'completeness', FilterOperators::LESS_THAN, ['80']);
+    it('reads the channel-scoped score the datagrid already joined, instead of resolving it again', function (): void {
+        $queryBuilder = applyPropertyFilter(app(CompletenessFilter::class), 'completeness', FilterOperators::LESS_THAN, ['80'], ['channel_completeness_joined' => true]);
 
         expect($queryBuilder->toSql())
             ->toContain(DB::getQueryGrammar()->wrap('product_completeness.score').' < ?')
