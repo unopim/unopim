@@ -175,7 +175,7 @@ return [
                 'fri' => 'fre',
                 'sat' => 'lør',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Produkt',
                 'category'         => 'Kategori',
                 'attribute'        => 'Attributt',

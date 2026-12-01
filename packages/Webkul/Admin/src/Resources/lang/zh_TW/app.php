@@ -174,7 +174,7 @@ return [
                 'fri' => '週五',
                 'sat' => '週六',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => '產品',
                 'category'         => '分類',
                 'attribute'        => '屬性',

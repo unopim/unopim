@@ -175,7 +175,7 @@ return [
                 'fri' => '금',
                 'sat' => '토',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => '제품',
                 'category'         => '카테고리',
                 'attribute'        => '속성',

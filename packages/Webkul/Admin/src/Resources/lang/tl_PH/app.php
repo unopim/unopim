@@ -174,7 +174,7 @@ return [
                 'fri' => 'Biy',
                 'sat' => 'Sab',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Produkto',
                 'category'         => 'Kategorya',
                 'attribute'        => 'Katangian',

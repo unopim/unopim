@@ -4,12 +4,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
-use Webkul\Category\Models\Category;
 use Webkul\Completeness\Models\ProductCompletenessScore;
 use Webkul\Core\Models\Channel;
-use Webkul\Core\Models\Currency;
 use Webkul\Core\Models\Locale;
 use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Product\Models\ProductProxy;
 
 use function Pest\Laravel\getJson;
@@ -19,22 +18,6 @@ beforeEach(function (): void {
 
     Cache::forget('dashboard.channel_readiness_by_locale');
 });
-
-/**
- * Creates a channel through the repository, so the repository-level cache
- * `core()->getAllChannels()` reads from is invalidated the way it would be
- * in production (a bare `Channel::factory()->create()` skips the repository
- * and never busts that cache).
- */
-function createReadinessChannel(string $code): Channel
-{
-    return app(ChannelRepository::class)->create([
-        'code'             => $code,
-        'root_category_id' => Category::whereIsRoot()->first()->id,
-        'locales'          => Locale::where('status', 1)->limit(1)->pluck('id')->all(),
-        'currencies'       => Currency::where('status', 1)->limit(1)->pluck('id')->all(),
-    ])->load('locales');
-}
 
 /**
  * Seeds one completeness row for the given channel so it appears in the
@@ -70,7 +53,7 @@ function fetchReadinessByCode(): Collection
 }
 
 it('labels each channel with its translated name instead of the raw code', function (): void {
-    $channel = createReadinessChannel('erp');
+    $channel = channelWithLocales('erp');
 
     DB::table('channel_translations')->updateOrInsert(
         ['channel_id' => $channel->id, 'locale' => 'en_US'],
@@ -83,7 +66,7 @@ it('labels each channel with its translated name instead of the raw code', funct
 });
 
 it('falls back to [code] when the channel has no translation for the current locale', function (): void {
-    $channel = createReadinessChannel('rawcode');
+    $channel = channelWithLocales('rawcode');
 
     DB::table('channel_translations')->where('channel_id', $channel->id)->delete();
 
@@ -93,7 +76,7 @@ it('falls back to [code] when the channel has no translation for the current loc
 });
 
 it('resolves labels for the requesting admin locale even when the cache was warmed in another locale', function (): void {
-    $channel = createReadinessChannel('erp');
+    $channel = channelWithLocales('erp');
 
     DB::table('channel_translations')->updateOrInsert(
         ['channel_id' => $channel->id, 'locale' => 'en_US'],
@@ -119,7 +102,7 @@ it('resolves labels for the requesting admin locale even when the cache was warm
 });
 
 it('shows a renamed channel without waiting for the readiness cache to expire', function (): void {
-    $channel = createReadinessChannel('erp');
+    $channel = channelWithLocales('erp');
 
     DB::table('channel_translations')->updateOrInsert(
         ['channel_id' => $channel->id, 'locale' => 'en_US'],
@@ -137,4 +120,33 @@ it('shows a renamed channel without waiting for the readiness cache to expire', 
     ], $channel->id);
 
     expect(fetchReadinessByCode()['erp']['label'])->toBe('ERP Renamed');
+});
+
+it('counts ready products against the configured threshold, not a hardcoded one', function (): void {
+    app(CoreConfigRepository::class)->create([
+        'system' => ['completeness' => [
+            'green_from' => '70',
+            'red_below'  => '50',
+        ]],
+    ]);
+
+    $channel = channelWithLocales('configurable-threshold');
+    $locale = $channel->locales()->first();
+
+    $familyId = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create()->id;
+
+    $borderlineProduct = ProductProxy::factory()->create(['attribute_family_id' => $familyId]);
+
+    ProductCompletenessScore::create([
+        'product_id'    => $borderlineProduct->id,
+        'channel_id'    => $channel->id,
+        'locale_id'     => $locale->id,
+        'score'         => 75,
+        'missing_count' => 0,
+    ]);
+
+    $row = fetchReadinessByCode()['configurable-threshold'];
+
+    expect($row['ready'])->toBe(1)
+        ->and((float) $row['readyThreshold'])->toBe(70.0);
 });

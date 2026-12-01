@@ -174,7 +174,7 @@ return [
                 'fri' => 'Cum',
                 'sat' => 'Cmt',
             ],
-            'entity-types' => [
+            'entity-types'         => [
                 'product'          => 'Ürün',
                 'category'         => 'Kategori',
                 'attribute'        => 'Özellik',
