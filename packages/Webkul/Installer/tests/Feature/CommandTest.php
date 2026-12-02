@@ -84,7 +84,7 @@ it('should ask for name if name option is not provided in the command', function
         ->assertExitCode(0);
 });
 
-it('should ask for the name again when the name option is too short or too long', function (string $name): void {
+it('should warn and ask for the name again when the name option is too short or too long', function (string $name, string $message): void {
     $this->artisan('unopim:user:create', [
         '--name'      => $name,
         '--email'     => 'name.limit.'.uniqid().'@example.com',
@@ -92,13 +92,23 @@ it('should ask for the name again when the name option is too short or too long'
         '--ui_locale' => 'en_US',
         '--timezone'  => 'UTC',
     ])
+        ->expectsOutputToContain($message)
         ->expectsQuestion('Set the Name for User', 'Valid Name')
         ->assertExitCode(0);
 })->with([
-    'one character'          => 'A',
-    'only spaces'            => '    ',
-    'one char among spaces'  => '  A  ',
-    'one over the maximum'   => fn (): string => str_repeat('a', DefaultUser::NAME_MAX_LENGTH + 1),
+    'one character'         => ['A', 'Name too short: 1 character(s), minimum is 2.'],
+    'only spaces'           => ['    ', 'Name too short: 0 character(s), minimum is 2.'],
+    'one char among spaces' => ['  A  ', 'Name too short: 1 character(s), minimum is 2.'],
+    'one over the maximum'  => [fn (): string => str_repeat('a', DefaultUser::NAME_MAX_LENGTH + 1), 'Limit exceeded: name has 101 characters, maximum is 100.'],
+]);
+
+it('reports how a name breaks the length limits, for the installer prompt too', function (string $name, ?string $message): void {
+    expect(DefaultUser::nameLengthError($name))->toBe($message);
+})->with([
+    'too short'    => ['A', 'Name too short: 1 character(s), minimum is 2.'],
+    'too long'     => [fn (): string => str_repeat('a', 101), 'Limit exceeded: name has 101 characters, maximum is 100.'],
+    'at the limit' => [fn (): string => str_repeat('a', 100), null],
+    'normal'       => ['Jane Doe', null],
 ]);
 
 it('should accept names exactly at the minimum and maximum length', function (string $name): void {
