@@ -2493,6 +2493,7 @@ return [
             're-generate-secret-key-success' => 'API secret key is regenerated successfully',
             'client-not-found'               => 'Client Not Found',
             'oauth-keys-missing'             => 'The API signing keys are missing or must be replaced. Run "php artisan unopim:passport:keys" to create new ones.',
+            'secret-shown-once'              => 'The client secret will not be shown again, so store it securely now.',
         ],
 
         'prompt' => [

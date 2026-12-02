@@ -1,0 +1,25 @@
+name: Nightly failure issue
+description: Open a tracking issue for a failed scheduled run, or comment on the one already open.
+
+inputs:
+  title:
+    description: Title of the tracking issue, also used to find an open one
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Open or update the tracking issue
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        TITLE: ${{ inputs.title }}
+      run: |
+        number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number')
+        if [ -n "$number" ]; then
+          gh issue comment "$number" --body "Still failing: $RUN_URL"
+        else
+          gh issue create --title "$TITLE" --body "The scheduled run failed: $RUN_URL"
+        fi
