@@ -111,6 +111,16 @@ it('sees a symbol saved after the stored symbols were read', function (): void {
     expect(core()->currencySymbol('UAH'))->toBe('грн');
 });
 
+it('reads the stored symbols from the database rather than the cached currency list', function (): void {
+    currencySymbolTestCurrency('UAH', '₴');
+
+    app(CurrencyRepository::class)->all();
+
+    Currency::query()->where('code', 'UAH')->toBase()->update(['symbol' => 'грн']);
+
+    expect(core()->currencySymbol('UAH'))->toBe('грн');
+});
+
 it('forgets the stored symbols when a currency is deleted', function (): void {
     $currency = currencySymbolTestCurrency('UAH', '₴');
 

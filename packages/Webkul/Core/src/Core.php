@@ -476,7 +476,7 @@ class Core
     }
 
     /**
-     * Return the stored currency symbols keyed by currency code, read once per request.
+     * Return the stored currency symbols keyed by currency code, read from the database (not the repository cache) once per request.
      *
      * @return array<string, string|null>
      */
@@ -485,7 +485,7 @@ class Core
         $memo = resolve(RequestMemo::class);
 
         if (! $memo->has('core.currency_symbols')) {
-            $memo->set('core.currency_symbols', $this->getAllCurrencies()->pluck('symbol', 'code')->all());
+            $memo->set('core.currency_symbols', $this->currencyRepository->pluck('symbol', 'code')->all());
         }
 
         return $memo->get('core.currency_symbols');
