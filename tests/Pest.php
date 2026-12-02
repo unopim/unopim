@@ -8,9 +8,13 @@ use Webkul\Admin\Tests\AdminTestCase;
 use Webkul\AdminApi\Tests\ApiTestCase;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\Attribute\Tests\AttributeTestCase;
+use Webkul\Category\Models\Category;
 use Webkul\Category\Tests\CategoryTestCase;
 use Webkul\Completeness\Tests\CompletenessTestCase;
 use Webkul\Core\Models\Channel;
+use Webkul\Core\Models\Currency;
+use Webkul\Core\Models\Locale;
+use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Tests\CoreTestCase;
 use Webkul\DataGrid\Tests\DataGridTestCase;
 use Webkul\Installer\Tests\UserCreateCommandTestCase;
@@ -151,6 +155,26 @@ function seedRequiredProductValues(Product $product): Product
     $product->save();
 
     return $product;
+}
+
+/**
+ * Create a channel through the repository, carrying the given number of
+ * locales. Goes through `ChannelRepository` rather than `Channel::factory()`
+ * so the repository-level cache `core()->getAllChannels()` reads from is
+ * actually busted, the way it would be for a channel created in production.
+ */
+function channelWithLocales(string $code, int $localeCount = 1): Channel
+{
+    $locales = Locale::query()->orderBy('id')->limit($localeCount)->get();
+
+    $channel = app(ChannelRepository::class)->create([
+        'code'             => $code,
+        'root_category_id' => Category::whereIsRoot()->first()->id,
+        'locales'          => $locales->pluck('id')->all(),
+        'currencies'       => Currency::where('status', 1)->limit(1)->pluck('id')->all(),
+    ]);
+
+    return $channel->load('locales');
 }
 
 function submitMultipartForm(string $uri, string $method, array $parameters, array $files = [])

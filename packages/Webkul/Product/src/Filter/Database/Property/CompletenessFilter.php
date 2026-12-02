@@ -34,7 +34,7 @@ class CompletenessFilter extends AbstractPropertyFilter
             FilterOperators::RANGE,
             FilterOperators::IS_EMPTY,
             FilterOperators::IS_NOT_EMPTY,
-        ]
+        ],
     ) {
         $this->allowedOperators = $allowedOperators;
         $this->supportedProperties = $supportedProperties;
@@ -57,8 +57,7 @@ class CompletenessFilter extends AbstractPropertyFilter
             );
         }
 
-        /** raw statements bypass the builder, so the prefix is applied here */
-        $column = DB::getQueryGrammar()->wrap(sprintf('%s.%s', $this->getSearchTablePath($options), self::COLUMN));
+        $column = $this->resolveColumn($options);
 
         if ($comparison = self::COMPARISONS[$operator->value] ?? null) {
             $this->queryBuilder->whereRaw("$column $comparison ?", [(float) $this->scalarValue($value)]);
@@ -77,5 +76,17 @@ class CompletenessFilter extends AbstractPropertyFilter
         };
 
         return $this;
+    }
+
+    /**
+     * Column the comparison runs against, scoped to the requested channel when there is one.
+     */
+    protected function resolveColumn(array $options): string
+    {
+        if ($options['channel_completeness_joined'] ?? false) {
+            return DB::getQueryGrammar()->wrap('product_completeness.score');
+        }
+
+        return DB::getQueryGrammar()->wrap(sprintf('%s.%s', $this->getSearchTablePath($options), self::COLUMN));
     }
 }
