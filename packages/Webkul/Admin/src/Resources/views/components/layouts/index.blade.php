@@ -1,5 +1,5 @@
 @php
-    $darkModePreference = request()->cookie('dark_mode', 'auto');
+    $darkModePreference = request()->cookie('dark_mode', 'light');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar_AE']) ? 'rtl' : 'ltr' }}" class="{{ $darkModePreference === 'dark' || $darkModePreference === '1' ? 'dark' : '' }}">
@@ -23,7 +23,7 @@
                     return parts.length === 2 ? parts.pop().split(';').shift() : null;
                 };
 
-                const preference = getCookie('dark_mode') || 'auto';
+                const preference = getCookie('dark_mode') || 'light';
                 const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const shouldUseDark = preference === 'dark' || preference === '1' || (preference === 'auto' && prefersDark);
 
