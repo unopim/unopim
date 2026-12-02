@@ -260,14 +260,6 @@ return [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Pusatkan, atur, dan gunakan kembali gambar produk serta aset media Anda.',
                     ],
-                    'shopify' => [
-                        'label'       => 'Konektor Shopify',
-                        'description' => 'Sinkronkan produk, kategori, dan inventaris antara UnoPim dan Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Konektor Bagisto',
-                        'description' => 'Kirim katalog Anda yang telah diperkaya dari UnoPim ke etalase Bagisto Anda.',
-                    ],
                 ],
                 'title-step' => 'Add-on',
             ],

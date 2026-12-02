@@ -260,14 +260,6 @@ return [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Pagsama-samahin, ayusin, at muling gamitin ang iyong mga larawan ng produkto at media asset.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'I-sync ang mga produkto, kategorya, at imbentaryo sa pagitan ng UnoPim at Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Itulak ang iyong pinayamang katalogo mula sa UnoPim patungo sa iyong Bagisto storefront.',
-                    ],
                 ],
                 'title-step' => 'Mga Add-on',
             ],

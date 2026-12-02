@@ -33,7 +33,7 @@ use function Laravel\Prompts\text;
         { --skip-admin-creation : Skip admin creation. }
         { --with-demo-data : Seed sample products and demo data. }
         { --modules= : Comma-separated platform modules to enable, e.g. pim. }
-        { --with-packages= : Comma-separated optional packages to install (dam, shopify, bagisto). }
+        { --with-packages= : Comma-separated optional packages to install (dam). }
         { --force : Drop the existing tables without asking, also when the table prefix is empty. }')]
 class Installer extends Command
 {

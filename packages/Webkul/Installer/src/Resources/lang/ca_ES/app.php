@@ -260,14 +260,6 @@ return [
                         'label'        => 'Gestió d’actius digitals (DAM)',
                         'description'  => 'Centralitza, organitza i reutilitza les imatges i els recursos multimèdia dels teus productes.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Connector de Shopify',
-                        'description'  => 'Sincronitza productes, categories i inventari entre UnoPim i Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Connector de Bagisto',
-                        'description'  => 'Envia el teu catàleg enriquit des d’UnoPim a la teva botiga de Bagisto.',
-                    ],
                 ],
                 'title-step' => 'Complements',
             ],

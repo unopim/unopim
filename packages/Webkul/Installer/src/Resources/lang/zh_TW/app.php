@@ -260,14 +260,6 @@ return [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => '集中管理、整理並重複使用您的產品圖片與媒體資源。',
                     ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => '在 UnoPim 與 Shopify 之間同步產品、類別與庫存。',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => '將豐富後的目錄從 UnoPim 推送至您的 Bagisto 商店。',
-                    ],
                 ],
                 'title-step' => '附加元件',
             ],

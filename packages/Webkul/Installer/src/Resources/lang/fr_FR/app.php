@@ -261,14 +261,6 @@ return [
                         'label'        => 'Gestion des actifs numériques (DAM)',
                         'description'  => 'Centralisez, organisez et réutilisez les images de vos produits et vos ressources multimédias.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Connecteur Shopify',
-                        'description'  => 'Synchronisez les produits, les catégories et l\'inventaire entre UnoPim et Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Connecteur Bagisto',
-                        'description'  => 'Transférez votre catalogue enrichi depuis UnoPim vers votre boutique Bagisto.',
-                    ],
                 ],
                 'title-step' => 'Modules complémentaires',
             ],
