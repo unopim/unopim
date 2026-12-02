@@ -71,7 +71,7 @@ it('ships a readable images archive for the product importer', function () {
 
     expect($images)->not->toBeEmpty();
 
-    $rows = array_map('str_getcsv', array_filter(explode("\n", (string) $zip->getFromName('products.csv'))));
+    $rows = array_map(fn (string $line): array => str_getcsv($line, escape: '\\'), array_filter(explode("\n", (string) $zip->getFromName('products.csv'))));
 
     $imageColumn = array_search('image', $rows[0], true);
 

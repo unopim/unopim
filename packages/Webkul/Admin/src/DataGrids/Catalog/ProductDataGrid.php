@@ -1469,7 +1469,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         $locale = core()->getRequestedLocaleCode();
         $channel = core()->getRequestedChannelCode();
 
-        $rawValues = $mergedValues ?? json_decode($record->raw_values, true);
+        $rawValues = $mergedValues ?? json_decode($record->raw_values ?? '', true);
 
         if (is_array($rawValues)) {
             $rawValues = $this->productValuesRenderer()->renderScope($rawValues, $channel, $locale);
