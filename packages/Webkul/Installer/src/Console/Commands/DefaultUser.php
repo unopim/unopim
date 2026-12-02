@@ -430,13 +430,24 @@ class DefaultUser extends Command
      */
     protected function nameError(string $name): ?string
     {
+        if (! preg_match('/^[a-zA-Z0-9\s]+$/', $name)) {
+            return 'The name can only accept alphanumeric characters and spaces.';
+        }
+
+        return static::nameLengthError($name);
+    }
+
+    /**
+     * Describe how a name breaks the length limits, or null when it fits; shared with the installer prompt.
+     */
+    public static function nameLengthError(string $name): ?string
+    {
         $length = Str::length(trim($name));
 
         return match (true) {
-            ! preg_match('/^[a-zA-Z0-9\s]+$/', $name)  => 'The name can only accept alphanumeric characters and spaces.',
-            $length < self::NAME_MIN_LENGTH            => 'The name must be at least '.self::NAME_MIN_LENGTH.' characters.',
-            $length > self::NAME_MAX_LENGTH            => 'The name may not be greater than '.self::NAME_MAX_LENGTH.' characters.',
-            default                                    => null,
+            $length < self::NAME_MIN_LENGTH => 'Name too short: '.$length.' character(s), minimum is '.self::NAME_MIN_LENGTH.'.',
+            $length > self::NAME_MAX_LENGTH => 'Limit exceeded: name has '.$length.' characters, maximum is '.self::NAME_MAX_LENGTH.'.',
+            default                         => null,
         };
     }
 
