@@ -8,6 +8,8 @@
     executionOrder="depends,defects"
     failOnRisky="true"
     failOnWarning="true"
+    failOnDeprecation="true"
+    displayDetailsOnTestsThatTriggerDeprecations="true"
 >
     <testsuites>
 
@@ -61,7 +63,7 @@
 
     </testsuites>
 
-    <source>
+    <source ignoreIndirectDeprecations="true">
         <include>
             <directory suffix=".php">app</directory>
             <directory suffix=".php">packages</directory>

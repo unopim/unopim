@@ -311,7 +311,7 @@
 
             data() {
                 return {
-                    darkMode: @json(request()->cookie('dark_mode', 'auto')),
+                    darkMode: @json(request()->cookie('dark_mode', 'light')),
 
                     mediaQuery: null,
                     titleMap: @json($themeToggleTitles),
@@ -328,7 +328,7 @@
                 },
 
                 toggleTitle() {
-                    return this.titleMap[this.darkMode] ?? this.titleMap.auto;
+                    return this.titleMap[this.darkMode] ?? this.titleMap.light;
                 },
             },
 
@@ -374,7 +374,7 @@
                         return 'light';
                     }
 
-                    return ['light', 'dark', 'auto'].includes(mode) ? mode : 'auto';
+                    return ['light', 'dark', 'auto'].includes(mode) ? mode : 'light';
                 },
             },
 
