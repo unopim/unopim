@@ -51,6 +51,14 @@ it('redirects to the families listing with an error when opening the units page 
         ->assertSessionHas('error', trans('measurement::app.messages.family.not_found'));
 });
 
+it('returns a not found error when reloading the units grid of a family deleted in another tab', function (): void {
+    $this->deleteJson(route('admin.measurement.families.delete', $this->family->id))->assertOk();
+
+    $this->getJson(route('admin.measurement.families.units', $this->family->id), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('measurement::app.messages.family.not_found'));
+});
+
 it('returns a not found error when deleting a family already deleted in another tab', function (): void {
     $this->deleteJson(route('admin.measurement.families.delete', $this->family->id))->assertOk();
 

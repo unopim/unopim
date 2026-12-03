@@ -26,17 +26,17 @@ class MeasurementUnitsController extends Controller
      */
     public function units(int $id): View|JsonResponse|RedirectResponse
     {
+        $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            return $this->familyNotFound();
+        }
+
         if (request()->ajax()) {
             $grid = resolve(UnitDataGrid::class);
             $grid->setFamilyId($id);
 
             return $grid->toJson();
-        }
-
-        $family = $this->measurementFamilyRepository->find($id);
-
-        if (! $family) {
-            return $this->familyNotFound();
         }
 
         $locales = $this->localeRepository->getActiveLocales();

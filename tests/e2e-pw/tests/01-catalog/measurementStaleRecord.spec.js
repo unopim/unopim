@@ -5,6 +5,9 @@ const { xsrfToken } = require('../../utils/category-field-helpers');
 const FAMILIES_PATH = '/admin/measurement/families';
 const UNIT_NOT_FOUND = 'Unit not found.';
 
+/**
+ * Build the headers an admin ajax call sends, so the endpoints answer with JSON.
+ */
 async function jsonHeaders(page) {
   return {
     Accept: 'application/json',
@@ -62,10 +65,16 @@ async function deleteUnitElsewhere(page, id, unitCode) {
   expect(response.ok()).toBeTruthy();
 }
 
+/**
+ * Delete the family through the real endpoint, ignoring a family already gone.
+ */
 async function deleteFamily(page, id) {
   await page.request.delete(`${FAMILIES_PATH}/${id}`, { headers: await jsonHeaders(page) });
 }
 
+/**
+ * Open the family edit page and return the grid row of the given unit.
+ */
 async function openUnitRow(page, id, unitCode) {
   await page.goto(`${FAMILIES_PATH}/${id}/edit`, { waitUntil: 'load' });
 
