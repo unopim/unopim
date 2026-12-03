@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'API秘密密钥已成功再生',
             'client-not-found'               => '未找到客户',
             'oauth-keys-missing'             => 'API 签名密钥缺失或需要更换。请运行“php artisan unopim:passport:keys”来创建新的密钥。',
+            'secret-shown-once'              => '客户端密钥不会再次显示，请立即妥善保存。',
         ],
         'prompt' => [
             'index' => [

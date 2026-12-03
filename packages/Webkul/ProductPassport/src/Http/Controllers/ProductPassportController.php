@@ -68,7 +68,7 @@ class ProductPassportController extends Controller
     {
         abort_unless(bouncer()->hasPermission('catalog.passport.view'), 403);
 
-        abort_unless($this->feature->globallyEnabled(), 404);
+        abort_unless($this->feature->enabledAnywhere(), 404);
 
         $channel = ChannelProxy::modelClass()::query()
             ->when(

@@ -1,5 +1,5 @@
 const { test, expect } = require('../utils/fixtures');
-const { ensureAiPlatform, setMagicAISection } = require('../utils/magic-ai-helpers');
+const { ensureAiPlatform, ensureMagicAITranslationDisabled, setMagicAISection } = require('../utils/magic-ai-helpers');
 
 const ESTIMATE = {
   products: 1250,
@@ -236,6 +236,10 @@ test.describe('agenting pim bulk token estimate', () => {
 });
 
 test.describe.serial('agenting pim bulk estimate settings', { tag: '@global-state' }, () => {
+  test.beforeEach(async ({ adminPage }) => {
+    await ensureMagicAITranslationDisabled(adminPage);
+  });
+
   /**
    * @param {import('@playwright/test').Page} page
    */
