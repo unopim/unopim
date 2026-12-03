@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'Ang API secret key ay matagumpay na na-regenerate',
             'client-not-found'               => 'Ang client ay hindi natagpuan',
             'oauth-keys-missing'             => 'Nawawala o kailangang palitan ang mga signing key ng API. Patakbuhin ang "php artisan unopim:passport:keys" para gumawa ng mga bago.',
+            'secret-shown-once'              => 'Hindi na muling ipapakita ang client secret, kaya itago ito nang ligtas ngayon.',
         ],
         'prompt' => [
             'index' => [

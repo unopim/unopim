@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'Секретний ключ API успішно перегенеровано',
             'client-not-found'               => 'Клієнт не знайдено',
             'oauth-keys-missing'             => 'Ключі підпису API відсутні або їх потрібно замінити. Виконайте «php artisan unopim:passport:keys», щоб створити нові.',
+            'secret-shown-once'              => 'Секрет клієнта більше не буде показано, тож збережіть його в надійному місці просто зараз.',
         ],
         'prompt' => [
             'index' => [

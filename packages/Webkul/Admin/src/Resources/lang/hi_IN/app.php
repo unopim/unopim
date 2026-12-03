@@ -2350,6 +2350,7 @@ return [
             're-generate-secret-key-success' => 'एपीआई सीक्रेट कुंजी सफलतापूर्वक पुनर्जीवित है',
             'client-not-found'               => 'ग्राहक नहीं मिला',
             'oauth-keys-missing'             => 'API साइनिंग कुंजियाँ मौजूद नहीं हैं या उन्हें बदलना ज़रूरी है। नई कुंजियाँ बनाने के लिए "php artisan unopim:passport:keys" चलाएँ।',
+            'secret-shown-once'              => 'क्लाइंट सीक्रेट दोबारा नहीं दिखाया जाएगा, इसलिए इसे अभी सुरक्षित रूप से सहेज लें।',
         ],
         'prompt' => [
             'index' => [

@@ -2350,6 +2350,7 @@ return [
             're-generate-secret-key-success' => 'Kunci Rahasia API dengan sukses',
             'client-not-found'               => 'Klien tidak ditemukan',
             'oauth-keys-missing'             => 'Kunci penandatanganan API tidak ada atau harus diganti. Jalankan "php artisan unopim:passport:keys" untuk membuat yang baru.',
+            'secret-shown-once'              => 'Rahasia klien tidak akan ditampilkan lagi, jadi simpan dengan aman sekarang.',
         ],
         'prompt' => [
             'index' => [

@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'Cheia API secretă a fost regenerată cu succes',
             'client-not-found'               => 'Clientul nu a fost găsit',
             'oauth-keys-missing'             => 'Cheile de semnare ale API-ului lipsesc sau trebuie înlocuite. Rulați "php artisan unopim:passport:keys" pentru a crea altele noi.',
+            'secret-shown-once'              => 'Secretul clientului nu va mai fi afișat, așa că păstrează-l acum într-un loc sigur.',
         ],
         'prompt' => [
             'index' => [
