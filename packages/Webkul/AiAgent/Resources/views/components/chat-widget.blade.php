@@ -569,6 +569,18 @@
 
                                 {{-- Right: Send button --}}
                                 <button
+                                    v-if="canStop"
+                                    type="button"
+                                    @click="stopGeneration"
+                                    :disabled="stopRequested"
+                                    class="ap-send-btn"
+                                    :title="trans.stop"
+                                    :aria-label="trans.stop"
+                                >
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="white" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                                </button>
+                                <button
+                                    v-else
                                     @click="send"
                                     :disabled="isLoading || (!inputText.trim() && pendingFiles.length === 0)"
                                     class="ap-send-btn"
@@ -1057,6 +1069,7 @@ const pickTextModel = (models) => {
     }
     return models[0];
 };
+const defaultModelFor = (platform) => platform?.default_model || pickTextModel(platform?.models || []);
 const AGENTIC_PIM_REPLY_POLL = { intervalMs: 800, queueGraceMs: 6000, maxMs: @json($replyPollLimitMs) };
 const chatRequestId = () => {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -1107,6 +1120,7 @@ app.component('v-agenting-pim', {
             attachImage: `@lang('ai-agent::app.widget.attach-image')`,
             removeAttachment: `@lang('ai-agent::app.widget.remove-attachment')`,
             processing: `@lang('ai-agent::app.widget.processing')`,
+            stopping: `@lang('ai-agent::app.widget.stopping')`,
             noResponse: `@lang('ai-agent::app.widget.no-response')`,
             errorGeneric: `@lang('ai-agent::app.widget.error-generic')`,
             askCatalog: `@lang('ai-agent::app.widget.ask-catalog')`,
@@ -1114,6 +1128,8 @@ app.component('v-agenting-pim', {
             sending: `@lang('ai-agent::app.widget.sending')`,
             openingProduct: `@lang('ai-agent::app.widget.opening-product')`,
             retry: `@lang('ai-agent::app.widget.retry')`,
+            stop: `@lang('ai-agent::app.widget.stop')`,
+            stopped: `@lang('ai-agent::app.common.stopped')`,
             retryWroteData: `@lang('ai-agent::app.widget.retry-wrote-data')`,
             retryAnyway: `@lang('ai-agent::app.widget.retry-anyway')`,
             cancel: `@lang('ai-agent::app.widget.cancel')`,
@@ -1226,6 +1242,9 @@ app.component('v-agenting-pim', {
             composerRefs: {},
             pendingFiles: [],
             isLoading: false,
+            currentRequestId: null,
+            streamAbort: null,
+            stopRequested: false,
             streamingStatus: '',
             autoScroll: true,
             productContext: null,
@@ -1239,7 +1258,7 @@ app.component('v-agenting-pim', {
             platforms: platforms,
             defaultPlatformId: defaultPlatformId,
             selectedPlatformId: initialPlatform ? initialPlatform.id : null,
-            selectedModel: pickTextModel(initialModels),
+            selectedModel: defaultModelFor(initialPlatform),
             trans: trans,
             allowedImageHosts: @json($allowedImageHosts),
             appImageHost: @json($appImageHost),
@@ -1397,6 +1416,10 @@ app.component('v-agenting-pim', {
             return 'image/jpeg,image/png,image/webp,image/gif';
         },
         fileInputTitle() { return this.activeCapability?.acceptsSpreadsheet ? this.trans.attachCsvXlsx : this.trans.attachImage; },
+        canStop() {
+            return this.isLoading && Boolean(this.currentRequestId);
+        },
+
         starterPrompts() {
             return this.productContext ? this.trans.starters.product : this.trans.starters.catalog;
         },
@@ -1786,7 +1809,7 @@ app.component('v-agenting-pim', {
             }).catch(() => {});
         },
         onPlatformChange() {
-            this.selectedModel = pickTextModel(this.availableModels);
+            this.selectedModel = defaultModelFor(this.platforms.find(p => p.id === this.selectedPlatformId));
             this.saveState();
         },
         activateCapability(cap) {
@@ -1895,6 +1918,8 @@ app.component('v-agenting-pim', {
             // Build user message for display
             const userMsg = { message_id: chatRequestId(), request_id: typeof retryRequestId === 'string' ? retryRequestId : chatRequestId(), role: 'user', extensions: selectedContext, content: text || (files.length ? '📎 ' + files.map(f => f.name).join(', ') : ''), files: files.map(f => ({ type: f.type, preview: f.preview, name: f.name })), _sourceFiles: files };
             this.messages.push(userMsg);
+            this.currentRequestId = userMsg.request_id;
+            this.stopRequested = false;
             this.inputText = ''; this.resetTextarea(); this.scrollBottom(true); this.isLoading = true;
             this.streamingStatus = files.length > 0 ? this.trans.analyzingFiles : this.trans.thinking;
 
@@ -1918,15 +1943,33 @@ app.component('v-agenting-pim', {
                 if (this.asyncReplies && await this.sendQueued(fd, files)) return;
                 await this.streamReply(fd, files);
             } catch (err) {
+                if (this.stopRequested) {
+                    this.messages.push({ role: 'assistant', message_id: chatRequestId(), content: this.trans.stopped });
+                    return;
+                }
                 if (files.length > 0 && this.pendingFiles.length === 0) this.pendingFiles = files;
                 if (err.response?.data?.discard_images) this.pendingFiles = this.pendingFiles.filter(f => f.type !== 'image');
                 this.messages.push({ role: 'assistant', _failed: true, content: err.response?.data?.reply || err.response?.data?.message || this.trans.errorGeneric });
             } finally {
                 this.isLoading = false;
+                this.currentRequestId = null;
+                this.streamAbort = null;
                 this.streamingStatus = '';
                 this.scrollBottom(true);
                 this.focusInput();
             }
+        },
+
+        stopGeneration() {
+            if (!this.canStop || this.stopRequested) return;
+            this.stopRequested = true;
+            this.streamingStatus = this.trans.stopping;
+            this.$axios.post("{{ route('ai-agent.chat.cancel') }}", { request_id: this.currentRequestId }).catch(() => {});
+            this.streamAbort?.abort();
+        },
+
+        stoppedContent(text) {
+            return text ? text.trimEnd() + '\n\n' + this.trans.stopped : this.trans.stopped;
         },
 
         /**
@@ -1935,10 +1978,12 @@ app.component('v-agenting-pim', {
         async streamReply(fd, files) {
             // Try SSE streaming first, fallback to blocking JSON endpoint
             let data = null;
+            this.streamAbort = new AbortController();
             try {
                 const streamRes = await fetch("{{ route('ai-agent.chat.stream') }}", {
                     method: 'POST',
                     body: fd,
+                    signal: this.streamAbort.signal,
                     credentials: 'same-origin',
                     headers: {
                         'Accept': 'text/event-stream',
@@ -1960,6 +2005,7 @@ app.component('v-agenting-pim', {
                     throw new Error('stream-fallback');
                 }
             } catch (streamErr) {
+                if (this.stopRequested) throw streamErr;
                 // Streaming failed — fallback to blocking JSON endpoint
                 this.streamingStatus = this.trans.processing;
                 const res = await this.$axios.post("{{ route('ai-agent.chat.send') }}", fd, { headers: { 'Content-Type': 'multipart/form-data' } });
@@ -2071,6 +2117,11 @@ app.component('v-agenting-pim', {
                 await new Promise(resolve => setTimeout(resolve, AGENTIC_PIM_REPLY_POLL.intervalMs));
 
                 if (this._unmounted || this.messages[msgIndex]?.replyId !== replyId) return null;
+
+                if (this.stopRequested) {
+                    data = { status: 'done', done: true, content: this.stoppedContent(this.messages[msgIndex].content), actions: { stopped: true } };
+                    break;
+                }
 
                 const polled = await this.fetchReply(replyId);
 
@@ -2248,6 +2299,9 @@ app.component('v-agenting-pim', {
                                         this.messages[msgIndex].token_estimate = resultData.token_estimate || null;
                                         this.messages[msgIndex].proposals = resultData.proposals || null;
                                         break;
+                                    case 'cancelled':
+                                        this.stopRequested = true;
+                                        break;
                                     case 'error':
                                         streamFailed = true;
                                         discardImages = eventData.discard_images === true;
@@ -2261,8 +2315,14 @@ app.component('v-agenting-pim', {
                     }
                 }
             } catch (e) {
-                streamFailed = true;
-                if (!streamedText) streamedText = this.trans.errorGeneric;
+                if (!this.stopRequested) {
+                    streamFailed = true;
+                    if (!streamedText) streamedText = this.trans.errorGeneric;
+                }
+            }
+
+            if (this.stopRequested && !streamFailed) {
+                resultData = { ...resultData, reply: this.stoppedContent(streamedText) };
             }
 
             // Finalize the message
@@ -2856,7 +2916,7 @@ app.component('v-agenting-pim', {
                     if (s.selectedModel && this.availableModels.includes(s.selectedModel)) {
                         this.selectedModel = s.selectedModel;
                     } else {
-                        this.selectedModel = pickTextModel(this.availableModels);
+                        this.selectedModel = defaultModelFor(this.platforms.find(p => p.id === this.selectedPlatformId));
                     }
                 }
                 if (s.activeSessionId) this.activeSessionId = s.activeSessionId;

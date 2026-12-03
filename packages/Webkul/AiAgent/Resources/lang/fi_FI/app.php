@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Tuntematon API-virhe',
         'connection-verified'           => 'Yhteys vahvistettu.',
         'operation-completed'           => 'Toiminto suoritettu.',
+        'stopped'                       => 'Pysäytetty. Mitään muuta ei suoritettu.',
         'ungrounded-product-reply'      => 'En voinut vahvistaa todellista tuotetta tähän pyyntöön, joten en näytä mitään. Anna tietty SKU tai hakusana, niin haen tarkat tiedot luettelosta.',
         'image-unavailable'             => '(kuva ei saatavilla)',
         'image-unavailable-with-alt'    => ':alt (kuva ei saatavilla)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (kuva ei saatavilla)',
 
         'retry'                    => 'Yritä uudelleen',
+        'stop'                     => 'Pysäytä',
+        'stopping'                 => 'Pysäytetään…',
         'retry-wrote-data'         => 'Tämä vastaus muutti luettelon tietoja. Uudelleenyritys suorittaa pyynnön uudelleen.',
         'retry-anyway'             => 'Yritä silti uudelleen',
         'cancel'                   => 'Peruuta',

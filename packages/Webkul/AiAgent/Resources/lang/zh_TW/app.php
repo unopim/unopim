@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => '未知的 API 錯誤',
         'connection-verified'           => '連線已驗證。',
         'operation-completed'           => '操作已完成。',
+        'stopped'                       => '已停止。之後沒有再執行任何操作。',
         'ungrounded-product-reply'      => '我無法確認此請求對應的真實商品，因此不會顯示任何商品。請提供具體的 SKU 或關鍵字，我會從目錄中取得正確資訊。',
         'image-unavailable'             => '（圖片無法使用）',
         'image-unavailable-with-alt'    => ':alt（圖片無法使用）',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt（圖片無法使用）',
 
         'retry'                    => '重試',
+        'stop'                     => '停止',
+        'stopping'                 => '正在停止…',
         'retry-wrote-data'         => '此回覆變更了目錄資料。重試將再次執行該請求。',
         'retry-anyway'             => '仍然重試',
         'cancel'                   => '取消',

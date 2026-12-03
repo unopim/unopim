@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => '알 수 없는 API 오류',
         'connection-verified'           => '연결이 확인되었습니다.',
         'operation-completed'           => '작업이 완료되었습니다.',
+        'stopped'                       => '중지되었습니다. 더 이상 실행된 작업이 없습니다.',
         'ungrounded-product-reply'      => '이 요청에 해당하는 실제 상품을 확인할 수 없어 상품을 표시하지 않습니다. 특정 SKU나 키워드를 알려주시면 카탈로그에서 정확한 정보를 가져오겠습니다.',
         'image-unavailable'             => '(이미지를 사용할 수 없음)',
         'image-unavailable-with-alt'    => ':alt (이미지를 사용할 수 없음)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (이미지를 사용할 수 없음)',
 
         'retry'                    => '다시 시도',
+        'stop'                     => '중지',
+        'stopping'                 => '중지하는 중…',
         'retry-wrote-data'         => '이 답변으로 카탈로그 데이터가 변경되었습니다. 다시 시도하면 요청이 다시 실행됩니다.',
         'retry-anyway'             => '그래도 다시 시도',
         'cancel'                   => '취소',

@@ -12,6 +12,7 @@ use Illuminate\Support\Arr;
 use Webkul\AiAgent\Chat\AgentRunner;
 use Webkul\AiAgent\Chat\AiErrorResolver;
 use Webkul\AiAgent\Chat\ChatContext;
+use Webkul\AiAgent\Exceptions\ChatCancelledException;
 use Webkul\AiAgent\Models\ChatReply;
 use Webkul\AiAgent\Repositories\ChatReplyRepository;
 use Webkul\MagicAI\Models\MagicAIPlatform;
@@ -161,6 +162,13 @@ class ChatReplyJob implements ShouldQueue
                 'actions'      => Arr::except($result, 'reply'),
                 'agent_status' => null,
                 'tokens_used'  => (int) ($result['data']['tokens_used'] ?? 0),
+                'status'       => ChatReply::STATUS_DONE,
+            ]);
+        } catch (ChatCancelledException) {
+            $reply->update([
+                'content'      => trans('ai-agent::app.common.stopped'),
+                'actions'      => ['action' => 'agent_response', 'stopped' => true],
+                'agent_status' => null,
                 'status'       => ChatReply::STATUS_DONE,
             ]);
         } catch (\Throwable $e) {

@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Onbekende API-fout',
         'connection-verified'           => 'Verbinding geverifieerd.',
         'operation-completed'           => 'Bewerking voltooid.',
+        'stopped'                       => 'Gestopt. Er is verder niets uitgevoerd.',
         'ungrounded-product-reply'      => 'Ik kon voor dit verzoek geen echt product bevestigen, dus ik toon er geen. Geef me een specifieke SKU of een zoekwoord en ik haal de exacte gegevens uit de catalogus.',
         'image-unavailable'             => '(afbeelding niet beschikbaar)',
         'image-unavailable-with-alt'    => ':alt (afbeelding niet beschikbaar)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (afbeelding niet beschikbaar)',
 
         'retry'                    => 'Opnieuw proberen',
+        'stop'                     => 'Stoppen',
+        'stopping'                 => 'Bezig met stoppen…',
         'retry-wrote-data'         => 'Dit antwoord heeft catalogusgegevens gewijzigd. Opnieuw proberen voert het verzoek opnieuw uit.',
         'retry-anyway'             => 'Toch opnieuw proberen',
         'cancel'                   => 'Annuleren',

@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
+use Webkul\AiAgent\Chat\AgentRunner;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\AiAgent\Chat\GovernedWriteTool;
@@ -220,6 +221,20 @@ it('queues a write as a pending proposal in review mode without running it', fun
         ->and($payload['result']['status'])->toBe('awaiting_approval');
 
     Event::assertDispatched(AiChangeProposed::class, fn (AiChangeProposed $event): bool => $event->proposal->is($proposal));
+});
+
+it('shows a proposed write as an approval card, not as a tool result', function () {
+    approvalMode('review');
+
+    $raw = (string) builtTool(approvalContext(approvalAdmin(type: 'all')), 'approval_test_write')->handle(new Request(['sku' => 'SKU-1', 'changes_json' => '{"name":"New"}']));
+    $runner = new AgentRunner(app(ToolRegistry::class));
+    $result = [];
+
+    (new ReflectionMethod($runner, 'mergeActionPayload'))->invokeArgs($runner, [json_decode($raw, true), &$result]);
+
+    expect($result)->not->toHaveKey('result')
+        ->and($result['proposals'])->toHaveCount(1)
+        ->and($result['proposals'][0]['id'])->toBe(Proposal::query()->sole()->id);
 });
 
 it('runs read tools immediately in review mode', function () {

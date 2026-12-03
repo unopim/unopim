@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => '未知的 API 错误',
         'connection-verified'           => '连接已验证。',
         'operation-completed'           => '操作已完成。',
+        'stopped'                       => '已停止。之后没有再执行任何操作。',
         'ungrounded-product-reply'      => '我无法确认该请求对应的真实商品，因此不会显示任何商品。请提供具体的 SKU 或关键词，我会从目录中获取准确信息。',
         'image-unavailable'             => '（图片不可用）',
         'image-unavailable-with-alt'    => ':alt（图片不可用）',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt（图片不可用）',
 
         'retry'                    => '重试',
+        'stop'                     => '停止',
+        'stopping'                 => '正在停止…',
         'retry-wrote-data'         => '此回复更改了目录数据。重试将再次运行该请求。',
         'retry-anyway'             => '仍然重试',
         'cancel'                   => '取消',

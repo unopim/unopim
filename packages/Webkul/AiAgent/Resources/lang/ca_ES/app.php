@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Error desconegut de l\'API',
         'connection-verified'           => 'S\'ha verificat la connexió.',
         'operation-completed'           => 'S\'ha completat l\'operació.',
+        'stopped'                       => 'Aturat. No s\'ha executat res més.',
         'ungrounded-product-reply'      => 'No he pogut confirmar un producte real per a aquesta sol·licitud, així que no en mostro cap. Dona\'m un SKU concret o una paraula clau i obtindré els detalls exactes del catàleg.',
         'image-unavailable'             => '(imatge no disponible)',
         'image-unavailable-with-alt'    => ':alt (imatge no disponible)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (imatge no disponible)',
 
         'retry'                    => 'Torna-ho a provar',
+        'stop'                     => 'Atura',
+        'stopping'                 => 'S\'està aturant…',
         'retry-wrote-data'         => 'Aquesta resposta ha canviat dades del catàleg. Si ho tornes a provar, la sol·licitud s\'executarà de nou.',
         'retry-anyway'             => 'Torna-ho a provar igualment',
         'cancel'                   => 'Cancel·la',

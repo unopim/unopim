@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\MagicAI\Contracts\MagicAIPlatform;
+use Webkul\MagicAI\Support\ModelRecommender;
 
 class MagicAIPlatformRepository extends Repository
 {
@@ -62,11 +63,12 @@ class MagicAIPlatformRepository extends Repository
     public function getActivePlatformOptions(): array
     {
         return $this->model->active()->get()->map(fn ($platform): array => [
-            'id'         => $platform->id,
-            'label'      => $platform->label.' ('.ucfirst((string) $platform->provider).')',
-            'provider'   => $platform->provider,
-            'models'     => $platform->model_list,
-            'is_default' => $platform->is_default,
+            'id'            => $platform->id,
+            'label'         => $platform->label.' ('.ucfirst((string) $platform->provider).')',
+            'provider'      => $platform->provider,
+            'models'        => $platform->model_list,
+            'default_model' => ModelRecommender::pickTextModel($platform->model_list),
+            'is_default'    => $platform->is_default,
         ])->toArray();
     }
 

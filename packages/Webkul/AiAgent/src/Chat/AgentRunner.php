@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\AiAgent\Enums\ApprovalMode;
 use Webkul\AiAgent\Events\AgentSystemPromptBuilding;
 use Webkul\AiAgent\Events\AgentToolExecuted;
+use Webkul\AiAgent\Exceptions\ChatCancelledException;
 use Webkul\AiAgent\Services\BulkEnrichmentEstimator;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
 use Webkul\MagicAI\Enums\AiProvider;
@@ -48,6 +49,7 @@ class AgentRunner
 
     public function __construct(
         protected ToolRegistry $toolRegistry,
+        protected ChatCancellation $chatCancellation = new ChatCancellation,
     ) {}
 
     /**
@@ -116,6 +118,8 @@ class AgentRunner
 
             try {
                 $this->sendSSE('complete', $this->generate($context, fn (string $event, array $data) => $this->sendSSE($event, $data)));
+            } catch (ChatCancelledException) {
+                $this->sendSSE('cancelled', ['message' => trans('ai-agent::app.common.stopped')]);
             } catch (\Throwable $e) {
                 $this->sendSSE('error', $this->handleGenerationError($e, $context));
             }
@@ -169,8 +173,17 @@ class AgentRunner
                 $stepCount = 0;
                 $statusSent = false;
                 $toolsUsed = [];
+                $checkedAt = 0.0;
 
                 foreach ($stream as $event) {
+                    if ($event instanceof ToolCall || microtime(true) - $checkedAt >= 1.0) {
+                        $checkedAt = microtime(true);
+
+                        if ($this->chatCancellation->requested($context)) {
+                            throw new ChatCancelledException;
+                        }
+                    }
+
                     if ($event instanceof ToolResultEvent
                         && $event->successful && ! $event->preliminary
                         && ! $event->toolResult->failed && ! $event->toolResult->denied) {
@@ -697,7 +710,8 @@ MODE;
     /**
      * Pull special keys out of a tool result payload and merge them into the
      * response array. Widget uses these for action buttons (open product,
-     * download file, render table) and the bulk token estimate card.
+     * download file, render table) and the bulk token estimate card. A proposed
+     * write feeds only the approval card: its result is guidance for the model.
      *
      * @param  array<string, mixed>  $result
      */
@@ -719,21 +733,25 @@ MODE;
             $result['download_url'] = $payload['download_url'];
         }
 
+        $proposal = $payload['proposal'] ?? null;
+
+        if (is_array($proposal) && is_string($proposal['id'] ?? null)) {
+            $result['proposals'][] = [
+                'id'        => $proposal['id'],
+                'tool'      => (string) ($proposal['tool'] ?? ''),
+                'label'     => (string) ($proposal['label'] ?? ''),
+                'arguments' => is_array($proposal['arguments'] ?? null) ? $proposal['arguments'] : [],
+            ];
+
+            return;
+        }
+
         if (! empty($payload['result']) && is_array($payload['result'])) {
             $result['result'] = $payload['result'];
         }
 
         if ($estimate = BulkEnrichmentEstimator::normalize($payload['token_estimate'] ?? null)) {
             $result['token_estimate'] = $estimate;
-        }
-
-        if (is_array($payload['proposal'] ?? null) && is_string($payload['proposal']['id'] ?? null)) {
-            $result['proposals'][] = [
-                'id'        => $payload['proposal']['id'],
-                'tool'      => (string) ($payload['proposal']['tool'] ?? ''),
-                'label'     => (string) ($payload['proposal']['label'] ?? ''),
-                'arguments' => is_array($payload['proposal']['arguments'] ?? null) ? $payload['proposal']['arguments'] : [],
-            ];
         }
     }
 

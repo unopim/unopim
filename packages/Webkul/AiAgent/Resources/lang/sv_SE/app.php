@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Okänt API-fel',
         'connection-verified'           => 'Anslutningen har verifierats.',
         'operation-completed'           => 'Åtgärden har slutförts.',
+        'stopped'                       => 'Stoppad. Inget mer kördes.',
         'ungrounded-product-reply'      => 'Jag kunde inte bekräfta en verklig produkt för den förfrågan, så jag visar ingen. Ge mig en specifik SKU eller ett sökord så hämtar jag exakta uppgifter från katalogen.',
         'image-unavailable'             => '(bild inte tillgänglig)',
         'image-unavailable-with-alt'    => ':alt (bild inte tillgänglig)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (bild inte tillgänglig)',
 
         'retry'                    => 'Försök igen',
+        'stop'                     => 'Stoppa',
+        'stopping'                 => 'Stoppar…',
         'retry-wrote-data'         => 'Det här svaret ändrade katalogdata. Om du försöker igen körs begäran på nytt.',
         'retry-anyway'             => 'Försök ändå',
         'cancel'                   => 'Avbryt',

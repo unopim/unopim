@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Kesalahan API tidak dikenal',
         'connection-verified'           => 'Koneksi terverifikasi.',
         'operation-completed'           => 'Operasi selesai.',
+        'stopped'                       => 'Dihentikan. Tidak ada lagi yang dijalankan.',
         'ungrounded-product-reply'      => 'Saya tidak dapat memastikan produk yang nyata untuk permintaan itu, jadi saya tidak menampilkannya. Berikan SKU tertentu atau kata kunci dan saya akan mengambil detail persisnya dari katalog.',
         'image-unavailable'             => '(gambar tidak tersedia)',
         'image-unavailable-with-alt'    => ':alt (gambar tidak tersedia)',
@@ -306,6 +307,8 @@ return [
         'image-unavailable-alt'    => ':alt (gambar tidak tersedia)',
 
         'retry'                    => 'Coba lagi',
+        'stop'                     => 'Hentikan',
+        'stopping'                 => 'Menghentikan…',
         'retry-wrote-data'         => 'Balasan ini mengubah data katalog. Mencoba lagi akan menjalankan permintaan itu kembali.',
         'retry-anyway'             => 'Tetap coba lagi',
         'cancel'                   => 'Batal',

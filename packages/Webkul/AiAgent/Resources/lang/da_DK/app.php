@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Ukendt API-fejl',
         'connection-verified'           => 'Forbindelsen er bekræftet.',
         'operation-completed'           => 'Handlingen er fuldført.',
+        'stopped'                       => 'Stoppet. Intet andet blev kørt.',
         'ungrounded-product-reply'      => 'Jeg kunne ikke bekræfte et reelt produkt for den forespørgsel, så jeg viser ikke noget. Giv mig et bestemt SKU eller et søgeord, så henter jeg de præcise oplysninger fra kataloget.',
         'image-unavailable'             => '(billede ikke tilgængeligt)',
         'image-unavailable-with-alt'    => ':alt (billede ikke tilgængeligt)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (billede ikke tilgængeligt)',
 
         'retry'                    => 'Prøv igen',
+        'stop'                     => 'Stop',
+        'stopping'                 => 'Stopper…',
         'retry-wrote-data'         => 'Dette svar har ændret katalogdata. Hvis du prøver igen, køres anmodningen igen.',
         'retry-anyway'             => 'Prøv alligevel igen',
         'cancel'                   => 'Annuller',

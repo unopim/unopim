@@ -56,6 +56,15 @@ it('lists only enabled platforms as selectable options', function () {
     expect(implode('|', $labels))->toContain('Enabled')->not->toContain('Disabled');
 });
 
+it('offers a chat model as the default model of each platform option', function () {
+    $platform = MagicAIPlatform::factory()->create(['models' => 'gpt-live-1.1,gpt-image-2,gpt-6.2-sol']);
+
+    $option = collect(resolve(MagicAIPlatformRepository::class)->getActivePlatformOptions())->firstWhere('id', $platform->id);
+
+    expect($option['default_model'])->toBe('gpt-6.2-sol')
+        ->and($option['models'])->toBe(['gpt-live-1.1', 'gpt-image-2', 'gpt-6.2-sol']);
+});
+
 it('offers no models when the install has no platform', function () {
     expect(AIModel::getModels())->toBe([])
         ->and(AIModel::validate())->toBe([])

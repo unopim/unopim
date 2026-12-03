@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Eroare API necunoscută',
         'connection-verified'           => 'Conexiune verificată.',
         'operation-completed'           => 'Operațiune finalizată.',
+        'stopped'                       => 'Oprit. Nu s-a mai executat nimic altceva.',
         'ungrounded-product-reply'      => 'Nu am putut confirma un produs real pentru această solicitare, așa că nu afișez niciunul. Indicați un SKU anume sau un cuvânt cheie și voi prelua detaliile exacte din catalog.',
         'image-unavailable'             => '(imagine indisponibilă)',
         'image-unavailable-with-alt'    => ':alt (imagine indisponibilă)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (imagine indisponibilă)',
 
         'retry'                    => 'Reîncearcă',
+        'stop'                     => 'Oprește',
+        'stopping'                 => 'Se oprește…',
         'retry-wrote-data'         => 'Acest răspuns a modificat date din catalog. Reîncercarea rulează din nou cererea.',
         'retry-anyway'             => 'Reîncearcă oricum',
         'cancel'                   => 'Anulează',

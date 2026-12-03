@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => '不明な API エラー',
         'connection-verified'           => '接続が確認されました。',
         'operation-completed'           => '操作が完了しました。',
+        'stopped'                       => '停止しました。これ以上は実行されていません。',
         'ungrounded-product-reply'      => 'このリクエストに該当する実在の商品を確認できなかったため、商品は表示しません。具体的なSKUまたはキーワードを教えていただければ、カタログから正確な詳細を取得します。',
         'image-unavailable'             => '（画像を表示できません）',
         'image-unavailable-with-alt'    => ':alt（画像を表示できません）',
@@ -306,6 +307,8 @@ return [
         'image-unavailable-alt'    => ':alt（画像を表示できません）',
 
         'retry'                    => '再試行',
+        'stop'                     => '停止',
+        'stopping'                 => '停止しています…',
         'retry-wrote-data'         => 'この返信はカタログデータを変更しました。再試行するとリクエストが再度実行されます。',
         'retry-anyway'             => 'それでも再試行',
         'cancel'                   => 'キャンセル',

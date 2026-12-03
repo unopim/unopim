@@ -11,9 +11,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 use Webkul\AiAgent\Chat\AgentRunner;
 use Webkul\AiAgent\Chat\AiErrorResolver;
+use Webkul\AiAgent\Chat\ChatCancellation;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\ChatUploadStore;
 use Webkul\AiAgent\Chat\ExtensionRegistry;
+use Webkul\AiAgent\Http\Requests\CancelChatRequest;
 use Webkul\AiAgent\Http\Requests\ChatRequest;
 use Webkul\AiAgent\Jobs\ChatReplyJob;
 use Webkul\AiAgent\Models\ChatReply;
@@ -206,6 +208,17 @@ class ChatController extends Controller
         return new JsonResponse([
             'cancelled' => resolve(ChatReplyRepository::class)->cancelQueued($id, (int) auth()->guard('admin')->id()),
         ]);
+    }
+
+    /**
+     * Stop the admin's running turn: no tool starts after this, and the
+     * reply ends at the next step.
+     */
+    public function cancel(CancelChatRequest $request): JsonResponse
+    {
+        resolve(ChatCancellation::class)->request((int) auth()->guard('admin')->id(), $request->validated('request_id'));
+
+        return new JsonResponse(['cancelled' => true]);
     }
 
     /**

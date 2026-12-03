@@ -338,6 +338,12 @@ return [
     [
         'key'   => 'ai-agent',
         'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.cancel',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
         'route' => 'ai-agent.chat.rate',
         'sort'  => 7,
     ],

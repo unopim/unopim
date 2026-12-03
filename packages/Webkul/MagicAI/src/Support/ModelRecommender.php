@@ -48,6 +48,7 @@ class ModelRecommender
         // as regular chat completions)
         '/-realtime(-|$)/i',
         '/-audio(-|$)/i',
+        '/(^|[-_])live([-_]|$)/i',
 
         // Computer-use / tool-specific preview families (niche)
         '/computer-use/i',

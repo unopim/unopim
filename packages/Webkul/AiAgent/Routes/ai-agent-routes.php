@@ -79,6 +79,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             ->middleware('throttle:30,1')
             ->name('chat.reply.cancel');
 
+        Route::post('chat/cancel', [ChatController::class, 'cancel'])
+            ->middleware('throttle:30,1')
+            ->name('chat.cancel');
+
         Route::post('proposals/{id}/approve', [ProposalController::class, 'approve'])
             ->whereUuid('id')
             ->middleware('throttle:30,1')

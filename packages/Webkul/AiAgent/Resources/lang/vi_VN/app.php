@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Lỗi API không xác định',
         'connection-verified'           => 'Đã xác minh kết nối.',
         'operation-completed'           => 'Đã hoàn tất thao tác.',
+        'stopped'                       => 'Đã dừng. Không có gì khác được chạy.',
         'ungrounded-product-reply'      => 'Tôi không thể xác nhận một sản phẩm có thật cho yêu cầu đó, vì vậy tôi sẽ không hiển thị sản phẩm nào. Hãy cho tôi một SKU cụ thể hoặc một từ khóa và tôi sẽ lấy thông tin chính xác từ danh mục.',
         'image-unavailable'             => '(hình ảnh không khả dụng)',
         'image-unavailable-with-alt'    => ':alt (hình ảnh không khả dụng)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (hình ảnh không khả dụng)',
 
         'retry'                    => 'Thử lại',
+        'stop'                     => 'Dừng',
+        'stopping'                 => 'Đang dừng…',
         'retry-wrote-data'         => 'Phản hồi này đã thay đổi dữ liệu danh mục. Thử lại sẽ chạy lại yêu cầu.',
         'retry-anyway'             => 'Vẫn thử lại',
         'cancel'                   => 'Hủy',

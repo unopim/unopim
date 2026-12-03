@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Hindi kilalang API error',
         'connection-verified'           => 'Na-verify ang koneksyon.',
         'operation-completed'           => 'Tapos na ang operasyon.',
+        'stopped'                       => 'Inihinto. Wala nang iba pang pinatakbo.',
         'ungrounded-product-reply'      => 'Hindi ko makumpirma ang isang totoong produkto para sa kahilingang iyon, kaya hindi ako magpapakita ng anuman. Bigyan mo ako ng tiyak na SKU o keyword at kukunin ko ang eksaktong detalye mula sa catalog.',
         'image-unavailable'             => '(hindi available ang larawan)',
         'image-unavailable-with-alt'    => ':alt (hindi available ang larawan)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (hindi available ang larawan)',
 
         'retry'                    => 'Subukang muli',
+        'stop'                     => 'Ihinto',
+        'stopping'                 => 'Inihihinto…',
         'retry-wrote-data'         => 'Binago ng sagot na ito ang data ng katalogo. Ipapatakbo muli ang kahilingan kapag nag-retry.',
         'retry-anyway'             => 'Subukan pa rin',
         'cancel'                   => 'Kanselahin',

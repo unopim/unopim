@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Nepoznata API pogreška',
         'connection-verified'           => 'Veza je potvrđena.',
         'operation-completed'           => 'Operacija dovršena.',
+        'stopped'                       => 'Zaustavljeno. Ništa drugo nije pokrenuto.',
         'ungrounded-product-reply'      => 'Nisam mogao potvrditi stvarni proizvod za taj zahtjev pa ga ne prikazujem. Navedite određeni SKU ili ključnu riječ i dohvatit ću točne podatke iz kataloga.',
         'image-unavailable'             => '(slika nije dostupna)',
         'image-unavailable-with-alt'    => ':alt (slika nije dostupna)',
@@ -306,6 +307,8 @@ return [
         'image-unavailable-alt'    => ':alt (slika nije dostupna)',
 
         'retry'                    => 'Pokušaj ponovo',
+        'stop'                     => 'Zaustavi',
+        'stopping'                 => 'Zaustavljanje…',
         'retry-wrote-data'         => 'Ovaj odgovor promijenio je podatke kataloga. Ponovni pokušaj ponovno izvršava zahtjev.',
         'retry-anyway'             => 'Ipak pokušaj ponovo',
         'cancel'                   => 'Odustani',

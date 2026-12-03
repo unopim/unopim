@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Bilinmeyen API hatası',
         'connection-verified'           => 'Bağlantı doğrulandı.',
         'operation-completed'           => 'İşlem tamamlandı.',
+        'stopped'                       => 'Durduruldu. Başka hiçbir şey çalıştırılmadı.',
         'ungrounded-product-reply'      => 'Bu istek için gerçek bir ürün doğrulayamadım, bu yüzden ürün göstermiyorum. Belirli bir SKU veya anahtar kelime verin, katalogdan tam ayrıntıları getireyim.',
         'image-unavailable'             => '(görsel kullanılamıyor)',
         'image-unavailable-with-alt'    => ':alt (görsel kullanılamıyor)',
@@ -311,6 +312,8 @@ return [
         'image-unavailable-alt'    => ':alt (görsel kullanılamıyor)',
 
         'retry'                    => 'Yeniden dene',
+        'stop'                     => 'Durdur',
+        'stopping'                 => 'Durduruluyor…',
         'retry-wrote-data'         => 'Bu yanıt katalog verilerini değiştirdi. Yeniden denemek isteği tekrar çalıştırır.',
         'retry-anyway'             => 'Yine de yeniden dene',
         'cancel'                   => 'İptal',

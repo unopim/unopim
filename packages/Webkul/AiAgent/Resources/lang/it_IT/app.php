@@ -45,6 +45,7 @@ return [
         'unknown-api-error'             => 'Errore API sconosciuto',
         'connection-verified'           => 'Connessione verificata.',
         'operation-completed'           => 'Operazione completata.',
+        'stopped'                       => 'Interrotto. Non è stato eseguito nient\'altro.',
         'ungrounded-product-reply'      => 'Non sono riuscito a confermare un prodotto reale per questa richiesta, quindi non ne mostro nessuno. Indicami uno SKU specifico o una parola chiave e recupererò i dettagli esatti dal catalogo.',
         'image-unavailable'             => '(immagine non disponibile)',
         'image-unavailable-with-alt'    => ':alt (immagine non disponibile)',
@@ -306,6 +307,8 @@ return [
         'image-unavailable-alt'    => ':alt (immagine non disponibile)',
 
         'retry'                    => 'Riprova',
+        'stop'                     => 'Interrompi',
+        'stopping'                 => 'Interruzione in corso…',
         'retry-wrote-data'         => 'Questa risposta ha modificato i dati del catalogo. Riprovare esegue di nuovo la richiesta.',
         'retry-anyway'             => 'Riprova comunque',
         'cancel'                   => 'Annulla',
