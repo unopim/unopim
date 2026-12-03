@@ -37,7 +37,13 @@ async function createFamilyWithUnit(page) {
 
   const unit = await page.request.post(`/admin/measurement/measurement-families/${id}/units`, {
     headers: await jsonHeaders(page),
-    data: { code: unitCode, labels: { en_US: `Stale ${uid}` }, symbol: 'qs' },
+    data: {
+      code: unitCode,
+      labels: { en_US: `Stale ${uid}` },
+      symbol: 'qs',
+      convert_from_standard: ['mul'],
+      convert_value: ['1000'],
+    },
   });
 
   expect(unit.ok()).toBeTruthy();
