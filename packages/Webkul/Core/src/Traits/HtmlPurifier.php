@@ -38,6 +38,7 @@ trait HtmlPurifier
      *
      * Iframes are kept only for the configured embed URL prefixes and are always sandboxed;
      * links may open in a new window only, and then always get rel="noopener noreferrer".
+     * Bump HTML.DefinitionRev whenever the raw iframe definition changes, or cached definitions stay stale.
      */
     protected function htmlPurifierConfig(): HTMLPurifier_Config
     {

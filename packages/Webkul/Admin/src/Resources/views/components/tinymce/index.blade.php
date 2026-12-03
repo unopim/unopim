@@ -293,8 +293,23 @@
                 }
 
                 const src = (node.getAttribute('src') || '').trim();
+                let resolved = null;
 
-                if (! editorEmbedPrefixes.some((prefix) => src.startsWith(prefix))) {
+                try {
+                    resolved = new URL(src);
+                } catch {
+                    resolved = null;
+                }
+
+                const allowed = resolved !== null
+                    && src === resolved.href
+                    && editorEmbedPrefixes.some((prefix) => {
+                        const embed = new URL(prefix);
+
+                        return resolved.origin === embed.origin && resolved.href.startsWith(prefix);
+                    });
+
+                if (! allowed) {
                     node.parentNode?.removeChild(node);
                 }
             });
@@ -308,8 +323,8 @@
                     node.setAttribute('loading', 'lazy');
                 }
 
-                if (node.tagName === 'A' && node.hasAttribute('target')) {
-                    if (node.getAttribute('target') === '_blank') {
+                if (node.hasAttribute('target')) {
+                    if (node.tagName === 'A' && node.getAttribute('target') === '_blank') {
                         node.setAttribute('rel', 'noopener noreferrer');
                     } else {
                         node.removeAttribute('target');

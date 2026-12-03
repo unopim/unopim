@@ -61,6 +61,7 @@ test.describe('Rich text video embeds and new window links', () => {
       }, { editorId, payload: PAYLOAD });
 
       expectSafeRichText(inEditor);
+      expect(await adminPage.evaluate(() => window.__xss)).toBe(0);
 
       await clickSave(adminPage, 'Save Product');
       await expect(adminPage.locator('#app').getByText(/Product updated successfully/i)).toBeVisible({ timeout: 20000 });
