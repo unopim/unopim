@@ -214,6 +214,8 @@ abstract class AbstractImporter
 
     /**
      * Columns a record fills; trailing rows that leave all of them empty are ignored.
+     *
+     * @return list<string>
      */
     protected function requiredColumns(): array
     {

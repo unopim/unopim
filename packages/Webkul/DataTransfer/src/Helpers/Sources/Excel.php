@@ -71,6 +71,9 @@ class Excel extends AbstractSource
         }
     }
 
+    /**
+     * Release the streamed file handle.
+     */
     public function __destruct()
     {
         $this->streamReader?->close();
@@ -112,6 +115,9 @@ class Excel extends AbstractSource
         $this->next();
     }
 
+    /**
+     * Open an xlsx file for streaming on its active sheet, or report that it cannot be.
+     */
     protected function openStream(string $path): bool
     {
         if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'xlsx') {
@@ -159,6 +165,9 @@ class Excel extends AbstractSource
         return true;
     }
 
+    /**
+     * Load the whole workbook through PhpSpreadsheet.
+     */
     protected function openWorksheet(string $path): void
     {
         $this->reader = IOFactory::load($path)->getActiveSheet();
@@ -166,6 +175,9 @@ class Excel extends AbstractSource
         $this->totalColumns = Coordinate::columnIndexFromString($this->reader->getHighestColumn());
     }
 
+    /**
+     * Read the next streamed row, padded or cut to the header width.
+     */
     protected function readStreamedRow(): array|false
     {
         if (! $this->streamRows->valid()) {
@@ -183,6 +195,9 @@ class Excel extends AbstractSource
         return array_pad(array_slice($values, 0, $this->totalColumns), $this->totalColumns, null);
     }
 
+    /**
+     * Read the next row from the loaded worksheet.
+     */
     protected function readWorksheetRow(): array
     {
         $rowData = [];

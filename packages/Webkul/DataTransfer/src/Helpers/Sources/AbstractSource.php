@@ -60,11 +60,15 @@ abstract class AbstractSource
 
     /**
      * Positions of the required columns present in the file, keyed by column name.
+     *
+     * @var array<string, int>
      */
     protected array $requiredIndexes = [];
 
     /**
      * Rows read ahead while looking past a run of rows with no required value.
+     *
+     * @var list<array<int, ?string>>
      */
     protected array $pendingRows = [];
 
@@ -89,6 +93,8 @@ abstract class AbstractSource
      * Spreadsheet tools write every row a filled-down column reaches, so a file with a
      * few thousand records can hold a million rows that only repeat one stray value.
      * Columns missing from the file are not checked.
+     *
+     * @param  list<string>  $columns
      */
     public function setRequiredColumns(array $columns): static
     {
@@ -107,6 +113,8 @@ abstract class AbstractSource
 
     /**
      * Required columns present in the file that rows are checked against.
+     *
+     * @return list<string>
      */
     public function getRequiredColumns(): array
     {
@@ -169,6 +177,9 @@ abstract class AbstractSource
         return false;
     }
 
+    /**
+     * Read the next raw row, treating an empty one as the end of the data.
+     */
     protected function readRow(): array|false
     {
         $row = $this->getNextRow();
@@ -176,15 +187,21 @@ abstract class AbstractSource
         return $row === false || $row === [] ? false : $row;
     }
 
+    /**
+     * Whether the row leaves every required column empty.
+     */
     protected function lacksRequiredValues(array $row): bool
     {
         if ($this->requiredIndexes === []) {
             return false;
         }
 
-        return array_all($this->requiredIndexes, fn ($index): bool => ! is_filled_value($row[$index] ?? null));
+        return array_all($this->requiredIndexes, fn (int $index): bool => ! is_filled_value($row[$index] ?? null));
     }
 
+    /**
+     * Forget rows read ahead and the ignored trailing run, before a new pass.
+     */
     protected function resetLookahead(): void
     {
         $this->pendingRows = [];

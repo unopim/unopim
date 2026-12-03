@@ -219,6 +219,9 @@ class Import
         return $this;
     }
 
+    /**
+     * Note in the job log from which row trailing rows were ignored.
+     */
     protected function logIgnoredTrailingRows(AbstractSource $source): void
     {
         $fromRow = $source->getIgnoredTrailingRowsFrom();
@@ -255,7 +258,7 @@ class Import
                     throw new \RuntimeException('The import source file is missing or unreadable, so this job cannot be validated.');
                 }
 
-                $source->setProgressCallback(fn () => $this->heartbeat());
+                $source->setProgressCallback($this->heartbeat(...));
 
                 $this->getTypeImporter()->setSource($source)->validateData();
 
