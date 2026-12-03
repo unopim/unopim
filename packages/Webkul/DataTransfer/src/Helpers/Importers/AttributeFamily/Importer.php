@@ -446,11 +446,24 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Replace the family's completeness settings with the ones in the file, leaving them untouched when the file carries none.
+     * Replace the family's completeness settings with the ones in the file. When the file carries none,
+     * only the settings of attributes the file no longer lists are removed.
      */
     protected function syncCompletenessSettings(int $familyId, array $attributeGroups): void
     {
         if (array_filter(array_column($attributeGroups, 'completeness')) === []) {
+            $attributeIds = array_values(array_intersect_key(
+                $this->attributeCache,
+                array_flip(array_merge(...array_column($attributeGroups, 'attributes')))
+            ));
+
+            if ($attributeIds !== []) {
+                DB::table('completeness_settings')
+                    ->where('family_id', $familyId)
+                    ->whereNotIn('attribute_id', $attributeIds)
+                    ->delete();
+            }
+
             return;
         }
 
