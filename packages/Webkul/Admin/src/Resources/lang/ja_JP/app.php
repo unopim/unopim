@@ -2350,6 +2350,7 @@ return [
             're-generate-secret-key-success' => 'API シークレット キーが正常に再生成されました',
             'client-not-found'               => 'クライアントが見つかりません',
             'oauth-keys-missing'             => 'API の署名キーがないか、置き換える必要があります。「php artisan unopim:passport:keys」を実行して新しいキーを作成してください。',
+            'secret-shown-once'              => 'クライアントシークレットは再表示されません。今すぐ安全な場所に保管してください。',
         ],
         'prompt' => [
             'index' => [
