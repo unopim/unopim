@@ -14,6 +14,11 @@ class Column
     public $databaseColumnName;
 
     /**
+     * Form input type exposed to the datagrid filters.
+     */
+    public ?string $input_type = null;
+
+    /**
      * Form input type.
      */
     protected ?string $formInputType = null;

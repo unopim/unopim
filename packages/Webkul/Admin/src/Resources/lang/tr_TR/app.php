@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'API gizli anahtar başarıyla yeniden oluşturuldu',
             'client-not-found'               => 'Müşteri Bulunamadı',
             'oauth-keys-missing'             => 'API imzalama anahtarları eksik veya değiştirilmesi gerekiyor. Yenilerini oluşturmak için "php artisan unopim:passport:keys" komutunu çalıştırın.',
+            'secret-shown-once'              => 'İstemci gizli anahtarı bir daha gösterilmeyecek, bu yüzden şimdi güvenli bir yerde saklayın.',
         ],
         'prompt' => [
             'index' => [

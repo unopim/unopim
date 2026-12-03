@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'Chave secreta da API regenerada com sucesso',
             'client-not-found'               => 'Cliente não encontrado',
             'oauth-keys-missing'             => 'As chaves de assinatura da API estão em falta ou têm de ser substituídas. Execute "php artisan unopim:passport:keys" para criar novas.',
+            'secret-shown-once'              => 'O segredo do cliente não voltará a ser mostrado, por isso guarde-o já num local seguro.',
         ],
         'prompt' => [
             'index' => [
