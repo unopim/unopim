@@ -189,7 +189,7 @@ it('reads gaps inside a streamed row as null', function (): void {
 it('does not stream a sheet that declares more columns than excel allows', function (): void {
     $path = writeImportSheet('stream-wide.xlsx', [['sku', 'name'], ['SKU-1', 'One']]);
 
-    rewriteSheetXml($path, fn (string $xml): string => preg_replace('/<row r="1"/', '<row r="1" spans="1:100000000"', $xml, 1));
+    rewriteSheetXml($path, fn (string $xml): string => preg_replace('/(<row r="1"[^>]*?) spans="[^"]*"/', '$1 spans="1:100000000"', $xml, 1));
 
     $before = memory_get_peak_usage(true);
 
