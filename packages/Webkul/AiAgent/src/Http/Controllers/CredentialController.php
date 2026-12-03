@@ -118,7 +118,7 @@ class CredentialController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        if ($this->agentRepository->findWhere(['credentialId' => $id])->isNotEmpty()) {
+        if ($this->agentRepository->isCredentialInUse($id)) {
             return new JsonResponse([
                 'message' => trans('ai-agent::app.credentials.delete-in-use'),
             ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
