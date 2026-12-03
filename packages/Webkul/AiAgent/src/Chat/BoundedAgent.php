@@ -11,8 +11,8 @@ use Laravel\Ai\Attributes\CacheToolDefinitions;
  *
  * laravel/ai reads the cap from a `maxSteps()` method on the agent
  * (TextGenerationOptions::forAgent → TextGenerationLoop::resolveMaxSteps).
- * Without it the loop defaults to round(count(tools) * 1.5) — ~51 iterations
- * for the current tool set — and each iteration resends the full system
+ * Without it the loop defaults to round(count(tools) * 1.5) iterations,
+ * which grows with every registered tool, and each iteration resends the full system
  * prompt, tool schemas, and history, so a single chat turn could burn
  * hundreds of thousands of tokens.
  *

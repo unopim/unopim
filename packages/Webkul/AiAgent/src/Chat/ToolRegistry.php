@@ -174,10 +174,10 @@ class ToolRegistry
     /**
      * Build the laravel/ai Tool[] array for a given chat context.
      *
-     * Tools of a switched-off platform module, tools whose `permission` metadata
-     * the user lacks, and tools whose authorize() hook rejects the context, are
-     * excluded up front so the LLM never sees them (the per-tool in-handle checks
-     * remain as defense in depth).
+     * Tools of a switched-off platform module, write tools while the approval
+     * mode is suggest-only, tools whose `permission` metadata the user lacks, and
+     * tools whose authorize() hook rejects the context, are excluded up front so
+     * the LLM never sees them (the per-tool in-handle checks remain as defense in depth).
      *
      * @return Tool[]
      */
@@ -187,8 +187,14 @@ class ToolRegistry
 
         $active = $this->activeMetadata();
 
+        $offersWriteTools = $context->approvalMode()->offersWriteTools();
+
         foreach ($this->tools as $class => $tool) {
             if (! isset($active[$class])) {
+                continue;
+            }
+
+            if (! $offersWriteTools && $this->metadata[$class]['write']) {
                 continue;
             }
 

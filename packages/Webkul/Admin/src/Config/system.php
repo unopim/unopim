@@ -151,10 +151,10 @@ return [
                 'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.max-steps-info',
                 'default_value' => '5',
                 'options'       => [
-                    ['title' => '3 (Fast)', 'value' => '3'],
-                    ['title' => '5 (Default)', 'value' => '5'],
-                    ['title' => '10 (Thorough)', 'value' => '10'],
-                    ['title' => '15 (Maximum)', 'value' => '15'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.max-steps-options.fast', 'value' => '3'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.max-steps-options.default', 'value' => '5'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.max-steps-options.thorough', 'value' => '10'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.max-steps-options.maximum', 'value' => '15'],
                 ],
             ], [
                 'name'          => 'daily_token_budget',
@@ -162,7 +162,7 @@ return [
                 'type'          => 'number',
                 'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.daily-token-budget-info',
                 'default_value' => '0',
-                'placeholder'   => '0 = unlimited, e.g. 500000',
+                'placeholder'   => 'admin::app.configuration.index.general.magic-ai.agentic-pim.daily-token-budget-placeholder',
             ], [
                 'name'          => 'bulk_estimate_enabled',
                 'title'         => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-enabled',
@@ -193,10 +193,10 @@ return [
                 'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.confidence-threshold-info',
                 'default_value' => '0.7',
                 'options'       => [
-                    ['title' => '0.5 (Lenient — auto-apply most suggestions)', 'value' => '0.5'],
-                    ['title' => '0.7 (Balanced — default)', 'value' => '0.7'],
-                    ['title' => '0.8 (Strict — only high-confidence changes)', 'value' => '0.8'],
-                    ['title' => '0.9 (Very strict — almost everything needs review)', 'value' => '0.9'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.confidence-threshold-options.lenient', 'value' => '0.5'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.confidence-threshold-options.balanced', 'value' => '0.7'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.confidence-threshold-options.strict', 'value' => '0.8'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.confidence-threshold-options.very-strict', 'value' => '0.9'],
                 ],
             ], [
                 'name'          => 'approval_mode',
@@ -205,9 +205,9 @@ return [
                 'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.approval-mode-info',
                 'default_value' => 'auto',
                 'options'       => [
-                    ['title' => 'Confirm & apply (propose values, ask to confirm, then execute)', 'value' => 'auto'],
-                    ['title' => 'Strict confirm (always confirm + verify after every change)', 'value' => 'review'],
-                    ['title' => 'Suggest only (describe changes but never execute)', 'value' => 'suggest'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.approval-mode-options.auto', 'value' => 'auto'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.approval-mode-options.review', 'value' => 'review'],
+                    ['title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.approval-mode-options.suggest', 'value' => 'suggest'],
                 ],
             ], [
                 'name'  => 'custom_instructions',

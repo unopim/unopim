@@ -320,6 +320,24 @@ return [
     [
         'key'   => 'ai-agent',
         'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.send-async',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.reply',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.reply.cancel',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
         'route' => 'ai-agent.chat.rate',
         'sort'  => 7,
     ],
@@ -327,6 +345,18 @@ return [
         'key'   => 'ai-agent',
         'name'  => 'ai-agent::app.acl.ai-agent',
         'route' => 'ai-agent.chat.magic-ai-config',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.proposals.approve',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.proposals.reject',
         'sort'  => 7,
     ],
 

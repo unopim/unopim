@@ -8,6 +8,7 @@ use Webkul\AiAgent\Http\Controllers\DashboardController;
 use Webkul\AiAgent\Http\Controllers\ExecutionController;
 use Webkul\AiAgent\Http\Controllers\ExportController;
 use Webkul\AiAgent\Http\Controllers\GenerateController;
+use Webkul\AiAgent\Http\Controllers\ProposalController;
 
 // Route middleware: ['admin'] only — NOT ['web', 'admin']
 Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], function (): void {
@@ -77,6 +78,16 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             ->whereUuid('id')
             ->middleware('throttle:30,1')
             ->name('chat.reply.cancel');
+
+        Route::post('proposals/{id}/approve', [ProposalController::class, 'approve'])
+            ->whereUuid('id')
+            ->middleware('throttle:30,1')
+            ->name('proposals.approve');
+
+        Route::post('proposals/{id}/reject', [ProposalController::class, 'reject'])
+            ->whereUuid('id')
+            ->middleware('throttle:30,1')
+            ->name('proposals.reject');
 
         Route::post('chat/rate', [ChatController::class, 'rate'])
             ->middleware('throttle:60,1')
