@@ -30,6 +30,7 @@ use Webkul\Admin\Http\Resources\Catalog\GridScopeChannelResource;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 use Webkul\Admin\Jobs\ProcessMassActionSelection;
 use Webkul\Admin\Traits\AttributeColumnTrait;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOptionProxy;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -610,7 +611,7 @@ class ProductController extends Controller
 
         $headerImageAttributes = $imageAttributes->pluck('code')->all();
 
-        $headerImageSource = $imageAttributes->first(fn ($attribute) => $attribute->getValueFromProductValues(
+        $headerImageSource = $imageAttributes->first(fn (Attribute $attribute): bool => (bool) $attribute->getValueFromProductValues(
             $product->values ?? [],
             core()->getRequestedChannelCode(),
             core()->getRequestedLocaleCode(),

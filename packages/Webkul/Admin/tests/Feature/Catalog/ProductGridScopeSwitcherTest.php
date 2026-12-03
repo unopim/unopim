@@ -219,7 +219,7 @@ it('shows channel specific values of the channel selected in the product grid wh
             ],
         ]);
 
-    $records = fn (string $channelCode) => $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+    $records = fn (string $channelCode): array => $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
         ->json('GET', route('admin.catalog.products.index'), [
             'pagination'     => ['page' => 1, 'per_page' => 10],
             'managedColumns' => ['sku', $attribute->code],
