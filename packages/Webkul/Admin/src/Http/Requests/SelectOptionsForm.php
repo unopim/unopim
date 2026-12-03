@@ -4,7 +4,6 @@ namespace Webkul\Admin\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Webkul\Admin\Http\Controllers\VueJsSelect\AbstractOptionsController;
 
 class SelectOptionsForm extends FormRequest
 {
@@ -19,6 +18,11 @@ class SelectOptionsForm extends FormRequest
      * column names are accepted.
      */
     const COLUMN_PATTERN = '/^[A-Za-z_][A-Za-z0-9_]*$/';
+
+    /**
+     * Operators a filter may apply; `IN` takes an array value.
+     */
+    const FILTER_OPERATORS = ['=', '!=', '<>', '<', '>', '<=', '>=', 'like', 'not like', 'IN'];
 
     /**
      * Permissions that each grant read access to an entity's options. Holding
@@ -65,7 +69,9 @@ class SelectOptionsForm extends FormRequest
      */
     public function authorize(): bool
     {
-        foreach ($this->permissionsFor((string) $this->input('entityName')) as $permission) {
+        $entityName = $this->input('entityName');
+
+        foreach ($this->permissionsFor(is_string($entityName) ? $entityName : '') as $permission) {
             if (bouncer()->hasPermission($permission)) {
                 return true;
             }
@@ -75,6 +81,8 @@ class SelectOptionsForm extends FormRequest
     }
 
     /**
+     * Get the permissions that grant access to the given entity's options.
+     *
      * @return array<int, string>
      */
     protected function permissionsFor(string $entityName): array
@@ -83,21 +91,27 @@ class SelectOptionsForm extends FormRequest
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'entityName' => ['required', 'string', Rule::in(AbstractOptionsController::SUPPORTED_ENTITIES)],
+            'entityName' => ['required', 'string', Rule::in(array_keys(self::ENTITY_PERMISSIONS))],
             'page'       => ['nullable', 'integer', 'min:1'],
             'limit'      => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
             'query'      => ['nullable', 'string', 'max:255'],
             'source'     => ['nullable', 'string', 'max:255'],
 
-            'filters'                  => ['nullable', 'array'],
-            'filters.*.column'         => ['nullable', 'string', 'regex:'.self::COLUMN_PATTERN],
-            'identifiers'              => ['nullable', 'array'],
-            'identifiers.columnName'   => ['nullable', 'string', 'regex:'.self::COLUMN_PATTERN],
+            'filters'                => ['nullable', 'array'],
+            'filters.*'              => ['array'],
+            'filters.*.column'       => ['nullable', 'string', 'regex:'.self::COLUMN_PATTERN],
+            'filters.*.operator'     => ['nullable', 'string', Rule::in(self::FILTER_OPERATORS)],
+            'filters.*.value'        => Rule::forEach(fn (mixed $value, string $attribute, mixed $data, mixed $filter): array => is_array($filter) && ($filter['operator'] ?? null) === 'IN' ? ['array'] : ['nullable']),
+            'identifiers'            => ['nullable', 'array'],
+            'identifiers.columnName' => ['nullable', 'string', 'regex:'.self::COLUMN_PATTERN],
+            'identifiers.values'     => ['required_with:identifiers.columnName'],
         ];
     }
 }

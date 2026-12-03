@@ -144,7 +144,7 @@ class AbstractOptionsController extends Controller
             $value = $filter['value'] ?? null;
 
             if ($column && isset($value)) {
-                $repository = $filter['operator'] === 'IN' ? $repository->orWhereIn($column, $value) : $repository->where($column, $operator, $value);
+                $repository = $operator === 'IN' ? $repository->orWhereIn($column, $value) : $repository->where($column, $operator, $value);
             }
         }
 
