@@ -27,7 +27,7 @@ trait RespondsToMissingRecords
     }
 
     /**
-     * A 404 JSON response carrying the given message.
+     * Return a 404 JSON response carrying the given message.
      */
     protected function notFoundResponse(string $message): JsonResponse
     {

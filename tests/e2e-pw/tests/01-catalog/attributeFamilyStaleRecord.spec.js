@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/family-fixtures');
-const { generateUid } = require('../../utils/helpers');
+const { generateUid, clickSave } = require('../../utils/helpers');
 const { INDEX_PATH, gotoIndex, createFamily, deleteFamilyByCode, setFamilyLabel } = require('../../utils/family-helpers');
 
 const NOT_FOUND = 'Attribute family not found.';
@@ -25,7 +25,7 @@ test.describe('Attribute family deleted in another tab', () => {
       (res) => res.request().method() !== 'GET' && /attribute-families\/edit\/\d+$/.test(res.url()),
     );
 
-    await adminPage.getByRole('button', { name: /Save changes|Save Attribute Family/ }).first().evaluate((el) => el.click());
+    await clickSave(adminPage, 'Save Attribute Family');
 
     expect((await response).status()).toBe(422);
 

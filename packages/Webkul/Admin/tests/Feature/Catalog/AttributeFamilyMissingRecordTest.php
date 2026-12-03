@@ -23,7 +23,7 @@ function deleteFamilyInAnotherTab(AttributeFamily $family): void
 }
 
 /**
- * A one-level variant structure on a select axis of the given family.
+ * Create a one-level variant structure on a select axis of the given family.
  */
 function staleFamilyVariantStructure(AttributeFamily $family): VariantStructure
 {

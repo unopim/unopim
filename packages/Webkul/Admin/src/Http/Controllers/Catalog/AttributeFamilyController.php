@@ -964,7 +964,7 @@ class AttributeFamilyController extends Controller
     }
 
     /**
-     * A 404 JSON response saying the family no longer exists.
+     * Return a 404 JSON response saying the family no longer exists.
      */
     private function missingFamilyResponse(): JsonResponse
     {
