@@ -322,7 +322,7 @@ return [
         'stalled'               => 'Huminto sa pagtugon ang trabaho nang mahigit :minutes minuto at minarkahan itong nabigo. Malamang na natapos ang proseso na nagpapatakbo nito.',
         'reaped'                => 'Minarkahang nabigo ang :count na na-stuck na trabaho.',
         'stopped'               => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
-        'trailing-rows-ignored' => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa column na :column kaya hindi pinansin.',
+        'trailing-rows-ignored' => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
         'module-disabled'       => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
     ],
 ];

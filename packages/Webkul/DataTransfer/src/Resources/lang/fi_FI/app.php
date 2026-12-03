@@ -322,7 +322,7 @@ return [
         'stalled'               => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
         'reaped'                => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
         'stopped'               => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
-        'trailing-rows-ignored' => 'Rivit rivistä :row alkaen eivät sisällä arvoa sarakkeessa :column, joten ne ohitettiin.',
+        'trailing-rows-ignored' => 'Rivit rivistä :row alkaen eivät sisällä arvoa yhdessäkään sarakkeista :columns, joten ne ohitettiin.',
         'module-disabled'       => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
     ],
 ];

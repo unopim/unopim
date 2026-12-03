@@ -53,18 +53,18 @@ abstract class AbstractSource
     protected bool $foundWrongQuoteFlag = false;
 
     /**
-     * Consecutive rows without an identifier read ahead before the rest of the
-     * file is treated as trailing content and ignored.
+     * Consecutive rows with every required column empty read ahead before the rest
+     * of the file is treated as trailing content and ignored.
      */
     public const TRAILING_ROWS_LOOKAHEAD = 1000;
 
     /**
-     * Position of the identifier column, or null when rows are not checked for one.
+     * Positions of the required columns present in the file, keyed by column name.
      */
-    protected ?int $identifierIndex = null;
+    protected array $requiredIndexes = [];
 
     /**
-     * Rows read ahead while looking past a run of rows without an identifier.
+     * Rows read ahead while looking past a run of rows with no required value.
      */
     protected array $pendingRows = [];
 
@@ -84,26 +84,33 @@ abstract class AbstractSource
     abstract protected function getNextRow(): array|bool;
 
     /**
-     * Ignore trailing rows that carry no value in the given column.
+     * Ignore trailing rows that leave every given column empty.
      *
      * Spreadsheet tools write every row a filled-down column reaches, so a file with a
      * few thousand records can hold a million rows that only repeat one stray value.
+     * Columns missing from the file are not checked.
      */
-    public function setIdentifierColumn(?string $column): static
+    public function setRequiredColumns(array $columns): static
     {
-        $index = $column === null ? false : array_search($column, $this->columnNames, true);
+        $this->requiredIndexes = [];
 
-        $this->identifierIndex = $index === false ? null : $index;
+        foreach ($columns as $column) {
+            $index = array_search($column, $this->columnNames, true);
+
+            if ($index !== false) {
+                $this->requiredIndexes[$column] = $index;
+            }
+        }
 
         return $this;
     }
 
     /**
-     * Column rows are checked against for an identifier, or null when they are not.
+     * Required columns present in the file that rows are checked against.
      */
-    public function getIdentifierColumn(): ?string
+    public function getRequiredColumns(): array
     {
-        return $this->identifierIndex === null ? null : $this->columnNames[$this->identifierIndex];
+        return array_keys($this->requiredIndexes);
     }
 
     /**
@@ -117,7 +124,7 @@ abstract class AbstractSource
     }
 
     /**
-     * Sheet row from which trailing rows without an identifier were ignored, if any.
+     * Row from which trailing rows with no required value were ignored, if any.
      */
     public function getIgnoredTrailingRowsFrom(): ?int
     {
@@ -125,7 +132,7 @@ abstract class AbstractSource
     }
 
     /**
-     * Next row to hand out, skipping a trailing run of rows without an identifier.
+     * Next row to hand out, skipping a trailing run of rows with no required value.
      */
     protected function nextDataRow(): array|false
     {
@@ -135,7 +142,7 @@ abstract class AbstractSource
 
         $row = $this->readRow();
 
-        if ($row === false || ! $this->lacksIdentifier($row)) {
+        if ($row === false || ! $this->lacksRequiredValues($row)) {
             return $row;
         }
 
@@ -150,7 +157,7 @@ abstract class AbstractSource
 
             $run[] = $next;
 
-            if (! $this->lacksIdentifier($next)) {
+            if (! $this->lacksRequiredValues($next)) {
                 $this->pendingRows = $run;
 
                 return array_shift($this->pendingRows);
@@ -169,10 +176,19 @@ abstract class AbstractSource
         return $row === false || $row === [] ? false : $row;
     }
 
-    protected function lacksIdentifier(array $row): bool
+    protected function lacksRequiredValues(array $row): bool
     {
-        return $this->identifierIndex !== null
-            && ! is_filled_value($row[$this->identifierIndex] ?? null);
+        if ($this->requiredIndexes === []) {
+            return false;
+        }
+
+        foreach ($this->requiredIndexes as $index) {
+            if (is_filled_value($row[$index] ?? null)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     protected function resetLookahead(): void

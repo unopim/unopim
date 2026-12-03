@@ -322,7 +322,7 @@ return [
         'stalled'               => 'Zadanie przestało odpowiadać przez ponad :minutes minut i zostało oznaczone jako nieudane. Proces, który je wykonywał, prawdopodobnie został zakończony.',
         'reaped'                => 'Oznaczono :count zatrzymanych zadań jako nieudane.',
         'stopped'               => 'Import zatrzymano po walidacji z liczbą błędów: :count. Nie zaimportowano żadnych wierszy.',
-        'trailing-rows-ignored' => 'Wiersze od wiersza :row nie mają wartości w kolumnie :column i zostały pominięte.',
+        'trailing-rows-ignored' => 'Wiersze od wiersza :row nie mają wartości w żadnej z kolumn :columns i zostały pominięte.',
         'module-disabled'       => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
     ],
 ];

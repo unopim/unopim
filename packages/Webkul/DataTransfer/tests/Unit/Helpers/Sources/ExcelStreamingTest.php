@@ -83,31 +83,31 @@ it('stops reading at the first fully empty row', function () {
     expect(array_keys(collectRows(new Excel($path))))->toBe([2]);
 });
 
-it('ignores trailing rows that only repeat a stray value without an identifier', function () {
+it('ignores trailing rows that only repeat a stray value outside the required columns', function () {
     $rows = [['sku', 'name', 'media'], ['SKU-1', 'One', 'image'], ['SKU-2', 'Two', 'image']];
 
     for ($i = 0; $i < 1500; $i++) {
         $rows[] = [null, null, 'image'];
     }
 
-    $source = (new Excel(writeImportSheet('stream-trailing.xlsx', $rows)))->setIdentifierColumn('sku');
+    $source = (new Excel(writeImportSheet('stream-trailing.xlsx', $rows)))->setRequiredColumns(['sku']);
 
     $read = collectRows($source);
 
     expect(array_keys($read))->toBe([2, 3])
         ->and($source->getIgnoredTrailingRowsFrom())->toBe(4)
-        ->and($source->getIdentifierColumn())->toBe('sku');
+        ->and($source->getRequiredColumns())->toBe(['sku']);
 
     expect(array_keys(collectRows($source)))->toBe([2, 3]);
 });
 
-it('still returns rows without an identifier when a record follows them', function () {
+it('still returns rows missing a required value when a record follows them', function () {
     $source = (new Excel(writeImportSheet('stream-gap.xlsx', [
         ['sku', 'name'],
         ['SKU-1', 'One'],
         [null, 'Missing sku'],
         ['SKU-3', 'Three'],
-    ])))->setIdentifierColumn('sku');
+    ])))->setRequiredColumns(['sku']);
 
     $read = collectRows($source);
 
@@ -117,7 +117,22 @@ it('still returns rows without an identifier when a record follows them', functi
         ->and($source->getIgnoredTrailingRowsFrom())->toBeNull();
 });
 
-it('reads every row when no identifier column is set', function () {
+it('checks only the required columns present in the file', function () {
+    $rows = [['name', 'locale', 'type', 'image'], ['One', 'de_DE', 'simple', 'image'], [null, null, null, 'image']];
+
+    for ($i = 0; $i < 1200; $i++) {
+        $rows[] = [null, null, null, 'image'];
+    }
+
+    $source = (new Excel(writeImportSheet('stream-trailing.xlsx', $rows)))
+        ->setRequiredColumns(['sku', 'locale', 'type']);
+
+    expect(array_keys(collectRows($source)))->toBe([2])
+        ->and($source->getRequiredColumns())->toBe(['locale', 'type'])
+        ->and($source->getIgnoredTrailingRowsFrom())->toBe(3);
+});
+
+it('reads every row when no required column is set', function () {
     $rows = [['sku', 'media'], ['SKU-1', 'image'], [null, 'image'], [null, 'image']];
 
     expect(array_keys(collectRows(new Excel(writeImportSheet('stream-trailing.xlsx', $rows)))))->toBe([2, 3, 4]);
@@ -136,10 +151,10 @@ it('reports progress once per row read', function () {
     expect($calls)->toBe(4);
 });
 
-it('ignores trailing csv rows without an identifier', function () {
+it('ignores trailing csv rows with no required value', function () {
     Storage::disk('private')->put('stream-trailing.csv', "sku,media\nSKU-1,image\n,image\n,image\n");
 
-    $source = (new CSV('stream-trailing.csv', ','))->setIdentifierColumn('sku');
+    $source = (new CSV('stream-trailing.csv', ','))->setRequiredColumns(['sku']);
 
     expect(array_keys(collectRows($source)))->toBe([1])
         ->and($source->getIgnoredTrailingRowsFrom())->toBe(2);

@@ -228,8 +228,8 @@ class Import
         }
 
         $this->getLogger()->warning(trans('data_transfer::app.job.trailing-rows-ignored', [
-            'row'    => $fromRow,
-            'column' => $source->getIdentifierColumn(),
+            'row'     => $fromRow,
+            'columns' => implode(', ', $source->getRequiredColumns()),
         ]));
     }
 

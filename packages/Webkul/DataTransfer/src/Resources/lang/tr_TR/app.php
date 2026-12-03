@@ -322,7 +322,7 @@ return [
         'stalled'               => 'İş :minutes dakikadan uzun süre yanıt vermedi ve başarısız olarak işaretlendi. Onu çalıştıran işlem büyük olasılıkla sonlandırıldı.',
         'reaped'                => ':count takılı kalan iş başarısız olarak işaretlendi.',
         'stopped'               => 'İçe aktarma, doğrulamada :count hata bulunduğu için durduruldu. Hiçbir satır içe aktarılmadı.',
-        'trailing-rows-ignored' => ':row. satırdan itibaren satırlarda :column sütununda değer bulunmadığından bu satırlar yok sayıldı.',
+        'trailing-rows-ignored' => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
         'module-disabled'       => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
     ],
 ];

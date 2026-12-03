@@ -322,7 +322,7 @@ return [
         'stalled'               => 'De taak reageerde langer dan :minutes minuten niet en is als mislukt gemarkeerd. De uitvoerende worker is waarschijnlijk beëindigd.',
         'reaped'                => ':count vastgelopen taken zijn als mislukt gemarkeerd.',
         'stopped'               => 'Import gestopt na validatie met :count fouten. Er zijn geen rijen geïmporteerd.',
-        'trailing-rows-ignored' => 'Rijen vanaf rij :row hebben geen waarde in de kolom :column en zijn genegeerd.',
+        'trailing-rows-ignored' => 'Rijen vanaf rij :row hebben geen waarde in de kolommen :columns en zijn genegeerd.',
         'module-disabled'       => 'Het taaktype :type hoort bij een platformmodule die is uitgeschakeld en kan daarom niet worden uitgevoerd.',
     ],
 ];
