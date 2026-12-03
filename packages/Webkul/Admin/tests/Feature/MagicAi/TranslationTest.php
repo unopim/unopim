@@ -434,7 +434,7 @@ it('treats plain and rich text attributes separately when translating all attrib
     expect($fieldTypes)->toBe(['text', 'tinymce']);
 });
 
-it('asks for an ai model instead of failing when none is configured or selected', function (string $route) {
+it('asks for an ai model instead of failing when none is configured or selected', function (string $route): void {
     $product = Product::factory()->simple()->create();
 
     $this->postJson(route($route), [

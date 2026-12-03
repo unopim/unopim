@@ -770,6 +770,7 @@
                             }
                         })
                         .catch((error) => {
+                            this.isLoading = false;
                             console.error("Error in translation check request:", error);
                         });
                 },
