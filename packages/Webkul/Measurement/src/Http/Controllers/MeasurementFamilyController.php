@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\MeasurementFamilyDataGrid;
-use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingMeasurementRecords;
 use Webkul\Measurement\Http\Requests\MassDeleteMeasurementFamilyRequest;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
@@ -18,8 +17,6 @@ use Webkul\Measurement\Validation\MeasurementFamilyValidator;
 
 class MeasurementFamilyController extends Controller
 {
-    use RespondsToMissingMeasurementRecords;
-
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -44,10 +41,8 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Store a newly created measurement family.
-     *
-     * @return JsonResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $request->validate(MeasurementFamilyValidator::storeRules(), MeasurementFamilyValidator::messages());
 
@@ -112,12 +107,12 @@ class MeasurementFamilyController extends Controller
     /**
      * Show the form for editing the specified measurement family.
      */
-    public function edit(int $id): Factory|View|RedirectResponse
+    public function edit(int $id): Factory|View|JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return $this->redirectForMissingFamily();
+            return $this->familyNotFound();
         }
 
         $labels = $family->labels ?? [];
@@ -146,12 +141,12 @@ class MeasurementFamilyController extends Controller
     /**
      * Update the specified measurement family.
      */
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return $this->redirectForMissingFamily();
+            return $this->familyNotFound();
         }
 
         $request->validate(MeasurementFamilyValidator::updateRules(), MeasurementFamilyValidator::messages());
@@ -177,12 +172,12 @@ class MeasurementFamilyController extends Controller
     /**
      * Remove the specified measurement family.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
+            return $this->familyNotFound();
         }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
@@ -210,7 +205,7 @@ class MeasurementFamilyController extends Controller
      * Remove multiple measurement families. Families already deleted elsewhere are
      * skipped; when none of the selected families still exists the request fails.
      */
-    public function massDelete(MassDeleteMeasurementFamilyRequest $request): JsonResponse
+    public function massDelete(MassDeleteMeasurementFamilyRequest $request): JsonResponse|RedirectResponse
     {
         $ids = $request->selectedIds(MeasurementFamilyDataGrid::class);
 
@@ -262,12 +257,21 @@ class MeasurementFamilyController extends Controller
         }
 
         if ($deleted === 0) {
-            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
+            return $this->familyNotFound();
         }
 
         return response()->json([
             'success' => true,
             'message' => trans('measurement::app.messages.family.deleted'),
         ]);
+    }
+
+    /**
+     * Answer a request for a family that no longer exists: a 404 for JSON callers,
+     * otherwise a redirect to the families listing with an error flash.
+     */
+    private function familyNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(trans('measurement::app.messages.family.not_found'), JsonResponse::HTTP_NOT_FOUND, route('admin.measurement.families.index'));
     }
 }

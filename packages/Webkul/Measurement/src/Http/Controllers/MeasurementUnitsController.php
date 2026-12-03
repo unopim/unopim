@@ -8,15 +8,13 @@ use Illuminate\Http\RedirectResponse;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\UnitDataGrid;
-use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingMeasurementRecords;
+use Webkul\Measurement\Models\MeasurementFamily;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
 use Webkul\Measurement\Validation\MeasurementUnitValidator;
 
 class MeasurementUnitsController extends Controller
 {
-    use RespondsToMissingMeasurementRecords;
-
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -38,7 +36,7 @@ class MeasurementUnitsController extends Controller
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return $this->redirectForMissingFamily();
+            return $this->familyNotFound();
         }
 
         $locales = $this->localeRepository->getActiveLocales();
@@ -66,12 +64,12 @@ class MeasurementUnitsController extends Controller
     /**
      * Store a new unit for the given family.
      */
-    public function storeUnit(int $id): JsonResponse
+    public function storeUnit(int $id): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return $this->notFoundResponse(trans('measurement::app.messages.unit.not_found'));
+            return $this->familyNotFound();
         }
 
         request()->validate(MeasurementUnitValidator::storeRules(), MeasurementUnitValidator::messages());
@@ -131,18 +129,18 @@ class MeasurementUnitsController extends Controller
     /**
      * Return JSON data for editing a single unit.
      */
-    public function editUnit(int $familyId, string $code): JsonResponse
+    public function editUnit(int $familyId, string $code): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($familyId);
 
         if (! $family) {
-            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
+            return $this->familyNotFound();
         }
 
         $unit = collect($family->units)->firstWhere('code', $code);
 
         if (! $unit) {
-            return $this->notFoundResponse(trans('measurement::app.messages.unit.units_not_found'));
+            return $this->unitNotFound();
         }
 
         $isStandard = $family->standard_unit === $code;
@@ -181,11 +179,11 @@ class MeasurementUnitsController extends Controller
         $family = $this->measurementFamilyRepository->find($familyId);
 
         if (! $family) {
-            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
+            return $this->familyNotFound();
         }
 
         if (! $this->familyHasUnit($family, $code)) {
-            return $this->notFoundResponse(trans('measurement::app.messages.unit.units_not_found'));
+            return $this->unitNotFound();
         }
 
         request()->validate(
@@ -282,16 +280,16 @@ class MeasurementUnitsController extends Controller
     /**
      * Delete a unit from a measurement family.
      */
-    public function deleteUnit(int $familyId, string $code): JsonResponse
+    public function deleteUnit(int $familyId, string $code): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($familyId);
 
         if (! $family) {
-            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
+            return $this->familyNotFound();
         }
 
         if (! $this->familyHasUnit($family, $code)) {
-            return $this->notFoundResponse(trans('measurement::app.messages.unit.units_not_found'));
+            return $this->unitNotFound();
         }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
@@ -319,5 +317,30 @@ class MeasurementUnitsController extends Controller
             'status'  => true,
             'message' => trans('measurement::app.messages.unit.deleted'),
         ]);
+    }
+
+    /**
+     * Answer a request for a family that no longer exists: a 404 for JSON callers,
+     * otherwise a redirect to the families listing with an error flash.
+     */
+    private function familyNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(trans('measurement::app.messages.family.not_found'), JsonResponse::HTTP_NOT_FOUND, route('admin.measurement.families.index'));
+    }
+
+    /**
+     * Answer a request for a unit the family no longer holds.
+     */
+    private function unitNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(trans('measurement::app.messages.unit.units_not_found'), JsonResponse::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Return whether the family still holds a unit with the given code.
+     */
+    private function familyHasUnit(MeasurementFamily $family, string $code): bool
+    {
+        return collect($family->units ?? [])->contains('code', $code);
     }
 }

@@ -141,4 +141,11 @@ it('returns a not found error for unit actions on a family deleted in another ta
     $this->deleteJson(route('admin.measurement.families.units.delete', $unitRoute))
         ->assertNotFound()
         ->assertJsonPath('message', trans('measurement::app.messages.family.not_found'));
+
+    $this->postJson(route('admin.measurement.families.units.store', $this->family->id), [
+        'code'   => 'QA_NEW_UNIT',
+        'labels' => ['en_US' => 'New'],
+    ])
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('measurement::app.messages.family.not_found'));
 });
