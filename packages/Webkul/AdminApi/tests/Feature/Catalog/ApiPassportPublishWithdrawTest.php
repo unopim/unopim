@@ -136,7 +136,9 @@ it('refuses to publish on a channel that has the passport feature switched off',
         ['value' => '0'],
     );
 
-    postApiPassportPublish($this, apiPassportProduct(), $channel->id, [$locale->id])->assertForbidden();
+    postApiPassportPublish($this, apiPassportProduct(), $channel->id, [$locale->id])
+        ->assertForbidden()
+        ->assertJsonPath('message', trans('passport::app.catalog.products.edit.passport.publishing-disabled'));
 
     Queue::assertNotPushed(PublishPassportForProductChannelJob::class);
 });

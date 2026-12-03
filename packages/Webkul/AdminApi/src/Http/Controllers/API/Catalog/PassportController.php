@@ -82,7 +82,11 @@ class PassportController extends ApiController
 
         $channel = ChannelProxy::modelClass()::findOrFail($request->integer('channel_id'));
 
-        abort_unless($channelFeature->enabledFor($channel), 403);
+        abort_unless(
+            $channelFeature->enabledFor($channel),
+            403,
+            trans('passport::app.catalog.products.edit.passport.publishing-disabled'),
+        );
 
         $localeIds = $request->collect('locale_ids')->map(fn (mixed $id): int => (int) $id)->values()->all();
 
