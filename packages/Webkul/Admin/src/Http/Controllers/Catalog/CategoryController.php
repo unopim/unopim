@@ -423,10 +423,7 @@ class CategoryController extends Controller
 
         $categoryIds = $massDestroyRequest->selectedIds(CategoryDataGrid::class);
 
-        $categories = $categoryIds
-            ->map(fn (int|string $categoryId) => $this->categoryRepository->find($categoryId))
-            ->filter()
-            ->collect();
+        $categories = $this->categoryRepository->findWhereIn('id', $categoryIds->all());
 
         foreach ($categories as $category) {
             if ($this->isRelatedToChannel($category->id)) {
@@ -434,12 +431,22 @@ class CategoryController extends Controller
             }
         }
 
-        if ($this->categoryRepository->isAnyUsedByProducts($categories->pluck('id')->all())) {
-            return new JsonResponse(['message' => trans('admin::app.catalog.categories.delete-category-in-use')], JsonResponse::HTTP_BAD_REQUEST);
+        $usedIds = $this->categoryRepository->usedByProducts($categories->pluck('id')->all());
+
+        if ($usedIds !== []) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.categories.delete-categories-in-use', [
+                    'codes' => $categories->whereIn('id', $usedIds)->pluck('code')->implode(', '),
+                ]),
+            ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
         foreach ($categories as $category) {
             $categoryId = $category->id;
+
+            if ($categories->contains(fn (object $ancestor): bool => $category->isDescendantOf($ancestor))) {
+                continue;
+            }
 
             try {
                 $suppressFlash = true;

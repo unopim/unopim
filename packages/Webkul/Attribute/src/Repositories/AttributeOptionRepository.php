@@ -2,12 +2,14 @@
 
 namespace Webkul\Attribute\Repositories;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\Sanitizer;
+use Webkul\Product\Models\ProductProxy;
 
 class AttributeOptionRepository extends Repository
 {
@@ -84,7 +86,7 @@ class AttributeOptionRepository extends Repository
 
             foreach ($this->model->newQuery()->with('attribute:id,code')->whereIn('id', $optionIdChunk)->get(['id', 'code', 'attribute_id']) as $option) {
                 if ($option->attribute) {
-                    $optionsByAttribute[$option->attribute->code][mb_strtolower($option->code)] = (int) $option->id;
+                    $optionsByAttribute[$option->attribute->code][mb_strtolower($option->code)][] = (int) $option->id;
                 }
             }
 
@@ -92,14 +94,20 @@ class AttributeOptionRepository extends Repository
                 continue;
             }
 
-            $pending = array_fill_keys(array_merge(...array_map(array_values(...), array_values($optionsByAttribute))), true);
+            $pending = [];
 
-            DB::table('products')
+            foreach ($optionsByAttribute as $codes) {
+                foreach ($codes as $ids) {
+                    $pending += array_fill_keys($ids, true);
+                }
+            }
+
+            ProductProxy::query()->toBase()
                 ->select('id', 'values')
-                ->where(function ($query) use ($optionsByAttribute, $valuesColumn): void {
+                ->where(function (Builder $query) use ($optionsByAttribute, $valuesColumn): void {
                     foreach ($optionsByAttribute as $attributeCode => $codes) {
                         foreach (array_keys($codes) as $optionCode) {
-                            $query->orWhere(function ($match) use ($attributeCode, $optionCode, $valuesColumn): void {
+                            $query->orWhere(function (Builder $match) use ($attributeCode, $optionCode, $valuesColumn): void {
                                 $match->whereRaw("{$valuesColumn} LIKE ?", ['%'.$this->escapeLike((string) $optionCode).'%'])
                                     ->whereRaw("{$valuesColumn} LIKE ?", ['%"'.$this->escapeLike(mb_strtolower($attributeCode)).'"%']);
                             });
@@ -111,10 +119,12 @@ class AttributeOptionRepository extends Repository
                     $values = json_decode((string) $product->values, true) ?? [];
 
                     foreach ($optionsByAttribute as $attributeCode => $codes) {
-                        foreach (array_intersect_key($codes, array_flip($this->productOptionCodes($values, $attributeCode))) as $optionId) {
-                            $usedIds[] = $optionId;
+                        foreach (array_intersect_key($codes, array_flip($this->productOptionCodes($values, $attributeCode))) as $optionIds) {
+                            foreach ($optionIds as $optionId) {
+                                $usedIds[] = $optionId;
 
-                            unset($pending[$optionId]);
+                                unset($pending[$optionId]);
+                            }
                         }
                     }
 

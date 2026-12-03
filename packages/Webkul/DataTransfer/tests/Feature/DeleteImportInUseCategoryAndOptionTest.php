@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeOption;
 use Webkul\Category\Models\Category;
 use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Import;
@@ -122,4 +123,26 @@ it('accepts an attribute option delete file no product uses', function (): void 
 
     expect(validateAttributeOptionDeleteFile([[$option->code, $attribute->code]])->getAllErrorsGroupedByCode())
         ->not->toHaveKey(AttributeOptionImporter::ERROR_USED_BY_PRODUCTS);
+});
+
+it('keeps an attribute option a product was assigned after validation when the delete batch runs', function (): void {
+    $attribute = Attribute::factory()->create(['type' => 'multiselect']);
+    [$assignedLater, $unusedOption] = $attribute->options()->take(2)->get()->all();
+
+    productReferencingCatalogValues(['common' => [$attribute->code => $assignedLater->code]]);
+
+    $jobTrack = JobTrack::factory()->create(['type' => 'import', 'action' => Import::ACTION_DELETE]);
+
+    $batch = JobTrackBatch::factory()->create([
+        'job_track_id' => $jobTrack->id,
+        'data'         => [
+            ['code' => $assignedLater->code, 'attribute_code' => $attribute->code],
+            ['code' => $unusedOption->code, 'attribute_code' => $attribute->code],
+        ],
+    ]);
+
+    app(AttributeOptionImporter::class)->setImport($jobTrack)->importBatch($batch->refresh());
+
+    expect(AttributeOption::query()->find($assignedLater->id))->not->toBeNull()
+        ->and(AttributeOption::query()->find($unusedOption->id))->toBeNull();
 });

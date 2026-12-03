@@ -612,7 +612,7 @@ class CategoryRepository extends Repository
 
         foreach ($roots->chunk(100) as $rootChunk) {
             $nodes = $this->model->newQuery()
-                ->where(function ($query) use ($rootChunk): void {
+                ->where(function (Builder $query) use ($rootChunk): void {
                     foreach ($rootChunk as $root) {
                         $query->orWhereBetween('_lft', [$root->_lft, $root->_rgt]);
                     }
@@ -634,7 +634,7 @@ class CategoryRepository extends Repository
     /**
      * Build a query for the products assigned to any of the given category codes.
      *
-     * @param  array<int, string>  $codes
+     * @param  array<int, int|string>  $codes
      */
     protected function productsAssignedToAny(array $codes): Builder
     {
@@ -642,7 +642,7 @@ class CategoryRepository extends Repository
             ->toBase()
             ->where(function (Builder $query) use ($codes): void {
                 foreach ($codes as $code) {
-                    $query->orWhereJsonContains('values->categories', $code);
+                    $query->orWhereJsonContains('values->categories', (string) $code);
                 }
             });
     }

@@ -268,10 +268,16 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            $idsToDelete[] = $id;
+            $idsToDelete[$id] = $rowData['code'];
         }
 
-        $idsToDelete = array_unique($idsToDelete);
+        $usedIds = $idsToDelete === [] ? [] : $this->attributeOptionRepository->usedByProducts(array_keys($idsToDelete));
+
+        foreach (array_intersect_key($idsToDelete, array_flip($usedIds)) as $code) {
+            $this->jobLogger?->warning(trans($this->messages[self::ERROR_USED_BY_PRODUCTS], ['code' => $code]));
+        }
+
+        $idsToDelete = array_keys(array_diff_key($idsToDelete, array_flip($usedIds)));
         $this->deletedItemsCount = count($idsToDelete);
 
         $this->attributeOptionRepository->deleteWhere([['id', 'IN', $idsToDelete]]);

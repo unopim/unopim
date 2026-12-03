@@ -68,7 +68,7 @@ class Importer extends AbstractImporter
     /**
      * Ids of the categories in a delete file that products are assigned to, keyed by id.
      *
-     * @var array<int, int>
+     * @var array<int, true>
      */
     protected array $usedCategoryIds = [];
 

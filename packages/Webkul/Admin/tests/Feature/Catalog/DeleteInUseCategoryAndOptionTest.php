@@ -40,7 +40,7 @@ it('refuses to mass delete categories when one is assigned to a product', functi
 
     $this->postJson(route('admin.catalog.categories.mass_delete', ['indices' => [$category->id]]))
         ->assertBadRequest()
-        ->assertJsonFragment(['message' => trans('admin::app.catalog.categories.delete-category-in-use')]);
+        ->assertJsonFragment(['message' => trans('admin::app.catalog.categories.delete-categories-in-use', ['codes' => $category->code])]);
 
     $this->assertDatabaseHas($this->getFullTableName(Category::class), ['id' => $category->id]);
 });
@@ -52,10 +52,34 @@ it('deletes none of the selected categories when a later one is assigned to a pr
     productReferencingCatalogValues(['categories' => [$used->code]]);
 
     $this->postJson(route('admin.catalog.categories.mass_delete', ['indices' => [$unused->id, $used->id]]))
-        ->assertBadRequest();
+        ->assertBadRequest()
+        ->assertJsonFragment(['message' => trans('admin::app.catalog.categories.delete-categories-in-use', ['codes' => $used->code])]);
 
     $this->assertDatabaseHas($this->getFullTableName(Category::class), ['id' => $unused->id]);
     $this->assertDatabaseHas($this->getFullTableName(Category::class), ['id' => $used->id]);
+});
+
+it('mass deletes a selected parent together with its selected child category', function (): void {
+    $parent = Category::factory()->create();
+    $child = Category::factory()->create(['parent_id' => $parent->id]);
+
+    $this->postJson(route('admin.catalog.categories.mass_delete', ['indices' => [$parent->id, $child->id]]))
+        ->assertOk();
+
+    $this->assertDatabaseMissing($this->getFullTableName(Category::class), ['id' => $parent->id]);
+    $this->assertDatabaseMissing($this->getFullTableName(Category::class), ['id' => $child->id]);
+});
+
+it('refuses to delete a category with a numeric code assigned to a product', function (): void {
+    $category = Category::factory()->create(['code' => (string) random_int(100000000, 999999999)]);
+
+    productReferencingCatalogValues(['categories' => [$category->code]]);
+
+    $this->deleteJson(route('admin.catalog.categories.delete', $category->id))
+        ->assertBadRequest()
+        ->assertJsonFragment(['message' => trans('admin::app.catalog.categories.delete-category-in-use')]);
+
+    $this->assertDatabaseHas($this->getFullTableName(Category::class), ['id' => $category->id]);
 });
 
 it('still deletes a category no product uses', function (): void {
@@ -113,6 +137,17 @@ it('still deletes an attribute option whose code only appears in another attribu
     $option = $attribute->options()->first();
 
     productReferencingCatalogValues(['common' => ['other_attribute' => $option->code]]);
+
+    $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $option->id]))->assertOk();
+
+    $this->assertDatabaseMissing($this->getFullTableName(AttributeOption::class), ['id' => $option->id]);
+});
+
+it('still deletes an attribute option whose code is only part of another code on the same attribute', function (): void {
+    $attribute = Attribute::factory()->create(['type' => 'multiselect']);
+    $option = $attribute->options()->first();
+
+    productReferencingCatalogValues(['common' => [$attribute->code => 'dark_'.$option->code.','.$option->code.'_wine']]);
 
     $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $option->id]))->assertOk();
 
