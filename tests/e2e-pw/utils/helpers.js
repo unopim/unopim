@@ -435,6 +435,43 @@ async function selectFirstMultiselectOption(page, name) {
   return label;
 }
 
+/**
+ * Create a CSV export job with the given code and wait for its export page.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} code
+ */
+async function createCsvExportJob(page, code) {
+  await navigateTo(page, 'exports');
+  await page.getByRole('link', { name: 'Create Export' }).click();
+  await page.getByRole('textbox', { name: 'Code' }).fill(code);
+  await page.locator('input[name="filters[file_format]"]').locator('..').locator('.multiselect__placeholder, .multiselect__single').click();
+  await page.getByRole('option', { name: 'CSV' }).locator('span').first().click();
+  await clickSaveAndExpect(page, 'Save changes', /Export created successfully/i);
+  await page.waitForURL(/\/admin\/data-transfer\/exports\/export\/\d+/, { timeout: 30000 });
+  await waitForAppReady(page);
+}
+
+/**
+ * Delete the import or export job with the given code from its listing, if it still exists.
+ * @param {import('@playwright/test').Page} page
+ * @param {'imports'|'exports'} listing
+ * @param {string} code
+ */
+async function deleteDataTransferJob(page, listing, code) {
+  await navigateTo(page, listing);
+  await searchInDataGrid(page, code);
+
+  const deleteButton = page.locator('span[title="Delete"]').first();
+
+  if (! await deleteButton.isVisible({ timeout: 5000 }).catch(() => false)) {
+    return;
+  }
+
+  await deleteButton.click();
+  await confirmDelete(page);
+  await expectSuccessToast(page, /(Import|Export) deleted successfully/i);
+}
+
 module.exports = {
   ROUTES,
   waitForAppReady,
@@ -461,4 +498,6 @@ module.exports = {
   cleanOptionLabel,
   selectMultiselectOption,
   selectFirstMultiselectOption,
+  createCsvExportJob,
+  deleteDataTransferJob,
 };

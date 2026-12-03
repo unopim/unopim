@@ -94,5 +94,6 @@ describe('Run Again on a completed job', function (): void {
         'import without execute'  => [JobType::IMPORT, ['data_transfer.imports'], 'admin.settings.data_transfer.imports.import-view'],
         'import without view'     => [JobType::IMPORT, ['data_transfer.imports.execute'], 'admin.settings.data_transfer.imports.import-view'],
         'export with import only' => [JobType::EXPORT, ['data_transfer.imports', 'data_transfer.imports.execute'], 'admin.settings.data_transfer.exports.export-view'],
+        'import with export only' => [JobType::IMPORT, ['data_transfer.export', 'data_transfer.export.execute'], 'admin.settings.data_transfer.imports.import-view'],
     ]);
 });
