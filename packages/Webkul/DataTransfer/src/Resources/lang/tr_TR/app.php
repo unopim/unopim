@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count takılı kalan iş başarısız olarak işaretlendi.',
         'stopped'         => 'İçe aktarma, doğrulamada :count hata bulunduğu için durduruldu. Hiçbir satır içe aktarılmadı.',
         'module-disabled' => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
+        'buffer-requeued' => 'Devam ettirilirken dışa aktarma arabelleği bulunamadı, bu nedenle zaten işlenmiş :count toplu iş yeniden dışa aktarılıyor.',
     ],
 ];

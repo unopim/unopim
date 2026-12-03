@@ -4,7 +4,9 @@ namespace Webkul\DataTransfer\Helpers\Exporters;
 
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
 use Webkul\Core\Eloquent\Repository as SourceRepository;
 use Webkul\DataTransfer\Buffer\FileBuffer;
@@ -21,6 +23,7 @@ use Webkul\DataTransfer\Jobs\Export\File\JSONFileBuffer;
 use Webkul\DataTransfer\Jobs\Export\File\SpoutWriterFactory;
 use Webkul\DataTransfer\Jobs\Export\File\XlsFileConverter;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
+use Webkul\DataTransfer\Services\JobHealth;
 use Webkul\User\Models\AdminProxy;
 
 abstract class AbstractExporter
@@ -78,9 +81,9 @@ abstract class AbstractExporter
     public const BATCH_SIZE = 1000;
 
     /**
-     * Job track meta key that remembers the export's buffer file across a pause.
+     * Job track meta key holding the token of the latest dispatched run, so jobs of a superseded run stand down.
      */
-    public const BUFFER_META_KEY = 'export_buffer';
+    public const RUN_META_KEY = 'export_run';
 
     protected const ESTIMATED_BYTES_PER_CELL = 32;
 
@@ -405,27 +408,39 @@ abstract class AbstractExporter
             return true;
         }
 
+        $this->releaseAbandonedBatches();
+
+        $runToken = (string) Str::uuid();
+
+        $this->export->forceFill([
+            'meta' => array_merge((array) $this->export->meta, [self::RUN_META_KEY => $runToken]),
+        ])->save();
+
         $chain = [];
 
-        $pendingBatches = $this->export->batches()->where('state', 'pending')->get();
+        $pendingBatches = $this->export->batches()->where('state', Export::STATE_PENDING)->get();
 
         if ($pendingBatches->isNotEmpty()) {
             $exportJobs = [];
             foreach ($pendingBatches as $batch) {
-                $exportJobs[] = new ExportBatchJob($batch, $filePath, $this->export->id, $this->exportBuffer);
+                $exportJobs[] = new ExportBatchJob($batch, $filePath, $this->export->id, $this->exportBuffer, $runToken);
             }
             $chain[] = Bus::batch($exportJobs);
         }
 
-        $chain[] = new CompletedJob($this->export, $this->export->id, $this->exportBuffer);
+        $chain[] = new CompletedJob($this->export, $this->export->id, $this->exportBuffer, $runToken);
 
         $queueName = $this->getQueue();
 
-        if ($queueName) {
-            Bus::chain($chain)->onQueue($queueName)->dispatch();
-        } else {
-            Bus::chain($chain)->dispatch();
-        }
+        DB::afterCommit(function () use ($chain, $queueName): void {
+            $pendingChain = Bus::chain($chain);
+
+            if ($queueName) {
+                $pendingChain->onQueue($queueName);
+            }
+
+            $pendingChain->dispatch();
+        });
 
         return true;
     }
@@ -435,21 +450,19 @@ abstract class AbstractExporter
      */
     protected function resolveExportBuffer(): JSONFileBuffer
     {
-        $storedPath = $this->export->meta[self::BUFFER_META_KEY] ?? null;
+        $buffer = JSONFileBuffer::reopen($this->export);
 
-        if (is_string($storedPath) && JSONFileBuffer::belongsTo($storedPath, $this->export)) {
-            return JSONFileBuffer::load($storedPath);
+        if ($buffer instanceof JSONFileBuffer) {
+            return $buffer;
         }
 
-        if ($storedPath !== null) {
+        if (JSONFileBuffer::isRememberedOn($this->export)) {
             $this->requeueProcessedBatches();
         }
 
         $buffer = JSONFileBuffer::initialize($this->export);
 
-        $this->export->forceFill([
-            'meta' => array_merge((array) $this->export->meta, [self::BUFFER_META_KEY => $buffer->getFilename()]),
-        ])->save();
+        $buffer->rememberOn($this->export);
 
         return $buffer;
     }
@@ -464,7 +477,24 @@ abstract class AbstractExporter
             ->where('state', Export::STATE_PROCESSED)
             ->update(['state' => Export::STATE_PENDING]);
 
-        $this->jobLogger?->warning("Export buffer missing on resume; re-exporting {$requeued} processed batches.");
+        $this->jobLogger?->warning(trans('data_transfer::app.job.buffer-requeued', ['count' => $requeued]));
+    }
+
+    /**
+     * Hand batches left processing back to the queue once the export stopped reporting in, since their worker died.
+     * Batches whose worker is still alive keep running and are not dispatched again.
+     */
+    protected function releaseAbandonedBatches(): void
+    {
+        $heartbeat = $this->export->heartbeat_at;
+
+        if ($heartbeat !== null && $heartbeat->gte(resolve(JobHealth::class)->stalledBefore())) {
+            return;
+        }
+
+        $this->export->batches()
+            ->where('state', Export::STATE_PROCESSING)
+            ->update(['state' => Export::STATE_PENDING]);
     }
 
     /**
@@ -472,20 +502,7 @@ abstract class AbstractExporter
      */
     public function resetExportBuffer(): void
     {
-        $meta = (array) $this->export->meta;
-        $storedPath = $meta[self::BUFFER_META_KEY] ?? null;
-
-        if (! array_key_exists(self::BUFFER_META_KEY, $meta)) {
-            return;
-        }
-
-        if (is_string($storedPath) && JSONFileBuffer::belongsTo($storedPath, $this->export)) {
-            JSONFileBuffer::load($storedPath)->delete();
-        }
-
-        unset($meta[self::BUFFER_META_KEY]);
-
-        $this->export->forceFill(['meta' => $meta])->save();
+        JSONFileBuffer::discard($this->export);
     }
 
     /**

@@ -323,5 +323,6 @@ return [
         'reaped'          => 'Se marcaron :count tareas detenidas como fallidas.',
         'stopped'         => 'La importación se detuvo tras la validación con :count errores. No se importó ninguna fila.',
         'module-disabled' => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
+        'buffer-requeued' => 'No se encontró el búfer de exportación al reanudar, por lo que se vuelven a exportar :count lotes ya procesados.',
     ],
 ];

@@ -323,5 +323,6 @@ return [
         'reaped'          => 'Označeno je :count zaustavljenih zadataka kao neuspješnih.',
         'stopped'         => 'Uvoz je zaustavljen nakon provjere s :count pogrešaka. Nijedan redak nije uvezen.',
         'module-disabled' => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
+        'buffer-requeued' => 'Međuspremnik izvoza nije pronađen pri nastavku pa se :count već obrađenih serija ponovno izvozi.',
     ],
 ];

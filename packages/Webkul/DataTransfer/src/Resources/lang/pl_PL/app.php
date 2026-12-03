@@ -323,5 +323,6 @@ return [
         'reaped'          => 'Oznaczono :count zatrzymanych zadań jako nieudane.',
         'stopped'         => 'Import zatrzymano po walidacji z liczbą błędów: :count. Nie zaimportowano żadnych wierszy.',
         'module-disabled' => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
+        'buffer-requeued' => 'Nie znaleziono bufora eksportu podczas wznawiania, dlatego :count już przetworzonych partii jest eksportowanych ponownie.',
     ],
 ];

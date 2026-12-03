@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count fastlåste jobber ble markert som mislykkede.',
         'stopped'         => 'Importen ble stoppet etter validering med :count feil. Ingen rader ble importert.',
         'module-disabled' => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
+        'buffer-requeued' => 'Eksportbufferen ble ikke funnet ved gjenopptakelse, så :count allerede behandlede satser eksporteres på nytt.',
     ],
 ];
