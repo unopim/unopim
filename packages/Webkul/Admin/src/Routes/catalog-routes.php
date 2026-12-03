@@ -78,7 +78,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Attribute families routes.
          */
-        Route::controller(AttributeFamilyController::class)->prefix('attribute-families')->group(function () {
+        Route::controller(AttributeFamilyController::class)->prefix('attribute-families')->whereNumber(['groupId', 'structureId'])->group(function () {
             Route::get('', 'index')->name('admin.catalog.families.index');
 
             Route::post('create', 'store')->name('admin.catalog.families.store');

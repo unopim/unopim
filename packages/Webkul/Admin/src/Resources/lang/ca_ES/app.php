@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'No es pot eliminar el grup d\'atributs del sistema',
             'attribute-group-error' => 'El grup s\'està utilitzant en famílies.',
             'not-found'             => 'No s\'ha pogut trobar el grup d\'atributs amb codi ":code"',
+            'group-not-found'       => 'No s\'ha trobat el grup d\'atributs.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'Família actualitzada correctament.',
             'user-define-error'               => 'No es pot eliminar la família d\'atributs del sistema',
             'not-found'                       => 'No s\'ha trobat la família d\'atributs amb el codi ":code"',
+            'family-not-found'                => 'No s\'ha trobat la família d\'atributs.',
+            'variant-structure-not-found'     => 'No s\'ha trobat l\'estructura de variants.',
             'can-not-update-variant-options'  => 'No es poden actualitzar les opcions configurables ja que aquesta família ja té productes variants.',
             'variant-axis-attribute-required' => 'No es pot eliminar l\'atribut ":attributes" perquè s\'utilitza com a eix de variant en aquesta família.',
         ],

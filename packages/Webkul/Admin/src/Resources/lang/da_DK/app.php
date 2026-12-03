@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'Kan ikke slette systemattributgruppe',
             'attribute-group-error' => 'Gruppen er i brug i familier.',
             'not-found'             => 'Attributgruppen med kode ":code" kunne ikke findes',
+            'group-not-found'       => 'Attributgruppen blev ikke fundet.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'Familie opdateret korrekt.',
             'user-define-error'               => 'Kan ikke slette systemattributfamilie',
             'not-found'                       => 'Attributfamilie med kode ":code" kunne ikke findes',
+            'family-not-found'                => 'Attributfamilien blev ikke fundet.',
+            'variant-structure-not-found'     => 'Variantstrukturen blev ikke fundet.',
             'can-not-update-variant-options'  => 'Kan ikke opdatere konfigurerbare muligheder, da denne familie allerede har variantprodukter.',
             'variant-axis-attribute-required' => 'Attributten ":attributes" kan ikke fjernes, da den bruges som variantakse i denne familie.',
         ],

@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'Systemattributgruppe kann nicht gelöscht werden',
             'attribute-group-error' => 'Gruppe wird in Familien verwendet.',
             'not-found'             => 'Attributgruppe mit Code „:code“ konnte nicht gefunden werden',
+            'group-not-found'       => 'Attributgruppe nicht gefunden.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'Familie erfolgreich aktualisiert.',
             'user-define-error'               => 'Systemattributfamilie kann nicht gelöscht werden',
             'not-found'                       => 'Attributfamilie mit Code „:code“ konnte nicht gefunden werden',
+            'family-not-found'                => 'Attributfamilie nicht gefunden.',
+            'variant-structure-not-found'     => 'Variantenstruktur nicht gefunden.',
             'can-not-update-variant-options'  => 'Konfigurierbare Optionen können nicht aktualisiert werden, da diese Familie bereits Variantenprodukte hat.',
             'variant-axis-attribute-required' => 'Das Attribut ":attributes" kann nicht entfernt werden, da es in dieser Familie als Variantenachse verwendet wird.',
         ],

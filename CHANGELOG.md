@@ -83,6 +83,9 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+- Fixed opening, saving or deleting an attribute family or attribute group that was deleted in another tab showing a raw error naming the internal model and record id. The edit pages now return to the families or groups list with "Attribute family not found." or "Attribute group not found.", and deleting from a stale grid shows the same message and refreshes the grid.
+- Fixed the groups list and the variants tab of a deleted attribute family failing with a raw error. They now show "Attribute family not found."
+- Fixed deleting a variant structure that was already deleted in another tab reporting success. It now reports "Variant structure not found.", and opening or saving that structure returns to the family's variants tab or shows the same message instead of a raw error page.
 
 # 3.1.3 — September 29th, 2026
 

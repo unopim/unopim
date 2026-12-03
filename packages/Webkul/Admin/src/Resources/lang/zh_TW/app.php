@@ -830,6 +830,7 @@ return [
             'user-define-error'     => '無法刪除系統屬性組',
             'attribute-group-error' => '該組在某些產品族中已被使用。',
             'not-found'             => '未找到代碼為 ":code" 的屬性組',
+            'group-not-found'       => '找不到屬性群組。',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => '家族更新成功。',
             'user-define-error'               => '無法刪除系統屬性家族。',
             'not-found'                       => '找不到代碼 ":code" 的屬性家族。',
+            'family-not-found'                => '找不到屬性族。',
+            'variant-structure-not-found'     => '找不到變體結構。',
             'can-not-update-variant-options'  => '此家族已有產品變體，因此無法更新配置選項。',
             'variant-axis-attribute-required' => '屬性「:attributes」正用作該屬性族的變體軸，無法移除。',
         ],

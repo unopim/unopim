@@ -12,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AttributeFamilyDataGrid;
 use Webkul\Admin\DataGrids\Catalog\VariantStructureDataGrid;
+use Webkul\Admin\Http\Controllers\Concerns\RespondsToMissingRecords;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
@@ -27,6 +28,8 @@ use Webkul\Product\Services\VariantStructureWriter;
 
 class AttributeFamilyController extends Controller
 {
+    use RespondsToMissingRecords;
+
     const GROUPS_PER_PAGE = 25;
 
     /**
@@ -58,7 +61,11 @@ class AttributeFamilyController extends Controller
      */
     public function groups(int $id): JsonResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyResponse();
+        }
 
         $page = $this->groupPage(
             $attributeFamily,
@@ -74,7 +81,11 @@ class AttributeFamilyController extends Controller
      */
     public function groupAttributes(int $id, int $groupId): JsonResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyResponse();
+        }
 
         $attributes = $attributeFamily
             ->attributeSummariesByGroup(core()->getRequestedLocaleCode(), $groupId)
@@ -230,9 +241,13 @@ class AttributeFamilyController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|RedirectResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyRedirect();
+        }
 
         $activeTab = match (true) {
             request()->has('variants')     => 'variants',
@@ -263,6 +278,10 @@ class AttributeFamilyController extends Controller
      */
     public function update(int $id): RedirectResponse
     {
+        if (! $this->attributeFamilyRepository->find($id)) {
+            return $this->missingFamilyRedirect();
+        }
+
         $this->validate(request(), [
             'code' => ['required', 'unique:attribute_families,code,'.$id, new Code],
         ]);
@@ -295,7 +314,11 @@ class AttributeFamilyController extends Controller
      */
     public function variantStructures(int $id): JsonResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyResponse();
+        }
 
         if (request()->boolean('datagrid')) {
             return app()->make(VariantStructureDataGrid::class, [
@@ -317,12 +340,23 @@ class AttributeFamilyController extends Controller
     /**
      * Show variant structure ownership editor.
      */
-    public function editVariantStructure(int $id, int $structureId): View
+    public function editVariantStructure(int $id, int $structureId): View|RedirectResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyRedirect();
+        }
+
         $structure = $this->variantStructuresPayload($attributeFamily, $structureId)[0] ?? null;
 
-        abort_if(! $structure, 404);
+        if (! $structure) {
+            return $this->redirectWithError(
+                'admin.catalog.families.edit',
+                trans('admin::app.catalog.families.variant-structure-not-found'),
+                [$attributeFamily->id, 'variants' => 1]
+            );
+        }
 
         return view('admin::catalog.families.variant-structure-edit', [
             'attributeFamily' => $attributeFamily,
@@ -337,7 +371,11 @@ class AttributeFamilyController extends Controller
      */
     public function saveVariantStructures(int $id): JsonResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyResponse();
+        }
 
         if (request()->has('structure')) {
             return $this->saveVariantStructure($attributeFamily, request()->input('structure'));
@@ -512,6 +550,15 @@ class AttributeFamilyController extends Controller
             'structure.placements.*.*'     => ['string'],
         ])->validate();
 
+        $structureIsMissing = ! empty($structureData['id']) && ! VariantStructure::query()
+            ->where('attribute_family_id', $attributeFamily->id)
+            ->whereKey($structureData['id'])
+            ->exists();
+
+        if ($structureIsMissing) {
+            return $this->notFoundResponse(trans('admin::app.catalog.families.variant-structure-not-found'));
+        }
+
         $familyAttributes = $attributeFamily->customAttributes()->get()->keyBy('code');
         $configurableAttributes = $attributeFamily->getConfigurableAttributes()->keyBy('code');
         $structureData['placements'] = $this->forceUniqueAttributesToVariant($structureData['placements'] ?? [], $familyAttributes);
@@ -615,30 +662,36 @@ class AttributeFamilyController extends Controller
      */
     public function deleteVariantStructure(int $id, int $structureId): JsonResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyResponse();
+        }
 
         $structure = VariantStructure::query()
             ->with(['axes.attribute', 'placements.attribute'])
             ->where('attribute_family_id', $attributeFamily->id)
             ->find($structureId);
 
-        if ($structure instanceof VariantStructure) {
-            $snapshot = $this->variantStructureSnapshot($structure);
-
-            try {
-                $this->variantStructureWriter->delete($structure);
-            } catch (ValidationException $exception) {
-                return new JsonResponse([
-                    'message' => $exception->getMessage(),
-                ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
-            }
-
-            Event::dispatch('core.model.proxy.sync.variantStructure', [
-                'old_values' => $snapshot,
-                'new_values' => [],
-                'model'      => $structure,
-            ]);
+        if (! $structure instanceof VariantStructure) {
+            return $this->notFoundResponse(trans('admin::app.catalog.families.variant-structure-not-found'));
         }
+
+        $snapshot = $this->variantStructureSnapshot($structure);
+
+        try {
+            $this->variantStructureWriter->delete($structure);
+        } catch (ValidationException $exception) {
+            return new JsonResponse([
+                'message' => $exception->getMessage(),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        Event::dispatch('core.model.proxy.sync.variantStructure', [
+            'old_values' => $snapshot,
+            'new_values' => [],
+            'model'      => $structure,
+        ]);
 
         return new JsonResponse([
             'message' => trans('admin::app.catalog.families.delete-success'),
@@ -871,7 +924,11 @@ class AttributeFamilyController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $attributeFamily = $this->attributeFamilyRepository->findOrFail($id);
+        $attributeFamily = $this->attributeFamilyRepository->find($id);
+
+        if (! $attributeFamily) {
+            return $this->missingFamilyResponse();
+        }
 
         if ($attributeFamily->products()->count()) {
             return new JsonResponse([
@@ -896,6 +953,22 @@ class AttributeFamilyController extends Controller
         return new JsonResponse([
             'message' => trans('admin::app.catalog.families.delete-failed', ['name' => 'admin::app.catalog.families.family']),
         ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Send the user back to the families listing with a "family not found" flash.
+     */
+    private function missingFamilyRedirect(): RedirectResponse
+    {
+        return $this->redirectWithError('admin.catalog.families.index', trans('admin::app.catalog.families.family-not-found'));
+    }
+
+    /**
+     * A 404 JSON response saying the family no longer exists.
+     */
+    private function missingFamilyResponse(): JsonResponse
+    {
+        return $this->notFoundResponse(trans('admin::app.catalog.families.family-not-found'));
     }
 
     /**

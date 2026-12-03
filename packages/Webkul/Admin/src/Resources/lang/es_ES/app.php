@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'No puede eliminar el grupo de atributos del sistema',
             'attribute-group-error' => 'El grupo se usa en familias.',
             'not-found'             => 'Grupo de atributos con código ":code" no se puede encontrar',
+            'group-not-found'       => 'No se ha encontrado el grupo de atributos.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'Familia actualizada con éxito.',
             'user-define-error'               => 'No puede eliminar la familia de atributos del sistema',
             'not-found'                       => 'Familia de atributos con código ":code" No se puede encontrar',
+            'family-not-found'                => 'No se ha encontrado la familia de atributos.',
+            'variant-structure-not-found'     => 'No se ha encontrado la estructura de variantes.',
             'can-not-update-variant-options'  => 'No se puede actualizar opciones configurables ya que esta familia ya tiene productos variantes.',
             'variant-axis-attribute-required' => 'No se puede eliminar el atributo ":attributes" porque se usa como eje de variante en esta familia.',
         ],

@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'Du kan inte ta bort systemattributgrupper',
             'attribute-group-error' => 'Gruppen används i familjer.',
             'not-found'             => 'Attributgrupp med kod ":code" hittades inte',
+            'group-not-found'       => 'Attributgruppen hittades inte.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'Familjen uppdaterades framgångsrikt.',
             'user-define-error'               => 'Du kan inte ta bort en systemattributfamilj.',
             'not-found'                       => 'Attributfamilj med kod ":code" hittades inte.',
+            'family-not-found'                => 'Attributfamiljen hittades inte.',
+            'variant-structure-not-found'     => 'Variantstrukturen hittades inte.',
             'can-not-update-variant-options'  => 'Kan inte uppdatera konfigurationsalternativ eftersom denna familj redan har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributet ":attributes" kan inte tas bort eftersom det används som variantaxel i den här familjen.',
         ],

@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'Hindi mo maaaring tanggalin ang mga system attribute group',
             'attribute-group-error' => 'Ginagamit ang grupo sa mga pamilya.',
             'not-found'             => 'Ang grupo ng attribute na may kode ":code" ay hindi natagpuan',
+            'group-not-found'       => 'Hindi nahanap ang attribute group.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'Matagumpay na na-update ang pamilya.',
             'user-define-error'               => 'Hindi mo maaaring tanggalin ang isang pamilya ng mga system attribute.',
             'not-found'                       => 'Hindi natagpuan ang pamilya ng mga katangian na may kodigo ":code".',
+            'family-not-found'                => 'Hindi nahanap ang attribute family.',
+            'variant-structure-not-found'     => 'Hindi nahanap ang variant structure.',
             'can-not-update-variant-options'  => 'Hindi ma-update ang mga opsyon ng configuration dahil mayroon nang mga produkto ng variant sa pamilya.',
             'variant-axis-attribute-required' => 'Hindi maaaring alisin ang attribute na ":attributes" dahil ginagamit ito bilang variant axis sa family na ito.',
         ],
