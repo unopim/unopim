@@ -286,7 +286,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
         $productImage = null;
 
-        $productValues = $this->values;
+        $productValues = $this->values ?? [];
 
         $currentChannelCode ??= core()->getRequestedChannelCode();
 

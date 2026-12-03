@@ -280,6 +280,13 @@ return [
                 'remove'     => '刪除',
                 'save-btn'   => '保存產品',
                 'title'      => '編輯產品',
+
+                'product-level' => [
+                    'simple'    => '簡單產品',
+                    'model'     => '產品模型',
+                    'sub-model' => '子模型',
+                    'variant'   => '變體',
+                ],
                 'categories' => [
                     'title'            => '分類',
                     'root-not-allowed' => '根類別不能指派給產品。',

@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Fjern',
                 'save-btn'   => 'Lagre produkt',
                 'title'      => 'Rediger produkt',
+
+                'product-level' => [
+                    'simple'    => 'Enkelt produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Undermodell',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rotkategorien kan ikke tildeles et produkt.',

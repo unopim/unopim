@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Remover',
                 'save-btn'   => 'Salvar produto',
                 'title'      => 'Editar produto',
+
+                'product-level' => [
+                    'simple'    => 'Produto simples',
+                    'model'     => 'Modelo de produto',
+                    'sub-model' => 'Submodelo',
+                    'variant'   => 'Variante',
+                ],
                 'categories' => [
                     'title'            => 'Categorias',
                     'root-not-allowed' => 'A categoria raiz não pode ser atribuída a um produto.',

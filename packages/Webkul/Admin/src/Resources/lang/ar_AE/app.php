@@ -280,6 +280,13 @@ return [
                 'remove'     => 'يزيل',
                 'save-btn'   => 'حفظ المنتج',
                 'title'      => 'تحرير المنتج',
+
+                'product-level' => [
+                    'simple'    => 'منتج بسيط',
+                    'model'     => 'نموذج المنتج',
+                    'sub-model' => 'نموذج فرعي',
+                    'variant'   => 'متغير',
+                ],
                 'categories' => [
                     'title'            => 'فئات',
                     'root-not-allowed' => 'لا يمكن تعيين الفئة الجذرية لمنتج.',

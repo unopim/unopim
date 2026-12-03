@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Verwijderen',
                 'save-btn'   => 'Product opslaan',
                 'title'      => 'Product bewerken',
+
+                'product-level' => [
+                    'simple'    => 'Eenvoudig product',
+                    'model'     => 'Productmodel',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Categorieën',
                     'root-not-allowed' => 'De hoofdcategorie kan niet aan een product worden toegewezen.',

@@ -10,11 +10,20 @@
         {!! view_render_event('unopim.admin.catalog.product.edit.actions.before', ['product' => $product]) !!}
 
         <x-admin::layouts.edit-page-header
-            :title="trans('admin::app.catalog.products.edit.title') . ' | SKU: ' . $product->sku"
+            :title="$product->sku"
             :back-url="route('admin.catalog.products.index')"
             :back-label="trans('admin::app.account.edit.back-btn')"
             :sticky="false"
         >
+            <x-slot:leading>
+                @include('admin::catalog.products.edit.header-image', [
+                    'imageUrl'        => $headerImageUrl,
+                    'imageAttributes' => $headerImageAttributes,
+                    'imageSource'     => $headerImageSource,
+                    'level'           => $productLevel,
+                ])
+            </x-slot>
+
             <x-slot:beforeActions>
                 {!! view_render_event('unopim.pdf.product.edit.actions.before', ['product' => $product]) !!}
             </x-slot>

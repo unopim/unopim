@@ -54,3 +54,13 @@ it('never writes the borrowed image back onto the parent values', function () {
 
     expect($parent->refresh()->values['common']['image'] ?? null)->toBeNull();
 });
+
+it('returns no display image for a product without any values', function () {
+    Attribute::firstOrCreate(['code' => 'image'], ['type' => 'image']);
+
+    $product = Product::factory()->create(['type' => ProductType::Simple->value]);
+
+    $product->values = null;
+
+    expect($product->getProductDisplayImage())->toBeNull();
+});

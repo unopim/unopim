@@ -280,6 +280,13 @@ return [
                 'remove'     => '削除',
                 'save-btn'   => '商品を保存',
                 'title'      => '商品を編集',
+
+                'product-level' => [
+                    'simple'    => 'シンプル商品',
+                    'model'     => '商品モデル',
+                    'sub-model' => 'サブモデル',
+                    'variant'   => 'バリアント',
+                ],
                 'categories' => [
                     'title'            => 'カテゴリー',
                     'root-not-allowed' => 'ルートカテゴリを製品に割り当てることはできません。',

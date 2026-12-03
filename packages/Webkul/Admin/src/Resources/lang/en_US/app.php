@@ -293,6 +293,13 @@ return [
                 'save-btn'   => 'Save Product',
                 'title'      => 'Edit Product',
 
+                'product-level' => [
+                    'simple'    => 'Simple product',
+                    'model'     => 'Product model',
+                    'sub-model' => 'Sub-model',
+                    'variant'   => 'Variant',
+                ],
+
                 'categories' => [
                     'title'            => 'Categories',
                     'root-not-allowed' => 'Root category cannot be assigned to a product.',

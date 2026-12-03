@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Entfernen',
                 'save-btn'   => 'Produkt speichern',
                 'title'      => 'Produkt bearbeiten',
+
+                'product-level' => [
+                    'simple'    => 'Einfaches Produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Untermodell',
+                    'variant'   => 'Variante',
+                ],
                 'categories' => [
                     'title'            => 'Kategorien',
                     'root-not-allowed' => 'Die Stammkategorie kann einem Produkt nicht zugewiesen werden.',

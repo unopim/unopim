@@ -281,6 +281,13 @@ return [
                 'remove'     => '제거',
                 'save-btn'   => '제품 저장',
                 'title'      => '제품 편집',
+
+                'product-level' => [
+                    'simple'    => '단순 제품',
+                    'model'     => '제품 모델',
+                    'sub-model' => '하위 모델',
+                    'variant'   => '변형',
+                ],
                 'categories' => [
                     'title'            => '카테고리',
                     'root-not-allowed' => '루트 카테고리는 제품에 할당할 수 없습니다.',

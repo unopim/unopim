@@ -280,6 +280,13 @@ return [
                 'remove'     => '消除',
                 'save-btn'   => '保存产品',
                 'title'      => '编辑产品',
+
+                'product-level' => [
+                    'simple'    => '简单产品',
+                    'model'     => '产品模型',
+                    'sub-model' => '子模型',
+                    'variant'   => '变体',
+                ],
                 'categories' => [
                     'title'            => '类别',
                     'root-not-allowed' => '根类别不能分配给产品。',

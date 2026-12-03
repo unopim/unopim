@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Menghapus',
                 'save-btn'   => 'Simpan produk',
                 'title'      => 'Edit produk',
+
+                'product-level' => [
+                    'simple'    => 'Produk sederhana',
+                    'model'     => 'Model produk',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Varian',
+                ],
                 'categories' => [
                     'title'            => 'Kategori',
                     'root-not-allowed' => 'Kategori induk tidak dapat ditetapkan ke produk.',

@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Alisin',
                 'save-btn'   => 'I-save ang produkto',
                 'title'      => 'I-edit ang produkto',
+
+                'product-level' => [
+                    'simple'    => 'Simpleng produkto',
+                    'model'     => 'Modelo ng produkto',
+                    'sub-model' => 'Sub-modelo',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Mga Kategorya',
                     'root-not-allowed' => 'Ang kategoryang ugat ay hindi maaaring italaga sa isang produkto.',

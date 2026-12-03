@@ -602,6 +602,22 @@ class ProductController extends Controller
 
         $variantFieldLocks = $this->buildVariantFieldLocks($product);
 
+        $imageAttributes = $product->getImageAttributes();
+
+        $headerImagePath = $product->getProductDisplayImage(imageAttributes: $imageAttributes);
+
+        $headerImageUrl = $headerImagePath ? Storage::url($headerImagePath) : null;
+
+        $headerImageAttributes = $imageAttributes->pluck('code')->all();
+
+        $headerImageSource = $imageAttributes->first(fn ($attribute) => $attribute->getValueFromProductValues(
+            $product->values ?? [],
+            core()->getRequestedChannelCode(),
+            core()->getRequestedLocaleCode(),
+        ))?->code;
+
+        $productLevel = $this->productLevel($product);
+
         $family = $product->attribute_family;
 
         $lazyGroups = $family->attributeCount() > (int) config('product_editor.lazy_group_threshold');
@@ -634,6 +650,10 @@ class ProductController extends Controller
             'associationTypes',
             'variantTree',
             'variantFieldLocks',
+            'headerImageUrl',
+            'headerImageAttributes',
+            'headerImageSource',
+            'productLevel',
             'lazyGroups',
             'renderGroups',
             'groupAttributes',
@@ -1016,6 +1036,24 @@ class ProductController extends Controller
         }
 
         return $labels;
+    }
+
+    /**
+     * The product's place in its variant hierarchy and how many levels sit at or
+     * below it, which the edit page header draws as stacked images.
+     *
+     * @return array{code: string, layers: int}
+     */
+    protected function productLevel(Product $product): array
+    {
+        return match ($product->type) {
+            ProductType::Configurable->value => [
+                'code'   => 'model',
+                'layers' => min(3, 1 + max(1, (int) ($product->variantStructure?->levels ?? 1))),
+            ],
+            ProductType::VariantGroup->value => ['code' => 'sub-model', 'layers' => 2],
+            default                          => ['code' => $product->parent_id ? 'variant' : 'simple', 'layers' => 1],
+        };
     }
 
     /**

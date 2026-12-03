@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Elimină',
                 'save-btn'   => 'Salvează produs',
                 'title'      => 'Editează produs',
+
+                'product-level' => [
+                    'simple'    => 'Produs simplu',
+                    'model'     => 'Model de produs',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variantă',
+                ],
                 'categories' => [
                     'title'            => 'Categorii',
                     'root-not-allowed' => 'Categoria rădăcină nu poate fi atribuită unui produs.',

@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Eliminar',
                 'save-btn'   => 'Desar Producte',
                 'title'      => 'Editar Producte',
+
+                'product-level' => [
+                    'simple'    => 'Producte simple',
+                    'model'     => 'Model de producte',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Categories',
                     'root-not-allowed' => 'La categoria arrel no es pot assignar a un producte.',

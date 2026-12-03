@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Xóa',
                 'save-btn'   => 'Lưu sản phẩm',
                 'title'      => 'Chỉnh sửa sản phẩm',
+
+                'product-level' => [
+                    'simple'    => 'Sản phẩm đơn giản',
+                    'model'     => 'Mẫu sản phẩm',
+                    'sub-model' => 'Mẫu con',
+                    'variant'   => 'Biến thể',
+                ],
                 'categories' => [
                     'title'            => 'Danh mục',
                     'root-not-allowed' => 'Danh mục gốc không thể được gán cho sản phẩm.',

@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Fjern',
                 'save-btn'   => 'Gem Produkt',
                 'title'      => 'Rediger Produkt',
+
+                'product-level' => [
+                    'simple'    => 'Simpelt produkt',
+                    'model'     => 'Produktmodel',
+                    'sub-model' => 'Undermodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rodkategorien kan ikke tildeles et produkt.',

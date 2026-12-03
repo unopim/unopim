@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Usuń',
                 'save-btn'   => 'Zapisz produkt',
                 'title'      => 'Edytuj produkt',
+
+                'product-level' => [
+                    'simple'    => 'Produkt prosty',
+                    'model'     => 'Model produktu',
+                    'sub-model' => 'Podmodel',
+                    'variant'   => 'Wariant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorie',
                     'root-not-allowed' => 'Kategorii głównej nie można przypisać do produktu.',

@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Kaldır',
                 'save-btn'   => 'Ürünü kaydet',
                 'title'      => 'Ürünü düzenle',
+
+                'product-level' => [
+                    'simple'    => 'Basit ürün',
+                    'model'     => 'Ürün modeli',
+                    'sub-model' => 'Alt model',
+                    'variant'   => 'Varyant',
+                ],
                 'categories' => [
                     'title'            => 'Kategoriler',
                     'root-not-allowed' => 'Kök kategori bir ürüne atanamaz.',

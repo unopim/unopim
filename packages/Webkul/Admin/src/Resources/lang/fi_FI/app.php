@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Poista',
                 'save-btn'   => 'Tallenna tuote',
                 'title'      => 'Muokkaa tuotetta',
+
+                'product-level' => [
+                    'simple'    => 'Yksinkertainen tuote',
+                    'model'     => 'Tuotemalli',
+                    'sub-model' => 'Alamalli',
+                    'variant'   => 'Variantti',
+                ],
                 'categories' => [
                     'title'            => 'Kategoriat',
                     'root-not-allowed' => 'Juuriluokkaa ei voi liittää tuotteeseen.',

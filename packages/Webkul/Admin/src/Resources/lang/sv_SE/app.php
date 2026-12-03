@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Ta bort',
                 'save-btn'   => 'Spara produkt',
                 'title'      => 'Redigera produkt',
+
+                'product-level' => [
+                    'simple'    => 'Enkel produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Undermodell',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rotkategorin kan inte tilldelas en produkt.',

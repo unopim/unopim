@@ -71,6 +71,44 @@ test.describe('product edit sticky scope bar', () => {
     await expect(header).toBeInViewport();
   });
 
+  test('shows the product image beside the title', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+
+    await page.goto(await firstProductEditUrl(page));
+    await page.waitForLoadState('networkidle');
+
+    const image = page.locator('[data-product-header-image]');
+
+    await expect(image).toBeVisible();
+
+    expect(await image.evaluate((node) => node.complete && node.naturalWidth > 0)).toBe(true);
+
+    const title = await box(page, '[data-page-header-leading] h1');
+    const thumb = await box(page, '[data-product-header-image]');
+
+    expect(thumb.bottom).toBeGreaterThanOrEqual(title.bottom - 4);
+  });
+
+  test('previews a newly picked image beside the title before saving', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+
+    await page.goto(await firstProductEditUrl(page));
+    await page.waitForLoadState('networkidle');
+
+    const input = page.locator('#product-edit-form input[type="file"][name$="[image][]"]').first();
+
+    test.skip(! (await input.count()), 'The first product has no image attribute to upload to.');
+
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+      'base64'
+    );
+
+    await input.setInputFiles({ name: 'header-preview.png', mimeType: 'image/png', buffer: png });
+
+    await expect.poll(async () => page.locator('[data-product-header-image]').getAttribute('src')).toMatch(/^data:image\/png/);
+  });
+
   test('lets the side rail scroll with the page on narrow screens', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 800 });
 

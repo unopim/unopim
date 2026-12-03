@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Ukloni',
                 'save-btn'   => 'Spremi proizvod',
                 'title'      => 'Uredi proizvod',
+
+                'product-level' => [
+                    'simple'    => 'Jednostavan proizvod',
+                    'model'     => 'Model proizvoda',
+                    'sub-model' => 'Podmodel',
+                    'variant'   => 'Varijanta',
+                ],
                 'categories' => [
                     'title'            => 'Kategorije',
                     'root-not-allowed' => 'Korijensku kategoriju nije moguće dodijeliti proizvodu.',
