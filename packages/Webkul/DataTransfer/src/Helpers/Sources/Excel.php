@@ -3,6 +3,7 @@
 namespace Webkul\DataTransfer\Helpers\Sources;
 
 use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\EmptyCell;
 use OpenSpout\Reader\XLSX\Options as XlsxOptions;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use OpenSpout\Reader\XLSX\RowIterator;
@@ -13,6 +14,26 @@ use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 class Excel extends AbstractSource
 {
+    /**
+     * Widest sheet Excel can produce (column XFD).
+     */
+    public const MAX_COLUMNS = 16384;
+
+    /**
+     * Bytes of a worksheet scanned at a time when checking its declared geometry.
+     */
+    protected const GEOMETRY_SCAN_CHUNK = 1048576;
+
+    /**
+     * A row spans attribute ending past column 16384.
+     */
+    protected const OVERSIZED_SPAN = '/\bspans="[^"]*?(?<!\d)(?:\d{6,}|[2-9]\d{4}|1[7-9]\d{3}|16[4-9]\d{2}|1639\d|1638[5-9])(?!\d)/';
+
+    /**
+     * A cell reference whose column lies past XFD.
+     */
+    protected const OVERSIZED_REFERENCE = '/\b(?:r|ref)="[^"]*?(?<![A-Z])(?:[A-Z]{4,}|X(?:F[E-Z]|[G-Z][A-Z])|[YZ][A-Z]{2})\d/i';
+
     /**
      * Worksheet used when the file cannot be streamed (xls, ods, or a mislabelled xlsx).
      */
@@ -120,7 +141,7 @@ class Excel extends AbstractSource
      */
     protected function openStream(string $path): bool
     {
-        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'xlsx') {
+        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'xlsx' || ! $this->hasExcelGeometry($path)) {
             return false;
         }
 
@@ -161,6 +182,78 @@ class Excel extends AbstractSource
         }
 
         $this->streamReader = $reader;
+
+        return true;
+    }
+
+    /**
+     * Whether every worksheet stays within the columns Excel allows.
+     *
+     * The streaming reader sizes each row from the sheet's spans and cell references, so a
+     * crafted file declaring millions of columns would exhaust memory with a fatal error
+     * that no catch can contain. Such files take the PhpSpreadsheet path instead.
+     */
+    protected function hasExcelGeometry(string $path): bool
+    {
+        $zip = new \ZipArchive;
+
+        if ($zip->open($path) !== true) {
+            return false;
+        }
+
+        try {
+            for ($index = 0; $index < $zip->numFiles; $index++) {
+                $name = $zip->getNameIndex($index);
+
+                if ($name === false || ! preg_match('#^xl/worksheets/[^/]+\.xml$#i', $name)) {
+                    continue;
+                }
+
+                $stream = $zip->getStream($name);
+
+                if ($stream === false) {
+                    return false;
+                }
+
+                try {
+                    if (! $this->streamHasExcelGeometry($stream)) {
+                        return false;
+                    }
+                } finally {
+                    fclose($stream);
+                }
+            }
+        } finally {
+            $zip->close();
+        }
+
+        return true;
+    }
+
+    /**
+     * Scan a worksheet stream for spans or cell references beyond the last Excel column.
+     *
+     * @param  resource  $stream
+     */
+    protected function streamHasExcelGeometry($stream): bool
+    {
+        $carry = '';
+
+        while (! feof($stream)) {
+            $chunk = fread($stream, static::GEOMETRY_SCAN_CHUNK);
+
+            if ($chunk === false) {
+                return false;
+            }
+
+            $text = $carry.$chunk;
+
+            if (preg_match(static::OVERSIZED_SPAN, $text) || preg_match(static::OVERSIZED_REFERENCE, $text)) {
+                return false;
+            }
+
+            $carry = substr($text, -256);
+        }
 
         return true;
     }
@@ -222,6 +315,7 @@ class Excel extends AbstractSource
         $value = $cell->getValue();
 
         return match (true) {
+            $cell instanceof EmptyCell,
             $value === null                      => null,
             $value instanceof \DateTimeInterface => (string) ExcelDate::PHPToExcel($value),
             $value instanceof \DateInterval      => (string) (new \DateTimeImmutable('@0')->add($value)->getTimestamp() / 86400),

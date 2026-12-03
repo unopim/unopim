@@ -42,6 +42,17 @@ function collectRows(AbstractSource $source): array
     return $rows;
 }
 
+/**
+ * Rewrite one entry of an xlsx archive on the private disk.
+ */
+function rewriteSheetXml(string $name, callable $rewrite): void
+{
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('private')->path($name));
+    $zip->addFromString('xl/worksheets/sheet1.xml', $rewrite($zip->getFromName('xl/worksheets/sheet1.xml')));
+    $zip->close();
+}
+
 afterEach(function (): void {
     Storage::disk('private')->delete([
         'stream-values.xlsx',
@@ -49,6 +60,7 @@ afterEach(function (): void {
         'stream-trailing.xlsx',
         'stream-gap.xlsx',
         'stream-trailing.csv',
+        'stream-wide.xlsx',
     ]);
 });
 
@@ -166,4 +178,23 @@ it('ignores trailing csv rows with no required value', function (): void {
 
     expect(array_keys(collectRows($source)))->toBe([1])
         ->and($source->getIgnoredTrailingRowsFrom())->toBe(2);
+});
+
+it('reads gaps inside a streamed row as null', function (): void {
+    $path = writeImportSheet('stream-values.xlsx', [['sku', 'name', 'color'], ['SKU-1', null, 'red']]);
+
+    expect(collectRows(new Excel($path))[2])->toBe(['sku' => 'SKU-1', 'name' => null, 'color' => 'red']);
+});
+
+it('does not stream a sheet that declares more columns than excel allows', function (): void {
+    $path = writeImportSheet('stream-wide.xlsx', [['sku', 'name'], ['SKU-1', 'One']]);
+
+    rewriteSheetXml($path, fn (string $xml): string => preg_replace('/<row r="1"/', '<row r="1" spans="1:100000000"', $xml, 1));
+
+    $before = memory_get_peak_usage(true);
+
+    $rows = collectRows(new Excel($path));
+
+    expect($rows)->toBe([2 => ['sku' => 'SKU-1', 'name' => 'One']])
+        ->and(memory_get_peak_usage(true) - $before)->toBeLessThan(64 * 1024 * 1024);
 });
