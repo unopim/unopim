@@ -904,7 +904,7 @@
 
                     if (platform && platform.models) {
                         this.aiModels = platform.models.map(m => ({ id: m, label: m }));
-                        this.ai.model = this.aiModels[0]?.id || null;
+                        this.ai.model = platform.default_model ?? this.aiModels[0]?.id ?? null;
                     } else {
                         this.aiModels = [];
                         this.ai.model = null;
@@ -1046,7 +1046,7 @@
 
                         prompt: null,
 
-                        model: this.aiModels[0] ? this.aiModels[0].id : '',
+                        model: this.platforms.find(p => p.id === this.ai?.platform_id)?.default_model ?? this.aiModels[0]?.id ?? '',
 
                         n: 1,
 

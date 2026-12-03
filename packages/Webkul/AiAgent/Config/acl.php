@@ -45,10 +45,11 @@ return [
         'sort'   => 1,
     ],
     [
-        'key'    => 'ai-agent.prompt',
-        'name'   => 'ai-agent::app.acl.prompt',
-        'route'  => 'admin.magic_ai.prompt.index',
-        'sort'   => 2,
+        'key'             => 'ai-agent.prompt',
+        'name'            => 'ai-agent::app.acl.prompt',
+        'route'           => 'admin.magic_ai.prompt.index',
+        'sort'            => 2,
+        'also_authorizes' => ['admin.magic_ai.suggestion_values'],
     ],
     [
         'key'    => 'ai-agent.prompt.edit',

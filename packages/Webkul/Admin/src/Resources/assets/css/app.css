@@ -877,6 +877,10 @@ body .tox .tox-dialog__footer .tox-button--secondary:hover:not(:disabled) {
     width: 2rem;
 }
 
+.multiselect-compact .multiselect__select::before {
+    top: 0;
+}
+
 .multiselect-compact .multiselect__single,
 .multiselect-compact .multiselect__input,
 .multiselect-compact .multiselect__placeholder {

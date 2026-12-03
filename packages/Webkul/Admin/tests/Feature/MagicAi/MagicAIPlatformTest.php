@@ -464,3 +464,36 @@ it('should set status to false on update when status is not provided', function 
         'status' => false,
     ]);
 });
+
+it('suggests a text model, not a realtime one, as the default for text features', function () {
+    MagicAIPlatform::query()->delete();
+
+    MagicAIPlatform::create([
+        'label'      => 'OpenAI Platform',
+        'provider'   => 'openai',
+        'models'     => 'gpt-live-1.1,gpt-4o',
+        'is_default' => true,
+        'status'     => true,
+    ]);
+
+    expect($this->getJson(route('admin.magic_ai.platforms'))->assertOk()->json('platforms.0.default_model'))
+        ->toBe('gpt-4o');
+});
+
+it('suggests one of the image models as the default for image generation', function () {
+    MagicAIPlatform::query()->delete();
+
+    MagicAIPlatform::create([
+        'label'      => 'OpenAI Platform',
+        'provider'   => 'openai',
+        'models'     => 'gpt-4o,dall-e-3,gpt-image-1',
+        'is_default' => true,
+        'status'     => true,
+    ]);
+
+    $platform = $this->getJson(route('admin.magic_ai.platforms', ['purpose' => 'image_generation']))
+        ->assertOk()
+        ->json('platforms.0');
+
+    expect($platform['models'])->toContain($platform['default_model']);
+});

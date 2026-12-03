@@ -555,7 +555,7 @@
                     let platform = this.translatePlatforms.find(p => String(p.id) === String(this.translatePlatformId));
                     if (platform && platform.models) {
                         this.translateModels = platform.models;
-                        this.translateModel = this.translateModels[0] || null;
+                        this.translateModel = platform.default_model ?? this.translateModels[0] ?? null;
                     } else {
                         this.translateModels = [];
                         this.translateModel = null;

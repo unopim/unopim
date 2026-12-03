@@ -625,7 +625,7 @@
 
                     if (platform && platform.models) {
                         this.aiModels = platform.models.map(m => ({ id: m, label: m }));
-                        this.ai.model = this.aiModels[0]?.id || null;
+                        this.ai.model = platform.default_model ?? this.aiModels[0]?.id ?? null;
                     } else {
                         this.aiModels = [];
                         this.ai.model = null;

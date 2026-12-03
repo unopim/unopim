@@ -340,12 +340,12 @@
                     </x-slot>
 
                     <x-slot:footer class="!px-6 !py-4">
-                        <div class="flex w-full items-center justify-between">
+                        <div class="flex w-full flex-wrap items-center justify-between gap-2.5">
                             <div
-                                class="flex items-center gap-2"
+                                class="flex min-w-0 flex-1 basis-56 items-center gap-2"
                                 v-if="currentStep === 2 && ! translatedValues && translateModels.length"
                             >
-                                <x-admin::form.control-group class="multiselect-compact !mb-0 w-40">
+                                <x-admin::form.control-group class="multiselect-compact !mb-0 min-w-0 flex-1">
                                     <x-admin::form.control-group.control
                                         type="select"
                                         name="platform_id"
@@ -356,7 +356,7 @@
                                     />
                                 </x-admin::form.control-group>
 
-                                <x-admin::form.control-group class="multiselect-compact !mb-0 w-40">
+                                <x-admin::form.control-group class="multiselect-compact !mb-0 min-w-0 flex-1">
                                     <x-admin::form.control-group.control
                                         type="select"
                                         name="model"
@@ -370,7 +370,7 @@
 
                             <div v-else></div>
 
-                            <div class="flex items-center gap-x-2.5">
+                            <div class="flex shrink-0 items-center gap-x-2.5 ltr:ml-auto rtl:mr-auto">
                                 <!-- Step 1: Next -->
                                 <template v-if="currentStep === 1">
                                     <button
@@ -560,7 +560,7 @@
                     const platform = this.translatePlatforms.find((item) => String(item.id) === String(this.translatePlatformId));
 
                     this.translateModels = platform?.models ?? [];
-                    this.translateModel = this.translateModels[0] ?? null;
+                    this.translateModel = platform?.default_model ?? this.translateModels[0] ?? null;
                 },
 
                 fetchTranslatePlatforms() {
@@ -580,7 +580,7 @@
                                 this.translateModels = defaultPlatform.models ?? [];
                                 this.translateModel = this.model && this.translateModels.includes(this.model)
                                     ? this.model
-                                    : (this.translateModels[0] ?? null);
+                                    : (defaultPlatform.default_model ?? this.translateModels[0] ?? null);
                             }
                         })
                         .catch((error) => {
