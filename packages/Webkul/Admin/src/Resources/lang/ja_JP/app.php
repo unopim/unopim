@@ -956,6 +956,7 @@ return [
                     'disabled'            => '無効',
                     'update-status'       => '更新ステータス',
                     'mass-update-success' => '正常に更新されました',
+                    'mass-update-failed'  => '選択したカテゴリフィールドを更新できませんでした。',
                     'status'              => 'ステータス',
                     'position'            => '位置',
                     'delete-failed'       => 'このカテゴリ フィールドは削除できません。',
@@ -1093,6 +1094,7 @@ return [
             'update-success'    => 'カテゴリ フィールドが正常に更新されました',
             'user-define-error' => 'システム カテゴリ フィールドを削除できません',
             'not-found'         => 'コード ":code" のカテゴリ フィールドが見つかりませんでした',
+            'record-not-found'  => 'カテゴリフィールドが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
         ],
         'association_types' => [
@@ -2723,6 +2725,7 @@ return [
                 'must-select-a-mass-action'        => '一括アクションを選択する必要があります。',
                 'link-copied'                      => 'リンクをクリップボードにコピーしました。',
                 'copy-failed'                      => 'コピーに失敗しました。手動でリンクをコピーしてください。',
+                'action-failed'                    => '操作を完了できませんでした。もう一度お試しください。',
             ],
             'toolbar' => [
                 'length-of'           => ':length の',

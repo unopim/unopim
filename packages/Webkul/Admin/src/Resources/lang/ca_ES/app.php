@@ -956,6 +956,7 @@ return [
                     'disabled'            => 'Desactivat',
                     'update-status'       => 'Actualitzar Estat',
                     'mass-update-success' => 'Actualitzat amb èxit',
+                    'mass-update-failed'  => 'No s\'han pogut actualitzar els camps de categoria seleccionats.',
                     'status'              => 'Estat',
                     'position'            => 'Posició',
                     'delete-failed'       => 'No es pot eliminar aquest camp de categoria.',
@@ -1093,6 +1094,7 @@ return [
             'update-success'    => 'Camp de Categoria Actualitzat Correctament',
             'user-define-error' => 'No es pot eliminar un Camp de Categoria del sistema',
             'not-found'         => 'No s\'ha trobat el Camp de Categoria amb el codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat el camp de categoria. És possible que s\'hagi suprimit; actualitzeu la pàgina.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
         ],
         'association_types' => [
@@ -2723,6 +2725,7 @@ return [
                 'must-select-a-mass-action'        => 'Debes seleccionar una acción masiva.',
                 'link-copied'                      => 'Enllaç copiat al porta-retalls.',
                 'copy-failed'                      => 'La còpia ha fallat. Si us plau, copia l\'enllaç manualment.',
+                'action-failed'                    => 'No s\'ha pogut completar l\'acció. Torneu-ho a provar.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

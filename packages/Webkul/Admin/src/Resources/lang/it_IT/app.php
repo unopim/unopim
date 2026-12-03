@@ -956,6 +956,7 @@ return [
                     'disabled'            => 'Disabilitato',
                     'update-status'       => 'Aggiorna stato',
                     'mass-update-success' => 'Aggiornamento riuscito',
+                    'mass-update-failed'  => 'Impossibile aggiornare i campi categoria selezionati.',
                     'status'              => 'Stato',
                     'position'            => 'Posizione',
                     'delete-failed'       => 'Impossibile eliminare questo campo',
@@ -1093,6 +1094,7 @@ return [
             'update-success'    => 'Campo Categoria Aggiornato con Successo',
             'user-define-error' => 'Non puoi eliminare il campo categoria di sistema',
             'not-found'         => 'Campo Categoria con codice ":code" non trovato',
+            'record-not-found'  => 'Campo categoria non trovato. Potrebbe essere stato eliminato, aggiorna la pagina.',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
         ],
         'association_types' => [
@@ -2723,6 +2725,7 @@ return [
                 'must-select-a-mass-action'        => 'È necessario selezionare un\'azione in massa.',
                 'link-copied'                      => 'Link copiato negli appunti.',
                 'copy-failed'                      => 'Copia non riuscita. Si prega di copiare il link manualmente.',
+                'action-failed'                    => 'Impossibile completare l\'azione. Riprova.',
             ],
             'toolbar' => [
                 'length-of'           => ':length di',

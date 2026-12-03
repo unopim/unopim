@@ -956,6 +956,7 @@ return [
                     'disabled'            => 'عاجز',
                     'update-status'       => 'تحديث الحالة',
                     'mass-update-success' => 'تم التحديث بنجاح',
+                    'mass-update-failed'  => 'تعذر تحديث حقول الفئات المحددة.',
                     'status'              => 'حالة',
                     'position'            => 'موضع',
                     'delete-failed'       => 'لا يمكن حذف حقل الفئة هذا.',
@@ -1093,6 +1094,7 @@ return [
             'update-success'    => 'تحديث حقل الفئة بنجاح',
             'user-define-error' => 'لا يمكن حذف حقل فئة النظام',
             'not-found'         => 'لم يتم العثور على عائلة السمات برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على حقل الفئة. ربما تم حذفه، يرجى تحديث الصفحة.',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
         ],
         'association_types' => [
@@ -2723,6 +2725,7 @@ return [
                 'must-select-a-mass-action'        => 'يجب عليك تحديد إجراء جماعي.',
                 'link-copied'                      => 'تم نسخ الرابط إلى الحافظة.',
                 'copy-failed'                      => 'فشل النسخ. يرجى نسخ الرابط يدويًا.',
+                'action-failed'                    => 'تعذر إكمال الإجراء. يرجى المحاولة مرة أخرى.',
             ],
             'toolbar' => [
                 'length-of'           => ':length من',

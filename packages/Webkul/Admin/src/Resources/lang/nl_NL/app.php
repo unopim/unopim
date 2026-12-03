@@ -957,6 +957,7 @@ return [
                     'disabled'            => 'Uitgeschakeld',
                     'update-status'       => 'Status bijwerken',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
+                    'mass-update-failed'  => 'De geselecteerde categorievelden konden niet worden bijgewerkt.',
                     'status'              => 'Status',
                     'position'            => 'Positie',
                     'delete-failed'       => 'Dit categorieveld kan niet worden verwijderd.',
@@ -1094,6 +1095,7 @@ return [
             'update-success'    => 'Categorieveld succesvol bijgewerkt.',
             'user-define-error' => 'Kan het systeemcategorieveld niet verwijderen.',
             'not-found'         => 'Categorieveld met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Categorieveld niet gevonden. Het is mogelijk verwijderd, vernieuw de pagina.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
         ],
         'association_types' => [
@@ -2726,6 +2728,7 @@ return [
                 'must-select-a-mass-action'        => 'Je moet een bulkactie selecteren.',
                 'link-copied'                      => 'Link gekopieerd naar het klembord.',
                 'copy-failed'                      => 'Kopiëren mislukt. Kopieer de link handmatig.',
+                'action-failed'                    => 'De actie kon niet worden voltooid. Probeer het opnieuw.',
             ],
             'toolbar' => [
                 'length-of'           => ':length van',

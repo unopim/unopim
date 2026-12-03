@@ -132,7 +132,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Categories routes.
          */
-        Route::controller(CategoryFieldController::class)->prefix('category-fields')->group(function () {
+        Route::controller(CategoryFieldController::class)->prefix('category-fields')->whereNumber('id')->group(function () {
             Route::get('', 'index')->name('admin.catalog.category_fields.index');
 
             Route::get('create', 'create')->name('admin.catalog.category_fields.create');
