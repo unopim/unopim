@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI 에이전트: :action (상품: :count)',
         'not-found'        => '변경 사항을 찾을 수 없거나 이미 롤백되었습니다.',
         'not-reversible'   => '이 변경 사항에는 저장된 이전 값이 없어 롤백할 수 없습니다.',
+        'auto-enrichment'  => ':sku 자동 보강: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI 자동 보강',
+        'applied'          => 'AI가 :sku의 필드 :count개를 채웠습니다.',
+        'applied-needs'    => 'AI가 :sku의 필드 :count개를 채웠습니다. 아직 필요한 항목: :fields.',
+        'failed'           => 'AI가 :sku을(를) 보강하지 못했습니다. AI 플랫폼 설정을 확인한 후 다시 시도하세요.',
+        'budget-exhausted' => '일일 토큰 예산을 모두 사용하여 :sku의 AI 보강을 건너뛰었습니다.',
+        'not-enough-data'  => ':sku에 대한 정보가 너무 적어 AI가 내용을 만들 수 없었습니다. 이름이나 몇 가지 세부 정보를 추가한 뒤 상품 페이지에서 콘텐츠를 생성하세요.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => '카탈로그 품질: :score/100',
+        'summary'                   => '전체 :total개 상품 중 :count개에 확인이 필요합니다: :issues.',
+        'families-without-settings' => '상품 패밀리 :count개에 완성도 설정이 없습니다.',
+        'issues'                    => [
+            'missing-name'        => '이름 없음 :count개',
+            'missing-description' => '설명 없음 :count개',
+            'short-description'   => '설명이 짧음 :count개',
+            'missing-image'       => '이미지 없음 :count개',
+            'missing-category'    => '카테고리 없음 :count개',
+        ],
     ],
 
     'widget' => [

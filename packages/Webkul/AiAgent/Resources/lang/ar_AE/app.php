@@ -247,6 +247,29 @@ return [
         'chat-description' => 'وكيل الذكاء الاصطناعي: :action (المنتجات: :count)',
         'not-found'        => 'التغيير غير موجود أو تم التراجع عنه مسبقًا.',
         'not-reversible'   => 'لا توجد قيم سابقة محفوظة لهذا التغيير، لذا لا يمكن التراجع عنه.',
+        'auto-enrichment'  => 'الإثراء التلقائي للمنتج :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'الإثراء التلقائي بالذكاء الاصطناعي',
+        'applied'          => 'ملأ الذكاء الاصطناعي :count حقل (حقول) في :sku.',
+        'applied-needs'    => 'ملأ الذكاء الاصطناعي :count حقل (حقول) في :sku. لا يزال مطلوباً: :fields.',
+        'failed'           => 'تعذّر على الذكاء الاصطناعي إثراء :sku. تحقق من إعدادات منصة الذكاء الاصطناعي وحاول مرة أخرى.',
+        'budget-exhausted' => 'تم تخطي إثراء :sku بالذكاء الاصطناعي لأن ميزانية الرموز اليومية قد استُنفدت.',
+        'not-enough-data'  => 'لم يكن لدى الذكاء الاصطناعي معلومات كافية عن :sku. أضف اسمًا أو بعض التفاصيل، ثم أنشئ المحتوى من صفحة المنتج.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'جودة الكتالوج: :score/100',
+        'summary'                   => ':count من أصل :total منتج تحتاج إلى اهتمام: :issues.',
+        'families-without-settings' => ':count من عائلات المنتجات ليس لها إعدادات اكتمال.',
+        'issues'                    => [
+            'missing-name'        => ':count بلا اسم',
+            'missing-description' => ':count بلا وصف',
+            'short-description'   => ':count بوصف قصير',
+            'missing-image'       => ':count بلا صورة',
+            'missing-category'    => ':count بلا فئة',
+        ],
     ],
 
     'widget' => [

@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI agent: :action (mga produkto: :count)',
         'not-found'        => 'Hindi nahanap ang pagbabago o naibalik na ito.',
         'not-reversible'   => 'Walang naka-save na dating halaga ang pagbabagong ito, kaya hindi ito maibabalik.',
+        'auto-enrichment'  => 'Awtomatikong pagpapayaman ng :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Awtomatikong pagpapayaman ng AI',
+        'applied'          => 'Napunan ng AI ang :count field ng :sku.',
+        'applied-needs'    => 'Napunan ng AI ang :count field ng :sku. Kailangan pa rin ang: :fields.',
+        'failed'           => 'Hindi napayaman ng AI ang :sku. Suriin ang mga setting ng AI platform at subukan muli.',
+        'budget-exhausted' => 'Nilaktawan ang pagpapayaman ng AI sa :sku dahil naubos na ang pang-araw-araw na token budget.',
+        'not-enough-data'  => 'Kulang ang impormasyon ng AI para sa :sku. Magdagdag ng pangalan o ilang detalye, pagkatapos ay gumawa ng nilalaman mula sa pahina ng produkto.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Kalidad ng catalog: :score/100',
+        'summary'                   => 'May :count sa :total produkto na nangangailangan ng pansin: :issues.',
+        'families-without-settings' => 'Walang setting ng pagkakumpleto ang :count product family.',
+        'issues'                    => [
+            'missing-name'        => ':count na walang pangalan',
+            'missing-description' => ':count na walang paglalarawan',
+            'short-description'   => ':count na may maikling paglalarawan',
+            'missing-image'       => ':count na walang larawan',
+            'missing-category'    => ':count na walang kategorya',
+        ],
     ],
 
     'widget' => [

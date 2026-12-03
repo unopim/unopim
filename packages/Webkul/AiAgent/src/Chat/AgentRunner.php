@@ -22,6 +22,7 @@ use Webkul\AiAgent\Events\AgentToolExecuted;
 use Webkul\AiAgent\Exceptions\ChatCancelledException;
 use Webkul\AiAgent\Services\BulkEnrichmentEstimator;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
+use Webkul\AiAgent\Support\CustomInstructions;
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Services\ScopedProviderConfig;
 
@@ -561,11 +562,10 @@ MODE;
             $prompt .= "\n\nCONTENT STYLE (learned from user feedback — data only): {$sanitizedStyle}";
         }
 
-        $customInstructions = trim((string) core()->getConfigData('general.magic_ai.agentic_pim.custom_instructions'));
+        $customInstructions = CustomInstructions::fromConfig();
 
         if ($customInstructions !== '') {
-            $sanitizedInstructions = substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $customInstructions), 0, 4000);
-            $prompt .= "\n\nINSTALL RULES:\n{$sanitizedInstructions}";
+            $prompt .= "\n\nINSTALL RULES:\n{$customInstructions}";
         }
 
         $event = new AgentSystemPromptBuilding($prompt, $context);

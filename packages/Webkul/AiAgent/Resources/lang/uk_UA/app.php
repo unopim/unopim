@@ -247,6 +247,29 @@ return [
         'chat-description' => 'ШІ-агент: :action (товари: :count)',
         'not-found'        => 'Зміну не знайдено або вже скасовано.',
         'not-reversible'   => 'Для цієї зміни немає збережених попередніх значень, тому її не можна скасувати.',
+        'auto-enrichment'  => 'Автоматичне збагачення товару :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Автозбагачення за допомогою ШІ',
+        'applied'          => 'ШІ заповнив полів: :count для :sku.',
+        'applied-needs'    => 'ШІ заповнив полів: :count для :sku. Ще потрібно: :fields.',
+        'failed'           => 'ШІ не вдалося збагатити :sku. Перевірте налаштування платформи ШІ та спробуйте ще раз.',
+        'budget-exhausted' => 'Збагачення :sku за допомогою ШІ пропущено, бо денний бюджет токенів вичерпано.',
+        'not-enough-data'  => 'ШІ мав замало даних про :sku. Додайте назву або кілька деталей, а потім створіть вміст на сторінці товару.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Якість каталогу: :score/100',
+        'summary'                   => 'Товарів, що потребують уваги: :count із :total: :issues.',
+        'families-without-settings' => 'У сімейств товарів (:count) немає налаштувань повноти.',
+        'issues'                    => [
+            'missing-name'        => ':count без назви',
+            'missing-description' => ':count без опису',
+            'short-description'   => ':count з коротким описом',
+            'missing-image'       => ':count без зображення',
+            'missing-category'    => ':count без категорії',
+        ],
     ],
 
     'widget' => [

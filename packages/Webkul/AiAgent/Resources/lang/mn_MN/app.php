@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI агент: :action (бүтээгдэхүүн: :count)',
         'not-found'        => 'Өөрчлөлт олдсонгүй эсвэл аль хэдийн буцаагдсан.',
         'not-reversible'   => 'Энэ өөрчлөлтийн өмнөх утга хадгалагдаагүй тул буцаах боломжгүй.',
+        'auto-enrichment'  => ':sku-ийн автомат баяжуулалт: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI автомат баяжуулалт',
+        'applied'          => 'AI :sku-ийн :count талбарыг бөглөлөө.',
+        'applied-needs'    => 'AI :sku-ийн :count талбарыг бөглөлөө. Дутуу байгаа: :fields.',
+        'failed'           => 'AI :sku-г баяжуулж чадсангүй. AI платформын тохиргоог шалгаад дахин оролдоно уу.',
+        'budget-exhausted' => 'Өдрийн токены төсөв дууссан тул :sku-ийн AI баяжуулалтыг алгасав.',
+        'not-enough-data'  => ':sku-ийн талаар хиймэл оюунд хэт бага мэдээлэл байсан. Нэр эсвэл хэдэн дэлгэрэнгүй мэдээлэл нэмээд, бүтээгдэхүүний хуудаснаас агуулгыг үүсгэнэ үү.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Каталогийн чанар: :score/100',
+        'summary'                   => ':total бүтээгдэхүүний :count нь анхаарал шаардаж байна: :issues.',
+        'families-without-settings' => ':count бүтээгдэхүүний бүлэгт бүрэн байдлын тохиргоо алга.',
+        'issues'                    => [
+            'missing-name'        => ':count нэргүй',
+            'missing-description' => ':count тайлбаргүй',
+            'short-description'   => ':count богино тайлбартай',
+            'missing-image'       => ':count зураггүй',
+            'missing-category'    => ':count ангилалгүй',
+        ],
     ],
 
     'widget' => [

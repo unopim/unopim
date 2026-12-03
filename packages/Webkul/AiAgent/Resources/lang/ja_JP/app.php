@@ -242,6 +242,29 @@ return [
         'chat-description'  => 'AIエージェント: :action（商品: :count）',
         'not-found'         => '変更が見つからないか、すでに元に戻されています。',
         'not-reversible'    => 'この変更には以前の値が保存されていないため、元に戻せません。',
+        'auto-enrichment'   => ':sku の自動エンリッチメント::fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI 自動エンリッチメント',
+        'applied'          => 'AI が :sku の :count 個のフィールドを入力しました。',
+        'applied-needs'    => 'AI が :sku の :count 個のフィールドを入力しました。まだ必要な項目::fields。',
+        'failed'           => 'AI は :sku をエンリッチできませんでした。AI プラットフォームの設定を確認して、もう一度お試しください。',
+        'budget-exhausted' => '1 日のトークン予算を使い切ったため、:sku の AI エンリッチメントはスキップされました。',
+        'not-enough-data'  => ':sku の情報が少なすぎるため、AI はコンテンツを作成できませんでした。名前や詳細をいくつか追加してから、商品ページでコンテンツを生成してください。',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'カタログ品質::score/100',
+        'summary'                   => ':total 件中 :count 件の商品に対応が必要です::issues。',
+        'families-without-settings' => ':count 件の商品ファミリーに完全性の設定がありません。',
+        'issues'                    => [
+            'missing-name'        => ':count 件は名前なし',
+            'missing-description' => ':count 件は説明なし',
+            'short-description'   => ':count 件は説明が短い',
+            'missing-image'       => ':count 件は画像なし',
+            'missing-category'    => ':count 件はカテゴリなし',
+        ],
     ],
 
     'widget' => [

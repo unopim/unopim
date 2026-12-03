@@ -2,6 +2,7 @@
 
 namespace Webkul\AiAgent\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -76,6 +77,15 @@ class AiAgentServiceProvider extends ServiceProvider
                 CleanupTempFiles::class,
                 IndexProductEmbeddings::class,
             ]);
+
+            $this->app->booted(function (): void {
+                $this->app->make(Schedule::class)
+                    ->command('ai-agent:quality-monitor')
+                    ->dailyAt('03:00')
+                    ->onOneServer()
+                    ->withoutOverlapping()
+                    ->runInBackground();
+            });
         }
     }
 

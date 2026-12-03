@@ -247,6 +247,29 @@ return [
         'chat-description' => 'Tác tử AI: :action (sản phẩm: :count)',
         'not-found'        => 'Không tìm thấy thay đổi hoặc đã được hoàn tác.',
         'not-reversible'   => 'Thay đổi này không có giá trị cũ được lưu nên không thể hoàn tác.',
+        'auto-enrichment'  => 'Tự động làm giàu :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Tự động làm giàu bằng AI',
+        'applied'          => 'AI đã điền :count trường của :sku.',
+        'applied-needs'    => 'AI đã điền :count trường của :sku. Vẫn còn thiếu: :fields.',
+        'failed'           => 'AI không thể làm giàu :sku. Hãy kiểm tra cài đặt nền tảng AI và thử lại.',
+        'budget-exhausted' => 'Đã bỏ qua việc làm giàu :sku bằng AI vì ngân sách token hằng ngày đã hết.',
+        'not-enough-data'  => 'AI có quá ít thông tin về :sku. Hãy thêm tên hoặc một vài chi tiết, sau đó tạo nội dung từ trang sản phẩm.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Chất lượng danh mục: :score/100',
+        'summary'                   => ':count trên :total sản phẩm cần chú ý: :issues.',
+        'families-without-settings' => ':count nhóm sản phẩm chưa có cài đặt mức độ đầy đủ.',
+        'issues'                    => [
+            'missing-name'        => ':count thiếu tên',
+            'missing-description' => ':count thiếu mô tả',
+            'short-description'   => ':count có mô tả ngắn',
+            'missing-image'       => ':count thiếu hình ảnh',
+            'missing-category'    => ':count thiếu danh mục',
+        ],
     ],
 
     'widget' => [

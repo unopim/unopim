@@ -247,6 +247,29 @@ return [
         'chat-description' => 'Agent d\'IA: :action (productes: :count)',
         'not-found'        => 'No s\'ha trobat el canvi o ja s\'ha revertit.',
         'not-reversible'   => 'Aquest canvi no té valors anteriors desats, per tant no es pot revertir.',
+        'auto-enrichment'  => 'Enriquiment automàtic de :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Enriquiment automàtic amb IA',
+        'applied'          => 'La IA ha omplert :count camp(s) de :sku.',
+        'applied-needs'    => 'La IA ha omplert :count camp(s) de :sku. Encara cal: :fields.',
+        'failed'           => 'La IA no ha pogut enriquir :sku. Comprova la configuració de la plataforma d\'IA i torna-ho a provar.',
+        'budget-exhausted' => 'S\'ha omès l\'enriquiment amb IA de :sku perquè s\'ha esgotat el pressupost diari de tokens.',
+        'not-enough-data'  => 'La IA tenia massa poca informació sobre :sku. Afegiu-hi un nom o alguns detalls i genereu el contingut des de la pàgina del producte.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Qualitat del catàleg: :score/100',
+        'summary'                   => ':count de :total productes necessiten atenció: :issues.',
+        'families-without-settings' => ':count famílies de productes no tenen configuració de completesa.',
+        'issues'                    => [
+            'missing-name'        => ':count sense nom',
+            'missing-description' => ':count sense descripció',
+            'short-description'   => ':count amb una descripció curta',
+            'missing-image'       => ':count sense imatge',
+            'missing-category'    => ':count sense categoria',
+        ],
     ],
 
     'widget' => [

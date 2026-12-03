@@ -242,6 +242,29 @@ return [
         'chat-description'  => 'AI agent: :action (proizvodi: :count)',
         'not-found'         => 'Promjena nije pronađena ili je već poništena.',
         'not-reversible'    => 'Ova promjena nema spremljene prethodne vrijednosti pa se ne može poništiti.',
+        'auto-enrichment'   => 'Automatsko obogaćivanje proizvoda :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI automatsko obogaćivanje',
+        'applied'          => 'AI je popunio polja (:count) proizvoda :sku.',
+        'applied-needs'    => 'AI je popunio polja (:count) proizvoda :sku. Još je potrebno: :fields.',
+        'failed'           => 'AI nije mogao obogatiti proizvod :sku. Provjerite postavke AI platforme i pokušajte ponovno.',
+        'budget-exhausted' => 'AI obogaćivanje proizvoda :sku preskočeno je jer je dnevni proračun tokena potrošen.',
+        'not-enough-data'  => 'Umjetna inteligencija imala je premalo podataka za :sku. Dodajte naziv ili nekoliko pojedinosti, a zatim generirajte sadržaj na stranici proizvoda.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Kvaliteta kataloga: :score/100',
+        'summary'                   => ':count od :total proizvoda zahtijeva pozornost: :issues.',
+        'families-without-settings' => ':count obitelji proizvoda nema postavke potpunosti.',
+        'issues'                    => [
+            'missing-name'        => ':count bez naziva',
+            'missing-description' => ':count bez opisa',
+            'short-description'   => ':count s kratkim opisom',
+            'missing-image'       => ':count bez slike',
+            'missing-category'    => ':count bez kategorije',
+        ],
     ],
 
     'widget' => [

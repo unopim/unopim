@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI-agent: :action (producten: :count)',
         'not-found'        => 'Wijziging niet gevonden of al teruggedraaid.',
         'not-reversible'   => 'Van deze wijziging zijn geen eerdere waarden opgeslagen, dus ze kan niet worden teruggedraaid.',
+        'auto-enrichment'  => 'Automatische verrijking van :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-automatische verrijking',
+        'applied'          => 'AI heeft :count veld(en) van :sku ingevuld.',
+        'applied-needs'    => 'AI heeft :count veld(en) van :sku ingevuld. Nog nodig: :fields.',
+        'failed'           => 'AI kon :sku niet verrijken. Controleer de instellingen van het AI-platform en probeer het opnieuw.',
+        'budget-exhausted' => 'De AI-verrijking van :sku is overgeslagen omdat het dagelijkse tokenbudget op is.',
+        'not-enough-data'  => 'De AI had te weinig informatie over :sku. Voeg een naam of een paar details toe en genereer de inhoud daarna vanaf de productpagina.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Cataloguskwaliteit: :score/100',
+        'summary'                   => ':count van :total producten hebben aandacht nodig: :issues.',
+        'families-without-settings' => ':count productfamilies hebben geen volledigheidsinstellingen.',
+        'issues'                    => [
+            'missing-name'        => ':count zonder naam',
+            'missing-description' => ':count zonder beschrijving',
+            'short-description'   => ':count met een korte beschrijving',
+            'missing-image'       => ':count zonder afbeelding',
+            'missing-category'    => ':count zonder categorie',
+        ],
     ],
 
     'widget' => [

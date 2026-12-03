@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI agent: :action (products: :count)',
         'not-found'        => 'Change not found or already rolled back.',
         'not-reversible'   => 'This change has no saved previous values, so it cannot be rolled back.',
+        'auto-enrichment'  => 'Auto-enrichment of :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI auto-enrichment',
+        'applied'          => 'AI filled :count field(s) of :sku.',
+        'applied-needs'    => 'AI filled :count field(s) of :sku. Still needs: :fields.',
+        'failed'           => 'AI could not enrich :sku. Check the AI platform settings and try again.',
+        'budget-exhausted' => 'AI enrichment of :sku was skipped because the daily token budget is used up.',
+        'not-enough-data'  => 'AI had too little to go on for :sku. Add a name or a few details, then generate the content from the product page.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Catalog quality: :score/100',
+        'summary'                   => ':count of :total products need attention: :issues.',
+        'families-without-settings' => ':count product families have no completeness settings.',
+        'issues'                    => [
+            'missing-name'        => ':count missing a name',
+            'missing-description' => ':count missing a description',
+            'short-description'   => ':count with a short description',
+            'missing-image'       => ':count without an image',
+            'missing-category'    => ':count without a category',
+        ],
     ],
 
     'widget' => [

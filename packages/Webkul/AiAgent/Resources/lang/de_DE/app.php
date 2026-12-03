@@ -247,6 +247,29 @@ return [
         'chat-description' => 'KI-Agent: :action (Produkte: :count)',
         'not-found'        => 'Änderung nicht gefunden oder bereits rückgängig gemacht.',
         'not-reversible'   => 'Für diese Änderung sind keine vorherigen Werte gespeichert, daher kann sie nicht rückgängig gemacht werden.',
+        'auto-enrichment'  => 'Automatische Anreicherung von :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'KI-Auto-Anreicherung',
+        'applied'          => 'Die KI hat :count Feld(er) von :sku ausgefüllt.',
+        'applied-needs'    => 'Die KI hat :count Feld(er) von :sku ausgefüllt. Es fehlt noch: :fields.',
+        'failed'           => 'Die KI konnte :sku nicht anreichern. Prüfen Sie die Einstellungen der KI-Plattform und versuchen Sie es erneut.',
+        'budget-exhausted' => 'Die KI-Anreicherung von :sku wurde übersprungen, weil das tägliche Token-Budget aufgebraucht ist.',
+        'not-enough-data'  => 'Die KI hatte zu wenige Angaben zu :sku. Fügen Sie einen Namen oder einige Details hinzu und erzeugen Sie den Inhalt dann auf der Produktseite.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogqualität: :score/100',
+        'summary'                   => ':count von :total Produkten erfordern Aufmerksamkeit: :issues.',
+        'families-without-settings' => ':count Produktfamilien haben keine Vollständigkeitseinstellungen.',
+        'issues'                    => [
+            'missing-name'        => ':count ohne Namen',
+            'missing-description' => ':count ohne Beschreibung',
+            'short-description'   => ':count mit kurzer Beschreibung',
+            'missing-image'       => ':count ohne Bild',
+            'missing-category'    => ':count ohne Kategorie',
+        ],
     ],
 
     'widget' => [

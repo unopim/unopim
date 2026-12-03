@@ -242,6 +242,29 @@ return [
         'chat-description'  => 'Agen AI: :action (produk: :count)',
         'not-found'         => 'Perubahan tidak ditemukan atau sudah dibatalkan.',
         'not-reversible'    => 'Perubahan ini tidak memiliki nilai sebelumnya yang tersimpan, sehingga tidak dapat dibatalkan.',
+        'auto-enrichment'   => 'Pengayaan otomatis :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Pengayaan otomatis AI',
+        'applied'          => 'AI mengisi :count kolom pada :sku.',
+        'applied-needs'    => 'AI mengisi :count kolom pada :sku. Masih diperlukan: :fields.',
+        'failed'           => 'AI tidak dapat memperkaya :sku. Periksa pengaturan platform AI lalu coba lagi.',
+        'budget-exhausted' => 'Pengayaan AI untuk :sku dilewati karena anggaran token harian sudah habis.',
+        'not-enough-data'  => 'AI memiliki terlalu sedikit informasi untuk :sku. Tambahkan nama atau beberapa detail, lalu buat kontennya dari halaman produk.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Kualitas katalog: :score/100',
+        'summary'                   => ':count dari :total produk perlu diperhatikan: :issues.',
+        'families-without-settings' => ':count keluarga produk belum memiliki pengaturan kelengkapan.',
+        'issues'                    => [
+            'missing-name'        => ':count tanpa nama',
+            'missing-description' => ':count tanpa deskripsi',
+            'short-description'   => ':count dengan deskripsi singkat',
+            'missing-image'       => ':count tanpa gambar',
+            'missing-category'    => ':count tanpa kategori',
+        ],
     ],
 
     'widget' => [

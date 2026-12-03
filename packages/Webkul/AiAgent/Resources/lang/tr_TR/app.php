@@ -247,6 +247,29 @@ return [
         'chat-description' => 'Yapay zekâ ajanı: :action (ürünler: :count)',
         'not-found'        => 'Değişiklik bulunamadı veya zaten geri alındı.',
         'not-reversible'   => 'Bu değişiklik için kayıtlı önceki değerler yok, bu nedenle geri alınamaz.',
+        'auto-enrichment'  => ':sku otomatik zenginleştirme: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Yapay zeka otomatik zenginleştirme',
+        'applied'          => 'Yapay zeka :sku için :count alanı doldurdu.',
+        'applied-needs'    => 'Yapay zeka :sku için :count alanı doldurdu. Hâlâ gerekenler: :fields.',
+        'failed'           => 'Yapay zeka :sku ürününü zenginleştiremedi. Yapay zeka platformu ayarlarını kontrol edip tekrar deneyin.',
+        'budget-exhausted' => 'Günlük token bütçesi tükendiği için :sku ürününün yapay zeka ile zenginleştirilmesi atlandı.',
+        'not-enough-data'  => 'Yapay zekânın :sku hakkında çok az bilgisi vardı. Bir ad veya birkaç ayrıntı ekleyin, ardından içeriği ürün sayfasından oluşturun.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalog kalitesi: :score/100',
+        'summary'                   => ':total ürünün :count tanesi dikkat gerektiriyor: :issues.',
+        'families-without-settings' => ':count ürün ailesinde tamamlanma ayarı yok.',
+        'issues'                    => [
+            'missing-name'        => ':count adı eksik',
+            'missing-description' => ':count açıklaması eksik',
+            'short-description'   => ':count kısa açıklamalı',
+            'missing-image'       => ':count görseli eksik',
+            'missing-category'    => ':count kategorisi eksik',
+        ],
     ],
 
     'widget' => [

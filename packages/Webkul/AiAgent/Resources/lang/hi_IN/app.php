@@ -247,6 +247,29 @@ return [
         'chat-description'  => 'AI एजेंट: :action (उत्पाद: :count)',
         'not-found'         => 'परिवर्तन नहीं मिला या पहले ही वापस लिया जा चुका है।',
         'not-reversible'    => 'इस परिवर्तन के पिछले मान सहेजे नहीं गए हैं, इसलिए इसे वापस नहीं लिया जा सकता।',
+        'auto-enrichment'   => 'उत्पाद :sku का स्वचालित संवर्धन: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI स्वचालित संवर्धन',
+        'applied'          => 'AI ने :sku के :count फ़ील्ड भरे।',
+        'applied-needs'    => 'AI ने :sku के :count फ़ील्ड भरे। अभी भी आवश्यक: :fields।',
+        'failed'           => 'AI :sku को समृद्ध नहीं कर सका। AI प्लेटफ़ॉर्म की सेटिंग जाँचें और फिर प्रयास करें।',
+        'budget-exhausted' => 'दैनिक टोकन बजट समाप्त हो जाने के कारण :sku का AI संवर्धन छोड़ दिया गया।',
+        'not-enough-data'  => ':sku के लिए AI के पास बहुत कम जानकारी थी। कोई नाम या कुछ विवरण जोड़ें, फिर उत्पाद पेज से सामग्री बनाएं।',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'कैटलॉग की गुणवत्ता: :score/100',
+        'summary'                   => ':total में से :count उत्पादों पर ध्यान देने की आवश्यकता है: :issues।',
+        'families-without-settings' => ':count उत्पाद परिवारों में पूर्णता सेटिंग नहीं हैं।',
+        'issues'                    => [
+            'missing-name'        => ':count में नाम नहीं है',
+            'missing-description' => ':count में विवरण नहीं है',
+            'short-description'   => ':count में विवरण छोटा है',
+            'missing-image'       => ':count में छवि नहीं है',
+            'missing-category'    => ':count में श्रेणी नहीं है',
+        ],
     ],
 
     'widget' => [

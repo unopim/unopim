@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI 智能体：:action（商品：:count）',
         'not-found'        => '未找到该更改，或已回滚。',
         'not-reversible'   => '此更改没有保存的原值，因此无法回滚。',
+        'auto-enrichment'  => '自动丰富 :sku::fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI 自动丰富',
+        'applied'          => 'AI 已填写 :sku 的 :count 个字段。',
+        'applied-needs'    => 'AI 已填写 :sku 的 :count 个字段。仍需填写::fields。',
+        'failed'           => 'AI 无法丰富 :sku。请检查 AI 平台设置后重试。',
+        'budget-exhausted' => '由于每日令牌预算已用完,已跳过 :sku 的 AI 丰富。',
+        'not-enough-data'  => '关于 :sku 的信息太少，AI 无法生成内容。请添加名称或一些详细信息，然后在产品页面生成内容。',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => '目录质量::score/100',
+        'summary'                   => '共 :total 个产品,其中 :count 个需要处理::issues。',
+        'families-without-settings' => ':count 个产品族没有完整度设置。',
+        'issues'                    => [
+            'missing-name'        => ':count 个缺少名称',
+            'missing-description' => ':count 个缺少描述',
+            'short-description'   => ':count 个描述过短',
+            'missing-image'       => ':count 个缺少图片',
+            'missing-category'    => ':count 个缺少分类',
+        ],
     ],
 
     'widget' => [

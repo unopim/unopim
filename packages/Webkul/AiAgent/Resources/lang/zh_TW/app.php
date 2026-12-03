@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI 代理：:action（商品：:count）',
         'not-found'        => '找不到該變更，或已還原。',
         'not-reversible'   => '此變更沒有儲存的原值，因此無法還原。',
+        'auto-enrichment'  => '自動豐富 :sku::fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI 自動豐富',
+        'applied'          => 'AI 已填寫 :sku 的 :count 個欄位。',
+        'applied-needs'    => 'AI 已填寫 :sku 的 :count 個欄位。仍需填寫::fields。',
+        'failed'           => 'AI 無法豐富 :sku。請檢查 AI 平台設定後再試一次。',
+        'budget-exhausted' => '由於每日權杖預算已用完,已略過 :sku 的 AI 豐富。',
+        'not-enough-data'  => '關於 :sku 的資訊太少，AI 無法產生內容。請新增名稱或一些詳細資訊，然後在產品頁面產生內容。',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => '目錄品質::score/100',
+        'summary'                   => '共 :total 個產品,其中 :count 個需要處理::issues。',
+        'families-without-settings' => ':count 個產品系列沒有完整度設定。',
+        'issues'                    => [
+            'missing-name'        => ':count 個缺少名稱',
+            'missing-description' => ':count 個缺少描述',
+            'short-description'   => ':count 個描述過短',
+            'missing-image'       => ':count 個缺少圖片',
+            'missing-category'    => ':count 個缺少分類',
+        ],
     ],
 
     'widget' => [

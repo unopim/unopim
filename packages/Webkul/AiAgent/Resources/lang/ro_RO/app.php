@@ -247,6 +247,29 @@ return [
         'chat-description' => 'Agent AI: :action (produse: :count)',
         'not-found'        => 'Modificarea nu a fost găsită sau a fost deja anulată.',
         'not-reversible'   => 'Această modificare nu are valori anterioare salvate, deci nu poate fi anulată.',
+        'auto-enrichment'  => 'Îmbogățire automată pentru :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Îmbogățire automată cu IA',
+        'applied'          => 'IA a completat :count câmp(uri) pentru :sku.',
+        'applied-needs'    => 'IA a completat :count câmp(uri) pentru :sku. Mai este nevoie de: :fields.',
+        'failed'           => 'IA nu a putut îmbogăți :sku. Verifică setările platformei IA și încearcă din nou.',
+        'budget-exhausted' => 'Îmbogățirea cu IA pentru :sku a fost omisă deoarece bugetul zilnic de tokeni a fost epuizat.',
+        'not-enough-data'  => 'AI a avut prea puține informații despre :sku. Adăugați un nume sau câteva detalii, apoi generați conținutul din pagina produsului.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Calitatea catalogului: :score/100',
+        'summary'                   => ':count din :total produse necesită atenție: :issues.',
+        'families-without-settings' => ':count familii de produse nu au setări de completitudine.',
+        'issues'                    => [
+            'missing-name'        => ':count fără nume',
+            'missing-description' => ':count fără descriere',
+            'short-description'   => ':count cu descriere scurtă',
+            'missing-image'       => ':count fără imagine',
+            'missing-category'    => ':count fără categorie',
+        ],
     ],
 
     'widget' => [

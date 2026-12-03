@@ -20,7 +20,12 @@ class ProductEventListener
             return;
         }
 
-        dispatch(new AutoEnrichProductJob(productId: $product->id, locale: core()->getRequestedLocaleCode(), channel: core()->getRequestedChannelCode()))->delay(now()->addSeconds(5)); // Small delay to ensure product is fully saved
+        dispatch(new AutoEnrichProductJob(
+            productId: $product->id,
+            locale: core()->getRequestedLocaleCode(),
+            channel: core()->getRequestedChannelCode(),
+            userId: auth()->guard('admin')->id(),
+        ))->afterCommit()->delay(now()->addSeconds(5));
     }
 
     /**

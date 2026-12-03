@@ -247,6 +247,29 @@ return [
         'chat-description'  => 'Tekoälyagentti: :action (tuotteita: :count)',
         'not-found'         => 'Muutosta ei löytynyt tai se on jo peruttu.',
         'not-reversible'    => 'Tällä muutoksella ei ole tallennettuja aiempia arvoja, joten sitä ei voi perua.',
+        'auto-enrichment'   => 'Tuotteen :sku automaattinen rikastus: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Tekoälyn automaattinen rikastus',
+        'applied'          => 'Tekoäly täytti :count kenttää tuotteelle :sku.',
+        'applied-needs'    => 'Tekoäly täytti :count kenttää tuotteelle :sku. Vielä puuttuu: :fields.',
+        'failed'           => 'Tekoäly ei voinut rikastaa tuotetta :sku. Tarkista tekoälyalustan asetukset ja yritä uudelleen.',
+        'budget-exhausted' => 'Tuotteen :sku tekoälyrikastus ohitettiin, koska päivittäinen tokenbudjetti on käytetty.',
+        'not-enough-data'  => 'Tekoälyllä oli liian vähän tietoa tuotteesta :sku. Lisää nimi tai muutama tieto ja luo sisältö sitten tuotesivulla.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Luettelon laatu: :score/100',
+        'summary'                   => ':count / :total tuotteesta vaatii huomiota: :issues.',
+        'families-without-settings' => ':count tuoteperheellä ei ole täydellisyysasetuksia.',
+        'issues'                    => [
+            'missing-name'        => ':count ilman nimeä',
+            'missing-description' => ':count ilman kuvausta',
+            'short-description'   => ':count lyhyellä kuvauksella',
+            'missing-image'       => ':count ilman kuvaa',
+            'missing-category'    => ':count ilman luokkaa',
+        ],
     ],
 
     'widget' => [

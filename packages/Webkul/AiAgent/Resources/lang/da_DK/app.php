@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI-agent: :action (produkter: :count)',
         'not-found'        => 'Ændringen blev ikke fundet eller er allerede fortrudt.',
         'not-reversible'   => 'Denne ændring har ingen gemte tidligere værdier og kan derfor ikke fortrydes.',
+        'auto-enrichment'  => 'Automatisk berigelse af :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-autoberigelse',
+        'applied'          => 'AI udfyldte :count felt(er) for :sku.',
+        'applied-needs'    => 'AI udfyldte :count felt(er) for :sku. Mangler stadig: :fields.',
+        'failed'           => 'AI kunne ikke berige :sku. Tjek indstillingerne for AI-platformen, og prøv igen.',
+        'budget-exhausted' => 'AI-berigelse af :sku blev sprunget over, fordi det daglige tokenbudget er brugt op.',
+        'not-enough-data'  => 'AI havde for lidt at gå ud fra for :sku. Tilføj et navn eller et par detaljer, og generér derefter indholdet fra produktsiden.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogkvalitet: :score/100',
+        'summary'                   => ':count af :total produkter kræver opmærksomhed: :issues.',
+        'families-without-settings' => ':count produktfamilier har ingen indstillinger for fuldstændighed.',
+        'issues'                    => [
+            'missing-name'        => ':count uden navn',
+            'missing-description' => ':count uden beskrivelse',
+            'short-description'   => ':count med en kort beskrivelse',
+            'missing-image'       => ':count uden billede',
+            'missing-category'    => ':count uden kategori',
+        ],
     ],
 
     'widget' => [

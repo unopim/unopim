@@ -247,6 +247,29 @@ return [
         'chat-description' => 'Agent AI: :action (produkty: :count)',
         'not-found'        => 'Nie znaleziono zmiany lub została już cofnięta.',
         'not-reversible'   => 'Ta zmiana nie ma zapisanych poprzednich wartości, więc nie można jej cofnąć.',
+        'auto-enrichment'  => 'Automatyczne wzbogacanie produktu :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Automatyczne wzbogacanie przez AI',
+        'applied'          => 'AI uzupełniło pola (:count) produktu :sku.',
+        'applied-needs'    => 'AI uzupełniło pola (:count) produktu :sku. Nadal wymagane: :fields.',
+        'failed'           => 'AI nie mogło wzbogacić produktu :sku. Sprawdź ustawienia platformy AI i spróbuj ponownie.',
+        'budget-exhausted' => 'Wzbogacanie produktu :sku przez AI zostało pominięte, ponieważ dzienny budżet tokenów został wyczerpany.',
+        'not-enough-data'  => 'AI miała za mało informacji o :sku. Dodaj nazwę lub kilka szczegółów, a następnie wygeneruj treść na stronie produktu.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Jakość katalogu: :score/100',
+        'summary'                   => ':count z :total produktów wymaga uwagi: :issues.',
+        'families-without-settings' => ':count rodzin produktów nie ma ustawień kompletności.',
+        'issues'                    => [
+            'missing-name'        => ':count bez nazwy',
+            'missing-description' => ':count bez opisu',
+            'short-description'   => ':count z krótkim opisem',
+            'missing-image'       => ':count bez obrazu',
+            'missing-category'    => ':count bez kategorii',
+        ],
     ],
 
     'widget' => [

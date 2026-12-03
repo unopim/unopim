@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI-agent: :action (produkter: :count)',
         'not-found'        => 'Endringen ble ikke funnet eller er allerede rullet tilbake.',
         'not-reversible'   => 'Denne endringen har ingen lagrede tidligere verdier og kan derfor ikke rulles tilbake.',
+        'auto-enrichment'  => 'Automatisk berikelse av :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-autoberikelse',
+        'applied'          => 'AI fylte ut :count felt for :sku.',
+        'applied-needs'    => 'AI fylte ut :count felt for :sku. Mangler fortsatt: :fields.',
+        'failed'           => 'AI kunne ikke berike :sku. Sjekk innstillingene for AI-plattformen og prøv igjen.',
+        'budget-exhausted' => 'AI-berikelsen av :sku ble hoppet over fordi det daglige tokenbudsjettet er brukt opp.',
+        'not-enough-data'  => 'KI hadde for lite å gå ut fra for :sku. Legg til et navn eller noen detaljer, og generer deretter innholdet fra produktsiden.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogkvalitet: :score/100',
+        'summary'                   => ':count av :total produkter trenger oppmerksomhet: :issues.',
+        'families-without-settings' => ':count produktfamilier har ingen innstillinger for fullstendighet.',
+        'issues'                    => [
+            'missing-name'        => ':count uten navn',
+            'missing-description' => ':count uten beskrivelse',
+            'short-description'   => ':count med kort beskrivelse',
+            'missing-image'       => ':count uten bilde',
+            'missing-category'    => ':count uten kategori',
+        ],
     ],
 
     'widget' => [

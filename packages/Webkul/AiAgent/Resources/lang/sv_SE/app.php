@@ -247,6 +247,29 @@ return [
         'chat-description' => 'AI-agent: :action (produkter: :count)',
         'not-found'        => 'Ändringen hittades inte eller har redan återställts.',
         'not-reversible'   => 'Ändringen har inga sparade tidigare värden och kan därför inte återställas.',
+        'auto-enrichment'  => 'Automatisk berikning av :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-autoberikning',
+        'applied'          => 'AI fyllde i :count fält för :sku.',
+        'applied-needs'    => 'AI fyllde i :count fält för :sku. Saknas fortfarande: :fields.',
+        'failed'           => 'AI kunde inte berika :sku. Kontrollera inställningarna för AI-plattformen och försök igen.',
+        'budget-exhausted' => 'AI-berikningen av :sku hoppades över eftersom den dagliga tokenbudgeten är förbrukad.',
+        'not-enough-data'  => 'AI hade för lite att gå på för :sku. Lägg till ett namn eller några detaljer och generera sedan innehållet från produktsidan.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogkvalitet: :score/100',
+        'summary'                   => ':count av :total produkter behöver uppmärksamhet: :issues.',
+        'families-without-settings' => ':count produktfamiljer saknar inställningar för fullständighet.',
+        'issues'                    => [
+            'missing-name'        => ':count utan namn',
+            'missing-description' => ':count utan beskrivning',
+            'short-description'   => ':count med kort beskrivning',
+            'missing-image'       => ':count utan bild',
+            'missing-category'    => ':count utan kategori',
+        ],
     ],
 
     'widget' => [

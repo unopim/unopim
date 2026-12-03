@@ -247,6 +247,29 @@ return [
         'chat-description' => 'Agente de IA: :action (productos: :count)',
         'not-found'        => 'Cambio no encontrado o ya revertido.',
         'not-reversible'   => 'Este cambio no tiene valores anteriores guardados, por lo que no se puede revertir.',
+        'auto-enrichment'  => 'Enriquecimiento automático de :sku: :fields',
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Enriquecimiento automático con IA',
+        'applied'          => 'La IA completó :count campo(s) de :sku.',
+        'applied-needs'    => 'La IA completó :count campo(s) de :sku. Aún falta: :fields.',
+        'failed'           => 'La IA no pudo enriquecer :sku. Revisa la configuración de la plataforma de IA e inténtalo de nuevo.',
+        'budget-exhausted' => 'Se omitió el enriquecimiento con IA de :sku porque se agotó el presupuesto diario de tokens.',
+        'not-enough-data'  => 'La IA tenía muy poca información sobre :sku. Añade un nombre o algunos detalles y genera el contenido desde la página del producto.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Calidad del catálogo: :score/100',
+        'summary'                   => ':count de :total productos requieren atención: :issues.',
+        'families-without-settings' => ':count familias de productos no tienen ajustes de completitud.',
+        'issues'                    => [
+            'missing-name'        => ':count sin nombre',
+            'missing-description' => ':count sin descripción',
+            'short-description'   => ':count con una descripción corta',
+            'missing-image'       => ':count sin imagen',
+            'missing-category'    => ':count sin categoría',
+        ],
     ],
 
     'widget' => [

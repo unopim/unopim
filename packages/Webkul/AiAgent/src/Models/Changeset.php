@@ -32,6 +32,8 @@ class Changeset extends Model implements ChangesetContract
 
     public const SOURCE_CHAT = 'chat';
 
+    public const SOURCE_AUTO_ENRICHMENT = 'auto_enrichment';
+
     /**
      * Get the attributes that should be cast.
      *
