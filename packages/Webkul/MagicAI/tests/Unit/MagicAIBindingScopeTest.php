@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Facade;
 use Webkul\MagicAI\Facades\MagicAI as MagicAIFacade;
 use Webkul\MagicAI\MagicAI;
+use Webkul\MagicAI\Models\MagicAIPlatform;
 
 /**
  * Read a protected builder property.
@@ -23,7 +24,8 @@ function endRequestScope(): void
 }
 
 it('gives the next request or job a clean magic ai builder', function (): void {
-    MagicAIFacade::setModel('model-from-request-one')
+    MagicAIFacade::usePlatform(new MagicAIPlatform(['provider' => 'openai', 'models' => 'gpt-4o']))
+        ->setModel('model-from-request-one')
         ->setSystemPrompt('system prompt from request one')
         ->setTemperature(0.1)
         ->setMaxTokens(99)
