@@ -22,6 +22,22 @@ it('reports up to date when cached latest equals current', function () {
     expect(app(VersionCheck::class)->isOutdated())->toBeFalse();
 });
 
+it('treats a branch build as up to date within its major version', function () {
+    $this->partialMock(VersionCheck::class, fn ($mock) => $mock->shouldReceive('currentVersion')->andReturn('3.x'));
+
+    seedLatestVersion('3.9.9');
+
+    expect(app(VersionCheck::class)->isOutdated())->toBeFalse();
+});
+
+it('reports a branch build as outdated once a newer major is released', function () {
+    $this->partialMock(VersionCheck::class, fn ($mock) => $mock->shouldReceive('currentVersion')->andReturn('3.x'));
+
+    seedLatestVersion('4.0.0');
+
+    expect(app(VersionCheck::class)->isOutdated())->toBeTrue();
+});
+
 it('includes upgrade banner when outdated', function () {
     $this->loginAsAdmin();
     seedLatestVersion('9.9.9');
