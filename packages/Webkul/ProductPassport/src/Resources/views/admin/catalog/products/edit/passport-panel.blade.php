@@ -170,6 +170,7 @@
                                                                                 href="{{ $missingField['action_url'] }}"
                                                                                 @if ($missingField['field_anchor'])
                                                                                     data-passport-field-anchor="{{ $missingField['field_anchor'] }}"
+                                                                                    data-passport-field-group="{{ $missingField['field_group'] }}"
                                                                                 @endif
                                                                                 class="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-300"
                                                                                 title="{{ trans('passport::app.templates.builder.edit') }}"
@@ -392,20 +393,51 @@
             window.app.config.globalProperties.$emitter?.emit('add-flash', { type: type, message: message });
         }
 
-        function revealField(anchor) {
-            var field = document.getElementById(anchor);
-
-            if (! field) {
-                return false;
-            }
-
-            window.app.config.globalProperties.$emitter?.emit('section-drawer:close', 'passport');
-
-            window.revealInvalidField(field);
-
+        function focusField(field) {
             setTimeout(function () {
                 field.querySelector('input:not([type="hidden"]), select, textarea')?.focus({ preventScroll: true });
             }, 300);
+        }
+
+        function revealField(link) {
+            var anchor = link.dataset.passportFieldAnchor;
+            var groupId = link.dataset.passportFieldGroup;
+            var emitter = window.app.config.globalProperties.$emitter;
+            var field = document.getElementById(anchor);
+
+            if (field) {
+                emitter?.emit('section-drawer:close', 'passport');
+
+                window.revealInvalidField(field);
+
+                focusField(field);
+
+                return true;
+            }
+
+            if (! emitter || ! groupId || document.querySelector('[data-attribute-group-id="' + groupId + '"]')) {
+                return false;
+            }
+
+            var observer = new MutationObserver(function () {
+                var loaded = document.getElementById(anchor);
+
+                if (loaded) {
+                    observer.disconnect();
+                    clearTimeout(fallback);
+                    focusField(loaded);
+                }
+            });
+
+            var fallback = setTimeout(function () {
+                observer.disconnect();
+                window.location.href = link.href;
+            }, 8000);
+
+            observer.observe(document.body, { childList: true, subtree: true });
+
+            emitter.emit('section-drawer:close', 'passport');
+            emitter.emit('attribute-group:reveal-field', { anchor: anchor, groupId: Number(groupId) });
 
             return true;
         }
@@ -581,7 +613,7 @@
         document.addEventListener('click', function (event) {
             var fieldLink = event.target.closest('[data-passport-field-anchor]');
 
-            if (fieldLink && revealField(fieldLink.dataset.passportFieldAnchor)) {
+            if (fieldLink && revealField(fieldLink)) {
                 event.preventDefault();
 
                 return;

@@ -1,13 +1,14 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Models\Locale;
-use Webkul\Product\Contracts\VariantStructurePlanner as VariantStructurePlannerContract;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\ProductPassport\Services\PassportFeature;
+use Webkul\ProductPassport\Services\PassportReadinessService;
 use Webkul\Publication\Jobs\PublishPassportForProductChannelJob;
 use Webkul\Publication\Services\Publisher;
 
@@ -280,21 +281,75 @@ it('keeps a plain link for a missing field in another locale', function (): void
         ->assertDontSee('data-passport-field-anchor="', false);
 });
 
-it('does not link a missing field the product does not hold at its variant level', function (): void {
-    [$product, $channel, $incomplete] = $this->productWithTwoDppLocales();
+it('links a non-localizable missing field on the page from every locale row', function (): void {
+    $material = $this->passportSourceAttribute();
+
+    $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes($material)->create();
+
+    $this->passportTemplateFor($family, [
+        'dpp_material_composition' => ['attribute' => $material, 'label' => 'Material Composition', 'required' => true],
+    ]);
+
+    $channel = ChannelProxy::factory()->create();
+    $editing = $channel->locales()->first() ?: tap(Locale::factory()->create(), fn (Locale $locale) => $channel->locales()->attach($locale));
+    $channel->locales()->attach(Locale::factory()->create());
+
+    $product = ProductProxy::factory()->create(['attribute_family_id' => $family->id]);
 
     $this->enablePassportPublishing($channel->code);
 
-    $this->app->extend(VariantStructurePlannerContract::class, fn ($planner) => Mockery::mock($planner)
-        ->shouldReceive('ownsAttribute')
-        ->andReturnFalse()
-        ->getMock());
+    $this->loginWithPermissions('all');
+
+    $html = $this->get(route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => $channel->code, 'locale' => $editing->code]))
+        ->assertOk()
+        ->getContent();
+
+    expect(substr_count($html, 'data-passport-field-anchor="attribute-'.$material->id.'"'))->toBe($channel->locales()->count())
+        ->and($channel->locales()->count())->toBeGreaterThan(1);
+});
+
+it('carries the attribute group so a lazily loaded group can be pulled in', function (): void {
+    [$product, $channel, $incomplete, , $material] = $this->productWithTwoDppLocales();
+
+    $this->enablePassportPublishing($channel->code);
 
     $this->loginWithPermissions('all');
 
+    $groupId = DB::table('attribute_group_mappings')
+        ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+        ->where('attribute_family_group_mappings.attribute_family_id', $product->attribute_family_id)
+        ->where('attribute_group_mappings.attribute_id', $material->id)
+        ->value('attribute_family_group_mappings.attribute_group_id');
+
     $this->get(route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => $channel->code, 'locale' => $incomplete->code]))
         ->assertOk()
-        ->assertSee('Material Composition')
-        ->assertDontSee('#attribute-', false)
+        ->assertSee('data-passport-field-group="'.$groupId.'"', false);
+});
+
+it('does not hold a configurable parent back on an attribute placed at variant level', function (): void {
+    [$parent, $variant, $channel, $locale, $material] = $this->configurableWithVariantLevelDppField();
+
+    $readiness = resolve(PassportReadinessService::class);
+
+    expect($readiness->assess($parent, $channel, $locale)->isReady())->toBeTrue()
+        ->and($readiness->assess($variant, $channel, $locale)->missingFields->pluck('attribute_id')->all())->toBe([$material->id]);
+});
+
+it('links a variant-level missing field on the variant but not on its parent', function (): void {
+    [$parent, $variant, $channel, $locale, $material] = $this->configurableWithVariantLevelDppField();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('all');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $parent->id, 'channel' => $channel->code, 'locale' => $locale->code]))
+        ->assertOk()
+        ->assertSee('id="passport-panel"', false)
+        ->assertDontSee('Material Composition')
         ->assertDontSee('data-passport-field-anchor="', false);
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $variant->id, 'channel' => $channel->code, 'locale' => $locale->code]))
+        ->assertOk()
+        ->assertSee('data-passport-field-anchor="attribute-'.$material->id.'"', false)
+        ->assertSee('id="attribute-'.$material->id.'"', false);
 });
