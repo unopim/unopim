@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -408,12 +409,12 @@ class ProductController extends Controller
         $childrenQuery = $parent->variants()->where('type', $expectedRole);
 
         if ($search !== '') {
-            $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn ($query) => $query->whereIn('code', $axes))
+            $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', $axes))
                 ->whereTranslationLike('label', '%'.$search.'%')
                 ->limit(self::VARIANT_CHILDREN_MAX_MATCHED_OPTIONS)
                 ->pluck('code');
 
-            $childrenQuery->where(function ($builder) use ($axes, $search, $matchingOptionCodes) {
+            $childrenQuery->where(function (Builder $builder) use ($axes, $search, $matchingOptionCodes): void {
                 $builder->where('sku', 'LIKE', '%'.$search.'%');
 
                 if ($matchingOptionCodes->isNotEmpty()) {
@@ -426,9 +427,13 @@ class ProductController extends Controller
 
         $paginator = $childrenQuery->orderBy('id')->paginate($perPage, ['*'], 'page', $page);
 
+        $parent->loadMissing('parent');
+
+        $paginator->getCollection()->each(fn (Product $child): Product => $child->setRelation('parent', $parent));
+
         $optionCodes = $paginator->getCollection()
-            ->flatMap(fn (Product $child) => array_map(
-                fn (string $axisCode) => $child->values['common'][$axisCode] ?? null,
+            ->flatMap(fn (Product $child): array => array_map(
+                fn (string $axisCode): mixed => $child->values['common'][$axisCode] ?? null,
                 $axes
             ))
             ->filter()
@@ -479,7 +484,7 @@ class ProductController extends Controller
         $channelCode = $channel?->code;
         $localeCode = $locale?->code;
 
-        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $imageAttributes, $channelCode, $localeCode) {
+        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $imageAttributes, $channelCode, $localeCode): array {
             $axisValues = [];
 
             foreach ($axes as $axisCode) {
@@ -490,14 +495,12 @@ class ProductController extends Controller
 
             $label = $axisValues ? implode(', ', $axisValues) : $child->sku;
 
-            $imagePath = $child->getProductDisplayImage($channelCode, $localeCode, $imageAttributes);
-
             return [
                 'id'              => $child->id,
                 'axisValues'      => $axisValues,
                 'label'           => $label,
                 'sku'             => $child->sku,
-                'image'           => $imagePath ? Storage::url($imagePath) : null,
+                'image'           => $child->getDisplayImageUrl($channelCode, $localeCode, $imageAttributes),
                 'completeness'    => $isGroupList ? null : (isset($completenessByProduct[$child->id]) ? (int) $completenessByProduct[$child->id] : null),
                 'variantTotal'    => $isGroupList ? (int) ($leafTotals[$child->id] ?? 0) : null,
                 'variantComplete' => $isGroupList ? (int) ($leafComplete[$child->id] ?? 0) : null,
@@ -1068,7 +1071,7 @@ class ProductController extends Controller
 
         $channel = core()->getRequestedChannel();
         $locale = core()->getRequestedLocale();
-        $chainIds = array_map(fn (Product $n) => $n->id, $chain);
+        $chainIds = array_map(fn (Product $n): int => $n->id, $chain);
 
         $scoresByProduct = ($channel && $locale)
             ? DB::table('product_completeness')
@@ -1079,7 +1082,7 @@ class ProductController extends Controller
             : collect();
 
         $groupIds = array_values(array_filter(array_map(
-            fn (Product $n) => $n->type === ProductType::VariantGroup->value ? $n->id : null,
+            fn (Product $n): ?int => $n->type === ProductType::VariantGroup->value ? $n->id : null,
             $chain
         )));
 
@@ -1113,8 +1116,6 @@ class ProductController extends Controller
         foreach ($chain as $ancestor) {
             $owned = $ancestor->values['common'] ?? [];
 
-            $imagePath = $ancestor->getProductDisplayImage($channelCode, $localeCode, $imageAttributes);
-
             $isGroup = $ancestor->type === ProductType::VariantGroup->value;
 
             $nodes[(string) $ancestor->id] = [
@@ -1124,7 +1125,7 @@ class ProductController extends Controller
                 'axisFix'         => array_intersect_key($owned, array_flip($allAxisCodes)),
                 'owned'           => $owned,
                 'sku'             => $ancestor->sku,
-                'image'           => $imagePath ? Storage::url($imagePath) : null,
+                'image'           => $ancestor->getDisplayImageUrl($channelCode, $localeCode, $imageAttributes),
                 'completeness'    => $isGroup ? null : (isset($scoresByProduct[$ancestor->id]) ? (int) $scoresByProduct[$ancestor->id] : null),
                 'variantTotal'    => $isGroup ? (int) ($leafTotals[$ancestor->id] ?? 0) : null,
                 'variantComplete' => $isGroup ? (int) ($leafComplete[$ancestor->id] ?? 0) : null,
@@ -1145,7 +1146,7 @@ class ProductController extends Controller
             return [];
         }
 
-        $products = $this->productRepository->with(['attribute_family'])->findWhereIn('sku', $skus);
+        $products = $this->productRepository->with(['attribute_family', 'parent.parent'])->findWhereIn('sku', $skus);
 
         /**
          * Image attributes are resolved once per attribute family (not once
@@ -1154,7 +1155,7 @@ class ProductController extends Controller
         $imageAttributesByFamily = [];
 
         return $products
-            ->map(function ($item) use (&$imageAttributesByFamily) {
+            ->map(function (Product $item) use (&$imageAttributesByFamily): array {
                 $familyId = $item->attribute_family_id;
 
                 $imageAttributesByFamily[$familyId] ??= $item->attribute_family
