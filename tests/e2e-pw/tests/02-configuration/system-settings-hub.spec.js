@@ -25,7 +25,7 @@ test.describe('System Settings hub', () => {
         const row = adminPage.getByRole('link', { name: /Completeness Score Colors/i });
         await expect(row).toBeVisible();
 
-        const emptyIcons = await adminPage.locator('a [class^="icon-"]').evaluateAll((icons) =>
+        const emptyIcons = await adminPage.locator('[data-settings-row] [class^="icon-"]').evaluateAll((icons) =>
             icons
                 .filter((icon) => ['none', 'normal', '""'].includes(getComputedStyle(icon, '::before').content))
                 .map((icon) => icon.className),
