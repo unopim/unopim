@@ -36,7 +36,7 @@ it('shows the not found error when the stale edit page is saved through the ajax
         'code'    => $this->group->code,
         'en_US'   => ['name' => 'Stale'],
     ], ['Accept' => 'application/json', 'X-Ajax-Form' => 'true'])
-        ->assertUnprocessable()
+        ->assertNotFound()
         ->assertExactJson(['message' => $this->notFound]);
 
     $this->assertDatabaseMissing('attribute_groups', ['id' => $this->group->id]);

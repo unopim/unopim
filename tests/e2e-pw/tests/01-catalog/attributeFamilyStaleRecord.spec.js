@@ -27,7 +27,7 @@ test.describe('Attribute family deleted in another tab', () => {
 
     await clickSave(adminPage, 'Save Attribute Family');
 
-    expect((await response).status()).toBe(422);
+    expect((await response).status()).toBe(404);
 
     await expect(adminPage.locator('#app').getByText(NOT_FOUND)).toBeVisible();
     await expect(adminPage.locator('body')).not.toContainText(RAW_ERROR);

@@ -7,7 +7,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AttributeGroupDataGrid;
-use Webkul\Admin\Http\Controllers\Concerns\RespondsToMissingRecords;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Attribute\Repositories\AttributeGroupRepository;
 use Webkul\Core\Repositories\LocaleRepository;
@@ -16,8 +15,6 @@ use Webkul\Product\Repositories\ProductRepository;
 
 class AttributeGroupController extends Controller
 {
-    use RespondsToMissingRecords;
-
     /**
      * Create a new controller instance.
      *
@@ -112,12 +109,12 @@ class AttributeGroupController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View|RedirectResponse
+    public function edit(int $id): View|JsonResponse|RedirectResponse
     {
         $attributeGroup = $this->attributeGroupRepository->find($id);
 
         if (! $attributeGroup) {
-            return $this->missingGroupRedirect();
+            return $this->groupNotFound();
         }
 
         $locales = $this->localeRepository->getActiveLocales();
@@ -128,10 +125,10 @@ class AttributeGroupController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(int $id): JsonResponse|RedirectResponse
     {
         if (! $this->attributeGroupRepository->find($id)) {
-            return $this->missingGroupRedirect();
+            return $this->groupNotFound();
         }
 
         $this->validate(request(), [
@@ -154,12 +151,12 @@ class AttributeGroupController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
         $attributeGroup = $this->attributeGroupRepository->find($id);
 
         if (! $attributeGroup) {
-            return $this->notFoundResponse(trans('admin::app.catalog.attribute-groups.group-not-found'));
+            return $this->groupNotFound();
         }
 
         if ($attributeGroup->groupMappings()->count()) {
@@ -186,10 +183,14 @@ class AttributeGroupController extends Controller
     }
 
     /**
-     * Send the user back to the groups listing with a "group not found" flash.
+     * Answer a request for a group that no longer exists, such as one deleted in another tab.
      */
-    private function missingGroupRedirect(): RedirectResponse
+    private function groupNotFound(): JsonResponse|RedirectResponse
     {
-        return $this->redirectWithError('admin.catalog.attribute.groups.index', trans('admin::app.catalog.attribute-groups.group-not-found'));
+        return $this->respondError(
+            trans('admin::app.catalog.attribute-groups.group-not-found'),
+            JsonResponse::HTTP_NOT_FOUND,
+            route('admin.catalog.attribute.groups.index')
+        );
     }
 }
