@@ -435,15 +435,15 @@ abstract class AbstractImporter
     /**
      * Link resource data.
      *
-     * An importer that sets $linkingRequired provides its own linkBatch(); it is not declared here
+     * An importer that requires linking provides its own linkBatch(); it is not declared here
      * so the existing implementations in extensions keep their signatures.
      */
     public function linkData(ImportJobBatchContract $importBatch): bool
     {
         if (method_exists($this, 'linkBatch')) {
             $this->linkBatch($importBatch);
-        } elseif ($this->linkingRequired) {
-            throw new \LogicException(static::class.' sets $linkingRequired but defines no linkBatch().');
+        } elseif ($this->isLinkingRequired()) {
+            throw new \LogicException(static::class.' requires linking but defines no linkBatch().');
         }
 
         return true;
@@ -452,15 +452,15 @@ abstract class AbstractImporter
     /**
      * Index resource data.
      *
-     * An importer that sets $indexingRequired provides its own indexBatch(); it is not declared here
+     * An importer that requires indexing provides its own indexBatch(); it is not declared here
      * so the existing implementations in extensions keep their signatures.
      */
     public function indexData(ImportJobBatchContract $importBatch): bool
     {
         if (method_exists($this, 'indexBatch')) {
             $this->indexBatch($importBatch);
-        } elseif ($this->indexingRequired) {
-            throw new \LogicException(static::class.' sets $indexingRequired but defines no indexBatch().');
+        } elseif ($this->isIndexingRequired()) {
+            throw new \LogicException(static::class.' requires indexing but defines no indexBatch().');
         }
 
         return true;

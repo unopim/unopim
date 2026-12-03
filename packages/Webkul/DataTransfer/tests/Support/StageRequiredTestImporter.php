@@ -4,7 +4,19 @@ namespace Webkul\DataTransfer\Tests\Support;
 
 class StageRequiredTestImporter extends FilelessTestImporter
 {
-    protected bool $linkingRequired = true;
+    /**
+     * Require the link step through the method only, leaving $linkingRequired unset.
+     */
+    public function isLinkingRequired(): bool
+    {
+        return true;
+    }
 
-    protected bool $indexingRequired = true;
+    /**
+     * Require the index step through the method only, leaving $indexingRequired unset.
+     */
+    public function isIndexingRequired(): bool
+    {
+        return true;
+    }
 }
