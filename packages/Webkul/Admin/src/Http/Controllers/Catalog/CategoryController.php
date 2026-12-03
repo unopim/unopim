@@ -389,6 +389,12 @@ class CategoryController extends Controller
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($this->categoryRepository->isUsedByProducts($category->id)) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.categories.delete-category-in-use'),
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
         try {
             Event::dispatch('catalog.category.delete.before', $id);
 
@@ -417,17 +423,29 @@ class CategoryController extends Controller
 
         $categoryIds = $massDestroyRequest->selectedIds(CategoryDataGrid::class);
 
-        foreach ($categoryIds as $categoryId) {
-            $category = $this->categoryRepository->find($categoryId);
+        $categories = $this->categoryRepository->findWhereIn('id', $categoryIds->all());
 
-            if (! isset($category)) {
-                continue;
-            }
-
+        foreach ($categories as $category) {
             if ($this->isRelatedToChannel($category->id)) {
-                $suppressFlash = false;
-
                 return new JsonResponse(['message' => trans('admin::app.catalog.categories.delete-category-root')], JsonResponse::HTTP_BAD_REQUEST);
+            }
+        }
+
+        $usedIds = $this->categoryRepository->usedByProducts($categories->pluck('id')->all());
+
+        if ($usedIds !== []) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.categories.delete-categories-in-use', [
+                    'codes' => $categories->whereIn('id', $usedIds)->pluck('code')->implode(', '),
+                ]),
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        foreach ($categories as $category) {
+            $categoryId = $category->id;
+
+            if ($categories->contains(fn (object $ancestor): bool => $category->isDescendantOf($ancestor))) {
+                continue;
             }
 
             try {

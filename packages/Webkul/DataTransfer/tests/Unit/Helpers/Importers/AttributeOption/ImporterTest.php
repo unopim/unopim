@@ -279,6 +279,7 @@ describe('importBatch', function () {
         $storage->shouldReceive('load')->with(['opt']);
         $storage->shouldReceive('get')->with('opt')->andReturn(9);
 
+        $repo->shouldReceive('usedByProducts')->once()->with([9])->andReturn([]);
         $repo->shouldReceive('deleteWhere')->once()->with([['id', 'IN', [9]]]);
 
         $batchRepo->shouldReceive('update')->andReturn($batch);
