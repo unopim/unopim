@@ -128,7 +128,7 @@
         <div class="h-[calc(100vh-100px)] overflow-auto journal-scroll">
             <nav class="grid gap-2 w-full">
                 @foreach ($menu->items as $menuItem)
-                    <div class="relative group/item">
+                    <div class="relative group/item {{ $menu->getActive($menuItem) ? 'active' : '' }}">
                         <a
                             href="{{ $menuItem['url'] }}"
                             class="flex gap-2.5 p-1.5 items-center cursor-pointer {{ $menu->getActive($menuItem) == 'active' ? 'bg-unopim-primary-muted bg-primary-100 dark:bg-primary-900/40 rounded-lg' : ' hover:bg-unopim-primary-soft hover:bg-primary-50 dark:hover:bg-cherry-800 ' }} peer"
