@@ -53,6 +53,7 @@ describe('Run Again on a completed job', function (): void {
 
         expect(runAgainTrackerPage($jobTrack))
             ->toContain(runAgainLabel())
+            ->toContain('icon-refresh')
             ->toContain(route($route, $jobTrack->job_instances_id))
             ->not->toContain(route($otherRoute, $jobTrack->job_instances_id));
     })->with([
@@ -65,6 +66,7 @@ describe('Run Again on a completed job', function (): void {
 
         expect(runAgainTrackerPage($jobTrack))
             ->not->toContain(runAgainLabel())
+            ->not->toContain('icon-refresh')
             ->not->toContain(route('admin.settings.data_transfer.imports.import-view', $jobTrack->job_instances_id))
             ->not->toContain(route('admin.settings.data_transfer.exports.export-view', $jobTrack->job_instances_id));
     });
