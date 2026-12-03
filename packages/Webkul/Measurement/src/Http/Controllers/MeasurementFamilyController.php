@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\MeasurementFamilyDataGrid;
+use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingMeasurementRecords;
 use Webkul\Measurement\Http\Requests\MassDeleteMeasurementFamilyRequest;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
@@ -17,6 +18,8 @@ use Webkul\Measurement\Validation\MeasurementFamilyValidator;
 
 class MeasurementFamilyController extends Controller
 {
+    use RespondsToMissingMeasurementRecords;
+
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -108,18 +111,13 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Show the form for editing the specified measurement family.
-     *
-     * @param  int  $id
-     * @return View|RedirectResponse
      */
-    public function edit($id): Factory|View|RedirectResponse
+    public function edit(int $id): Factory|View|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            session()->flash('error', trans('measurement::app.messages.family.not_found'));
-
-            return to_route('admin.measurement.families.index');
+            return $this->redirectForMissingFamily();
         }
 
         $labels = $family->labels ?? [];
@@ -147,17 +145,13 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Update the specified measurement family.
-     *
-     * @param  int  $id
      */
-    public function update(Request $request, $id): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            session()->flash('error', trans('measurement::app.messages.family.not_found'));
-
-            return to_route('admin.measurement.families.index');
+            return $this->redirectForMissingFamily();
         }
 
         $request->validate(MeasurementFamilyValidator::updateRules(), MeasurementFamilyValidator::messages());
@@ -182,19 +176,13 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Remove the specified measurement family.
-     *
-     * @param  int  $id
-     * @return JsonResponse
      */
-    public function destroy($id)
+    public function destroy(int $id): JsonResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return response()->json([
-                'success' => false,
-                'message' => trans('measurement::app.messages.family.not_found'),
-            ], 404);
+            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
         }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
@@ -219,11 +207,10 @@ class MeasurementFamilyController extends Controller
     }
 
     /**
-     * Remove multiple measurement families.
-     *
-     * @return JsonResponse|RedirectResponse
+     * Remove multiple measurement families. Families already deleted elsewhere are
+     * skipped; when none of the selected families still exists the request fails.
      */
-    public function massDelete(MassDeleteMeasurementFamilyRequest $request)
+    public function massDelete(MassDeleteMeasurementFamilyRequest $request): JsonResponse
     {
         $ids = $request->selectedIds(MeasurementFamilyDataGrid::class);
 
@@ -232,6 +219,8 @@ class MeasurementFamilyController extends Controller
         $failedFamilies = [];
 
         $selected = 0;
+
+        $deleted = 0;
 
         foreach ($ids as $id) {
             $selected++;
@@ -253,6 +242,8 @@ class MeasurementFamilyController extends Controller
             }
 
             $this->measurementFamilyRepository->delete($id);
+
+            $deleted++;
         }
 
         if ($selected === 0) {
@@ -268,6 +259,10 @@ class MeasurementFamilyController extends Controller
                 'message'         => trans('measurement::app.messages.family.partially_deleted'),
                 'failed_families' => $failedFamilies,
             ], 400);
+        }
+
+        if ($deleted === 0) {
+            return $this->notFoundResponse(trans('measurement::app.messages.family.not_found'));
         }
 
         return response()->json([

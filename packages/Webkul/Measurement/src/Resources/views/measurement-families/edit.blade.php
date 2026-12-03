@@ -454,6 +454,15 @@
                         .catch((error) => {
                             if (error.response?.status === 422) {
                                 setErrors(this.toFieldNameKeys(error.response.data.errors));
+                            } else if (error.response?.status === 404) {
+                                this.$refs.localeUpdateOrCreateModal.close();
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response.data?.message,
+                                });
+
+                                this.$refs.datagrid.get();
                             } else if (error.response?.status === 403) {
                                 this.$refs.localeUpdateOrCreateModal.close();
 
@@ -508,6 +517,17 @@
                             this.selectedLocales = 1;
 
                             this.$refs.localeUpdateOrCreateModal.toggle();
+                        })
+                        .catch((error) => {
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('measurement::app.messages.family.error')),
+                            });
+
+                            if (error.response?.status === 404) {
+                                this.$refs.datagrid.get();
+                            }
                         });
                     },
 
