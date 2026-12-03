@@ -97,7 +97,7 @@ class MeasurementFamilyController extends Controller
                 ],
             ]);
 
-        } catch (\Exception $e) {
+        } catch (\Exception) {
 
             return response()->json([
                 'error'   => trans('measurement::app.messages.family.error'),
@@ -110,11 +110,18 @@ class MeasurementFamilyController extends Controller
      * Show the form for editing the specified measurement family.
      *
      * @param  int  $id
-     * @return View
+     * @return View|RedirectResponse
      */
-    public function edit($id): Factory|View
+    public function edit($id): Factory|View|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            session()->flash('error', trans('measurement::app.messages.family.not_found'));
+
+            return to_route('admin.measurement.families.index');
+        }
+
         $labels = $family->labels ?? [];
         $locales = $this->localeRepository->getActiveLocales();
 
@@ -147,6 +154,12 @@ class MeasurementFamilyController extends Controller
     {
         $family = $this->measurementFamilyRepository->find($id);
 
+        if (! $family) {
+            session()->flash('error', trans('measurement::app.messages.family.not_found'));
+
+            return to_route('admin.measurement.families.index');
+        }
+
         $request->validate(MeasurementFamilyValidator::updateRules(), MeasurementFamilyValidator::messages());
 
         $oldLabels = $family->labels ?? [];
@@ -175,7 +188,14 @@ class MeasurementFamilyController extends Controller
      */
     public function destroy($id)
     {
-        $family = $this->measurementFamilyRepository->findOrFail($id);
+        $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            return response()->json([
+                'success' => false,
+                'message' => trans('measurement::app.messages.family.not_found'),
+            ], 404);
+        }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
 

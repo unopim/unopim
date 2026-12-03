@@ -24,7 +24,7 @@ class MeasurementUnitsController extends Controller
      * Display units for a measurement family (DataGrid or view).
      *
      * @param  int  $id
-     * @return JsonResponse|View
+     * @return JsonResponse|View|RedirectResponse
      */
     public function units($id)
     {
@@ -36,6 +36,13 @@ class MeasurementUnitsController extends Controller
         }
 
         $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            session()->flash('error', trans('measurement::app.messages.family.not_found'));
+
+            return to_route('admin.measurement.families.index');
+        }
+
         $locales = $this->localeRepository->getActiveLocales();
 
         $operationOptions = [
@@ -178,7 +185,17 @@ class MeasurementUnitsController extends Controller
     {
         $family = $this->measurementFamilyRepository->find($familyId);
 
-        abort_unless($family, 404, trans('measurement::app.messages.family.not_found'));
+        if (! $family) {
+            return response()->json([
+                'message' => trans('measurement::app.messages.family.not_found'),
+            ], 404);
+        }
+
+        if (! collect($family->units ?? [])->contains('code', $code)) {
+            return response()->json([
+                'message' => trans('measurement::app.messages.unit.units_not_found'),
+            ], 404);
+        }
 
         request()->validate(
             MeasurementUnitValidator::updateRules(),
@@ -280,7 +297,21 @@ class MeasurementUnitsController extends Controller
      */
     public function deleteUnit($familyId, $code)
     {
-        $family = $this->measurementFamilyRepository->findOrFail($familyId);
+        $family = $this->measurementFamilyRepository->find($familyId);
+
+        if (! $family) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('measurement::app.messages.family.not_found'),
+            ], 404);
+        }
+
+        if (! collect($family->units ?? [])->contains('code', $code)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('measurement::app.messages.unit.units_not_found'),
+            ], 404);
+        }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
 
@@ -297,7 +328,7 @@ class MeasurementUnitsController extends Controller
 
         $units = $family->units ?? [];
 
-        $updatedUnits = array_filter($units, fn (array $unit) => isset($unit['code']) && $unit['code'] !== $code);
+        $updatedUnits = array_filter($units, fn (array $unit): bool => isset($unit['code']) && $unit['code'] !== $code);
 
         $this->measurementFamilyRepository->update([
             'units' => array_values($updatedUnits),
