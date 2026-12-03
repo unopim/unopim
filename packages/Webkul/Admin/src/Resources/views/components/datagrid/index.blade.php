@@ -99,6 +99,8 @@
 
                     isScopeChanging: false,
 
+                    latestRequest: 0,
+
                     showSaveViewForm: false,
 
                     appliedViewId: null,
@@ -316,18 +318,18 @@
 
                     if (this.toolbarWidth < 460) {
                         return {
-                            'is-stacked':       true,
-                            'is-compact':       true,
-                            'is-condensed':     true,
-                            'is-tight':         true,
+                            'is-stacked':   true,
+                            'is-compact':   true,
+                            'is-condensed': true,
+                            'is-tight':     true,
                             'is-scope-compact': true,
                         };
                     }
 
                     return {
-                        'is-compact':       this.toolbarWidth < 1200 + scopeWidth,
-                        'is-condensed':     this.toolbarWidth < 1000 + scopeWidth,
-                        'is-tight':         this.toolbarWidth < 760 + scopeWidth,
+                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth,
+                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth,
+                        'is-tight':     this.toolbarWidth < 760 + scopeWidth,
                         'is-scope-compact': hasScope && this.toolbarWidth < 1400,
                     };
                 },
@@ -561,11 +563,17 @@
 
                     this.$refs['filterDrawer'].close();
 
+                    const request = ++this.latestRequest;
+
                     this.$axios
                         .get(this.src, {
                             params: { ...params, ...extraParams }
                         })
                         .then((response) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
                             /**
                              * Precisely taking all the keys to the data prop to avoid adding any extra keys from the response.
                              */
@@ -1843,7 +1851,11 @@
 
                     this.applied.pagination.page = 1;
 
+                    this.clearMassSelection();
+
                     this.get();
+
+                    this.autosaveAppliedView();
                 },
 
                 closeSavedFilters() {

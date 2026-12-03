@@ -763,7 +763,7 @@ test('7.5 - Verify More Actions menu on product edit page', { tag: '@global-stat
   await expect(adminPage.locator('#app').getByText(/Product Deleted Successfully/i)).toBeVisible({ timeout: 20000 });
 });
 
-test('7.5b - More Actions button is hidden when AI translation is disabled', { tag: '@global-state' }, async ({ adminPage }) => {
+test('7.5b - More Actions offers no Translate when AI translation is disabled', { tag: '@global-state' }, async ({ adminPage }) => {
   await ensureMagicAITranslationDisabled(adminPage);
 
   const uid = generateUid();
@@ -781,7 +781,12 @@ test('7.5b - More Actions button is hidden when AI translation is disabled', { t
   await adminPage.waitForURL(/\/admin\/catalog\/products\/edit\//, { timeout: 20000 });
   await waitForAppReady(adminPage);
 
-  await expect(adminPage.locator('[title="More Actions"]')).toHaveCount(0);
+  const moreBtn = adminPage.locator('[title="More Actions"]').first();
+  await expect(moreBtn).toBeVisible();
+  await moreBtn.click();
+  await expect(adminPage.locator('[data-product-duplicate]')).toBeVisible();
+  await expect(adminPage.locator('span.icon-language[title="Translate"]')).toHaveCount(0);
+  await moreBtn.click();
 
   await navigateTo(adminPage, 'products');
   await searchInDataGrid(adminPage, sku);

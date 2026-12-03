@@ -16,6 +16,8 @@ const CHANNEL_OPTION = '[data-grid-scope-channel-option]';
 
 const LOCALE_OPTION = '[data-grid-scope-locale-option]';
 
+const DEFAULT_CHANNEL_OPTION = `${CHANNEL_OPTION}[data-grid-scope-channel-code="default"]`;
+
 const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 const CHANNEL_CODE = `e2e_scope_${suffix}`;
@@ -172,7 +174,7 @@ test.describe('product grid channel and locale switcher', () => {
     await openScope(page);
 
     await expect(page.locator(CHANNEL_OPTION, { hasText: `E2E Scope ${suffix}` })).toBeVisible();
-    await expect(page.locator(CHANNEL_OPTION, { hasText: /^\s*Default\s*$/ })).toBeVisible();
+    await expect(page.locator(DEFAULT_CHANNEL_OPTION)).toBeVisible();
   });
 
   test('reloads the grid in the channel picked and keeps it after a reload', async ({ page }) => {
@@ -196,7 +198,7 @@ test.describe('product grid channel and locale switcher', () => {
 
     await gridRequest(page, () => pick(page, CHANNEL_OPTION, `E2E Scope ${suffix}`));
 
-    await gridRequest(page, () => page.locator(CHANNEL_OPTION, { hasText: /^\s*Default\s*$/ }).click());
+    await gridRequest(page, () => page.locator(DEFAULT_CHANNEL_OPTION).click());
 
     await expect(page.locator(LOCALE_OPTION).first()).toBeVisible();
 
@@ -224,7 +226,7 @@ test.describe('product grid channel and locale switcher', () => {
 
     const onNewChannel = await gridRequest(page, () => pick(page, CHANNEL_OPTION, `E2E Scope ${suffix}`));
 
-    await gridRequest(page, () => pick(page, CHANNEL_OPTION, /^\s*Default\s*$/));
+    await gridRequest(page, () => openScope(page).then(() => page.locator(DEFAULT_CHANNEL_OPTION).click()));
 
     const current = await checkedLabel(page, LOCALE_OPTION);
     const other = (await page.locator(LOCALE_OPTION).allInnerTexts()).map((text) => text.trim()).find((text) => text !== current);

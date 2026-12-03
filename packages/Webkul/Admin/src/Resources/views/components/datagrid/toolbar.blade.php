@@ -170,6 +170,7 @@
                                     class="flex w-full cursor-pointer items-center gap-x-2 px-4 py-2 text-sm ltr:text-left rtl:text-right focus:outline-none focus-visible:bg-primary-50 dark:focus-visible:bg-cherry-800 transition-all hover:bg-primary-50 dark:hover:bg-cherry-800"
                                     :class="channel.code === activeScopeChannel ? 'bg-primary-50 font-medium text-primary-700 dark:bg-cherry-800 dark:text-primary-400' : 'text-gray-600 dark:text-gray-300'"
                                     data-grid-scope-channel-option
+                                    :data-grid-scope-channel-code="channel.code"
                                     :aria-pressed="channel.code === activeScopeChannel"
                                     @click="changeScope(channel.code)"
                                 >

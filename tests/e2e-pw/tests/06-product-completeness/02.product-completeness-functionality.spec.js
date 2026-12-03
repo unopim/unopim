@@ -85,8 +85,9 @@ test.describe('Verify the behaviour of Product Completeness feature', () => {
     await adminPage.waitForLoadState('networkidle');
     await expect(adminPage).toHaveURL(/.*\/edit\/.*/);
 
-    // Verify the product edit page rendered successfully (header shows the SKU)
-    await expect(adminPage.getByText(/SKU:/).first()).toBeVisible();
+    // Verify the product edit page rendered successfully (header shows the product image and SKU)
+    await expect(adminPage.locator('[data-product-header-image]')).toBeVisible();
+    await expect(adminPage.locator('h1').first()).not.toBeEmpty();
 
     // Verify the product edit page has NO completeness score when no required channel is configured.
     // If completeness IS configured in the seeded environment, at least one indicator should be visible.
