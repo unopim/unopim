@@ -20,6 +20,7 @@
   <a href="https://packagist.org/packages/unopim/unopim"><img src="https://img.shields.io/packagist/dt/unopim/unopim" alt="Downloads"></a>
   <a href="https://hub.docker.com/r/webkul/unopim"><img src="https://img.shields.io/docker/pulls/webkul/unopim?label=docker%20pulls" alt="Docker pulls"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/unopim/unopim" alt="MIT License"></a>
+  <a href="https://insights.linuxfoundation.org/project/unopim-unopim"><img src="https://insights.linuxfoundation.org/api/badge/health-score?project=unopim-unopim" alt="Health score"></a>
 </p>
 
 <p align="center">
