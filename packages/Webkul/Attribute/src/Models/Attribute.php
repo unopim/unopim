@@ -18,6 +18,7 @@ use Webkul\Core\Rules\BooleanString;
 use Webkul\Core\Rules\Decimal;
 use Webkul\Core\Rules\FileOrImageValidValue;
 use Webkul\Core\Rules\Sku;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Interfaces\PresentableHistoryInterface;
 use Webkul\HistoryControl\Traits\HistoryTrait;
@@ -44,7 +45,7 @@ use Webkul\Product\Validator\Rule\TemplateExpressionRule;
     'allowed_extensions',
     'max_file_size',
 ])]
-class Attribute extends TranslatableModel implements AttributeContract, HistoryContract, PresentableHistoryInterface
+class Attribute extends TranslatableModel implements AttributeContract, HasBaselineHistoryRelations, HistoryContract, PresentableHistoryInterface
 {
     use HasFactory;
     use HistoryTrait;
@@ -613,5 +614,15 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
             })
             ->select('attribute_options.*', 'aot.label')
             ->get();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'options',
+        ];
     }
 }

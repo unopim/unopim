@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Contracts\AttributeFamily as AttributeFamilyContract;
 use Webkul\Attribute\Database\Factories\AttributeFamilyFactory;
 use Webkul\Core\Eloquent\TranslatableModel;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Product\Models\ProductProxy;
@@ -22,7 +23,7 @@ use Webkul\Product\Models\ProductProxy;
     'status',
 ])]
 #[WithoutTimestamps]
-class AttributeFamily extends TranslatableModel implements AttributeFamilyContract, HistoryAuditable
+class AttributeFamily extends TranslatableModel implements AttributeFamilyContract, HasBaselineHistoryRelations, HistoryAuditable
 {
     use HasFactory;
     use HistoryTrait;
@@ -459,5 +460,15 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     protected static function newFactory(): Factory
     {
         return AttributeFamilyFactory::new();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'attributeFamilyGroupMappings',
+        ];
     }
 }

@@ -5,12 +5,15 @@ namespace Webkul\Webhook\Providers;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\Webhook\Console\Commands\PruneWebhookLogs;
 use Webkul\Webhook\Registry\EventRegistry;
 use Webkul\Webhook\Services\RecentProductAudits;
 
 class WebhookServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -40,6 +43,8 @@ class WebhookServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->registerConfig();
 
         $this->app->scoped(RecentProductAudits::class);

@@ -10,10 +10,13 @@ use Webkul\DataTransfer\Console\ReapStalledJobsCommand;
 use Webkul\DataTransfer\Queue\Worker;
 use Webkul\DataTransfer\Repositories\JobInstancesRepository;
 use Webkul\DataTransfer\Repositories\JobTrackRepository;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\User\Repositories\AdminRepository;
 
 class DataTransferServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap any application services.
      */
@@ -33,6 +36,8 @@ class DataTransferServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/importers.php', 'importers');
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/exporters.php', 'exporters');
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/quick_exporters.php', 'quick_exporters');

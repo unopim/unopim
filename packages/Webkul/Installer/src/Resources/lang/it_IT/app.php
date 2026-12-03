@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count record hanno ricevuto la prima versione della cronologia.',
+        'demo-data' => 'Registrazione della prima versione della cronologia dei dati demo...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Aggiornamento di UnoPim',
         'complete'              => 'Aggiornamento completato. L\'applicazione è di nuovo online.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'L\'aggiornamento non è stato completato. L\'applicazione è in modalità manutenzione.',
             'body'    => 'Per tornare indietro: ripristina il backup del database, riporta il server web alla directory della versione precedente ed esegui lì «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'La prima versione della cronologia dei record esistenti non è stata registrata (:error). La scheda Cronologia resterà vuota finché non eseguirai questo comando quando il sito sarà di nuovo online:',
         ],
 
         'reindex'               => [

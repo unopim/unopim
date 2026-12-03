@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count registre(s) han rebut la seva primera versió a l\'historial.',
+        'demo-data' => 'S\'està registrant la primera versió de l\'historial de les dades de demostració...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Actualització d\'UnoPim',
         'complete'              => 'Actualització completada. L\'aplicació torna a estar en línia.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'L\'actualització no s\'ha completat. L\'aplicació és en mode manteniment.',
             'body'    => 'Per revertir: restaureu la còpia de seguretat de la base de dades, torneu a apuntar el servidor web al directori de la versió anterior i executeu-hi «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'No s\'ha registrat la primera versió de l\'historial dels registres existents (:error). La pestanya Historial quedarà buida fins que executeu aquesta ordre quan el lloc torni a estar en línia:',
         ],
 
         'reindex'               => [

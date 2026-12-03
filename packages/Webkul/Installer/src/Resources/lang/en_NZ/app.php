@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count record(s) received their first history version.',
+        'demo-data' => 'Recording the first history version of the demo data...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim Upgrade',
         'complete'              => 'Upgrade complete. The application is back online.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'The upgrade did not complete. The application is in maintenance mode.',
             'body'    => 'To roll back: restore the database backup, point your web server back at the previous release directory, then run "php artisan up" there.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'The first history version of existing records was not recorded (:error). Their History tab stays empty until you run this once the site is back up:',
         ],
 
         'reindex'               => [
