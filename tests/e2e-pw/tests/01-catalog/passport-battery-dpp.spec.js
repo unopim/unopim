@@ -428,6 +428,47 @@ test.describe.serial('EU battery Digital Product Passport', { tag: '@global-stat
     await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
   });
 
+  test('a missing field link closes the drawer and focuses the field in place', async ({ page }) => {
+    await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
+    await closeAgentShell(page);
+
+    const capacity = page.locator('input[name="values[common][battery_rated_capacity]"]').first();
+
+    await capacity.fill('');
+    await page.getByRole('button', { name: /Save changes|Save Product/ }).last().click();
+    await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
+    await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
+    await closeAgentShell(page);
+
+    const editUrl = page.url();
+
+    await page.locator('[role="button"]').filter({ hasText: 'Digital Product Passport' })
+      .filter({ hasText: 'View' })
+      .first()
+      .click({ force: true });
+
+    const panel = page.locator('[data-section-id="passport"]');
+    const localeRow = panel.locator('tr[data-locale-code]').first();
+
+    await localeRow.getByRole('button', { name: 'Missing Fields' }).click();
+
+    const fieldLink = page.locator('.passport-missing-fields:visible a[data-passport-field-anchor]')
+      .filter({ hasText: CONSUMER_FIELD.label })
+      .first();
+
+    await expect(fieldLink).toBeVisible();
+    await fieldLink.click();
+
+    await expect(panel).toBeHidden();
+    await expect(capacity).toBeFocused();
+    await expect(capacity).toBeInViewport();
+    expect(page.url()).toBe(editUrl);
+
+    await capacity.fill(CONSUMER_FIELD.value);
+    await page.getByRole('button', { name: /Save changes|Save Product/ }).last().click();
+    await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
+  });
+
   test('keeps the locale table scroll inside the DPP drawer on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 478, height: 860 });
     await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);

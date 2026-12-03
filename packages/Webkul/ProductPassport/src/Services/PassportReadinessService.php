@@ -5,6 +5,7 @@ namespace Webkul\ProductPassport\Services;
 use Illuminate\Support\Collection;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
+use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Models\Product;
 use Webkul\ProductPassport\Contracts\PassportTemplate as PassportTemplateContract;
 use Webkul\ProductPassport\Contracts\PassportTemplateField as PassportTemplateFieldContract;
@@ -19,6 +20,7 @@ class PassportReadinessService
 {
     public function __construct(
         private readonly PassportTemplateResolver $templates,
+        private readonly VariantStructurePlanner $variantStructurePlanner,
     ) {}
 
     /**
@@ -61,7 +63,7 @@ class PassportReadinessService
 
         $values = empty($product->parent_id) ? ($product->values ?? []) : $product->resolvedValues();
 
-        return $this->assessValues($template, $values, $channel, $locale);
+        return $this->assessValues($template, $this->requiredFields($template, $product), $values, $channel, $locale);
     }
 
     /**
@@ -80,22 +82,40 @@ class PassportReadinessService
 
         $values = empty($product->parent_id) ? ($product->values ?? []) : $product->resolvedValues();
 
+        $required = $this->requiredFields($template, $product);
+
         return $locales->mapWithKeys(
-            fn (Locale $locale): array => [$locale->id => $this->assessValues($template, $values, $channel, $locale)]
+            fn (Locale $locale): array => [$locale->id => $this->assessValues($template, $required, $values, $channel, $locale)]
         );
     }
 
     /**
+     * Attributes placed below the product's own variant level cannot be set on it, so they never hold its passport back.
+     *
+     * @return Collection<int, PassportTemplateFieldContract>
+     */
+    private function requiredFields(PassportTemplateContract $template, Product $product): Collection
+    {
+        return $template->fields
+            ->filter(fn (PassportTemplateFieldContract $field): bool => (bool) $field->is_required)
+            ->reject(fn (PassportTemplateFieldContract $field): bool => $field->source_type === PassportFieldSource::Attribute
+                && $field->attribute !== null
+                && ! $this->variantStructurePlanner->ownsAttribute($product, $field->attribute->code))
+            ->values();
+    }
+
+    /**
+     * @param  Collection<int, PassportTemplateFieldContract>  $required
      * @param  array<string, mixed>  $values
      */
     private function assessValues(
         PassportTemplateContract $template,
+        Collection $required,
         array $values,
         Channel $channel,
         Locale $locale,
     ): PassportReadiness {
-        $missing = $template->fields
-            ->filter(fn (PassportTemplateFieldContract $field): bool => (bool) $field->is_required)
+        $missing = $required
             ->reject(fn (PassportTemplateFieldContract $field): bool => $this->resolves($field, $values, $channel->code, $locale->code))
             ->values();
 

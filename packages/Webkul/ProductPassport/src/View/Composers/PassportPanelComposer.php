@@ -2,11 +2,14 @@
 
 namespace Webkul\ProductPassport\View\Composers;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Webkul\Core\Models\ChannelProxy;
+use Webkul\Core\Models\Locale;
+use Webkul\ProductPassport\Contracts\PassportTemplateField as PassportTemplateFieldContract;
 use Webkul\ProductPassport\DataTransferObjects\PassportReadiness;
 use Webkul\ProductPassport\Enums\PassportFieldSource;
 use Webkul\ProductPassport\Services\PassportFeature;
@@ -52,7 +55,7 @@ class PassportPanelComposer
             ->where('product_id', $product->id)
             ->where('channel_id', $channel->id)
             ->where('type', 'dpp')
-            ->with(['versions' => fn ($query) => $query->where('is_current', true)->with('locale')])
+            ->with(['versions' => fn (HasMany $query): HasMany => $query->where('is_current', true)->with('locale')])
             ->first();
 
         $currentByLocale = $publication?->versions->keyBy('locale_id') ?? collect();
@@ -69,14 +72,14 @@ class PassportPanelComposer
 
         $assessments = $this->readiness->assessMany($product, $channel, $channel->locales);
 
-        $attributeGroupCodes = $this->attributeGroupCodes(
+        $attributeGroups = $this->attributeGroups(
             (int) $product->attribute_family_id,
             $assessments
                 ->flatMap(fn (PassportReadiness $assessment): Collection => $assessment->missingFields)
                 ->where('source_type', PassportFieldSource::Attribute)
                 ->pluck('attribute_id')
                 ->filter()
-                ->map(fn ($id): int => (int) $id)
+                ->map(fn (int|string $id): int => (int) $id)
                 ->unique()
                 ->values()
                 ->all(),
@@ -85,30 +88,35 @@ class PassportPanelComposer
         $canEditTemplate = bouncer()->hasPermission('catalog.passport.template.edit');
         $canViewTemplate = bouncer()->hasPermission('catalog.passport.template.view');
 
-        $rows = $channel->locales->map(function ($locale) use ($product, $channel, $currentByLocale, $signedLink, $carrierLink, $assessments, $attributeGroupCodes, $canEditTemplate, $canViewTemplate): array {
+        $editingLocaleCode = core()->getRequestedLocaleCode();
+
+        $rows = $channel->locales->map(function (Locale $locale) use ($product, $channel, $currentByLocale, $signedLink, $carrierLink, $assessments, $attributeGroups, $canEditTemplate, $canViewTemplate, $editingLocaleCode): array {
             $version = $currentByLocale->get($locale->id);
             $assessment = $assessments->get($locale->id);
             $templateEditUrl = $assessment->template !== null && $canEditTemplate
                 ? route('admin.catalog.passports.templates.edit', $assessment->template->id)
                 : null;
-            $missingFields = $assessment->missingFields->map(function ($field) use ($product, $channel, $locale, $attributeGroupCodes, $templateEditUrl): array {
+            $missingFields = $assessment->missingFields->map(function (PassportTemplateFieldContract $field) use ($product, $channel, $locale, $attributeGroups, $templateEditUrl, $editingLocaleCode): array {
                 $attributeId = $field->source_type === PassportFieldSource::Attribute
                     ? (int) $field->attribute_id
                     : null;
-                $groupCode = $attributeId !== null ? ($attributeGroupCodes[$attributeId] ?? null) : null;
+                $group = $attributeId !== null ? ($attributeGroups[$attributeId] ?? null) : null;
+                $onPage = $group !== null && ($locale->code === $editingLocaleCode || ! $group['per_locale']);
 
                 return [
                     'code'       => $field->code,
                     'label'      => $field->getTranslatedValueWithFallback('label', $locale->code) ?: $field->code,
                     'source'     => $field->source_type->label(),
-                    'action_url' => $attributeId !== null && $groupCode !== null
+                    'action_url' => $group !== null
                         ? route('admin.catalog.products.edit', [
                             'id'      => $product->id,
                             'channel' => $channel->code,
                             'locale'  => $locale->code,
-                            'group'   => $groupCode,
+                            'group'   => $group['group'],
                         ]).'#attribute-'.$attributeId
                         : $templateEditUrl,
+                    'field_anchor' => $onPage ? 'attribute-'.$attributeId : null,
+                    'field_group'  => $onPage ? $group['group_id'] : null,
                 ];
             })->all();
 
@@ -171,10 +179,12 @@ class PassportPanelComposer
     }
 
     /**
+     * Return the group code, group id and locale scope of each given attribute in the family, keyed by attribute id.
+     *
      * @param  list<int>  $attributeIds
-     * @return array<int, string>
+     * @return array<int, array{group: string, group_id: int, per_locale: bool}>
      */
-    private function attributeGroupCodes(int $familyId, array $attributeIds): array
+    private function attributeGroups(int $familyId, array $attributeIds): array
     {
         if ($attributeIds === []) {
             return [];
@@ -188,13 +198,18 @@ class PassportPanelComposer
                 'mappings.attribute_family_group_id',
             )
             ->join('attribute_groups as groups', 'groups.id', '=', 'family_groups.attribute_group_id')
+            ->join('attributes', 'attributes.id', '=', 'mappings.attribute_id')
             ->where('family_groups.attribute_family_id', $familyId)
             ->whereIn('mappings.attribute_id', $attributeIds)
             ->orderBy('family_groups.position')
             ->orderBy('mappings.position')
-            ->get(['mappings.attribute_id', 'groups.code'])
+            ->get(['mappings.attribute_id', 'groups.id', 'groups.code', 'attributes.value_per_locale'])
             ->unique('attribute_id')
-            ->mapWithKeys(fn ($row): array => [(int) $row->attribute_id => $row->code])
+            ->mapWithKeys(fn (\stdClass $row): array => [(int) $row->attribute_id => [
+                'group'      => $row->code,
+                'group_id'   => (int) $row->id,
+                'per_locale' => (bool) $row->value_per_locale,
+            ]])
             ->all();
     }
 }
