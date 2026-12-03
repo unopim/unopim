@@ -228,6 +228,48 @@ it('logs the documents elasticsearch failed to delete in every chunk', function 
     }
 });
 
+it('warns in the job log with the number of documents a chunk failed to delete', function (): void {
+    $products = Product::factory()->count(3)->create();
+
+    config(['elasticsearch.enabled' => true]);
+
+    $failedId = $products->first()->id;
+
+    ElasticSearch::shouldReceive('bulk')
+        ->times(2)
+        ->andReturnUsing(fn (array $args): array => in_array($failedId, deletedDocumentIds($args), true)
+            ? ['errors' => true, 'items' => [['delete' => ['_id' => $failedId, 'error' => ['type' => 'version_conflict']]]]]
+            : ['errors' => false, 'items' => []]);
+
+    $jobLogger = Mockery::spy(LoggerInterface::class);
+
+    runDeleteImportBatch($products->pluck('sku')->all(), TwoPerChunkDeleteImporter::class, $jobLogger);
+
+    $jobLogger->shouldHaveReceived('warning')->once()->with(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => 1]));
+});
+
+it('reports only the products not yet sent when a later chunk cannot reach elasticsearch', function (): void {
+    $products = Product::factory()->count(5)->create();
+
+    config(['elasticsearch.enabled' => true]);
+
+    ElasticSearch::shouldReceive('bulk')
+        ->once()
+        ->ordered()
+        ->andReturn(['errors' => false, 'items' => []]);
+
+    ElasticSearch::shouldReceive('bulk')
+        ->once()
+        ->ordered()
+        ->andThrow(new NoNodeAvailableException('No alive nodes. All the 1 nodes seem to be down.'));
+
+    $jobLogger = Mockery::spy(LoggerInterface::class);
+
+    runDeleteImportBatch($products->pluck('sku')->all(), TwoPerChunkDeleteImporter::class, $jobLogger);
+
+    $jobLogger->shouldHaveReceived('warning')->once()->with(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => 3]));
+});
+
 it('does not call elasticsearch when it is disabled', function (): void {
     $product = Product::factory()->create();
 

@@ -1947,22 +1947,34 @@ class Importer extends AbstractImporter
 
         $productIndex = strtolower(config('elasticsearch.prefix').'_products');
 
+        $sentCount = 0;
+
         try {
             foreach (array_chunk($productIds, static::INDEX_DELETE_CHUNK_SIZE) as $productIdChunk) {
                 $body = array_map(fn (int $productId): array => ['delete' => ['_index' => $productIndex, '_id' => $productId]], $productIdChunk);
 
                 $response = ElasticSearch::bulk(['body' => $body]);
 
+                $sentCount += count($productIdChunk);
+
                 if (empty($response['errors'])) {
                     continue;
                 }
 
+                $failedCount = 0;
+
                 foreach ($response['items'] ?? [] as $result) {
                     if (isset($result['delete']['error'])) {
+                        $failedCount++;
+
                         Log::channel('elasticsearch')->error('Error while deleting product id: '.$result['delete']['_id'].' from '.$productIndex.' index: ', [
                             'error' => $result['delete']['error'],
                         ]);
                     }
+                }
+
+                if ($failedCount > 0) {
+                    $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => $failedCount]));
                 }
             }
         } catch (ElasticsearchException|TransportException $e) {
@@ -1970,7 +1982,7 @@ class Importer extends AbstractImporter
                 'error' => $e->getMessage(),
             ]);
 
-            $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => count($productIds)]));
+            $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => count($productIds) - $sentCount]));
         }
     }
 
