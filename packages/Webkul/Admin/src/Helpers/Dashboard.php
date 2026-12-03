@@ -2,6 +2,8 @@
 
 namespace Webkul\Admin\Helpers;
 
+use DateTimeInterface;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -204,15 +206,9 @@ class Dashboard
             $enrichedLastWeek = 0;
 
             if (Schema::hasTable('product_completeness')) {
-                $enrichedThisWeek = DB::table('product_completeness')
-                    ->where('updated_at', '>=', now()->subDays(7))
-                    ->distinct()
-                    ->count('product_id');
+                $weekAgo = now()->subDays(7);
 
-                $enrichedLastWeek = DB::table('product_completeness')
-                    ->whereBetween('updated_at', [now()->subDays(14), now()->subDays(7)])
-                    ->distinct()
-                    ->count('product_id');
+                [$enrichedThisWeek, $enrichedLastWeek] = $this->countEnrichedProducts($weekAgo->copy()->subDays(7), $weekAgo);
             }
 
             return [
@@ -231,6 +227,42 @@ class Dashboard
                 'enrichedLastWeek'  => $enrichedLastWeek,
             ];
         });
+    }
+
+    /**
+     * Count products scored 100 in every channel and active channel locale, split by whether
+     * their latest score change falls on or after $weekAgo or in the week before it.
+     *
+     * Rows for a locale the channel no longer scores are left out, since the completeness job never rewrites them.
+     *
+     * @return array{0: int, 1: int}
+     */
+    protected function countEnrichedProducts(DateTimeInterface $twoWeeksAgo, DateTimeInterface $weekAgo): array
+    {
+        $grammar = DB::getQueryGrammar();
+        $score = $grammar->wrap('product_completeness.score');
+        $updatedAt = $grammar->wrap('product_completeness.updated_at');
+
+        $enriched = DB::table('product_completeness')
+            ->join('channel_locales', function (JoinClause $join): void {
+                $join->on('channel_locales.channel_id', '=', 'product_completeness.channel_id')
+                    ->on('channel_locales.locale_id', '=', 'product_completeness.locale_id');
+            })
+            ->join('locales', 'locales.id', '=', 'product_completeness.locale_id')
+            ->where('locales.status', 1)
+            ->groupBy('product_completeness.product_id')
+            ->select('product_completeness.product_id')
+            ->selectRaw("MAX({$updatedAt}) as last_changed_at")
+            ->havingRaw("MIN({$score}) = 100")
+            ->havingRaw("MAX({$updatedAt}) >= ?", [$twoWeeksAgo]);
+
+        $counts = DB::query()
+            ->fromSub($enriched, 'enriched_products')
+            ->selectRaw('SUM(CASE WHEN last_changed_at >= ? THEN 1 ELSE 0 END) as this_week', [$weekAgo])
+            ->selectRaw('SUM(CASE WHEN last_changed_at < ? THEN 1 ELSE 0 END) as last_week', [$weekAgo])
+            ->first();
+
+        return [(int) ($counts->this_week ?? 0), (int) ($counts->last_week ?? 0)];
     }
 
     /**
