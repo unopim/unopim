@@ -205,7 +205,19 @@ abstract class AbstractImporter
     {
         $this->source = $source;
 
+        if ($source instanceof AbstractSource) {
+            $source->setIdentifierColumn($this->identifierColumn());
+        }
+
         return $this;
+    }
+
+    /**
+     * Column every record must fill; trailing rows that leave it empty are ignored.
+     */
+    protected function identifierColumn(): ?string
+    {
+        return $this->permanentAttributes[0] ?? null;
     }
 
     /**

@@ -1,0 +1,146 @@
+<?php
+
+use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Webkul\DataTransfer\Helpers\Sources\CSV;
+use Webkul\DataTransfer\Helpers\Sources\Excel;
+
+function writeImportSheet(string $name, array $rows, ?callable $customize = null): string
+{
+    $spreadsheet = new Spreadsheet;
+    $sheet = $spreadsheet->getActiveSheet();
+    $sheet->fromArray($rows, null, 'A1', true);
+
+    if ($customize) {
+        $customize($sheet);
+    }
+
+    (new Xlsx($spreadsheet))->save(Storage::disk('private')->path($name));
+
+    return $name;
+}
+
+function collectRows($source): array
+{
+    $rows = [];
+
+    for ($source->rewind(); $source->valid(); $source->next()) {
+        $rows[$source->getCurrentRowNumber()] = $source->current();
+    }
+
+    return $rows;
+}
+
+afterEach(function () {
+    Storage::disk('private')->delete([
+        'stream-values.xlsx',
+        'stream-blank.xlsx',
+        'stream-trailing.xlsx',
+        'stream-gap.xlsx',
+        'stream-trailing.csv',
+    ]);
+});
+
+it('reads xlsx values exactly as the worksheet reader did', function () {
+    $serial = ExcelDate::PHPToExcel(new DateTimeImmutable('2026-01-15'));
+
+    $path = writeImportSheet('stream-values.xlsx', [
+        ['sku', 'price', 'released', 'label', 'active', 'empty'],
+        ['SKU-1', 12.5, $serial, null, true, null],
+        ['SKU-2', 7, null, 'plain', false, null],
+    ], function ($sheet) {
+        $sheet->getStyle('C2')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_DATE_YYYYMMDD);
+        $sheet->setCellValue('D2', '=A2&"-x"');
+    });
+
+    $rows = collectRows(new Excel($path));
+
+    expect(array_keys($rows))->toBe([2, 3])
+        ->and($rows[2])->toBe([
+            'sku'      => 'SKU-1',
+            'price'    => '12.5',
+            'released' => (string) $serial,
+            'label'    => '=A2&"-x"',
+            'active'   => '1',
+            'empty'    => null,
+        ])
+        ->and($rows[3]['price'])->toBe('7')
+        ->and($rows[3]['label'])->toBe('plain')
+        ->and($rows[3]['active'])->toBe('');
+});
+
+it('stops reading at the first fully empty row', function () {
+    $path = writeImportSheet('stream-blank.xlsx', [
+        ['sku', 'name'],
+        ['SKU-1', 'One'],
+        [null, null],
+        ['SKU-3', 'Three'],
+    ]);
+
+    expect(array_keys(collectRows(new Excel($path))))->toBe([2]);
+});
+
+it('ignores trailing rows that only repeat a stray value without an identifier', function () {
+    $rows = [['sku', 'name', 'media'], ['SKU-1', 'One', 'image'], ['SKU-2', 'Two', 'image']];
+
+    for ($i = 0; $i < 1500; $i++) {
+        $rows[] = [null, null, 'image'];
+    }
+
+    $source = (new Excel(writeImportSheet('stream-trailing.xlsx', $rows)))->setIdentifierColumn('sku');
+
+    $read = collectRows($source);
+
+    expect(array_keys($read))->toBe([2, 3])
+        ->and($source->getIgnoredTrailingRowsFrom())->toBe(4)
+        ->and($source->getIdentifierColumn())->toBe('sku');
+
+    expect(array_keys(collectRows($source)))->toBe([2, 3]);
+});
+
+it('still returns rows without an identifier when a record follows them', function () {
+    $source = (new Excel(writeImportSheet('stream-gap.xlsx', [
+        ['sku', 'name'],
+        ['SKU-1', 'One'],
+        [null, 'Missing sku'],
+        ['SKU-3', 'Three'],
+    ])))->setIdentifierColumn('sku');
+
+    $read = collectRows($source);
+
+    expect(array_keys($read))->toBe([2, 3, 4])
+        ->and($read[3])->toBe(['sku' => null, 'name' => 'Missing sku'])
+        ->and($read[4]['sku'])->toBe('SKU-3')
+        ->and($source->getIgnoredTrailingRowsFrom())->toBeNull();
+});
+
+it('reads every row when no identifier column is set', function () {
+    $rows = [['sku', 'media'], ['SKU-1', 'image'], [null, 'image'], [null, 'image']];
+
+    expect(array_keys(collectRows(new Excel(writeImportSheet('stream-trailing.xlsx', $rows)))))->toBe([2, 3, 4]);
+});
+
+it('reports progress once per row read', function () {
+    $calls = 0;
+
+    $source = (new Excel(writeImportSheet('stream-values.xlsx', [['sku'], ['A'], ['B'], ['C']])))
+        ->setProgressCallback(function () use (&$calls) {
+            $calls++;
+        });
+
+    collectRows($source);
+
+    expect($calls)->toBe(4);
+});
+
+it('ignores trailing csv rows without an identifier', function () {
+    Storage::disk('private')->put('stream-trailing.csv', "sku,media\nSKU-1,image\n,image\n,image\n");
+
+    $source = (new CSV('stream-trailing.csv', ','))->setIdentifierColumn('sku');
+
+    expect(array_keys(collectRows($source)))->toBe([1])
+        ->and($source->getIgnoredTrailingRowsFrom())->toBe(2);
+});
