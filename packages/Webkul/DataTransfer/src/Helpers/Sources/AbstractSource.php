@@ -182,13 +182,7 @@ abstract class AbstractSource
             return false;
         }
 
-        foreach ($this->requiredIndexes as $index) {
-            if (is_filled_value($row[$index] ?? null)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($this->requiredIndexes, fn ($index): bool => ! is_filled_value($row[$index] ?? null));
     }
 
     protected function resetLookahead(): void
