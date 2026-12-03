@@ -78,6 +78,7 @@ return [
         'process-attached-files'        => 'Eklenen dosyaları işle.',
         'token-budget-exhausted'        => 'Günlük AI token bütçesi tükendi (:used/:budget token). Bütçe yarın sıfırlanacaktır. Limiti artırmak için yöneticinizle iletişime geçin.',
         'rollback-nothing-restored'     => 'Geri alınacak bir şey yok: ürün artık mevcut değil, oluşturulan değerler o zamandan beri düzenlendi veya bu değişiklikte geri yüklenecek kayıtlı değer yok.',
+        'rollback-not-found'            => 'Değişiklik bulunamadı veya zaten geri alındı.',
     ],
 
     'credentials' => [

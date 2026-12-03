@@ -121,16 +121,42 @@ class AutoEnrichProductJob implements ShouldQueue
                 return;
             }
 
-            // Apply generated content
-            $productValues = $values;
-            foreach ($generated as $key => $value) {
-                $productValues['channel_locale_specific'][$this->channel][$this->locale][$key] = $value;
+            if (! $this->applyGenerated($product, $generated)) {
+                return;
             }
 
-            $repo = resolve(ProductRepository::class);
-            $repo->updateWithValues(['values' => $productValues], $product->id);
+            Log::info('AutoEnrichProductJob: Enriched product', ['sku' => $product->sku, 'fields' => array_keys($generated)]);
+        } catch (\Throwable $e) {
+            Log::error('AutoEnrichProductJob failed', ['sku' => $product->sku, 'error' => $e->getMessage()]);
+        }
+    }
 
-            // Record what was auto-generated
+    /**
+     * Write the generated keys onto the product as it is now, so edits saved while the provider responded survive.
+     *
+     * @param  array<string, mixed>  $generated
+     */
+    protected function applyGenerated(object $product, array $generated): bool
+    {
+        return DB::transaction(function () use ($product, $generated): bool {
+            $stored = DB::table('products')
+                ->where('id', $product->id)
+                ->lockForUpdate()
+                ->value('values');
+
+            if ($stored === null) {
+                return false;
+            }
+
+            $values = json_decode((string) $stored, true) ?? [];
+            $current = $values['channel_locale_specific'][$this->channel][$this->locale] ?? [];
+
+            foreach ($generated as $key => $value) {
+                $values['channel_locale_specific'][$this->channel][$this->locale][$key] = $value;
+            }
+
+            resolve(ProductRepository::class)->updateWithValues(['values' => $values], $product->id);
+
             DB::table('ai_agent_changesets')->insert([
                 'user_id'        => null,
                 'description'    => "Auto-enriched product {$product->sku}: ".implode(', ', array_keys($generated)),
@@ -141,7 +167,7 @@ class AutoEnrichProductJob implements ShouldQueue
                     'previous_values' => [
                         'channel' => $this->channel,
                         'locale'  => $this->locale,
-                        'values'  => array_replace(array_fill_keys(array_keys($generated), null), array_intersect_key($cl, $generated)),
+                        'values'  => array_replace(array_fill_keys(array_keys($generated), null), array_intersect_key($current, $generated)),
                     ],
                 ]),
                 'status'         => 'applied',
@@ -151,9 +177,7 @@ class AutoEnrichProductJob implements ShouldQueue
                 'updated_at'     => now(),
             ]);
 
-            Log::info('AutoEnrichProductJob: Enriched product', ['sku' => $product->sku, 'fields' => array_keys($generated)]);
-        } catch (\Throwable $e) {
-            Log::error('AutoEnrichProductJob failed', ['sku' => $product->sku, 'error' => $e->getMessage()]);
-        }
+            return true;
+        });
     }
 }

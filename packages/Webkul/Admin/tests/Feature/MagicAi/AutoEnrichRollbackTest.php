@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Webkul\AiAgent\DTOs\ImageProductContext;
 use Webkul\AiAgent\Jobs\AutoEnrichProductJob;
 use Webkul\AiAgent\Services\EnrichmentService;
@@ -19,11 +20,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Run the auto-enrich job against a fake AI platform that returns the given fields.
+ * Run the auto-enrich job against a fake AI platform that returns the given fields, calling $duringGeneration while it responds.
  *
  * @param  array<string, string>  $generated
  */
-function runAutoEnrich(Product $product, array $generated): void
+function runAutoEnrich(Product $product, array $generated, ?Closure $duringGeneration = null): void
 {
     $platformRepository = Mockery::mock(MagicAIPlatformRepository::class);
     $platformRepository->shouldReceive('getActiveDefault')->andReturn((object) [
@@ -36,7 +37,11 @@ function runAutoEnrich(Product $product, array $generated): void
     ]);
 
     $enrichmentService = Mockery::mock(EnrichmentService::class);
-    $enrichmentService->shouldReceive('enrich')->once()->andReturn(new ImageProductContext(enrichment: $generated));
+    $enrichmentService->shouldReceive('enrich')->once()->andReturnUsing(function () use ($generated, $duringGeneration): ImageProductContext {
+        $duringGeneration?->__invoke();
+
+        return new ImageProductContext(enrichment: $generated);
+    });
 
     (new AutoEnrichProductJob($product->id, 'en_US', 'default'))->handle($enrichmentService, $platformRepository);
 }
@@ -47,6 +52,16 @@ function runAutoEnrich(Product $product, array $generated): void
 function storedProductValues(int $productId): array
 {
     return json_decode((string) DB::table('products')->where('id', $productId)->value('values'), true);
+}
+
+/**
+ * Roll back the latest auto-enrich changeset through the dashboard route.
+ */
+function rollBackLatestAutoEnrich(): TestResponse
+{
+    return test()->postJson(route('ai-agent.dashboard.rollback', DB::table('ai_agent_changesets')->latest('id')->value('id')))
+        ->assertOk()
+        ->assertJsonPath('affected', 1);
 }
 
 it('stores the values from before the change in the auto-enrich changeset', function (): void {
@@ -77,21 +92,13 @@ it('restores the product values when the auto-enrich changeset is rolled back', 
 
     $this->postJson(route('ai-agent.dashboard.rollback', $changesetId))
         ->assertOk()
-        ->assertJsonPath('affected', 1);
+        ->assertJsonPath('affected', 1)
+        ->assertJsonPath('restored', ['name', 'description'])
+        ->assertJsonPath('skipped', []);
 
     expect(storedProductValues($product->id))->toBe($before)
         ->and(DB::table('ai_agent_changesets')->where('id', $changesetId)->value('status'))->toBe('rolled_back');
 });
-
-/**
- * Roll back the latest auto-enrich changeset through the dashboard route.
- */
-function rollBackLatestAutoEnrich(): void
-{
-    test()->postJson(route('ai-agent.dashboard.rollback', DB::table('ai_agent_changesets')->latest('id')->value('id')))
-        ->assertOk()
-        ->assertJsonPath('affected', 1);
-}
 
 it('keeps edits made after the enrichment when the changeset is rolled back', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
@@ -139,9 +146,52 @@ it('keeps an ai value someone edited after the enrichment', function (): void {
     $values['channel_locale_specific']['default']['en_US']['name'] = 'Edited by hand';
     DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
 
-    rollBackLatestAutoEnrich();
+    rollBackLatestAutoEnrich()
+        ->assertJsonPath('restored', ['description'])
+        ->assertJsonPath('skipped', ['name']);
 
     expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US'])->toBe(['name' => 'Edited by hand']);
+});
+
+it('puts back an existing empty description when the changeset is rolled back', function (): void {
+    $product = Product::factory()->simple()->withInitialValues()->create();
+
+    $values = storedProductValues($product->id);
+    $values['channel_locale_specific']['default']['en_US']['description'] = '';
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+
+    runAutoEnrich($product, ['description' => '<p>AI description</p>']);
+
+    expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US']['description'])->toBe('<p>AI description</p>');
+
+    rollBackLatestAutoEnrich()->assertJsonPath('restored', ['description']);
+
+    expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US'])->toBe(['description' => '']);
+});
+
+it('keeps an edit saved while the provider was generating', function (): void {
+    $product = Product::factory()->simple()->withInitialValues()->create();
+
+    runAutoEnrich($product, ['description' => '<p>AI description</p>'], function () use ($product): void {
+        $values = storedProductValues($product->id);
+        $values['common']['color'] = 'red';
+        $values['channel_locale_specific']['default']['en_US']['name'] = 'Saved meanwhile';
+        DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+    });
+
+    $after = storedProductValues($product->id);
+
+    expect($after['common']['color'])->toBe('red')
+        ->and($after['channel_locale_specific']['default']['en_US'])->toBe([
+            'name'        => 'Saved meanwhile',
+            'description' => '<p>AI description</p>',
+        ]);
+});
+
+it('returns a translated message when the changeset is missing or already rolled back', function (): void {
+    $this->postJson(route('ai-agent.dashboard.rollback', PHP_INT_MAX))
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('ai-agent::app.common.rollback-not-found'));
 });
 
 it('refuses the rollback and keeps the changeset applied when nothing can be restored', function (Closure $breakChangeset): void {

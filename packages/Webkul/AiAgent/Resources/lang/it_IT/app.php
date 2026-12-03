@@ -78,6 +78,7 @@ return [
         'process-attached-files'        => 'Elabora i file allegati.',
         'token-budget-exhausted'        => 'Budget giornaliero di token AI esaurito (:used/:budget token). Il budget si reimposta domani. Contatta il tuo amministratore per aumentare il limite.',
         'rollback-nothing-restored'     => 'Niente da annullare: il prodotto non esiste più, i valori generati sono stati modificati nel frattempo o questa modifica non contiene valori salvati da ripristinare.',
+        'rollback-not-found'            => 'Modifica non trovata o già annullata.',
     ],
 
     'credentials' => [

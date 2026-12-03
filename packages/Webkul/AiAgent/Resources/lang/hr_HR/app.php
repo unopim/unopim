@@ -78,6 +78,7 @@ return [
         'process-attached-files'        => 'Obradi priložene datoteke.',
         'token-budget-exhausted'        => 'Dnevni budžet AI tokena je iscrpljen (:used/:budget tokena). Budžet se resetira sutra. Obratite se administratoru za povećanje ograničenja.',
         'rollback-nothing-restored'     => 'Nema se što poništiti: proizvod više ne postoji, generirane vrijednosti su u međuvremenu izmijenjene ili ova promjena nema spremljene vrijednosti za vraćanje.',
+        'rollback-not-found'            => 'Promjena nije pronađena ili je već poništena.',
     ],
 
     'credentials' => [

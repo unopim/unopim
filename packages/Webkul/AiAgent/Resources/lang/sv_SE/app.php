@@ -78,6 +78,7 @@ return [
         'process-attached-files'        => 'Bearbeta bifogade filer.',
         'token-budget-exhausted'        => 'Daglig AI-tokenbudget förbrukad (:used/:budget tokens). Budgeten återställs imorgon. Kontakta din administratör för att öka gränsen.',
         'rollback-nothing-restored'     => 'Inget att återställa: produkten finns inte längre, de genererade värdena har redigerats sedan dess eller ändringen saknar sparade värden att återställa.',
+        'rollback-not-found'            => 'Ändringen hittades inte eller har redan återställts.',
     ],
 
     'credentials' => [

@@ -78,6 +78,7 @@ return [
         'process-attached-files'        => 'Procesar los archivos adjuntos.',
         'token-budget-exhausted'        => 'Presupuesto diario de tokens de IA agotado (:used/:budget tokens). El presupuesto se restablece mañana. Contacte con su administrador para aumentar el límite.',
         'rollback-nothing-restored'     => 'No hay nada que revertir: el producto ya no existe, los valores generados se han editado desde entonces o este cambio no tiene valores guardados para restaurar.',
+        'rollback-not-found'            => 'No se encontró el cambio o ya se ha revertido.',
     ],
 
     'credentials' => [

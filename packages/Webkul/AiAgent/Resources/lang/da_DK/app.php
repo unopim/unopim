@@ -78,6 +78,7 @@ return [
         'process-attached-files'        => 'Behandl de vedhæftede filer.',
         'token-budget-exhausted'        => 'Det daglige AI-tokenbudget er opbrugt (:used/:budget tokens). Budgettet nulstilles i morgen. Kontakt din administrator for at øge grænsen.',
         'rollback-nothing-restored'     => 'Intet at rulle tilbage: Produktet findes ikke længere, de genererede værdier er blevet redigeret siden, eller ændringen har ingen gemte værdier at gendanne.',
+        'rollback-not-found'            => 'Ændringen blev ikke fundet eller er allerede rullet tilbage.',
     ],
 
     'credentials' => [

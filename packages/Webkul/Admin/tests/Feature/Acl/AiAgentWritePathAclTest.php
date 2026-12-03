@@ -6,6 +6,9 @@ use Webkul\MagicAI\Jobs\SaveTranslatedAllAttributesJob;
 use Webkul\MagicAI\Jobs\SaveTranslatedDataJob;
 use Webkul\Product\Models\Product;
 
+/**
+ * Seed an applied auto-enrich changeset whose generated name is still on the product.
+ */
 function appliedRollbackChangeset(Product $product): int
 {
     $values = $product->values ?? [];
