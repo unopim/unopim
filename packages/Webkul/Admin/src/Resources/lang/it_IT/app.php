@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'È necessario selezionare un\'azione in massa.',
                 'link-copied'                      => 'Link copiato negli appunti.',
                 'copy-failed'                      => 'Copia non riuscita. Si prega di copiare il link manualmente.',
+                'action-failed'                    => 'Impossibile completare l\'azione. Si prega di riprovare.',
             ],
             'toolbar' => [
                 'length-of'           => ':length di',

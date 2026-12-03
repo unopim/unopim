@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'يجب عليك تحديد إجراء جماعي.',
                 'link-copied'                      => 'تم نسخ الرابط إلى الحافظة.',
                 'copy-failed'                      => 'فشل النسخ. يرجى نسخ الرابط يدويًا.',
+                'action-failed'                    => 'تعذر إكمال الإجراء. يرجى المحاولة مرة أخرى.',
             ],
             'toolbar' => [
                 'length-of'           => ':length من',

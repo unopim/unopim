@@ -2725,6 +2725,7 @@ return [
                 'must-select-a-mass-action'        => 'Vous devez sélectionner une action de masse.',
                 'link-copied'                      => 'Lien copié dans le presse-papiers.',
                 'copy-failed'                      => 'Échec de la copie. Veuillez copier le lien manuellement.',
+                'action-failed'                    => 'L\'action n\'a pas pu être effectuée. Veuillez réessayer.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

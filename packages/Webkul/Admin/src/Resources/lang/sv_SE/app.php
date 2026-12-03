@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Du måste välja en massaktion.',
                 'link-copied'                      => 'Länken har kopierats till urklipp.',
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
+                'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
                 'length-of'           => ':length av',

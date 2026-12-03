@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Du må velge en mass action.',
                 'link-copied'                      => 'Lenken er kopiert til utklippstavlen.',
                 'copy-failed'                      => 'Kopiering mislyktes. Vennligst kopier lenken manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke fullføres. Vennligst prøv igjen.',
             ],
             'toolbar' => [
                 'length-of'           => ':length av',

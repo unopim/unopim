@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Je moet een bulkactie selecteren.',
                 'link-copied'                      => 'Link gekopieerd naar het klembord.',
                 'copy-failed'                      => 'Kopiëren mislukt. Kopieer de link handmatig.',
+                'action-failed'                    => 'De actie kon niet worden voltooid. Probeer het opnieuw.',
             ],
             'toolbar' => [
                 'length-of'           => ':length van',

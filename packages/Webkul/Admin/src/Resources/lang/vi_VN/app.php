@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Bạn phải chọn một hành động hàng loạt.',
                 'link-copied'                      => 'Đã sao chép liên kết vào bộ nhớ tạm.',
                 'copy-failed'                      => 'Sao chép thất bại. Vui lòng sao chép liên kết theo cách thủ công.',
+                'action-failed'                    => 'Không thể hoàn tất thao tác. Vui lòng thử lại.',
             ],
             'toolbar' => [
                 'length-of'           => ':length của',

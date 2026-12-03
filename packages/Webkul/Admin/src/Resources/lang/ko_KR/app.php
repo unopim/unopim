@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => '대량 작업을 선택해야 합니다.',
                 'link-copied'                      => '링크가 클립보드에 복사되었습니다.',
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
+                'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도해 주세요.',
             ],
             'toolbar' => [
                 'length-of'           => ':length',

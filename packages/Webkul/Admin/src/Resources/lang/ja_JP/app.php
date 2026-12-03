@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => '一括アクションを選択する必要があります。',
                 'link-copied'                      => 'リンクをクリップボードにコピーしました。',
                 'copy-failed'                      => 'コピーに失敗しました。手動でリンクをコピーしてください。',
+                'action-failed'                    => '操作を完了できませんでした。もう一度お試しください。',
             ],
             'toolbar' => [
                 'length-of'           => ':length の',

@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Dapat kang pumili ng mass action.',
                 'link-copied'                      => 'Nakopya na ang link sa clipboard.',
                 'copy-failed'                      => 'Nabigo ang pagkopya. Mangyaring kopyahin ang link nang manu-mano.',
+                'action-failed'                    => 'Hindi makumpleto ang aksyon. Mangyaring subukang muli.',
             ],
             'toolbar' => [
                 'length-of'           => ':length ng',

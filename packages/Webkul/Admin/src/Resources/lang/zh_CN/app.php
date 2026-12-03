@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => '您必须选择质量行动。',
                 'link-copied'                      => '链接已复制到剪贴板。',
                 'copy-failed'                      => '复制失败。请手动复制链接。',
+                'action-failed'                    => '无法完成该操作。请重试。',
             ],
             'toolbar' => [
                 'length-of'           => ':length 的',

@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Anda harus memilih tindakan massa.',
                 'link-copied'                      => 'Tautan disalin ke papan klip.',
                 'copy-failed'                      => 'Penyalinan gagal. Silakan salin tautan secara manual.',
+                'action-failed'                    => 'Tindakan tidak dapat diselesaikan. Silakan coba lagi.',
             ],
             'toolbar' => [
                 'length-of'           => ':length dari',

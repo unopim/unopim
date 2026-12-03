@@ -1584,7 +1584,7 @@
                                             this.$emitter.emit('add-flash', {
                                                 type: 'error',
                                                 message: error.response?.data?.message
-                                                    || @json(trans('admin::app.errors.500.description')),
+                                                    || @json(trans('admin::app.components.datagrid.index.action-failed')),
                                             });
 
                                             if (error.response?.status === 404) {

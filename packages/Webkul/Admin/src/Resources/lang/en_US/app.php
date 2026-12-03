@@ -2885,6 +2885,7 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
 
             'toolbar' => [

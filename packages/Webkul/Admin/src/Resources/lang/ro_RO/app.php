@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Trebuie să selectați o acțiune în masă.',
                 'link-copied'                      => 'Linkul a fost copiat în clipboard.',
                 'copy-failed'                      => 'Copierea a eșuat. Vă rugăm să copiați linkul manual.',
+                'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Vă rugăm să încercați din nou.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

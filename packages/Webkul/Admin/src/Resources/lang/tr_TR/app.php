@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Bir toplu eylem seçmelisiniz.',
                 'link-copied'                      => 'Bağlantı panoya kopyalandı.',
                 'copy-failed'                      => 'Kopyalama başarısız oldu. Lütfen bağlantıyı manuel olarak kopyalayın.',
+                'action-failed'                    => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
             ],
             'toolbar' => [
                 'length-of'           => ':length içinden',

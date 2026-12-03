@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => '必須選擇一個批量操作。',
                 'link-copied'                      => '連結已複製到剪貼簿。',
                 'copy-failed'                      => '複製失敗。請手動複製連結。',
+                'action-failed'                    => '無法完成該操作。請重試。',
             ],
             'toolbar' => [
                 'length-of'           => ':length 的',

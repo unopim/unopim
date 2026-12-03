@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Sinun täytyy valita massatoiminto.',
                 'link-copied'                      => 'Linkki kopioitu leikepöydälle.',
                 'copy-failed'                      => 'Kopiointi epäonnistui. Kopioi linkki manuaalisesti.',
+                'action-failed'                    => 'Toimintoa ei voitu suorittaa. Yritä uudelleen.',
             ],
             'toolbar' => [
                 'length-of'           => ':length of',

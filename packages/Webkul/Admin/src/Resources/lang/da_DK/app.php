@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Du skal vælge en massehandling.',
                 'link-copied'                      => 'Linket er kopieret til udklipsholderen.',
                 'copy-failed'                      => 'Kopiering mislykkedes. Kopier venligst linket manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke gennemføres. Prøv venligst igen.',
             ],
             'toolbar' => [
                 'length-of'           => ':length af',

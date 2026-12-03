@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Debe seleccionar una acción masiva.',
                 'link-copied'                      => 'Enlace copiado al portapapeles.',
                 'copy-failed'                      => 'Error al copiar. Por favor, copie el enlace manualmente.',
+                'action-failed'                    => 'No se pudo completar la acción. Por favor, inténtelo de nuevo.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

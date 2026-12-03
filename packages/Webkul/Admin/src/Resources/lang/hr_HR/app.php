@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Morate odabrati masovnu akciju.',
                 'link-copied'                      => 'Veza je kopirana u međuspremnik.',
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
+                'action-failed'                    => 'Radnju nije moguće dovršiti. Molimo pokušajte ponovno.',
             ],
             'toolbar' => [
                 'length-of'           => ':length od',

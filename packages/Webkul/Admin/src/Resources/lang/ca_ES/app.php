@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Debes seleccionar una acción masiva.',
                 'link-copied'                      => 'Enllaç copiat al porta-retalls.',
                 'copy-failed'                      => 'La còpia ha fallat. Si us plau, copia l\'enllaç manualment.',
+                'action-failed'                    => 'No s\'ha pogut completar l\'acció. Si us plau, torna-ho a provar.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

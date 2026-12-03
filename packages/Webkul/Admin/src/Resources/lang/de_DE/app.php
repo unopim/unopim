@@ -2726,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'Sie müssen eine Massenaktion auswählen.',
                 'link-copied'                      => 'Link in die Zwischenablage kopiert.',
                 'copy-failed'                      => 'Kopieren fehlgeschlagen. Bitte kopieren Sie den Link manuell.',
+                'action-failed'                    => 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
             ],
             'toolbar' => [
                 'length-of'           => ':length von',

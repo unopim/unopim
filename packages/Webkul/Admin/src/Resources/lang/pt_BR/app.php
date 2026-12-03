@@ -2729,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Você deve selecionar uma ação em massa.',
                 'link-copied'                      => 'Link copiado para a área de transferência.',
                 'copy-failed'                      => 'Falha ao copiar. Por favor, copie o link manualmente.',
+                'action-failed'                    => 'Não foi possível concluir a ação. Por favor, tente novamente.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',
