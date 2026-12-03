@@ -448,14 +448,20 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     public function prepareActions()
     {
         if (bouncer()->hasPermission('catalog.products.edit')) {
+            $editScope = array_filter([
+                'channel' => core()->getRequestedChannelCode(false),
+                'locale'  => core()->getRequestedLocaleCode('locale', false),
+            ]);
+
             $this->addAction([
                 'index'  => 'edit',
                 'icon'   => 'icon-edit',
                 'title'  => trans('admin::app.catalog.products.index.datagrid.edit'),
                 'method' => 'GET',
-                'url'    => function ($row) {
-                    return route('admin.catalog.products.edit', $row->product_id);
-                },
+                'url'    => fn ($row): string => route('admin.catalog.products.edit', [
+                    'id' => $row->product_id,
+                    ...$editScope,
+                ]),
             ]);
         }
 

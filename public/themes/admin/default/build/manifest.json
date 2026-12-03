@@ -1,17 +1,17 @@
 {
-  "_veeValidate-D-Kh1TW-.js": {
-    "file": "assets/veeValidate-D-Kh1TW-.js",
+  "_veeValidate-BW9dJRnn.js": {
+    "file": "assets/veeValidate-BW9dJRnn.js",
     "name": "veeValidate",
     "imports": [
-      "_vue-BeDc9BBX.js"
+      "_vue-CbF8TRqb.js"
     ]
   },
-  "_vendor-CTz6f4Wg.js": {
-    "file": "assets/vendor-CTz6f4Wg.js",
+  "_vendor-Cy61opEo.js": {
+    "file": "assets/vendor-Cy61opEo.js",
     "name": "vendor"
   },
-  "_vue-BeDc9BBX.js": {
-    "file": "assets/vue-BeDc9BBX.js",
+  "_vue-CbF8TRqb.js": {
+    "file": "assets/vue-CbF8TRqb.js",
     "name": "vue"
   },
   "node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff": {
@@ -239,12 +239,12 @@
     "src": "node_modules/@fontsource/inter/files/inter-vietnamese-700-normal.woff2"
   },
   "src/Resources/assets/css/app.css": {
-    "file": "assets/app-CPDWR-U6.css",
+    "file": "assets/app-BINL-BiI.css",
     "src": "src/Resources/assets/css/app.css",
     "isEntry": true
   },
   "src/Resources/assets/fonts/unopim-admin.woff": {
-    "file": "assets/unopim-admin-zd0Pb4jf.woff",
+    "file": "assets/unopim-admin-XoO61ncs.woff",
     "src": "src/Resources/assets/fonts/unopim-admin.woff"
   },
   "src/Resources/assets/images/dark_logo.svg": {
@@ -336,14 +336,14 @@
     "src": "src/Resources/assets/images/favicon.svg"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-Bn2NNd85.js",
+    "file": "assets/app-Bvm-D8ZV.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true,
     "imports": [
-      "_vue-BeDc9BBX.js",
-      "_vendor-CTz6f4Wg.js",
-      "_veeValidate-D-Kh1TW-.js"
+      "_vue-CbF8TRqb.js",
+      "_vendor-Cy61opEo.js",
+      "_veeValidate-BW9dJRnn.js"
     ]
   }
 }

@@ -1,4 +1,4 @@
-<template v-if="isLoading">
+<template v-if="isLoading && ! isScopeChanging">
     <x-admin::shimmer.datagrid.toolbar />
 </template>
 
@@ -131,10 +131,93 @@
 
         <div class="flex grow items-center justify-between gap-4 group-[.is-stacked]/toolbar:flex-wrap">
             <div class="flex shrink-0 items-center gap-4 group-[.is-condensed]/toolbar:gap-2 group-[.is-stacked]/toolbar:fixed group-[.is-stacked]/toolbar:inset-x-0 group-[.is-stacked]/toolbar:bottom-0 group-[.is-stacked]/toolbar:z-[10003] group-[.is-stacked]/toolbar:justify-around group-[.is-stacked]/toolbar:gap-1 group-[.is-stacked]/toolbar:border-t group-[.is-stacked]/toolbar:border-gray-200 group-[.is-stacked]/toolbar:bg-white group-[.is-stacked]/toolbar:p-3 group-[.is-stacked]/toolbar:text-xs group-[.is-stacked]/toolbar:[&>*]:shrink-0 group-[.is-stacked]/toolbar:[&_.icon-manage-column]:text-xl group-[.is-stacked]/toolbar:[&_.icon-filter]:text-xl group-[.is-stacked]/toolbar:[&_.icon-star]:text-xl dark:group-[.is-stacked]/toolbar:border-cherry-800 dark:group-[.is-stacked]/toolbar:bg-cherry-900">
+            <x-admin::dropdown
+                v-if="scopeOptions.length"
+                :teleport="true"
+                ::close-on-click="false"
+            >
+                <x-slot:toggle>
+                    <button
+                        type="button"
+                        data-grid-scope
+                        class="inline-flex w-full max-w-max cursor-pointer appearance-none items-center justify-between gap-x-1 rounded-md border dark:border-cherry-800 bg-white dark:bg-cherry-900 px-2.5 py-1.5 text-center text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 dark:hover:border-gray-400"
+                        aria-label="@lang('admin::app.components.datagrid.toolbar.scope')"
+                        :title="activeScopeTitle"
+                    >
+                        <span class="icon-channel text-2xl" aria-hidden="true"></span>
+
+                        <span
+                            class="max-w-[12rem] truncate group-[.is-condensed]/toolbar:sr-only"
+                            v-text="activeScopeLabel"
+                        ></span>
+
+                        <span class="icon-chevron-down text-2xl" aria-hidden="true"></span>
+                    </button>
+                </x-slot>
+
+                <x-slot:menu class="!p-0 w-[30rem] max-w-[calc(100vw-2rem)] shadow-lg dark:border dark:border-cherry-800">
+                    <div class="grid grid-cols-2 divide-x divide-gray-200 dark:divide-cherry-800 rtl:divide-x-reverse">
+                        <div class="min-w-0 py-2">
+                            <p class="px-4 pb-1 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
+                                @lang('admin::app.components.datagrid.toolbar.channel')
+                            </p>
+
+                            <div class="max-h-64 overflow-auto">
+                                <button
+                                    type="button"
+                                    v-for="channel in scopeOptions"
+                                    :key="channel.code"
+                                    class="flex w-full cursor-pointer items-center gap-x-2 px-4 py-2 text-sm ltr:text-left rtl:text-right focus:outline-none focus-visible:bg-primary-50 dark:focus-visible:bg-cherry-800 transition-all hover:bg-primary-50 dark:hover:bg-cherry-800"
+                                    :class="channel.code === activeScopeChannel ? 'bg-primary-50 font-medium text-primary-700 dark:bg-cherry-800 dark:text-primary-400' : 'text-gray-600 dark:text-gray-300'"
+                                    data-grid-scope-channel-option
+                                    :aria-pressed="channel.code === activeScopeChannel"
+                                    @click="changeScope(channel.code)"
+                                >
+                                    <span
+                                        class="icon-done text-lg"
+                                        :class="channel.code === activeScopeChannel ? '' : 'opacity-0'"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                    <span class="min-w-0 truncate" v-text="channel.name"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="min-w-0 py-2">
+                            <p class="px-4 pb-1 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">
+                                @lang('admin::app.components.datagrid.toolbar.locale')
+                            </p>
+
+                            <div class="max-h-64 overflow-auto">
+                                <button
+                                    type="button"
+                                    v-for="locale in activeScopeChannelOption?.locales ?? []"
+                                    :key="locale.code"
+                                    class="flex w-full cursor-pointer items-center gap-x-2 px-4 py-2 text-sm ltr:text-left rtl:text-right focus:outline-none focus-visible:bg-primary-50 dark:focus-visible:bg-cherry-800 transition-all hover:bg-primary-50 dark:hover:bg-cherry-800"
+                                    :class="locale.code === activeScopeLocale ? 'bg-primary-50 font-medium text-primary-700 dark:bg-cherry-800 dark:text-primary-400' : 'text-gray-600 dark:text-gray-300'"
+                                    data-grid-scope-locale-option
+                                    :aria-pressed="locale.code === activeScopeLocale"
+                                    @click="changeScope(activeScopeChannel, locale.code)"
+                                >
+                                    <span
+                                        class="icon-done text-lg"
+                                        :class="locale.code === activeScopeLocale ? '' : 'opacity-0'"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                    <span class="min-w-0 truncate" v-text="locale.name"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </x-slot>
+            </x-admin::dropdown>
+
              <template v-if="available.meta.managedColumn?.enabled">
                 <x-admin::datagrid.manage-columns />
              </template>
-            
+
             <x-admin::dropdown
                 v-if="viewsSrc"
                 ref="savedFilters"
@@ -244,45 +327,7 @@
                             @lang('admin::app.components.datagrid.filters.saved-filters.unsaved')
                         </p>
 
-                        <input
-                            aria-label="@lang('admin::app.components.datagrid.filters.saved-filters.name')"
-                            type="text"
-                            data-view-name
-                            class="w-full rounded-md border bg-white px-3 py-1.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 focus:outline-none dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
-                            placeholder="@lang('admin::app.components.datagrid.filters.saved-filters.name')"
-                            v-model="viewName"
-                            @keyup.enter="saveView()"
-                        />
-
-                        <x-admin::form.control-group class="!mb-0 flex items-center gap-2">
-                            <x-admin::form.control-group.control
-                                type="checkbox"
-                                name="share_saved_filter"
-                                id="share_saved_filter"
-                                for="share_saved_filter"
-                                value="1"
-                                ::checked="viewShared"
-                                @change="viewShared = $event.target.checked"
-                            />
-
-                            <label
-                                class="cursor-pointer text-xs font-medium text-gray-600 dark:text-gray-300"
-                                for="share_saved_filter"
-                            >
-                                @lang('admin::app.components.datagrid.filters.saved-filters.share')
-                            </label>
-                        </x-admin::form.control-group>
-
-                        <button
-                            type="button"
-                            data-save-view
-                            class="secondary-button block w-full text-center"
-                            :class="! viewName.trim() ? 'cursor-not-allowed opacity-50' : ''"
-                            :disabled="! viewName.trim()"
-                            @click="saveView()"
-                        >
-                            @lang('admin::app.components.datagrid.filters.saved-filters.save')
-                        </button>
+                        <x-admin::datagrid.save-view-fields />
                     </div>
                 </x-slot>
             </x-admin::dropdown>
@@ -386,6 +431,14 @@
                 </x-slot>
 
                 <x-slot:footer class="mt-auto border-t border-gray-100 bg-white p-5 dark:border-cherry-800 dark:bg-cherry-800">
+                    <div
+                        class="mb-3 grid gap-2"
+                        data-drawer-save-filter-form
+                        v-if="viewsSrc && showSaveViewForm && hasUnsavedFilters()"
+                    >
+                        <x-admin::datagrid.save-view-fields :drawer="true" />
+                    </div>
+
                     <div class="flex flex-col gap-y-1">
                         <button
                             type="button"
@@ -393,6 +446,16 @@
                             @click="runFilters()"
                         >
                             @lang('admin::app.components.datagrid.filters.save')
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-button w-full justify-center text-center"
+                            data-drawer-open-save-filter
+                            v-if="viewsSrc && ! showSaveViewForm && hasUnsavedFilters()"
+                            @click="showSaveViewForm = true"
+                        >
+                            @lang('admin::app.components.datagrid.filters.saved-filters.save')
                         </button>
 
                         <button

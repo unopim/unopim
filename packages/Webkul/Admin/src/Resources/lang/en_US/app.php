@@ -238,7 +238,7 @@ return [
                     'copy-of-slug'           => 'copy-of-:value',
                     'delete'                 => 'Delete',
                     'edit'                   => 'Edit',
-                    'copy'                   => 'Copy',
+                    'copy'                   => 'Duplicate',
                     'disable'                => 'Disable',
                     'id'                     => 'ID',
                     'id-value'               => 'ID - :id',
@@ -634,7 +634,7 @@ return [
             'create-success'          => 'Product created successfully',
             'delete-failed'           => 'Product deleted Failed',
             'delete-success'          => 'Product deleted successfully',
-            'product-copied'          => 'Product copied successfully',
+            'product-copied'          => 'Product duplicated successfully',
             'saved-inventory-message' => 'Product saved successfully',
             'update-success'          => 'Product updated successfully',
             'unique-validation'       => 'This value is already taken.',
@@ -2885,6 +2885,9 @@ return [
             ],
 
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Locale',
+                'scope'               => 'Channel and locale',
                 'length-of'           => ':length of',
                 'of'                  => 'of',
                 'per-page'            => 'Per Page',

@@ -26,6 +26,7 @@ use Webkul\Admin\Http\Requests\SelectableMassUpdateRequest;
 use Webkul\Admin\Http\Requests\VariantChildrenForm;
 use Webkul\Admin\Http\Requests\VariantNodeForm;
 use Webkul\Admin\Http\Resources\Catalog\AssociationTypeLinkResource;
+use Webkul\Admin\Http\Resources\Catalog\GridScopeChannelResource;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 use Webkul\Admin\Jobs\ProcessMassActionSelection;
 use Webkul\Admin\Traits\AttributeColumnTrait;
@@ -104,7 +105,11 @@ class ProductController extends Controller
     public function index(): View|JsonResponse|RedirectResponse
     {
         if (! request()->ajax()) {
-            return view('admin::catalog.products.index');
+            return view('admin::catalog.products.index', [
+                'scopeChannels' => GridScopeChannelResource::collection(
+                    $this->channelRepository->with(['translations', 'locales'])->all()
+                )->resolve(),
+            ]);
         }
 
         if (request()->boolean('export')) {
@@ -1372,7 +1377,11 @@ class ProductController extends Controller
         session()->flash('success', trans('admin::app.catalog.products.product-copied'));
 
         return new JsonResponse([
-            'redirect_url' => route('admin.catalog.products.edit', $product->id),
+            'redirect_url' => route('admin.catalog.products.edit', array_filter([
+                'id'      => $product->id,
+                'channel' => core()->getRequestedChannelCode(false),
+                'locale'  => core()->getRequestedLocaleCode('locale', false),
+            ])),
         ]);
     }
 

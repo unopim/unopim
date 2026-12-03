@@ -1,0 +1,54 @@
+<?php
+
+use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
+
+it('keeps the channel and locale bar and the side rail sticky on the product edit page', function () {
+    $this->loginAsAdmin();
+
+    $product = Product::factory()->create(['type' => ProductType::Simple->value]);
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))
+        ->assertOk()
+        ->getContent();
+
+    expect($content)->toContain('js-sticky-scope-bar sticky')
+        ->and($content)->toContain('top-[var(--product-scope-top,0px)]')
+        ->and($content)->toContain(':sticky="true"')
+        ->and($content)->toContain('--side-rail-top')
+        ->and($content)->toContain('data-attribute-group-header')
+        ->and($content)->toContain('top-[var(--product-group-top,0px)]');
+});
+
+it('leaves the side rail unsticky unless a page asks for it', function () {
+    $html = (string) $this->blade('<x-admin::layouts.side-rail />');
+
+    expect($html)->toContain(':sticky="false"');
+});
+
+it('offers duplicate and delete in the product edit more menu', function () {
+    $this->loginAsAdmin();
+
+    $product = Product::factory()->simple()->create();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    expect($content)->toContain('data-product-duplicate')
+        ->and($content)->toContain('data-product-delete')
+        ->and($content)->toContain(route('admin.catalog.products.delete', $product->id));
+});
+
+it('keeps the channel and locale when a product is duplicated from its edit page', function () {
+    $this->loginAsAdmin();
+
+    $product = seedRequiredProductValues(Product::factory()->simple()->create());
+
+    $response = $this->postJson(route('admin.catalog.products.copy', [
+        'id'      => $product->id,
+        'channel' => 'default',
+        'locale'  => 'en_US',
+    ]))->assertOk();
+
+    expect($response->json('redirect_url'))->toContain('channel=default')
+        ->and($response->json('redirect_url'))->toContain('locale=en_US');
+});

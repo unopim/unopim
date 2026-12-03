@@ -44,7 +44,9 @@
             $currentLocale = $currentChannel->locales->contains($currentLocale) ? $currentLocale : $currentChannel->locales->first();
         @endphp
 
-        <div class="flex  gap-4 justify-between items-center mt-7 max-md:flex-wrap">
+        <div
+            class="js-sticky-scope-bar sticky top-[var(--product-scope-top,0px)] z-[997] -mx-4 -mt-4 flex gap-4 justify-between items-center border-b border-gray-200 px-4 py-1.5 bg-unopim-primary-page dark:border-gray-800 dark:bg-cherry-800 max-md:flex-wrap"
+        >
             <div class="flex gap-x-1 items-center">
                 <x-admin::dropdown>
                     <x-slot:toggle>
@@ -164,6 +166,7 @@
             </div>
             @include('admin::catalog.products.edit.section-store')
             <x-admin::layouts.side-rail
+                :sticky="true"
                 :navigation-title="trans('admin::app.catalog.products.edit.navigation')"
                 :info-title="trans('admin::app.catalog.products.edit.product-info.title')"
             >
@@ -213,35 +216,63 @@
         <script>
             (function () {
                 const update = () => {
+                    const main = document.getElementById('main-content');
+
                     const header = document.querySelector('.js-sticky-header');
 
-                    if (! header) {
+                    const bar = document.querySelector('.js-sticky-scope-bar');
+
+                    if (! main || ! header || ! bar) {
                         return;
                     }
 
-                    const scrolled = window.scrollY > 0;
+                    const scopeTop = header.offsetHeight + parseFloat(getComputedStyle(header).top || 0);
 
-                    header.classList.toggle('bg-white', scrolled);
-                    header.classList.toggle('shadow-md', scrolled);
+                    main.style.setProperty('--product-scope-top', `${scopeTop}px`);
+                    const railGap = 14;
+
+                    main.style.setProperty('--product-group-top', `${scopeTop + bar.getBoundingClientRect().height - 1}px`);
+                    main.style.setProperty('--side-rail-top', `${scopeTop + bar.offsetHeight + railGap}px`);
+                    main.style.setProperty('--side-rail-toggle-top', `${-(railGap + bar.offsetHeight / 2 + 14)}px`);
                 };
 
-                if (window.__stickyProductHeader) {
-                    window.removeEventListener('scroll', window.__stickyProductHeader);
-                }
+                window.__stickyProductHeaderObserver?.disconnect();
 
-                window.__stickyProductHeader = update;
+                const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
 
-                window.addEventListener('scroll', update, { passive: true });
+                window.__stickyProductHeaderObserver = observer;
+
+                const observe = () => {
+                    ['.js-sticky-header', '.js-sticky-scope-bar'].forEach((selector) => {
+                        const element = document.querySelector(selector);
+
+                        if (element) {
+                            observer?.observe(element);
+                        }
+                    });
+
+                    update();
+                };
+
+                window.addEventListener('resize', update, { passive: true });
 
                 document.addEventListener('unopim:navigate:before', function cleanup() {
-                    window.removeEventListener('scroll', window.__stickyProductHeader);
+                    observer?.disconnect();
 
-                    window.__stickyProductHeader = null;
+                    window.removeEventListener('resize', update);
+
+                    window.__stickyProductHeaderObserver = null;
 
                     document.removeEventListener('unopim:navigate:before', cleanup);
                 });
 
-                setTimeout(update, 300);
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', observe, { once: true });
+                } else {
+                    observe();
+                }
+
+                setTimeout(observe, 300);
             })();
         </script>
     @endPushOnce

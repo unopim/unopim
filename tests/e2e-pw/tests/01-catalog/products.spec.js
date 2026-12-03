@@ -416,16 +416,16 @@ test.describe('Product Actions', () => {
     await deleteProductBySku(adminPage, sku);
   });
 
-  test('27 - should perform Copy action on a product', async ({ adminPage }) => {
+  test('27 - should perform Duplicate action on a product', async ({ adminPage }) => {
     const sku = `act-copy-${generateUid()}`;
     await createSimpleProduct(adminPage, sku);
 
     await navigateTo(adminPage, 'products');
     await searchInDataGrid(adminPage, sku);
-    await adminPage.locator('div.row.grid').filter({ hasText: sku }).locator('span[title="Copy"]').first().click();
+    await adminPage.locator('div.row.grid').filter({ hasText: sku }).locator('span[title="Duplicate"]').first().click();
     await expect(adminPage.locator('#app').getByText('Are you sure?')).toBeVisible();
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
-    await expect(adminPage.locator('#app').getByText(/Product copied successfully/i)).toBeVisible({ timeout: 20000 });
+    await expect(adminPage.locator('#app').getByText(/Product duplicated successfully/i)).toBeVisible({ timeout: 20000 });
 
     // Delete the original only; the copy gets a different auto-generated SKU (harmless leftover).
     await deleteProductBySku(adminPage, sku);
