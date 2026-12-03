@@ -310,21 +310,25 @@
                         return {};
                     }
 
-                    const scopeWidth = this.scopeOptions.length ? 200 : 0;
+                    const hasScope = this.scopeOptions.length > 0;
+
+                    const scopeWidth = hasScope ? 80 : 0;
 
                     if (this.toolbarWidth < 460) {
                         return {
-                            'is-stacked':   true,
-                            'is-compact':   true,
-                            'is-condensed': true,
-                            'is-tight':     true,
+                            'is-stacked':       true,
+                            'is-compact':       true,
+                            'is-condensed':     true,
+                            'is-tight':         true,
+                            'is-scope-compact': true,
                         };
                     }
 
                     return {
-                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth,
-                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth,
-                        'is-tight':     this.toolbarWidth < 760 + scopeWidth,
+                        'is-compact':       this.toolbarWidth < 1200 + scopeWidth,
+                        'is-condensed':     this.toolbarWidth < 1000 + scopeWidth,
+                        'is-tight':         this.toolbarWidth < 760 + scopeWidth,
+                        'is-scope-compact': hasScope && this.toolbarWidth < 1400,
                     };
                 },
 

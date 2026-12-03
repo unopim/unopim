@@ -147,7 +147,7 @@
                         <span class="icon-channel text-2xl" aria-hidden="true"></span>
 
                         <span
-                            class="max-w-[12rem] truncate group-[.is-condensed]/toolbar:sr-only"
+                            class="max-w-[12rem] truncate group-[.is-scope-compact]/toolbar:sr-only"
                             v-text="activeScopeLabel"
                         ></span>
 
