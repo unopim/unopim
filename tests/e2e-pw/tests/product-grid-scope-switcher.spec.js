@@ -1,4 +1,4 @@
-const { test, expect } = require('../utils/fixtures');
+const { test, expect, HIDE_WIDGET_SCRIPT } = require('../utils/fixtures');
 const { xsrfToken } = require('../utils/category-field-helpers');
 const { createSimpleProductRecord, deleteProductBySku } = require('../utils/product-helpers');
 
@@ -156,6 +156,8 @@ test.describe('product grid channel and locale switcher', () => {
   }));
 
   test.beforeEach(async ({ page }) => {
+    await page.addInitScript(HIDE_WIDGET_SCRIPT);
+
     await page.addInitScript(() => {
       if (! sessionStorage.getItem('e2e-scope-started')) {
         sessionStorage.setItem('e2e-scope-started', '1');
