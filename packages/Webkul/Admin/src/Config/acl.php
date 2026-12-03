@@ -378,6 +378,16 @@ return [
         'route' => 'admin.catalog.families.update',
         'sort'  => 2,
     ], [
+        'key'   => 'catalog.families.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.families.groups',
+        'sort'  => 2,
+    ], [
+        'key'   => 'catalog.families.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.families.group-attributes',
+        'sort'  => 2,
+    ], [
         'key'   => 'catalog.families.delete',
         'name'  => 'admin::app.acl.delete',
         'route' => 'admin.catalog.families.delete',
