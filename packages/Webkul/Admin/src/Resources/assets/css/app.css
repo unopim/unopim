@@ -477,6 +477,10 @@
     .icon-data-hub:before {
         content: "\e93b";
     }
+
+    .icon-refresh:before {
+        content: "\e93c";
+    }
     /** Icons END */
 
     .icon-mask {
