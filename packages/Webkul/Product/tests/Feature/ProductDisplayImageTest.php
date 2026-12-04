@@ -314,3 +314,38 @@ it('hands a source the values of a whole chunk of variants before resolving them
         ->and($source->preloaded)->toBe([['asset-1', 'asset-2', 'asset-3']])
         ->and($source->lookups)->toBe(3);
 });
+
+it('gives linked and searched products the same image as the edit page header, gallery included', function (): void {
+    $gallery = displayImageAttribute('gallery');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$gallery, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => []], ['type' => ProductType::Configurable->value]);
+
+    $variant = displayImageProduct($family, ['common' => [$gallery->code => ['product/1/variant-gallery.png']]], ['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    $expected = Storage::url('product/1/variant-gallery.png');
+
+    expect($variant->refresh()->normalizeWithImage('default', 'en_US')['image'])->toBe($expected)
+        ->and($parent->refresh()->normalizeWithImage('default', 'en_US')['image'])->toBe($expected)
+        ->and(app(ProductDisplayImage::class)->url($parent, 'default', 'en_US'))->toBe($expected);
+});
+
+it('returns the gallery image of every level of a two level model from the product search', function (): void {
+    $this->loginAsAdmin();
+
+    $gallery = displayImageAttribute('gallery');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$gallery, 1]]]]);
+
+    $model = displayImageProduct($family, ['common' => []], ['type' => ProductType::Configurable->value, 'sku' => 'srch-'.Str::lower(Str::random(8))]);
+
+    $subModel = displayImageProduct($family, ['common' => []], ['type' => ProductType::VariantGroup->value, 'parent_id' => $model->id, 'sku' => $model->sku.'-red']);
+
+    displayImageProduct($family, ['common' => [$gallery->code => ['product/1/leaf-gallery.png']]], ['type' => ProductType::Simple->value, 'parent_id' => $subModel->id, 'sku' => $model->sku.'-red-s']);
+
+    $records = collect($this->getJson(route('admin.catalog.products.search', ['query' => $model->sku]))->assertOk()->json('data'));
+
+    expect($records->pluck('sku')->sort()->values()->all())->toBe([$model->sku, $model->sku.'-red', $model->sku.'-red-s'])
+        ->and($records->pluck('image')->unique()->values()->all())->toBe([Storage::url('product/1/leaf-gallery.png')]);
+});
