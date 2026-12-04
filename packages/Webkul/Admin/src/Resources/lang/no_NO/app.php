@@ -2352,6 +2352,7 @@ return [
             're-generate-secret-key-success' => 'API-sikkerhetsnøkkel ble generert på nytt vellykket',
             'client-not-found'               => 'Klient ble ikke funnet',
             'oauth-keys-missing'             => 'API-signeringsnøklene mangler eller må byttes ut. Kjør "php artisan unopim:passport:keys" for å opprette nye.',
+            'secret-shown-once'              => 'Klienthemmeligheten vises ikke igjen, så lagre den på et trygt sted nå.',
         ],
         'prompt' => [
             'index' => [
