@@ -59,6 +59,9 @@
 - Fixed lazily loaded attribute groups on the product edit page rendering and saving under the default channel and locale instead of the selected one.
 - Fixed negative measurement values being rejected, and a comma decimal separator being dropped so `20,5` was saved as `205`.
 - Fixed measurement unit imports matching case-insensitively first, so `MW` became milliwatt and `B` became bit.
+- Fixed opening a measurement family deleted in another tab returning 500. The family edit and units pages now return to the families list with "Measurement family not found."
+- Fixed deleting a measurement family or unit, mass deleting families, or saving a unit that no longer existed reporting success. These actions now report the missing family or unit as an error, and the unit edit window shows that error instead of doing nothing. A mass delete still succeeds when at least one selected family is deleted.
+- Fixed the family edit page staying open with an empty units grid after saving or opening a unit of a family deleted in another tab. The page now returns to the families list with "Measurement family not found."
 - Fixed catalog grids dropping values that contain a less-than sign, such as `Washer <5mm thick`.
 - Fixed "Select all matching" being lost when a row was unticked or the page changed.
 - Fixed the applied date-range filter pill spanning only half the filter panel.
