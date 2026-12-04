@@ -15,12 +15,17 @@ use Webkul\Product\Helpers\ProductType;
  */
 class ProductCreateForm extends FormRequest
 {
+    /**
+     * Determine if the user is authorized to make this request.
+     */
     public function authorize(): bool
     {
         return bouncer()->hasPermission('catalog.products.create');
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
@@ -33,6 +38,8 @@ class ProductCreateForm extends FormRequest
     }
 
     /**
+     * Get the custom attribute names for validator errors.
+     *
      * @return array<string, string>
      */
     public function attributes(): array
