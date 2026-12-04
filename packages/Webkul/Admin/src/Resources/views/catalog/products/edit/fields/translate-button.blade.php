@@ -12,13 +12,13 @@
     :locale-value='@json($localeValue)'
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
-    :id="'{{$field->code}}'"
+    :id='@json((string) $field->code)'
     :value="'{{ json_encode(e($value)) }}'"
-    :field="'{{$fieldLabel}}'"
-    :field-type="'{{$fieldType}}'"
-    :model="'{{$model}}'"
-    :current-local-code="'{{ $currentLocaleCode }}'"
-    :current-channel="'{{ $currentChannelCode }}'"
+    :field='@json((string) $fieldLabel)'
+    :field-type='@json((string) $fieldType)'
+    :model='@json((string) $model)'
+    :current-local-code='@json((string) $currentLocaleCode)'
+    :current-channel='@json((string) $currentChannelCode)'
 >
     <div class="flex  gap-4 justify-between items-center max-sm:flex-wrap">
         <div class="flex gap-x-2.5 items-center">

@@ -2350,6 +2350,7 @@ return [
             're-generate-secret-key-success' => 'يتم تجديد مفتاح API السري بنجاح',
             'client-not-found'               => 'لم يتم العثور على العميل',
             'oauth-keys-missing'             => 'مفاتيح توقيع واجهة API مفقودة أو يجب استبدالها. شغّل "php artisan unopim:passport:keys" لإنشاء مفاتيح جديدة.',
+            'secret-shown-once'              => 'لن يتم عرض سر العميل مرة أخرى، لذا احفظه في مكان آمن الآن.',
         ],
         'prompt' => [
             'index' => [
