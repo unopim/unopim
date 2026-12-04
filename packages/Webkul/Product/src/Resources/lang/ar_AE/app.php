@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => 'منتجات من النوع :type لا يمكن نسخها',
     ],
 
+    'identifier' => [
+        'code' => 'الرمز',
+    ],
+
     'type'     => [
         'configurable'  => 'قابلة للتكوين',
         'simple'        => 'بسيطة',

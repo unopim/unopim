@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => '類型為 :type 的產品無法複製',
     ],
 
+    'identifier' => [
+        'code' => '編碼',
+    ],
+
     'type'     => [
         'configurable'  => '可配置的',
         'simple'        => '簡單的',

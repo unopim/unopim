@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => 'Produkter af typen :type kan ikke kopieres',
     ],
 
+    'identifier' => [
+        'code' => 'Kode',
+    ],
+
     'type'     => [
         'configurable'  => 'Konfigurerbar',
         'simple'        => 'Enkel',
