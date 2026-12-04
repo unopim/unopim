@@ -134,7 +134,7 @@
                                 class="primary-button"
                                 href="{{ route($runAgainRoute, $jobTrack->job_instances_id) }}"
                             >
-                                <span class="icon-refresh text-base text-gray-50"></span>
+                                <span class="icon-refresh text-base text-current"></span>
                                 @lang('admin::app.settings.data-transfer.tracker.run-again')
                             </a>
                         @endif

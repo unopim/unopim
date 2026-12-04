@@ -452,6 +452,23 @@ async function createCsvExportJob(page, code) {
 }
 
 /**
+ * Create a CSV import job from the given file with the default job type and wait for its import page.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} code
+ * @param {string} file
+ */
+async function createCsvImportJob(page, code, file) {
+  await navigateTo(page, 'imports');
+  await page.getByRole('link', { name: 'Create Import' }).click();
+  await page.getByRole('textbox', { name: 'Code' }).fill(code);
+  await page.getByRole('textbox', { name: 'Field Separator' }).fill(',');
+  await page.locator('input[type="file"][name="file"]').setInputFiles(file);
+  await clickSaveAndExpect(page, 'Save changes', /Import created successfully/i);
+  await page.waitForURL(/\/admin\/data-transfer\/imports\/import\/\d+/, { timeout: 30000 });
+  await waitForAppReady(page);
+}
+
+/**
  * Delete the import or export job with the given code from its listing, if it still exists.
  * @param {import('@playwright/test').Page} page
  * @param {'imports'|'exports'} listing
@@ -499,5 +516,6 @@ module.exports = {
   selectMultiselectOption,
   selectFirstMultiselectOption,
   createCsvExportJob,
+  createCsvImportJob,
   deleteDataTransferJob,
 };
