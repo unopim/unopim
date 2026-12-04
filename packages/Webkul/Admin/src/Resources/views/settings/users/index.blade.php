@@ -454,7 +454,7 @@
 
                                 <x-admin::form.control-group.error control-name="image" />
 
-                                <x-admin::form.control-group.help class="required">
+                                <x-admin::form.control-group.help>
                                     @lang('admin::app.settings.users.index.create.upload-image-info')
                                 </x-admin::form.control-group.help>
                             </x-admin::form.control-group>
