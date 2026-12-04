@@ -57,16 +57,31 @@ class Webhook extends Model implements HistoryAuditable, PresentableHistoryInter
         $data = $this->transformHistoryAudit($data);
 
         foreach (['old_values', 'new_values'] as $bucket) {
-            if (isset($data[$bucket]['headers'])) {
-                $data[$bucket]['headers'] = static::maskHeaders($data[$bucket]['headers']);
-            }
-
-            if (isset($data[$bucket]['url'])) {
-                $data[$bucket]['url'] = static::maskUrl($data[$bucket]['url']);
+            if (is_array($data[$bucket] ?? null)) {
+                $data[$bucket] = static::maskAuditValues($data[$bucket]);
             }
         }
 
         return $data;
+    }
+
+    /**
+     * Mask the header values and URL credentials in one set of audited values.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    public static function maskAuditValues(array $values): array
+    {
+        if (isset($values['headers'])) {
+            $values['headers'] = static::maskHeaders($values['headers']);
+        }
+
+        if (isset($values['url'])) {
+            $values['url'] = static::maskUrl($values['url']);
+        }
+
+        return $values;
     }
 
     /**

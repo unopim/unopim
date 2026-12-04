@@ -46,15 +46,7 @@ return new class extends Migration
                 continue;
             }
 
-            $masked = $values;
-
-            if (array_key_exists('headers', $values)) {
-                $masked['headers'] = Webhook::maskHeaders($values['headers']);
-            }
-
-            if (array_key_exists('url', $values)) {
-                $masked['url'] = Webhook::maskUrl($values['url']);
-            }
+            $masked = Webhook::maskAuditValues($values);
 
             if ($masked !== $values) {
                 $changes[$column] = json_encode($masked, JSON_UNESCAPED_UNICODE);
