@@ -16,41 +16,33 @@ it('returns a not found error when deleting an attribute already deleted in anot
         ->assertExactJson(['message' => trans('admin::app.catalog.attributes.record-not-found')]);
 });
 
-it('redirects to the attributes listing with an error when updating an attribute deleted in another tab', function (): void {
-    $this->put(route('admin.catalog.attributes.update', $this->attribute->id), [
-        'code' => $this->attribute->code,
-        'type' => 'text',
-    ])
-        ->assertRedirect(route('admin.catalog.attributes.index'))
-        ->assertSessionHas('error', trans('admin::app.catalog.attributes.record-not-found'));
-
-    $this->assertDatabaseMissing($this->getFullTableName(Attribute::class), ['id' => $this->attribute->id]);
-});
-
-it('returns a not found error when updating an attribute deleted in another tab over json', function (): void {
-    $this->putJson(route('admin.catalog.attributes.update', $this->attribute->id), [
-        'code' => $this->attribute->code,
-        'type' => 'text',
-    ])
+it('returns a not found error when saving an attribute deleted in another tab', function (): void {
+    $this->withHeaders(['X-Ajax-Form' => 'true'])
+        ->putJson(route('admin.catalog.attributes.update', $this->attribute->id), [
+            'code' => $this->attribute->code,
+            'type' => 'text',
+        ])
         ->assertNotFound()
         ->assertExactJson(['message' => trans('admin::app.catalog.attributes.record-not-found')]);
 
     $this->assertDatabaseMissing($this->getFullTableName(Attribute::class), ['id' => $this->attribute->id]);
 });
 
-it('redirects to the attributes listing with an error when saving a select attribute deleted in another tab', function (): void {
+it('returns a not found error when saving a select attribute deleted in another tab', function (): void {
     $select = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'text']);
 
     $this->deleteJson(route('admin.catalog.attributes.delete', $select->id))->assertOk();
 
-    $this->put(route('admin.catalog.attributes.update', $select->id), [
-        'code'        => $select->code,
-        'type'        => 'select',
-        'swatch_type' => 'text',
-    ])
-        ->assertRedirect(route('admin.catalog.attributes.index'))
-        ->assertSessionHas('error', trans('admin::app.catalog.attributes.record-not-found'))
-        ->assertSessionDoesntHaveErrors();
+    $this->withHeaders(['X-Ajax-Form' => 'true'])
+        ->putJson(route('admin.catalog.attributes.update', $select->id), [
+            'code'        => $select->code,
+            'type'        => 'select',
+            'swatch_type' => 'text',
+        ])
+        ->assertNotFound()
+        ->assertExactJson(['message' => trans('admin::app.catalog.attributes.record-not-found')]);
+
+    $this->assertDatabaseMissing($this->getFullTableName(Attribute::class), ['id' => $select->id]);
 });
 
 it('redirects to the attributes listing with an error when editing an attribute deleted in another tab', function (): void {
