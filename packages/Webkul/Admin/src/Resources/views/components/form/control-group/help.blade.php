@@ -1,6 +1,6 @@
-<p {{ $attributes->merge(['class' => 'mt-1.5 flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400']) }}>
+<p {{ $attributes->merge(['class' => 'mt-1.5 flex items-start gap-1 text-xs text-gray-500 dark:text-gray-400']) }}>
     <span
-        class="icon-information shrink-0 text-base leading-4 text-gray-400 dark:text-gray-500"
+        class="icon-information mt-0.5 shrink-0 text-sm"
         aria-hidden="true"
     ></span>
 
