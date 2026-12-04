@@ -8,6 +8,7 @@ use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Tools\EditImage;
 use Webkul\AiAgent\Chat\Tools\GenerateImage;
 use Webkul\AiAgent\Services\ServedModelCatalog;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\RequestMemo;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
@@ -118,7 +119,7 @@ function runEditImageTool(ChatContext $context, ?EditImage $tool = null): array
 
     $product = Product::factory()->simple()->create();
 
-    $source = tempnam(sys_get_temp_dir(), 'edit-source').'.png';
+    $source = sys_get_temp_dir().'/'.uniqid('edit-source', true).'.png';
     imagepng(imagecreatetruecolor(4, 4), $source);
 
     $context = new ChatContext(
@@ -413,7 +414,7 @@ it('keeps the served models cached when saving the edited image fails', function
 
     $tool = new class extends EditImage
     {
-        public function saveToProduct($product, $attribute, int $imageIndex, string $scope, string $tempPath, $repo): array
+        public function saveToProduct(Product $product, ?Attribute $attribute, int $imageIndex, string $scope, string $tempPath, $repo): array
         {
             @unlink($tempPath);
 

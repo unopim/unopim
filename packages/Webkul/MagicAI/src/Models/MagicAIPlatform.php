@@ -101,7 +101,13 @@ class MagicAIPlatform extends Model implements MagicAIPlatformContract
      */
     public function providerOverrides(): array
     {
-        return ProviderOverrides::build(['key' => $this->api_key, 'url' => $this->api_url ?: null], $this->extras);
+        $overrides = ['key' => $this->api_key];
+
+        if ($this->api_url) {
+            $overrides['url'] = $this->api_url;
+        }
+
+        return ProviderOverrides::build($overrides, $this->extras);
     }
 
     /**

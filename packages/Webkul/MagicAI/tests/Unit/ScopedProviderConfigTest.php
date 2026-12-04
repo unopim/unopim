@@ -156,6 +156,16 @@ it('sends a nested platform without its own url to the provider default, not the
     ));
 
     expect($seen['key'])->toBe('inner-key')
-        ->and($seen['url'])->toBeNull()
+        ->and($seen['url'])->toBe('https://api.openai.com/v1')
         ->and(config('ai.providers.openai'))->toBe(['key' => 'env-key', 'url' => 'https://api.openai.com/v1']);
+});
+
+it('keeps the provider env url for a platform without its own url outside any other scope', function (): void {
+    config(['ai.providers.openai.url' => 'https://gateway.example.test/v1']);
+
+    $platform = new MagicAIPlatform(['provider' => 'openai', 'api_key' => 'platform-key', 'api_url' => null]);
+
+    $seen = ScopedProviderConfig::run('openai', $platform->providerOverrides(), fn (): array => config('ai.providers.openai'));
+
+    expect($seen)->toBe(['key' => 'platform-key', 'url' => 'https://gateway.example.test/v1']);
 });

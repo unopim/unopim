@@ -80,7 +80,7 @@ it('reports an unreachable provider as unknown and waits before asking again', f
 
     $this->mock(ModelDiscovery::class, function (MockInterface $mock): void {
         $mock->shouldReceive('discover')->twice()->andReturnUsing(
-            fn () => throw new RuntimeException('Connection refused'),
+            fn (): never => throw new RuntimeException('Connection refused'),
             fn (): array => servedCatalogDiscovery(['gpt-image-2' => 1770000000]),
         );
     });
