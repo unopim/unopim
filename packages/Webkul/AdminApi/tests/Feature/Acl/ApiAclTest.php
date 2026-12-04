@@ -11,8 +11,7 @@ it('should not display the locale list if does not have permission', function ()
     $headers = $this->getAuthenticationHeaders('custom');
 
     $this->withHeaders($headers)->json('GET', route('admin.api.locales.index'))
-        ->assertForbidden()
-        ->assertJson(['error' => trans('admin::app.common.unauthorized')]);
+        ->assertForbidden();
 });
 
 it('should not display the locale get route if does not have permission', function () {

@@ -29,7 +29,7 @@ class ScopeMiddleware
         abort_if(is_string($acl) && ! $gate->allowsKey($acl), 404);
 
         if (! $acl || ! $this->hasPermission($acl)) {
-            return response()->json(['error' => trans('admin::app.common.unauthorized')], 403);
+            return response()->json(['error' => 'This action is unauthorized'], 403);
         }
 
         return $next($request);
