@@ -14,7 +14,8 @@
         :aria-label="trans('admin::app.components.datagrid.filters.saved-filters.name')"
         :placeholder="trans('admin::app.components.datagrid.filters.saved-filters.name')"
         @keyup.enter="{{ $save }}"
-        {{ $attributes->only([])->merge(['data-'.$prefix.'view-name' => '']) }}
+        :data-view-name="$drawer ? null : ''"
+        :data-drawer-view-name="$drawer ? '' : null"
     />
 </x-admin::form.control-group>
 

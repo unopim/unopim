@@ -194,7 +194,7 @@ test.describe('product grid channel and locale switcher', () => {
   });
 
   test('keeps the panel open so a locale can be picked right after the channel', async ({ page }) => {
-    test.skip(locales.length < 2, 'The default channel has a single locale, so there is no second locale to pick.');
+    expect(locales.length, 'The default channel needs a second locale for this test.').toBeGreaterThan(1);
 
     await openGrid(page);
 
@@ -222,7 +222,7 @@ test.describe('product grid channel and locale switcher', () => {
   });
 
   test('falls back to a locale of the new channel when the current one is missing', async ({ page }) => {
-    test.skip(locales.length < 2, 'The default channel has a single locale, so there is no locale to fall back from.');
+    expect(locales.length, 'The default channel needs a second locale for this test.').toBeGreaterThan(1);
 
     await openGrid(page);
 
@@ -249,7 +249,11 @@ test.describe('product grid channel and locale switcher', () => {
 
     const locale = await checkedLabel(page, LOCALE_OPTION);
 
-    for (const hint of await page.locator('[data-grid-column-scope]').evaluateAll((nodes) => nodes.map((node) => node.title))) {
+    const hints = await page.locator('[data-grid-column-scope]').evaluateAll((nodes) => nodes.map((node) => node.title));
+
+    expect(hints.length).toBeGreaterThan(0);
+
+    for (const hint of hints) {
       expect(hint.includes(`E2E Scope ${suffix}`) || hint.includes(locale), hint).toBe(true);
     }
   });

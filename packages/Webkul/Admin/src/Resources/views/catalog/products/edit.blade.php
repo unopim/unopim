@@ -127,7 +127,7 @@
                 @include('admin::catalog.products.edit.completeness-indicator')
             </div>
 
-            @include('admin::catalog.products.edit.more-actions.index')
+            @include('admin::catalog.products.edit.more-actions.index', ['product' => $product, 'currentChannel' => $currentChannel, 'currentLocale' => $currentLocale])
         </div>
 
         {!! view_render_event('unopim.admin.catalog.product.edit.actions.after', ['product' => $product]) !!}

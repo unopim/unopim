@@ -85,7 +85,6 @@ test.describe('Verify the behaviour of Product Completeness feature', () => {
     await adminPage.waitForLoadState('networkidle');
     await expect(adminPage).toHaveURL(/.*\/edit\/.*/);
 
-    // Verify the product edit page rendered successfully (header shows the product image and SKU)
     await expect(adminPage.locator('[data-product-header-image]')).toBeVisible();
     await expect(adminPage.locator('h1').first()).not.toBeEmpty();
 

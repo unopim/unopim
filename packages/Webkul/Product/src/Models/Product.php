@@ -44,6 +44,16 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     use HasFactory, Visitable;
     use HistoryTrait;
 
+    /**
+     * Deepest variant level below a product model.
+     */
+    protected const MAX_VARIANT_DEPTH = 3;
+
+    /**
+     * Number of variants read per query while looking for a display image.
+     */
+    protected const VARIANT_CHUNK_SIZE = 100;
+
     protected $historyTags = ['product'];
 
     /**
@@ -306,16 +316,51 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
         return $productImage ?: $this->getVariantDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
     }
 
+    /**
+     * Return the first image path found on the product's variants, read one variant level at a
+     * time; the depth cap also stops a corrupt parent_id cycle.
+     */
     public function getVariantDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
         if (! $this->id) {
             return null;
         }
 
-        foreach ($this->variants as $variant) {
-            if ($variantImage = $variant->getProductDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes)) {
-                return $variantImage;
+        $imageAttributes ??= $this->getImageAttributes();
+
+        $currentChannelCode ??= core()->getRequestedChannelCode();
+
+        $currentLocaleCode ??= core()->getRequestedLocaleCode();
+
+        $visited = [(int) $this->id => true];
+
+        $parentIds = [(int) $this->id];
+
+        for ($depth = 1; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== []; $depth++) {
+            $childIds = [];
+
+            $variants = $this->newQuery()
+                ->select(['id', 'parent_id', 'values'])
+                ->whereIn('parent_id', $parentIds)
+                ->lazyById(self::VARIANT_CHUNK_SIZE);
+
+            foreach ($variants as $variant) {
+                if (isset($visited[(int) $variant->id])) {
+                    continue;
+                }
+
+                $visited[(int) $variant->id] = true;
+
+                foreach ($imageAttributes as $attribute) {
+                    if ($image = $attribute->getValueFromProductValues($variant->values ?? [], $currentChannelCode, $currentLocaleCode)) {
+                        return $image;
+                    }
+                }
+
+                $childIds[] = (int) $variant->id;
             }
+
+            $parentIds = $childIds;
         }
 
         return null;
