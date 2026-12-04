@@ -1,0 +1,230 @@
+<?php
+
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Webkul\Attribute\Contracts\Attribute as AttributeContract;
+use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\Attribute\Models\AttributeGroup;
+use Webkul\Product\Contracts\DisplayImageSource;
+use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
+use Webkul\Product\Services\ProductDisplayImage;
+
+/**
+ * Create a family whose groups and attributes sit at the given form positions.
+ *
+ * @param  array<int, array{position: int, attributes: array<int, array{0: Attribute, 1: int}>}>  $groups
+ */
+function displayImageFamily(array $groups): AttributeFamily
+{
+    $family = AttributeFamily::factory()->create(['code' => 'dif_'.Str::lower(Str::random(8))]);
+
+    foreach ($groups as $group) {
+        $family->familyGroups()->attach(AttributeGroup::factory()->create(), ['position' => $group['position']]);
+
+        $mapping = $family->attributeFamilyGroupMappings()->latest('id')->first();
+
+        foreach ($group['attributes'] as [$attribute, $position]) {
+            $mapping->customAttributes()->attach($attribute, ['position' => $position]);
+        }
+    }
+
+    return $family;
+}
+
+/**
+ * Create a media attribute of the given type.
+ */
+function displayImageAttribute(string $type, array $overrides = []): Attribute
+{
+    return Attribute::factory()->create([
+        'code'              => Str::lower($type).'_'.Str::lower(Str::random(8)),
+        'type'              => $type,
+        'value_per_locale'  => 0,
+        'value_per_channel' => 0,
+        ...$overrides,
+    ]);
+}
+
+/**
+ * Create a product of the family holding the given values.
+ */
+function displayImageProduct(AttributeFamily $family, array $values, array $overrides = []): Product
+{
+    $product = Product::factory()->create(['attribute_family_id' => $family->id, ...$overrides]);
+
+    $product->values = $values;
+    $product->save();
+
+    return $product->refresh();
+}
+
+/**
+ * Return the first resolved URL among the product's candidates.
+ */
+function displayImageUrl(Product $product, string $channel = 'default', string $locale = 'en_US'): ?string
+{
+    return collect(app(ProductDisplayImage::class)->candidates($product, $channel, $locale))->pluck('url')->filter()->first();
+}
+
+it('takes the image attribute that comes first on the family form, not the oldest one', function () {
+    $older = displayImageAttribute('image');
+    $newer = displayImageAttribute('image');
+
+    $family = displayImageFamily([
+        ['position' => 2, 'attributes' => [[$older, 1]]],
+        ['position' => 1, 'attributes' => [[$newer, 1]]],
+    ]);
+
+    $product = displayImageProduct($family, ['common' => [
+        $older->code => 'product/1/older.jpg',
+        $newer->code => 'product/1/newer.jpg',
+    ]]);
+
+    expect(app(ProductDisplayImage::class)->attributes($product)->pluck('code')->all())->toBe([$newer->code, $older->code])
+        ->and(displayImageUrl($product))->toBe(Storage::url('product/1/newer.jpg'))
+        ->and($product->getProductDisplayImage('default', 'en_US'))->toBe('product/1/newer.jpg');
+});
+
+it('orders image attributes of one group by their position in the group', function () {
+    $first = displayImageAttribute('image');
+    $second = displayImageAttribute('image');
+
+    $family = displayImageFamily([
+        ['position' => 1, 'attributes' => [[$first, 5], [$second, 2]]],
+    ]);
+
+    $product = displayImageProduct($family, ['common' => [
+        $first->code  => 'product/1/first.jpg',
+        $second->code => 'product/1/second.jpg',
+    ]]);
+
+    expect(displayImageUrl($product))->toBe(Storage::url('product/1/second.jpg'));
+});
+
+it('falls back to the first gallery image when no image attribute has a value', function () {
+    $image = displayImageAttribute('image');
+    $gallery = displayImageAttribute('gallery');
+
+    $family = displayImageFamily([
+        ['position' => 1, 'attributes' => [[$gallery, 1], [$image, 2]]],
+    ]);
+
+    $product = displayImageProduct($family, ['common' => [
+        $gallery->code => ['product/1/clip.mp4', 'product/1/gallery-front.png', 'product/1/gallery-back.png'],
+    ]]);
+
+    expect(app(ProductDisplayImage::class)->attributes($product)->pluck('code')->all())->toBe([$image->code, $gallery->code])
+        ->and(displayImageUrl($product))->toBe(Storage::url('product/1/gallery-front.png'));
+});
+
+it('prefers an image attribute over a gallery placed above it on the form', function () {
+    $gallery = displayImageAttribute('gallery');
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([
+        ['position' => 1, 'attributes' => [[$gallery, 1], [$image, 2]]],
+    ]);
+
+    $product = displayImageProduct($family, ['common' => [
+        $gallery->code => ['product/1/gallery.png'],
+        $image->code   => 'product/1/main.png',
+    ]]);
+
+    expect(displayImageUrl($product))->toBe(Storage::url('product/1/main.png'));
+});
+
+it('shows nothing for a gallery holding only videos', function () {
+    $gallery = displayImageAttribute('gallery');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$gallery, 1]]]]);
+
+    $product = displayImageProduct($family, ['common' => [$gallery->code => ['product/1/clip.mp4']]]);
+
+    expect(displayImageUrl($product))->toBeNull();
+});
+
+it('reads the image of the channel and locale being edited', function () {
+    $image = displayImageAttribute('image', ['value_per_channel' => 1, 'value_per_locale' => 1]);
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $product = displayImageProduct($family, ['channel_locale_specific' => [
+        'default' => [
+            'en_US' => [$image->code => 'product/1/en.jpg'],
+            'fr_FR' => [$image->code => 'product/1/fr.jpg'],
+        ],
+    ]]);
+
+    expect(displayImageUrl($product, 'default', 'en_US'))->toBe(Storage::url('product/1/en.jpg'))
+        ->and(displayImageUrl($product, 'default', 'fr_FR'))->toBe(Storage::url('product/1/fr.jpg'))
+        ->and(displayImageUrl($product, 'other', 'en_US'))->toBeNull();
+});
+
+it('lets a package add its own media type through config', function () {
+    $source = new class implements DisplayImageSource
+    {
+        public function url(AttributeContract $attribute, mixed $value): ?string
+        {
+            return 'https://assets.test/thumb/'.(is_array($value) ? $value[0] : explode(',', $value)[0]);
+        }
+    };
+
+    app()->instance($source::class, $source);
+
+    config(['product_display_image.asset' => ['source' => $source::class, 'sort' => 30]]);
+
+    $asset = displayImageAttribute('text');
+    $asset->forceFill(['type' => 'asset'])->saveQuietly();
+
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$asset, 1], [$image, 2]]]]);
+
+    $assetOnly = displayImageProduct($family, ['common' => [$asset->code => '42,43']]);
+
+    $both = displayImageProduct($family, ['common' => [$asset->code => '42', $image->code => 'product/1/main.jpg']]);
+
+    expect(displayImageUrl($assetOnly))->toBe('https://assets.test/thumb/42')
+        ->and(displayImageUrl($both))->toBe(Storage::url('product/1/main.jpg'));
+});
+
+it('ignores an attribute type that has no source configured', function () {
+    config(['product_display_image.gallery' => null]);
+
+    $gallery = displayImageAttribute('gallery');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$gallery, 1]]]]);
+
+    $product = displayImageProduct($family, ['common' => [$gallery->code => ['product/1/gallery.png']]]);
+
+    expect(app(ProductDisplayImage::class)->attributes($product))->toBeEmpty()
+        ->and(displayImageUrl($product))->toBeNull();
+});
+
+it('shows the image a variant inherits from its parent', function () {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => [$image->code => 'product/1/parent.jpg']], ['type' => ProductType::Configurable->value]);
+
+    $variant = displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    expect(displayImageUrl($variant))->toBe(Storage::url('product/1/parent.jpg'));
+});
+
+it('takes the first variant image for a parent without its own, down to the grandchildren', function () {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $model = displayImageProduct($family, ['common' => []], ['type' => ProductType::Configurable->value]);
+
+    $subModel = displayImageProduct($family, ['common' => []], ['type' => ProductType::VariantGroup->value, 'parent_id' => $model->id]);
+
+    displayImageProduct($family, ['common' => [$image->code => 'product/1/leaf.jpg']], ['type' => ProductType::Simple->value, 'parent_id' => $subModel->id]);
+
+    expect(app(ProductDisplayImage::class)->variantUrl($model->refresh(), 'default', 'en_US'))->toBe(Storage::url('product/1/leaf.jpg'));
+});

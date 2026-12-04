@@ -269,7 +269,12 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
             return $memo->get($memoKey);
         }
 
-        $imageAttributes = $this->attribute_family->customAttributes()->where('type', 'image')->get();
+        $imageAttributes = $this->attribute_family->customAttributes()
+            ->where('attributes.type', 'image')
+            ->orderBy('attribute_family_group_mappings.position')
+            ->orderBy('attribute_group_mappings.position')
+            ->orderBy('attributes.id')
+            ->get();
 
         $memo->set($memoKey, $imageAttributes);
 

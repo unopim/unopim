@@ -100,3 +100,32 @@ it('stacks the header image one layer per variant level at or below the product'
             ->and($content)->toContain(e(trans('admin::app.catalog.products.edit.product-level.'.$level)));
     }
 });
+
+it('hands every display image candidate to the header so an upload can replace it live', function () {
+    $this->loginAsAdmin();
+
+    $image = Attribute::factory()->create(['code' => 'hdr_img_'.uniqid(), 'type' => 'image', 'value_per_locale' => 0, 'value_per_channel' => 0]);
+
+    $gallery = Attribute::factory()->create(['code' => 'hdr_gal_'.uniqid(), 'type' => 'gallery', 'value_per_locale' => 0, 'value_per_channel' => 0]);
+
+    $family = AttributeFamily::factory()->create();
+
+    AttributeFamily::factory()->linkAttributeGroupToFamily($family);
+    AttributeFamily::factory()->linkStatusAndSkuToFamily($family);
+    AttributeFamily::factory()->linkAttributesToFamily($family, collect([$image, $gallery]));
+
+    $product = Product::factory()->simple()->create(['attribute_family_id' => $family->id]);
+
+    $product->values = ['common' => ['sku' => $product->sku, $gallery->code => ['product/header/gallery.png']]];
+    $product->save();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    preg_match("/:initial-candidates='([^']*)'/", $content, $matches);
+
+    $candidates = json_decode(html_entity_decode($matches[1] ?? '[]'), true);
+
+    expect(array_column($candidates, 'code'))->toBe([$image->code, $gallery->code])
+        ->and($candidates[0]['url'])->toBeNull()
+        ->and($candidates[1]['url'])->toBe(Storage::url('product/header/gallery.png'));
+});

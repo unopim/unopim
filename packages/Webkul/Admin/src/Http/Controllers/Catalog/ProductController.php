@@ -30,7 +30,6 @@ use Webkul\Admin\Http\Resources\Catalog\GridScopeChannelResource;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 use Webkul\Admin\Jobs\ProcessMassActionSelection;
 use Webkul\Admin\Traits\AttributeColumnTrait;
-use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOptionProxy;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -52,6 +51,7 @@ use Webkul\Product\Repositories\AssociationTypeRepository;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Repositories\VariantStructureRepository;
+use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Product\Validator\ProductValuesValidator;
 use Webkul\Product\Validator\RequiredAttributesValidator;
@@ -603,19 +603,7 @@ class ProductController extends Controller
 
         $variantFieldLocks = $this->buildVariantFieldLocks($product);
 
-        $imageAttributes = $product->getImageAttributes();
-
-        $headerImagePath = $product->getProductDisplayImage(imageAttributes: $imageAttributes);
-
-        $headerImageUrl = $headerImagePath ? Storage::url($headerImagePath) : null;
-
-        $headerImageAttributes = $imageAttributes->pluck('code')->all();
-
-        $headerImageSource = $imageAttributes->first(fn (Attribute $attribute): bool => (bool) $attribute->getValueFromProductValues(
-            $product->values ?? [],
-            core()->getRequestedChannelCode(),
-            core()->getRequestedLocaleCode(),
-        ))?->code;
+        $headerImage = $this->headerImage($product);
 
         $productLevel = $this->productLevel($product);
 
@@ -651,9 +639,7 @@ class ProductController extends Controller
             'associationTypes',
             'variantTree',
             'variantFieldLocks',
-            'headerImageUrl',
-            'headerImageAttributes',
-            'headerImageSource',
+            'headerImage',
             'productLevel',
             'lazyGroups',
             'renderGroups',
@@ -1037,6 +1023,31 @@ class ProductController extends Controller
         }
 
         return $labels;
+    }
+
+    /**
+     * Resolve the image candidates shown beside the product title, most preferred first.
+     *
+     * @return array{candidates: array<int, array{code: string, url: ?string}>, fallback: ?string}
+     */
+    protected function headerImage(Product $product): array
+    {
+        $displayImage = app(ProductDisplayImage::class);
+
+        $channel = core()->getRequestedChannelCode();
+
+        $locale = core()->getRequestedLocaleCode();
+
+        $attributes = $displayImage->attributes($product);
+
+        $candidates = $displayImage->candidates($product, $channel, $locale, $attributes);
+
+        $hasOwnImage = collect($candidates)->contains(fn (array $candidate): bool => $candidate['url'] !== null);
+
+        return [
+            'candidates' => $candidates,
+            'fallback'   => $hasOwnImage ? null : $displayImage->variantUrl($product, $channel, $locale, $attributes),
+        ];
     }
 
     /**

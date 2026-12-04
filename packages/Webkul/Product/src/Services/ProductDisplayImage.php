@@ -1,0 +1,128 @@
+<?php
+
+namespace Webkul\Product\Services;
+
+use Illuminate\Support\Collection;
+use Webkul\Attribute\Models\Attribute;
+use Webkul\Product\Contracts\DisplayImageSource;
+use Webkul\Product\Contracts\VariantValueResolver;
+use Webkul\Product\Models\Product;
+
+/**
+ * Picks the image that stands for a product: attribute types are tried in the order of
+ * config('product_display_image'), and attributes of one type in the order of the family form,
+ * so packages add their own media types (such as DAM assets) without touching this class.
+ */
+class ProductDisplayImage
+{
+    public function __construct(protected VariantValueResolver $variantValueResolver) {}
+
+    /**
+     * Return the display image attributes of the product's family, most preferred first.
+     *
+     * @return Collection<int, Attribute>
+     */
+    public function attributes(Product $product): Collection
+    {
+        $sources = $this->sources();
+
+        if (! $product->attribute_family || $sources === []) {
+            return collect();
+        }
+
+        $types = array_keys($sources);
+
+        return $product->attribute_family->customAttributes()
+            ->whereIn('attributes.type', $types)
+            ->orderBy('attribute_family_group_mappings.position')
+            ->orderBy('attribute_group_mappings.position')
+            ->orderBy('attributes.id')
+            ->get()
+            ->unique('id')
+            ->sortBy(fn (Attribute $attribute): int => array_search($attribute->type, $types, true))
+            ->values();
+    }
+
+    /**
+     * Return each display image attribute code with the URL its value resolves to in the scope.
+     *
+     * @param  Collection<int, Attribute>|null  $attributes
+     * @return array<int, array{code: string, url: ?string}>
+     */
+    public function candidates(Product $product, string $channel, string $locale, ?Collection $attributes = null): array
+    {
+        $values = $product->parent_id ? $this->variantValueResolver->resolve($product) : ($product->values ?? []);
+
+        return $this->resolveValues($values, $channel, $locale, $attributes ?? $this->attributes($product));
+    }
+
+    /**
+     * Return the first image URL found on the product's variants, for a product without its own.
+     *
+     * @param  Collection<int, Attribute>|null  $attributes
+     */
+    public function variantUrl(Product $product, string $channel, string $locale, ?Collection $attributes = null): ?string
+    {
+        if (! $product->id) {
+            return null;
+        }
+
+        $attributes ??= $this->attributes($product);
+
+        foreach ($product->variants as $variant) {
+            $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first();
+
+            $url ??= $this->variantUrl($variant, $channel, $locale, $attributes);
+
+            if ($url) {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Return the configured sources keyed by attribute type, most preferred first.
+     *
+     * @return array<string, class-string<DisplayImageSource>>
+     */
+    public function sources(): array
+    {
+        return collect(config('product_display_image', []))
+            ->filter(fn (mixed $entry): bool => is_array($entry) && ! empty($entry['source']))
+            ->sortBy(fn (array $entry): int => (int) ($entry['sort'] ?? 0))
+            ->map(fn (array $entry): string => $entry['source'])
+            ->all();
+    }
+
+    /**
+     * Resolve the display image attributes of a values array to URLs.
+     *
+     * @param  Collection<int, Attribute>  $attributes
+     * @return array<int, array{code: string, url: ?string}>
+     */
+    protected function resolveValues(array $values, string $channel, string $locale, Collection $attributes): array
+    {
+        $sources = $this->sources();
+
+        return $attributes->map(fn (Attribute $attribute): array => [
+            'code' => $attribute->code,
+            'url'  => $this->resolveUrl($sources[$attribute->type] ?? null, $attribute, $attribute->getValueFromProductValues($values, $channel, $locale)),
+        ])->values()->all();
+    }
+
+    /**
+     * Resolve one attribute value to a URL through its source.
+     */
+    protected function resolveUrl(?string $source, Attribute $attribute, mixed $value): ?string
+    {
+        if (! $source || $value === null || $value === '' || $value === []) {
+            return null;
+        }
+
+        $resolver = app($source);
+
+        return $resolver instanceof DisplayImageSource ? $resolver->url($attribute, $value) : null;
+    }
+}

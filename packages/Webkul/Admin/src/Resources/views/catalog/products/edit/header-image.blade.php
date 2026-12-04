@@ -1,21 +1,28 @@
 @php
     $levelLabel = trans('admin::app.catalog.products.edit.product-level.'.$level['code']);
+
+    $initialSrc = collect($candidates)->pluck('url')->filter()->first() ?? $fallback ?? unopim_asset('images/placeholder.svg');
 @endphp
 
 <v-product-header-image
-    initial-src="{{ $imageUrl ?? unopim_asset('images/placeholder.svg') }}"
     placeholder="{{ unopim_asset('images/placeholder.svg') }}"
-    :attribute-codes='@json(array_values($imageAttributes))'
-    :initial-source='@json($imageSource)'
+    :initial-candidates='@json(array_values($candidates))'
+    fallback="{{ $fallback }}"
     :layers="{{ (int) $level['layers'] }}"
     level="{{ $level['code'] }}"
     label="{{ $levelLabel }}"
 >
     <div
-        class="h-[60px] w-[60px] shrink-0 rounded-lg border border-gray-300 shadow-sm"
+        class="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm dark:bg-cherry-900"
         data-product-level="{{ $level['code'] }}"
         data-product-layers="{{ $level['layers'] }}"
-    ></div>
+    >
+        <img
+            src="{{ $initialSrc }}"
+            alt=""
+            class="h-full w-full rounded-lg object-cover"
+        >
+    </div>
 </v-product-header-image>
 
 @pushOnce('scripts')
@@ -54,10 +61,9 @@
             template: '#v-product-header-image-template',
 
             props: {
-                initialSrc: { type: String, required: true },
                 placeholder: { type: String, required: true },
-                attributeCodes: { type: Array, default: () => [] },
-                initialSource: { type: String, default: null },
+                initialCandidates: { type: Array, default: () => [] },
+                fallback: { type: String, default: '' },
                 layers: { type: Number, default: 1 },
                 level: { type: String, required: true },
                 label: { type: String, required: true },
@@ -65,13 +71,17 @@
 
             data() {
                 return {
-                    src: this.initialSrc,
-
-                    sourceRank: this.rankOf(this.initialSource),
+                    candidates: this.copyCandidates(),
                 };
             },
 
             computed: {
+                src() {
+                    return this.candidates.find((candidate) => candidate.url)?.url
+                        || this.fallback
+                        || this.placeholder;
+                },
+
                 layerSize() {
                     return {1: 'h-[60px] w-[60px]', 2: 'h-14 w-14', 3: 'h-[52px] w-[52px]'}[this.layers] ?? 'h-[60px] w-[60px]';
                 },
@@ -94,39 +104,22 @@
             },
 
             methods: {
-                rankOf(code) {
-                    const rank = code === null ? -1 : this.attributeCodes.indexOf(code);
-
-                    return rank === -1 ? Infinity : rank;
+                copyCandidates() {
+                    return this.initialCandidates.map((candidate) => ({ ...candidate }));
                 },
 
                 onImageChange({ name, url }) {
-                    const code = String(name ?? '').match(/\[([^\[\]]+)\]$/)?.[1] ?? null;
+                    const code = String(name ?? '').replace(/\[\]$/, '').match(/\[([^\[\]]+)\]$/)?.[1] ?? null;
 
-                    const rank = this.rankOf(code);
+                    const candidate = this.candidates.find((item) => item.code === code);
 
-                    if (rank === Infinity) {
-                        return;
-                    }
-
-                    if (url) {
-                        if (rank <= this.sourceRank) {
-                            this.src = url;
-                            this.sourceRank = rank;
-                        }
-
-                        return;
-                    }
-
-                    if (rank === this.sourceRank) {
-                        this.src = this.placeholder;
-                        this.sourceRank = Infinity;
+                    if (candidate) {
+                        candidate.url = url || null;
                     }
                 },
 
                 reset() {
-                    this.src = this.initialSrc;
-                    this.sourceRank = this.rankOf(this.initialSource);
+                    this.candidates = this.copyCandidates();
                 },
             },
         });

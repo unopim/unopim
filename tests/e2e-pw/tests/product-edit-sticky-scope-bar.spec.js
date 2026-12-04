@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { createSimpleProductRecord, deleteProductBySku } = require('../utils/product-helpers');
 
 /**
  * On the product edit page the title, tabs, channel and locale bar and the
@@ -92,21 +93,29 @@ test.describe('product edit sticky scope bar', () => {
   test('previews a newly picked image beside the title before saving', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
 
-    await page.goto(await firstProductEditUrl(page));
-    await page.waitForLoadState('networkidle');
+    const sku = `header-preview-${Date.now()}`;
 
-    const input = page.locator('#product-edit-form input[type="file"][name$="[image][]"]').first();
+    const id = await createSimpleProductRecord(page, sku);
 
-    test.skip(! (await input.count()), 'The first product has no image attribute to upload to.');
+    try {
+      await page.goto(`/admin/catalog/products/edit/${id}`);
+      await page.waitForLoadState('networkidle');
 
-    const png = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
-      'base64'
-    );
+      const input = page.locator('#product-edit-form input[type="file"][id$="_imageInput"]').first();
 
-    await input.setInputFiles({ name: 'header-preview.png', mimeType: 'image/png', buffer: png });
+      await expect(input).toHaveCount(1);
 
-    await expect.poll(async () => page.locator('[data-product-header-image]').getAttribute('src')).toMatch(/^data:image\/png/);
+      const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+        'base64'
+      );
+
+      await input.setInputFiles({ name: 'header-preview.png', mimeType: 'image/png', buffer: png });
+
+      await expect.poll(async () => page.locator('[data-product-header-image]').getAttribute('src')).toMatch(/^data:image\/png/);
+    } finally {
+      await deleteProductBySku(page, sku);
+    }
   });
 
   test('lets the side rail scroll with the page on narrow screens', async ({ page }) => {

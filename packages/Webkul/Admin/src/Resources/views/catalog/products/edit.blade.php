@@ -17,10 +17,9 @@
         >
             <x-slot:leading>
                 @include('admin::catalog.products.edit.header-image', [
-                    'imageUrl'        => $headerImageUrl,
-                    'imageAttributes' => $headerImageAttributes,
-                    'imageSource'     => $headerImageSource,
-                    'level'           => $productLevel,
+                    'candidates' => $headerImage['candidates'],
+                    'fallback'   => $headerImage['fallback'],
+                    'level'      => $productLevel,
                 ])
             </x-slot>
 
