@@ -2,7 +2,7 @@
 
 use Webkul\Product\Type\Simple;
 
-it('does not offer internal product types on the create page', function () {
+it('does not offer internal product types on the create page', function (): void {
     $this->loginAsAdmin();
 
     $this->get(route('admin.catalog.products.index'))
@@ -11,7 +11,7 @@ it('does not offer internal product types on the create page', function () {
         ->assertDontSee(e(trans('product::app.type.variant-group')));
 });
 
-it('labels the create form identifier from each product type config', function () {
+it('labels the create form identifier from each product type config', function (): void {
     $this->loginAsAdmin();
 
     $this->get(route('admin.catalog.products.index'))
@@ -20,7 +20,7 @@ it('labels the create form identifier from each product type config', function (
         ->assertSee('"simple":'.json_encode(trans('admin::app.catalog.products.index.create.sku')), false);
 });
 
-it('lets a product type registered by a package declare its own identifier label', function () {
+it('lets a product type registered by a package declare its own identifier label', function (): void {
     config(['product_types.bundle' => [
         'key'              => 'bundle',
         'name'             => 'Bundle',
