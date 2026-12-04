@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Contracts\Attribute as AttributeContract;
@@ -68,7 +69,7 @@ function displayImageUrl(Product $product, string $channel = 'default', string $
     return collect(app(ProductDisplayImage::class)->candidates($product, $channel, $locale))->pluck('url')->filter()->first();
 }
 
-it('takes the image attribute that comes first on the family form, not the oldest one', function () {
+it('takes the image attribute that comes first on the family form, not the oldest one', function (): void {
     $older = displayImageAttribute('image');
     $newer = displayImageAttribute('image');
 
@@ -87,7 +88,7 @@ it('takes the image attribute that comes first on the family form, not the oldes
         ->and($product->getProductDisplayImage('default', 'en_US'))->toBe('product/1/newer.jpg');
 });
 
-it('orders image attributes of one group by their position in the group', function () {
+it('orders image attributes of one group by their position in the group', function (): void {
     $first = displayImageAttribute('image');
     $second = displayImageAttribute('image');
 
@@ -103,7 +104,7 @@ it('orders image attributes of one group by their position in the group', functi
     expect(displayImageUrl($product))->toBe(Storage::url('product/1/second.jpg'));
 });
 
-it('falls back to the first gallery image when no image attribute has a value', function () {
+it('falls back to the first gallery image when no image attribute has a value', function (): void {
     $image = displayImageAttribute('image');
     $gallery = displayImageAttribute('gallery');
 
@@ -119,7 +120,7 @@ it('falls back to the first gallery image when no image attribute has a value', 
         ->and(displayImageUrl($product))->toBe(Storage::url('product/1/gallery-front.png'));
 });
 
-it('prefers an image attribute over a gallery placed above it on the form', function () {
+it('prefers an image attribute over a gallery placed above it on the form', function (): void {
     $gallery = displayImageAttribute('gallery');
     $image = displayImageAttribute('image');
 
@@ -135,7 +136,7 @@ it('prefers an image attribute over a gallery placed above it on the form', func
     expect(displayImageUrl($product))->toBe(Storage::url('product/1/main.png'));
 });
 
-it('shows nothing for a gallery holding only videos', function () {
+it('shows nothing for a gallery holding only videos', function (): void {
     $gallery = displayImageAttribute('gallery');
 
     $family = displayImageFamily([['position' => 1, 'attributes' => [[$gallery, 1]]]]);
@@ -145,7 +146,7 @@ it('shows nothing for a gallery holding only videos', function () {
     expect(displayImageUrl($product))->toBeNull();
 });
 
-it('reads the image of the channel and locale being edited', function () {
+it('reads the image of the channel and locale being edited', function (): void {
     $image = displayImageAttribute('image', ['value_per_channel' => 1, 'value_per_locale' => 1]);
 
     $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
@@ -162,7 +163,7 @@ it('reads the image of the channel and locale being edited', function () {
         ->and(displayImageUrl($product, 'other', 'en_US'))->toBeNull();
 });
 
-it('lets a package add its own media type through config', function () {
+it('lets a package add its own media type through config', function (): void {
     $source = new class implements DisplayImageSource
     {
         public function url(AttributeContract $attribute, mixed $value): ?string
@@ -190,7 +191,7 @@ it('lets a package add its own media type through config', function () {
         ->and(displayImageUrl($both))->toBe(Storage::url('product/1/main.jpg'));
 });
 
-it('ignores an attribute type that has no source configured', function () {
+it('ignores an attribute type that has no source configured', function (): void {
     config(['product_display_image.gallery' => null]);
 
     $gallery = displayImageAttribute('gallery');
@@ -203,7 +204,7 @@ it('ignores an attribute type that has no source configured', function () {
         ->and(displayImageUrl($product))->toBeNull();
 });
 
-it('shows the image a variant inherits from its parent', function () {
+it('shows the image a variant inherits from its parent', function (): void {
     $image = displayImageAttribute('image');
 
     $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
@@ -215,7 +216,7 @@ it('shows the image a variant inherits from its parent', function () {
     expect(displayImageUrl($variant))->toBe(Storage::url('product/1/parent.jpg'));
 });
 
-it('takes the first variant image for a parent without its own, down to the grandchildren', function () {
+it('takes the first variant image for a parent without its own, down to the grandchildren', function (): void {
     $image = displayImageAttribute('image');
 
     $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
@@ -229,7 +230,7 @@ it('takes the first variant image for a parent without its own, down to the gran
     expect(app(ProductDisplayImage::class)->variantUrl($model->refresh(), 'default', 'en_US'))->toBe(Storage::url('product/1/leaf.jpg'));
 });
 
-it('stops walking variants when stored parent ids form a cycle', function () {
+it('stops walking variants when stored parent ids form a cycle', function (): void {
     $image = displayImageAttribute('image');
 
     $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
@@ -241,4 +242,33 @@ it('stops walking variants when stored parent ids form a cycle', function () {
     $first->forceFill(['parent_id' => $second->id])->saveQuietly();
 
     expect(app(ProductDisplayImage::class)->variantUrl($first->refresh(), 'default', 'en_US'))->toBeNull();
+});
+
+it('reads the variants of a model without images in a few queries, not one per variant', function (): void {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $model = displayImageProduct($family, ['common' => []], ['type' => ProductType::Configurable->value]);
+
+    foreach (range(1, 30) as $index) {
+        $subModel = displayImageProduct($family, ['common' => []], ['type' => ProductType::VariantGroup->value, 'parent_id' => $model->id]);
+
+        displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $subModel->id]);
+    }
+
+    $service = app(ProductDisplayImage::class);
+
+    $attributes = $service->attributes($model->refresh());
+
+    DB::enableQueryLog();
+
+    $url = $service->variantUrl($model, 'default', 'en_US', $attributes);
+
+    $queries = count(DB::getQueryLog());
+
+    DB::disableQueryLog();
+
+    expect($url)->toBeNull()
+        ->and($queries)->toBeLessThan(10);
 });

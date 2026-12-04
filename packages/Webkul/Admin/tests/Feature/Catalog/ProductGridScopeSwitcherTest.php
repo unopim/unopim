@@ -14,7 +14,7 @@ use function Pest\Laravel\get;
 
 uses(DatabaseTransactions::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['elasticsearch.enabled' => false]);
 
     $this->loginAsAdmin();
@@ -66,7 +66,7 @@ function scopedProductGridRecord(int $productId, array $columns, array $scope = 
     return collect($records)->firstWhere('product_id', $productId);
 }
 
-it('passes every channel with its locales to the product grid scope switcher', function () {
+it('passes every channel with its locales to the product grid scope switcher', function (): void {
     $channel = Channel::factory()->create(['code' => 'grid_'.Str::lower(Str::random(6))]);
 
     $response = get(route('admin.catalog.products.index'))->assertOk();
@@ -85,7 +85,7 @@ it('passes every channel with its locales to the product grid scope switcher', f
         ->toBe($channel->locales->pluck('code')->sort()->values()->all());
 });
 
-it('renders the channel and locale switcher in the product grid toolbar', function () {
+it('renders the channel and locale switcher in the product grid toolbar', function (): void {
     $response = get(route('admin.catalog.products.index'))->assertOk();
 
     expect($response->getContent())->toContain('data-grid-scope-channel-option')
@@ -95,7 +95,7 @@ it('renders the channel and locale switcher in the product grid toolbar', functi
         ->and($response->getContent())->toContain(trans('admin::app.components.datagrid.toolbar.locale'));
 });
 
-it('shows channel specific values of the channel selected in the product grid', function () {
+it('shows channel specific values of the channel selected in the product grid', function (): void {
     $channel = Channel::factory()->create(['code' => 'grid_'.Str::lower(Str::random(6))]);
 
     [$product, $attribute] = productWithChannelSpecificName($channel, 'Kanal Name');
@@ -108,7 +108,7 @@ it('shows channel specific values of the channel selected in the product grid', 
         ->and($default[$attribute->code] ?? null)->toBeEmpty();
 });
 
-it('opens the product edit page in the channel and locale selected in the product grid', function () {
+it('opens the product edit page in the channel and locale selected in the product grid', function (): void {
     $product = app(ProductRepository::class)->create([
         'type'                => ProductType::Simple->value,
         'attribute_family_id' => AttributeFamily::first()->id,
@@ -141,7 +141,7 @@ it('opens the product edit page in the channel and locale selected in the produc
     ]));
 });
 
-it('keeps the plain product edit link when the grid request names no scope', function () {
+it('keeps the plain product edit link when the grid request names no scope', function (): void {
     $product = app(ProductRepository::class)->create([
         'type'                => ProductType::Simple->value,
         'attribute_family_id' => AttributeFamily::first()->id,
@@ -164,7 +164,7 @@ it('keeps the plain product edit link when the grid request names no scope', fun
     expect($edit)->toBe(route('admin.catalog.products.edit', $product->id));
 });
 
-it('tells the grid which channel or locale an attribute column reads', function (bool $perChannel, bool $perLocale, ?string $scope) {
+it('tells the grid which channel or locale an attribute column reads', function (bool $perChannel, bool $perLocale, ?string $scope): void {
     $attribute = Attribute::factory()->create([
         'code'              => 'sc_'.Str::lower(Str::random(8)),
         'type'              => 'text',
@@ -189,14 +189,14 @@ it('tells the grid which channel or locale an attribute column reads', function 
     'neither'            => [false, false, null],
 ]);
 
-it('renders the scope hint slot in the grid column headers', function () {
+it('renders the scope hint slot in the grid column headers', function (): void {
     $response = get(route('admin.catalog.products.index'))->assertOk();
 
     expect($response->getContent())->toContain('data-grid-column-scope')
         ->and($response->getContent())->toContain('data-grid-scope');
 });
 
-it('shows channel specific values of the channel selected in the product grid when Elasticsearch is enabled', function () {
+it('shows channel specific values of the channel selected in the product grid when Elasticsearch is enabled', function (): void {
     $channel = Channel::factory()->create(['code' => 'grid_'.Str::lower(Str::random(6))]);
 
     [$product, $attribute] = productWithChannelSpecificName($channel, 'Kanal Name');
@@ -239,7 +239,7 @@ it('shows channel specific values of the channel selected in the product grid wh
         ->toContain('channel='.$channel->code);
 });
 
-it('turns the sticky header on only for the product grid', function () {
+it('turns the sticky header on only for the product grid', function (): void {
     expect(get(route('admin.catalog.products.index'))->assertOk()->getContent())
         ->toContain('sticky-header="true"');
 
@@ -247,7 +247,7 @@ it('turns the sticky header on only for the product grid', function () {
         ->toContain('sticky-header="false"');
 });
 
-it('offers saving the drawer filters as a saved filter next to the dropdown form', function () {
+it('offers saving the drawer filters as a saved filter next to the dropdown form', function (): void {
     $content = get(route('admin.catalog.products.index'))->assertOk()->getContent();
 
     expect($content)->toContain('data-drawer-open-save-filter')

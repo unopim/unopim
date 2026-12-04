@@ -8,7 +8,7 @@ use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Repositories\ProductRepository;
 
-it('shows the product image next to the title on the product edit page', function () {
+it('shows the product image next to the title on the product edit page', function (): void {
     $this->loginAsAdmin();
 
     Attribute::firstOrCreate(['code' => 'image'], ['type' => 'image']);
@@ -24,7 +24,7 @@ it('shows the product image next to the title on the product edit page', functio
         ->and($content)->toContain(Storage::url('product/header/front.jpg'));
 });
 
-it('shows the placeholder next to the title when the product has no image', function () {
+it('shows the placeholder next to the title when the product has no image', function (): void {
     $this->loginAsAdmin();
 
     $product = Product::factory()->simple()->create();
@@ -35,13 +35,13 @@ it('shows the placeholder next to the title when the product has no image', func
         ->and($content)->toContain(unopim_asset('images/placeholder.svg'));
 });
 
-it('renders the edit page header without a leading slot unchanged', function () {
+it('renders the edit page header without a leading slot unchanged', function (): void {
     $html = (string) $this->blade('<x-admin::layouts.edit-page-header title="Title" :breadcrumb="false" />');
 
     expect($html)->not->toContain('data-page-header-leading');
 });
 
-it('shows the sku as the page heading instead of the edit product label', function () {
+it('shows the sku as the page heading instead of the edit product label', function (): void {
     $this->loginAsAdmin();
 
     $product = Product::factory()->simple()->create();
@@ -53,7 +53,7 @@ it('shows the sku as the page heading instead of the edit product label', functi
         ->and($content)->toContain(trans('admin::app.catalog.products.edit.title'));
 });
 
-it('stacks the header image one layer per variant level at or below the product', function () {
+it('stacks the header image one layer per variant level at or below the product', function (): void {
     $this->loginAsAdmin();
 
     $family = AttributeFamily::factory()->create();
@@ -101,7 +101,7 @@ it('stacks the header image one layer per variant level at or below the product'
     }
 });
 
-it('hands every display image candidate to the header so an upload can replace it live', function () {
+it('hands every display image candidate to the header so an upload can replace it live', function (): void {
     $this->loginAsAdmin();
 
     $image = Attribute::factory()->create(['code' => 'hdr_img_'.uniqid(), 'type' => 'image', 'value_per_locale' => 0, 'value_per_channel' => 0]);

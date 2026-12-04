@@ -80,30 +80,45 @@ class ProductDisplayImage
     }
 
     /**
-     * Walk the variants depth first, skipping products already seen.
+     * Number of variants read per query while looking for an image.
+     */
+    protected const VARIANT_CHUNK_SIZE = 100;
+
+    /**
+     * Scan the variants one level at a time, reading only ids and values in chunks and stopping at the first image.
      *
      * @param  Collection<int, Attribute>  $attributes
      * @param  array<int, true>  $visited
      */
     protected function findVariantUrl(Product $product, string $channel, string $locale, Collection $attributes, array &$visited, int $depth): ?string
     {
-        if ($depth > self::MAX_VARIANT_DEPTH) {
-            return null;
-        }
+        $parentIds = [(int) $product->id];
 
-        foreach ($product->variants as $variant) {
-            if (isset($visited[(int) $variant->id])) {
-                continue;
+        for (; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== []; $depth++) {
+            $childIds = [];
+
+            $variants = $product->newQuery()
+                ->select(['id', 'parent_id', 'values'])
+                ->whereIn('parent_id', $parentIds)
+                ->lazyById(self::VARIANT_CHUNK_SIZE);
+
+            foreach ($variants as $variant) {
+                if (isset($visited[(int) $variant->id])) {
+                    continue;
+                }
+
+                $visited[(int) $variant->id] = true;
+
+                $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first();
+
+                if ($url) {
+                    return $url;
+                }
+
+                $childIds[] = (int) $variant->id;
             }
 
-            $visited[(int) $variant->id] = true;
-
-            $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first()
-                ?? $this->findVariantUrl($variant, $channel, $locale, $attributes, $visited, $depth + 1);
-
-            if ($url) {
-                return $url;
-            }
+            $parentIds = $childIds;
         }
 
         return null;

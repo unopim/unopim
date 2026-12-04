@@ -458,7 +458,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'icon'   => 'icon-edit',
                 'title'  => trans('admin::app.catalog.products.index.datagrid.edit'),
                 'method' => 'GET',
-                'url'    => fn ($row): string => route('admin.catalog.products.edit', [
+                'url'    => fn (object $row): string => route('admin.catalog.products.edit', [
                     'id' => $row->product_id,
                     ...$editScope,
                 ]),
