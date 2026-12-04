@@ -10,6 +10,8 @@ use Webkul\Product\Contracts\ListingView;
  */
 class GroupedListingView implements ListingView
 {
+    public const string CODE = 'top_level';
+
     /**
      * {@inheritdoc}
      */

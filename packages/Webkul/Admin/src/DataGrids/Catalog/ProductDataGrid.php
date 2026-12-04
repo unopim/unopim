@@ -28,6 +28,7 @@ use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Factories\ElasticSearch\Cursor\ResultCursorFactory;
 use Webkul\Product\Factories\ProductQueryBuilderFactory;
+use Webkul\Product\ListingViews\IndividualListingView;
 use Webkul\Product\ListingViews\ListingViewRegistry;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Normalizer\ProductAttributeValuesNormalizer;
@@ -1510,18 +1511,40 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
      */
     protected function resolveVariantSummariesForPage(iterable $records): array
     {
-        $parentSkus = collect($records)
-            ->filter(fn (object $record): bool => in_array($record->type ?? null, ProductType::VARIANT_PARENT_VALUES, true))
+        $parents = collect($records)
+            ->filter(fn (object $record): bool => in_array($record->type ?? null, ProductType::VARIANT_PARENT_VALUES, true));
+
+        $parentSkus = $parents
             ->mapWithKeys(fn (object $record): array => [(int) $record->product_id => (string) $record->sku])
             ->all();
+
+        $subModelSkus = $this->productRepository->getSubModelSkus(
+            $parents->where('type', ProductType::Configurable->value)->pluck('product_id')->all()
+        );
 
         $summaries = [];
 
         foreach ($this->productRepository->getVariantSummaries(array_keys($parentSkus), app(ScoreThresholds::class)->greenFrom()) as $productId => $summary) {
-            $summaries[$productId] = ['sku' => $parentSkus[$productId]] + $summary;
+            $summaries[$productId] = [
+                'url' => $this->variantsUrl([$parentSkus[$productId], ...($subModelSkus[$productId] ?? [])]),
+            ] + $summary;
         }
 
         return $summaries;
+    }
+
+    /**
+     * Link to the grid listing the sellable variants whose parent is one of the given SKUs.
+     *
+     * @param  array<int, string>  $parentSkus
+     */
+    protected function variantsUrl(array $parentSkus): string
+    {
+        $filters = array_map(fn (string $sku): string => 'filters[parent][]='.rawurlencode($sku), $parentSkus);
+
+        $filters[] = 'filters[listing_view][]='.IndividualListingView::CODE;
+
+        return route('admin.catalog.products.index').'?'.implode('&', $filters);
     }
 
     /**
@@ -1535,7 +1558,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             return '';
         }
 
-        $url = route('admin.catalog.products.index').'?filters[parent][]='.rawurlencode($summary['sku']);
+        $url = $summary['url'];
 
         if ($summary['scored'] === 0) {
             return '<a href="'.e($url).'" class="whitespace-nowrap text-primary-600 hover:underline dark:text-primary-400" title="'

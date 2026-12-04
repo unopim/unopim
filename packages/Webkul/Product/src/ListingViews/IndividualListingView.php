@@ -11,6 +11,8 @@ use Webkul\Product\Enums\ProductType;
  */
 class IndividualListingView implements ListingView
 {
+    public const string CODE = 'sellable';
+
     /**
      * {@inheritdoc}
      */

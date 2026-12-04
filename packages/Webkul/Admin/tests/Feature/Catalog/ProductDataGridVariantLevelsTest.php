@@ -288,17 +288,41 @@ it('links the variant count as text when completeness is not tracked', function 
         ->toBe(trans_choice('admin::app.catalog.products.index.datagrid.variants-count', 1, ['count' => 1]));
 });
 
-it('links the variant count to the grid filtered by that parent', function () {
+it('links the variant count to exactly the variants it counts', function () {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
 
     $records = variantLevelsGrid(['productIds' => variantLevelsIds($fixture)]);
 
-    $cell = variantLevelsRecord($records, $fixture['subModel']->id)['variant_count'];
+    $index = route('admin.catalog.products.index');
 
-    expect(html_entity_decode($cell))
-        ->toContain(route('admin.catalog.products.index').'?filters[parent][]='.rawurlencode($fixture['subModel']->sku));
+    $modelCell = html_entity_decode(variantLevelsRecord($records, $fixture['model']->id)['variant_count']);
+    $subModelCell = html_entity_decode(variantLevelsRecord($records, $fixture['subModel']->id)['variant_count']);
+
+    expect($modelCell)->toContain($index.'?filters[parent][]='.rawurlencode($fixture['model']->sku)
+        .'&filters[parent][]='.rawurlencode($fixture['subModel']->sku).'&filters[listing_view][]=sellable')
+        ->and($subModelCell)->toContain($index.'?filters[parent][]='.rawurlencode($fixture['subModel']->sku).'&filters[listing_view][]=sellable')
+        ->and(variantLevelsFilteredIds($fixture, [
+            'parent'       => [$fixture['model']->sku, $fixture['subModel']->sku],
+            'listing_view' => ['sellable'],
+        ]))->toBe(variantLevelsSortedIds($fixture, ['variant', 'directVariant']));
+});
+
+it('looks up sub-model SKUs only for the given parents in one query', function () {
+    $fixture = variantLevelsFixture();
+
+    DB::enableQueryLog();
+
+    $skus = app(ProductRepository::class)->getSubModelSkus([$fixture['model']->id, $fixture['simple']->id]);
+
+    $queries = count(DB::getQueryLog());
+
+    DB::disableQueryLog();
+
+    expect($queries)->toBe(1)
+        ->and($skus)->toBe([$fixture['model']->id => [$fixture['subModel']->sku]])
+        ->and(app(ProductRepository::class)->getSubModelSkus([]))->toBe([]);
 });
 
 it('loads the variant counts of a page in a fixed number of queries', function () {

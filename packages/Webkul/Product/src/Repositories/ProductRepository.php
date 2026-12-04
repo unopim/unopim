@@ -423,6 +423,34 @@ class ProductRepository extends Repository
     }
 
     /**
+     * Get the SKUs of the sub-models (variant groups) under each of the given parents.
+     *
+     * @param  array<int, int>  $parentIds
+     * @return array<int, array<int, string>>
+     */
+    public function getSubModelSkus(array $parentIds): array
+    {
+        $parentIds = array_values(array_unique(array_map(intval(...), $parentIds)));
+
+        if ($parentIds === []) {
+            return [];
+        }
+
+        $table = $this->getModel()->getTable();
+
+        return DB::table($table)
+            ->select('parent_id', 'sku')
+            ->whereIn('parent_id', $parentIds)
+            ->where('type', ProductType::VariantGroup->value)
+            ->orderBy('sku')
+            ->get()
+            ->groupBy('parent_id')
+            ->map(fn ($rows): array => $rows->pluck('sku')->map(strval(...))->all())
+            ->mapWithKeys(fn (array $skus, int|string $parentId): array => [(int) $parentId => $skus])
+            ->all();
+    }
+
+    /**
      * Aggregate the simple products of the given table alias by completeness.
      */
     protected function variantSummaryQuery(string $from, string $alias, float $completeFrom): QueryBuilder
