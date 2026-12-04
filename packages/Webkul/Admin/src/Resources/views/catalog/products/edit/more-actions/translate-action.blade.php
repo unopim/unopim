@@ -17,6 +17,8 @@
 >
 </v-translate-attribute>
 
+<x-admin::magic-ai.request />
+
 @pushOnce('scripts')
     <script type="text/x-template" id="v-translate-attribute-template">
         <li
@@ -41,6 +43,7 @@
                     ref="translationModal"
                     clip
                     @toggle="handleToggle"
+                    @close="closeMoreActions"
                 >
                     <x-slot:header class="!px-6 !py-4">
                         <p class="flex items-center text-lg font-bold text-gray-800 dark:text-white">
@@ -152,7 +155,7 @@
                                             <x-admin::form.control-group.error control-name="locale" />
                                         </x-admin::form.control-group>
 
-                                        <x-admin::form.control-group>
+                                        <x-admin::form.control-group v-if="attributes === null || attributes.length">
                                             <x-admin::form.control-group.label class="required">
                                                 @lang('admin::app.catalog.products.edit.translate.attributes')
                                             </x-admin::form.control-group.label>
@@ -169,6 +172,15 @@
 
                                             <x-admin::form.control-group.error control-name="attributes" />
                                         </x-admin::form.control-group>
+
+                                        <p
+                                            v-else
+                                            class="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400"
+                                        >
+                                            <span class="icon-information text-base leading-none"></span>
+
+                                            @lang('admin::app.catalog.products.edit.translate.empty-translation-data')
+                                        </p>
                                     </div>
 
                                     <div
@@ -340,12 +352,12 @@
                     </x-slot>
 
                     <x-slot:footer class="!px-6 !py-4">
-                        <div class="flex w-full items-center justify-between">
+                        <div class="flex w-full flex-wrap items-center justify-between gap-2.5">
                             <div
-                                class="flex items-center gap-2"
+                                class="flex min-w-0 flex-1 basis-56 items-center gap-2"
                                 v-if="currentStep === 2 && ! translatedValues && translateModels.length"
                             >
-                                <x-admin::form.control-group class="multiselect-compact !mb-0 w-40">
+                                <x-admin::form.control-group class="multiselect-compact !mb-0 min-w-0 flex-1">
                                     <x-admin::form.control-group.control
                                         type="select"
                                         name="platform_id"
@@ -356,7 +368,7 @@
                                     />
                                 </x-admin::form.control-group>
 
-                                <x-admin::form.control-group class="multiselect-compact !mb-0 w-40">
+                                <x-admin::form.control-group class="multiselect-compact !mb-0 min-w-0 flex-1">
                                     <x-admin::form.control-group.control
                                         type="select"
                                         name="model"
@@ -370,7 +382,7 @@
 
                             <div v-else></div>
 
-                            <div class="flex items-center gap-x-2.5">
+                            <div class="flex shrink-0 items-center gap-x-2.5 ltr:ml-auto rtl:mr-auto">
                                 <!-- Step 1: Next -->
                                 <template v-if="currentStep === 1">
                                     <button
@@ -386,10 +398,19 @@
                                 <!-- Step 2: Back + Translate -->
                                 <template v-else-if="currentStep === 2 && ! translatedValues">
                                     <button
+                                        v-if="isLoading"
+                                        type="button"
+                                        class="secondary-button"
+                                        @click="cancelTranslation"
+                                    >
+                                        @lang('admin::app.catalog.products.edit.translate.cancel')
+                                    </button>
+
+                                    <button
+                                        v-else
                                         type="button"
                                         class="secondary-button"
                                         @click="goBackToStep1"
-                                        :disabled="isLoading"
                                     >
                                         @lang('admin::app.catalog.products.edit.translate.back')
                                     </button>
@@ -446,6 +467,9 @@
     <script type="module">
         app.component('v-translate-attribute', {
             template: '#v-translate-attribute-template',
+            inject: {
+                closeMoreActions: { default: () => () => {} },
+            },
             props: [
                 'channelValue',
                 'localeValue',
@@ -471,6 +495,8 @@
                     sourceData: null,
                     translatedValues: null,
                     isLoading: false,
+
+                    aiRequest: null,
                     sourceLocale: this.localeValue,
                     sourceChannel: this.channelValue,
                     targetChannel: this.channelTarget,
@@ -545,11 +571,7 @@
                             this.attributeValues = response.data?.values ?? {};
                             this.selectedAttributes = options;
 
-                            this.$nextTick(() => {
-                                if (this.$refs['attributesOptionsRef']) {
-                                    this.$refs['attributesOptionsRef'].selectedValue = options;
-                                }
-                            });
+                            this.syncSelectedAttributes();
                         })
                         .catch((error) => {
                             console.error('Error fetching attributes:', error);
@@ -560,7 +582,7 @@
                     const platform = this.translatePlatforms.find((item) => String(item.id) === String(this.translatePlatformId));
 
                     this.translateModels = platform?.models ?? [];
-                    this.translateModel = this.translateModels[0] ?? null;
+                    this.translateModel = platform?.default_model ?? this.translateModels[0] ?? null;
                 },
 
                 fetchTranslatePlatforms() {
@@ -580,7 +602,7 @@
                                 this.translateModels = defaultPlatform.models ?? [];
                                 this.translateModel = this.model && this.translateModels.includes(this.model)
                                     ? this.model
-                                    : (this.translateModels[0] ?? null);
+                                    : (defaultPlatform.default_model ?? this.translateModels[0] ?? null);
                             }
                         })
                         .catch((error) => {
@@ -748,9 +770,12 @@
 
                     formData.append('resource_id', this.resourceId);
                     formData.append('resource_type', 'product');
-                    this.$axios.post("{{ route('admin.magic_ai.translate.all.attribute') }}", formData)
+                    this.aiRequest = this.$aiRequest.start();
+
+                    this.$axios.post("{{ route('admin.magic_ai.translate.all.attribute') }}", formData, { signal: this.aiRequest.signal })
                         .then((response) => {
                             this.isLoading = false;
+                            this.aiRequest = null;
 
                             let translatedData = response.data;
 
@@ -767,11 +792,25 @@
                         })
                         .catch((error) => {
                             this.isLoading = false;
+                            this.aiRequest = null;
+
+                            if (this.$aiRequest.isCancelled(error)) {
+                                return;
+                            }
+
                             console.error("Error in translation request:", error);
                             if (setErrors) {
                                 setErrors(error.response?.data?.errors || {});
                             }
+
+                            if (error.response?.data?.message) {
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                            }
                         });
+                },
+
+                cancelTranslation() {
+                    this.aiRequest?.cancel();
                 },
 
                 apply() {
@@ -822,6 +861,7 @@
                     this.translatedValues = null;
                     this.localeOption = null;
                     this.targetLocOptions = null;
+                    this.attributes = null;
                     this.attributeValues = {};
                     this.selectedAttributes = [];
                     this.currentStep = 1;
@@ -834,6 +874,16 @@
                 goBackToStep2() {
                     this.translatedValues = null;
                     this.currentStep = 2;
+
+                    this.syncSelectedAttributes();
+                },
+
+                syncSelectedAttributes() {
+                    this.$nextTick(() => {
+                        if (this.$refs['attributesOptionsRef']) {
+                            this.$refs['attributesOptionsRef'].selectedValue = this.selectedAttributes;
+                        }
+                    });
                 },
 
                 nextStep(e) {
@@ -855,6 +905,8 @@
                 handleToggle(params) {
                     if (false === params?.isActive) {
                         this.currentStep = 1;
+
+                        this.closeMoreActions();
                     }
                 }
             },

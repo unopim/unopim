@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Systemprompts',
         'generate'       => 'Generer',
+        'changesets'     => 'AI-ændringer',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Ukendt API-fejl',
         'connection-verified'           => 'Forbindelsen er bekræftet.',
         'operation-completed'           => 'Handlingen er fuldført.',
+        'stopped'                       => 'Stoppet. Intet andet blev kørt.',
         'ungrounded-product-reply'      => 'Jeg kunne ikke bekræfte et reelt produkt for den forespørgsel, så jeg viser ikke noget. Giv mig et bestemt SKU eller et søgeord, så henter jeg de præcise oplysninger fra kataloget.',
         'image-unavailable'             => '(billede ikke tilgængeligt)',
         'image-unavailable-with-alt'    => ':alt (billede ikke tilgængeligt)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Tilføj aktiver',
         'generate-btn'            => 'Generer',
         'generating'              => 'Genererer…',
+        'cancel'                  => 'Annuller',
+        'cancelled'               => 'Stoppet. Der blev ikke oprettet noget produkt.',
         'credential'              => 'AI-legitimationsoplysning',
+        'platform'                => 'AI-platform',
+        'select-platform'         => 'Tilføj først en AI-platform under Magisk AI > Platforme.',
         'select-credential'       => 'Vælg venligst en AI-legitimationsoplysning først.',
         'success'                 => 'Produkt genereret!',
         'error-generic'           => 'Noget gik galt. Prøv venligst igen.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Vis produkt',
 
         'validation' => [
-            'images-required'     => 'Upload venligst mindst ét billede.',
-            'image-invalid'       => 'Hver fil skal være et gyldigt billede (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Hvert billede skal være under 10 MB.',
-            'credential-required' => 'Vælg venligst en AI-legitimationsoplysning.',
-            'unsupported-type'    => '":name" er ikke en understøttet billedtype.',
-            'file-too-large'      => '":name" overstiger grænsen på 10 MB.',
+            'platform-required'    => 'Vælg en AI-platform.',
+            'platform-unavailable' => 'Den valgte AI-platform er deaktiveret eller har ingen brugbar model.',
+            'images-required'      => 'Upload venligst mindst ét billede.',
+            'image-invalid'        => 'Hver fil skal være et gyldigt billede (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Hvert billede skal være under 10 MB.',
+            'credential-required'  => 'Vælg venligst en AI-legitimationsoplysning.',
+            'unsupported-type'     => '":name" er ikke en understøttet billedtype.',
+            'file-too-large'       => '":name" overstiger grænsen på 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Hvad kan du hjælpe mig med i dette PIM-system?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Kør :tool',
+            'create-product'           => 'Opret produkt',
+            'update-product'           => 'Opdater produkt',
+            'delete-products'          => 'Slet produkter',
+            'attach-image'             => 'Vedhæft billede',
+            'bulk-edit'                => 'Masseredigér produkter',
+            'import-products'          => 'Importér produkter',
+            'manage-associations'      => 'Opdater relationer',
+            'generate-content'         => 'Generér indhold',
+            'generate-image'           => 'Generér billede',
+            'edit-image'               => 'Redigér billede',
+            'assign-categories'        => 'Tildel kategorier',
+            'create-category'          => 'Opret kategori',
+            'update-category'          => 'Opdater kategori',
+            'create-attribute'         => 'Opret attribut',
+            'manage-attribute-options' => 'Opdater attributværdier',
+            'manage-families'          => 'Opdater familier',
+            'manage-users'             => 'Opdater brugere',
+            'manage-roles'             => 'Opdater roller',
+        ],
+
+        'applied'         => ':action anvendt.',
+        'failed'          => ':action mislykkedes. Intet andet blev ændret.',
+        'rejected'        => ':action afvist. Intet blev ændret.',
+        'already-decided' => 'Denne ændring er allerede godkendt, afvist eller udløbet.',
+        'expired'         => 'Denne ændring er udløbet. Spørg agenten igen.',
+        'forbidden'       => 'Du har ikke længere tilladelse til at anvende denne ændring.',
+        'failed-generic'  => 'Ændringen kunne ikke anvendes. Intet blev gemt.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI-agent: :action (produkter: :count)',
+        'not-found'        => 'Ændringen blev ikke fundet eller er allerede fortrudt.',
+        'not-reversible'   => 'Denne ændring har ingen gemte tidligere værdier og kan derfor ikke fortrydes.',
+        'auto-enrichment'  => 'Automatisk berigelse af :sku: :fields',
+        'rolled-back'      => 'Ændringen er fortrudt. :count produkt(er) gendannet.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'AI-ændringer',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Ændring',
+            'source'      => 'Kilde',
+            'user'        => 'Udført af',
+            'products'    => 'Produkter',
+            'status'      => 'Status',
+            'date'        => 'Dato',
+            'undo'        => 'Fortryd',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchat',
+            'auto_enrichment' => 'Automatisk berigelse',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Anvendt',
+            'rolled_back' => 'Fortrudt',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-autoberigelse',
+        'applied'          => 'AI udfyldte :count felt(er) for :sku.',
+        'applied-needs'    => 'AI udfyldte :count felt(er) for :sku. Mangler stadig: :fields.',
+        'failed'           => 'AI kunne ikke berige :sku. Tjek indstillingerne for AI-platformen, og prøv igen.',
+        'budget-exhausted' => 'AI-berigelse af :sku blev sprunget over, fordi det daglige tokenbudget er brugt op.',
+        'not-enough-data'  => 'AI havde for lidt at gå ud fra for :sku. Tilføj et navn eller et par detaljer, og generér derefter indholdet fra produktsiden.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogkvalitet: :score/100',
+        'summary'                   => ':count af :total produkter kræver opmærksomhed: :issues.',
+        'families-without-settings' => ':count produktfamilier har ingen indstillinger for fuldstændighed.',
+        'issues'                    => [
+            'missing-name'        => ':count uden navn',
+            'missing-description' => ':count uden beskrivelse',
+            'short-description'   => ':count med en kort beskrivelse',
+            'missing-image'       => ':count uden billede',
+            'missing-category'    => ':count uden kategori',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Godkendelse påkrævet',
+            'reviewed'    => 'Ændringer gennemgået',
+            'hint'        => 'Intet ændres, før du godkender.',
+            'details'     => 'Detaljer',
+            'approve'     => 'Godkend',
+            'reject'      => 'Afvis',
+            'approve-all' => 'Godkend alle (:count)',
+            'applying'    => 'Anvender…',
+            'applied'     => 'Anvendt',
+            'rejected'    => 'Afvist',
+            'failed'      => 'Mislykkedes',
+            'expired'     => 'Udløbet',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI-drevne operationer',
         'ai-settings'              => 'AI-indstillinger',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (billede ikke tilgængeligt)',
 
         'retry'                    => 'Prøv igen',
+        'stop'                     => 'Stop',
+        'stopping'                 => 'Stopper…',
+        'retry-wrote-data'         => 'Dette svar har ændret katalogdata. Hvis du prøver igen, køres anmodningen igen.',
+        'retry-anyway'             => 'Prøv alligevel igen',
+        'cancel'                   => 'Annuller',
+        'disclaimer'               => 'AI kan lave fejl. Gennemgå, før du bruger det.',
+        'starters'                 => [
+            'title'                => 'Prøv at spørge',
+            'missing-descriptions' => 'Find produkter uden beskrivelse',
+            'catalog-summary'      => 'Opsummer mit katalog',
+            'no-images'            => 'Hvilke produkter har ingen billeder?',
+            'quality-report'       => 'Vis en datakvalitetsrapport',
+            'improve-description'  => 'Forbedr dette produkts beskrivelse',
+            'check-product'        => 'Tjek dette produkt for manglende data',
+            'similar-products'     => 'Find produkter, der ligner dette',
+            'suggest-categories'   => 'Foreslå kategorier til dette produkt',
+        ],
         'copy'                     => 'Kopiér',
         'copied'                   => 'Kopieret',
         'helpful'                  => 'Nyttig',

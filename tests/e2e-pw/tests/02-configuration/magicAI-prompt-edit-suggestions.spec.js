@@ -118,10 +118,39 @@ test.describe('Magic AI prompt — attribute suggestions', () => {
     await expect(page.locator('#app').getByText('Create New Prompt')).toBeVisible();
 
     await page.getByRole('button', { name: 'Insert attribute' }).click();
-    await expect(page.locator('textarea[name="prompt"]')).toHaveValue(/ @$/);
+    await expect(page.locator('textarea[name="prompt"]')).toHaveValue(/^@$/);
     await expect(suggestions(page).first()).toBeVisible();
 
     await page.keyboard.type('na', { delay: 50 });
     await expect(suggestions(page).filter({ hasText: /^Name$/ }).first()).toBeVisible();
+  });
+
+  test('create: the @ button after typed text opens suggestions and the pick is saved', async ({ adminPage }) => {
+    const page = adminPage;
+    const title = `PW Suggest ${generateUid()}`;
+
+    await page.goto(MAGIC_AI_PROMPT_URL, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Create Prompt' }).click();
+    await expect(page.locator('#app').getByText('Create New Prompt')).toBeVisible();
+
+    await page.locator('input[name="title"]').fill(title);
+    await page.locator('textarea[name="prompt"]').fill('Describe');
+
+    try {
+      await page.getByRole('button', { name: 'Insert attribute' }).click();
+      await expect(page.locator('textarea[name="prompt"]')).toHaveValue('Describe @');
+
+      const name = suggestions(page).filter({ hasText: /^Name$/ }).first();
+      await expect(name).toBeVisible();
+      await name.click();
+
+      await clickSave(page, 'Save Prompt');
+      await expect(page.locator('#app').getByText('Prompt saved successfully.')).toBeVisible();
+
+      await openEdit(page, title);
+      await expect(page.locator('textarea[name="prompt"]')).toHaveValue(/^Describe @name/);
+    } finally {
+      await deletePrompt(page, title);
+    }
   });
 });

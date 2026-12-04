@@ -45,10 +45,11 @@ return [
         'sort'   => 1,
     ],
     [
-        'key'    => 'ai-agent.prompt',
-        'name'   => 'ai-agent::app.acl.prompt',
-        'route'  => 'admin.magic_ai.prompt.index',
-        'sort'   => 2,
+        'key'             => 'ai-agent.prompt',
+        'name'            => 'ai-agent::app.acl.prompt',
+        'route'           => 'admin.magic_ai.prompt.index',
+        'sort'            => 2,
+        'also_authorizes' => ['admin.magic_ai.suggestion_values'],
     ],
     [
         'key'    => 'ai-agent.prompt.edit',
@@ -115,6 +116,12 @@ return [
         'key'   => 'ai-agent.generate',
         'name'  => 'ai-agent::app.acl.generate',
         'route' => 'ai-agent.generate.process',
+        'sort'  => 5,
+    ],
+    [
+        'key'   => 'ai-agent.generate',
+        'name'  => 'ai-agent::app.acl.generate',
+        'route' => 'ai-agent.generate.cancel',
         'sort'  => 5,
     ],
     [
@@ -320,6 +327,30 @@ return [
     [
         'key'   => 'ai-agent',
         'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.send-async',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.reply',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.reply.cancel',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.chat.cancel',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
         'route' => 'ai-agent.chat.rate',
         'sort'  => 7,
     ],
@@ -327,6 +358,18 @@ return [
         'key'   => 'ai-agent',
         'name'  => 'ai-agent::app.acl.ai-agent',
         'route' => 'ai-agent.chat.magic-ai-config',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.proposals.approve',
+        'sort'  => 7,
+    ],
+    [
+        'key'   => 'ai-agent',
+        'name'  => 'ai-agent::app.acl.ai-agent',
+        'route' => 'ai-agent.proposals.reject',
         'sort'  => 7,
     ],
 
@@ -341,6 +384,12 @@ return [
         'key'   => 'ai-agent.dashboard',
         'name'  => 'ai-agent::app.acl.dashboard',
         'route' => 'ai-agent.dashboard.audit-trail',
+        'sort'  => 9,
+    ],
+    [
+        'key'   => 'ai-agent.dashboard',
+        'name'  => 'ai-agent::app.acl.dashboard',
+        'route' => 'ai-agent.changesets.index',
         'sort'  => 9,
     ],
     [

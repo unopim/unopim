@@ -6,6 +6,7 @@ use Webkul\AiAgent\Chat\AiErrorResolver;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\ReplyGuard;
 use Webkul\AiAgent\Chat\ToolRegistry;
+use Webkul\AiAgent\Exceptions\ChatCancelledException;
 use Webkul\AiAgent\Jobs\ChatReplyJob;
 use Webkul\AiAgent\Models\ChatReply;
 use Webkul\AiAgent\Repositories\ChatReplyRepository;
@@ -243,4 +244,18 @@ it('stops quietly when the claimed reply was pruned meanwhile', function () {
     (new ChatReplyJob('pruned-id', replyJobContext($this->platform, $this->admin)))->handle($runner, $repository);
 
     expect($runner->contexts)->toBe([]);
+});
+
+it('ends a reply the admin stopped as done with the stopped message', function () {
+    fakeReplyRunner([], new ChatCancelledException);
+    $reply = queuedReply($this->admin);
+
+    runReplyJob($reply, replyJobContext($this->platform, $this->admin));
+
+    $reply->refresh();
+
+    expect($reply->status)->toBe(ChatReply::STATUS_DONE)
+        ->and($reply->content)->toBe(trans('ai-agent::app.common.stopped'))
+        ->and($reply->actions['stopped'])->toBeTrue()
+        ->and($reply->error)->toBeNull();
 });

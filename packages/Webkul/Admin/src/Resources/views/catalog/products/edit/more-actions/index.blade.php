@@ -40,6 +40,11 @@
     <script type="module">
         app.component('v-custom-dropdown', {
             template: '#v-custom-dropdown-template',
+            provide() {
+                return {
+                    closeMoreActions: () => this.hideMenu(),
+                };
+            },
             data() {
                 return {
                     isOpen: false,
@@ -51,7 +56,7 @@
                 },
 
                 closeDropdown(event) {
-                    if (!this.$el.contains(event.target)) {
+                    if (! event.composedPath().includes(this.$el)) {
                         this.isOpen = false;
                     }
                 },

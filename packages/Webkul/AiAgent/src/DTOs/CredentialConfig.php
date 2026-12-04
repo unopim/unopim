@@ -2,6 +2,9 @@
 
 namespace Webkul\AiAgent\DTOs;
 
+use Webkul\MagicAI\Enums\AiProvider;
+use Webkul\MagicAI\Models\MagicAIPlatform;
+
 /**
  * Configuration DTO for an AI provider credential.
  * Constructed from the Credential model for type-safe passing
@@ -45,6 +48,21 @@ final readonly class CredentialConfig
             apiKey: (string) ($data['apiKey'] ?? ''),
             model: (string) ($data['model'] ?? ''),
             extras: (array) ($data['extras'] ?? []),
+        );
+    }
+
+    /**
+     * Create from a Magic AI platform, calling the given model.
+     */
+    public static function fromPlatform(MagicAIPlatform $platform, string $model): self
+    {
+        return new self(
+            id: $platform->id,
+            label: (string) $platform->label,
+            provider: (string) $platform->provider,
+            apiUrl: $platform->api_url ?: AiProvider::from($platform->provider)->defaultUrl(),
+            apiKey: (string) $platform->api_key,
+            model: $model,
         );
     }
 }

@@ -12,7 +12,7 @@ use Webkul\MagicAI\Models\MagicAIPlatform;
  * Registration supplies integration points, not permission to access a resource;
  * each extension must authorize its requests.
  *
- * @phpstan-type ProviderOption array{label: string, id?: int, provider?: string, models?: list<string>, is_default?: bool, hide_single_model?: bool}
+ * @phpstan-type ProviderOption array{label: string, id?: int, provider?: string, models?: list<string>, default_model?: string, is_default?: bool, hide_single_model?: bool}
  * @phpstan-type ComposerRegistration array{key: string, component: string, view: string}
  * @phpstan-type CapabilityPresentation array{description?: string, extension_event?: string|null}
  */

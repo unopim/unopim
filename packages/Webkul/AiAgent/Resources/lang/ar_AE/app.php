@@ -25,6 +25,7 @@ return [
         'prompt'         => 'الأوامر',
         'system-prompt'  => 'أوامر النظام',
         'generate'       => 'توليد',
+        'changesets'     => 'تغييرات الذكاء الاصطناعي',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'خطأ غير معروف في واجهة برمجة التطبيقات',
         'connection-verified'           => 'تم التحقق من الاتصال.',
         'operation-completed'           => 'اكتملت العملية.',
+        'stopped'                       => 'تم الإيقاف. لم يتم تنفيذ أي شيء آخر.',
         'ungrounded-product-reply'      => 'لم أتمكن من التأكد من وجود منتج حقيقي لهذا الطلب، لذلك لن أعرض أي منتج. أعطني رمز SKU محددًا أو كلمة مفتاحية وسأجلب التفاصيل الدقيقة من الكتالوج.',
         'image-unavailable'             => '(الصورة غير متاحة)',
         'image-unavailable-with-alt'    => ':alt (الصورة غير متاحة)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'إضافة أصول',
         'generate-btn'            => 'توليد',
         'generating'              => 'جارٍ التوليد…',
+        'cancel'                  => 'إلغاء',
+        'cancelled'               => 'تم الإيقاف. لم يتم إنشاء أي منتج.',
         'credential'              => 'بيانات اعتماد الذكاء الاصطناعي',
+        'platform'                => 'منصة الذكاء الاصطناعي',
+        'select-platform'         => 'أضف منصة ذكاء اصطناعي أولاً ضمن الذكاء السحري > المنصات.',
         'select-credential'       => 'يرجى اختيار بيانات اعتماد الذكاء الاصطناعي أولاً.',
         'success'                 => 'تم توليد المنتج بنجاح!',
         'error-generic'           => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'عرض المنتج',
 
         'validation' => [
-            'images-required'     => 'يرجى رفع صورة واحدة على الأقل.',
-            'image-invalid'       => 'يجب أن يكون كل ملف صورة صالحة (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'يجب أن يكون حجم كل صورة أقل من 10 ميجابايت.',
-            'credential-required' => 'يرجى اختيار بيانات اعتماد الذكاء الاصطناعي.',
-            'unsupported-type'    => '":name" ليس نوع صورة مدعوماً.',
-            'file-too-large'      => '":name" يتجاوز حد 10 ميجابايت.',
+            'platform-required'    => 'يرجى تحديد منصة ذكاء اصطناعي.',
+            'platform-unavailable' => 'منصة الذكاء الاصطناعي المحددة معطّلة أو لا تحتوي على نموذج صالح للاستخدام.',
+            'images-required'      => 'يرجى رفع صورة واحدة على الأقل.',
+            'image-invalid'        => 'يجب أن يكون كل ملف صورة صالحة (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'يجب أن يكون حجم كل صورة أقل من 10 ميجابايت.',
+            'credential-required'  => 'يرجى اختيار بيانات اعتماد الذكاء الاصطناعي.',
+            'unsupported-type'     => '":name" ليس نوع صورة مدعوماً.',
+            'file-too-large'       => '":name" يتجاوز حد 10 ميجابايت.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'بماذا يمكنك مساعدتي في نظام PIM هذا؟',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'تشغيل :tool',
+            'create-product'           => 'إنشاء منتج',
+            'update-product'           => 'تحديث منتج',
+            'delete-products'          => 'حذف المنتجات',
+            'attach-image'             => 'إرفاق صورة',
+            'bulk-edit'                => 'تعديل المنتجات بالجملة',
+            'import-products'          => 'استيراد المنتجات',
+            'manage-associations'      => 'تحديث الارتباطات',
+            'generate-content'         => 'إنشاء محتوى',
+            'generate-image'           => 'إنشاء صورة',
+            'edit-image'               => 'تعديل صورة',
+            'assign-categories'        => 'تعيين الفئات',
+            'create-category'          => 'إنشاء فئة',
+            'update-category'          => 'تحديث فئة',
+            'create-attribute'         => 'إنشاء سمة',
+            'manage-attribute-options' => 'تحديث خيارات السمة',
+            'manage-families'          => 'تحديث العائلات',
+            'manage-users'             => 'تحديث المستخدمين',
+            'manage-roles'             => 'تحديث الأدوار',
+        ],
+
+        'applied'         => 'تم تطبيق :action.',
+        'failed'          => 'فشل :action. لم يتم تغيير أي شيء آخر.',
+        'rejected'        => 'تم رفض :action. لم يتم تغيير أي شيء.',
+        'already-decided' => 'تمت الموافقة على هذا التغيير أو رفضه أو انتهت صلاحيته مسبقًا.',
+        'expired'         => 'انتهت صلاحية هذا التغيير. اطلب من الوكيل مرة أخرى.',
+        'forbidden'       => 'لم تعد لديك صلاحية تطبيق هذا التغيير.',
+        'failed-generic'  => 'تعذر تطبيق التغيير. لم يتم حفظ أي شيء.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'وكيل الذكاء الاصطناعي: :action (المنتجات: :count)',
+        'not-found'        => 'التغيير غير موجود أو تم التراجع عنه مسبقًا.',
+        'not-reversible'   => 'لا توجد قيم سابقة محفوظة لهذا التغيير، لذا لا يمكن التراجع عنه.',
+        'auto-enrichment'  => 'الإثراء التلقائي للمنتج :sku: :fields',
+        'rolled-back'      => 'تم التراجع عن التغيير. تمت استعادة :count منتج.',
+        'system'           => 'النظام',
+
+        'index' => [
+            'title' => 'تغييرات الذكاء الاصطناعي',
+        ],
+
+        'datagrid' => [
+            'id'          => 'المعرّف',
+            'description' => 'التغيير',
+            'source'      => 'المصدر',
+            'user'        => 'بواسطة',
+            'products'    => 'المنتجات',
+            'status'      => 'الحالة',
+            'date'        => 'التاريخ',
+            'undo'        => 'تراجع',
+        ],
+
+        'sources' => [
+            'chat'            => 'محادثة الوكيل',
+            'auto_enrichment' => 'الإثراء التلقائي',
+        ],
+
+        'statuses' => [
+            'applied'     => 'مطبّق',
+            'rolled_back' => 'تم التراجع',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'الإثراء التلقائي بالذكاء الاصطناعي',
+        'applied'          => 'ملأ الذكاء الاصطناعي :count حقل (حقول) في :sku.',
+        'applied-needs'    => 'ملأ الذكاء الاصطناعي :count حقل (حقول) في :sku. لا يزال مطلوباً: :fields.',
+        'failed'           => 'تعذّر على الذكاء الاصطناعي إثراء :sku. تحقق من إعدادات منصة الذكاء الاصطناعي وحاول مرة أخرى.',
+        'budget-exhausted' => 'تم تخطي إثراء :sku بالذكاء الاصطناعي لأن ميزانية الرموز اليومية قد استُنفدت.',
+        'not-enough-data'  => 'لم يكن لدى الذكاء الاصطناعي معلومات كافية عن :sku. أضف اسمًا أو بعض التفاصيل، ثم أنشئ المحتوى من صفحة المنتج.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'جودة الكتالوج: :score/100',
+        'summary'                   => ':count من أصل :total منتج تحتاج إلى اهتمام: :issues.',
+        'families-without-settings' => ':count من عائلات المنتجات ليس لها إعدادات اكتمال.',
+        'issues'                    => [
+            'missing-name'        => ':count بلا اسم',
+            'missing-description' => ':count بلا وصف',
+            'short-description'   => ':count بوصف قصير',
+            'missing-image'       => ':count بلا صورة',
+            'missing-category'    => ':count بلا فئة',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'الموافقة مطلوبة',
+            'reviewed'    => 'تمت مراجعة التغييرات',
+            'hint'        => 'لن يتغير شيء حتى توافق.',
+            'details'     => 'التفاصيل',
+            'approve'     => 'موافقة',
+            'reject'      => 'رفض',
+            'approve-all' => 'الموافقة على الكل (:count)',
+            'applying'    => 'جارٍ التطبيق…',
+            'applied'     => 'تم التطبيق',
+            'rejected'    => 'مرفوض',
+            'failed'      => 'فشل',
+            'expired'     => 'منتهي الصلاحية',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'عمليات مدعومة بالذكاء الاصطناعي',
         'ai-settings'              => 'إعدادات الذكاء الاصطناعي',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (الصورة غير متاحة)',
 
         'retry'                    => 'إعادة المحاولة',
+        'stop'                     => 'إيقاف',
+        'stopping'                 => 'جارٍ الإيقاف…',
+        'retry-wrote-data'         => 'غيّر هذا الرد بيانات الكتالوج. ستؤدي إعادة المحاولة إلى تشغيل الطلب مرة أخرى.',
+        'retry-anyway'             => 'إعادة المحاولة على أي حال',
+        'cancel'                   => 'إلغاء',
+        'disclaimer'               => 'قد يرتكب الذكاء الاصطناعي أخطاء. راجع النتيجة قبل الاستخدام.',
+        'starters'                 => [
+            'title'                => 'جرّب أن تسأل',
+            'missing-descriptions' => 'ابحث عن المنتجات التي ينقصها وصف',
+            'catalog-summary'      => 'لخّص الكتالوج الخاص بي',
+            'no-images'            => 'ما المنتجات التي لا تحتوي على صور؟',
+            'quality-report'       => 'اعرض تقرير جودة البيانات',
+            'improve-description'  => 'حسّن وصف هذا المنتج',
+            'check-product'        => 'تحقق من هذا المنتج بحثًا عن بيانات ناقصة',
+            'similar-products'     => 'ابحث عن منتجات مشابهة لهذا المنتج',
+            'suggest-categories'   => 'اقترح فئات لهذا المنتج',
+        ],
         'copy'                     => 'نسخ',
         'copied'                   => 'تم النسخ',
         'helpful'                  => 'مفيد',

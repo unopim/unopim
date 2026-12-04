@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'System Prompts',
         'generate'       => 'Generate',
+        'changesets'     => 'AI Changes',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Unknown API error',
         'connection-verified'           => 'Connection verified.',
         'operation-completed'           => 'Operation completed.',
+        'stopped'                       => 'Stopped. Nothing else was run.',
         'ungrounded-product-reply'      => 'I couldn\'t confirm a real product for that request, so I\'m not showing one. Give me a specific SKU or a keyword and I\'ll pull the exact details from the catalog.',
         'image-unavailable'             => '(image unavailable)',
         'image-unavailable-with-alt'    => ':alt (image unavailable)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Add Assets',
         'generate-btn'            => 'Generate',
         'generating'              => 'Generating…',
+        'cancel'                  => 'Cancel',
+        'cancelled'               => 'Stopped. No product was created.',
         'credential'              => 'AI Credential',
+        'platform'                => 'AI Platform',
+        'select-platform'         => 'Add an AI platform under Magic AI > Platforms first.',
         'select-credential'       => 'Please select an AI credential first.',
         'success'                 => 'Product generated successfully!',
         'error-generic'           => 'Something went wrong. Please try again.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'View Product',
 
         'validation' => [
-            'images-required'     => 'Please upload at least one image.',
-            'image-invalid'       => 'Each file must be a valid image (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Each image must be under 10 MB.',
-            'credential-required' => 'Please select an AI credential.',
-            'unsupported-type'    => '":name" is not a supported image type.',
-            'file-too-large'      => '":name" exceeds 10 MB limit.',
+            'platform-required'    => 'Select an AI platform.',
+            'platform-unavailable' => 'The selected AI platform is disabled or has no usable model.',
+            'images-required'      => 'Please upload at least one image.',
+            'image-invalid'        => 'Each file must be a valid image (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Each image must be under 10 MB.',
+            'credential-required'  => 'Please select an AI credential.',
+            'unsupported-type'     => '":name" is not a supported image type.',
+            'file-too-large'       => '":name" exceeds 10 MB limit.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'What can you help me with in this PIM system?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Run :tool',
+            'create-product'           => 'Create product',
+            'update-product'           => 'Update product',
+            'delete-products'          => 'Delete products',
+            'attach-image'             => 'Attach image',
+            'bulk-edit'                => 'Bulk edit products',
+            'import-products'          => 'Import products',
+            'manage-associations'      => 'Update associations',
+            'generate-content'         => 'Generate content',
+            'generate-image'           => 'Generate image',
+            'edit-image'               => 'Edit image',
+            'assign-categories'        => 'Assign categories',
+            'create-category'          => 'Create category',
+            'update-category'          => 'Update category',
+            'create-attribute'         => 'Create attribute',
+            'manage-attribute-options' => 'Update attribute options',
+            'manage-families'          => 'Update families',
+            'manage-users'             => 'Update users',
+            'manage-roles'             => 'Update roles',
+        ],
+
+        'applied'         => ':action applied.',
+        'failed'          => ':action failed. Nothing else was changed.',
+        'rejected'        => ':action rejected. Nothing was changed.',
+        'already-decided' => 'This change was already approved, rejected or has expired.',
+        'expired'         => 'This change has expired. Ask the agent again.',
+        'forbidden'       => 'You no longer have permission to apply this change.',
+        'failed-generic'  => 'The change could not be applied. Nothing was saved.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI agent: :action (products: :count)',
+        'not-found'        => 'Change not found or already rolled back.',
+        'not-reversible'   => 'This change has no saved previous values, so it cannot be rolled back.',
+        'auto-enrichment'  => 'Auto-enrichment of :sku: :fields',
+        'rolled-back'      => 'Change undone. :count product(s) restored.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'AI Changes',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Change',
+            'source'      => 'Source',
+            'user'        => 'Made by',
+            'products'    => 'Products',
+            'status'      => 'Status',
+            'date'        => 'Date',
+            'undo'        => 'Undo',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agent chat',
+            'auto_enrichment' => 'Auto-enrichment',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Applied',
+            'rolled_back' => 'Undone',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI auto-enrichment',
+        'applied'          => 'AI filled :count field(s) of :sku.',
+        'applied-needs'    => 'AI filled :count field(s) of :sku. Still needs: :fields.',
+        'failed'           => 'AI could not enrich :sku. Check the AI platform settings and try again.',
+        'budget-exhausted' => 'AI enrichment of :sku was skipped because the daily token budget is used up.',
+        'not-enough-data'  => 'AI had too little to go on for :sku. Add a name or a few details, then generate the content from the product page.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Catalog quality: :score/100',
+        'summary'                   => ':count of :total products need attention: :issues.',
+        'families-without-settings' => ':count product families have no completeness settings.',
+        'issues'                    => [
+            'missing-name'        => ':count missing a name',
+            'missing-description' => ':count missing a description',
+            'short-description'   => ':count with a short description',
+            'missing-image'       => ':count without an image',
+            'missing-category'    => ':count without a category',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Approval needed',
+            'reviewed'    => 'Changes reviewed',
+            'hint'        => 'Nothing changes until you approve.',
+            'details'     => 'Details',
+            'approve'     => 'Approve',
+            'reject'      => 'Reject',
+            'approve-all' => 'Approve all (:count)',
+            'applying'    => 'Applying…',
+            'applied'     => 'Applied',
+            'rejected'    => 'Rejected',
+            'failed'      => 'Failed',
+            'expired'     => 'Expired',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI-powered operations',
         'ai-settings'              => 'AI Settings',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (image unavailable)',
 
         'retry'                    => 'Retry',
+        'stop'                     => 'Stop',
+        'stopping'                 => 'Stopping…',
+        'retry-wrote-data'         => 'This reply changed catalogue data. Retrying runs the request again.',
+        'retry-anyway'             => 'Retry anyway',
+        'cancel'                   => 'Cancel',
+        'disclaimer'               => 'AI can make mistakes. Review before use.',
+        'starters'                 => [
+            'title'                => 'Try asking',
+            'missing-descriptions' => 'Find products missing a description',
+            'catalog-summary'      => 'Summarise my catalogue',
+            'no-images'            => 'Which products have no images?',
+            'quality-report'       => 'Show a data quality report',
+            'improve-description'  => 'Improve this product\'s description',
+            'check-product'        => 'Check this product for missing data',
+            'similar-products'     => 'Find products similar to this one',
+            'suggest-categories'   => 'Suggest categories for this product',
+        ],
         'copy'                     => 'Copy',
         'copied'                   => 'Copied',
         'helpful'                  => 'Helpful',

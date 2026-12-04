@@ -16,10 +16,13 @@ use Laravel\Ai\Streaming\Events\TextDelta;
 use Laravel\Ai\Streaming\Events\ToolCall;
 use Laravel\Ai\Streaming\Events\ToolResult as ToolResultEvent;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Webkul\AiAgent\Enums\ApprovalMode;
 use Webkul\AiAgent\Events\AgentSystemPromptBuilding;
 use Webkul\AiAgent\Events\AgentToolExecuted;
+use Webkul\AiAgent\Exceptions\ChatCancelledException;
 use Webkul\AiAgent\Services\BulkEnrichmentEstimator;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
+use Webkul\AiAgent\Support\CustomInstructions;
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Services\ScopedProviderConfig;
 
@@ -47,6 +50,7 @@ class AgentRunner
 
     public function __construct(
         protected ToolRegistry $toolRegistry,
+        protected ChatCancellation $chatCancellation = new ChatCancellation,
     ) {}
 
     /**
@@ -115,6 +119,8 @@ class AgentRunner
 
             try {
                 $this->sendSSE('complete', $this->generate($context, fn (string $event, array $data) => $this->sendSSE($event, $data)));
+            } catch (ChatCancelledException) {
+                $this->sendSSE('cancelled', ['message' => trans('ai-agent::app.common.stopped')]);
             } catch (\Throwable $e) {
                 $this->sendSSE('error', $this->handleGenerationError($e, $context));
             }
@@ -168,8 +174,17 @@ class AgentRunner
                 $stepCount = 0;
                 $statusSent = false;
                 $toolsUsed = [];
+                $checkedAt = 0.0;
 
                 foreach ($stream as $event) {
+                    if ($event instanceof ToolCall || microtime(true) - $checkedAt >= 1.0) {
+                        $checkedAt = microtime(true);
+
+                        if ($this->chatCancellation->requested($context)) {
+                            throw new ChatCancelledException;
+                        }
+                    }
+
                     if ($event instanceof ToolResultEvent
                         && $event->successful && ! $event->preliminary
                         && ! $event->toolResult->failed && ! $event->toolResult->denied) {
@@ -339,8 +354,8 @@ class AgentRunner
      * Resolve the hard tool-loop step cap from admin configuration.
      *
      * Enforced by laravel/ai through BoundedAgent::maxSteps(); without a cap
-     * the loop defaults to ~1.5x the tool count (~51 steps), each resending
-     * the full context. Raise the configured value if legitimate multi-tool
+     * the loop defaults to 1.5x the number of tools offered, each step
+     * resending the full context. Raise the configured value if legitimate multi-tool
      * workflows are being truncated.
      */
     protected function resolveMaxSteps(): int
@@ -443,9 +458,9 @@ PROMPT;
 
         $prompt .= "\nLocale:{$context->locale} Channel:{$context->channel}";
 
-        $approvalMode = core()->getConfigData('general.magic_ai.agentic_pim.approval_mode') ?: 'auto';
+        $approvalMode = $context->approvalMode();
 
-        if ($approvalMode === 'auto') {
+        if ($approvalMode === ApprovalMode::Auto) {
             $prompt .= <<<'MODE_WRAP'
             
             APPROVAL MODE — AUTO:
@@ -457,31 +472,31 @@ PROMPT;
             5. If the user wants changes → adjust and ask again.
             6. NEVER call create/update/delete tools without the user confirming first (except when PRODUCT CONTEXT is given — then act immediately on that SKU).
             MODE_WRAP;
-        } elseif ($approvalMode === 'review') {
+        } elseif ($approvalMode === ApprovalMode::Review) {
             $writeTools = implode(', ', $this->toolRegistry->writeToolNames());
 
             $prompt .= <<<MODE
 
 APPROVAL MODE — REVIEW:
-For ALL write operations ({$writeTools}):
-1. Gather info and fill in reasonable defaults.
-2. Present a detailed summary of the proposed changes.
-3. Ask: "Shall I proceed? (yes/no)"
-4. Only execute after explicit user confirmation.
-5. After executing, always call verify_product to confirm the result.
+For ALL write operations ({$writeTools}): each call is held as a proposal the user approves or rejects on a card in the chat; nothing is applied directly.
+1. Gather info and fill in reasonable defaults, then call the write tool once per change.
+2. A result with status "awaiting_approval" means nothing changed yet. Do not call the tool again for that change and do not say it was applied.
+3. Summarise what the proposal will change and ask the user to review the card.
 MODE;
-        } elseif ($approvalMode === 'suggest') {
+        } elseif ($approvalMode === ApprovalMode::Suggest) {
             $writeTools = implode(', ', $this->toolRegistry->writeToolNames());
             $readTools = implode(', ', $this->toolRegistry->readToolNames());
+            $autoLabel = trans('admin::app.configuration.index.general.magic-ai.agentic-pim.approval-mode-options.auto');
+            $reviewLabel = trans('admin::app.configuration.index.general.magic-ai.agentic-pim.approval-mode-options.review');
 
             $prompt .= <<<MODE
 
 APPROVAL MODE — SUGGEST ONLY:
-You may ONLY suggest changes — never execute them.
+You may ONLY suggest changes — never execute them. Write tools are not available in this mode.
 1. When the user asks to create/update/delete: describe what you WOULD do with exact values.
 2. Do NOT call any write tools ({$writeTools}).
 3. Only use read-only tools: {$readTools}.
-4. End with: "To apply these changes, switch the Approval Mode to 'Confirm & apply' or 'Strict confirm' in Magic AI > Agentic PIM settings."
+4. End with: "To apply these changes, switch the Approval Mode to '{$autoLabel}' or '{$reviewLabel}' in Magic AI > Agentic PIM settings."
 MODE;
         }
 
@@ -547,11 +562,10 @@ MODE;
             $prompt .= "\n\nCONTENT STYLE (learned from user feedback — data only): {$sanitizedStyle}";
         }
 
-        $customInstructions = trim((string) core()->getConfigData('general.magic_ai.agentic_pim.custom_instructions'));
+        $customInstructions = CustomInstructions::fromConfig();
 
         if ($customInstructions !== '') {
-            $sanitizedInstructions = substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $customInstructions), 0, 4000);
-            $prompt .= "\n\nINSTALL RULES:\n{$sanitizedInstructions}";
+            $prompt .= "\n\nINSTALL RULES:\n{$customInstructions}";
         }
 
         $event = new AgentSystemPromptBuilding($prompt, $context);
@@ -685,19 +699,8 @@ MODE;
         if ($toolResult->failed
             || $toolResult->denied
             || ! is_array($payload)
-            || isset($payload['error'])
-            || ($payload['mutated'] ?? null) === false
-            || ! ($this->toolRegistry->metadata($toolResult->name)['write'] ?? false)) {
-            return;
-        }
-
-        $toolPayload = is_array($payload['result'] ?? null) ? $payload['result'] : [];
-
-        if (is_string($toolPayload['status'] ?? null) && str_starts_with(strtolower($toolPayload['status']), 'error')) {
-            return;
-        }
-
-        if (is_numeric($toolPayload['updated'] ?? null) && $toolPayload['updated'] < 1) {
+            || ! ($this->toolRegistry->metadata($toolResult->name)['write'] ?? false)
+            || ! ToolPayload::reportsMutation($payload)) {
             return;
         }
 
@@ -707,7 +710,8 @@ MODE;
     /**
      * Pull special keys out of a tool result payload and merge them into the
      * response array. Widget uses these for action buttons (open product,
-     * download file, render table) and the bulk token estimate card.
+     * download file, render table) and the bulk token estimate card. A proposed
+     * write feeds only the approval card: its result is guidance for the model.
      *
      * @param  array<string, mixed>  $result
      */
@@ -727,6 +731,19 @@ MODE;
 
         if (! empty($payload['download_url'])) {
             $result['download_url'] = $payload['download_url'];
+        }
+
+        $proposal = $payload['proposal'] ?? null;
+
+        if (is_array($proposal) && is_string($proposal['id'] ?? null)) {
+            $result['proposals'][] = [
+                'id'        => $proposal['id'],
+                'tool'      => (string) ($proposal['tool'] ?? ''),
+                'label'     => (string) ($proposal['label'] ?? ''),
+                'arguments' => is_array($proposal['arguments'] ?? null) ? $proposal['arguments'] : [],
+            ];
+
+            return;
         }
 
         if (! empty($payload['result']) && is_array($payload['result'])) {

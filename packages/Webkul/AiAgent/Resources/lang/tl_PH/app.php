@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Mga Prompt',
         'system-prompt'  => 'Mga System Prompt',
         'generate'       => 'Bumuo',
+        'changesets'     => 'Mga Pagbabago ng AI',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Hindi kilalang API error',
         'connection-verified'           => 'Na-verify ang koneksyon.',
         'operation-completed'           => 'Tapos na ang operasyon.',
+        'stopped'                       => 'Inihinto. Wala nang iba pang pinatakbo.',
         'ungrounded-product-reply'      => 'Hindi ko makumpirma ang isang totoong produkto para sa kahilingang iyon, kaya hindi ako magpapakita ng anuman. Bigyan mo ako ng tiyak na SKU o keyword at kukunin ko ang eksaktong detalye mula sa catalog.',
         'image-unavailable'             => '(hindi available ang larawan)',
         'image-unavailable-with-alt'    => ':alt (hindi available ang larawan)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Magdagdag ng Mga Asset',
         'generate-btn'            => 'Bumuo',
         'generating'              => 'Bumubuo…',
+        'cancel'                  => 'Kanselahin',
+        'cancelled'               => 'Itinigil. Walang nalikhang produkto.',
         'credential'              => 'Kredensyal ng AI',
+        'platform'                => 'AI Platform',
+        'select-platform'         => 'Magdagdag muna ng AI platform sa Mahiwagang AI > Mga Plataporma.',
         'select-credential'       => 'Pumili muna ng kredensyal ng AI.',
         'success'                 => 'Matagumpay na nabuo ang produkto!',
         'error-generic'           => 'May nangyaring mali. Pakisubukang muli.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Tingnan ang Produkto',
 
         'validation' => [
-            'images-required'     => 'Mag-upload ng kahit isang larawan.',
-            'image-invalid'       => 'Bawat file ay dapat na wastong larawan (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Bawat larawan ay dapat na mas mababa sa 10 MB.',
-            'credential-required' => 'Pumili ng kredensyal ng AI.',
-            'unsupported-type'    => 'Ang ":name" ay hindi suportadong uri ng larawan.',
-            'file-too-large'      => 'Ang ":name" ay lumampas sa 10 MB na limitasyon.',
+            'platform-required'    => 'Pumili ng AI platform.',
+            'platform-unavailable' => 'Naka-disable ang napiling AI platform o walang magagamit na model.',
+            'images-required'      => 'Mag-upload ng kahit isang larawan.',
+            'image-invalid'        => 'Bawat file ay dapat na wastong larawan (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Bawat larawan ay dapat na mas mababa sa 10 MB.',
+            'credential-required'  => 'Pumili ng kredensyal ng AI.',
+            'unsupported-type'     => 'Ang ":name" ay hindi suportadong uri ng larawan.',
+            'file-too-large'       => 'Ang ":name" ay lumampas sa 10 MB na limitasyon.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Ano ang maitutulong mo sa akin sa PIM system na ito?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Patakbuhin ang :tool',
+            'create-product'           => 'Gumawa ng produkto',
+            'update-product'           => 'I-update ang produkto',
+            'delete-products'          => 'Magbura ng mga produkto',
+            'attach-image'             => 'Magkabit ng larawan',
+            'bulk-edit'                => 'Maramihang pag-edit ng mga produkto',
+            'import-products'          => 'Mag-import ng mga produkto',
+            'manage-associations'      => 'I-update ang mga asosasyon',
+            'generate-content'         => 'Gumawa ng nilalaman',
+            'generate-image'           => 'Gumawa ng larawan',
+            'edit-image'               => 'I-edit ang larawan',
+            'assign-categories'        => 'Magtakda ng mga kategorya',
+            'create-category'          => 'Gumawa ng kategorya',
+            'update-category'          => 'I-update ang kategorya',
+            'create-attribute'         => 'Gumawa ng attribute',
+            'manage-attribute-options' => 'I-update ang mga opsyon ng attribute',
+            'manage-families'          => 'I-update ang mga pamilya',
+            'manage-users'             => 'I-update ang mga user',
+            'manage-roles'             => 'I-update ang mga tungkulin',
+        ],
+
+        'applied'         => 'Nailapat ang :action.',
+        'failed'          => 'Nabigo ang :action. Walang ibang binago.',
+        'rejected'        => 'Tinanggihan ang :action. Walang binago.',
+        'already-decided' => 'Naaprubahan, natanggihan, o nag-expire na ang pagbabagong ito.',
+        'expired'         => 'Nag-expire na ang pagbabagong ito. Magtanong muli sa ahente.',
+        'forbidden'       => 'Wala ka nang pahintulot na ilapat ang pagbabagong ito.',
+        'failed-generic'  => 'Hindi mailapat ang pagbabago. Walang na-save.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI agent: :action (mga produkto: :count)',
+        'not-found'        => 'Hindi nahanap ang pagbabago o naibalik na ito.',
+        'not-reversible'   => 'Walang naka-save na dating halaga ang pagbabagong ito, kaya hindi ito maibabalik.',
+        'auto-enrichment'  => 'Awtomatikong pagpapayaman ng :sku: :fields',
+        'rolled-back'      => 'Na-undo ang pagbabago. :count produkto ang naibalik.',
+        'system'           => 'Sistema',
+
+        'index' => [
+            'title' => 'Mga Pagbabago ng AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Pagbabago',
+            'source'      => 'Pinagmulan',
+            'user'        => 'Ginawa ni',
+            'products'    => 'Mga Produkto',
+            'status'      => 'Katayuan',
+            'date'        => 'Petsa',
+            'undo'        => 'I-undo',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat ng ahente',
+            'auto_enrichment' => 'Awtomatikong pagpapayaman',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Naipatupad',
+            'rolled_back' => 'Na-undo',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Awtomatikong pagpapayaman ng AI',
+        'applied'          => 'Napunan ng AI ang :count field ng :sku.',
+        'applied-needs'    => 'Napunan ng AI ang :count field ng :sku. Kailangan pa rin ang: :fields.',
+        'failed'           => 'Hindi napayaman ng AI ang :sku. Suriin ang mga setting ng AI platform at subukan muli.',
+        'budget-exhausted' => 'Nilaktawan ang pagpapayaman ng AI sa :sku dahil naubos na ang pang-araw-araw na token budget.',
+        'not-enough-data'  => 'Kulang ang impormasyon ng AI para sa :sku. Magdagdag ng pangalan o ilang detalye, pagkatapos ay gumawa ng nilalaman mula sa pahina ng produkto.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Kalidad ng catalog: :score/100',
+        'summary'                   => 'May :count sa :total produkto na nangangailangan ng pansin: :issues.',
+        'families-without-settings' => 'Walang setting ng pagkakumpleto ang :count product family.',
+        'issues'                    => [
+            'missing-name'        => ':count na walang pangalan',
+            'missing-description' => ':count na walang paglalarawan',
+            'short-description'   => ':count na may maikling paglalarawan',
+            'missing-image'       => ':count na walang larawan',
+            'missing-category'    => ':count na walang kategorya',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Kailangan ng pag-apruba',
+            'reviewed'    => 'Nasuri na ang mga pagbabago',
+            'hint'        => 'Walang magbabago hangga\'t hindi ka nag-aapruba.',
+            'details'     => 'Mga detalye',
+            'approve'     => 'Aprubahan',
+            'reject'      => 'Tanggihan',
+            'approve-all' => 'Aprubahan lahat (:count)',
+            'applying'    => 'Inilalapat…',
+            'applied'     => 'Nailapat',
+            'rejected'    => 'Tinanggihan',
+            'failed'      => 'Nabigo',
+            'expired'     => 'Nag-expire',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'Mga operasyong pinapagana ng AI',
         'ai-settings'              => 'Mga Setting ng AI',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (hindi available ang larawan)',
 
         'retry'                    => 'Subukang muli',
+        'stop'                     => 'Ihinto',
+        'stopping'                 => 'Inihihinto…',
+        'retry-wrote-data'         => 'Binago ng sagot na ito ang data ng katalogo. Ipapatakbo muli ang kahilingan kapag nag-retry.',
+        'retry-anyway'             => 'Subukan pa rin',
+        'cancel'                   => 'Kanselahin',
+        'disclaimer'               => 'Maaaring magkamali ang AI. Suriin bago gamitin.',
+        'starters'                 => [
+            'title'                => 'Subukang magtanong',
+            'missing-descriptions' => 'Hanapin ang mga produktong walang paglalarawan',
+            'catalog-summary'      => 'Ibuod ang aking katalogo',
+            'no-images'            => 'Aling mga produkto ang walang larawan?',
+            'quality-report'       => 'Magpakita ng ulat sa kalidad ng data',
+            'improve-description'  => 'Pagandahin ang paglalarawan ng produktong ito',
+            'check-product'        => 'Suriin kung may kulang na data ang produktong ito',
+            'similar-products'     => 'Humanap ng mga produktong katulad nito',
+            'suggest-categories'   => 'Magmungkahi ng mga kategorya para sa produktong ito',
+        ],
         'copy'                     => 'Kopyahin',
         'copied'                   => 'Nakopya',
         'helpful'                  => 'Nakakatulong',

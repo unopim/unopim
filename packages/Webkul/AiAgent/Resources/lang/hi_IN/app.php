@@ -25,6 +25,7 @@ return [
         'prompt'         => 'प्रॉम्प्ट',
         'system-prompt'  => 'सिस्टम प्रॉम्प्ट',
         'generate'       => 'उत्पन्न करें',
+        'changesets'     => 'AI परिवर्तन',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'अज्ञात API त्रुटि',
         'connection-verified'           => 'कनेक्शन सत्यापित हुआ।',
         'operation-completed'           => 'कार्य पूर्ण हुआ।',
+        'stopped'                       => 'रोक दिया गया। इसके बाद कुछ और नहीं चलाया गया।',
         'ungrounded-product-reply'      => 'मैं इस अनुरोध के लिए किसी वास्तविक उत्पाद की पुष्टि नहीं कर सका, इसलिए मैं कोई उत्पाद नहीं दिखा रहा हूँ। मुझे कोई विशिष्ट SKU या कीवर्ड दें और मैं कैटलॉग से सटीक विवरण ले आऊँगा।',
         'image-unavailable'             => '(छवि उपलब्ध नहीं है)',
         'image-unavailable-with-alt'    => ':alt (छवि उपलब्ध नहीं है)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'संसाधन जोड़ें',
         'generate-btn'            => 'उत्पन्न करें',
         'generating'              => 'उत्पन्न हो रहा है…',
+        'cancel'                  => 'रद्द करें',
+        'cancelled'               => 'रोक दिया गया। कोई उत्पाद नहीं बनाया गया।',
         'credential'              => 'AI प्रमाणपत्र',
+        'platform'                => 'AI प्लेटफ़ॉर्म',
+        'select-platform'         => 'पहले मैजिक AI > प्लेटफ़ॉर्म के अंतर्गत एक AI प्लेटफ़ॉर्म जोड़ें।',
         'select-credential'       => 'कृपया पहले एक AI प्रमाणपत्र चुनें।',
         'success'                 => 'उत्पाद सफलतापूर्वक उत्पन्न किया गया!',
         'error-generic'           => 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'उत्पाद देखें',
 
         'validation' => [
-            'images-required'     => 'कृपया कम से कम एक छवि अपलोड करें।',
-            'image-invalid'       => 'प्रत्येक फ़ाइल एक मान्य छवि (JPG, PNG, WebP, GIF) होनी चाहिए।',
-            'image-too-large'     => 'प्रत्येक छवि 10 MB से कम होनी चाहिए।',
-            'credential-required' => 'कृपया एक AI प्रमाणपत्र चुनें।',
-            'unsupported-type'    => '":name" एक समर्थित छवि प्रकार नहीं है।',
-            'file-too-large'      => '":name" 10 MB की सीमा से अधिक है।',
+            'platform-required'    => 'कृपया एक AI प्लेटफ़ॉर्म चुनें।',
+            'platform-unavailable' => 'चुना गया AI प्लेटफ़ॉर्म अक्षम है या उसमें कोई उपयोग योग्य मॉडल नहीं है।',
+            'images-required'      => 'कृपया कम से कम एक छवि अपलोड करें।',
+            'image-invalid'        => 'प्रत्येक फ़ाइल एक मान्य छवि (JPG, PNG, WebP, GIF) होनी चाहिए।',
+            'image-too-large'      => 'प्रत्येक छवि 10 MB से कम होनी चाहिए।',
+            'credential-required'  => 'कृपया एक AI प्रमाणपत्र चुनें।',
+            'unsupported-type'     => '":name" एक समर्थित छवि प्रकार नहीं है।',
+            'file-too-large'       => '":name" 10 MB की सीमा से अधिक है।',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'इस PIM सिस्टम में आप मेरी किस प्रकार सहायता कर सकते हैं?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => ':tool चलाएँ',
+            'create-product'           => 'उत्पाद बनाएँ',
+            'update-product'           => 'उत्पाद अपडेट करें',
+            'delete-products'          => 'उत्पाद हटाएँ',
+            'attach-image'             => 'छवि संलग्न करें',
+            'bulk-edit'                => 'उत्पाद बल्क संपादन',
+            'import-products'          => 'उत्पाद आयात करें',
+            'manage-associations'      => 'संबंध अपडेट करें',
+            'generate-content'         => 'सामग्री जनरेट करें',
+            'generate-image'           => 'छवि जनरेट करें',
+            'edit-image'               => 'छवि संपादित करें',
+            'assign-categories'        => 'श्रेणियाँ असाइन करें',
+            'create-category'          => 'श्रेणी बनाएँ',
+            'update-category'          => 'श्रेणी अपडेट करें',
+            'create-attribute'         => 'एट्रिब्यूट बनाएँ',
+            'manage-attribute-options' => 'एट्रिब्यूट विकल्प अपडेट करें',
+            'manage-families'          => 'परिवार अपडेट करें',
+            'manage-users'             => 'उपयोगकर्ता अपडेट करें',
+            'manage-roles'             => 'भूमिकाएँ अपडेट करें',
+        ],
+
+        'applied'         => ':action लागू किया गया।',
+        'failed'          => ':action विफल रहा। और कुछ नहीं बदला गया।',
+        'rejected'        => ':action अस्वीकृत। कुछ भी नहीं बदला गया।',
+        'already-decided' => 'यह परिवर्तन पहले ही स्वीकृत, अस्वीकृत या समाप्त हो चुका है।',
+        'expired'         => 'यह परिवर्तन समाप्त हो चुका है। एजेंट से दोबारा कहें।',
+        'forbidden'       => 'अब आपके पास यह परिवर्तन लागू करने की अनुमति नहीं है।',
+        'failed-generic'  => 'परिवर्तन लागू नहीं किया जा सका। कुछ भी सहेजा नहीं गया।',
+    ],
+
+    'changesets' => [
+        'chat-description'  => 'AI एजेंट: :action (उत्पाद: :count)',
+        'not-found'         => 'परिवर्तन नहीं मिला या पहले ही वापस लिया जा चुका है।',
+        'not-reversible'    => 'इस परिवर्तन के पिछले मान सहेजे नहीं गए हैं, इसलिए इसे वापस नहीं लिया जा सकता।',
+        'auto-enrichment'   => 'उत्पाद :sku का स्वचालित संवर्धन: :fields',
+        'rolled-back'       => 'बदलाव पूर्ववत किया गया। :count उत्पाद पुनर्स्थापित किए गए।',
+        'system'            => 'सिस्टम',
+
+        'index' => [
+            'title' => 'AI परिवर्तन',
+        ],
+
+        'datagrid' => [
+            'id'          => 'आईडी',
+            'description' => 'बदलाव',
+            'source'      => 'स्रोत',
+            'user'        => 'किसने किया',
+            'products'    => 'उत्पाद',
+            'status'      => 'स्थिति',
+            'date'        => 'तारीख',
+            'undo'        => 'पूर्ववत करें',
+        ],
+
+        'sources' => [
+            'chat'            => 'एजेंट चैट',
+            'auto_enrichment' => 'स्वचालित संवर्धन',
+        ],
+
+        'statuses' => [
+            'applied'     => 'लागू किया गया',
+            'rolled_back' => 'पूर्ववत किया गया',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI स्वचालित संवर्धन',
+        'applied'          => 'AI ने :sku के :count फ़ील्ड भरे।',
+        'applied-needs'    => 'AI ने :sku के :count फ़ील्ड भरे। अभी भी आवश्यक: :fields।',
+        'failed'           => 'AI :sku को समृद्ध नहीं कर सका। AI प्लेटफ़ॉर्म की सेटिंग जाँचें और फिर प्रयास करें।',
+        'budget-exhausted' => 'दैनिक टोकन बजट समाप्त हो जाने के कारण :sku का AI संवर्धन छोड़ दिया गया।',
+        'not-enough-data'  => ':sku के लिए AI के पास बहुत कम जानकारी थी। कोई नाम या कुछ विवरण जोड़ें, फिर उत्पाद पेज से सामग्री बनाएं।',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'कैटलॉग की गुणवत्ता: :score/100',
+        'summary'                   => ':total में से :count उत्पादों पर ध्यान देने की आवश्यकता है: :issues।',
+        'families-without-settings' => ':count उत्पाद परिवारों में पूर्णता सेटिंग नहीं हैं।',
+        'issues'                    => [
+            'missing-name'        => ':count में नाम नहीं है',
+            'missing-description' => ':count में विवरण नहीं है',
+            'short-description'   => ':count में विवरण छोटा है',
+            'missing-image'       => ':count में छवि नहीं है',
+            'missing-category'    => ':count में श्रेणी नहीं है',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'अनुमोदन आवश्यक',
+            'reviewed'    => 'बदलावों की समीक्षा हो गई',
+            'hint'        => 'आपके स्वीकृत करने तक कुछ नहीं बदलेगा।',
+            'details'     => 'विवरण',
+            'approve'     => 'स्वीकृत करें',
+            'reject'      => 'अस्वीकृत करें',
+            'approve-all' => 'सभी स्वीकृत करें (:count)',
+            'applying'    => 'लागू किया जा रहा है…',
+            'applied'     => 'लागू किया गया',
+            'rejected'    => 'अस्वीकृत',
+            'failed'      => 'विफल',
+            'expired'     => 'समाप्त',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI-संचालित संचालन',
         'ai-settings'              => 'AI सेटिंग्स',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (छवि उपलब्ध नहीं है)',
 
         'retry'                    => 'पुनः प्रयास करें',
+        'stop'                     => 'रोकें',
+        'stopping'                 => 'रोका जा रहा है…',
+        'retry-wrote-data'         => 'इस उत्तर ने कैटलॉग डेटा बदला है। पुनः प्रयास करने पर अनुरोध फिर से चलेगा।',
+        'retry-anyway'             => 'फिर भी पुनः प्रयास करें',
+        'cancel'                   => 'रद्द करें',
+        'disclaimer'               => 'AI से गलतियाँ हो सकती हैं। उपयोग से पहले जाँच लें।',
+        'starters'                 => [
+            'title'                 => 'पूछकर देखें',
+            'missing-descriptions'  => 'विवरण रहित उत्पाद खोजें',
+            'catalog-summary'       => 'मेरे कैटलॉग का सारांश दें',
+            'no-images'             => 'किन उत्पादों में छवियाँ नहीं हैं?',
+            'quality-report'        => 'डेटा गुणवत्ता रिपोर्ट दिखाएँ',
+            'improve-description'   => 'इस उत्पाद का विवरण बेहतर करें',
+            'check-product'         => 'इस उत्पाद में गायब डेटा जाँचें',
+            'similar-products'      => 'इसके जैसे उत्पाद खोजें',
+            'suggest-categories'    => 'इस उत्पाद के लिए श्रेणियाँ सुझाएँ',
+        ],
         'copy'                     => 'कॉपी करें',
         'copied'                   => 'कॉपी हो गया',
         'helpful'                  => 'सहायक',

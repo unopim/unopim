@@ -25,6 +25,7 @@ return [
         'prompt'         => '프롬프트',
         'system-prompt'  => '시스템 프롬프트',
         'generate'       => '생성',
+        'changesets'     => 'AI 변경 사항',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => '알 수 없는 API 오류',
         'connection-verified'           => '연결이 확인되었습니다.',
         'operation-completed'           => '작업이 완료되었습니다.',
+        'stopped'                       => '중지되었습니다. 더 이상 실행된 작업이 없습니다.',
         'ungrounded-product-reply'      => '이 요청에 해당하는 실제 상품을 확인할 수 없어 상품을 표시하지 않습니다. 특정 SKU나 키워드를 알려주시면 카탈로그에서 정확한 정보를 가져오겠습니다.',
         'image-unavailable'             => '(이미지를 사용할 수 없음)',
         'image-unavailable-with-alt'    => ':alt (이미지를 사용할 수 없음)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => '에셋 추가',
         'generate-btn'            => '생성',
         'generating'              => '생성 중…',
+        'cancel'                  => '취소',
+        'cancelled'               => '중지되었습니다. 상품이 생성되지 않았습니다.',
         'credential'              => 'AI 자격 증명',
+        'platform'                => 'AI 플랫폼',
+        'select-platform'         => '먼저 매직 AI > 플랫폼에서 AI 플랫폼을 추가하세요.',
         'select-credential'       => '먼저 AI 자격 증명을 선택해 주세요.',
         'success'                 => '제품이 성공적으로 생성되었습니다!',
         'error-generic'           => '문제가 발생했습니다. 다시 시도해 주세요.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => '제품 보기',
 
         'validation' => [
-            'images-required'     => '최소 하나의 이미지를 업로드해 주세요.',
-            'image-invalid'       => '각 파일은 유효한 이미지여야 합니다 (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => '각 이미지는 10 MB 이하여야 합니다.',
-            'credential-required' => 'AI 자격 증명을 선택해 주세요.',
-            'unsupported-type'    => '":name"은(는) 지원되지 않는 이미지 유형입니다.',
-            'file-too-large'      => '":name"이(가) 10 MB 제한을 초과합니다.',
+            'platform-required'    => 'AI 플랫폼을 선택하세요.',
+            'platform-unavailable' => '선택한 AI 플랫폼이 비활성화되었거나 사용할 수 있는 모델이 없습니다.',
+            'images-required'      => '최소 하나의 이미지를 업로드해 주세요.',
+            'image-invalid'        => '각 파일은 유효한 이미지여야 합니다 (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => '각 이미지는 10 MB 이하여야 합니다.',
+            'credential-required'  => 'AI 자격 증명을 선택해 주세요.',
+            'unsupported-type'     => '":name"은(는) 지원되지 않는 이미지 유형입니다.',
+            'file-too-large'       => '":name"이(가) 10 MB 제한을 초과합니다.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => '이 PIM 시스템에서 무엇을 도와줄 수 있나요?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => ':tool 실행',
+            'create-product'           => '상품 생성',
+            'update-product'           => '상품 업데이트',
+            'delete-products'          => '상품 삭제',
+            'attach-image'             => '이미지 첨부',
+            'bulk-edit'                => '상품 일괄 편집',
+            'import-products'          => '상품 가져오기',
+            'manage-associations'      => '연관 관계 업데이트',
+            'generate-content'         => '콘텐츠 생성',
+            'generate-image'           => '이미지 생성',
+            'edit-image'               => '이미지 편집',
+            'assign-categories'        => '카테고리 지정',
+            'create-category'          => '카테고리 생성',
+            'update-category'          => '카테고리 업데이트',
+            'create-attribute'         => '속성 생성',
+            'manage-attribute-options' => '속성 옵션 업데이트',
+            'manage-families'          => '패밀리 업데이트',
+            'manage-users'             => '사용자 업데이트',
+            'manage-roles'             => '역할 업데이트',
+        ],
+
+        'applied'         => ':action이(가) 적용되었습니다.',
+        'failed'          => ':action 작업에 실패했습니다. 다른 항목은 변경되지 않았습니다.',
+        'rejected'        => ':action이(가) 거부되었습니다. 변경된 항목이 없습니다.',
+        'already-decided' => '이 변경 사항은 이미 승인 또는 거부되었거나 만료되었습니다.',
+        'expired'         => '이 변경 사항이 만료되었습니다. 에이전트에게 다시 요청하세요.',
+        'forbidden'       => '이 변경 사항을 적용할 권한이 더 이상 없습니다.',
+        'failed-generic'  => '변경 사항을 적용할 수 없습니다. 저장된 내용이 없습니다.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI 에이전트: :action (상품: :count)',
+        'not-found'        => '변경 사항을 찾을 수 없거나 이미 롤백되었습니다.',
+        'not-reversible'   => '이 변경 사항에는 저장된 이전 값이 없어 롤백할 수 없습니다.',
+        'auto-enrichment'  => ':sku 자동 보강: :fields',
+        'rolled-back'      => '변경 사항을 되돌렸습니다. 제품 :count개가 복원되었습니다.',
+        'system'           => '시스템',
+
+        'index' => [
+            'title' => 'AI 변경 사항',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => '변경 사항',
+            'source'      => '소스',
+            'user'        => '작업자',
+            'products'    => '제품',
+            'status'      => '상태',
+            'date'        => '날짜',
+            'undo'        => '실행 취소',
+        ],
+
+        'sources' => [
+            'chat'            => '에이전트 채팅',
+            'auto_enrichment' => '자동 보강',
+        ],
+
+        'statuses' => [
+            'applied'     => '적용됨',
+            'rolled_back' => '되돌림',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI 자동 보강',
+        'applied'          => 'AI가 :sku의 필드 :count개를 채웠습니다.',
+        'applied-needs'    => 'AI가 :sku의 필드 :count개를 채웠습니다. 아직 필요한 항목: :fields.',
+        'failed'           => 'AI가 :sku을(를) 보강하지 못했습니다. AI 플랫폼 설정을 확인한 후 다시 시도하세요.',
+        'budget-exhausted' => '일일 토큰 예산을 모두 사용하여 :sku의 AI 보강을 건너뛰었습니다.',
+        'not-enough-data'  => ':sku에 대한 정보가 너무 적어 AI가 내용을 만들 수 없었습니다. 이름이나 몇 가지 세부 정보를 추가한 뒤 상품 페이지에서 콘텐츠를 생성하세요.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => '카탈로그 품질: :score/100',
+        'summary'                   => '전체 :total개 상품 중 :count개에 확인이 필요합니다: :issues.',
+        'families-without-settings' => '상품 패밀리 :count개에 완성도 설정이 없습니다.',
+        'issues'                    => [
+            'missing-name'        => '이름 없음 :count개',
+            'missing-description' => '설명 없음 :count개',
+            'short-description'   => '설명이 짧음 :count개',
+            'missing-image'       => '이미지 없음 :count개',
+            'missing-category'    => '카테고리 없음 :count개',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => '승인 필요',
+            'reviewed'    => '변경 사항 검토 완료',
+            'hint'        => '승인하기 전에는 아무것도 변경되지 않습니다.',
+            'details'     => '세부 정보',
+            'approve'     => '승인',
+            'reject'      => '거부',
+            'approve-all' => '모두 승인 (:count)',
+            'applying'    => '적용 중…',
+            'applied'     => '적용됨',
+            'rejected'    => '거부됨',
+            'failed'      => '실패',
+            'expired'     => '만료됨',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI 기반 운영',
         'ai-settings'              => 'AI 설정',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (이미지를 사용할 수 없음)',
 
         'retry'                    => '다시 시도',
+        'stop'                     => '중지',
+        'stopping'                 => '중지하는 중…',
+        'retry-wrote-data'         => '이 답변으로 카탈로그 데이터가 변경되었습니다. 다시 시도하면 요청이 다시 실행됩니다.',
+        'retry-anyway'             => '그래도 다시 시도',
+        'cancel'                   => '취소',
+        'disclaimer'               => 'AI는 실수할 수 있습니다. 사용하기 전에 검토하세요.',
+        'starters'                 => [
+            'title'                => '이렇게 물어보세요',
+            'missing-descriptions' => '설명이 없는 상품 찾기',
+            'catalog-summary'      => '내 카탈로그 요약',
+            'no-images'            => '이미지가 없는 상품은?',
+            'quality-report'       => '데이터 품질 보고서 보기',
+            'improve-description'  => '이 상품의 설명 개선',
+            'check-product'        => '이 상품의 누락된 데이터 확인',
+            'similar-products'     => '이 상품과 비슷한 상품 찾기',
+            'suggest-categories'   => '이 상품의 카테고리 추천',
+        ],
         'copy'                     => '복사',
         'copied'                   => '복사됨',
         'helpful'                  => '도움이 됨',

@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+
 /**
  * Build the shared configuration form payload for one `general.magic_ai` section.
  *
@@ -96,13 +98,18 @@ it('keeps the magic ai save scoped to the magic ai group', function () {
         'ai-agent.general',
     ]);
 
+    $debugRows = fn () => DB::table('core_config')
+        ->where('code', 'general.debug.settings.enabled')
+        ->orderBy('id')
+        ->get(['id', 'value', 'updated_at']);
+
+    $before = $debugRows();
+
     $payload = magicAiConfigPayload('settings', ['enabled' => '1']);
-    $payload['general']['debug'] = ['settings' => ['enabled' => '1']];
+    $payload['general']['debug'] = ['settings' => ['enabled' => $before->first()?->value === '1' ? '0' : '1']];
 
     $this->post(route('admin.magic_ai.settings.store'), $payload)
         ->assertRedirect();
 
-    $this->assertDatabaseMissing('core_config', [
-        'code' => 'general.debug.settings.enabled',
-    ]);
+    expect($debugRows())->toEqual($before);
 });

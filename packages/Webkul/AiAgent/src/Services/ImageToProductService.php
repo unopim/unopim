@@ -3,8 +3,11 @@
 namespace Webkul\AiAgent\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Webkul\AiAgent\Chat\ChatCancellation;
 use Webkul\AiAgent\DTOs\ImageProductContext;
 use Webkul\AiAgent\Exceptions\ApiException;
+use Webkul\AiAgent\Exceptions\GenerationCancelledException;
 use Webkul\AiAgent\Http\Client\AiApiClient;
 
 /**
@@ -23,6 +26,7 @@ class ImageToProductService
         protected VisionService $visionService,
         protected EnrichmentService $enrichmentService,
         protected ProductWriterService $productWriterService,
+        protected ChatCancellation $chatCancellation,
     ) {}
 
     /**
@@ -36,10 +40,13 @@ class ImageToProductService
      *     channel?: string,
      *     sku?: string,
      *     family?: string,
+     *     user_id?: int,
+     *     request_id?: string|null,
      * }  $options  Optional overrides
      * @return ImageProductContext The fully populated context
      *
      * @throws ApiException
+     * @throws GenerationCancelledException
      * @throws \InvalidArgumentException
      */
     public function execute(
@@ -69,6 +76,8 @@ class ImageToProductService
         // Keep the real stored path (not the data URI)
         $ctx = $ctx->withImagePath($storedPath);
 
+        $this->stopIfCancelled($options, $storedPath);
+
         // 4 — Enrich: fill missing attributes (name, description, SEO, etc.)
         $ctx = $this->enrichmentService->enrich(
             ctx: $ctx,
@@ -77,10 +86,31 @@ class ImageToProductService
             options: $options,
         );
 
+        $this->stopIfCancelled($options, $storedPath);
+
         // 5 — Write: create the product in Unopim
         $ctx = $this->productWriterService->createProduct($ctx, $options);
 
         return $ctx;
+    }
+
+    /**
+     * End the run before the next AI call or the product write when the admin
+     * stopped it, removing the image that was stored for it.
+     *
+     * @param  array<string, mixed>  $options
+     *
+     * @throws GenerationCancelledException
+     */
+    protected function stopIfCancelled(array $options, string $storedPath): void
+    {
+        if (! $this->chatCancellation->requestedBy($options['user_id'] ?? null, $options['request_id'] ?? null)) {
+            return;
+        }
+
+        File::delete($storedPath);
+
+        throw new GenerationCancelledException;
     }
 
     /**

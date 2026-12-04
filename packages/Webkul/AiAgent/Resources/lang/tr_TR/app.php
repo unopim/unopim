@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Promptlar',
         'system-prompt'  => 'Sistem Promptları',
         'generate'       => 'Oluştur',
+        'changesets'     => 'Yapay Zeka Değişiklikleri',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Bilinmeyen API hatası',
         'connection-verified'           => 'Bağlantı doğrulandı.',
         'operation-completed'           => 'İşlem tamamlandı.',
+        'stopped'                       => 'Durduruldu. Başka hiçbir şey çalıştırılmadı.',
         'ungrounded-product-reply'      => 'Bu istek için gerçek bir ürün doğrulayamadım, bu yüzden ürün göstermiyorum. Belirli bir SKU veya anahtar kelime verin, katalogdan tam ayrıntıları getireyim.',
         'image-unavailable'             => '(görsel kullanılamıyor)',
         'image-unavailable-with-alt'    => ':alt (görsel kullanılamıyor)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Varlık Ekle',
         'generate-btn'            => 'Oluştur',
         'generating'              => 'Oluşturuluyor…',
+        'cancel'                  => 'İptal',
+        'cancelled'               => 'Durduruldu. Hiçbir ürün oluşturulmadı.',
         'credential'              => 'AI Kimlik Bilgisi',
+        'platform'                => 'Yapay Zekâ Platformu',
+        'select-platform'         => 'Önce Sihirli Yapay Zekâ > Platformlar altında bir yapay zekâ platformu ekleyin.',
         'select-credential'       => 'Lütfen önce bir AI kimlik bilgisi seçin.',
         'success'                 => 'Ürün başarıyla oluşturuldu!',
         'error-generic'           => 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Ürünü Görüntüle',
 
         'validation' => [
-            'images-required'     => 'Lütfen en az bir görüntü yükleyin.',
-            'image-invalid'       => 'Her dosya geçerli bir görüntü olmalıdır (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Her görüntü 10 MB altında olmalıdır.',
-            'credential-required' => 'Lütfen bir AI kimlik bilgisi seçin.',
-            'unsupported-type'    => '":name" desteklenen bir görüntü türü değildir.',
-            'file-too-large'      => '":name" 10 MB sınırını aşıyor.',
+            'platform-required'    => 'Bir yapay zekâ platformu seçin.',
+            'platform-unavailable' => 'Seçilen yapay zekâ platformu devre dışı veya kullanılabilir bir modeli yok.',
+            'images-required'      => 'Lütfen en az bir görüntü yükleyin.',
+            'image-invalid'        => 'Her dosya geçerli bir görüntü olmalıdır (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Her görüntü 10 MB altında olmalıdır.',
+            'credential-required'  => 'Lütfen bir AI kimlik bilgisi seçin.',
+            'unsupported-type'     => '":name" desteklenen bir görüntü türü değildir.',
+            'file-too-large'       => '":name" 10 MB sınırını aşıyor.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Bu PIM sisteminde bana ne konularda yardımcı olabilirsiniz?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => ':tool çalıştır',
+            'create-product'           => 'Ürün oluştur',
+            'update-product'           => 'Ürünü güncelle',
+            'delete-products'          => 'Ürünleri sil',
+            'attach-image'             => 'Görsel ekle',
+            'bulk-edit'                => 'Ürünleri toplu düzenle',
+            'import-products'          => 'Ürünleri içe aktar',
+            'manage-associations'      => 'İlişkilendirmeleri güncelle',
+            'generate-content'         => 'İçerik oluştur',
+            'generate-image'           => 'Görsel oluştur',
+            'edit-image'               => 'Görseli düzenle',
+            'assign-categories'        => 'Kategori ata',
+            'create-category'          => 'Kategori oluştur',
+            'update-category'          => 'Kategoriyi güncelle',
+            'create-attribute'         => 'Özellik oluştur',
+            'manage-attribute-options' => 'Özellik seçeneklerini güncelle',
+            'manage-families'          => 'Aileleri güncelle',
+            'manage-users'             => 'Kullanıcıları güncelle',
+            'manage-roles'             => 'Rolleri güncelle',
+        ],
+
+        'applied'         => ':action uygulandı.',
+        'failed'          => ':action başarısız oldu. Başka hiçbir şey değiştirilmedi.',
+        'rejected'        => ':action reddedildi. Hiçbir şey değiştirilmedi.',
+        'already-decided' => 'Bu değişiklik zaten onaylandı, reddedildi veya süresi doldu.',
+        'expired'         => 'Bu değişikliğin süresi doldu. Ajana yeniden sorun.',
+        'forbidden'       => 'Bu değişikliği uygulama yetkiniz artık yok.',
+        'failed-generic'  => 'Değişiklik uygulanamadı. Hiçbir şey kaydedilmedi.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'Yapay zekâ ajanı: :action (ürünler: :count)',
+        'not-found'        => 'Değişiklik bulunamadı veya zaten geri alındı.',
+        'not-reversible'   => 'Bu değişiklik için kayıtlı önceki değerler yok, bu nedenle geri alınamaz.',
+        'auto-enrichment'  => ':sku otomatik zenginleştirme: :fields',
+        'rolled-back'      => 'Değişiklik geri alındı. :count ürün geri yüklendi.',
+        'system'           => 'Sistem',
+
+        'index' => [
+            'title' => 'Yapay Zeka Değişiklikleri',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Değişiklik',
+            'source'      => 'Kaynak',
+            'user'        => 'Yapan',
+            'products'    => 'Ürünler',
+            'status'      => 'Durum',
+            'date'        => 'Tarih',
+            'undo'        => 'Geri al',
+        ],
+
+        'sources' => [
+            'chat'            => 'Ajan sohbeti',
+            'auto_enrichment' => 'Otomatik zenginleştirme',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Uygulandı',
+            'rolled_back' => 'Geri alındı',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Yapay zeka otomatik zenginleştirme',
+        'applied'          => 'Yapay zeka :sku için :count alanı doldurdu.',
+        'applied-needs'    => 'Yapay zeka :sku için :count alanı doldurdu. Hâlâ gerekenler: :fields.',
+        'failed'           => 'Yapay zeka :sku ürününü zenginleştiremedi. Yapay zeka platformu ayarlarını kontrol edip tekrar deneyin.',
+        'budget-exhausted' => 'Günlük token bütçesi tükendiği için :sku ürününün yapay zeka ile zenginleştirilmesi atlandı.',
+        'not-enough-data'  => 'Yapay zekânın :sku hakkında çok az bilgisi vardı. Bir ad veya birkaç ayrıntı ekleyin, ardından içeriği ürün sayfasından oluşturun.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalog kalitesi: :score/100',
+        'summary'                   => ':total ürünün :count tanesi dikkat gerektiriyor: :issues.',
+        'families-without-settings' => ':count ürün ailesinde tamamlanma ayarı yok.',
+        'issues'                    => [
+            'missing-name'        => ':count adı eksik',
+            'missing-description' => ':count açıklaması eksik',
+            'short-description'   => ':count kısa açıklamalı',
+            'missing-image'       => ':count görseli eksik',
+            'missing-category'    => ':count kategorisi eksik',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Onay gerekli',
+            'reviewed'    => 'Değişiklikler incelendi',
+            'hint'        => 'Siz onaylayana kadar hiçbir şey değişmez.',
+            'details'     => 'Ayrıntılar',
+            'approve'     => 'Onayla',
+            'reject'      => 'Reddet',
+            'approve-all' => 'Tümünü onayla (:count)',
+            'applying'    => 'Uygulanıyor…',
+            'applied'     => 'Uygulandı',
+            'rejected'    => 'Reddedildi',
+            'failed'      => 'Başarısız',
+            'expired'     => 'Süresi doldu',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI destekli operasyonlar',
         'ai-settings'              => 'AI Ayarları',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (görsel kullanılamıyor)',
 
         'retry'                    => 'Yeniden dene',
+        'stop'                     => 'Durdur',
+        'stopping'                 => 'Durduruluyor…',
+        'retry-wrote-data'         => 'Bu yanıt katalog verilerini değiştirdi. Yeniden denemek isteği tekrar çalıştırır.',
+        'retry-anyway'             => 'Yine de yeniden dene',
+        'cancel'                   => 'İptal',
+        'disclaimer'               => 'Yapay zeka hata yapabilir. Kullanmadan önce kontrol edin.',
+        'starters'                 => [
+            'title'                => 'Şunu sormayı deneyin',
+            'missing-descriptions' => 'Açıklaması eksik ürünleri bul',
+            'catalog-summary'      => 'Kataloğumu özetle',
+            'no-images'            => 'Hangi ürünlerin görseli yok?',
+            'quality-report'       => 'Veri kalitesi raporu göster',
+            'improve-description'  => 'Bu ürünün açıklamasını iyileştir',
+            'check-product'        => 'Bu ürünü eksik veri açısından kontrol et',
+            'similar-products'     => 'Buna benzer ürünleri bul',
+            'suggest-categories'   => 'Bu ürün için kategori öner',
+        ],
         'copy'                     => 'Kopyala',
         'copied'                   => 'Kopyalandı',
         'helpful'                  => 'Yararlı',

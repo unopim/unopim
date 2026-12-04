@@ -5,6 +5,8 @@ namespace Webkul\AiAgent\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
+use Webkul\AiAgent\Models\Changeset;
+use Webkul\AiAgent\Repositories\ChangesetRepository;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -97,42 +99,60 @@ class DashboardController extends Controller
     }
 
     /**
-     * Rollback a changeset.
+     * Restore the previous values of every product a changeset changed.
+     *
+     * Restoring more than one product needs the bulk edit permission, like the
+     * product mass actions. Products deleted since are skipped.
      */
     public function rollback(int $id): JsonResponse
     {
         abort_unless(bouncer()->hasPermission('catalog.products.edit'), 403, trans('ai-agent::app.common.unauthorized'));
 
-        $changeset = DB::table('ai_agent_changesets')
-            ->where('id', $id)
-            ->where('status', 'applied')
-            ->first();
+        $changesetRepository = resolve(ChangesetRepository::class);
 
-        if (! $changeset) {
-            return new JsonResponse(['error' => 'Changeset not found or already rolled back'], 404);
+        $changeset = $changesetRepository->findApplied($id);
+
+        if (! $changeset instanceof Changeset) {
+            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-found'), 'message' => trans('ai-agent::app.changesets.not-found')], 404);
         }
 
-        $changes = json_decode((string) $changeset->changes, true) ?? [];
+        $targets = $this->rollbackTargets((array) $changeset->getAttribute('changes'));
 
-        // Attempt to rollback product changes
-        $rolledBack = 0;
-        if (! empty($changes['product_id']) && ! empty($changes['previous_values'])) {
-            $repo = resolve(ProductRepository::class);
-            $repo->updateWithValues(['values' => $changes['previous_values']], $changes['product_id']);
-            $rolledBack++;
+        if ($targets === []) {
+            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-reversible'), 'message' => trans('ai-agent::app.changesets.not-reversible')], 422);
         }
 
-        DB::table('ai_agent_changesets')
-            ->where('id', $id)
-            ->update([
-                'status'         => 'rolled_back',
-                'rolled_back_at' => now(),
-                'updated_at'     => now(),
-            ]);
+        if (count($targets) > 1) {
+            abort_unless(bouncer()->hasPermission('catalog.products.bulk_edit'), 403, trans('ai-agent::app.common.unauthorized'));
+        }
+
+        $productRepository = resolve(ProductRepository::class);
+
+        $rolledBack = DB::transaction(function () use ($changesetRepository, $productRepository, $id, $targets): ?int {
+            if (! $changesetRepository->markRolledBack($id)) {
+                return null;
+            }
+
+            $existing = $productRepository->getModel()->newQuery()
+                ->whereIn('id', array_keys($targets))
+                ->pluck('id')
+                ->all();
+
+            foreach ($existing as $productId) {
+                $productRepository->updateWithValues(['values' => $targets[$productId]], $productId);
+            }
+
+            return count($existing);
+        });
+
+        if ($rolledBack === null) {
+            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-found'), 'message' => trans('ai-agent::app.changesets.not-found')], 404);
+        }
 
         return new JsonResponse([
             'rolled_back' => true,
             'affected'    => $rolledBack,
+            'message'     => trans('ai-agent::app.changesets.rolled-back', ['count' => $rolledBack]),
         ]);
     }
 
@@ -173,5 +193,29 @@ class DashboardController extends Controller
             ->update(['status' => 'completed', 'updated_at' => now()]);
 
         return new JsonResponse(['dismissed' => true]);
+    }
+
+    /**
+     * Previous values keyed by product id, from the chat format (`products`) or the
+     * single-product auto-enrichment format (`product_id` + `previous_values`).
+     *
+     * @param  array<string, mixed>  $changes
+     * @return array<int, array<string, mixed>>
+     */
+    protected function rollbackTargets(array $changes): array
+    {
+        $targets = [];
+
+        foreach ((array) ($changes['products'] ?? []) as $product) {
+            if (is_array($product) && isset($product['product_id']) && is_array($product['previous_values'] ?? null)) {
+                $targets[(int) $product['product_id']] = $product['previous_values'];
+            }
+        }
+
+        if (! empty($changes['product_id']) && is_array($changes['previous_values'] ?? null)) {
+            $targets[(int) $changes['product_id']] = $changes['previous_values'];
+        }
+
+        return $targets;
     }
 }

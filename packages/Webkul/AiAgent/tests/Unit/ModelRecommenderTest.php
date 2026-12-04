@@ -423,3 +423,9 @@ it('keeps OCR models out of the recommendation', function () {
     expect(ModelRecommender::recommend(['mistral-ocr-latest', 'mistral-large-latest']))
         ->toBe(['mistral-large-latest']);
 });
+
+it('tries chat models before live voice models when testing text', function () {
+    expect(ModelRecommender::pickTextModel(['gpt-live-1.1', 'gpt-6.2-sol']))->toBe('gpt-6.2-sol')
+        ->and(ModelRecommender::pickTextModel(['gemini-2.5-flash-live', 'gemini-2.5-flash']))->toBe('gemini-2.5-flash')
+        ->and(ModelRecommender::recommend(['gpt-live-1.1', 'gpt-6.2-sol']))->toBe(['gpt-6.2-sol']);
+});

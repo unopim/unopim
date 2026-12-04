@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Systemprompts',
         'generate'       => 'Generieren',
+        'changesets'     => 'KI-Änderungen',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Unbekannter API-Fehler',
         'connection-verified'           => 'Verbindung überprüft.',
         'operation-completed'           => 'Vorgang abgeschlossen.',
+        'stopped'                       => 'Gestoppt. Es wurde nichts weiter ausgeführt.',
         'ungrounded-product-reply'      => 'Ich konnte für diese Anfrage kein tatsächlich vorhandenes Produkt bestätigen, daher zeige ich keines an. Nennen Sie mir eine konkrete SKU oder ein Stichwort, dann rufe ich die genauen Details aus dem Katalog ab.',
         'image-unavailable'             => '(Bild nicht verfügbar)',
         'image-unavailable-with-alt'    => ':alt (Bild nicht verfügbar)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Assets hinzufügen',
         'generate-btn'            => 'Generieren',
         'generating'              => 'Wird generiert…',
+        'cancel'                  => 'Abbrechen',
+        'cancelled'               => 'Gestoppt. Es wurde kein Produkt erstellt.',
         'credential'              => 'AI-Zugangsdaten',
+        'platform'                => 'KI-Plattform',
+        'select-platform'         => 'Fügen Sie zuerst unter Magische KI > Plattformen eine KI-Plattform hinzu.',
         'select-credential'       => 'Bitte wählen Sie zuerst AI-Zugangsdaten aus.',
         'success'                 => 'Produkt erfolgreich generiert!',
         'error-generic'           => 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Produkt anzeigen',
 
         'validation' => [
-            'images-required'     => 'Bitte laden Sie mindestens ein Bild hoch.',
-            'image-invalid'       => 'Jede Datei muss ein gültiges Bild sein (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Jedes Bild muss unter 10 MB groß sein.',
-            'credential-required' => 'Bitte wählen Sie AI-Zugangsdaten aus.',
-            'unsupported-type'    => '":name" ist kein unterstützter Bildtyp.',
-            'file-too-large'      => '":name" überschreitet das Limit von 10 MB.',
+            'platform-required'    => 'Wählen Sie eine KI-Plattform aus.',
+            'platform-unavailable' => 'Die ausgewählte KI-Plattform ist deaktiviert oder hat kein verwendbares Modell.',
+            'images-required'      => 'Bitte laden Sie mindestens ein Bild hoch.',
+            'image-invalid'        => 'Jede Datei muss ein gültiges Bild sein (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Jedes Bild muss unter 10 MB groß sein.',
+            'credential-required'  => 'Bitte wählen Sie AI-Zugangsdaten aus.',
+            'unsupported-type'     => '":name" ist kein unterstützter Bildtyp.',
+            'file-too-large'       => '":name" überschreitet das Limit von 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Wobei können Sie mir in diesem PIM-System helfen?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => ':tool ausführen',
+            'create-product'           => 'Produkt erstellen',
+            'update-product'           => 'Produkt aktualisieren',
+            'delete-products'          => 'Produkte löschen',
+            'attach-image'             => 'Bild anhängen',
+            'bulk-edit'                => 'Produkte massenbearbeiten',
+            'import-products'          => 'Produkte importieren',
+            'manage-associations'      => 'Verknüpfungen aktualisieren',
+            'generate-content'         => 'Inhalt generieren',
+            'generate-image'           => 'Bild generieren',
+            'edit-image'               => 'Bild bearbeiten',
+            'assign-categories'        => 'Kategorien zuweisen',
+            'create-category'          => 'Kategorie erstellen',
+            'update-category'          => 'Kategorie aktualisieren',
+            'create-attribute'         => 'Attribut erstellen',
+            'manage-attribute-options' => 'Attributoptionen aktualisieren',
+            'manage-families'          => 'Familien aktualisieren',
+            'manage-users'             => 'Benutzer aktualisieren',
+            'manage-roles'             => 'Rollen aktualisieren',
+        ],
+
+        'applied'         => ':action angewendet.',
+        'failed'          => ':action fehlgeschlagen. Es wurde nichts weiter geändert.',
+        'rejected'        => ':action abgelehnt. Es wurde nichts geändert.',
+        'already-decided' => 'Diese Änderung wurde bereits genehmigt, abgelehnt oder ist abgelaufen.',
+        'expired'         => 'Diese Änderung ist abgelaufen. Fragen Sie den Agenten erneut.',
+        'forbidden'       => 'Sie haben keine Berechtigung mehr, diese Änderung anzuwenden.',
+        'failed-generic'  => 'Die Änderung konnte nicht angewendet werden. Es wurde nichts gespeichert.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'KI-Agent: :action (Produkte: :count)',
+        'not-found'        => 'Änderung nicht gefunden oder bereits rückgängig gemacht.',
+        'not-reversible'   => 'Für diese Änderung sind keine vorherigen Werte gespeichert, daher kann sie nicht rückgängig gemacht werden.',
+        'auto-enrichment'  => 'Automatische Anreicherung von :sku: :fields',
+        'rolled-back'      => 'Änderung rückgängig gemacht. :count Produkt(e) wiederhergestellt.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'KI-Änderungen',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Änderung',
+            'source'      => 'Quelle',
+            'user'        => 'Durchgeführt von',
+            'products'    => 'Produkte',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Rückgängig',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agent-Chat',
+            'auto_enrichment' => 'Automatische Anreicherung',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Angewendet',
+            'rolled_back' => 'Rückgängig gemacht',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'KI-Auto-Anreicherung',
+        'applied'          => 'Die KI hat :count Feld(er) von :sku ausgefüllt.',
+        'applied-needs'    => 'Die KI hat :count Feld(er) von :sku ausgefüllt. Es fehlt noch: :fields.',
+        'failed'           => 'Die KI konnte :sku nicht anreichern. Prüfen Sie die Einstellungen der KI-Plattform und versuchen Sie es erneut.',
+        'budget-exhausted' => 'Die KI-Anreicherung von :sku wurde übersprungen, weil das tägliche Token-Budget aufgebraucht ist.',
+        'not-enough-data'  => 'Die KI hatte zu wenige Angaben zu :sku. Fügen Sie einen Namen oder einige Details hinzu und erzeugen Sie den Inhalt dann auf der Produktseite.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogqualität: :score/100',
+        'summary'                   => ':count von :total Produkten erfordern Aufmerksamkeit: :issues.',
+        'families-without-settings' => ':count Produktfamilien haben keine Vollständigkeitseinstellungen.',
+        'issues'                    => [
+            'missing-name'        => ':count ohne Namen',
+            'missing-description' => ':count ohne Beschreibung',
+            'short-description'   => ':count mit kurzer Beschreibung',
+            'missing-image'       => ':count ohne Bild',
+            'missing-category'    => ':count ohne Kategorie',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Genehmigung erforderlich',
+            'reviewed'    => 'Änderungen geprüft',
+            'hint'        => 'Nichts ändert sich, bis Sie genehmigen.',
+            'details'     => 'Details',
+            'approve'     => 'Genehmigen',
+            'reject'      => 'Ablehnen',
+            'approve-all' => 'Alle genehmigen (:count)',
+            'applying'    => 'Wird angewendet…',
+            'applied'     => 'Angewendet',
+            'rejected'    => 'Abgelehnt',
+            'failed'      => 'Fehlgeschlagen',
+            'expired'     => 'Abgelaufen',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'KI-gestützte Operationen',
         'ai-settings'              => 'AI-Einstellungen',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (Bild nicht verfügbar)',
 
         'retry'                    => 'Erneut versuchen',
+        'stop'                     => 'Stopp',
+        'stopping'                 => 'Wird gestoppt…',
+        'retry-wrote-data'         => 'Diese Antwort hat Katalogdaten geändert. Bei einem erneuten Versuch wird die Anfrage erneut ausgeführt.',
+        'retry-anyway'             => 'Trotzdem erneut versuchen',
+        'cancel'                   => 'Abbrechen',
+        'disclaimer'               => 'KI kann Fehler machen. Vor der Verwendung prüfen.',
+        'starters'                 => [
+            'title'                => 'Probieren Sie zu fragen',
+            'missing-descriptions' => 'Produkte ohne Beschreibung finden',
+            'catalog-summary'      => 'Meinen Katalog zusammenfassen',
+            'no-images'            => 'Welche Produkte haben keine Bilder?',
+            'quality-report'       => 'Einen Datenqualitätsbericht anzeigen',
+            'improve-description'  => 'Beschreibung dieses Produkts verbessern',
+            'check-product'        => 'Dieses Produkt auf fehlende Daten prüfen',
+            'similar-products'     => 'Produkte finden, die diesem ähneln',
+            'suggest-categories'   => 'Kategorien für dieses Produkt vorschlagen',
+        ],
         'copy'                     => 'Kopieren',
         'copied'                   => 'Kopiert',
         'helpful'                  => 'Hilfreich',

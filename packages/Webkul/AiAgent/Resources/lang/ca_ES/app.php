@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Indicacions',
         'system-prompt'  => 'Indicacions del sistema',
         'generate'       => 'Generar',
+        'changesets'     => 'Canvis d\'IA',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Error desconegut de l\'API',
         'connection-verified'           => 'S\'ha verificat la connexió.',
         'operation-completed'           => 'S\'ha completat l\'operació.',
+        'stopped'                       => 'Aturat. No s\'ha executat res més.',
         'ungrounded-product-reply'      => 'No he pogut confirmar un producte real per a aquesta sol·licitud, així que no en mostro cap. Dona\'m un SKU concret o una paraula clau i obtindré els detalls exactes del catàleg.',
         'image-unavailable'             => '(imatge no disponible)',
         'image-unavailable-with-alt'    => ':alt (imatge no disponible)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Afegir recursos',
         'generate-btn'            => 'Generar',
         'generating'              => 'Generant…',
+        'cancel'                  => 'Cancel·la',
+        'cancelled'               => 'Aturat. No s\'ha creat cap producte.',
         'credential'              => 'Credencial d\'IA',
+        'platform'                => 'Plataforma d\'IA',
+        'select-platform'         => 'Afegiu primer una plataforma d\'IA a IA Màgica > Plataformes.',
         'select-credential'       => 'Si us plau, seleccioneu primer una credencial d\'IA.',
         'success'                 => 'Producte generat correctament!',
         'error-generic'           => 'Alguna cosa ha anat malament. Si us plau, torneu-ho a provar.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Veure producte',
 
         'validation' => [
-            'images-required'     => 'Si us plau, pugeu almenys una imatge.',
-            'image-invalid'       => 'Cada fitxer ha de ser una imatge vàlida (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Cada imatge ha de ser inferior a 10 MB.',
-            'credential-required' => 'Si us plau, seleccioneu una credencial d\'IA.',
-            'unsupported-type'    => '":name" no és un tipus d\'imatge compatible.',
-            'file-too-large'      => '":name" supera el límit de 10 MB.',
+            'platform-required'    => 'Seleccioneu una plataforma d\'IA.',
+            'platform-unavailable' => 'La plataforma d\'IA seleccionada està desactivada o no té cap model utilitzable.',
+            'images-required'      => 'Si us plau, pugeu almenys una imatge.',
+            'image-invalid'        => 'Cada fitxer ha de ser una imatge vàlida (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Cada imatge ha de ser inferior a 10 MB.',
+            'credential-required'  => 'Si us plau, seleccioneu una credencial d\'IA.',
+            'unsupported-type'     => '":name" no és un tipus d\'imatge compatible.',
+            'file-too-large'       => '":name" supera el límit de 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Amb què em podeu ajudar en aquest sistema PIM?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Executa :tool',
+            'create-product'           => 'Crea producte',
+            'update-product'           => 'Actualitza producte',
+            'delete-products'          => 'Elimina productes',
+            'attach-image'             => 'Adjunta imatge',
+            'bulk-edit'                => 'Edició massiva de productes',
+            'import-products'          => 'Importa productes',
+            'manage-associations'      => 'Actualitza associacions',
+            'generate-content'         => 'Genera contingut',
+            'generate-image'           => 'Genera imatge',
+            'edit-image'               => 'Edita imatge',
+            'assign-categories'        => 'Assigna categories',
+            'create-category'          => 'Crea categoria',
+            'update-category'          => 'Actualitza categoria',
+            'create-attribute'         => 'Crea atribut',
+            'manage-attribute-options' => 'Actualitza opcions d\'atribut',
+            'manage-families'          => 'Actualitza famílies',
+            'manage-users'             => 'Actualitza usuaris',
+            'manage-roles'             => 'Actualitza rols',
+        ],
+
+        'applied'         => ':action aplicat.',
+        'failed'          => ':action ha fallat. No s\'ha canviat res més.',
+        'rejected'        => ':action rebutjat. No s\'ha canviat res.',
+        'already-decided' => 'Aquest canvi ja s\'ha aprovat, rebutjat o ha caducat.',
+        'expired'         => 'Aquest canvi ha caducat. Torna-ho a demanar a l\'agent.',
+        'forbidden'       => 'Ja no tens permís per aplicar aquest canvi.',
+        'failed-generic'  => 'No s\'ha pogut aplicar el canvi. No s\'ha desat res.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'Agent d\'IA: :action (productes: :count)',
+        'not-found'        => 'No s\'ha trobat el canvi o ja s\'ha revertit.',
+        'not-reversible'   => 'Aquest canvi no té valors anteriors desats, per tant no es pot revertir.',
+        'auto-enrichment'  => 'Enriquiment automàtic de :sku: :fields',
+        'rolled-back'      => 'Canvi desfet. S\'han restaurat :count producte(s).',
+        'system'           => 'Sistema',
+
+        'index' => [
+            'title' => 'Canvis d\'IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Canvi',
+            'source'      => 'Origen',
+            'user'        => 'Fet per',
+            'products'    => 'Productes',
+            'status'      => 'Estat',
+            'date'        => 'Data',
+            'undo'        => 'Desfés',
+        ],
+
+        'sources' => [
+            'chat'            => 'Xat de l\'agent',
+            'auto_enrichment' => 'Enriquiment automàtic',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Aplicat',
+            'rolled_back' => 'Desfet',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Enriquiment automàtic amb IA',
+        'applied'          => 'La IA ha omplert :count camp(s) de :sku.',
+        'applied-needs'    => 'La IA ha omplert :count camp(s) de :sku. Encara cal: :fields.',
+        'failed'           => 'La IA no ha pogut enriquir :sku. Comprova la configuració de la plataforma d\'IA i torna-ho a provar.',
+        'budget-exhausted' => 'S\'ha omès l\'enriquiment amb IA de :sku perquè s\'ha esgotat el pressupost diari de tokens.',
+        'not-enough-data'  => 'La IA tenia massa poca informació sobre :sku. Afegiu-hi un nom o alguns detalls i genereu el contingut des de la pàgina del producte.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Qualitat del catàleg: :score/100',
+        'summary'                   => ':count de :total productes necessiten atenció: :issues.',
+        'families-without-settings' => ':count famílies de productes no tenen configuració de completesa.',
+        'issues'                    => [
+            'missing-name'        => ':count sense nom',
+            'missing-description' => ':count sense descripció',
+            'short-description'   => ':count amb una descripció curta',
+            'missing-image'       => ':count sense imatge',
+            'missing-category'    => ':count sense categoria',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Cal aprovació',
+            'reviewed'    => 'Canvis revisats',
+            'hint'        => 'No canvia res fins que ho aprovis.',
+            'details'     => 'Detalls',
+            'approve'     => 'Aprova',
+            'reject'      => 'Rebutja',
+            'approve-all' => 'Aprova-ho tot (:count)',
+            'applying'    => 'S\'està aplicant…',
+            'applied'     => 'Aplicat',
+            'rejected'    => 'Rebutjat',
+            'failed'      => 'Ha fallat',
+            'expired'     => 'Caducat',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'Operacions impulsades per IA',
         'ai-settings'              => 'Configuració d\'IA',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (imatge no disponible)',
 
         'retry'                    => 'Torna-ho a provar',
+        'stop'                     => 'Atura',
+        'stopping'                 => 'S\'està aturant…',
+        'retry-wrote-data'         => 'Aquesta resposta ha canviat dades del catàleg. Si ho tornes a provar, la sol·licitud s\'executarà de nou.',
+        'retry-anyway'             => 'Torna-ho a provar igualment',
+        'cancel'                   => 'Cancel·la',
+        'disclaimer'               => 'La IA pot cometre errors. Revisa-ho abans d\'utilitzar-ho.',
+        'starters'                 => [
+            'title'                => 'Prova de preguntar',
+            'missing-descriptions' => 'Troba productes sense descripció',
+            'catalog-summary'      => 'Resumeix el meu catàleg',
+            'no-images'            => 'Quins productes no tenen imatges?',
+            'quality-report'       => 'Mostra un informe de qualitat de dades',
+            'improve-description'  => 'Millora la descripció d\'aquest producte',
+            'check-product'        => 'Comprova si falten dades en aquest producte',
+            'similar-products'     => 'Troba productes similars a aquest',
+            'suggest-categories'   => 'Suggereix categories per a aquest producte',
+        ],
         'copy'                     => 'Copia',
         'copied'                   => 'Copiat',
         'helpful'                  => 'Útil',

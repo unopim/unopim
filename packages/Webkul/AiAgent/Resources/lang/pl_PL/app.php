@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Zapytania',
         'system-prompt'  => 'Zapytania systemowe',
         'generate'       => 'Generuj',
+        'changesets'     => 'Zmiany AI',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Nieznany błąd API',
         'connection-verified'           => 'Połączenie zweryfikowane.',
         'operation-completed'           => 'Operacja zakończona.',
+        'stopped'                       => 'Zatrzymano. Nic więcej nie zostało wykonane.',
         'ungrounded-product-reply'      => 'Nie udało mi się potwierdzić istnienia prawdziwego produktu dla tego zapytania, więc żadnego nie pokazuję. Podaj konkretny SKU lub słowo kluczowe, a pobiorę dokładne dane z katalogu.',
         'image-unavailable'             => '(obraz niedostępny)',
         'image-unavailable-with-alt'    => ':alt (obraz niedostępny)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Dodaj zasoby',
         'generate-btn'            => 'Generuj',
         'generating'              => 'Generowanie…',
+        'cancel'                  => 'Anuluj',
+        'cancelled'               => 'Zatrzymano. Nie utworzono żadnego produktu.',
         'credential'              => 'Poświadczenie AI',
+        'platform'                => 'Platforma AI',
+        'select-platform'         => 'Najpierw dodaj platformę AI w sekcji Magiczna AI > Platformy.',
         'select-credential'       => 'Najpierw wybierz poświadczenie AI.',
         'success'                 => 'Produkt wygenerowany pomyślnie!',
         'error-generic'           => 'Coś poszło nie tak. Spróbuj ponownie.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Zobacz produkt',
 
         'validation' => [
-            'images-required'     => 'Prześlij co najmniej jeden obraz.',
-            'image-invalid'       => 'Każdy plik musi być prawidłowym obrazem (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Każdy obraz musi mieć mniej niż 10 MB.',
-            'credential-required' => 'Wybierz poświadczenie AI.',
-            'unsupported-type'    => '":name" nie jest obsługiwanym typem obrazu.',
-            'file-too-large'      => '":name" przekracza limit 10 MB.',
+            'platform-required'    => 'Wybierz platformę AI.',
+            'platform-unavailable' => 'Wybrana platforma AI jest wyłączona lub nie ma żadnego używalnego modelu.',
+            'images-required'      => 'Prześlij co najmniej jeden obraz.',
+            'image-invalid'        => 'Każdy plik musi być prawidłowym obrazem (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Każdy obraz musi mieć mniej niż 10 MB.',
+            'credential-required'  => 'Wybierz poświadczenie AI.',
+            'unsupported-type'     => '":name" nie jest obsługiwanym typem obrazu.',
+            'file-too-large'       => '":name" przekracza limit 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'W czym możesz mi pomóc w tym systemie PIM?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Uruchom :tool',
+            'create-product'           => 'Utwórz produkt',
+            'update-product'           => 'Zaktualizuj produkt',
+            'delete-products'          => 'Usuń produkty',
+            'attach-image'             => 'Dołącz obraz',
+            'bulk-edit'                => 'Edytuj produkty zbiorczo',
+            'import-products'          => 'Importuj produkty',
+            'manage-associations'      => 'Zaktualizuj powiązania',
+            'generate-content'         => 'Generuj treść',
+            'generate-image'           => 'Generuj obraz',
+            'edit-image'               => 'Edytuj obraz',
+            'assign-categories'        => 'Przypisz kategorie',
+            'create-category'          => 'Utwórz kategorię',
+            'update-category'          => 'Zaktualizuj kategorię',
+            'create-attribute'         => 'Utwórz atrybut',
+            'manage-attribute-options' => 'Zaktualizuj opcje atrybutu',
+            'manage-families'          => 'Zaktualizuj rodziny',
+            'manage-users'             => 'Zaktualizuj użytkowników',
+            'manage-roles'             => 'Zaktualizuj role',
+        ],
+
+        'applied'         => 'Zastosowano: :action.',
+        'failed'          => 'Nie udało się wykonać: :action. Nic innego nie zostało zmienione.',
+        'rejected'        => 'Odrzucono: :action. Nic nie zostało zmienione.',
+        'already-decided' => 'Ta zmiana została już zatwierdzona lub odrzucona albo wygasła.',
+        'expired'         => 'Ta zmiana wygasła. Poproś agenta ponownie.',
+        'forbidden'       => 'Nie masz już uprawnień do zastosowania tej zmiany.',
+        'failed-generic'  => 'Nie udało się zastosować zmiany. Nic nie zostało zapisane.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'Agent AI: :action (produkty: :count)',
+        'not-found'        => 'Nie znaleziono zmiany lub została już cofnięta.',
+        'not-reversible'   => 'Ta zmiana nie ma zapisanych poprzednich wartości, więc nie można jej cofnąć.',
+        'auto-enrichment'  => 'Automatyczne wzbogacanie produktu :sku: :fields',
+        'rolled-back'      => 'Zmianę cofnięto. Przywrócono produkty: :count.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'Zmiany AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Zmiana',
+            'source'      => 'Źródło',
+            'user'        => 'Wykonał',
+            'products'    => 'Produkty',
+            'status'      => 'Status',
+            'date'        => 'Data',
+            'undo'        => 'Cofnij',
+        ],
+
+        'sources' => [
+            'chat'            => 'Czat z agentem',
+            'auto_enrichment' => 'Automatyczne wzbogacanie',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Zastosowano',
+            'rolled_back' => 'Cofnięto',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Automatyczne wzbogacanie przez AI',
+        'applied'          => 'AI uzupełniło pola (:count) produktu :sku.',
+        'applied-needs'    => 'AI uzupełniło pola (:count) produktu :sku. Nadal wymagane: :fields.',
+        'failed'           => 'AI nie mogło wzbogacić produktu :sku. Sprawdź ustawienia platformy AI i spróbuj ponownie.',
+        'budget-exhausted' => 'Wzbogacanie produktu :sku przez AI zostało pominięte, ponieważ dzienny budżet tokenów został wyczerpany.',
+        'not-enough-data'  => 'AI miała za mało informacji o :sku. Dodaj nazwę lub kilka szczegółów, a następnie wygeneruj treść na stronie produktu.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Jakość katalogu: :score/100',
+        'summary'                   => ':count z :total produktów wymaga uwagi: :issues.',
+        'families-without-settings' => ':count rodzin produktów nie ma ustawień kompletności.',
+        'issues'                    => [
+            'missing-name'        => ':count bez nazwy',
+            'missing-description' => ':count bez opisu',
+            'short-description'   => ':count z krótkim opisem',
+            'missing-image'       => ':count bez obrazu',
+            'missing-category'    => ':count bez kategorii',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Wymagane zatwierdzenie',
+            'reviewed'    => 'Zmiany sprawdzone',
+            'hint'        => 'Nic się nie zmieni, dopóki nie zatwierdzisz.',
+            'details'     => 'Szczegóły',
+            'approve'     => 'Zatwierdź',
+            'reject'      => 'Odrzuć',
+            'approve-all' => 'Zatwierdź wszystko (:count)',
+            'applying'    => 'Stosowanie…',
+            'applied'     => 'Zastosowano',
+            'rejected'    => 'Odrzucono',
+            'failed'      => 'Niepowodzenie',
+            'expired'     => 'Wygasło',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'Operacje wspierane przez AI',
         'ai-settings'              => 'Ustawienia AI',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (obraz niedostępny)',
 
         'retry'                    => 'Ponów',
+        'stop'                     => 'Zatrzymaj',
+        'stopping'                 => 'Zatrzymywanie…',
+        'retry-wrote-data'         => 'Ta odpowiedź zmieniła dane katalogu. Ponowienie uruchomi żądanie jeszcze raz.',
+        'retry-anyway'             => 'Ponów mimo to',
+        'cancel'                   => 'Anuluj',
+        'disclaimer'               => 'AI może popełniać błędy. Sprawdź przed użyciem.',
+        'starters'                 => [
+            'title'                => 'Spróbuj zapytać',
+            'missing-descriptions' => 'Znajdź produkty bez opisu',
+            'catalog-summary'      => 'Podsumuj mój katalog',
+            'no-images'            => 'Które produkty nie mają obrazów?',
+            'quality-report'       => 'Pokaż raport jakości danych',
+            'improve-description'  => 'Popraw opis tego produktu',
+            'check-product'        => 'Sprawdź, czy w tym produkcie brakuje danych',
+            'similar-products'     => 'Znajdź produkty podobne do tego',
+            'suggest-categories'   => 'Zaproponuj kategorie dla tego produktu',
+        ],
         'copy'                     => 'Kopiuj',
         'copied'                   => 'Skopiowano',
         'helpful'                  => 'Pomocne',

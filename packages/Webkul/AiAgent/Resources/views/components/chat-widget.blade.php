@@ -1,5 +1,7 @@
 {{-- Agenting PIM — Non-blocking side panel (Copilot style) --}}
 
+<x-admin::magic-ai.request />
+
 @php
     $magicAiEnabled  = (bool) core()->getConfigData('general.magic_ai.settings.enabled');
     $magicAiPlatform = core()->getConfigData('general.magic_ai.settings.ai_platform') ?? 'openai';
@@ -266,6 +268,9 @@
                             </p>
                             <p v-if="activeCapability" class="text-[11px] text-gray-400 dark:text-gray-500 mt-1.5 max-w-[260px] leading-relaxed" v-text="activeCapability.hint"></p>
                             <p v-if="productContext" class="text-[11px] text-primary-500 dark:text-primary-400 mt-2"><span v-text="trans.context"></span>: <strong v-text="productContext.sku || trans.product + ' #' + productContext.id"></strong></p>
+                            <div v-if="!activeCapability" class="ap-starters" role="list" :aria-label="trans.starterTitle">
+                                <button v-for="prompt in starterPrompts" :key="prompt" type="button" role="listitem" class="ap-starter border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-cherry-800" @click="useStarter(prompt)" v-text="prompt"></button>
+                            </div>
                         </div>
 
                         <template v-for="(msg, idx) in messages" :key="idx">
@@ -379,6 +384,46 @@
                                         </div>
                                     </div>
 
+                                    <div v-if="msg.proposals && msg.proposals.length" class="ap-estimate ap-proposal" role="group" :aria-label="trans.proposalTitle">
+                                        <div class="ap-estimate-head">
+                                            <span class="icon-information ap-estimate-icon" aria-hidden="true"></span>
+                                            <p class="ap-estimate-title" v-text="pendingProposals(msg).length ? trans.proposalTitle : trans.proposalReviewed"></p>
+                                        </div>
+                                        <div class="ap-estimate-body">
+                                            <p v-if="pendingProposals(msg).length" class="ap-estimate-scope text-gray-600 dark:text-gray-300" v-text="trans.proposalHint"></p>
+                                            <ul class="ap-proposal-list">
+                                                <li v-for="proposal in msg.proposals" :key="proposal.id" class="ap-proposal-item border-gray-200 dark:border-gray-700">
+                                                    <div class="ap-proposal-row">
+                                                        <span class="ap-proposal-label">
+                                                            <span class="text-xs font-semibold text-gray-800 dark:text-gray-200" v-text="proposal.label"></span>
+                                                            <span v-if="proposalSubject(proposal)" class="ap-proposal-subject text-gray-500 dark:text-gray-400" v-text="proposalSubject(proposal)"></span>
+                                                        </span>
+                                                        <span v-if="proposal.status && proposal.status !== 'pending'" class="ap-proposal-status" :class="proposalStatusClass(proposal)" role="status" v-text="proposalStatusLabel(proposal)"></span>
+                                                    </div>
+                                                    <details v-if="proposalRows(proposal).length" class="ap-estimate-details">
+                                                        <summary v-text="trans.proposalDetails"></summary>
+                                                        <dl class="ap-proposal-args text-gray-600 dark:text-gray-300">
+                                                            <template v-for="(row, rowIndex) in proposalRows(proposal)" :key="rowIndex">
+                                                                <dt class="font-semibold" v-text="row.key"></dt>
+                                                                <dd v-text="row.value"></dd>
+                                                            </template>
+                                                        </dl>
+                                                    </details>
+                                                    <p v-if="proposal.message" class="ap-proposal-message" :class="['applied', 'rejected'].includes(proposal.status) ? 'text-gray-600 dark:text-gray-300' : 'text-danger'" v-text="proposal.message"></p>
+                                                    <div v-if="proposalPending(proposal)" class="ap-confirm-row">
+                                                        <button type="button" @click="approveProposal(msg, proposal)" :disabled="proposal._busy" class="ap-confirm-primary" v-text="proposal._busy ? trans.proposalApplying : trans.proposalApprove"></button>
+                                                        <button type="button" @click="decideProposal(msg, proposal, 'reject')" :disabled="proposal._busy" class="ap-confirm-secondary text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800">
+                                                            <span v-text="trans.proposalReject"></span>
+                                                        </button>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                            <div v-if="pendingProposals(msg).length > 1" class="ap-confirm-row">
+                                                <button type="button" @click="approveAllProposals(msg)" :disabled="pendingProposals(msg).some(p => p._busy)" class="ap-confirm-primary" v-text="trans.proposalApproveAll.replace(':count', pendingProposals(msg).length)"></button>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div v-if="needsConfirmation(msg, idx)" class="ap-confirm-row">
                                         <button @click="confirmAction('yes', idx)" :disabled="isLoading" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white px-4 py-2 rounded-lg transition-all hover:shadow-md" style="background:linear-gradient(135deg,rgb(var(--c-primary-600)),rgb(var(--c-primary-500)));">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -390,8 +435,16 @@
                                         </button>
                                     </div>
 
+                                    <div v-if="msg._confirmRetry" class="ap-retry-confirm" role="alert">
+                                        <p class="text-xs text-gray-600 dark:text-gray-300" v-text="trans.retryWroteData"></p>
+                                        <div class="ap-confirm-row">
+                                            <button type="button" @click="retryFrom(idx)" :disabled="isLoading" class="ap-confirm-primary" v-text="trans.retryAnyway"></button>
+                                            <button type="button" @click="cancelRetry(idx)" class="ap-confirm-secondary text-gray-600 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-cherry-800" v-text="trans.cancel"></button>
+                                        </div>
+                                    </div>
+
                                     <div v-if="!msg.isStreaming && !msg.isRedirect && !msg.token_estimate" class="flex items-center gap-0.5 ap-msg-actions" style="margin-top:2px;">
-                                        <button @click="retryFrom(idx)" :title="trans.retry" :aria-label="trans.retry" class="ap-action-btn">
+                                        <button @click="requestRetry(idx)" :title="trans.retry" :aria-label="trans.retry" class="ap-action-btn">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                                         </button>
                                         <button @click="copyMessage(idx)" :title="msg._copied ? trans.copied : trans.copy" :aria-label="msg._copied ? trans.copied : trans.copy" class="ap-action-btn">
@@ -518,6 +571,18 @@
 
                                 {{-- Right: Send button --}}
                                 <button
+                                    v-if="canStop"
+                                    type="button"
+                                    @click="stopGeneration"
+                                    :disabled="stopRequested"
+                                    class="ap-send-btn"
+                                    :title="trans.stop"
+                                    :aria-label="trans.stop"
+                                >
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="white" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                                </button>
+                                <button
+                                    v-else
                                     @click="send"
                                     :disabled="isLoading || (!inputText.trim() && pendingFiles.length === 0)"
                                     class="ap-send-btn"
@@ -530,7 +595,7 @@
                             </div>
                         </div>
 
-                        <p class="ap-input-footnote">@lang('ai-agent::app.widget.enter-to-send') &middot; @lang('ai-agent::app.widget.shift-enter-newline')</p>
+                        <p class="ap-input-footnote">@lang('ai-agent::app.widget.enter-to-send') &middot; @lang('ai-agent::app.widget.shift-enter-newline') &middot; @lang('ai-agent::app.widget.disclaimer')</p>
                     </div>
                 </div>
             </div>
@@ -731,6 +796,21 @@ html.dark .ap-estimate [class^="icon-"], html.dark .ap-estimate [class*=" icon-"
 .ap-estimate-details ul { margin: 4px 0 0; padding-left: 14px; list-style: disc; display: flex; flex-direction: column; gap: 2px; }
 .ap-estimate-decision { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; }
 .ap-confirm-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.ap-proposal-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.ap-proposal-item { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top-width: 1px; border-top-style: solid; }
+.ap-proposal-item:first-child { padding-top: 0; border-top-width: 0; }
+.ap-proposal-item .ap-confirm-row { margin: 4px 0 0; }
+.ap-proposal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ap-proposal-status { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.ap-proposal-label { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ap-proposal-subject { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-proposal-args { display: grid; grid-template-columns: max-content 1fr; gap: 2px 8px; margin: 4px 0 0; font-size: 11px; }
+.ap-proposal-args dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
+.ap-proposal-message { font-size: 11px; }
+.ap-retry-confirm { margin-top: 6px; }
+.ap-starters { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 300px; margin-top: 16px; }
+.ap-starter { padding: 8px 12px; border-width: 1px; border-style: solid; border-radius: 10px; font-size: 12px; line-height: 1.4; text-align: start; background: transparent; cursor: pointer; transition: background 0.15s; }
+.ap-retry-confirm .ap-confirm-row { margin: 6px 0 0; }
 .ap-estimate .ap-confirm-row { flex-wrap: nowrap; margin-bottom: 0; }
 .ap-confirm-primary { display: inline-flex; align-items: center; white-space: nowrap; gap: 6px; padding: 8px 16px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; color: rgb(var(--c-primary-50)); background: rgb(var(--c-primary-600)); cursor: pointer; transition: background 0.15s; }
 .ap-confirm-primary:hover { background: rgb(var(--c-primary-700)); }
@@ -991,14 +1071,9 @@ const pickTextModel = (models) => {
     }
     return models[0];
 };
+const defaultModelFor = (platform) => platform?.default_model || pickTextModel(platform?.models || []);
 const AGENTIC_PIM_REPLY_POLL = { intervalMs: 800, queueGraceMs: 6000, maxMs: @json($replyPollLimitMs) };
-const chatRequestId = () => {
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 15) | 64;
-    bytes[8] = (bytes[8] & 63) | 128;
-    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
-};
+const chatRequestId = () => app.config.globalProperties.$aiRequest.id();
 
 app.component('v-agenting-pim', {
     template: '#v-agenting-pim-template',
@@ -1041,6 +1116,7 @@ app.component('v-agenting-pim', {
             attachImage: `@lang('ai-agent::app.widget.attach-image')`,
             removeAttachment: `@lang('ai-agent::app.widget.remove-attachment')`,
             processing: `@lang('ai-agent::app.widget.processing')`,
+            stopping: `@lang('ai-agent::app.widget.stopping')`,
             noResponse: `@lang('ai-agent::app.widget.no-response')`,
             errorGeneric: `@lang('ai-agent::app.widget.error-generic')`,
             askCatalog: `@lang('ai-agent::app.widget.ask-catalog')`,
@@ -1048,6 +1124,26 @@ app.component('v-agenting-pim', {
             sending: `@lang('ai-agent::app.widget.sending')`,
             openingProduct: `@lang('ai-agent::app.widget.opening-product')`,
             retry: `@lang('ai-agent::app.widget.retry')`,
+            stop: `@lang('ai-agent::app.widget.stop')`,
+            stopped: `@lang('ai-agent::app.common.stopped')`,
+            retryWroteData: `@lang('ai-agent::app.widget.retry-wrote-data')`,
+            retryAnyway: `@lang('ai-agent::app.widget.retry-anyway')`,
+            cancel: `@lang('ai-agent::app.widget.cancel')`,
+            starterTitle: `@lang('ai-agent::app.widget.starters.title')`,
+            starters: {
+                catalog: [
+                    `@lang('ai-agent::app.widget.starters.missing-descriptions')`,
+                    `@lang('ai-agent::app.widget.starters.catalog-summary')`,
+                    `@lang('ai-agent::app.widget.starters.no-images')`,
+                    `@lang('ai-agent::app.widget.starters.quality-report')`,
+                ],
+                product: [
+                    `@lang('ai-agent::app.widget.starters.improve-description')`,
+                    `@lang('ai-agent::app.widget.starters.check-product')`,
+                    `@lang('ai-agent::app.widget.starters.similar-products')`,
+                    `@lang('ai-agent::app.widget.starters.suggest-categories')`,
+                ],
+            },
             copy: `@lang('ai-agent::app.widget.copy')`,
             copied: `@lang('ai-agent::app.widget.copied')`,
             helpful: `@lang('ai-agent::app.widget.helpful')`,
@@ -1057,6 +1153,18 @@ app.component('v-agenting-pim', {
             none: `@lang('ai-agent::app.widget.none')`,
             yesProceed: `@lang('ai-agent::app.widget.yes-proceed')`,
             noCancel: `@lang('ai-agent::app.widget.no-cancel')`,
+            proposalTitle: `@lang('ai-agent::app.widget.proposal.title')`,
+            proposalHint: `@lang('ai-agent::app.widget.proposal.hint')`,
+            proposalReviewed: `@lang('ai-agent::app.widget.proposal.reviewed')`,
+            proposalDetails: `@lang('ai-agent::app.widget.proposal.details')`,
+            proposalApprove: `@lang('ai-agent::app.widget.proposal.approve')`,
+            proposalReject: `@lang('ai-agent::app.widget.proposal.reject')`,
+            proposalApproveAll: `@lang('ai-agent::app.widget.proposal.approve-all')`,
+            proposalApplying: `@lang('ai-agent::app.widget.proposal.applying')`,
+            proposalApplied: `@lang('ai-agent::app.widget.proposal.applied')`,
+            proposalRejected: `@lang('ai-agent::app.widget.proposal.rejected')`,
+            proposalFailed: `@lang('ai-agent::app.widget.proposal.failed')`,
+            proposalExpired: `@lang('ai-agent::app.widget.proposal.expired')`,
             tokenEstimateTitle: `@lang('ai-agent::app.widget.token-estimate.title')`,
             tokenEstimateAction: `@lang('ai-agent::app.widget.token-estimate.action')`,
             tokenEstimateProducts: `@lang('ai-agent::app.widget.token-estimate.products')`,
@@ -1130,6 +1238,9 @@ app.component('v-agenting-pim', {
             composerRefs: {},
             pendingFiles: [],
             isLoading: false,
+            currentRequestId: null,
+            streamAbort: null,
+            stopRequested: false,
             streamingStatus: '',
             autoScroll: true,
             productContext: null,
@@ -1143,7 +1254,7 @@ app.component('v-agenting-pim', {
             platforms: platforms,
             defaultPlatformId: defaultPlatformId,
             selectedPlatformId: initialPlatform ? initialPlatform.id : null,
-            selectedModel: pickTextModel(initialModels),
+            selectedModel: defaultModelFor(initialPlatform),
             trans: trans,
             allowedImageHosts: @json($allowedImageHosts),
             appImageHost: @json($appImageHost),
@@ -1301,6 +1412,14 @@ app.component('v-agenting-pim', {
             return 'image/jpeg,image/png,image/webp,image/gif';
         },
         fileInputTitle() { return this.activeCapability?.acceptsSpreadsheet ? this.trans.attachCsvXlsx : this.trans.attachImage; },
+        canStop() {
+            return this.isLoading && Boolean(this.currentRequestId);
+        },
+
+        starterPrompts() {
+            return this.productContext ? this.trans.starters.product : this.trans.starters.catalog;
+        },
+
         inputPlaceholder() {
             if (this.activeCapability) return this.activeCapability.hint;
             return this.trans.askCatalog;
@@ -1496,6 +1615,8 @@ app.component('v-agenting-pim', {
                 action: m.action || null,
                 result: m.result || null,
                 token_estimate: m.token_estimate || null,
+                proposals: m.proposals ? m.proposals.map(({_busy, ...proposal}) => proposal) : null,
+                mutated: m.mutated || false,
                 product_url: m.product_url || null,
                 download_url: m.download_url || null,
                 _confirmed: m._confirmed || false,
@@ -1526,7 +1647,7 @@ app.component('v-agenting-pim', {
             if (this.historyEnabled && persistToDb && !this.messages.some(m => m.isStreaming)) {
                 const payload = {conversation_id: String(sessionData.id), title: name,
                     deleted_message_ids: [...(this.deletedMessageIds[sessionData.id] || [])],
-                    messages: sessionMessages.map(m => ({role:m.role, content:m.content, message_id:m.message_id, request_id:m.request_id, presentation:m.presentation, tool_calls:m.tool_calls, tokens_used:m.tokens_used, result:m.result, token_estimate:m.token_estimate, product_url:m.product_url, download_url:m.download_url, _confirmed:m._confirmed, action:m.action}))};
+                    messages: sessionMessages.map(m => ({role:m.role, content:m.content, message_id:m.message_id, request_id:m.request_id, presentation:m.presentation, tool_calls:m.tool_calls, tokens_used:m.tokens_used, result:m.result, token_estimate:m.token_estimate, proposals:m.proposals, mutated:m.mutated, product_url:m.product_url, download_url:m.download_url, _confirmed:m._confirmed, action:m.action}))};
                 const serialized = JSON.stringify(payload);
                 this._historyFingerprints ||= {};
                 if (this._historyFingerprints[sessionData.id] === serialized) return;
@@ -1574,7 +1695,7 @@ app.component('v-agenting-pim', {
                     || local.find(m => !m.message_id && remaining.has(m) && m.role === remote.role && m.content === remote.content) || {};
                 remaining.delete(cached);
                 const message = {...cached, ...remote};
-                for (const field of ['result', 'token_estimate', 'product_url', 'download_url', 'action']) {
+                for (const field of ['result', 'token_estimate', 'proposals', 'mutated', 'product_url', 'download_url', 'action']) {
                     if (remote[field] == null && cached[field] != null) message[field] = cached[field];
                 }
                 message._confirmed = Boolean(remote._confirmed || cached._confirmed);
@@ -1684,7 +1805,7 @@ app.component('v-agenting-pim', {
             }).catch(() => {});
         },
         onPlatformChange() {
-            this.selectedModel = pickTextModel(this.availableModels);
+            this.selectedModel = defaultModelFor(this.platforms.find(p => p.id === this.selectedPlatformId));
             this.saveState();
         },
         activateCapability(cap) {
@@ -1791,8 +1912,10 @@ app.component('v-agenting-pim', {
             const selectedContext = JSON.parse(JSON.stringify(this.extensionContext));
             if (!text && files.length === 0) return;
             // Build user message for display
-            const userMsg = { message_id: chatRequestId(), request_id: typeof retryRequestId === 'string' ? retryRequestId : chatRequestId(), role: 'user', extensions: selectedContext, content: text || (files.length ? '📎 ' + files.map(f => f.name).join(', ') : ''), files: files.map(f => ({ type: f.type, preview: f.preview, name: f.name })) };
+            const userMsg = { message_id: chatRequestId(), request_id: typeof retryRequestId === 'string' ? retryRequestId : chatRequestId(), role: 'user', extensions: selectedContext, content: text || (files.length ? '📎 ' + files.map(f => f.name).join(', ') : ''), files: files.map(f => ({ type: f.type, preview: f.preview, name: f.name })), _sourceFiles: files };
             this.messages.push(userMsg);
+            this.currentRequestId = userMsg.request_id;
+            this.stopRequested = false;
             this.inputText = ''; this.resetTextarea(); this.scrollBottom(true); this.isLoading = true;
             this.streamingStatus = files.length > 0 ? this.trans.analyzingFiles : this.trans.thinking;
 
@@ -1816,15 +1939,33 @@ app.component('v-agenting-pim', {
                 if (this.asyncReplies && await this.sendQueued(fd, files)) return;
                 await this.streamReply(fd, files);
             } catch (err) {
+                if (this.stopRequested) {
+                    this.messages.push({ role: 'assistant', message_id: chatRequestId(), content: this.trans.stopped });
+                    return;
+                }
                 if (files.length > 0 && this.pendingFiles.length === 0) this.pendingFiles = files;
                 if (err.response?.data?.discard_images) this.pendingFiles = this.pendingFiles.filter(f => f.type !== 'image');
-                this.messages.push({ role: 'assistant', content: err.response?.data?.reply || err.response?.data?.message || this.trans.errorGeneric });
+                this.messages.push({ role: 'assistant', _failed: true, content: err.response?.data?.reply || err.response?.data?.message || this.trans.errorGeneric });
             } finally {
                 this.isLoading = false;
+                this.currentRequestId = null;
+                this.streamAbort = null;
                 this.streamingStatus = '';
                 this.scrollBottom(true);
                 this.focusInput();
             }
+        },
+
+        stopGeneration() {
+            if (!this.canStop || this.stopRequested) return;
+            this.stopRequested = true;
+            this.streamingStatus = this.trans.stopping;
+            this.$axios.post("{{ route('ai-agent.chat.cancel') }}", { request_id: this.currentRequestId }).catch(() => {});
+            this.streamAbort?.abort();
+        },
+
+        stoppedContent(text) {
+            return text ? text.trimEnd() + '\n\n' + this.trans.stopped : this.trans.stopped;
         },
 
         /**
@@ -1833,10 +1974,12 @@ app.component('v-agenting-pim', {
         async streamReply(fd, files) {
             // Try SSE streaming first, fallback to blocking JSON endpoint
             let data = null;
+            this.streamAbort = new AbortController();
             try {
                 const streamRes = await fetch("{{ route('ai-agent.chat.stream') }}", {
                     method: 'POST',
                     body: fd,
+                    signal: this.streamAbort.signal,
                     credentials: 'same-origin',
                     headers: {
                         'Accept': 'text/event-stream',
@@ -1858,6 +2001,7 @@ app.component('v-agenting-pim', {
                     throw new Error('stream-fallback');
                 }
             } catch (streamErr) {
+                if (this.stopRequested) throw streamErr;
                 // Streaming failed — fallback to blocking JSON endpoint
                 this.streamingStatus = this.trans.processing;
                 const res = await this.$axios.post("{{ route('ai-agent.chat.send') }}", fd, { headers: { 'Content-Type': 'multipart/form-data' } });
@@ -1866,7 +2010,7 @@ app.component('v-agenting-pim', {
             // Handle JSON response (from either stream JSON or blocking fallback)
             this.consumeExtensionContext(data);
             this.pendingFiles = [];
-            this.messages.push({ message_id: chatRequestId(), presentation: data.presentation || null, role: 'assistant', content: data.reply || this.trans.noResponse, action: data.action || null, result: data.result || null, token_estimate: data.token_estimate || null, product_url: data.product_url || null, download_url: data.download_url || null });
+            this.messages.push({ message_id: chatRequestId(), presentation: data.presentation || null, role: 'assistant', content: data.reply || this.trans.noResponse, action: data.action || null, result: data.result || null, token_estimate: data.token_estimate || null, proposals: data.proposals || null, mutated: Boolean(data.mutated), product_url: data.product_url || null, download_url: data.download_url || null });
 
             // Auto-navigate to the created product page
             if (data.product_url && this.activeCapability?.key === 'create_from_image') {
@@ -1970,6 +2114,11 @@ app.component('v-agenting-pim', {
 
                 if (this._unmounted || this.messages[msgIndex]?.replyId !== replyId) return null;
 
+                if (this.stopRequested) {
+                    data = { status: 'done', done: true, content: this.stoppedContent(this.messages[msgIndex].content), actions: { stopped: true } };
+                    break;
+                }
+
                 const polled = await this.fetchReply(replyId);
 
                 if (this._unmounted) return null;
@@ -2044,7 +2193,7 @@ app.component('v-agenting-pim', {
          */
         finalizeReply(msgIndex, data) {
             if (data.status !== 'done') {
-                this.messages[msgIndex] = { role: 'assistant', message_id: chatRequestId(), content: data.error || this.trans.errorGeneric, isStreaming: false };
+                this.messages[msgIndex] = { role: 'assistant', message_id: chatRequestId(), _failed: true, content: data.error || this.trans.errorGeneric, isStreaming: false };
 
                 return;
             }
@@ -2058,6 +2207,8 @@ app.component('v-agenting-pim', {
                 action: actions.action || 'agent_response',
                 result: actions.result || null,
                 token_estimate: actions.token_estimate || null,
+                proposals: actions.proposals || null,
+                mutated: Boolean(actions.mutated),
                 presentation: actions.presentation || null,
                 product_url: actions.product_url || null,
                 download_url: actions.download_url || null,
@@ -2142,6 +2293,10 @@ app.component('v-agenting-pim', {
                                         this.messages[msgIndex].presentation = resultData.presentation || null;
                                         this.messages[msgIndex].result = resultData.result || null;
                                         this.messages[msgIndex].token_estimate = resultData.token_estimate || null;
+                                        this.messages[msgIndex].proposals = resultData.proposals || null;
+                                        break;
+                                    case 'cancelled':
+                                        this.stopRequested = true;
                                         break;
                                     case 'error':
                                         streamFailed = true;
@@ -2156,8 +2311,14 @@ app.component('v-agenting-pim', {
                     }
                 }
             } catch (e) {
-                streamFailed = true;
-                if (!streamedText) streamedText = this.trans.errorGeneric;
+                if (!this.stopRequested) {
+                    streamFailed = true;
+                    if (!streamedText) streamedText = this.trans.errorGeneric;
+                }
+            }
+
+            if (this.stopRequested && !streamFailed) {
+                resultData = { ...resultData, reply: this.stoppedContent(streamedText) };
             }
 
             // Finalize the message
@@ -2170,6 +2331,9 @@ app.component('v-agenting-pim', {
                 action: resultData.action || 'agent_response',
                 result: resultData.result || null,
                 token_estimate: resultData.token_estimate || null,
+                proposals: resultData.proposals || null,
+                mutated: !streamFailed && Boolean(resultData.mutated),
+                _failed: streamFailed,
                 message_id: chatRequestId(),
                 presentation: resultData.presentation || null,
                 product_url: resultData.product_url || null,
@@ -2214,28 +2378,72 @@ app.component('v-agenting-pim', {
             }
         },
 
+        useStarter(prompt) {
+            this.inputText = prompt;
+            this.focusInput();
+        },
+
+        wroteData(msg) {
+            return Boolean(msg.mutated) || (msg.proposals || []).some(proposal => proposal.status === 'applied');
+        },
+
+        requestRetry(idx) {
+            if (this.isLoading) return;
+            if (this.wroteData(this.messages[idx])) {
+                this.messages[idx] = { ...this.messages[idx], _confirmRetry: true };
+                return;
+            }
+            this.retryFrom(idx);
+        },
+
+        cancelRetry(idx) {
+            this.messages[idx] = { ...this.messages[idx], _confirmRetry: false };
+        },
+
+        async retryFiles(userMsg) {
+            if (userMsg._sourceFiles?.length) return [...userMsg._sourceFiles];
+            const files = [];
+            for (const f of userMsg.files || []) {
+                if (f.type !== 'image' || !String(f.preview || '').startsWith('data:image/')) continue;
+                try {
+                    const blob = await (await fetch(f.preview)).blob();
+                    files.push({ file: new File([blob], f.name, { type: blob.type }), type: 'image', preview: f.preview, name: f.name });
+                } catch { /* preview no longer readable */ }
+            }
+            return files;
+        },
+
         async retryFrom(idx) {
             if (this.isLoading) return;
             const sessionId = this.activeSessionId;
-            // Find the user message right before this assistant message
             let userIdx = idx - 1;
             while (userIdx >= 0 && this.messages[userIdx].role !== 'user') { userIdx--; }
             if (userIdx < 0) return;
-            const requestId = this.messages[userIdx].request_id || chatRequestId();
-            if (this.messages[userIdx].extensions) {
-                this.extensionContext = JSON.parse(JSON.stringify(this.messages[userIdx].extensions));
+            const userMsg = this.messages[userIdx];
+            const requestId = userMsg.request_id || chatRequestId();
+            if (userMsg.extensions) {
+                this.extensionContext = JSON.parse(JSON.stringify(userMsg.extensions));
             }
-            const userText = this.messages[userIdx].content || '';
-            // Remove from that user message onwards and resend
-            const removed = this.messages.slice(userIdx).map(message => message.message_id).filter(Boolean);
-            this.deletedMessageIds[this.activeSessionId] = [...new Set([...(this.deletedMessageIds[this.activeSessionId] || []), ...removed])];
-            this.messages.splice(userIdx);
+            const snapshot = this.messages.slice(userIdx).map(message => ({ ...message, _confirmRetry: false }));
+            const previousDeleted = [...(this.deletedMessageIds[sessionId] || [])];
+            const removed = snapshot.map(message => message.message_id).filter(Boolean);
             this.isLoading = true;
+            const files = await this.retryFiles(userMsg);
+            this.deletedMessageIds[sessionId] = [...new Set([...previousDeleted, ...removed])];
+            this.messages.splice(userIdx);
             await this.saveCurrentSession();
             this.isLoading = false;
             if (this.activeSessionId !== sessionId) return;
-            this.inputText = userText;
-            this.$nextTick(() => this.send(requestId));
+            this.inputText = files.length && userMsg.content?.startsWith('📎 ') ? '' : (userMsg.content || '');
+            this.pendingFiles = files;
+            await this.send(requestId);
+            const last = this.messages[this.messages.length - 1];
+            if (this.activeSessionId !== sessionId || !last?._failed) return;
+            this.messages.splice(userIdx, this.messages.length - userIdx, ...snapshot);
+            this.deletedMessageIds[sessionId] = previousDeleted;
+            this.pendingFiles = [];
+            await this.saveCurrentSession();
+            this.$emitter.emit('add-flash', { type: 'error', message: last.content || this.trans.errorGeneric });
         },
 
         rateMessage(idx, rating) {
@@ -2264,7 +2472,89 @@ app.component('v-agenting-pim', {
         },
 
         needsConfirmation(msg, idx) {
-            return !msg.token_estimate && this.canConfirm(msg, idx) && this.asksConfirmation(msg);
+            return !msg.token_estimate && !(msg.proposals && msg.proposals.length) && this.canConfirm(msg, idx) && this.asksConfirmation(msg);
+        },
+
+        pendingProposals(msg) {
+            return (msg.proposals || []).filter(proposal => this.proposalPending(proposal));
+        },
+
+        proposalPending(proposal) {
+            return !proposal.status || proposal.status === 'pending';
+        },
+
+        proposalSubject(proposal) {
+            const args = proposal.arguments || {};
+            const subject = [args.sku, args.skus, args.code, args.name].find(value => typeof value === 'string' && value.trim());
+            return subject ? (subject.length > 60 ? subject.slice(0, 57) + '…' : subject) : '';
+        },
+
+        proposalStatusLabel(proposal) {
+            return {applied: this.trans.proposalApplied, rejected: this.trans.proposalRejected, expired: this.trans.proposalExpired}[proposal.status] || this.trans.proposalFailed;
+        },
+
+        proposalStatusClass(proposal) {
+            return {applied: 'text-success', rejected: 'text-gray-500 dark:text-gray-400', expired: 'text-gray-500 dark:text-gray-400'}[proposal.status] || 'text-danger';
+        },
+
+        proposalRows(proposal) {
+            const subject = this.proposalSubject(proposal);
+            const text = value => typeof value === 'string' ? value : JSON.stringify(value);
+            const rows = [];
+            for (const [key, value] of Object.entries(proposal.arguments || {})) {
+                if (value === subject || value === null || value === '') continue;
+                let parsed = null;
+                if (typeof value === 'string' && /^\s*[{\[]/.test(value)) {
+                    try { parsed = JSON.parse(value); } catch { /* keep as text */ }
+                }
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    Object.entries(parsed).forEach(([field, fieldValue]) => rows.push({ key: field, value: text(fieldValue) }));
+                } else {
+                    rows.push({ key, value: text(parsed ?? value) });
+                }
+            }
+            return rows;
+        },
+
+        async decideProposal(msg, proposal, action) {
+            if (proposal._busy || !this.proposalPending(proposal)) return null;
+            proposal._busy = true;
+            const url = (action === 'approve'
+                ? "{{ route('ai-agent.proposals.approve', ['id' => '__ID__']) }}"
+                : "{{ route('ai-agent.proposals.reject', ['id' => '__ID__']) }}").replace('__ID__', encodeURIComponent(proposal.id));
+            let data = null;
+            try {
+                data = (await this.$axios.post(url)).data || {};
+                proposal.status = data.status || (action === 'approve' ? 'applied' : 'rejected');
+                proposal.message = data.error || '';
+            } catch (error) {
+                data = error?.response?.data || {};
+                if (typeof data.status === 'string') proposal.status = data.status;
+                proposal.message = data.message || this.trans.errorGeneric;
+            } finally {
+                proposal._busy = false;
+            }
+            await this.saveCurrentSession();
+            return data;
+        },
+
+        async approveProposal(msg, proposal) {
+            this.reloadAfterProposals([await this.decideProposal(msg, proposal, 'approve')]);
+        },
+
+        async approveAllProposals(msg) {
+            const results = [];
+            for (const proposal of this.pendingProposals(msg)) {
+                results.push(await this.decideProposal(msg, proposal, 'approve'));
+            }
+            this.reloadAfterProposals(results);
+        },
+
+        reloadAfterProposals(results) {
+            const onEditPage = /\/catalog\/(products|categories)\/edit\/\d+/.test(window.location.pathname);
+            if (onEditPage && results.some(result => result && result.mutated)) {
+                setTimeout(() => { window.location.reload(); }, 1500);
+            }
         },
 
         estimateNeedsDecision(msg, idx) {
@@ -2274,7 +2564,7 @@ app.component('v-agenting-pim', {
         estimateDecision(msg, idx) {
             if (msg._decision) return msg._decision;
             const reply = this.messages[idx + 1];
-            return reply?.role === 'user' && reply.content === 'No, cancel' ? 'cancelled' : 'confirmed';
+            return reply?.role === 'user' && [this.trans.noCancel, 'No, cancel'].includes(reply.content) ? 'cancelled' : 'confirmed';
         },
 
         estimateScope(estimate) {
@@ -2293,7 +2583,7 @@ app.component('v-agenting-pim', {
 
         confirmAction(answer, idx) {
             this.messages[idx] = { ...this.messages[idx], _confirmed: true, _decision: answer === 'yes' ? 'confirmed' : 'cancelled' };
-            this.inputText = answer === 'yes' ? 'Yes, proceed' : 'No, cancel';
+            this.inputText = answer === 'yes' ? this.trans.yesProceed : this.trans.noCancel;
             this.scrollBottom(true);
             this.$nextTick(() => this.send());
         },
@@ -2599,7 +2889,7 @@ app.component('v-agenting-pim', {
                     selectedModel: this.selectedModel,
                     activeSessionId: this.activeSessionId,
                     deletedMessageIds: this.deletedMessageIds,
-                    messages: this.messages.filter(m => !m.isRedirect && !(m.isStreaming && !m.replyId && !m.content)).map(m => ({ message_id: m.message_id || null, request_id: m.request_id || null, presentation: m.presentation || null, extensions: m.extensions || null, role: m.role, content: m.content, action: m.action || null, result: m.result || null, token_estimate: m.token_estimate || null, product_url: m.product_url || null, download_url: m.download_url || null, _confirmed: m._confirmed || false, _decision: m._decision || null, isStreaming: !!(m.isStreaming && m.replyId), replyId: m.replyId || null })),
+                    messages: this.messages.filter(m => !m.isRedirect && !(m.isStreaming && !m.replyId && !m.content)).map(m => ({ message_id: m.message_id || null, request_id: m.request_id || null, presentation: m.presentation || null, extensions: m.extensions || null, role: m.role, content: m.content, action: m.action || null, result: m.result || null, token_estimate: m.token_estimate || null, proposals: m.proposals ? m.proposals.map(({_busy, ...proposal}) => proposal) : null, mutated: m.mutated || false, product_url: m.product_url || null, download_url: m.download_url || null, _confirmed: m._confirmed || false, _decision: m._decision || null, isStreaming: !!(m.isStreaming && m.replyId), replyId: m.replyId || null })),
                 }));
 
                 // Auto-save current session to localStorage
@@ -2622,7 +2912,7 @@ app.component('v-agenting-pim', {
                     if (s.selectedModel && this.availableModels.includes(s.selectedModel)) {
                         this.selectedModel = s.selectedModel;
                     } else {
-                        this.selectedModel = pickTextModel(this.availableModels);
+                        this.selectedModel = defaultModelFor(this.platforms.find(p => p.id === this.selectedPlatformId));
                     }
                 }
                 if (s.activeSessionId) this.activeSessionId = s.activeSessionId;

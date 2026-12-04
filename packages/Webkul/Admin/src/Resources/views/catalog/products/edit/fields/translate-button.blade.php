@@ -43,6 +43,8 @@
         </div>
     </div>
 </v-translate-form>
+
+<x-admin::magic-ai.request />
 @pushOnce('scripts')
     <script type="text/x-template" id="v-translate-form-template">
         <div class="flex  gap-4 justify-between items-center max-sm:flex-wrap">
@@ -382,10 +384,19 @@
                                     <!-- Step 2: Back + Translate -->
                                     <template v-else-if="currentStep === 2 && ! translatedData">
                                         <button
+                                            v-if="isLoading"
+                                            type="button"
+                                            class="secondary-button"
+                                            @click="cancelTranslation"
+                                        >
+                                            @lang('admin::app.catalog.products.edit.translate.cancel')
+                                        </button>
+
+                                        <button
+                                            v-else
                                             type="button"
                                             class="secondary-button"
                                             @click="goBackToStep1"
-                                            :disabled="isLoading"
                                         >
                                             @lang('admin::app.catalog.products.edit.translate.back')
                                         </button>
@@ -468,6 +479,8 @@
                     sourceData: null,
                     translatedData: null,
                     isLoading: false,
+
+                    aiRequest: null,
                     sourceLocale: this.localeValue,
                     sourceChannel: this.channelValue,
                     targetChannel: this.channelTarget,
@@ -555,7 +568,7 @@
                     let platform = this.translatePlatforms.find(p => String(p.id) === String(this.translatePlatformId));
                     if (platform && platform.models) {
                         this.translateModels = platform.models;
-                        this.translateModel = this.translateModels[0] || null;
+                        this.translateModel = platform.default_model ?? this.translateModels[0] ?? null;
                     } else {
                         this.translateModels = [];
                         this.translateModel = null;
@@ -734,19 +747,31 @@
                     formData.append('resource_type', 'product');
                     formData.append('field', this.id);
 
-                    this.$axios.post("{{route('admin.magic_ai.check.is_translatable')}}", formData)
+                    this.aiRequest = this.$aiRequest.start();
+
+                    const config = { signal: this.aiRequest.signal };
+
+                    this.$axios.post("{{route('admin.magic_ai.check.is_translatable')}}", formData, config)
                         .then((response) => {
                             if (response.data.isTranslatable) {
                                 this.sourceData = response.data.sourceData;
-                                this.$axios.post("{{ route('admin.magic_ai.translate') }}", formData)
+                                this.$axios.post("{{ route('admin.magic_ai.translate') }}", formData, config)
                                     .then((response) => {
                                         this.isLoading = false;
+                                        this.aiRequest = null;
 
                                         this.translatedData = response.data.translatedData;
 
                                         this.currentStep += 1;
                                     })
                                     .catch((error) => {
+                                        this.isLoading = false;
+                                        this.aiRequest = null;
+
+                                        if (this.$aiRequest.isCancelled(error)) {
+                                            return;
+                                        }
+
                                         console.error("Error in translation request:", error);
                                         if (setErrors) {
                                             setErrors(error.response?.data?.errors || {});
@@ -759,11 +784,21 @@
                                 })
 
                                 this.isLoading = false;
+                                this.aiRequest = null;
                             }
                         })
                         .catch((error) => {
-                            console.error("Error in translation check request:", error);
+                            this.isLoading = false;
+                            this.aiRequest = null;
+
+                            if (! this.$aiRequest.isCancelled(error)) {
+                                console.error("Error in translation check request:", error);
+                            }
                         });
+                },
+
+                cancelTranslation() {
+                    this.aiRequest?.cancel();
                 },
 
                 apply() {

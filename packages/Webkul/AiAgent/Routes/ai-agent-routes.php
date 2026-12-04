@@ -2,12 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use Webkul\AiAgent\Http\Controllers\AgentController;
+use Webkul\AiAgent\Http\Controllers\ChangesetController;
 use Webkul\AiAgent\Http\Controllers\ChatController;
 use Webkul\AiAgent\Http\Controllers\ConversationController;
 use Webkul\AiAgent\Http\Controllers\DashboardController;
 use Webkul\AiAgent\Http\Controllers\ExecutionController;
 use Webkul\AiAgent\Http\Controllers\ExportController;
 use Webkul\AiAgent\Http\Controllers\GenerateController;
+use Webkul\AiAgent\Http\Controllers\ProposalController;
 
 // Route middleware: ['admin'] only — NOT ['web', 'admin']
 Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], function (): void {
@@ -50,6 +52,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::post('generate', [GenerateController::class, 'process'])
             ->name('generate.process');
 
+        Route::post('generate/cancel', [GenerateController::class, 'cancel'])
+            ->middleware('throttle:30,1')
+            ->name('generate.cancel');
+
         // ── Execution ────────────────────────────────────────
         Route::post('execute', [ExecutionController::class, 'execute'])
             ->name('execute');
@@ -77,6 +83,20 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             ->whereUuid('id')
             ->middleware('throttle:30,1')
             ->name('chat.reply.cancel');
+
+        Route::post('chat/cancel', [ChatController::class, 'cancel'])
+            ->middleware('throttle:30,1')
+            ->name('chat.cancel');
+
+        Route::post('proposals/{id}/approve', [ProposalController::class, 'approve'])
+            ->whereUuid('id')
+            ->middleware('throttle:30,1')
+            ->name('proposals.approve');
+
+        Route::post('proposals/{id}/reject', [ProposalController::class, 'reject'])
+            ->whereUuid('id')
+            ->middleware('throttle:30,1')
+            ->name('proposals.reject');
 
         Route::post('chat/rate', [ChatController::class, 'rate'])
             ->middleware('throttle:60,1')
@@ -111,6 +131,9 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
 
             Route::get('dashboard/audit-trail', [DashboardController::class, 'auditTrail'])
                 ->name('dashboard.audit-trail');
+
+            Route::get('changesets', [ChangesetController::class, 'index'])
+                ->name('changesets.index');
 
             Route::post('dashboard/rollback/{id}', [DashboardController::class, 'rollback'])
                 ->name('dashboard.rollback')

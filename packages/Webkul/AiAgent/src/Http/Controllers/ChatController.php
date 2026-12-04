@@ -11,13 +11,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 use Webkul\AiAgent\Chat\AgentRunner;
 use Webkul\AiAgent\Chat\AiErrorResolver;
+use Webkul\AiAgent\Chat\ChatCancellation;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\ChatUploadStore;
 use Webkul\AiAgent\Chat\ExtensionRegistry;
+use Webkul\AiAgent\Http\Requests\CancelChatRequest;
 use Webkul\AiAgent\Http\Requests\ChatRequest;
 use Webkul\AiAgent\Jobs\ChatReplyJob;
 use Webkul\AiAgent\Models\ChatReply;
 use Webkul\AiAgent\Repositories\ChatReplyRepository;
+use Webkul\AiAgent\Services\TokenBudget;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
@@ -209,6 +212,17 @@ class ChatController extends Controller
     }
 
     /**
+     * Stop the admin's running turn: no tool starts after this, and the
+     * reply ends at the next step.
+     */
+    public function cancel(CancelChatRequest $request): JsonResponse
+    {
+        resolve(ChatCancellation::class)->request((int) auth()->guard('admin')->id(), $request->validated('request_id'));
+
+        return new JsonResponse(['cancelled' => true]);
+    }
+
+    /**
      * Build ChatContext from request, or return error JsonResponse.
      */
     protected function buildChatContext(ChatRequest $request): ChatContext|JsonResponse
@@ -311,50 +325,22 @@ class ChatController extends Controller
     }
 
     /**
-     * Check if the daily token budget has been exceeded.
+     * Refuse the turn when the acting admin's or the install's daily token budget is used up.
      */
     protected function checkTokenBudget(): ?JsonResponse
     {
-        $perUserBudget = (int) (core()->getConfigData('general.magic_ai.agentic_pim.daily_token_budget_per_user') ?: 0);
+        $budget = resolve(TokenBudget::class);
 
-        if ($perUserBudget > 0) {
-            $todayUsage = (int) DB::table('ai_agent_token_usage')
-                ->where('user_id', auth()->guard('admin')->id())
-                ->where('usage_date', now()->toDateString())
-                ->sum('tokens_used');
+        $exhausted = $budget->exhausted(auth()->guard('admin')->id());
 
-            if ($todayUsage >= $perUserBudget) {
-                return new JsonResponse([
-                    'reply'  => trans('ai-agent::app.common.token-budget-exhausted', ['used' => $todayUsage, 'budget' => $perUserBudget]),
-                    'action' => 'error',
-                ], 429);
-            }
-
+        if ($exhausted === null) {
             return null;
         }
 
-        $configValue = core()->getConfigData('general.magic_ai.agentic_pim.daily_token_budget');
-
-        // Default to 0 (unlimited) if not explicitly configured
-        // The config default_value is a form hint only — runtime may return null or empty
-        $budget = (int) ($configValue ?: 0);
-
-        if ($budget <= 0) {
-            return null; // 0 or unset = unlimited
-        }
-
-        $todayUsage = (int) DB::table('ai_agent_token_usage')
-            ->where('usage_date', now()->toDateString())
-            ->sum('tokens_used');
-
-        if ($todayUsage >= $budget) {
-            return new JsonResponse([
-                'reply'  => trans('ai-agent::app.common.token-budget-exhausted', ['used' => $todayUsage, 'budget' => $budget]),
-                'action' => 'error',
-            ], 429);
-        }
-
-        return null;
+        return new JsonResponse([
+            'reply'  => $budget->message($exhausted),
+            'action' => 'error',
+        ], 429);
     }
 
     /**

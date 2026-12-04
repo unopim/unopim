@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Lệnh nhắc',
         'system-prompt'  => 'Lệnh nhắc hệ thống',
         'generate'       => 'Tạo',
+        'changesets'     => 'Thay đổi AI',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Lỗi API không xác định',
         'connection-verified'           => 'Đã xác minh kết nối.',
         'operation-completed'           => 'Đã hoàn tất thao tác.',
+        'stopped'                       => 'Đã dừng. Không có gì khác được chạy.',
         'ungrounded-product-reply'      => 'Tôi không thể xác nhận một sản phẩm có thật cho yêu cầu đó, vì vậy tôi sẽ không hiển thị sản phẩm nào. Hãy cho tôi một SKU cụ thể hoặc một từ khóa và tôi sẽ lấy thông tin chính xác từ danh mục.',
         'image-unavailable'             => '(hình ảnh không khả dụng)',
         'image-unavailable-with-alt'    => ':alt (hình ảnh không khả dụng)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Thêm tài nguyên',
         'generate-btn'            => 'Tạo',
         'generating'              => 'Đang tạo…',
+        'cancel'                  => 'Hủy',
+        'cancelled'               => 'Đã dừng. Không có sản phẩm nào được tạo.',
         'credential'              => 'Thông tin xác thực AI',
+        'platform'                => 'Nền tảng AI',
+        'select-platform'         => 'Trước tiên, hãy thêm một nền tảng AI trong AI Kỳ Diệu > Nền tảng.',
         'select-credential'       => 'Vui lòng chọn thông tin xác thực AI trước.',
         'success'                 => 'Sản phẩm đã được tạo thành công!',
         'error-generic'           => 'Đã xảy ra lỗi. Vui lòng thử lại.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Xem sản phẩm',
 
         'validation' => [
-            'images-required'     => 'Vui lòng tải lên ít nhất một hình ảnh.',
-            'image-invalid'       => 'Mỗi tệp phải là hình ảnh hợp lệ (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Mỗi hình ảnh phải dưới 10 MB.',
-            'credential-required' => 'Vui lòng chọn thông tin xác thực AI.',
-            'unsupported-type'    => '":name" không phải là loại hình ảnh được hỗ trợ.',
-            'file-too-large'      => '":name" vượt quá giới hạn 10 MB.',
+            'platform-required'    => 'Vui lòng chọn một nền tảng AI.',
+            'platform-unavailable' => 'Nền tảng AI đã chọn bị tắt hoặc không có mô hình nào dùng được.',
+            'images-required'      => 'Vui lòng tải lên ít nhất một hình ảnh.',
+            'image-invalid'        => 'Mỗi tệp phải là hình ảnh hợp lệ (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Mỗi hình ảnh phải dưới 10 MB.',
+            'credential-required'  => 'Vui lòng chọn thông tin xác thực AI.',
+            'unsupported-type'     => '":name" không phải là loại hình ảnh được hỗ trợ.',
+            'file-too-large'       => '":name" vượt quá giới hạn 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Bạn có thể giúp gì cho tôi trong hệ thống PIM này?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Chạy :tool',
+            'create-product'           => 'Tạo sản phẩm',
+            'update-product'           => 'Cập nhật sản phẩm',
+            'delete-products'          => 'Xóa sản phẩm',
+            'attach-image'             => 'Đính kèm hình ảnh',
+            'bulk-edit'                => 'Chỉnh sửa hàng loạt sản phẩm',
+            'import-products'          => 'Nhập sản phẩm',
+            'manage-associations'      => 'Cập nhật liên kết',
+            'generate-content'         => 'Tạo nội dung',
+            'generate-image'           => 'Tạo hình ảnh',
+            'edit-image'               => 'Chỉnh sửa hình ảnh',
+            'assign-categories'        => 'Gán danh mục',
+            'create-category'          => 'Tạo danh mục',
+            'update-category'          => 'Cập nhật danh mục',
+            'create-attribute'         => 'Tạo thuộc tính',
+            'manage-attribute-options' => 'Cập nhật tùy chọn thuộc tính',
+            'manage-families'          => 'Cập nhật nhóm thuộc tính',
+            'manage-users'             => 'Cập nhật người dùng',
+            'manage-roles'             => 'Cập nhật vai trò',
+        ],
+
+        'applied'         => 'Đã áp dụng :action.',
+        'failed'          => ':action không thành công. Không có gì khác bị thay đổi.',
+        'rejected'        => 'Đã từ chối :action. Không có gì bị thay đổi.',
+        'already-decided' => 'Thay đổi này đã được phê duyệt, bị từ chối hoặc đã hết hạn.',
+        'expired'         => 'Thay đổi này đã hết hạn. Hãy hỏi lại tác nhân.',
+        'forbidden'       => 'Bạn không còn quyền áp dụng thay đổi này.',
+        'failed-generic'  => 'Không thể áp dụng thay đổi. Chưa có gì được lưu.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'Tác tử AI: :action (sản phẩm: :count)',
+        'not-found'        => 'Không tìm thấy thay đổi hoặc đã được hoàn tác.',
+        'not-reversible'   => 'Thay đổi này không có giá trị cũ được lưu nên không thể hoàn tác.',
+        'auto-enrichment'  => 'Tự động làm giàu :sku: :fields',
+        'rolled-back'      => 'Đã hoàn tác thay đổi. Đã khôi phục :count sản phẩm.',
+        'system'           => 'Hệ thống',
+
+        'index' => [
+            'title' => 'Thay đổi AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Thay đổi',
+            'source'      => 'Nguồn',
+            'user'        => 'Thực hiện bởi',
+            'products'    => 'Sản phẩm',
+            'status'      => 'Trạng thái',
+            'date'        => 'Ngày',
+            'undo'        => 'Hoàn tác',
+        ],
+
+        'sources' => [
+            'chat'            => 'Trò chuyện với tác nhân',
+            'auto_enrichment' => 'Làm giàu tự động',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Đã áp dụng',
+            'rolled_back' => 'Đã hoàn tác',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Tự động làm giàu bằng AI',
+        'applied'          => 'AI đã điền :count trường của :sku.',
+        'applied-needs'    => 'AI đã điền :count trường của :sku. Vẫn còn thiếu: :fields.',
+        'failed'           => 'AI không thể làm giàu :sku. Hãy kiểm tra cài đặt nền tảng AI và thử lại.',
+        'budget-exhausted' => 'Đã bỏ qua việc làm giàu :sku bằng AI vì ngân sách token hằng ngày đã hết.',
+        'not-enough-data'  => 'AI có quá ít thông tin về :sku. Hãy thêm tên hoặc một vài chi tiết, sau đó tạo nội dung từ trang sản phẩm.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Chất lượng danh mục: :score/100',
+        'summary'                   => ':count trên :total sản phẩm cần chú ý: :issues.',
+        'families-without-settings' => ':count nhóm sản phẩm chưa có cài đặt mức độ đầy đủ.',
+        'issues'                    => [
+            'missing-name'        => ':count thiếu tên',
+            'missing-description' => ':count thiếu mô tả',
+            'short-description'   => ':count có mô tả ngắn',
+            'missing-image'       => ':count thiếu hình ảnh',
+            'missing-category'    => ':count thiếu danh mục',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Cần phê duyệt',
+            'reviewed'    => 'Đã xem xét thay đổi',
+            'hint'        => 'Sẽ không có gì thay đổi cho đến khi bạn phê duyệt.',
+            'details'     => 'Chi tiết',
+            'approve'     => 'Phê duyệt',
+            'reject'      => 'Từ chối',
+            'approve-all' => 'Phê duyệt tất cả (:count)',
+            'applying'    => 'Đang áp dụng…',
+            'applied'     => 'Đã áp dụng',
+            'rejected'    => 'Đã từ chối',
+            'failed'      => 'Thất bại',
+            'expired'     => 'Đã hết hạn',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'Hoạt động hỗ trợ bởi AI',
         'ai-settings'              => 'Cài đặt AI',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (hình ảnh không khả dụng)',
 
         'retry'                    => 'Thử lại',
+        'stop'                     => 'Dừng',
+        'stopping'                 => 'Đang dừng…',
+        'retry-wrote-data'         => 'Phản hồi này đã thay đổi dữ liệu danh mục. Thử lại sẽ chạy lại yêu cầu.',
+        'retry-anyway'             => 'Vẫn thử lại',
+        'cancel'                   => 'Hủy',
+        'disclaimer'               => 'AI có thể mắc lỗi. Hãy kiểm tra trước khi sử dụng.',
+        'starters'                 => [
+            'title'                => 'Thử hỏi',
+            'missing-descriptions' => 'Tìm sản phẩm thiếu mô tả',
+            'catalog-summary'      => 'Tóm tắt danh mục của tôi',
+            'no-images'            => 'Sản phẩm nào chưa có hình ảnh?',
+            'quality-report'       => 'Hiển thị báo cáo chất lượng dữ liệu',
+            'improve-description'  => 'Cải thiện mô tả của sản phẩm này',
+            'check-product'        => 'Kiểm tra sản phẩm này có thiếu dữ liệu không',
+            'similar-products'     => 'Tìm sản phẩm tương tự sản phẩm này',
+            'suggest-categories'   => 'Gợi ý danh mục cho sản phẩm này',
+        ],
         'copy'                     => 'Sao chép',
         'copied'                   => 'Đã sao chép',
         'helpful'                  => 'Hữu ích',

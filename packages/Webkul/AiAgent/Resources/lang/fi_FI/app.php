@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Kehotteet',
         'system-prompt'  => 'Järjestelmäkehotteet',
         'generate'       => 'Luo',
+        'changesets'     => 'Tekoälymuutokset',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Tuntematon API-virhe',
         'connection-verified'           => 'Yhteys vahvistettu.',
         'operation-completed'           => 'Toiminto suoritettu.',
+        'stopped'                       => 'Pysäytetty. Mitään muuta ei suoritettu.',
         'ungrounded-product-reply'      => 'En voinut vahvistaa todellista tuotetta tähän pyyntöön, joten en näytä mitään. Anna tietty SKU tai hakusana, niin haen tarkat tiedot luettelosta.',
         'image-unavailable'             => '(kuva ei saatavilla)',
         'image-unavailable-with-alt'    => ':alt (kuva ei saatavilla)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Lisää resursseja',
         'generate-btn'            => 'Luo',
         'generating'              => 'Luodaan…',
+        'cancel'                  => 'Peruuta',
+        'cancelled'               => 'Pysäytetty. Tuotetta ei luotu.',
         'credential'              => 'AI-tunnistetiedot',
+        'platform'                => 'Tekoälyalusta',
+        'select-platform'         => 'Lisää ensin tekoälyalusta kohdassa Taianomainen tekoäly > Alustat.',
         'select-credential'       => 'Valitse ensin AI-tunnistetiedot.',
         'success'                 => 'Tuote luotu onnistuneesti!',
         'error-generic'           => 'Jokin meni pieleen. Yritä uudelleen.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Näytä tuote',
 
         'validation' => [
-            'images-required'     => 'Lataa vähintään yksi kuva.',
-            'image-invalid'       => 'Jokaisen tiedoston on oltava kelvollinen kuva (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Jokaisen kuvan on oltava alle 10 Mt.',
-            'credential-required' => 'Valitse AI-tunnistetiedot.',
-            'unsupported-type'    => '":name" ei ole tuettu kuvatyyppi.',
-            'file-too-large'      => '":name" ylittää 10 Mt:n rajan.',
+            'platform-required'    => 'Valitse tekoälyalusta.',
+            'platform-unavailable' => 'Valittu tekoälyalusta on poistettu käytöstä tai sillä ei ole käyttökelpoista mallia.',
+            'images-required'      => 'Lataa vähintään yksi kuva.',
+            'image-invalid'        => 'Jokaisen tiedoston on oltava kelvollinen kuva (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Jokaisen kuvan on oltava alle 10 Mt.',
+            'credential-required'  => 'Valitse AI-tunnistetiedot.',
+            'unsupported-type'     => '":name" ei ole tuettu kuvatyyppi.',
+            'file-too-large'       => '":name" ylittää 10 Mt:n rajan.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Missä voit auttaa minua tässä PIM-järjestelmässä?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Suorita :tool',
+            'create-product'           => 'Luo tuote',
+            'update-product'           => 'Päivitä tuote',
+            'delete-products'          => 'Poista tuotteet',
+            'attach-image'             => 'Liitä kuva',
+            'bulk-edit'                => 'Muokkaa tuotteita joukkona',
+            'import-products'          => 'Tuo tuotteita',
+            'manage-associations'      => 'Päivitä liitokset',
+            'generate-content'         => 'Luo sisältöä',
+            'generate-image'           => 'Luo kuva',
+            'edit-image'               => 'Muokkaa kuvaa',
+            'assign-categories'        => 'Määritä luokat',
+            'create-category'          => 'Luo luokka',
+            'update-category'          => 'Päivitä luokka',
+            'create-attribute'         => 'Luo attribuutti',
+            'manage-attribute-options' => 'Päivitä attribuutin vaihtoehdot',
+            'manage-families'          => 'Päivitä perheet',
+            'manage-users'             => 'Päivitä käyttäjät',
+            'manage-roles'             => 'Päivitä roolit',
+        ],
+
+        'applied'         => ':action otettu käyttöön.',
+        'failed'          => ':action epäonnistui. Mitään muuta ei muutettu.',
+        'rejected'        => ':action hylätty. Mitään ei muutettu.',
+        'already-decided' => 'Tämä muutos on jo hyväksytty, hylätty tai vanhentunut.',
+        'expired'         => 'Tämä muutos on vanhentunut. Pyydä agenttia uudelleen.',
+        'forbidden'       => 'Sinulla ei ole enää oikeutta ottaa tätä muutosta käyttöön.',
+        'failed-generic'  => 'Muutosta ei voitu ottaa käyttöön. Mitään ei tallennettu.',
+    ],
+
+    'changesets' => [
+        'chat-description'  => 'Tekoälyagentti: :action (tuotteita: :count)',
+        'not-found'         => 'Muutosta ei löytynyt tai se on jo peruttu.',
+        'not-reversible'    => 'Tällä muutoksella ei ole tallennettuja aiempia arvoja, joten sitä ei voi perua.',
+        'auto-enrichment'   => 'Tuotteen :sku automaattinen rikastus: :fields',
+        'rolled-back'       => 'Muutos kumottu. :count tuote(tta) palautettu.',
+        'system'            => 'Järjestelmä',
+
+        'index' => [
+            'title' => 'Tekoälymuutokset',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Muutos',
+            'source'      => 'Lähde',
+            'user'        => 'Tekijä',
+            'products'    => 'Tuotteet',
+            'status'      => 'Tila',
+            'date'        => 'Päivämäärä',
+            'undo'        => 'Kumoa',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentin keskustelu',
+            'auto_enrichment' => 'Automaattinen rikastus',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Otettu käyttöön',
+            'rolled_back' => 'Kumottu',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Tekoälyn automaattinen rikastus',
+        'applied'          => 'Tekoäly täytti :count kenttää tuotteelle :sku.',
+        'applied-needs'    => 'Tekoäly täytti :count kenttää tuotteelle :sku. Vielä puuttuu: :fields.',
+        'failed'           => 'Tekoäly ei voinut rikastaa tuotetta :sku. Tarkista tekoälyalustan asetukset ja yritä uudelleen.',
+        'budget-exhausted' => 'Tuotteen :sku tekoälyrikastus ohitettiin, koska päivittäinen tokenbudjetti on käytetty.',
+        'not-enough-data'  => 'Tekoälyllä oli liian vähän tietoa tuotteesta :sku. Lisää nimi tai muutama tieto ja luo sisältö sitten tuotesivulla.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Luettelon laatu: :score/100',
+        'summary'                   => ':count / :total tuotteesta vaatii huomiota: :issues.',
+        'families-without-settings' => ':count tuoteperheellä ei ole täydellisyysasetuksia.',
+        'issues'                    => [
+            'missing-name'        => ':count ilman nimeä',
+            'missing-description' => ':count ilman kuvausta',
+            'short-description'   => ':count lyhyellä kuvauksella',
+            'missing-image'       => ':count ilman kuvaa',
+            'missing-category'    => ':count ilman luokkaa',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Hyväksyntä tarvitaan',
+            'reviewed'    => 'Muutokset tarkistettu',
+            'hint'        => 'Mikään ei muutu ennen kuin hyväksyt.',
+            'details'     => 'Tiedot',
+            'approve'     => 'Hyväksy',
+            'reject'      => 'Hylkää',
+            'approve-all' => 'Hyväksy kaikki (:count)',
+            'applying'    => 'Otetaan käyttöön…',
+            'applied'     => 'Otettu käyttöön',
+            'rejected'    => 'Hylätty',
+            'failed'      => 'Epäonnistui',
+            'expired'     => 'Vanhentunut',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI-pohjaiset toiminnot',
         'ai-settings'              => 'AI-asetukset',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (kuva ei saatavilla)',
 
         'retry'                    => 'Yritä uudelleen',
+        'stop'                     => 'Pysäytä',
+        'stopping'                 => 'Pysäytetään…',
+        'retry-wrote-data'         => 'Tämä vastaus muutti luettelon tietoja. Uudelleenyritys suorittaa pyynnön uudelleen.',
+        'retry-anyway'             => 'Yritä silti uudelleen',
+        'cancel'                   => 'Peruuta',
+        'disclaimer'               => 'Tekoäly voi tehdä virheitä. Tarkista ennen käyttöä.',
+        'starters'                 => [
+            'title'                 => 'Kokeile kysyä',
+            'missing-descriptions'  => 'Etsi tuotteet, joilta puuttuu kuvaus',
+            'catalog-summary'       => 'Tee yhteenveto luettelostani',
+            'no-images'             => 'Millä tuotteilla ei ole kuvia?',
+            'quality-report'        => 'Näytä tietojen laaturaportti',
+            'improve-description'   => 'Paranna tämän tuotteen kuvausta',
+            'check-product'         => 'Tarkista tämän tuotteen puuttuvat tiedot',
+            'similar-products'      => 'Etsi tämän kaltaisia tuotteita',
+            'suggest-categories'    => 'Ehdota luokkia tälle tuotteelle',
+        ],
         'copy'                     => 'Kopioi',
         'copied'                   => 'Kopioitu',
         'helpful'                  => 'Hyödyllinen',

@@ -38,4 +38,11 @@ return [
         'sort'   => 4,
         'icon'   => '',
     ],
+    [
+        'key'    => 'ai-agent.dashboard',
+        'name'   => 'ai-agent::app.menu.changesets',
+        'route'  => 'ai-agent.changesets.index',
+        'sort'   => 5,
+        'icon'   => '',
+    ],
 ];

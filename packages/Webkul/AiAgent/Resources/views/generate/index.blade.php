@@ -1,4 +1,6 @@
 <x-admin::layouts>
+    <x-admin::magic-ai.request />
+
     <x-slot:title>
         @lang('ai-agent::app.generate.title')
     </x-slot>
@@ -109,27 +111,38 @@
                                     />
                                 </label>
 
-                                <button
-                                    type="button"
-                                    class="flex items-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-500 rounded-lg text-white font-semibold text-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                                    :disabled="images.length === 0 || isGenerating"
-                                    @click="generate"
-                                >
-                                    <template v-if="isGenerating">
-                                        <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        @lang('ai-agent::app.generate.generating')
-                                    </template>
+                                <div class="flex items-center gap-x-2.5">
+                                    <button
+                                        v-if="isGenerating"
+                                        type="button"
+                                        class="transparent-button"
+                                        @click="cancelGeneration"
+                                    >
+                                        @lang('ai-agent::app.generate.cancel')
+                                    </button>
 
-                                    <template v-else>
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor" stroke="none"/>
-                                        </svg>
-                                        @lang('ai-agent::app.generate.generate-btn')
-                                    </template>
-                                </button>
+                                    <button
+                                        type="button"
+                                        class="flex items-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-500 rounded-lg text-white font-semibold text-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                        :disabled="images.length === 0 || isGenerating"
+                                        @click="generate"
+                                    >
+                                        <template v-if="isGenerating">
+                                            <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            @lang('ai-agent::app.generate.generating')
+                                        </template>
+
+                                        <template v-else>
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor" stroke="none"/>
+                                            </svg>
+                                            @lang('ai-agent::app.generate.generate-btn')
+                                        </template>
+                                    </button>
+                                </div>
                             </div>
 
                         </div>
@@ -138,17 +151,17 @@
                         <div class="mt-4 flex justify-end">
                             <div class="flex items-center gap-2">
                                 <label class="text-xs text-gray-500 dark:text-gray-400">
-                                    @lang('ai-agent::app.generate.credential')
+                                    @lang('ai-agent::app.generate.platform')
                                 </label>
                                 <select
-                                    v-model="credentialId"
+                                    v-model="source"
                                     class="text-xs border border-gray-200 dark:border-cherry-800 rounded px-2 py-1 bg-white dark:bg-cherry-900 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-primary-500"
                                 >
                                     <option
-                                        v-for="cred in credentials"
-                                        :key="cred.id"
-                                        :value="cred.id"
-                                        v-text="cred.label"
+                                        v-for="option in sources"
+                                        :key="option.value"
+                                        :value="option.value"
+                                        v-text="option.label"
                                     ></option>
                                 </select>
                             </div>
@@ -249,18 +262,29 @@
                     return {
                         images: [],
                         instruction: '',
-                        credentialId: null,
+                        source: null,
                         credentials: @json($credentials ?? []),
+                        platforms: @json($platforms ?? []),
                         isDragOver: false,
                         isGenerating: false,
+                        aiRequest: null,
                         result: null,
                     };
                 },
 
+                computed: {
+                    sources() {
+                        return [
+                            ...this.platforms.map((platform) => ({ value: `platform:${platform.id}`, label: platform.label })),
+                            ...this.credentials.map((credential) => ({ value: `credential:${credential.id}`, label: credential.label })),
+                        ];
+                    },
+                },
+
                 mounted() {
-                    if (this.credentials.length > 0) {
-                        this.credentialId = this.credentials[0].id;
-                    }
+                    const preferred = this.platforms.find((platform) => platform.is_default) ?? this.platforms[0];
+
+                    this.source = preferred ? `platform:${preferred.id}` : (this.sources[0]?.value ?? null);
                 },
 
                 methods: {
@@ -311,10 +335,10 @@
 
                     async generate() {
                         if (this.images.length === 0) return;
-                        if (! this.credentialId) {
+                        if (! this.source) {
                             this.$emitter.emit('add-flash', {
                                 type: 'warning',
-                                message: "@lang('ai-agent::app.generate.select-credential')",
+                                message: "@lang('ai-agent::app.generate.select-platform')",
                             });
                             return;
                         }
@@ -329,13 +353,19 @@
                         });
 
                         formData.append('instruction', this.instruction);
-                        formData.append('credential_id', this.credentialId);
+                        const [sourceType, sourceId] = this.source.split(':');
+
+                        formData.append(sourceType === 'credential' ? 'credential_id' : 'platform_id', sourceId);
+
+                        this.aiRequest = this.$aiRequest.start("{{ route('ai-agent.generate.cancel') }}");
+
+                        formData.append('request_id', this.aiRequest.id);
 
                         try {
                             const response = await this.$axios.post(
                                 "{{ route('ai-agent.generate.process') }}",
                                 formData,
-                                { headers: { 'Content-Type': 'multipart/form-data' } }
+                                { headers: { 'Content-Type': 'multipart/form-data' }, signal: this.aiRequest.signal }
                             );
 
                             this.result = response.data.data;
@@ -345,6 +375,15 @@
                                 message: response.data.message,
                             });
                         } catch (error) {
+                            if (this.$aiRequest.isCancelled(error) || error.response?.data?.cancelled) {
+                                this.$emitter.emit('add-flash', {
+                                    type: 'info',
+                                    message: "@lang('ai-agent::app.generate.cancelled')",
+                                });
+
+                                return;
+                            }
+
                             const msg = error.response?.data?.message
                                 || "@lang('ai-agent::app.generate.error-generic')";
 
@@ -354,7 +393,12 @@
                             });
                         } finally {
                             this.isGenerating = false;
+                            this.aiRequest = null;
                         }
+                    },
+
+                    cancelGeneration() {
+                        this.aiRequest?.cancel();
                     },
 
                     formatValue(value) {

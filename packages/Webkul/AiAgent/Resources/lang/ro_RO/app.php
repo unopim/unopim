@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompturi',
         'system-prompt'  => 'Prompturi de Sistem',
         'generate'       => 'Generează',
+        'changesets'     => 'Modificări IA',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Eroare API necunoscută',
         'connection-verified'           => 'Conexiune verificată.',
         'operation-completed'           => 'Operațiune finalizată.',
+        'stopped'                       => 'Oprit. Nu s-a mai executat nimic altceva.',
         'ungrounded-product-reply'      => 'Nu am putut confirma un produs real pentru această solicitare, așa că nu afișez niciunul. Indicați un SKU anume sau un cuvânt cheie și voi prelua detaliile exacte din catalog.',
         'image-unavailable'             => '(imagine indisponibilă)',
         'image-unavailable-with-alt'    => ':alt (imagine indisponibilă)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Adăugare Resurse',
         'generate-btn'            => 'Generează',
         'generating'              => 'Se generează…',
+        'cancel'                  => 'Anulează',
+        'cancelled'               => 'Oprit. Nu a fost creat niciun produs.',
         'credential'              => 'Acreditare AI',
+        'platform'                => 'Platformă AI',
+        'select-platform'         => 'Adăugați mai întâi o platformă AI în AI Magic > Platforme.',
         'select-credential'       => 'Selectați mai întâi o acreditare AI.',
         'success'                 => 'Produs generat cu succes!',
         'error-generic'           => 'Ceva nu a funcționat. Încercați din nou.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Vizualizare Produs',
 
         'validation' => [
-            'images-required'     => 'Încărcați cel puțin o imagine.',
-            'image-invalid'       => 'Fiecare fișier trebuie să fie o imagine validă (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Fiecare imagine trebuie să fie sub 10 MB.',
-            'credential-required' => 'Selectați o acreditare AI.',
-            'unsupported-type'    => '":name" nu este un tip de imagine acceptat.',
-            'file-too-large'      => '":name" depășește limita de 10 MB.',
+            'platform-required'    => 'Selectați o platformă AI.',
+            'platform-unavailable' => 'Platforma AI selectată este dezactivată sau nu are niciun model utilizabil.',
+            'images-required'      => 'Încărcați cel puțin o imagine.',
+            'image-invalid'        => 'Fiecare fișier trebuie să fie o imagine validă (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Fiecare imagine trebuie să fie sub 10 MB.',
+            'credential-required'  => 'Selectați o acreditare AI.',
+            'unsupported-type'     => '":name" nu este un tip de imagine acceptat.',
+            'file-too-large'       => '":name" depășește limita de 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Cu ce mă puteți ajuta în acest sistem PIM?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Rulează :tool',
+            'create-product'           => 'Creează produs',
+            'update-product'           => 'Actualizează produs',
+            'delete-products'          => 'Șterge produse',
+            'attach-image'             => 'Atașează imagine',
+            'bulk-edit'                => 'Editează produse în masă',
+            'import-products'          => 'Importă produse',
+            'manage-associations'      => 'Actualizează asocierile',
+            'generate-content'         => 'Generează conținut',
+            'generate-image'           => 'Generează imagine',
+            'edit-image'               => 'Editează imagine',
+            'assign-categories'        => 'Atribuie categorii',
+            'create-category'          => 'Creează categorie',
+            'update-category'          => 'Actualizează categoria',
+            'create-attribute'         => 'Creează atribut',
+            'manage-attribute-options' => 'Actualizează opțiunile atributului',
+            'manage-families'          => 'Actualizează familiile',
+            'manage-users'             => 'Actualizează utilizatorii',
+            'manage-roles'             => 'Actualizează rolurile',
+        ],
+
+        'applied'         => ':action a fost aplicată.',
+        'failed'          => ':action a eșuat. Nimic altceva nu a fost modificat.',
+        'rejected'        => ':action a fost respinsă. Nimic nu a fost modificat.',
+        'already-decided' => 'Această modificare a fost deja aprobată sau respinsă ori a expirat.',
+        'expired'         => 'Această modificare a expirat. Cereți din nou agentului.',
+        'forbidden'       => 'Nu mai aveți permisiunea de a aplica această modificare.',
+        'failed-generic'  => 'Modificarea nu a putut fi aplicată. Nu s-a salvat nimic.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'Agent AI: :action (produse: :count)',
+        'not-found'        => 'Modificarea nu a fost găsită sau a fost deja anulată.',
+        'not-reversible'   => 'Această modificare nu are valori anterioare salvate, deci nu poate fi anulată.',
+        'auto-enrichment'  => 'Îmbogățire automată pentru :sku: :fields',
+        'rolled-back'      => 'Modificare anulată. :count produs(e) restaurat(e).',
+        'system'           => 'Sistem',
+
+        'index' => [
+            'title' => 'Modificări IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Modificare',
+            'source'      => 'Sursă',
+            'user'        => 'Efectuată de',
+            'products'    => 'Produse',
+            'status'      => 'Stare',
+            'date'        => 'Dată',
+            'undo'        => 'Anulează',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat cu agentul',
+            'auto_enrichment' => 'Îmbogățire automată',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Aplicată',
+            'rolled_back' => 'Anulată',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'Îmbogățire automată cu IA',
+        'applied'          => 'IA a completat :count câmp(uri) pentru :sku.',
+        'applied-needs'    => 'IA a completat :count câmp(uri) pentru :sku. Mai este nevoie de: :fields.',
+        'failed'           => 'IA nu a putut îmbogăți :sku. Verifică setările platformei IA și încearcă din nou.',
+        'budget-exhausted' => 'Îmbogățirea cu IA pentru :sku a fost omisă deoarece bugetul zilnic de tokeni a fost epuizat.',
+        'not-enough-data'  => 'AI a avut prea puține informații despre :sku. Adăugați un nume sau câteva detalii, apoi generați conținutul din pagina produsului.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Calitatea catalogului: :score/100',
+        'summary'                   => ':count din :total produse necesită atenție: :issues.',
+        'families-without-settings' => ':count familii de produse nu au setări de completitudine.',
+        'issues'                    => [
+            'missing-name'        => ':count fără nume',
+            'missing-description' => ':count fără descriere',
+            'short-description'   => ':count cu descriere scurtă',
+            'missing-image'       => ':count fără imagine',
+            'missing-category'    => ':count fără categorie',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Este necesară aprobarea',
+            'reviewed'    => 'Modificări verificate',
+            'hint'        => 'Nimic nu se schimbă până nu aprobați.',
+            'details'     => 'Detalii',
+            'approve'     => 'Aprobă',
+            'reject'      => 'Respinge',
+            'approve-all' => 'Aprobă tot (:count)',
+            'applying'    => 'Se aplică…',
+            'applied'     => 'Aplicată',
+            'rejected'    => 'Respinsă',
+            'failed'      => 'Eșuată',
+            'expired'     => 'Expirat',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'Operațiuni cu AI',
         'ai-settings'              => 'Setări AI',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (imagine indisponibilă)',
 
         'retry'                    => 'Reîncearcă',
+        'stop'                     => 'Oprește',
+        'stopping'                 => 'Se oprește…',
+        'retry-wrote-data'         => 'Acest răspuns a modificat date din catalog. Reîncercarea rulează din nou cererea.',
+        'retry-anyway'             => 'Reîncearcă oricum',
+        'cancel'                   => 'Anulează',
+        'disclaimer'               => 'AI poate greși. Verificați înainte de utilizare.',
+        'starters'                 => [
+            'title'                => 'Încercați să întrebați',
+            'missing-descriptions' => 'Găsește produsele fără descriere',
+            'catalog-summary'      => 'Rezumă catalogul meu',
+            'no-images'            => 'Ce produse nu au imagini?',
+            'quality-report'       => 'Arată un raport privind calitatea datelor',
+            'improve-description'  => 'Îmbunătățește descrierea acestui produs',
+            'check-product'        => 'Verifică dacă acestui produs îi lipsesc date',
+            'similar-products'     => 'Găsește produse similare cu acesta',
+            'suggest-categories'   => 'Sugerează categorii pentru acest produs',
+        ],
         'copy'                     => 'Copiază',
         'copied'                   => 'Copiat',
         'helpful'                  => 'Util',

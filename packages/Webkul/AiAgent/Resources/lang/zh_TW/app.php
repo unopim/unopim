@@ -25,6 +25,7 @@ return [
         'prompt'         => '提示詞',
         'system-prompt'  => '系統提示詞',
         'generate'       => '產生',
+        'changesets'     => 'AI 變更',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => '未知的 API 錯誤',
         'connection-verified'           => '連線已驗證。',
         'operation-completed'           => '操作已完成。',
+        'stopped'                       => '已停止。之後沒有再執行任何操作。',
         'ungrounded-product-reply'      => '我無法確認此請求對應的真實商品，因此不會顯示任何商品。請提供具體的 SKU 或關鍵字，我會從目錄中取得正確資訊。',
         'image-unavailable'             => '（圖片無法使用）',
         'image-unavailable-with-alt'    => ':alt（圖片無法使用）',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => '新增資源',
         'generate-btn'            => '產生',
         'generating'              => '正在產生…',
+        'cancel'                  => '取消',
+        'cancelled'               => '已停止。未建立任何產品。',
         'credential'              => 'AI 憑證',
+        'platform'                => 'AI 平台',
+        'select-platform'         => '請先在「魔法 AI > 平台」中新增 AI 平台。',
         'select-credential'       => '請先選擇 AI 憑證。',
         'success'                 => '產品產生成功！',
         'error-generic'           => '發生錯誤，請重試。',
@@ -181,12 +187,14 @@ return [
         'view-product'            => '檢視產品',
 
         'validation' => [
-            'images-required'     => '請至少上傳一張圖片。',
-            'image-invalid'       => '每個檔案必須是有效的圖片（JPG、PNG、WebP、GIF）。',
-            'image-too-large'     => '每張圖片不得超過 10 MB。',
-            'credential-required' => '請選擇 AI 憑證。',
-            'unsupported-type'    => '":name" 不是支援的圖片類型。',
-            'file-too-large'      => '":name" 超過 10 MB 限制。',
+            'platform-required'    => '請選擇 AI 平台。',
+            'platform-unavailable' => '所選 AI 平台已停用或沒有可用的模型。',
+            'images-required'      => '請至少上傳一張圖片。',
+            'image-invalid'        => '每個檔案必須是有效的圖片（JPG、PNG、WebP、GIF）。',
+            'image-too-large'      => '每張圖片不得超過 10 MB。',
+            'credential-required'  => '請選擇 AI 憑證。',
+            'unsupported-type'     => '":name" 不是支援的圖片類型。',
+            'file-too-large'       => '":name" 超過 10 MB 限制。',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => '在這個 PIM 系統中您能幫我做什麼？',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => '執行 :tool',
+            'create-product'           => '建立產品',
+            'update-product'           => '更新產品',
+            'delete-products'          => '刪除產品',
+            'attach-image'             => '附加圖片',
+            'bulk-edit'                => '批次編輯產品',
+            'import-products'          => '匯入產品',
+            'manage-associations'      => '更新關聯',
+            'generate-content'         => '產生內容',
+            'generate-image'           => '產生圖片',
+            'edit-image'               => '編輯圖片',
+            'assign-categories'        => '指派分類',
+            'create-category'          => '建立分類',
+            'update-category'          => '更新分類',
+            'create-attribute'         => '建立屬性',
+            'manage-attribute-options' => '更新屬性選項',
+            'manage-families'          => '更新屬性族',
+            'manage-users'             => '更新使用者',
+            'manage-roles'             => '更新角色',
+        ],
+
+        'applied'         => '已套用 :action。',
+        'failed'          => ':action 失敗。未變更其他任何內容。',
+        'rejected'        => '已拒絕 :action。未變更任何內容。',
+        'already-decided' => '此變更已被核准、拒絕或已過期。',
+        'expired'         => '此變更已過期。請重新詢問代理。',
+        'forbidden'       => '您已無權套用此變更。',
+        'failed-generic'  => '無法套用變更。未儲存任何內容。',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI 代理：:action（商品：:count）',
+        'not-found'        => '找不到該變更，或已還原。',
+        'not-reversible'   => '此變更沒有儲存的原值，因此無法還原。',
+        'auto-enrichment'  => '自動豐富 :sku::fields',
+        'rolled-back'      => '變更已復原。已還原 :count 個產品。',
+        'system'           => '系統',
+
+        'index' => [
+            'title' => 'AI 變更',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => '變更',
+            'source'      => '來源',
+            'user'        => '操作者',
+            'products'    => '產品',
+            'status'      => '狀態',
+            'date'        => '日期',
+            'undo'        => '復原',
+        ],
+
+        'sources' => [
+            'chat'            => '代理聊天',
+            'auto_enrichment' => '自動豐富',
+        ],
+
+        'statuses' => [
+            'applied'     => '已套用',
+            'rolled_back' => '已復原',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI 自動豐富',
+        'applied'          => 'AI 已填寫 :sku 的 :count 個欄位。',
+        'applied-needs'    => 'AI 已填寫 :sku 的 :count 個欄位。仍需填寫::fields。',
+        'failed'           => 'AI 無法豐富 :sku。請檢查 AI 平台設定後再試一次。',
+        'budget-exhausted' => '由於每日權杖預算已用完,已略過 :sku 的 AI 豐富。',
+        'not-enough-data'  => '關於 :sku 的資訊太少，AI 無法產生內容。請新增名稱或一些詳細資訊，然後在產品頁面產生內容。',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => '目錄品質::score/100',
+        'summary'                   => '共 :total 個產品,其中 :count 個需要處理::issues。',
+        'families-without-settings' => ':count 個產品系列沒有完整度設定。',
+        'issues'                    => [
+            'missing-name'        => ':count 個缺少名稱',
+            'missing-description' => ':count 個缺少描述',
+            'short-description'   => ':count 個描述過短',
+            'missing-image'       => ':count 個缺少圖片',
+            'missing-category'    => ':count 個缺少分類',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => '需要核准',
+            'reviewed'    => '已審核變更',
+            'hint'        => '在您核准之前不會有任何變更。',
+            'details'     => '詳細資料',
+            'approve'     => '核准',
+            'reject'      => '拒絕',
+            'approve-all' => '全部核准（:count）',
+            'applying'    => '正在套用…',
+            'applied'     => '已套用',
+            'rejected'    => '已拒絕',
+            'failed'      => '失敗',
+            'expired'     => '已過期',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI 驅動的操作',
         'ai-settings'              => 'AI 設定',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt（圖片無法使用）',
 
         'retry'                    => '重試',
+        'stop'                     => '停止',
+        'stopping'                 => '正在停止…',
+        'retry-wrote-data'         => '此回覆變更了目錄資料。重試將再次執行該請求。',
+        'retry-anyway'             => '仍然重試',
+        'cancel'                   => '取消',
+        'disclaimer'               => 'AI 可能會出錯，請在使用前確認。',
+        'starters'                 => [
+            'title'                => '試試這樣問',
+            'missing-descriptions' => '尋找缺少描述的產品',
+            'catalog-summary'      => '彙總我的目錄',
+            'no-images'            => '哪些產品沒有圖片？',
+            'quality-report'       => '顯示資料品質報告',
+            'improve-description'  => '改善此產品的描述',
+            'check-product'        => '檢查此產品是否缺少資料',
+            'similar-products'     => '尋找與此類似的產品',
+            'suggest-categories'   => '為此產品建議分類',
+        ],
         'copy'                     => '複製',
         'copied'                   => '已複製',
         'helpful'                  => '有幫助',

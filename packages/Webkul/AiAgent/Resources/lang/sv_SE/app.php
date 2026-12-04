@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompter',
         'system-prompt'  => 'Systemprompter',
         'generate'       => 'Generera',
+        'changesets'     => 'AI-ändringar',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Okänt API-fel',
         'connection-verified'           => 'Anslutningen har verifierats.',
         'operation-completed'           => 'Åtgärden har slutförts.',
+        'stopped'                       => 'Stoppad. Inget mer kördes.',
         'ungrounded-product-reply'      => 'Jag kunde inte bekräfta en verklig produkt för den förfrågan, så jag visar ingen. Ge mig en specifik SKU eller ett sökord så hämtar jag exakta uppgifter från katalogen.',
         'image-unavailable'             => '(bild inte tillgänglig)',
         'image-unavailable-with-alt'    => ':alt (bild inte tillgänglig)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Lägg till resurser',
         'generate-btn'            => 'Generera',
         'generating'              => 'Genererar…',
+        'cancel'                  => 'Avbryt',
+        'cancelled'               => 'Stoppad. Ingen produkt skapades.',
         'credential'              => 'AI-autentiseringsuppgift',
+        'platform'                => 'AI-plattform',
+        'select-platform'         => 'Lägg först till en AI-plattform under Magisk AI > Plattformar.',
         'select-credential'       => 'Välj en AI-autentiseringsuppgift först.',
         'success'                 => 'Produkten genererades!',
         'error-generic'           => 'Något gick fel. Försök igen.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Visa produkt',
 
         'validation' => [
-            'images-required'     => 'Ladda upp minst en bild.',
-            'image-invalid'       => 'Varje fil måste vara en giltig bild (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Varje bild måste vara under 10 MB.',
-            'credential-required' => 'Välj en AI-autentiseringsuppgift.',
-            'unsupported-type'    => '":name" är inte en bildtyp som stöds.',
-            'file-too-large'      => '":name" överskrider gränsen på 10 MB.',
+            'platform-required'    => 'Välj en AI-plattform.',
+            'platform-unavailable' => 'Den valda AI-plattformen är inaktiverad eller har ingen användbar modell.',
+            'images-required'      => 'Ladda upp minst en bild.',
+            'image-invalid'        => 'Varje fil måste vara en giltig bild (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Varje bild måste vara under 10 MB.',
+            'credential-required'  => 'Välj en AI-autentiseringsuppgift.',
+            'unsupported-type'     => '":name" är inte en bildtyp som stöds.',
+            'file-too-large'       => '":name" överskrider gränsen på 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Vad kan du hjälpa mig med i detta PIM-system?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => 'Kör :tool',
+            'create-product'           => 'Skapa produkt',
+            'update-product'           => 'Uppdatera produkt',
+            'delete-products'          => 'Ta bort produkter',
+            'attach-image'             => 'Bifoga bild',
+            'bulk-edit'                => 'Massredigera produkter',
+            'import-products'          => 'Importera produkter',
+            'manage-associations'      => 'Uppdatera kopplingar',
+            'generate-content'         => 'Generera innehåll',
+            'generate-image'           => 'Generera bild',
+            'edit-image'               => 'Redigera bild',
+            'assign-categories'        => 'Tilldela kategorier',
+            'create-category'          => 'Skapa kategori',
+            'update-category'          => 'Uppdatera kategori',
+            'create-attribute'         => 'Skapa attribut',
+            'manage-attribute-options' => 'Uppdatera attributalternativ',
+            'manage-families'          => 'Uppdatera familjer',
+            'manage-users'             => 'Uppdatera användare',
+            'manage-roles'             => 'Uppdatera roller',
+        ],
+
+        'applied'         => ':action tillämpades.',
+        'failed'          => ':action misslyckades. Inget annat ändrades.',
+        'rejected'        => ':action avvisades. Inget ändrades.',
+        'already-decided' => 'Ändringen har redan godkänts, avvisats eller löpt ut.',
+        'expired'         => 'Ändringen har löpt ut. Fråga agenten igen.',
+        'forbidden'       => 'Du har inte längre behörighet att tillämpa ändringen.',
+        'failed-generic'  => 'Ändringen kunde inte tillämpas. Inget sparades.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI-agent: :action (produkter: :count)',
+        'not-found'        => 'Ändringen hittades inte eller har redan återställts.',
+        'not-reversible'   => 'Ändringen har inga sparade tidigare värden och kan därför inte återställas.',
+        'auto-enrichment'  => 'Automatisk berikning av :sku: :fields',
+        'rolled-back'      => 'Ändringen har ångrats. :count produkt(er) återställda.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'AI-ändringar',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Ändring',
+            'source'      => 'Källa',
+            'user'        => 'Utförd av',
+            'products'    => 'Produkter',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Ångra',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchatt',
+            'auto_enrichment' => 'Automatisk berikning',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Tillämpad',
+            'rolled_back' => 'Ångrad',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-autoberikning',
+        'applied'          => 'AI fyllde i :count fält för :sku.',
+        'applied-needs'    => 'AI fyllde i :count fält för :sku. Saknas fortfarande: :fields.',
+        'failed'           => 'AI kunde inte berika :sku. Kontrollera inställningarna för AI-plattformen och försök igen.',
+        'budget-exhausted' => 'AI-berikningen av :sku hoppades över eftersom den dagliga tokenbudgeten är förbrukad.',
+        'not-enough-data'  => 'AI hade för lite att gå på för :sku. Lägg till ett namn eller några detaljer och generera sedan innehållet från produktsidan.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Katalogkvalitet: :score/100',
+        'summary'                   => ':count av :total produkter behöver uppmärksamhet: :issues.',
+        'families-without-settings' => ':count produktfamiljer saknar inställningar för fullständighet.',
+        'issues'                    => [
+            'missing-name'        => ':count utan namn',
+            'missing-description' => ':count utan beskrivning',
+            'short-description'   => ':count med kort beskrivning',
+            'missing-image'       => ':count utan bild',
+            'missing-category'    => ':count utan kategori',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Godkännande krävs',
+            'reviewed'    => 'Ändringar granskade',
+            'hint'        => 'Inget ändras förrän du godkänner.',
+            'details'     => 'Detaljer',
+            'approve'     => 'Godkänn',
+            'reject'      => 'Avvisa',
+            'approve-all' => 'Godkänn alla (:count)',
+            'applying'    => 'Tillämpar…',
+            'applied'     => 'Tillämpad',
+            'rejected'    => 'Avvisad',
+            'failed'      => 'Misslyckades',
+            'expired'     => 'Utgånget',
+        ],
+
         'panel-title'              => 'Agenting PIM',
         'panel-subtitle'           => 'AI-drivna operationer',
         'ai-settings'              => 'AI-inställningar',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (bild inte tillgänglig)',
 
         'retry'                    => 'Försök igen',
+        'stop'                     => 'Stoppa',
+        'stopping'                 => 'Stoppar…',
+        'retry-wrote-data'         => 'Det här svaret ändrade katalogdata. Om du försöker igen körs begäran på nytt.',
+        'retry-anyway'             => 'Försök ändå',
+        'cancel'                   => 'Avbryt',
+        'disclaimer'               => 'AI kan göra misstag. Granska innan användning.',
+        'starters'                 => [
+            'title'                => 'Prova att fråga',
+            'missing-descriptions' => 'Hitta produkter som saknar beskrivning',
+            'catalog-summary'      => 'Sammanfatta min katalog',
+            'no-images'            => 'Vilka produkter saknar bilder?',
+            'quality-report'       => 'Visa en rapport om datakvalitet',
+            'improve-description'  => 'Förbättra den här produktens beskrivning',
+            'check-product'        => 'Kontrollera om den här produkten saknar data',
+            'similar-products'     => 'Hitta produkter som liknar den här',
+            'suggest-categories'   => 'Föreslå kategorier för den här produkten',
+        ],
         'copy'                     => 'Kopiera',
         'copied'                   => 'Kopierad',
         'helpful'                  => 'Hjälpsam',

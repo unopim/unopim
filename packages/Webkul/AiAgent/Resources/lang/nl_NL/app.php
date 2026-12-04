@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Systeemprompts',
         'generate'       => 'Genereren',
+        'changesets'     => 'AI-wijzigingen',
     ],
 
     'common' => [
@@ -45,6 +46,7 @@ return [
         'unknown-api-error'             => 'Onbekende API-fout',
         'connection-verified'           => 'Verbinding geverifieerd.',
         'operation-completed'           => 'Bewerking voltooid.',
+        'stopped'                       => 'Gestopt. Er is verder niets uitgevoerd.',
         'ungrounded-product-reply'      => 'Ik kon voor dit verzoek geen echt product bevestigen, dus ik toon er geen. Geef me een specifieke SKU of een zoekwoord en ik haal de exacte gegevens uit de catalogus.',
         'image-unavailable'             => '(afbeelding niet beschikbaar)',
         'image-unavailable-with-alt'    => ':alt (afbeelding niet beschikbaar)',
@@ -168,7 +170,11 @@ return [
         'add-assets'              => 'Assets toevoegen',
         'generate-btn'            => 'Genereren',
         'generating'              => 'Bezig met genereren…',
+        'cancel'                  => 'Annuleren',
+        'cancelled'               => 'Gestopt. Er is geen product aangemaakt.',
         'credential'              => 'AI-inloggegevens',
+        'platform'                => 'AI-platform',
+        'select-platform'         => 'Voeg eerst een AI-platform toe via Magic AI > Platformen.',
         'select-credential'       => 'Selecteer eerst AI-inloggegevens.',
         'success'                 => 'Product succesvol gegenereerd!',
         'error-generic'           => 'Er ging iets mis. Probeer het opnieuw.',
@@ -181,12 +187,14 @@ return [
         'view-product'            => 'Product bekijken',
 
         'validation' => [
-            'images-required'     => 'Upload ten minste één afbeelding.',
-            'image-invalid'       => 'Elk bestand moet een geldige afbeelding zijn (JPG, PNG, WebP, GIF).',
-            'image-too-large'     => 'Elke afbeelding moet kleiner zijn dan 10 MB.',
-            'credential-required' => 'Selecteer AI-inloggegevens.',
-            'unsupported-type'    => '":name" is geen ondersteund afbeeldingstype.',
-            'file-too-large'      => '":name" overschrijdt de limiet van 10 MB.',
+            'platform-required'    => 'Selecteer een AI-platform.',
+            'platform-unavailable' => 'Het geselecteerde AI-platform is uitgeschakeld of heeft geen bruikbaar model.',
+            'images-required'      => 'Upload ten minste één afbeelding.',
+            'image-invalid'        => 'Elk bestand moet een geldige afbeelding zijn (JPG, PNG, WebP, GIF).',
+            'image-too-large'      => 'Elke afbeelding moet kleiner zijn dan 10 MB.',
+            'credential-required'  => 'Selecteer AI-inloggegevens.',
+            'unsupported-type'     => '":name" is geen ondersteund afbeeldingstype.',
+            'file-too-large'       => '":name" overschrijdt de limiet van 10 MB.',
         ],
     ],
 
@@ -210,7 +218,110 @@ return [
         'prompt-help'              => 'Waarmee kun je mij helpen in dit PIM-systeem?',
     ],
 
+    'proposals' => [
+        'tools' => [
+            'default'                  => ':tool uitvoeren',
+            'create-product'           => 'Product aanmaken',
+            'update-product'           => 'Product bijwerken',
+            'delete-products'          => 'Producten verwijderen',
+            'attach-image'             => 'Afbeelding koppelen',
+            'bulk-edit'                => 'Producten in bulk bewerken',
+            'import-products'          => 'Producten importeren',
+            'manage-associations'      => 'Associaties bijwerken',
+            'generate-content'         => 'Inhoud genereren',
+            'generate-image'           => 'Afbeelding genereren',
+            'edit-image'               => 'Afbeelding bewerken',
+            'assign-categories'        => 'Categorieën toewijzen',
+            'create-category'          => 'Categorie aanmaken',
+            'update-category'          => 'Categorie bijwerken',
+            'create-attribute'         => 'Attribuut aanmaken',
+            'manage-attribute-options' => 'Attribuutopties bijwerken',
+            'manage-families'          => 'Families bijwerken',
+            'manage-users'             => 'Gebruikers bijwerken',
+            'manage-roles'             => 'Rollen bijwerken',
+        ],
+
+        'applied'         => ':action toegepast.',
+        'failed'          => ':action mislukt. Er is verder niets gewijzigd.',
+        'rejected'        => ':action afgewezen. Er is niets gewijzigd.',
+        'already-decided' => 'Deze wijziging is al goedgekeurd of afgewezen, of is verlopen.',
+        'expired'         => 'Deze wijziging is verlopen. Vraag het de agent opnieuw.',
+        'forbidden'       => 'U hebt geen toestemming meer om deze wijziging toe te passen.',
+        'failed-generic'  => 'De wijziging kon niet worden toegepast. Er is niets opgeslagen.',
+    ],
+
+    'changesets' => [
+        'chat-description' => 'AI-agent: :action (producten: :count)',
+        'not-found'        => 'Wijziging niet gevonden of al teruggedraaid.',
+        'not-reversible'   => 'Van deze wijziging zijn geen eerdere waarden opgeslagen, dus ze kan niet worden teruggedraaid.',
+        'auto-enrichment'  => 'Automatische verrijking van :sku: :fields',
+        'rolled-back'      => 'Wijziging ongedaan gemaakt. :count product(en) hersteld.',
+        'system'           => 'Systeem',
+
+        'index' => [
+            'title' => 'AI-wijzigingen',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Wijziging',
+            'source'      => 'Bron',
+            'user'        => 'Uitgevoerd door',
+            'products'    => 'Producten',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Ongedaan maken',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchat',
+            'auto_enrichment' => 'Automatische verrijking',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Toegepast',
+            'rolled_back' => 'Ongedaan gemaakt',
+        ],
+    ],
+
+    'auto-enrichment' => [
+        'title'            => 'AI-automatische verrijking',
+        'applied'          => 'AI heeft :count veld(en) van :sku ingevuld.',
+        'applied-needs'    => 'AI heeft :count veld(en) van :sku ingevuld. Nog nodig: :fields.',
+        'failed'           => 'AI kon :sku niet verrijken. Controleer de instellingen van het AI-platform en probeer het opnieuw.',
+        'budget-exhausted' => 'De AI-verrijking van :sku is overgeslagen omdat het dagelijkse tokenbudget op is.',
+        'not-enough-data'  => 'De AI had te weinig informatie over :sku. Voeg een naam of een paar details toe en genereer de inhoud daarna vanaf de productpagina.',
+    ],
+
+    'quality-monitor' => [
+        'title'                     => 'Cataloguskwaliteit: :score/100',
+        'summary'                   => ':count van :total producten hebben aandacht nodig: :issues.',
+        'families-without-settings' => ':count productfamilies hebben geen volledigheidsinstellingen.',
+        'issues'                    => [
+            'missing-name'        => ':count zonder naam',
+            'missing-description' => ':count zonder beschrijving',
+            'short-description'   => ':count met een korte beschrijving',
+            'missing-image'       => ':count zonder afbeelding',
+            'missing-category'    => ':count zonder categorie',
+        ],
+    ],
+
     'widget' => [
+        'proposal' => [
+            'title'       => 'Goedkeuring nodig',
+            'reviewed'    => 'Wijzigingen beoordeeld',
+            'hint'        => 'Er verandert niets totdat u goedkeurt.',
+            'details'     => 'Details',
+            'approve'     => 'Goedkeuren',
+            'reject'      => 'Afwijzen',
+            'approve-all' => 'Alles goedkeuren (:count)',
+            'applying'    => 'Toepassen…',
+            'applied'     => 'Toegepast',
+            'rejected'    => 'Afgewezen',
+            'failed'      => 'Mislukt',
+            'expired'     => 'Verlopen',
+        ],
+
         'panel-title'              => 'Agentic PIM',
         'panel-subtitle'           => 'AI-gestuurde bewerkingen',
         'ai-settings'              => 'AI-instellingen',
@@ -258,6 +369,23 @@ return [
         'image-unavailable-alt'    => ':alt (afbeelding niet beschikbaar)',
 
         'retry'                    => 'Opnieuw proberen',
+        'stop'                     => 'Stoppen',
+        'stopping'                 => 'Bezig met stoppen…',
+        'retry-wrote-data'         => 'Dit antwoord heeft catalogusgegevens gewijzigd. Opnieuw proberen voert het verzoek opnieuw uit.',
+        'retry-anyway'             => 'Toch opnieuw proberen',
+        'cancel'                   => 'Annuleren',
+        'disclaimer'               => 'AI kan fouten maken. Controleer voor gebruik.',
+        'starters'                 => [
+            'title'                => 'Probeer te vragen',
+            'missing-descriptions' => 'Producten zonder beschrijving vinden',
+            'catalog-summary'      => 'Vat mijn catalogus samen',
+            'no-images'            => 'Welke producten hebben geen afbeeldingen?',
+            'quality-report'       => 'Toon een datakwaliteitsrapport',
+            'improve-description'  => 'Verbeter de beschrijving van dit product',
+            'check-product'        => 'Controleer dit product op ontbrekende gegevens',
+            'similar-products'     => 'Vind producten die lijken op dit product',
+            'suggest-categories'   => 'Stel categorieën voor dit product voor',
+        ],
         'copy'                     => 'Kopiëren',
         'copied'                   => 'Gekopieerd',
         'helpful'                  => 'Nuttig',
