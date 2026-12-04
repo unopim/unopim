@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => 'Sản phẩm loại :type không thể sao chép',
     ],
 
+    'identifier' => [
+        'code' => 'Mã',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => 'Cấu hình',
         'simple'        => 'Đơn giản',

@@ -192,6 +192,20 @@ test.describe('Product Creation - Validation', () => {
     await expect(adminPage.locator('#app').getByText('The Family field is required').first()).toBeVisible();
     await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU field is required');
   });
+
+  test('7a - labels the identifier Code for a configurable product', async ({ adminPage }) => {
+    await navigateTo(adminPage, 'products');
+    await adminPage.getByRole('button', { name: 'Create Product' }).click();
+    await selectMultiselect(adminPage, 'type', 'Configurable');
+    await selectMultiselect(adminPage, 'attribute_family_id');
+    await adminPage.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(adminPage.locator('input[name="sku"]')).toHaveAttribute('aria-label', 'Code');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The Code field is required');
+
+    await selectMultiselect(adminPage, 'type', 'Simple');
+    await expect(adminPage.locator('input[name="sku"]')).toHaveAttribute('aria-label', 'SKU');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU field is required');
+  });
 });
 
 test.describe('Product Creation - SKU Formats', () => {
@@ -306,7 +320,21 @@ test.describe('Simple Product CRUD', () => {
     await selectMultiselect(adminPage, 'attribute_family_id');
     await adminPage.locator('input[name="sku"]').fill(sku);
     await clickSave(adminPage, 'Save Product');
-    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The sku has already been taken.');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU has already been taken.');
+    await deleteProductBySku(adminPage, sku);
+  });
+
+  test('20a - Create Configurable Product with a taken code should fail', async ({ adminPage }) => {
+    test.setTimeout(60000);
+    const sku = `dup-code-${generateUid()}`;
+    await createSimpleProduct(adminPage, sku);
+    await navigateTo(adminPage, 'products');
+    await adminPage.getByRole('button', { name: 'Create Product' }).click();
+    await selectMultiselect(adminPage, 'type', 'Configurable');
+    await selectMultiselect(adminPage, 'attribute_family_id');
+    await adminPage.locator('input[name="sku"]').fill(sku);
+    await adminPage.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The Code has already been taken.');
     await deleteProductBySku(adminPage, sku);
   });
 
