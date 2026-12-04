@@ -155,6 +155,18 @@ it('refuses a locale that is not assigned to the channel', function (): void {
     Queue::assertNotPushed(PublishPassportForProductChannelJob::class);
 });
 
+it('refuses locale ids sent with keys, so a dotted key cannot skip the channel check', function (): void {
+    [$channel, $locale] = apiPassportChannel();
+    $otherLocale = Locale::factory()->create();
+    Queue::fake();
+
+    postApiPassportPublish($this, apiPassportProduct(), $channel->id, ['0' => $locale->id, 'a.b' => $otherLocale->id])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('locale_ids');
+
+    Queue::assertNotPushed(PublishPassportForProductChannelJob::class);
+});
+
 it('refuses a repeated locale', function (): void {
     [$channel, $locale] = apiPassportChannel();
     Queue::fake();
