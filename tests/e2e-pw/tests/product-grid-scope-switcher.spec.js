@@ -1,6 +1,7 @@
 const { test, expect, HIDE_WIDGET_SCRIPT } = require('../utils/fixtures');
 const { xsrfToken } = require('../utils/category-field-helpers');
 const { createSimpleProductRecord, deleteProductBySku } = require('../utils/product-helpers');
+const { channelIdByCode, createChannelRecord, defaultChannelForm } = require('../utils/channel-helpers');
 
 /**
  * The product grid reads channel and locale specific values from the scope
@@ -29,41 +30,6 @@ const jsonHeaders = async (page) => ({
   'X-Requested-With': 'XMLHttpRequest',
   'X-XSRF-TOKEN': await xsrfToken(page.context()),
 });
-
-/** Read the ids the default channel is saved with from its edit form. */
-const defaultChannelForm = async (page) => {
-  const grid = await page.request.get('/admin/settings/channels', {
-    headers: await jsonHeaders(page),
-    params: { 'filters[code][]': 'default' },
-  });
-
-  const channel = ((await grid.json()).records ?? []).find((record) => record.code === 'default');
-
-  await page.goto(`/admin/settings/channels/edit/${channel.id}`, { waitUntil: 'load' });
-
-  const field = async (name) => {
-    const inputs = page.locator(`input[name="${name}"]`);
-
-    await expect.poll(async () => (await inputs.evaluateAll((nodes) => nodes.map((node) => node.value))).some(Boolean)).toBe(true);
-
-    return (await inputs.evaluateAll((nodes) => nodes.map((node) => node.value))).find(Boolean);
-  };
-
-  return {
-    root_category_id: await field('root_category_id'),
-    locales: (await field('locales')).split(',').filter(Boolean),
-    currencies: (await field('currencies')).split(',').filter(Boolean),
-  };
-};
-
-const channelId = async (page, code) => {
-  const grid = await page.request.get('/admin/settings/channels', {
-    headers: await jsonHeaders(page),
-    params: { 'filters[code][]': code },
-  });
-
-  return ((await grid.json()).records ?? []).find((record) => record.code === code)?.id;
-};
 
 /** Wait for the grid listing request an action triggers and return its query. */
 const gridRequest = async (page, action) => {
@@ -126,21 +92,13 @@ test.describe('product grid channel and locale switcher', () => {
 
     locales = form.locales;
 
-    const response = await page.request.post('/admin/settings/channels/create', {
-      headers: await jsonHeaders(page),
-      maxRedirects: 0,
-      form: {
-        code: CHANNEL_CODE,
-        root_category_id: form.root_category_id,
-        locales: form.locales.slice(0, 1).join(','),
-        currencies: form.currencies.slice(0, 1).join(','),
-        'en_US[name]': `E2E Scope ${suffix}`,
-      },
+    await createChannelRecord(page, {
+      code: CHANNEL_CODE,
+      name: `E2E Scope ${suffix}`,
+      rootCategoryId: form.root_category_id,
+      locales: form.locales.slice(0, 1),
+      currencies: form.currencies.slice(0, 1),
     });
-
-    expect(response.status(), await response.text()).toBeLessThan(400);
-
-    expect(await channelId(page, CHANNEL_CODE), 'The test channel was not created.').toBeTruthy();
 
     await createSimpleProductRecord(page, SKU);
   }));
@@ -150,7 +108,7 @@ test.describe('product grid channel and locale switcher', () => {
 
     await deleteProductBySku(page, SKU);
 
-    const id = await channelId(page, CHANNEL_CODE);
+    const id = await channelIdByCode(page, CHANNEL_CODE);
 
     if (id) {
       await page.request.delete(`/admin/settings/channels/edit/${id}`, { headers: await jsonHeaders(page) });
