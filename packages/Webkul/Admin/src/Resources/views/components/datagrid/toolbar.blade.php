@@ -410,6 +410,65 @@
             </div>
 
             <div class="flex shrink-0 items-center gap-x-2">
+                <x-admin::dropdown
+                    v-for="toolbarColumn in toolbarFilterColumns()"
+                    ::key="toolbarColumn.index"
+                    position="bottom-right"
+                >
+                    <x-slot:toggle>
+                        <button
+                            type="button"
+                            class="inline-flex w-full max-w-max cursor-pointer appearance-none items-center justify-between gap-x-1 rounded-md border dark:border-cherry-800 bg-white dark:bg-cherry-900 px-2.5 py-1.5 text-center leading-6 text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 dark:hover:border-gray-400 focus:border-gray-400 dark:focus:border-gray-400"
+                            :title="toolbarFilterHint(toolbarColumn)"
+                            :aria-label="toolbarColumn.label + ': ' + toolbarFilterLabel(toolbarColumn)"
+                            :data-toolbar-filter="toolbarColumn.index"
+                        >
+                            <span class="icon-view text-2xl" aria-hidden="true"></span>
+
+                            <span
+                                class="max-sm:hidden"
+                                v-text="toolbarColumn.label + ':'"
+                            ></span>
+
+                            <span
+                                class="max-w-[10rem] truncate font-medium text-gray-800 dark:text-white"
+                                v-text="toolbarFilterLabel(toolbarColumn)"
+                            ></span>
+
+                            <span class="icon-chevron-down text-2xl" aria-hidden="true"></span>
+                        </button>
+                    </x-slot>
+
+                    <x-slot:menu class="!py-2 min-w-48">
+                        <x-admin::dropdown.menu.item
+                            v-for="option in toolbarFilterOptions(toolbarColumn)"
+                            ::key="option.value"
+                            class="flex items-center gap-x-2 !px-3"
+                            ::class="{'text-primary-700 dark:text-white': String(option.value) === toolbarFilterValue(toolbarColumn)}"
+                            ::title="option.hint"
+                            ::data-toolbar-filter-option="option.value"
+                            @click="applyToolbarFilter(toolbarColumn, String(option.value))"
+                        >
+                            <span
+                                class="text-2xl"
+                                :class="String(option.value) === toolbarFilterValue(toolbarColumn) ? 'icon-radio-selected text-primary-700' : 'icon-radio-normal'"
+                                aria-hidden="true"
+                            ></span>
+
+                            <span
+                                class="whitespace-nowrap"
+                                v-text="option.label"
+                            ></span>
+
+                            <span
+                                class="ml-auto whitespace-nowrap pl-3 text-xs text-gray-500 dark:text-gray-400"
+                                v-if="option.badge"
+                                v-text="option.badge"
+                            ></span>
+                        </x-admin::dropdown.menu.item>
+                    </x-slot>
+                </x-admin::dropdown>
+
                 <x-admin::dropdown>
                     <x-slot:toggle>
                         <button

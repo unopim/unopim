@@ -22,6 +22,17 @@ return [
         'variant_group' => 'Variantgrupp',
     ],
 
+    'listing-view' => [
+        'title'          => 'Visning',
+        'all'            => 'Alla',
+        'default'        => 'Standard',
+        'all-hint'       => 'Alla produkter, inklusive varianter',
+        'top-level'      => 'Grupperat',
+        'top-level-hint' => 'En rad per konfigurerbar produkt',
+        'sellable'       => 'Enskilt',
+        'sellable-hint'  => 'En rad per säljbar SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Cirkulär mallreferens upptäcktes: :path.',

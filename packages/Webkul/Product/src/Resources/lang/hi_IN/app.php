@@ -22,6 +22,17 @@ return [
         'variant_group' => 'वैरिएंट समूह',
     ],
 
+    'listing-view' => [
+        'title'          => 'प्रदर्शन',
+        'all'            => 'सभी',
+        'default'        => 'डिफ़ॉल्ट',
+        'all-hint'       => 'वेरिएंट सहित सभी उत्पाद',
+        'top-level'      => 'समूहीकृत',
+        'top-level-hint' => 'प्रति कॉन्फ़िगर करने योग्य उत्पाद एक पंक्ति',
+        'sellable'       => 'व्यक्तिगत',
+        'sellable-hint'  => 'प्रति बिक्री योग्य SKU एक पंक्ति',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'चक्रीय टेम्पलेट संदर्भ का पता चला: :path।',

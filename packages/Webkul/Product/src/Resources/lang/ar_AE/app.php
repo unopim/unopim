@@ -22,6 +22,17 @@ return [
         'variant_group' => 'مجموعة المتغيرات',
     ],
 
+    'listing-view' => [
+        'title'          => 'العرض',
+        'all'            => 'الكل',
+        'default'        => 'افتراضي',
+        'all-hint'       => 'كل المنتجات بما فيها المتغيرات',
+        'top-level'      => 'مُجمَّعة',
+        'top-level-hint' => 'صف واحد لكل منتج قابل للتهيئة',
+        'sellable'       => 'فردية',
+        'sellable-hint'  => 'صف واحد لكل SKU قابل للبيع',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'تم اكتشاف مرجع دائري في القالب: :path.',

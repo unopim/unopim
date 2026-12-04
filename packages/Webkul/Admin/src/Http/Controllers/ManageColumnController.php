@@ -21,6 +21,9 @@ class ManageColumnController extends SelectOptionsController
                         'code'  => 'type',
                         'label' => trans('admin::app.catalog.products.index.datagrid.type'),
                     ], [
+                        'code'  => 'variant_count',
+                        'label' => trans('admin::app.catalog.products.index.datagrid.variants'),
+                    ], [
                         'code'  => 'status',
                         'label' => trans('admin::app.catalog.products.index.datagrid.status'),
                     ], [

@@ -22,6 +22,17 @@ return [
         'variant_group' => '变体组',
     ],
 
+    'listing-view' => [
+        'title'          => '显示',
+        'all'            => '全部',
+        'default'        => '默认',
+        'all-hint'       => '所有产品，包括变体',
+        'top-level'      => '分组',
+        'top-level-hint' => '每个可配置产品一行',
+        'sellable'       => '单独',
+        'sellable-hint'  => '每个可售 SKU 一行',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => '检测到模板循环引用：:path',

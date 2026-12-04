@@ -20,6 +20,17 @@ return [
         'variant_group' => 'Grup de variants',
     ],
 
+    'listing-view' => [
+        'title'          => 'Visualització',
+        'all'            => 'Tots',
+        'default'        => 'Per defecte',
+        'all-hint'       => 'Tots els productes, incloses les variants',
+        'top-level'      => 'Agrupats',
+        'top-level-hint' => 'Una fila per producte configurable',
+        'sellable'       => 'Individuals',
+        'sellable-hint'  => 'Una fila per SKU venible',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'S\'ha detectat una referència circular a la plantilla: :path.',

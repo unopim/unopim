@@ -48,6 +48,8 @@ class Column
         public ?string $filter_label = null,
         public bool $default_filter = true,
         public bool $removable_filter = false,
+        public ?string $subtitle = null,
+        public bool $in_toolbar = false,
     ) {
         $this->init();
     }

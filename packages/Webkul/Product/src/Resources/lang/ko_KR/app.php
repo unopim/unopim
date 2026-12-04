@@ -22,6 +22,17 @@ return [
         'variant_group' => '변형 그룹',
     ],
 
+    'listing-view' => [
+        'title'          => '표시',
+        'all'            => '전체',
+        'default'        => '기본값',
+        'all-hint'       => '변형을 포함한 모든 상품',
+        'top-level'      => '그룹화',
+        'top-level-hint' => '구성 가능한 상품당 한 행',
+        'sellable'       => '개별',
+        'sellable-hint'  => '판매 가능한 SKU당 한 행',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => '순환 템플릿 참조가 감지되었습니다: :path',

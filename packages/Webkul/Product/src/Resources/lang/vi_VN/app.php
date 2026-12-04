@@ -22,6 +22,17 @@ return [
         'variant_group' => 'Nhóm biến thể',
     ],
 
+    'listing-view' => [
+        'title'          => 'Hiển thị',
+        'all'            => 'Tất cả',
+        'default'        => 'Mặc định',
+        'all-hint'       => 'Tất cả sản phẩm, gồm cả biến thể',
+        'top-level'      => 'Theo nhóm',
+        'top-level-hint' => 'Mỗi sản phẩm cấu hình một dòng',
+        'sellable'       => 'Riêng lẻ',
+        'sellable-hint'  => 'Mỗi SKU có thể bán một dòng',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Phát hiện tham chiếu vòng trong mẫu: :path.',

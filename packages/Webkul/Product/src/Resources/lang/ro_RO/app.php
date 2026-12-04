@@ -22,6 +22,17 @@ return [
         'variant_group' => 'Grup de variante',
     ],
 
+    'listing-view' => [
+        'title'          => 'Afișare',
+        'all'            => 'Toate',
+        'default'        => 'Implicit',
+        'all-hint'       => 'Toate produsele, inclusiv variantele',
+        'top-level'      => 'Grupate',
+        'top-level-hint' => 'Un rând per produs configurabil',
+        'sellable'       => 'Individuale',
+        'sellable-hint'  => 'Un rând per SKU vandabil',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'A fost detectată o referință circulară în șablon: :path.',

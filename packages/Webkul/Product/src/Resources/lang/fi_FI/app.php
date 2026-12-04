@@ -22,6 +22,17 @@ return [
         'variant_group' => 'Varianttiryhmä',
     ],
 
+    'listing-view' => [
+        'title'          => 'Näyttö',
+        'all'            => 'Kaikki',
+        'default'        => 'Oletus',
+        'all-hint'       => 'Kaikki tuotteet, myös variantit',
+        'top-level'      => 'Ryhmitelty',
+        'top-level-hint' => 'Yksi rivi konfiguroitavaa tuotetta kohden',
+        'sellable'       => 'Yksittäin',
+        'sellable-hint'  => 'Yksi rivi myytävää SKU:ta kohden',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Mallipohjasta löytyi kehäviittaus: :path.',

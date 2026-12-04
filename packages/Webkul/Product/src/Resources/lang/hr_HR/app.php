@@ -22,6 +22,17 @@ return [
         'variant_group' => 'Grupa varijanti',
     ],
 
+    'listing-view' => [
+        'title'          => 'Prikaz',
+        'all'            => 'Svi',
+        'default'        => 'Zadano',
+        'all-hint'       => 'Svi proizvodi, uključujući varijante',
+        'top-level'      => 'Grupirano',
+        'top-level-hint' => 'Jedan redak po konfigurabilnom proizvodu',
+        'sellable'       => 'Pojedinačno',
+        'sellable-hint'  => 'Jedan redak po prodajnom SKU-u',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Otkrivena je kružna referenca predloška: :path.',

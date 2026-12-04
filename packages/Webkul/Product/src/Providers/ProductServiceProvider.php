@@ -21,6 +21,7 @@ use Webkul\Product\Filter\Database\Property\CompletenessFilter as DatabaseComple
 use Webkul\Product\Filter\Database\Property\DateTimeFilter as DatabaseDateTimeFilter;
 use Webkul\Product\Filter\Database\Property\FamilyFilter as DatabaseFamilyFilter;
 use Webkul\Product\Filter\Database\Property\IdFilter as DatabaseIdFilter;
+use Webkul\Product\Filter\Database\Property\ListingViewFilter as DatabaseListingViewFilter;
 use Webkul\Product\Filter\Database\Property\ParentFilter as DatabaseParentFilter;
 use Webkul\Product\Filter\Database\Property\SkuFilter as DatabaseSkuFilter;
 use Webkul\Product\Filter\Database\Property\StatusFilter as DatabaseStatusFilter;
@@ -37,6 +38,7 @@ use Webkul\Product\Filter\ElasticSearch\Property\CompletenessFilter as ElasticSe
 use Webkul\Product\Filter\ElasticSearch\Property\DateTimeFilter as ElasticSearchDateTimeFilter;
 use Webkul\Product\Filter\ElasticSearch\Property\FamilyFilter as ElasticSearchFamilyFilter;
 use Webkul\Product\Filter\ElasticSearch\Property\IdFilter as ElasticSearchIdFilter;
+use Webkul\Product\Filter\ElasticSearch\Property\ListingViewFilter as ElasticSearchListingViewFilter;
 use Webkul\Product\Filter\ElasticSearch\Property\ParentFilter as ElasticSearchParentFilter;
 use Webkul\Product\Filter\ElasticSearch\Property\SkuFilter as ElasticSearchSkuFilter;
 use Webkul\Product\Filter\ElasticSearch\Property\StatusFilter as ElasticSearchStatusFilter;
@@ -177,6 +179,7 @@ class ProductServiceProvider extends ServiceProvider
             ElasticSearchParentFilter::class,
             ElasticSearchCompletenessFilter::class,
             ElasticSearchCategoryFilter::class,
+            ElasticSearchListingViewFilter::class,
         ], 'unopim.elasticsearch.product.property.filters');
 
         $this->app->tag([
@@ -196,6 +199,7 @@ class ProductServiceProvider extends ServiceProvider
             DatabaseDateTimeFilter::class,
             DatabaseCompletenessFilter::class,
             DatabaseCategoryFilter::class,
+            DatabaseListingViewFilter::class,
         ], 'unopim.database.product.property.filters');
     }
 }
