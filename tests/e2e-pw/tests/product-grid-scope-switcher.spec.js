@@ -140,6 +140,8 @@ test.describe('product grid channel and locale switcher', () => {
 
     expect(response.status(), await response.text()).toBeLessThan(400);
 
+    expect(await channelId(page, CHANNEL_CODE), 'The test channel was not created.').toBeTruthy();
+
     await createSimpleProductRecord(page, SKU);
   }));
 
@@ -168,6 +170,10 @@ test.describe('product grid channel and locale switcher', () => {
   });
 
   test('asks the grid for the default scope and lists every channel', async ({ page }) => {
+    const listed = await (await page.request.get(GRID_URL)).text();
+
+    expect(listed, 'The product grid page does not list the test channel.').toContain(CHANNEL_CODE);
+
     const params = await gridRequest(page, () => page.goto(GRID_URL));
 
     expect(params.get('channel')).toBeTruthy();
@@ -249,9 +255,9 @@ test.describe('product grid channel and locale switcher', () => {
 
     const locale = await checkedLabel(page, LOCALE_OPTION);
 
-    const hints = await page.locator('[data-grid-column-scope]').evaluateAll((nodes) => nodes.map((node) => node.title));
+    await expect(page.locator('[data-grid-column-scope]').first()).toBeAttached();
 
-    expect(hints.length).toBeGreaterThan(0);
+    const hints = await page.locator('[data-grid-column-scope]').evaluateAll((nodes) => nodes.map((node) => node.title));
 
     for (const hint of hints) {
       expect(hint.includes(`E2E Scope ${suffix}`) || hint.includes(locale), hint).toBe(true);
