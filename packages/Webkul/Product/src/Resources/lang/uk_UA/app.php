@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Група варіантів',
     ],
 
+    'listing-view' => [
+        'title'          => 'Відображення',
+        'all'            => 'Усі',
+        'default'        => 'За замовчуванням',
+        'all-hint'       => 'Усі товари, включно з варіантами',
+        'top-level'      => 'Згруповано',
+        'top-level-hint' => 'Один рядок на конфігурований товар',
+        'sellable'       => 'Окремо',
+        'sellable-hint'  => 'Один рядок на SKU для продажу',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Виявлено циклічне посилання в шаблоні: :path.',

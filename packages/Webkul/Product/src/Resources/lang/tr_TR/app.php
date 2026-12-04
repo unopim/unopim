@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Varyant Grubu',
     ],
 
+    'listing-view' => [
+        'title'          => 'Görünüm',
+        'all'            => 'Tümü',
+        'default'        => 'Varsayılan',
+        'all-hint'       => 'Varyantlar dahil tüm ürünler',
+        'top-level'      => 'Gruplanmış',
+        'top-level-hint' => 'Yapılandırılabilir ürün başına bir satır',
+        'sellable'       => 'Tekil',
+        'sellable-hint'  => 'Satılabilir SKU başına bir satır',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Döngüsel şablon referansı algılandı: :path.',

@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Группа вариантов',
     ],
 
+    'listing-view' => [
+        'title'          => 'Отображение',
+        'all'            => 'Все',
+        'default'        => 'По умолчанию',
+        'all-hint'       => 'Все товары, включая варианты',
+        'top-level'      => 'Сгруппировано',
+        'top-level-hint' => 'Одна строка на настраиваемый товар',
+        'sellable'       => 'По отдельности',
+        'sellable-hint'  => 'Одна строка на продаваемый SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Обнаружена циклическая ссылка в шаблоне: :path.',

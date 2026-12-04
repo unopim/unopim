@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Variantengruppe',
     ],
 
+    'listing-view' => [
+        'title'          => 'Anzeige',
+        'all'            => 'Alle',
+        'default'        => 'Standard',
+        'all-hint'       => 'Alle Produkte, einschließlich Varianten',
+        'top-level'      => 'Gruppiert',
+        'top-level-hint' => 'Eine Zeile pro konfigurierbarem Produkt',
+        'sellable'       => 'Einzeln',
+        'sellable-hint'  => 'Eine Zeile pro verkaufbarer SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Zirkulärer Vorlagenverweis erkannt: :path.',

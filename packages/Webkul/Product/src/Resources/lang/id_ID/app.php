@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Grup Varian',
     ],
 
+    'listing-view' => [
+        'title'          => 'Tampilan',
+        'all'            => 'Semua',
+        'default'        => 'Default',
+        'all-hint'       => 'Semua produk, termasuk varian',
+        'top-level'      => 'Dikelompokkan',
+        'top-level-hint' => 'Satu baris per produk yang dapat dikonfigurasi',
+        'sellable'       => 'Individual',
+        'sellable-hint'  => 'Satu baris per SKU yang dapat dijual',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Terdeteksi referensi templat melingkar: :path.',

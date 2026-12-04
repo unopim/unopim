@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Grupa wariantów',
     ],
 
+    'listing-view' => [
+        'title'          => 'Wyświetlanie',
+        'all'            => 'Wszystkie',
+        'default'        => 'Domyślny',
+        'all-hint'       => 'Wszystkie produkty, w tym warianty',
+        'top-level'      => 'Zgrupowane',
+        'top-level-hint' => 'Jeden wiersz na produkt konfigurowalny',
+        'sellable'       => 'Pojedyncze',
+        'sellable-hint'  => 'Jeden wiersz na SKU do sprzedaży',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Wykryto cykliczne odwołanie w szablonie: :path.',

@@ -25,8 +25,11 @@ use Webkul\ElasticSearch\Cursor\MatchingIdCursor;
 use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Contracts\TemplateRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
+use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Factories\ElasticSearch\Cursor\ResultCursorFactory;
 use Webkul\Product\Factories\ProductQueryBuilderFactory;
+use Webkul\Product\ListingViews\IndividualListingView;
+use Webkul\Product\ListingViews\ListingViewRegistry;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Normalizer\ProductAttributeValuesNormalizer;
 use Webkul\Product\Repositories\ProductRepository;
@@ -80,6 +83,13 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
     protected ?TemplateRenderer $templateRenderer = null;
 
+    /**
+     * Variant counts of the current page's models and sub-models, keyed by product id.
+     *
+     * @var array<int, array{sku: string, total: int, complete: int, scored: int}>
+     */
+    protected array $variantSummaries = [];
+
     protected $productQueryBuilder;
 
     protected $defaultColumns = [
@@ -89,6 +99,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         'attribute_family',
         'status',
         'type',
+        'variant_count',
         'completeness',
     ];
 
@@ -151,6 +162,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             $join->on('attribute_family_name.attribute_family_id', '=', 'af.id')
                 ->where('attribute_family_name.locale', '=', core()->getRequestedLocaleCode());
         })
+            ->leftJoin('products as grandparent_products', 'parent_products.parent_id', '=', 'grandparent_products.id')
             ->select(
                 'products.sku',
                 'products.id as product_id',
@@ -160,6 +172,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'products.created_at',
                 'products.updated_at',
                 'parent_products.sku as parent',
+                'grandparent_products.sku as grandparent',
                 DB::raw(
                     "(CASE
                         WHEN {$familyNameColumn} IS NULL
@@ -192,6 +205,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'searchable' => true,
                 'filterable' => true,
                 'sortable'   => true,
+                'subtitle'   => 'sku_lineage',
             ],
             'attribute_family' => [
                 'index'   => 'attribute_family',
@@ -277,6 +291,32 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'removable_filter' => true,
             ],
 
+            'variant_count' => [
+                'index'      => 'variant_count',
+                'label'      => trans('admin::app.catalog.products.index.datagrid.variants'),
+                'type'       => 'string',
+                'searchable' => false,
+                'filterable' => false,
+                'sortable'   => false,
+                'closure'    => fn (object $row): string => $this->renderVariantSummary($row),
+            ],
+
+            'listing_view' => [
+                'index'   => 'listing_view',
+                'label'   => trans('product::app.listing-view.title'),
+                'type'    => 'dropdown',
+                'options' => [
+                    'type'   => 'basic',
+                    'params' => [
+                        'options' => app(ListingViewRegistry::class)->options(),
+                    ],
+                ],
+                'searchable' => false,
+                'filterable' => true,
+                'sortable'   => false,
+                'in_toolbar' => true,
+            ],
+
             'created_at' => ProductPropertyFilters::get(ProductPropertyFilters::CREATED_AT),
 
             'updated_at' => ProductPropertyFilters::get(ProductPropertyFilters::UPDATED_AT) + [
@@ -303,8 +343,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                         ScoreLevel::Danger  => 'pill-low',
                     };
 
-                    return '<span class="inline-flex items-center justify-center text-center px-2 py-1 w-10 rounded-md text-xs fon-base text-white '.$bgClass.'">'
-                        .$score.'%</span>';
+                    return $this->scorePill($score.'%', $bgClass);
                 },
             ],
         ];
@@ -1371,10 +1410,16 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $mergedValuesByProductId = $this->resolveMergedValuesForPage($paginator['data']);
 
+        $this->variantSummaries = $this->isColumnDisplayed('variant_count')
+            ? $this->resolveVariantSummariesForPage($paginator['data'])
+            : [];
+
         foreach ($paginator['data'] as $record) {
             $values = $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record);
 
             $record = $this->sanitizeRow($record);
+
+            $record->sku_lineage = $this->skuLineage($record);
 
             foreach ($this->columns as $column) {
                 if (isset($this->attributeColumns[$column->index])) {
@@ -1390,7 +1435,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
             $this->processRawValues($record, $values);
 
-            unset($record->parent_id);
+            unset($record->parent_id, $record->grandparent);
 
             $record->actions = [];
 
@@ -1457,6 +1502,119 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         ]);
 
         return $this->variantValueResolver->resolveBatch($rows);
+    }
+
+    /**
+     * Load the variant counts of the page's models and sub-models in one batch.
+     *
+     * @return array<int, array{sku: string, total: int, complete: int, scored: int}>
+     */
+    protected function resolveVariantSummariesForPage(iterable $records): array
+    {
+        $parents = collect($records)
+            ->filter(fn (object $record): bool => in_array($record->type ?? null, ProductType::VARIANT_PARENT_VALUES, true));
+
+        $parentSkus = $parents
+            ->mapWithKeys(fn (object $record): array => [(int) $record->product_id => (string) $record->sku])
+            ->all();
+
+        $subModelSkus = $this->productRepository->getSubModelSkus(
+            $parents->where('type', ProductType::Configurable->value)->pluck('product_id')->all()
+        );
+
+        $summaries = [];
+
+        foreach ($this->productRepository->getVariantSummaries(array_keys($parentSkus), app(ScoreThresholds::class)->greenFrom()) as $productId => $summary) {
+            $summaries[$productId] = [
+                'url' => $this->variantsUrl([$parentSkus[$productId], ...($subModelSkus[$productId] ?? [])]),
+            ] + $summary;
+        }
+
+        return $summaries;
+    }
+
+    /**
+     * Link to the grid listing the sellable variants whose parent is one of the given SKUs.
+     *
+     * @param  array<int, string>  $parentSkus
+     */
+    protected function variantsUrl(array $parentSkus): string
+    {
+        $filters = array_map(fn (string $sku): string => 'filters[parent][]='.rawurlencode($sku), $parentSkus);
+
+        $filters[] = 'filters[listing_view][]='.IndividualListingView::CODE;
+
+        return route('admin.catalog.products.index').'?'.implode('&', $filters);
+    }
+
+    /**
+     * Render the variant count of a model or sub-model as a link to its children.
+     */
+    protected function renderVariantSummary(object $row): string
+    {
+        $summary = $this->variantSummaries[(int) $row->product_id] ?? null;
+
+        if ($summary === null) {
+            return '';
+        }
+
+        $url = $summary['url'];
+
+        if ($summary['scored'] === 0) {
+            return '<a href="'.e($url).'" class="whitespace-nowrap text-primary-600 hover:underline dark:text-primary-400" title="'
+                .e(trans('admin::app.catalog.products.index.datagrid.view-variants')).'">'
+                .e(trans_choice('admin::app.catalog.products.index.datagrid.variants-count', $summary['total'], ['count' => $summary['total']])).'</a>';
+        }
+
+        $levelClass = match (true) {
+            $summary['complete'] >= $summary['total'] => 'pill-high',
+            $summary['complete'] === 0                => 'pill-low',
+            default                                   => 'pill-medium',
+        };
+
+        $title = trans('admin::app.catalog.products.index.datagrid.variants-complete', [
+            'complete' => $summary['complete'],
+            'total'    => $summary['total'],
+        ]);
+
+        return '<a href="'.e($url).'" title="'.e($title).'">'
+            .$this->scorePill($summary['complete'].'/'.$summary['total'], $levelClass, '').'</a>';
+    }
+
+    /**
+     * Render a coloured score pill, shared by the completeness and variant columns.
+     */
+    protected function scorePill(string $text, string $levelClass, string $widthClass = 'w-10'): string
+    {
+        return '<span class="inline-flex items-center justify-center text-center px-2 py-1 '.$widthClass.' rounded-md text-xs fon-base text-white '.$levelClass.'">'
+            .e($text).'</span>';
+    }
+
+    /**
+     * The row's parent chain (e.g. "MODEL / SUB-MODEL"), shown under the SKU to tell a variant apart.
+     */
+    protected function skuLineage(object $row): ?string
+    {
+        $lineage = array_filter(
+            [$row->grandparent ?? null, $row->parent ?? null],
+            fn (mixed $sku): bool => is_string($sku) && $sku !== '',
+        );
+
+        return $lineage === [] ? null : implode(' / ', $lineage);
+    }
+
+    /**
+     * Whether the column is among the displayed ones.
+     */
+    protected function isColumnDisplayed(string $index): bool
+    {
+        foreach ($this->columns as $column) {
+            if ($column->index === $index && $column->visible) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -1660,7 +1660,7 @@
 
                 appliedFilterCount() {
                     return this.applied.filters.columns.filter(
-                        column => column.index !== 'all' && (column.value?.length ?? 0) > 0
+                        column => column.index !== 'all' && ! this.isToolbarFilter(column.index) && (column.value?.length ?? 0) > 0
                     ).length;
                 },
 
@@ -1676,7 +1676,7 @@
                     }
 
                     this.applied.filters.columns = this.applied.filters.columns.filter(
-                        column => column.index === 'all'
+                        column => column.index === 'all' || this.isToolbarFilter(column.index)
                     );
 
                     this.attributeConditions = {};
@@ -1958,14 +1958,53 @@
 
                 getActiveFilterColumns() {
                     return this.activeFilterIndices
-                        .map(index => this.available.columns.find(col => col.index === index && col.filterable))
+                        .map(index => this.available.columns.find(col => col.index === index && col.filterable && ! col.in_toolbar))
                         .filter(Boolean);
                 },
 
                 getInactiveFilterColumns() {
                     return this.available.columns.filter(
-                        col => col.filterable && !this.activeFilterIndices.includes(col.index)
+                        col => col.filterable && ! col.in_toolbar && !this.activeFilterIndices.includes(col.index)
                     );
+                },
+
+                /**
+                 * Filters the grid offers as a switch in the toolbar instead of in the filter drawer.
+                 */
+                toolbarFilterColumns() {
+                    return this.available.columns.filter(col => col.filterable && col.in_toolbar);
+                },
+
+                isToolbarFilter(columnIndex) {
+                    return this.available.columns.some(col => col.index === columnIndex && col.in_toolbar);
+                },
+
+                toolbarFilterOptions(column) {
+                    return column.options?.params?.options ?? [];
+                },
+
+                toolbarFilterValue(column) {
+                    return String(this.getAppliedColumnValues(column.index)[0] ?? '');
+                },
+
+                toolbarFilterHint(column) {
+                    return this.toolbarFilterOptions(column)
+                        .find(option => String(option.value) === this.toolbarFilterValue(column))?.hint ?? '';
+                },
+
+                toolbarFilterLabel(column) {
+                    const selected = this.toolbarFilterOptions(column)
+                        .find(option => String(option.value) === this.toolbarFilterValue(column));
+
+                    return selected?.label ?? column.label;
+                },
+
+                applyToolbarFilter(column, value) {
+                    this.setAppliedColumnValues(column, value === '' ? [] : [value]);
+
+                    this.applied.pagination.page = 1;
+
+                    this.get();
                 },
 
                 addActiveFilter(columnIndex) {

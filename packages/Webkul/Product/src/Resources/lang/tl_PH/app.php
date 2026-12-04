@@ -25,6 +25,17 @@ return [
         'variant_group' => 'Grupo ng Variant',
     ],
 
+    'listing-view' => [
+        'title'          => 'Display',
+        'all'            => 'Lahat',
+        'default'        => 'Default',
+        'all-hint'       => 'Lahat ng produkto, kasama ang mga variant',
+        'top-level'      => 'Naka-grupo',
+        'top-level-hint' => 'Isang hilera bawat configurable na produkto',
+        'sellable'       => 'Isa-isa',
+        'sellable-hint'  => 'Isang hilera bawat maibebentang SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'May natukoy na paikot na reference ng template: :path.',

@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Variantgroep',
     ],
 
+    'listing-view' => [
+        'title'          => 'Weergave',
+        'all'            => 'Alle',
+        'default'        => 'Standaard',
+        'all-hint'       => 'Alle producten, inclusief varianten',
+        'top-level'      => 'Gegroepeerd',
+        'top-level-hint' => 'Eén rij per configureerbaar product',
+        'sellable'       => 'Afzonderlijk',
+        'sellable-hint'  => 'Eén rij per verkoopbare SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Circulaire sjabloonverwijzing gedetecteerd: :path.',

@@ -26,6 +26,17 @@ return [
         'variant_group' => 'バリアントグループ',
     ],
 
+    'listing-view' => [
+        'title'          => '表示',
+        'all'            => 'すべて',
+        'default'        => 'デフォルト',
+        'all-hint'       => 'バリエーションを含むすべての商品',
+        'top-level'      => 'グループ化',
+        'top-level-hint' => '構成可能商品ごとに1行',
+        'sellable'       => '個別',
+        'sellable-hint'  => '販売可能なSKUごとに1行',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'テンプレートの循環参照が検出されました: :path',

@@ -195,6 +195,8 @@ abstract class DataGrid
             filter_label: isset($column['filter_label']) && is_string($column['filter_label']) ? $column['filter_label'] : null,
             default_filter: (bool) ($column['default_filter'] ?? true),
             removable_filter: (bool) ($column['removable_filter'] ?? false),
+            subtitle: isset($column['subtitle']) && is_string($column['subtitle']) ? $column['subtitle'] : null,
+            in_toolbar: (bool) ($column['in_toolbar'] ?? false),
         );
     }
 

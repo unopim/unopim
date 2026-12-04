@@ -25,6 +25,17 @@ return [
         'variant_group' => 'Grupo de variantes',
     ],
 
+    'listing-view' => [
+        'title'          => 'Visualización',
+        'all'            => 'Todos',
+        'default'        => 'Predeterminado',
+        'all-hint'       => 'Todos los productos, incluidas las variantes',
+        'top-level'      => 'Agrupados',
+        'top-level-hint' => 'Una fila por producto configurable',
+        'sellable'       => 'Individuales',
+        'sellable-hint'  => 'Una fila por SKU vendible',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Se detectó una referencia circular en la plantilla: :path.',

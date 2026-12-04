@@ -26,6 +26,17 @@ return [
         'variant_group' => 'Variantgruppe',
     ],
 
+    'listing-view' => [
+        'title'          => 'Visning',
+        'all'            => 'Alle',
+        'default'        => 'Standard',
+        'all-hint'       => 'Alle produkter, inkludert varianter',
+        'top-level'      => 'Gruppert',
+        'top-level-hint' => 'Én rad per konfigurerbart produkt',
+        'sellable'       => 'Enkeltvis',
+        'sellable-hint'  => 'Én rad per salgbar SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Sirkulær malreferanse oppdaget: :path.',

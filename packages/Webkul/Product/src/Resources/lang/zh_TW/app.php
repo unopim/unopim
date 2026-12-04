@@ -26,6 +26,17 @@ return [
         'variant_group' => '變體組',
     ],
 
+    'listing-view' => [
+        'title'          => '顯示',
+        'all'            => '全部',
+        'default'        => '預設',
+        'all-hint'       => '所有產品，包括變體',
+        'top-level'      => '分組',
+        'top-level-hint' => '每個可配置產品一列',
+        'sellable'       => '個別',
+        'sellable-hint'  => '每個可售 SKU 一列',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => '偵測到範本循環引用：:path',

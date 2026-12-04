@@ -25,6 +25,17 @@ return [
         'variant_group' => 'Variant Group',
     ],
 
+    'listing-view' => [
+        'title'          => 'Display',
+        'all'            => 'All',
+        'default'        => 'Default',
+        'all-hint'       => 'Every product, including variants',
+        'top-level'      => 'Grouped',
+        'top-level-hint' => 'One row per configurable product',
+        'sellable'       => 'Individual',
+        'sellable-hint'  => 'One row per sellable SKU',
+    ],
+
     'templates' => [
         'messages' => [
             'circular-reference'      => 'Circular template reference detected: :path.',

@@ -16,33 +16,17 @@ class ManageColumnController extends SelectOptionsController
     {
         switch ($source) {
             case 'product':
-                $columns = [
-                    [
-                        'code'  => 'type',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.type'),
-                    ], [
-                        'code'  => 'status',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.status'),
-                    ], [
-                        'code'  => 'attribute_family',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.attribute-family'),
-                    ], [
-                        'code'  => 'parent',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.parent'),
-                    ], [
-                        'code'  => 'product_id',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.id'),
-                    ], [
-                        'code'  => 'created_at',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.created-at'),
-                    ], [
-                        'code'  => 'updated_at',
-                        'label' => trans('admin::app.catalog.products.index.datagrid.updated-at'),
-                    ], [
-                        'code'  => 'completeness',
-                        'label' => trans('completeness::app.components.layouts.sidebar.completeness'),
-                    ],
-                ];
+                $columns = collect([
+                    'type'             => 'admin::app.catalog.products.index.datagrid.type',
+                    'variant_count'    => 'admin::app.catalog.products.index.datagrid.variants',
+                    'status'           => 'admin::app.catalog.products.index.datagrid.status',
+                    'attribute_family' => 'admin::app.catalog.products.index.datagrid.attribute-family',
+                    'parent'           => 'admin::app.catalog.products.index.datagrid.parent',
+                    'product_id'       => 'admin::app.catalog.products.index.datagrid.id',
+                    'created_at'       => 'admin::app.catalog.products.index.datagrid.created-at',
+                    'updated_at'       => 'admin::app.catalog.products.index.datagrid.updated-at',
+                    'completeness'     => 'completeness::app.components.layouts.sidebar.completeness',
+                ])->map(fn (string $key, string $code): array => ['code' => $code, 'label' => trans($key)])->values()->all();
 
                 if ($query) {
                     $query = strtolower($query);
