@@ -369,3 +369,21 @@ it('stores a swatch upload whose file name contains a comma under a generated na
     expect($swatchValue)->not->toContain(',')
         ->and(Storage::exists($swatchValue))->toBeTrue();
 });
+
+it('keeps both files when a category field gets two uploads with the same name', function (): void {
+    $field = CategoryField::factory()->create(['type' => 'image', 'value_per_locale' => 0]);
+    $category = Category::factory()->create();
+
+    $paths = collect([1, 2])->map(fn (int $attempt): string => $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.category.store'), [
+            'code'           => $category->code,
+            'category_field' => $field->code,
+            'file'           => UploadedFile::fake()->image('logo.png'),
+        ])
+        ->assertOk()
+        ->json('data.filePath'));
+
+    expect($paths->unique())->toHaveCount(2);
+
+    Storage::assertExists($paths->all());
+});

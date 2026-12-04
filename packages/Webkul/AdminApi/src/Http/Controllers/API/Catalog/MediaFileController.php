@@ -20,6 +20,7 @@ use Webkul\AdminApi\Http\Requests\Catalog\StoreCategoryMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreProductMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreSwatchMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\SwatchMediaRequest;
+use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -89,7 +90,7 @@ class MediaFileController extends ApiController
 
             try {
                 $this->assignMediaToProductAttribute($product, $attribute, $filePath);
-            } catch (ValidationException|ModelNotFoundException $e) {
+            } catch (\Exception $e) {
                 $this->deleteFiles($filePath, $this->productMediaFolder($productId, $attribute).'/');
 
                 return $e instanceof ValidationException
@@ -138,7 +139,8 @@ class MediaFileController extends ApiController
             if ($fieldValue instanceof UploadedFile) {
                 $filePath = $this->fileStorer->store(
                     path: 'category'.DIRECTORY_SEPARATOR.$categoryId.DIRECTORY_SEPARATOR.$field,
-                    file: $fieldValue
+                    file: $fieldValue,
+                    options: [FileStorer::HASHED_FOLDER_NAME_KEY => true],
                 );
 
                 return $this->successResponse(
@@ -390,21 +392,24 @@ class MediaFileController extends ApiController
     private function resolveProductMediaSlot(Product $product, string $attributeCode): array
     {
         $attribute = $this->attributeRepository->findOneByField('code', $attributeCode);
-        $values = $product->values ?? [];
+
+        return [$attribute, $product->values ?? [], $this->productMediaPath($attribute, $attributeCode)];
+    }
+
+    /**
+     * Dot-path into the product values JSON for the attribute at the request's channel and locale.
+     */
+    private function productMediaPath(?Attribute $attribute, string $attributeCode): string
+    {
         $channel = request()->input('channel') ?: core()->getDefaultChannelCode();
         $locale = request()->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel();
 
-        if ($attribute?->value_per_channel && $attribute?->value_per_locale) {
-            $path = "channel_locale_specific.$channel.$locale.$attributeCode";
-        } elseif ($attribute?->value_per_channel) {
-            $path = "channel_specific.$channel.$attributeCode";
-        } elseif ($attribute?->value_per_locale) {
-            $path = "locale_specific.$locale.$attributeCode";
-        } else {
-            $path = "common.$attributeCode";
-        }
-
-        return [$attribute, $values, $path];
+        return match (true) {
+            $attribute?->value_per_channel && $attribute?->value_per_locale => "channel_locale_specific.$channel.$locale.$attributeCode",
+            (bool) $attribute?->value_per_channel                           => "channel_specific.$channel.$attributeCode",
+            (bool) $attribute?->value_per_locale                            => "locale_specific.$locale.$attributeCode",
+            default                                                         => "common.$attributeCode",
+        };
     }
 
     /**
@@ -472,16 +477,22 @@ class MediaFileController extends ApiController
             return;
         }
 
-        $storedSizes = $this->storedGalleryFileSizes($product, $attributeCode);
+        $attribute = $this->attributeRepository->findOneByField('code', $attributeCode);
 
-        DB::transaction(function () use ($product, $attributeCode, $filePaths, $storedSizes): void {
+        if (! $attribute) {
+            return;
+        }
+
+        $path = $this->productMediaPath($attribute, $attributeCode);
+
+        $storedSizes = $attribute->type === AttributeTypes::GALLERY_ATTRIBUTE_TYPE
+            ? $this->mediaFileSizes($this->splitPaths(Arr::get($product->values ?? [], $path)))
+            : [];
+
+        DB::transaction(function () use ($product, $attribute, $path, $filePaths, $storedSizes): void {
             $lockedProduct = $this->productRepository->getModel()::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
-            [$attribute, $values, $path] = $this->resolveProductMediaSlot($lockedProduct, $attributeCode);
-
-            if (! $attribute) {
-                return;
-            }
+            $values = $lockedProduct->values ?? [];
 
             if ($attribute->type === AttributeTypes::GALLERY_ATTRIBUTE_TYPE) {
                 $gallery = array_values(array_unique([...$this->splitPaths(Arr::get($values, $path)), ...$filePaths]));
@@ -504,22 +515,6 @@ class MediaFileController extends ApiController
     private function productMediaFolder(int $productId, string $attributeCode): string
     {
         return 'product/'.$productId.'/'.$attributeCode;
-    }
-
-    /**
-     * Size the files a product gallery already holds, before its row is locked.
-     *
-     * @return array<string, int>
-     */
-    private function storedGalleryFileSizes(Product $product, string $attributeCode): array
-    {
-        [$attribute, $values, $path] = $this->resolveProductMediaSlot($product, $attributeCode);
-
-        if ($attribute?->type !== AttributeTypes::GALLERY_ATTRIBUTE_TYPE) {
-            return [];
-        }
-
-        return $this->mediaFileSizes($this->splitPaths(Arr::get($values, $path)));
     }
 
     /**
