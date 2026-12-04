@@ -22,13 +22,14 @@ use Webkul\HistoryControl\Contracts\HistoryAuditable;
 use Webkul\HistoryControl\Interfaces\PresentableHistoryInterface;
 use Webkul\HistoryControl\Presenters\BooleanPresenter;
 use Webkul\HistoryControl\Traits\HistoryTrait;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Contracts\VariantValueResolver;
+use Webkul\Product\Contracts\VariantWalker;
 use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Database\Factories\ProductFactory;
 use Webkul\Product\Presenters\ProductValuesPresenter;
-use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Type\AbstractType;
 
 #[Fillable([
@@ -309,8 +310,8 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     /**
      * Return the first image attribute path found on the product's variants.
      *
-     * Reads variants through ProductDisplayImage::firstVariant(), so it shares that walk's depth
-     * cap, scan limit and cycle guard. Only image attributes count, since callers expect a storage path.
+     * Reads variants through the bound VariantWalker, so it shares the depth cap, scan limit and
+     * cycle guard of the edit page header. Only image attributes count, since callers expect a storage path.
      */
     public function getVariantDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
@@ -324,7 +325,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
         $currentLocaleCode ??= core()->getRequestedLocaleCode();
 
-        return app(ProductDisplayImage::class)->firstVariant($this, function (self $variant) use ($imageAttributes, $currentChannelCode, $currentLocaleCode): ?string {
+        return app(VariantWalker::class)->first($this, function (self $variant) use ($imageAttributes, $currentChannelCode, $currentLocaleCode): ?string {
             foreach ($imageAttributes as $attribute) {
                 if ($image = $attribute->getValueFromProductValues($variant->values ?? [], $currentChannelCode, $currentLocaleCode)) {
                     return $image;
@@ -338,12 +339,12 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     /**
      * Normalize product data with the URL of the image that stands for the product.
      *
-     * The image is picked by ProductDisplayImage, as on the product edit page header; $imageAttributes
+     * The image is picked by the bound DisplayImageResolver, as on the product edit page header; $imageAttributes
      * is kept for existing callers and no longer narrows the pick to image attributes.
      */
     public function normalizeWithImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): array
     {
-        $image = app(ProductDisplayImage::class)->url(
+        $image = app(DisplayImageResolver::class)->url(
             $this,
             $currentChannelCode ?? core()->getRequestedChannelCode(),
             $currentLocaleCode ?? core()->getRequestedLocaleCode(),

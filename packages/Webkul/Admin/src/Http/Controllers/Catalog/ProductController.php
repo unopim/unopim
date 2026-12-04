@@ -37,6 +37,7 @@ use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Jobs\ProductCompletenessJob;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Rules\Sku;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductAssociation as ProductAssociationContract;
 use Webkul\Product\Contracts\VariantStructurePlanner;
@@ -52,7 +53,6 @@ use Webkul\Product\Repositories\AssociationTypeRepository;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Repositories\VariantStructureRepository;
-use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Product\Validator\ProductValuesValidator;
 use Webkul\Product\Validator\RequiredAttributesValidator;
@@ -480,7 +480,7 @@ class ProductController extends Controller
                 ->pluck('aggregate', 'p.parent_id')
             : collect();
 
-        $displayImage = app(ProductDisplayImage::class);
+        $displayImage = app(DisplayImageResolver::class);
         $imageAttributes = $displayImage->attributes($configurable);
         $channelCode = $channel?->code ?? core()->getRequestedChannelCode();
         $localeCode = $locale?->code ?? core()->getRequestedLocaleCode();
@@ -1032,7 +1032,7 @@ class ProductController extends Controller
      */
     protected function headerImage(Product $product): array
     {
-        $displayImage = app(ProductDisplayImage::class);
+        $displayImage = app(DisplayImageResolver::class);
 
         $channel = core()->getRequestedChannelCode();
 
@@ -1158,7 +1158,7 @@ class ProductController extends Controller
                 ->pluck('aggregate', 'p.parent_id')
             : collect();
 
-        $displayImage = app(ProductDisplayImage::class);
+        $displayImage = app(DisplayImageResolver::class);
         $imageAttributes = $displayImage->attributes($configurable);
         $channelCode = $channel?->code ?? core()->getRequestedChannelCode();
         $localeCode = $locale?->code ?? core()->getRequestedLocaleCode();
