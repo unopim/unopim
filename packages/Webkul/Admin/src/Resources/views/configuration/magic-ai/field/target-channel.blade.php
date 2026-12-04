@@ -84,6 +84,10 @@
                     }
                 },
                 emitChangeEvent(value) {
+                    if (typeof value !== 'string') {
+                        return;
+                    }
+
                     this.$emitter.emit('config-target-channel-changed', value);
                 },
             }
