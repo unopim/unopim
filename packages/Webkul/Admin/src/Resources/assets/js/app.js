@@ -243,6 +243,7 @@ import CodeGenerator from "./directives/code-generator";
 import Focus from "./directives/focus";
 import NoValueAttr from "./directives/no-value-attr";
 import { generateCode, sanitizeCode } from "./utils/code";
+import { isSameOrigin } from "./utils/url";
 
 /**
  * Ajax navigation (progressive enhancement).
@@ -303,11 +304,13 @@ function createAdminApp() {
      * Canonical post-action navigation helper, available on every component as
      * `this.$navigate(url)`. Prefers the SPA ajax-nav visit (no full reload);
      * falls back to a hard navigation when the nav layer is unavailable (e.g.
-     * the anonymous login page). Every redirect-after-save should route through
-     * this instead of assigning `window.location.href` directly.
+     * the anonymous login page) or the URL leaves the admin's origin (e.g. an
+     * identity provider's logout), which an ajax visit cannot fetch. Every
+     * redirect-after-save should route through this instead of assigning
+     * `window.location.href` directly.
      */
     app.config.globalProperties.$navigate = (url) => {
-        if (window.unopim?.visit) {
+        if (window.unopim?.visit && isSameOrigin(url, window.location.href)) {
             window.unopim.visit(url);
         } else {
             window.location.href = url;

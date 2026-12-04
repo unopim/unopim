@@ -32,6 +32,24 @@
 
     $value = core()->getConfigData($nameKey) ?? ($coreConfigRepository->getDefaultValue($field) ?? '');
 
+    if (($field['type'] ?? '') === 'password') {
+        $value = (string) $value === '' ? '' : '********';
+    }
+
+    if ($coreConfigRepository->isLocked($field)) {
+        $lockedValue = $coreConfigRepository->getLockedValue($field);
+
+        $field['locked'] = true;
+
+        $field['info'] = trim(($field['info'] ?? '').' '.trans('admin::app.configuration.index.env-locked'));
+
+        $value = match ($field['type'] ?? '') {
+            'password' => '********',
+            'boolean'  => filter_var($lockedValue, FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
+            default    => is_scalar($lockedValue) ? (string) $lockedValue : '',
+        };
+    }
+
     // For select fields, ensure value is always a string so v-select-handler matching works
     if (($field['type'] ?? '') === 'select' && $value !== '') {
         $value = (string) $value;
@@ -86,6 +104,7 @@
                     type="text"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::value="value"
                     ::rules="validations"
                     ::label="label"
@@ -99,6 +118,7 @@
                     type="textarea"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::value="value"
                     ::rules="validations"
                     ::label="label"
@@ -112,6 +132,7 @@
                     type="password"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::value="maskedPassword"
                     ::rules="validations"
                     ::label="label"
@@ -125,6 +146,7 @@
                     type="number"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::rules="validations"
                     ::value="value"
                     ::label="label"
@@ -147,6 +169,7 @@
                     <input
                         type="color"
                         v-bind="field"
+                        :disabled="locked"
                         :class="[errors.length ? 'border border-red-500' : '']"
                         class="w-full appearance-none rounded-md border text-sm text-gray-600 transition-all hover:border-gray-400 dark:text-gray-300 dark:hover:border-gray-400"
                     />
@@ -158,6 +181,7 @@
                     type="select"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::rules="validations"
                     ::options="options"
                     ::value="value"
@@ -174,6 +198,7 @@
                     type="multiselect"
                     ::id="name"
                     ::name="name"
+                    ::disabled="field.locked"
                     ::rules="validations"
                     ::options="options"
                     ::value="value"
@@ -187,6 +212,7 @@
 
             <template v-if="field.type == 'boolean'">
                 <input
+                    v-if="! field.locked"
                     type="hidden"
                     :name="name"
                     :value="0"
@@ -200,6 +226,7 @@
                         :id="name"
                         class="peer sr-only"
                         :checked="parseInt(value || 0)"
+                        :disabled="field.locked"
                         @input="emitChangeEvent($event.target.checked ? '1' : '0', name)"
                     >
 
@@ -252,6 +279,10 @@
 
                 maskedPassword() {
                     return this.value ? '********' : '';
+                },
+
+                locked() {
+                    return this.field.locked === true;
                 },
 
                 placeholder() {
