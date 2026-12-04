@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 
 #[Description('Index all products into Elasticsearch')]
@@ -28,9 +29,22 @@ class ProductIndexer extends Command
      */
     const BULK_DOCUMENTS = 500;
 
+    /**
+     * Product values renderer, resolved on first use.
+     */
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
+
     public function __construct(protected ProductNormalizer $productIndexingNormalizer)
     {
         parent::__construct();
+    }
+
+    /**
+     * Get the product values renderer instance.
+     */
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
     public function handle(): void
@@ -175,6 +189,7 @@ class ProductIndexer extends Command
 
             $productsToUpdate = [];
             $payloadByProductId = [];
+            $staleProducts = [];
 
             foreach ($products as $productDB) {
                 $product = new Product;
@@ -195,8 +210,18 @@ class ProductIndexer extends Command
                     )
                     || ! isset($elasticProduct[$productId])
                 ) {
+                    $staleProducts[$productId] = $product;
+                }
+
+                $progressBar?->advance();
+            }
+
+            foreach (array_chunk($staleProducts, self::BULK_DOCUMENTS, true) as $staleChunk) {
+                $renderedValues = $this->productValuesRenderer()->renderRows($staleChunk);
+
+                foreach ($staleChunk as $productId => $product) {
                     if (! empty($product->values)) {
-                        $product->values = $this->productIndexingNormalizer->normalize($product->values);
+                        $product->values = $this->productIndexingNormalizer->normalize($renderedValues[$productId]);
                     }
 
                     $product = $product->toArray();
@@ -219,8 +244,6 @@ class ProductIndexer extends Command
 
                     $payloadByProductId[$productId] = $product;
                 }
-
-                $progressBar?->advance();
             }
 
             if ($productsToUpdate !== []) {

@@ -23,7 +23,7 @@ use Webkul\DataGrid\Contracts\ExportableInterface;
 use Webkul\DataGrid\DataGrid;
 use Webkul\ElasticSearch\Cursor\MatchingIdCursor;
 use Webkul\ElasticSearch\Enums\FilterOperators;
-use Webkul\Product\Contracts\TemplateRenderer;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Factories\ElasticSearch\Cursor\ResultCursorFactory;
 use Webkul\Product\Factories\ProductQueryBuilderFactory;
@@ -78,7 +78,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
     protected ?array $variantStructureCodes = null;
 
-    protected ?TemplateRenderer $templateRenderer = null;
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
 
     protected $productQueryBuilder;
 
@@ -1154,7 +1154,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
                 $scopedValues = $templateContext === null
                     ? $productValues
-                    : $this->renderTemplateValues($productValues, $templateContext, $channelCode, $localeCode);
+                    : $this->productValuesRenderer()->renderOwnScope($productValues, $templateContext, $channelCode, $localeCode);
 
                 $data += $this->formatProductColumnsData($productArray);
                 $data += $this->formatProductValues($scopedValues, $localeCode, $channelCode);
@@ -1192,46 +1192,11 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Replace the template sources in the product values with their rendered output for the channel and locale.
+     * Get the product values renderer instance.
      */
-    protected function renderTemplateValues(array $productValues, array $context, string $channel, string $locale): array
+    protected function productValuesRenderer(): ProductValuesRenderer
     {
-        $scopes = [
-            [AbstractType::COMMON_VALUES_KEY],
-            [AbstractType::LOCALE_VALUES_KEY, $locale],
-            [AbstractType::CHANNEL_VALUES_KEY, $channel],
-            [AbstractType::CHANNEL_LOCALE_VALUES_KEY, $channel, $locale],
-        ];
-
-        foreach ($scopes as $scope) {
-            $values = data_get($productValues, $scope);
-
-            if (! is_array($values)) {
-                continue;
-            }
-
-            foreach ($values as $code => $source) {
-                $attribute = is_string($source) && str_contains($source, '{{')
-                    ? $this->attributeService->findAttributeByCode((string) $code)
-                    : null;
-
-                if ($attribute !== null) {
-                    $values[$code] = $this->templateRenderer()->render($source, $attribute, $context, $channel, $locale)->output;
-                }
-            }
-
-            data_set($productValues, $scope, $values);
-        }
-
-        return $productValues;
-    }
-
-    /**
-     * Get the template renderer instance.
-     */
-    protected function templateRenderer(): TemplateRenderer
-    {
-        return $this->templateRenderer ??= app(TemplateRenderer::class);
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
     /**
@@ -1371,8 +1336,18 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $mergedValuesByProductId = $this->resolveMergedValuesForPage($paginator['data']);
 
+        $valuesByProductId = collect($paginator['data'])
+            ->mapWithKeys(fn (object $record): array => [
+                $record->product_id => $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record),
+            ])
+            ->all();
+
+        if ($this->attributeColumns !== []) {
+            $this->productValuesRenderer()->preloadOptionLabels($valuesByProductId);
+        }
+
         foreach ($paginator['data'] as $record) {
-            $values = $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record);
+            $values = $valuesByProductId[$record->product_id];
 
             $record = $this->sanitizeRow($record);
 
@@ -1490,10 +1465,18 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             return;
         }
 
+        $locale = core()->getRequestedLocaleCode();
+        $channel = core()->getRequestedChannelCode();
+
         $rawValues = $mergedValues ?? json_decode($record->raw_values ?? '', true);
+
+        if (is_array($rawValues)) {
+            $rawValues = $this->productValuesRenderer()->renderScope($rawValues, $channel, $locale);
+        }
+
         $values = $this->attributeValueNormalizer->normalize($rawValues, [
-            'locale'                 => core()->getRequestedLocaleCode(),
-            'channel'                => core()->getRequestedChannelCode(),
+            'locale'                 => $locale,
+            'channel'                => $channel,
             'format'                 => 'datagrid',
             'processed_on_attribute' => ! empty($this->attributeColumns) ?? false,
             'attribute_codes'        => array_keys($this->attributeColumns),

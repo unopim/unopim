@@ -3,10 +3,14 @@
 namespace Webkul\AdminApi\ApiDataSource\Catalog;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\ApiDataSource;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Completeness\Repositories\ProductCompletenessScoreRepository;
+use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Enums\ProductType;
@@ -24,6 +28,13 @@ class ProductDataSource extends ApiDataSource
 
     protected ?VariantValueResolver $variantValueResolver = null;
 
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
+
+    /**
+     * @var array{render: bool, channel: ?string, locale: ?string}|null
+     */
+    protected ?array $templateRenderScope = null;
+
     /**
      * Create a new DataSource instance.
      *
@@ -39,6 +50,66 @@ class ProductDataSource extends ApiDataSource
     protected function variantValueResolver(): VariantValueResolver
     {
         return $this->variantValueResolver ??= app(VariantValueResolver::class);
+    }
+
+    /**
+     * Get the product values renderer instance.
+     */
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
+    }
+
+    /**
+     * Resolve the requested template rendering, rejecting an unknown channel, an inactive locale, a locale the channel does not have or a render flag other than 0, 1, true or false.
+     *
+     * @return array{render: bool, channel: ?string, locale: ?string}
+     */
+    protected function templateRenderScope(): array
+    {
+        if ($this->templateRenderScope !== null) {
+            return $this->templateRenderScope;
+        }
+
+        $channelLocales = $this->channelLocaleCodes(request()->input('channel'));
+
+        $scope = Validator::make(request()->only(['channel', 'locale', 'render_templates']), [
+            'channel' => ['nullable', 'string', Rule::exists('channels', 'code')],
+            'locale'  => [
+                'nullable',
+                'string',
+                Rule::exists('locales', 'code')->where('status', 1),
+                Rule::when($channelLocales !== null, [Rule::in($channelLocales ?? [])]),
+            ],
+            'render_templates' => ['nullable', Rule::in(['0', '1', 'true', 'false'])],
+        ])->validate();
+
+        return $this->templateRenderScope = [
+            'render'  => filter_var($scope['render_templates'] ?? true, FILTER_VALIDATE_BOOLEAN),
+            'channel' => $scope['channel'] ?? null,
+            'locale'  => $scope['locale'] ?? null,
+        ];
+    }
+
+    protected function channelLocaleCodes(mixed $channel): ?array
+    {
+        if (! is_string($channel) || $channel === '') {
+            return null;
+        }
+
+        return app(ChannelRepository::class)->findOneByField('code', $channel)?->locales->pluck('code')->all();
+    }
+
+    /**
+     * Render the template sources of the values unless the request asks for the stored sources.
+     */
+    protected function responseValues(?array $values): ?array
+    {
+        $scope = $this->templateRenderScope();
+
+        return $values !== null && $scope['render']
+            ? $this->productValuesRenderer()->renderAllScopes($values, $scope['channel'], $scope['locale'])
+            : $values;
     }
 
     /**
@@ -81,6 +152,8 @@ class ProductDataSource extends ApiDataSource
      */
     public function formatData(): array
     {
+        $this->templateRenderScope();
+
         $paginator = $this->paginator->toArray();
 
         $withCompleteness = filter_var(request()->input('with_completeness', false), FILTER_VALIDATE_BOOLEAN);
@@ -112,6 +185,8 @@ class ProductDataSource extends ApiDataSource
      */
     public function getByCode(string $code)
     {
+        $this->templateRenderScope();
+
         $this->prepareForSingleData();
 
         $requestedFilters = [
@@ -308,7 +383,7 @@ class ProductDataSource extends ApiDataSource
             'additional' => $product['additional'],
             'created_at' => $product['created_at'],
             'updated_at' => $product['updated_at'],
-            'values'     => $mergedValues ?? $product['values'],
+            'values'     => $this->responseValues($mergedValues ?? $product['values']),
         ];
 
         if (in_array($product['type'], ProductType::VARIANT_PARENT_VALUES, true)) {

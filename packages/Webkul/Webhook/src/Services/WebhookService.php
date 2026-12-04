@@ -8,8 +8,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Webkul\Product\Contracts\Product;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Type\AbstractType;
 use Webkul\Webhook\Helpers\ProductComparer;
 use Webkul\Webhook\Models\Webhook;
 use Webkul\Webhook\Repositories\LogsRepository;
@@ -25,6 +27,8 @@ class WebhookService
     public const EVENT_PRODUCT_CREATED = 'product.created';
 
     public const EVENT_PRODUCT_UPDATED = 'product.updated';
+
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
 
     public function __construct(
         protected WebhookRepository $webhookRepository,
@@ -435,7 +439,18 @@ class WebhookService
         $oldRaw = $latestChanges->old_values ?? [];
         $newRaw = $latestChanges->new_values ?? [];
 
-        $diff = ProductComparer::compare($oldRaw, $newRaw);
+        [$oldRendered, $newRendered] = $this->renderAuditValues($product, [$oldRaw, $newRaw]);
+
+        $diff = ProductComparer::compare($oldRendered, $newRendered);
+
+        if ($oldRendered !== $oldRaw || $newRendered !== $newRaw) {
+            $diff['changed'] = $this->withSourceChanges(
+                $diff['changed'],
+                ProductComparer::compare($oldRaw, $newRaw)['changed'],
+                $oldRendered,
+                $newRendered,
+            );
+        }
 
         if ($latestChanges->event === 'created') {
             $product->refresh();
@@ -452,5 +467,91 @@ class WebhookService
         }
 
         return [];
+    }
+
+    /**
+     * Get the product values renderer instance.
+     */
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
+    }
+
+    /**
+     * Render the template sources in the audited product values, keeping only the keys the product owns.
+     */
+    protected function renderAuditValues(Product $product, array $audits): array
+    {
+        $rows = [];
+
+        foreach ($audits as $index => $auditValues) {
+            $values = $auditValues['values'] ?? null;
+
+            $ownValues = is_string($values) && str_contains($values, '{{') ? json_decode($values, true) : null;
+
+            if (is_array($ownValues)) {
+                $rows[] = ['id' => $index, 'parent_id' => $product->parent_id, 'values' => $ownValues];
+            }
+        }
+
+        if ($rows === []) {
+            return $audits;
+        }
+
+        foreach ($this->productValuesRenderer()->renderOwnRows($rows) as $index => $rendered) {
+            $audits[$index]['values'] = json_encode($rendered);
+        }
+
+        return $audits;
+    }
+
+    /**
+     * Add the rendered old and new values of every template source edit the rendered diff does not show.
+     */
+    protected function withSourceChanges(array $changed, array $sourceChanged, array $oldRendered, array $newRendered): array
+    {
+        $oldValues = json_decode((string) ($oldRendered['values'] ?? ''), true) ?: [];
+        $newValues = json_decode((string) ($newRendered['values'] ?? ''), true) ?: [];
+
+        foreach ($this->changedValuePaths($sourceChanged) as $path) {
+            if (data_get($changed, $path) === null) {
+                data_set($changed, $path, [
+                    'old' => data_get($oldValues, $path),
+                    'new' => data_get($newValues, $path),
+                ]);
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Get the value path of every attribute in the changed values of each scope.
+     */
+    protected function changedValuePaths(array $changed): array
+    {
+        $paths = [];
+
+        foreach (array_keys($changed[AbstractType::COMMON_VALUES_KEY] ?? []) as $code) {
+            $paths[] = [AbstractType::COMMON_VALUES_KEY, (string) $code];
+        }
+
+        foreach ([AbstractType::LOCALE_VALUES_KEY, AbstractType::CHANNEL_VALUES_KEY] as $section) {
+            foreach ($changed[$section] ?? [] as $scope => $codes) {
+                foreach (array_keys($codes) as $code) {
+                    $paths[] = [$section, (string) $scope, (string) $code];
+                }
+            }
+        }
+
+        foreach ($changed[AbstractType::CHANNEL_LOCALE_VALUES_KEY] ?? [] as $channel => $locales) {
+            foreach ($locales as $locale => $codes) {
+                foreach (array_keys($codes) as $code) {
+                    $paths[] = [AbstractType::CHANNEL_LOCALE_VALUES_KEY, (string) $channel, (string) $locale, (string) $code];
+                }
+            }
+        }
+
+        return $paths;
     }
 }
