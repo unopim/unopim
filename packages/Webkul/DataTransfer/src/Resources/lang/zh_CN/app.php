@@ -245,7 +245,7 @@ return [
                     'disable' => '禁用',
                     'all'     => '全部',
                 ],
-                'sku'              => 'sku',
+                'sku'              => 'SKU',
                 'sku-info'         => 'Comma separated SKUs to export, e.g. SKU001, SKU002, SKU003. Leave empty to export every product.',
                 'identifiers'      => '标识符',
                 'identifiers-info' => '每行粘贴一个 SKU / 标识符，仅导出这些产品。留空则导出所有产品。',

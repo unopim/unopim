@@ -245,7 +245,7 @@ return [
                     'disable' => 'Désactivé',
                     'all'     => 'Tous',
                 ],
-                'sku'              => 'Sku',
+                'sku'              => 'SKU',
                 'sku-info'         => 'Comma separated SKUs to export, e.g. SKU001, SKU002, SKU003. Leave empty to export every product.',
                 'identifiers'      => 'Identifiants',
                 'identifiers-info' => 'Collez un SKU / identifiant par ligne pour exporter uniquement ces produits. Laissez vide pour exporter tous les produits.',

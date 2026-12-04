@@ -245,7 +245,7 @@ return [
                     'disable' => 'Nonaktif',
                     'all'     => 'Semua',
                 ],
-                'sku'              => 'Sku',
+                'sku'              => 'SKU',
                 'sku-info'         => 'Comma separated SKUs to export, e.g. SKU001, SKU002, SKU003. Leave empty to export every product.',
                 'identifiers'      => 'Pengidentifikasi',
                 'identifiers-info' => 'Tempel satu SKU / pengidentifikasi per baris untuk mengekspor hanya produk tersebut. Biarkan kosong untuk mengekspor semua produk.',
