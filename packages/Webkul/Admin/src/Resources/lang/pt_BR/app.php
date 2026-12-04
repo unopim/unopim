@@ -784,6 +784,7 @@ return [
             'user-define-error' => 'Não é possível excluir atributo do sistema',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
             'not-found'         => 'Atributo com o código ":code" não encontrado',
+            'record-not-found'  => 'Atributo não encontrado. Ele pode ter sido excluído, recarregue a página.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opção de atributo excluída com sucesso',

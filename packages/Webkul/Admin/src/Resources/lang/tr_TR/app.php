@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Sistem öznitelikleri silinemez',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
             'not-found'         => '":code" kodlu öznitelik bulunamadı',
+            'record-not-found'  => 'Nitelik bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Özellik seçeneği başarıyla silindi',

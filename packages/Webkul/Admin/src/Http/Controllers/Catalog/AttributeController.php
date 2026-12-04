@@ -109,9 +109,13 @@ class AttributeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|JsonResponse|RedirectResponse
     {
-        $attribute = $this->attributeRepository->findOrFail($id);
+        $attribute = $this->attributeRepository->find($id);
+
+        if (! $attribute) {
+            return $this->attributeNotFound();
+        }
 
         $locales = $this->localeRepository->getActiveLocales();
 
@@ -123,8 +127,12 @@ class AttributeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(int $id): JsonResponse|RedirectResponse
     {
+        if (! $this->attributeRepository->find($id)) {
+            return $this->attributeNotFound();
+        }
+
         $this->validate(request(), [
             'code'        => ['required', 'unique:attributes,code,'.$id, new Code],
             'type'        => 'required',
@@ -155,9 +163,13 @@ class AttributeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
-        $attribute = $this->attributeRepository->findOrFail($id);
+        $attribute = $this->attributeRepository->find($id);
+
+        if (! $attribute) {
+            return $this->attributeNotFound();
+        }
 
         if (! $attribute->canBeDeleted()) {
             return new JsonResponse([
@@ -184,7 +196,9 @@ class AttributeController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attributes.delete-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -199,12 +213,15 @@ class AttributeController extends Controller
     }
 
     /**
-     * Remove the specified resources from database.
+     * Remove the specified resources from database. Attributes already deleted elsewhere
+     * are skipped; when nothing was deleted and some of the selected attributes no longer
+     * exist the request fails with a not found error.
      */
-    public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse
+    public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse|RedirectResponse
     {
         $deleted = 0;
         $inUse = 0;
+        $missing = 0;
 
         foreach ($massDestroyRequest->selectedIds(AttributeDataGrid::class)->chunk(500) as $chunk) {
             $indices = $chunk->values()->all();
@@ -220,10 +237,13 @@ class AttributeController extends Controller
             foreach ($indices as $index) {
                 $attribute = $attributes->get($index);
 
-                if (
-                    ! $attribute
-                    || ! $attribute->canBeDeleted()
-                ) {
+                if (! $attribute) {
+                    $missing++;
+
+                    continue;
+                }
+
+                if (! $attribute->canBeDeleted()) {
                     continue;
                 }
 
@@ -255,6 +275,10 @@ class AttributeController extends Controller
             ], $deleted > 0 ? JsonResponse::HTTP_OK : JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($deleted === 0 && $missing > 0) {
+            return $this->attributeNotFound();
+        }
+
         if ($deleted === 0) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.index.datagrid.mass-delete-failed'),
@@ -278,5 +302,14 @@ class AttributeController extends Controller
         return response()->json([
             'data'  => $superAttributes,
         ]);
+    }
+
+    /**
+     * Answer a request for an attribute that no longer exists: a 404 for JSON callers,
+     * otherwise a redirect to the attributes listing with an error flash.
+     */
+    private function attributeNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(trans('admin::app.catalog.attributes.record-not-found'), JsonResponse::HTTP_NOT_FOUND, route('admin.catalog.attributes.index'));
     }
 }

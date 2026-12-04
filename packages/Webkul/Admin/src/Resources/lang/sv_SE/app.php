@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Det går inte att ta bort systemattribut',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
             'not-found'         => 'Attributet med koden ":code" hittades inte',
+            'record-not-found'  => 'Attributet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributalternativ har tagits bort',

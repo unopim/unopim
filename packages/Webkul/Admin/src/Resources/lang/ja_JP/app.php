@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'システム属性を削除できません',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
             'not-found'         => 'コード ":code" の属性が見つかりませんでした',
+            'record-not-found'  => '属性が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'attribute-options' => [
             'delete-success'       => '属性オプションが正常に削除されました',
