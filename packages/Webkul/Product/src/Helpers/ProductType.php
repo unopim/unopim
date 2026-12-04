@@ -39,6 +39,18 @@ class ProductType
     }
 
     /**
+     * Get the product types an admin can pick when creating a product; internal types are created by other flows.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function getCreatableTypes(): array
+    {
+        return collect(config('product_types'))
+            ->reject(fn (array $type): bool => $type['internal'] ?? false)
+            ->all();
+    }
+
+    /**
      * Checks if a given product type key exists in the configuration.
      *
      * @return bool Returns true if the product type key exists in the configuration,

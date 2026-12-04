@@ -19,6 +19,7 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CheckVariantUniquenessForm;
 use Webkul\Admin\Http\Requests\ProductAttributeForm;
 use Webkul\Admin\Http\Requests\ProductAttributeGroupsForm;
+use Webkul\Admin\Http\Requests\ProductCreateForm;
 use Webkul\Admin\Http\Requests\ProductForm;
 use Webkul\Admin\Http\Requests\QueueQuickExportRequest;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
@@ -34,7 +35,6 @@ use Webkul\Attribute\Models\AttributeOptionProxy;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Jobs\ProductCompletenessJob;
 use Webkul\Core\Repositories\ChannelRepository;
-use Webkul\Core\Rules\Sku;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductAssociation as ProductAssociationContract;
 use Webkul\Product\Contracts\VariantStructurePlanner;
@@ -160,15 +160,9 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): JsonResponse
+    public function store(ProductCreateForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'type'                => 'required',
-            'attribute_family_id' => 'required',
-            'sku'                 => ['required', 'unique:products,sku', new Sku],
-        ]);
-
-        $data = request()->only([
+        $data = $request->only([
             'type',
             'attribute_family_id',
             'sku',
@@ -176,7 +170,7 @@ class ProductController extends Controller
             'variant_structure_id',
         ]);
 
-        $data['variant_structure_id'] = request()->input('variant_structure_id');
+        $data['variant_structure_id'] = $request->input('variant_structure_id');
 
         if (ProductTypeHelper::hasVariants($data['type'])) {
             $structures = $this->variantStructureRepository->findWhere([
