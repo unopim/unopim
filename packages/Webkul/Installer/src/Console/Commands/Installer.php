@@ -815,6 +815,7 @@ class Installer extends Command
             label: 'Set the Name for Administrator',
             default  : 'Example',
             required: true,
+            validate: fn (string $value): ?string => DefaultUser::nameLengthError($value),
             transform: trim(...),
         );
 

@@ -26,6 +26,16 @@ use function Laravel\Prompts\text;
 class DefaultUser extends Command
 {
     /**
+     * Fewest characters a user name may have.
+     */
+    public const NAME_MIN_LENGTH = 2;
+
+    /**
+     * Most characters a user name may have.
+     */
+    public const NAME_MAX_LENGTH = 100;
+
+    /**
      * Locales list.
      *
      * @var array
@@ -401,8 +411,8 @@ class DefaultUser extends Command
     {
         $userName = $this->option('name');
 
-        if ($userName && ! preg_match('/^[a-zA-Z0-9\s]+$/', $userName)) {
-            $this->generateWarnings('The name can only accept alphanumeric characters and spaces.');
+        if ($userName && ($error = $this->nameError((string) $userName))) {
+            $this->generateWarnings($error);
             $userName = null;
         }
 
@@ -410,11 +420,35 @@ class DefaultUser extends Command
             label: 'Set the Name for User',
             default: $isAdmin ? 'Admin' : 'User',
             required: true,
-            validate: fn (string $value): ?string => match (true) {
-                ! preg_match('/^[a-zA-Z0-9\s]+$/', $value) => 'The name can only accept alphanumeric characters and spaces.',
-                default                                    => null
-            }
+            validate: fn (string $value): ?string => $this->nameError($value)
         );
+    }
+
+    /**
+     * Describe why a user name is not acceptable, or null when it is: letters, digits and spaces only,
+     * between the minimum and maximum length once surrounding spaces are ignored.
+     */
+    protected function nameError(string $name): ?string
+    {
+        if (! preg_match('/^[a-zA-Z0-9\s]+$/', $name)) {
+            return 'The name can only accept alphanumeric characters and spaces.';
+        }
+
+        return static::nameLengthError($name);
+    }
+
+    /**
+     * Describe how a name breaks the length limits, or null when it fits; shared with the installer prompt.
+     */
+    public static function nameLengthError(string $name): ?string
+    {
+        $length = Str::length(trim($name));
+
+        return match (true) {
+            $length < self::NAME_MIN_LENGTH => 'Name too short: '.$length.' character(s), minimum is '.self::NAME_MIN_LENGTH.'.',
+            $length > self::NAME_MAX_LENGTH => 'Limit exceeded: name has '.$length.' characters, maximum is '.self::NAME_MAX_LENGTH.'.',
+            default                         => null,
+        };
     }
 
     /**
