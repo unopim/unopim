@@ -116,7 +116,11 @@
                 @include('admin::catalog.products.edit.completeness-indicator')
             </div>
 
-            @include('admin::catalog.products.edit.more-actions.index', ['product' => $product, 'currentChannel' => $currentChannel, 'currentLocale' => $currentLocale])
+            <div class="flex gap-4 items-center ltr:ml-auto rtl:mr-auto">
+                @include('admin::catalog.products.edit.more-actions.index', ['product' => $product, 'currentChannel' => $currentChannel, 'currentLocale' => $currentLocale])
+
+                <x-admin::layouts.side-rail.toggle />
+            </div>
         </div>
 
         {!! view_render_event('unopim.admin.catalog.product.edit.actions.after', ['product' => $product]) !!}
@@ -175,6 +179,7 @@
             @include('admin::catalog.products.edit.section-store')
             <x-admin::layouts.side-rail
                 :sticky="true"
+                :external-toggle="true"
                 :navigation-title="trans('admin::app.catalog.products.edit.navigation')"
                 :info-title="trans('admin::app.catalog.products.edit.product-info.title')"
             >
@@ -241,7 +246,6 @@
 
                     main.style.setProperty('--product-group-top', `${scopeTop + bar.getBoundingClientRect().height - 1}px`);
                     main.style.setProperty('--side-rail-top', `${scopeTop + bar.offsetHeight + railGap}px`);
-                    main.style.setProperty('--side-rail-toggle-top', `${-(railGap + bar.offsetHeight / 2 + 14)}px`);
                 };
 
                 window.__stickyProductHeaderObserver?.disconnect();

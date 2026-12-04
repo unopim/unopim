@@ -21,7 +21,7 @@
 @if ($hasMoreActions)
 @pushOnce('scripts')
     <script type="text/x-template" id="v-custom-dropdown-template">
-        <div class="relative inline-block text-left ltr:mr-11 rtl:ml-11">
+        <div class="relative inline-block text-left">
             <button
                 type="button"
                 class="flex gap-x-1 items-center px-2.5 py-1.5 border-2 border-transparent rounded-md font-semibold whitespace-nowrap cursor-pointer appearance-none transition-all hover:!bg-primary-50 dark:hover:!bg-cherry-900 text-gray-600 dark:!text-slate-50"

@@ -26,6 +26,33 @@ it('leaves the side rail unsticky unless a page asks for it', function (): void 
     expect($html)->toContain(':sticky="false"');
 });
 
+it('keeps the built in collapse toggle on a side rail that does not ask for an outside one', function (): void {
+    $html = (string) $this->blade('<x-admin::layouts.side-rail />');
+
+    expect($html)->toContain(':external-toggle="false"');
+});
+
+it('puts the side rail collapse toggle in the scope bar so the scrolling rail never covers it', function (): void {
+    $this->loginAsAdmin();
+
+    $product = Product::factory()->simple()->create();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    $bar = substr($content, strpos($content, 'js-sticky-scope-bar'), strpos($content, ':external-toggle="true"') - strpos($content, 'js-sticky-scope-bar'));
+
+    expect($content)->toContain(':external-toggle="true"')
+        ->and($bar)->toContain('<v-side-rail-toggle')
+        ->and($content)->toContain("'xl:z-[998]': sticky && ! externalToggle");
+});
+
+it('renders a side rail toggle for the given storage key', function (): void {
+    $html = (string) $this->blade('<x-admin::layouts.side-rail.toggle storage-key="custom-rail" />');
+
+    expect($html)->toContain('<v-side-rail-toggle')
+        ->and($html)->toContain('storage-key="custom-rail"');
+});
+
 it('offers duplicate and delete in the product edit more menu', function (): void {
     $this->loginAsAdmin();
 
