@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => ':type төрлийн бүтээгдэхүүнийг хуулбарлах боломжгүй',
     ],
 
+    'identifier' => [
+        'code' => 'Код',
+    ],
+
     'type'     => [
         'configurable'  => 'Тохируулах боломжтой',
         'simple'        => 'Энгийн',

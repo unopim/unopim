@@ -61,7 +61,7 @@
                 @endif
 
                 <x-admin::form
-                    v-slot="{ meta, errors, handleSubmit }"
+                    v-slot="{ meta, errors, handleSubmit, getErrors, validateField }"
                     as="div"
                 >
                     <form @submit="handleSubmit($event, create)" ref="productCreateForm">
@@ -106,8 +106,9 @@
                                                 }
 
                                                 $types[] = [
-                                                    'id'    => $id,
-                                                    'label' => trans($type['name'])
+                                                    'id'               => $id,
+                                                    'label'            => trans($type['name']),
+                                                    'identifier_label' => trans($type['identifier_label'] ?? 'admin::app.catalog.products.index.create.sku'),
                                                 ];
                                             }
                                         @endphp
@@ -120,7 +121,7 @@
                                             :options="json_encode($types)"
                                             track-by="id"
                                             label-by="label"
-                                            @input="type = $event ? JSON.parse($event).id : null"
+                                            @input="onTypeChange($event, getErrors, validateField)"
                                         >
                                         </x-admin::form.control-group.control>
 
@@ -151,14 +152,14 @@
                                     <!-- SKU -->
                                     <x-admin::form.control-group>
                                         <x-admin::form.control-group.label class="required">
-                                            @lang('admin::app.catalog.products.index.create.sku')
+                                            @{{ identifierLabel }}
                                         </x-admin::form.control-group.label>
 
                                         <x-admin::form.control-group.control
                                             type="text"
                                             name="sku"
                                             ::rules="{ required: true, max: 255, regex: /^(?!.*[,;])\S(?:.*\S)?$/ }"
-                                            :label="trans('admin::app.catalog.products.index.create.sku')"
+                                            ::label="identifierLabel"
                                         />
 
                                         <x-admin::form.control-group.error control-name="sku" />
@@ -234,10 +235,29 @@
                         type: null,
 
                         variantStructures: [],
+
+                        identifierLabels: @json(collect($types)->pluck('identifier_label', 'id')),
                     };
                 },
 
+                computed: {
+                    identifierLabel() {
+                        return this.identifierLabels[this.type] ?? @json(trans('admin::app.catalog.products.index.create.sku'));
+                    },
+                },
+
                 methods: {
+                    /**
+                     * Re-run a shown identifier error so its message follows the label of the new type.
+                     */
+                    onTypeChange(value, getErrors, validateField) {
+                        this.type = value ? JSON.parse(value).id : null;
+
+                        if (getErrors().sku) {
+                            this.$nextTick(() => validateField('sku'));
+                        }
+                    },
+
                     create(params, { setErrors }) {
                         let formData = new FormData(this.$refs.productCreateForm);
 

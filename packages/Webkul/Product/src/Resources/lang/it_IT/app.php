@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => 'I prodotti del tipo :type non possono essere copiati',
     ],
 
+    'identifier' => [
+        'code' => 'Codice',
+    ],
+
     'type'     => [
         'configurable'  => 'Configurabile',
         'simple'        => 'Semplice',
