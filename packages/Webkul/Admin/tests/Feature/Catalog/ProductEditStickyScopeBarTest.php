@@ -79,14 +79,14 @@ it('offers duplicate and delete in the product edit more menu', function (): voi
         ->and($content)->toContain(route('admin.catalog.products.delete', $product->id));
 });
 
-it('opens the more menu on the page body so the side rail collapse toggle stays visible', function (): void {
+it('opens the more menu at the app root so the side rail collapse toggle stays visible', function (): void {
     $this->loginAsAdmin();
 
     $product = Product::factory()->simple()->create();
 
     $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
 
-    expect($content)->toMatch('/<Teleport to="body">\s*<div\s+v-if="isOpen"\s+ref="menu"/')
+    expect($content)->toMatch('/<Teleport to="#app">\s*<div\s+v-if="isOpen"\s+ref="menu"/')
         ->and($content)->toContain('data-product-more-menu')
         ->and($content)->not->toContain("bar.style.zIndex = open ? '10000' : ''");
 });
