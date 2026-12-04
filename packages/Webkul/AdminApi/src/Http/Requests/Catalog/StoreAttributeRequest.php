@@ -37,7 +37,7 @@ class StoreAttributeRequest extends ApiFormRequest
             ],
             'options.*.swatch_value' => [
                 new WithoutUploadedFiles,
-                new ConfinedSwatchPath(null, (string) $this->input('swatch_type')),
+                new ConfinedSwatchPath(null, is_string($this->input('swatch_type')) ? $this->input('swatch_type') : ''),
             ],
         ];
 

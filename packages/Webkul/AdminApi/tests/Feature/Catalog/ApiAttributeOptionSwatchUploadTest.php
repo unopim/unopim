@@ -112,3 +112,14 @@ it('still accepts a swatch_value path inside the swatch directory', function ():
         ])
         ->assertCreated();
 });
+
+it('answers 422 instead of a server error when swatch_type is sent as an array on POST /attributes', function (): void {
+    $this->withHeaders($this->headers)
+        ->json('POST', route('admin.api.attributes.store'), [
+            'code'        => 'swatch_array_'.uniqid(),
+            'type'        => 'select',
+            'swatch_type' => ['image'],
+            'options'     => [['code' => 'path_opt', 'swatch_value' => 'attribute_option/a.png']],
+        ])
+        ->assertStatus(422);
+});

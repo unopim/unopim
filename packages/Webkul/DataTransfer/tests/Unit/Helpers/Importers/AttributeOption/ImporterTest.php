@@ -159,6 +159,9 @@ describe('validateRow', function () {
 
 describe('validateRow swatch_value', function () {
 
+    /**
+     * Build an importer whose row targets an attribute with the given swatch type.
+     */
     function swatchRowImporter(string $swatchType): array
     {
         $made = makeImporter();
