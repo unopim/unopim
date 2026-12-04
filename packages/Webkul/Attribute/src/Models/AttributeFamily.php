@@ -27,17 +27,17 @@ use Webkul\Product\Models\ProductProxy;
 #[WithoutTimestamps]
 class AttributeFamily extends TranslatableModel implements AttributeFamilyContract, HistoryAuditable
 {
-    /**
-     * Attribute types a family may show as the product title.
-     */
-    public const array TITLE_ATTRIBUTE_TYPES = ['text'];
-
     use HasFactory;
     use HistoryTrait;
 
     const ALLOWED_VARIANT_OPTION_TYPES = [
         'select',
     ];
+
+    /**
+     * Attribute types a family may show as the product title.
+     */
+    public const array TITLE_ATTRIBUTE_TYPES = ['text'];
 
     public $translatedAttributes = ['name'];
 

@@ -54,11 +54,11 @@ function productDisplayAttribute(string $type, array $overrides = []): Attribute
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
-it('saves the title and image attributes chosen for a family', function () {
+it('saves the title and image attributes chosen for a family', function (): void {
     $title = productDisplayAttribute('text');
     $image = productDisplayAttribute('image');
 
@@ -84,7 +84,7 @@ it('saves the title and image attributes chosen for a family', function () {
         ->and($family->image_attribute_id)->toBeNull();
 });
 
-it('rejects a title or image attribute of the wrong type', function () {
+it('rejects a title or image attribute of the wrong type', function (): void {
     $image = productDisplayAttribute('image');
     $text = productDisplayAttribute('text');
 
@@ -99,7 +99,7 @@ it('rejects a title or image attribute of the wrong type', function () {
     expect($family->refresh()->title_attribute_id)->toBeNull();
 });
 
-it('offers only fitting family attributes in the product display fields', function () {
+it('offers only fitting family attributes in the product display fields', function (): void {
     $title = productDisplayAttribute('text');
     $image = productDisplayAttribute('image');
     $gallery = productDisplayAttribute('gallery');
@@ -119,19 +119,22 @@ it('offers only fitting family attributes in the product display fields', functi
         ->toContain(trans('admin::app.catalog.families.edit.product-display.title-attribute'));
 });
 
-it('clears the family setting when its attribute is deleted', function () {
+it('clears the family setting when its attribute is deleted', function (): void {
     $title = productDisplayAttribute('text');
 
     [$family, $payload] = productDisplayFamily([$title]);
 
-    $this->put(route('admin.catalog.families.update', $family->id), [...$payload, 'title_attribute_id' => $title->id]);
+    $this->put(route('admin.catalog.families.update', $family->id), [...$payload, 'title_attribute_id' => $title->id])
+        ->assertSessionHasNoErrors();
+
+    expect((int) $family->refresh()->title_attribute_id)->toBe($title->id);
 
     $title->delete();
 
     expect($family->refresh()->title_attribute_id)->toBeNull();
 });
 
-it('shows the title attribute as the product heading with the sku beneath it', function () {
+it('shows the title attribute as the product heading with the sku beneath it', function (): void {
     $title = productDisplayAttribute('text', ['value_per_locale' => 1]);
 
     [$family, $payload] = productDisplayFamily([$title]);
@@ -165,7 +168,7 @@ it('shows the title attribute as the product heading with the sku beneath it', f
         ->and($fallback)->not->toContain('data-product-header-sku');
 });
 
-it('shows the chosen image attribute before images placed above it on the form', function () {
+it('shows the chosen image attribute before images placed above it on the form', function (): void {
     $first = productDisplayAttribute('image');
     $chosen = productDisplayAttribute('image');
 
@@ -190,4 +193,98 @@ it('shows the chosen image attribute before images placed above it on the form',
 
     expect($candidates[0]['code'] ?? null)->toBe($chosen->code)
         ->and($content)->toContain('src="'.Storage::url('product/display/chosen.jpg').'"');
+});
+
+it('rejects a title or image attribute that is not in the family', function (): void {
+    [$family, $payload] = productDisplayFamily([]);
+
+    $this->put(route('admin.catalog.families.update', $family->id), [
+        ...$payload,
+        'title_attribute_id' => productDisplayAttribute('text')->id,
+        'image_attribute_id' => productDisplayAttribute('image')->id,
+    ])->assertSessionHasErrors(['title_attribute_id', 'image_attribute_id']);
+
+    expect($family->refresh()->title_attribute_id)->toBeNull()
+        ->and($family->image_attribute_id)->toBeNull();
+});
+
+it('clears the title attribute once it is taken out of the family, even when the form sends it back', function (): void {
+    $title = productDisplayAttribute('text');
+
+    [$family, $payload] = productDisplayFamily([$title]);
+
+    $this->put(route('admin.catalog.families.update', $family->id), [...$payload, 'title_attribute_id' => $title->id])
+        ->assertSessionHasNoErrors();
+
+    $groupId = array_key_first($payload['attribute_groups']);
+
+    $payload['attribute_groups'][$groupId]['attribute_groups_mapping'] = $family->attributeFamilyGroupMappings()->value('id');
+    $payload['attribute_groups'][$groupId]['custom_attributes'] = array_values(array_filter(
+        $payload['attribute_groups'][$groupId]['custom_attributes'],
+        fn (array $attribute): bool => $attribute['id'] !== $title->id,
+    ));
+
+    $this->put(route('admin.catalog.families.update', $family->id), [...$payload, 'title_attribute_id' => $title->id])
+        ->assertSessionHasNoErrors();
+
+    expect($family->refresh()->title_attribute_id)->toBeNull();
+});
+
+it('keeps the title and image attributes on a family copied from another', function (): void {
+    $title = productDisplayAttribute('text');
+    $image = productDisplayAttribute('image');
+
+    [$source, $payload] = productDisplayFamily([$title, $image]);
+
+    $this->put(route('admin.catalog.families.update', $source->id), [
+        ...$payload,
+        'title_attribute_id' => $title->id,
+        'image_attribute_id' => $image->id,
+    ])->assertSessionHasNoErrors();
+
+    $code = 'pdc_'.Str::lower(Str::random(8));
+
+    $this->postJson(route('admin.catalog.families.store'), ['code' => $code, 'based_on' => $source->id])->assertOk();
+
+    $copy = AttributeFamily::where('code', $code)->firstOrFail();
+
+    expect((int) $copy->title_attribute_id)->toBe($title->id)
+        ->and((int) $copy->image_attribute_id)->toBe($image->id);
+});
+
+it('leaves the sku out of the title attribute options and sorts them by name', function (): void {
+    $zebra = productDisplayAttribute('text');
+    $zebra->translateOrNew('en_US')->name = 'Zebra name';
+    $zebra->save();
+
+    $alpha = productDisplayAttribute('text');
+    $alpha->translateOrNew('en_US')->name = 'alpha name';
+    $alpha->save();
+
+    [$family] = productDisplayFamily([$zebra, $alpha]);
+
+    $title = collect($this->get(route('admin.catalog.families.edit', $family->id))->assertOk()->viewData('displayAttributeOptions')['title']);
+
+    expect($title->pluck('id')->all())->toBe([$alpha->id, $zebra->id])
+        ->and($title->pluck('label')->all())->toBe(['alpha name', 'Zebra name']);
+});
+
+it('shows the title a variant inherits from its parent', function (): void {
+    $title = productDisplayAttribute('text');
+
+    [$family, $payload] = productDisplayFamily([$title]);
+
+    $this->put(route('admin.catalog.families.update', $family->id), [...$payload, 'title_attribute_id' => $title->id])
+        ->assertSessionHasNoErrors();
+
+    $parent = Product::factory()->create(['type' => 'configurable', 'attribute_family_id' => $family->id]);
+
+    $parent->values = ['common' => ['sku' => $parent->sku, $title->code => 'Parent Shirt']];
+    $parent->save();
+
+    $variant = Product::factory()->simple()->create(['attribute_family_id' => $family->id, 'parent_id' => $parent->id]);
+
+    $content = $this->get(route('admin.catalog.products.edit', $variant->id))->assertOk()->getContent();
+
+    expect($content)->toMatch('/<h1[^>]*>\s*Parent Shirt\s*<\/h1>/');
 });

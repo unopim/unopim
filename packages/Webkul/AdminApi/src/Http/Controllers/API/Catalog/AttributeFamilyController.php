@@ -3,12 +3,15 @@
 namespace Webkul\AdminApi\Http\Controllers\API\Catalog;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\AdminApi\ApiDataSource\Catalog\AttributeFamilyDataSource;
 use Webkul\AdminApi\Http\Controllers\API\ApiController;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreAttributeFamilyRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateAttributeFamilyRequest;
+use Webkul\Attribute\Contracts\AttributeFamily;
 use Webkul\Attribute\Repositories\AttributeFamilyGroupMappingRepository;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeGroupRepository;
@@ -70,13 +73,15 @@ class AttributeFamilyController extends ApiController
 
         try {
             Event::dispatch('catalog.attribute_family.create.before');
-            $attributeFamily = $this->attributeFamilyRepository->create($requestData);
+            $attributeFamily = DB::transaction(fn (): AttributeFamily => $this->attributeFamilyRepository->create($requestData));
             Event::dispatch('catalog.attribute_family.create.after', $attributeFamily);
 
             return $this->successResponse(
                 trans('admin::app.catalog.families.create-success'),
                 Response::HTTP_CREATED
             );
+        } catch (ValidationException $e) {
+            return $this->validateErrorResponse($this->displayAttributeErrors($e->errors()));
         } catch (\Exception $e) {
             return $this->storeExceptionLog($e);
         }
@@ -106,13 +111,15 @@ class AttributeFamilyController extends ApiController
 
         try {
             Event::dispatch('catalog.attribute_family.update.before', $id);
-            $attributeFamily = $this->attributeFamilyRepository->update($requestData, $id);
+            $attributeFamily = DB::transaction(fn (): AttributeFamily => $this->attributeFamilyRepository->update($requestData, $id));
             Event::dispatch('catalog.attribute_family.update.after', $attributeFamily);
 
             return $this->successResponse(
                 trans('admin::app.catalog.families.update-success'),
                 Response::HTTP_OK
             );
+        } catch (ValidationException $e) {
+            return $this->validateErrorResponse($this->displayAttributeErrors($e->errors()));
         } catch (\Exception $e) {
             return $this->storeExceptionLog($e);
         }
@@ -191,6 +198,21 @@ class AttributeFamilyController extends ApiController
         $requestData['attribute_groups'] = $attributeGroup;
 
         return $requestData;
+    }
+
+    /**
+     * Name validation errors by the API's title and image attribute fields instead of the stored id columns.
+     *
+     * @param  array<string, array<int, string>>  $errors
+     * @return array<string, array<int, string>>
+     */
+    private function displayAttributeErrors(array $errors): array
+    {
+        return collect($errors)
+            ->mapWithKeys(fn (array $messages, string $key): array => [
+                (in_array($key, ['title_attribute_id', 'image_attribute_id'], true) ? substr($key, 0, -3) : $key) => $messages,
+            ])
+            ->all();
     }
 
     /**

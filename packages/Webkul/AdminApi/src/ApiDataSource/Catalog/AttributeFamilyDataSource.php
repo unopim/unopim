@@ -4,10 +4,10 @@ namespace Webkul\AdminApi\ApiDataSource\Catalog;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Webkul\AdminApi\ApiDataSource;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeGroupRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
 
 class AttributeFamilyDataSource extends ApiDataSource
 {
@@ -120,7 +120,7 @@ class AttributeFamilyDataSource extends ApiDataSource
             ->values()
             ->all();
 
-        return $ids === [] ? [] : DB::table('attributes')->whereIn('id', $ids)->pluck('code', 'id')->all();
+        return $ids === [] ? [] : app(AttributeRepository::class)->findWhereIn('id', $ids, ['id', 'code'])->pluck('code', 'id')->all();
     }
 
     /**

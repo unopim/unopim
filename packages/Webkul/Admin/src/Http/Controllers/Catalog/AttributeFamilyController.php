@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AttributeFamilyDataGrid;
@@ -24,6 +23,7 @@ use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
+use Webkul\Product\Rules\FamilyDisplayAttribute;
 use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Services\VariantStructureWriter;
 
@@ -268,8 +268,8 @@ class AttributeFamilyController extends Controller
     {
         $this->validate(request(), [
             'code'               => ['required', 'unique:attribute_families,code,'.$id, new Code],
-            'title_attribute_id' => ['nullable', 'integer', Rule::exists('attributes', 'id')->whereIn('type', AttributeFamily::TITLE_ATTRIBUTE_TYPES)],
-            'image_attribute_id' => ['nullable', 'integer', Rule::exists('attributes', 'id')->whereIn('type', app(ProductDisplayImage::class)->types())],
+            'title_attribute_id' => ['nullable', 'integer', FamilyDisplayAttribute::title()],
+            'image_attribute_id' => ['nullable', 'integer', FamilyDisplayAttribute::image()],
         ]);
 
         $requestData = request()->except(['code', '_attribute_groups_dirty']);
@@ -796,16 +796,18 @@ class AttributeFamilyController extends Controller
 
         $attributes = $attributeFamily->customAttributes()
             ->whereIn('attributes.type', [...AttributeFamily::TITLE_ATTRIBUTE_TYPES, ...$imageTypes])
-            ->orderBy('attributes.code')
-            ->get();
+            ->where('attributes.code', '!=', AttributeFamilyRepository::DEFAULT_ATTRIBUTE_CODE)
+            ->with('translations')
+            ->get()
+            ->unique('id');
 
         $options = fn (array $types): array => $attributes
             ->filter(fn (Attribute $attribute): bool => in_array($attribute->type, $types, true))
-            ->unique('id')
             ->map(fn (Attribute $attribute): array => [
                 'id'    => (int) $attribute->id,
-                'label' => $attribute->admin_name ?? $attribute->name ?? $attribute->code,
+                'label' => $attribute->name ?: '['.$attribute->code.']',
             ])
+            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
             ->values()
             ->all();
 

@@ -2,10 +2,8 @@
 
 namespace Webkul\AdminApi\Http\Requests\Catalog;
 
-use Illuminate\Validation\Rule;
 use Webkul\AdminApi\Http\Requests\ApiFormRequest;
-use Webkul\Attribute\Models\AttributeFamily;
-use Webkul\Product\Services\ProductDisplayImage;
+use Webkul\Product\Rules\FamilyDisplayAttribute;
 
 class UpdateAttributeFamilyRequest extends ApiFormRequest
 {
@@ -20,8 +18,8 @@ class UpdateAttributeFamilyRequest extends ApiFormRequest
             'attribute_groups'                     => ['sometimes', 'array'],
             'attribute_groups.*.code'              => ['required_with:attribute_groups', 'string'],
             'attribute_groups.*.custom_attributes' => ['sometimes', 'array'],
-            'title_attribute'                      => ['sometimes', 'nullable', 'string', Rule::exists('attributes', 'code')->whereIn('type', AttributeFamily::TITLE_ATTRIBUTE_TYPES)],
-            'image_attribute'                      => ['sometimes', 'nullable', 'string', Rule::exists('attributes', 'code')->whereIn('type', app(ProductDisplayImage::class)->types())],
+            'title_attribute'                      => ['sometimes', 'nullable', 'string', FamilyDisplayAttribute::title('code')],
+            'image_attribute'                      => ['sometimes', 'nullable', 'string', FamilyDisplayAttribute::image('code')],
         ];
     }
 }
