@@ -323,5 +323,6 @@ return [
         'reaped'          => '已將 :count 個停滯的工作標記為失敗。',
         'stopped'         => '驗證發現 :count 個錯誤，匯入已停止。未匯入任何資料列。',
         'module-disabled' => ':type 工作類型屬於已關閉的平台模組，因此無法執行。',
+        'buffer-requeued' => '恢復時找不到匯出緩衝區，因此正在重新匯出 :count 個已處理的批次。',
     ],
 ];

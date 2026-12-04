@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
         'stopped'         => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
         'module-disabled' => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'buffer-requeued' => 'Vientipuskuria ei löytynyt jatkettaessa, joten :count jo käsiteltyä erää viedään uudelleen.',
     ],
 ];

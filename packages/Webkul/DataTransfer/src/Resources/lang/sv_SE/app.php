@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count fastnade jobb markerades som misslyckade.',
         'stopped'         => 'Importen stoppades efter validering med :count fel. Inga rader importerades.',
         'module-disabled' => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
+        'buffer-requeued' => 'Exportbufferten hittades inte vid återupptagning, så :count redan bearbetade batcher exporteras igen.',
     ],
 ];

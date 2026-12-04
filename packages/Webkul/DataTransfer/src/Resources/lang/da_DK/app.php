@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count fastlåste job blev markeret som mislykkede.',
         'stopped'         => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
         'module-disabled' => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'buffer-requeued' => 'Eksportbufferen blev ikke fundet ved genoptagelse, så :count allerede behandlede batches eksporteres igen.',
     ],
 ];

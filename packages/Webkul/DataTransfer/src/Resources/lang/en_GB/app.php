@@ -323,5 +323,6 @@ return [
         'reaped'          => 'Marked :count stalled jobs as failed.',
         'stopped'         => 'Import stopped after validation with :count errors. No rows were imported.',
         'module-disabled' => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
+        'buffer-requeued' => 'The export buffer was not found on resume, so :count already processed batches are being exported again.',
     ],
 ];

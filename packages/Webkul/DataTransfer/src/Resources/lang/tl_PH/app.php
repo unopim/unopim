@@ -323,5 +323,6 @@ return [
         'reaped'          => 'Minarkahang nabigo ang :count na na-stuck na trabaho.',
         'stopped'         => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
         'module-disabled' => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
+        'buffer-requeued' => 'Hindi nakita ang export buffer sa pagpapatuloy, kaya muling ine-export ang :count batch na naproseso na.',
     ],
 ];

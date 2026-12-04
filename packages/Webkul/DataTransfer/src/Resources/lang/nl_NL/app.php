@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count vastgelopen taken zijn als mislukt gemarkeerd.',
         'stopped'         => 'Import gestopt na validatie met :count fouten. Er zijn geen rijen geïmporteerd.',
         'module-disabled' => 'Het taaktype :type hoort bij een platformmodule die is uitgeschakeld en kan daarom niet worden uitgevoerd.',
+        'buffer-requeued' => 'De exportbuffer is bij het hervatten niet gevonden, dus :count al verwerkte batches worden opnieuw geëxporteerd.',
     ],
 ];

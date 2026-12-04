@@ -323,5 +323,6 @@ return [
         'reaped'          => ':count tarefas bloqueadas foram marcadas como falhadas.',
         'stopped'         => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
         'module-disabled' => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, pelo que não pode ser executado.',
+        'buffer-requeued' => 'O buffer de exportação não foi encontrado ao retomar, pelo que :count lotes já processados estão a ser exportados novamente.',
     ],
 ];
