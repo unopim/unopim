@@ -23,14 +23,30 @@
                 ])
             </x-slot>
 
-            @if ($headerTitle)
+            @if ($headerTitleField)
+                <x-slot:heading>
+                    @include('admin::catalog.products.edit.header-title', [
+                        'field' => $headerTitleField,
+                        'title' => $headerTitle,
+                        'sku'   => $product->sku,
+                    ])
+                </x-slot>
+
                 <x-slot:subtitle>
-                    <p
-                        class="text-sm text-gray-600 dark:text-gray-300"
-                        data-product-header-sku
+                    <v-product-header-sku
+                        sku="{{ $product->sku }}"
+                        :initial-visible="{{ $headerTitle ? 'true' : 'false' }}"
                     >
-                        {{ $product->sku }}
-                    </p>
+                        @if ($headerTitle)
+                            <p
+                                class="text-sm text-gray-600 dark:text-gray-300"
+                                data-product-header-sku
+                                v-pre
+                            >
+                                {{ $product->sku }}
+                            </p>
+                        @endif
+                    </v-product-header-sku>
                 </x-slot>
             @endif
 

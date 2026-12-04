@@ -12,7 +12,7 @@ test.describe('family product display settings', () => {
 
     const family = ((await grid.json()).records ?? [])[0];
 
-    test.skip(! family, 'The default family is missing.');
+    expect(family, 'The default family is missing.').toBeTruthy();
 
     await page.goto(`/admin/catalog/attribute-families/edit/${family.id}`);
 

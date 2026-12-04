@@ -54,6 +54,16 @@ function productDisplayAttribute(string $type, array $overrides = []): Attribute
     ]);
 }
 
+/**
+ * Return the text of the page heading.
+ */
+function productDisplayHeading(string $html): string
+{
+    preg_match('/<h1[^>]*>(.*?)<\/h1>/s', $html, $matches);
+
+    return trim(strip_tags($matches[1] ?? ''));
+}
+
 beforeEach(function (): void {
     $this->loginAsAdmin();
 });
@@ -151,8 +161,9 @@ it('shows the title attribute as the product heading with the sku beneath it', f
 
     $english = $this->get(route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => 'default', 'locale' => 'en_US']))->assertOk()->getContent();
 
-    expect($english)->toMatch('/<h1[^>]*>\s*Linen Shirt\s*<\/h1>/')
-        ->and($english)->toContain('data-product-header-sku');
+    expect(productDisplayHeading($english))->toBe('Linen Shirt')
+        ->and($english)->toContain('field="values[locale_specific][en_US]['.$title->code.']"')
+        ->and($english)->toContain(':initial-visible="true"');
 
     $untitled = Product::factory()->simple()->create(['attribute_family_id' => $family->id]);
 
@@ -164,8 +175,8 @@ it('shows the title attribute as the product heading with the sku beneath it', f
 
     $fallback = $this->get(route('admin.catalog.products.edit', ['id' => $untitled->id, 'channel' => 'default', 'locale' => 'en_US']))->assertOk()->getContent();
 
-    expect($fallback)->toMatch('/<h1[^>]*>\s*'.preg_quote($untitled->sku, '/').'\s*<\/h1>/')
-        ->and($fallback)->not->toContain('data-product-header-sku');
+    expect(productDisplayHeading($fallback))->toBe($untitled->sku)
+        ->and($fallback)->toContain(':initial-visible="false"');
 });
 
 it('shows the chosen image attribute before images placed above it on the form', function (): void {
@@ -286,5 +297,34 @@ it('shows the title a variant inherits from its parent', function (): void {
 
     $content = $this->get(route('admin.catalog.products.edit', $variant->id))->assertOk()->getContent();
 
-    expect($content)->toMatch('/<h1[^>]*>\s*Parent Shirt\s*<\/h1>/');
+    expect(productDisplayHeading($content))->toBe('Parent Shirt');
+});
+
+it('keeps vue from reading template syntax in a product title', function (): void {
+    $title = productDisplayAttribute('text');
+
+    [$family, $payload] = productDisplayFamily([$title]);
+
+    $this->put(route('admin.catalog.families.update', $family->id), [...$payload, 'title_attribute_id' => $title->id])
+        ->assertSessionHasNoErrors();
+
+    $product = Product::factory()->simple()->create(['attribute_family_id' => $family->id]);
+
+    $product->values = ['common' => ['sku' => $product->sku, $title->code => '{{ 7 * 7 }}']];
+    $product->save();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    expect($content)->toContain('<span v-pre>{{ 7 * 7 }}</span>');
+});
+
+it('keeps the plain sku heading for a family without a title attribute', function (): void {
+    [$family] = productDisplayFamily([]);
+
+    $product = Product::factory()->simple()->create(['attribute_family_id' => $family->id]);
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    expect(productDisplayHeading($content))->toBe($product->sku)
+        ->and($content)->not->toContain('<v-product-header-title');
 });

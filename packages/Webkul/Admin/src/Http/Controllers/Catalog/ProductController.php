@@ -608,6 +608,8 @@ class ProductController extends Controller
 
         $headerTitle = $this->headerTitle($product);
 
+        $headerTitleField = $this->headerTitleField($product);
+
         $productLevel = $this->productLevel($product);
 
         $family = $product->attribute_family;
@@ -644,6 +646,7 @@ class ProductController extends Controller
             'variantFieldLocks',
             'headerImage',
             'headerTitle',
+            'headerTitleField',
             'productLevel',
             'lazyGroups',
             'renderGroups',
@@ -1045,6 +1048,20 @@ class ProductController extends Controller
         $title = $attribute->getValueFromProductValues($values, core()->getRequestedChannelCode(), core()->getRequestedLocaleCode());
 
         return is_string($title) && trim($title) !== '' ? trim($title) : null;
+    }
+
+    /**
+     * Return the input name of the family's title attribute in the edited scope, so the header can follow edits to it.
+     */
+    protected function headerTitleField(Product $product): ?string
+    {
+        $attribute = $product->attribute_family?->titleAttribute;
+
+        if (! $attribute || ! in_array($attribute->type, AttributeFamily::TITLE_ATTRIBUTE_TYPES, true)) {
+            return null;
+        }
+
+        return AbstractType::PRODUCT_VALUES_KEY.$attribute->getAttributeInputFieldName(core()->getRequestedChannelCode(), core()->getRequestedLocaleCode());
     }
 
     /**
