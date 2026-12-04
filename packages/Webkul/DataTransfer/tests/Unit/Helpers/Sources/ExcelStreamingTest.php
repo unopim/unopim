@@ -46,11 +46,11 @@ function collectRows(AbstractSource $source): array
 /**
  * Rewrite one entry of an xlsx archive on the private disk.
  */
-function rewriteSheetXml(string $name, callable $rewrite): void
+function rewriteXlsxEntry(string $name, string $entry, callable $rewrite): void
 {
     $zip = new ZipArchive;
     $zip->open(Storage::disk('private')->path($name));
-    $zip->addFromString('xl/worksheets/sheet1.xml', $rewrite($zip->getFromName('xl/worksheets/sheet1.xml')));
+    $zip->addFromString($entry, $rewrite($zip->getFromName($entry)));
     $zip->close();
 }
 
@@ -191,7 +191,7 @@ it('reads gaps inside a streamed row as null', function (): void {
 it('does not stream a sheet that declares more columns than excel allows', function (): void {
     $path = writeImportSheet('stream-wide.xlsx', [['sku', 'name'], ['SKU-1', 'One']]);
 
-    rewriteSheetXml($path, fn (string $xml): string => preg_replace('/(<row r="1"[^>]*?) spans="[^"]*"/', '$1 spans="1:100000000"', $xml, 1));
+    rewriteXlsxEntry($path, 'xl/worksheets/sheet1.xml', fn (string $xml): string => preg_replace('/(<row r="1"[^>]*?) spans="[^"]*"/', '$1 spans="1:100000000"', $xml, 1));
 
     $before = memory_get_peak_usage(true);
 
@@ -218,10 +218,7 @@ it('keeps error codes and date serials in any timezone and date system', functio
         });
 
         if ($date1904) {
-            $zip = new ZipArchive;
-            $zip->open(Storage::disk('private')->path($path));
-            $zip->addFromString('xl/workbook.xml', preg_replace('/<workbookPr/', '<workbookPr date1904="1"', $zip->getFromName('xl/workbook.xml'), 1));
-            $zip->close();
+            rewriteXlsxEntry($path, 'xl/workbook.xml', fn (string $xml): string => preg_replace('/<workbookPr/', '<workbookPr date1904="1"', $xml, 1));
         }
 
         expect(collectRows(new Excel($path))[2])->toBe([
