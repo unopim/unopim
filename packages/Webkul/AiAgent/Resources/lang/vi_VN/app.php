@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Thêm tài nguyên',
         'generate-btn'            => 'Tạo',
         'generating'              => 'Đang tạo…',
+        'cancel'                  => 'Hủy',
+        'cancelled'               => 'Đã dừng. Không có sản phẩm nào được tạo.',
         'credential'              => 'Thông tin xác thực AI',
         'select-credential'       => 'Vui lòng chọn thông tin xác thực AI trước.',
         'success'                 => 'Sản phẩm đã được tạo thành công!',

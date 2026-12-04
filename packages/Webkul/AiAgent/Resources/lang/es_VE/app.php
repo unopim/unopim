@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Agregar recursos',
         'generate-btn'            => 'Generar',
         'generating'              => 'Generando…',
+        'cancel'                  => 'Cancelar',
+        'cancelled'               => 'Detenido. No se creó ningún producto.',
         'credential'              => 'Credencial de IA',
         'select-credential'       => 'Por favor, seleccione una credencial de IA primero.',
         'success'                 => '¡Producto generado exitosamente!',

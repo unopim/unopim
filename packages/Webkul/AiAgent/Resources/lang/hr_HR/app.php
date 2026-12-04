@@ -165,6 +165,8 @@ return [
         'add-assets'              => 'Dodaj resurse',
         'generate-btn'            => 'Generiraj',
         'generating'              => 'Generiranje…',
+        'cancel'                  => 'Odustani',
+        'cancelled'               => 'Zaustavljeno. Nijedan proizvod nije stvoren.',
         'credential'              => 'AI vjerodajnica',
         'select-credential'       => 'Molimo najprije odaberite AI vjerodajnicu.',
         'success'                 => 'Proizvod uspješno generiran!',

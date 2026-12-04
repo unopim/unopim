@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => '마법 AI',
             'ai-generation' => [
                 'apply'                  => '적용',
+                'cancel'                 => '취소',
                 'generate'               => '생성',
                 'generated-content'      => '생성된 콘텐츠',
                 'generated-content-info' => 'AI 콘텐츠는 오도일 수 있습니다. 생성된 콘텐츠를 검토한 후에 적용하세요.',

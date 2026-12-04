@@ -27,6 +27,7 @@ class GenerateForm extends FormRequest
             'images.*'      => ['required', 'image', 'mimes:jpeg,png,webp,gif', 'max:10240'],
             'credential_id' => ['required', 'integer', 'exists:ai_agent_credentials,id'],
             'instruction'   => ['nullable', 'string', 'max:2000'],
+            'request_id'    => ['nullable', 'uuid'],
         ];
     }
 

@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Magic AI',
             'ai-generation' => [
                 'apply'                  => 'Apply',
+                'cancel'                 => 'Cancel',
                 'generate'               => 'Generate',
                 'generated-content'      => 'Generated Content',
                 'generated-content-info' => 'AI content can be misleading. Please review the generated content before applying it.',

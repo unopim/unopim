@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Lägg till resurser',
         'generate-btn'            => 'Generera',
         'generating'              => 'Genererar…',
+        'cancel'                  => 'Avbryt',
+        'cancelled'               => 'Stoppad. Ingen produkt skapades.',
         'credential'              => 'AI-autentiseringsuppgift',
         'select-credential'       => 'Välj en AI-autentiseringsuppgift först.',
         'success'                 => 'Produkten genererades!',

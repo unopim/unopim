@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Adăugare Resurse',
         'generate-btn'            => 'Generează',
         'generating'              => 'Se generează…',
+        'cancel'                  => 'Anulează',
+        'cancelled'               => 'Oprit. Nu a fost creat niciun produs.',
         'credential'              => 'Acreditare AI',
         'select-credential'       => 'Selectați mai întâi o acreditare AI.',
         'success'                 => 'Produs generat cu succes!',

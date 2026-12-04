@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Varlık Ekle',
         'generate-btn'            => 'Oluştur',
         'generating'              => 'Oluşturuluyor…',
+        'cancel'                  => 'İptal',
+        'cancelled'               => 'Durduruldu. Hiçbir ürün oluşturulmadı.',
         'credential'              => 'AI Kimlik Bilgisi',
         'select-credential'       => 'Lütfen önce bir AI kimlik bilgisi seçin.',
         'success'                 => 'Ürün başarıyla oluşturuldu!',

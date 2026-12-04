@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Magische KI',
             'ai-generation' => [
                 'apply'                  => 'Anwenden',
+                'cancel'                 => 'Abbrechen',
                 'generate'               => 'Generieren',
                 'generated-content'      => 'Generierte Inhalte',
                 'generated-content-info' => 'KI-Inhalte können irreführend sein. Bitte überprüfen Sie die generierten Inhalte, bevor Sie sie anwenden.',

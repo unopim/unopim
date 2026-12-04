@@ -119,6 +119,12 @@ return [
         'sort'  => 5,
     ],
     [
+        'key'   => 'ai-agent.generate',
+        'name'  => 'ai-agent::app.acl.generate',
+        'route' => 'ai-agent.generate.cancel',
+        'sort'  => 5,
+    ],
+    [
         'key'   => 'ai-agent.execute',
         'name'  => 'ai-agent::app.acl.execute',
         'route' => 'ai-agent.execute',

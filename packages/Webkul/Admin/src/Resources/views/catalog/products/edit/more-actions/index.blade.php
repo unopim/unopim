@@ -51,7 +51,7 @@
                 },
 
                 closeDropdown(event) {
-                    if (!this.$el.contains(event.target)) {
+                    if (! event.composedPath().includes(this.$el)) {
                         this.isOpen = false;
                     }
                 },

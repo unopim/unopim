@@ -1,5 +1,7 @@
 {{-- Agenting PIM — Non-blocking side panel (Copilot style) --}}
 
+<x-admin::magic-ai.request />
+
 @php
     $magicAiEnabled  = (bool) core()->getConfigData('general.magic_ai.settings.enabled');
     $magicAiPlatform = core()->getConfigData('general.magic_ai.settings.ai_platform') ?? 'openai';
@@ -1071,13 +1073,7 @@ const pickTextModel = (models) => {
 };
 const defaultModelFor = (platform) => platform?.default_model || pickTextModel(platform?.models || []);
 const AGENTIC_PIM_REPLY_POLL = { intervalMs: 800, queueGraceMs: 6000, maxMs: @json($replyPollLimitMs) };
-const chatRequestId = () => {
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 15) | 64;
-    bytes[8] = (bytes[8] & 63) | 128;
-    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
-};
+const chatRequestId = () => app.config.globalProperties.$aiRequest.id();
 
 app.component('v-agenting-pim', {
     template: '#v-agenting-pim-template',

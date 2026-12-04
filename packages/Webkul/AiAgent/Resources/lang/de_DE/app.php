@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Assets hinzufügen',
         'generate-btn'            => 'Generieren',
         'generating'              => 'Wird generiert…',
+        'cancel'                  => 'Abbrechen',
+        'cancelled'               => 'Gestoppt. Es wurde kein Produkt erstellt.',
         'credential'              => 'AI-Zugangsdaten',
         'select-credential'       => 'Bitte wählen Sie zuerst AI-Zugangsdaten aus.',
         'success'                 => 'Produkt erfolgreich generiert!',

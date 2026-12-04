@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => 'Magia AI',
             'ai-generation' => [
                 'apply'                  => 'Aplicar',
+                'cancel'                 => 'Cancelar',
                 'generate'               => 'Gerar',
                 'generated-content'      => 'Conteúdo Gerado',
                 'generated-content-info' => 'Conteúdo gerado pela AI pode ser enganoso. Revise o conteúdo gerado antes de aplicá-lo.',

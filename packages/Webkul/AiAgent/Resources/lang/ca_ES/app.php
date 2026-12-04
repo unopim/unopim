@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Afegir recursos',
         'generate-btn'            => 'Generar',
         'generating'              => 'Generant…',
+        'cancel'                  => 'Cancel·la',
+        'cancelled'               => 'Aturat. No s\'ha creat cap producte.',
         'credential'              => 'Credencial d\'IA',
         'select-credential'       => 'Si us plau, seleccioneu primer una credencial d\'IA.',
         'success'                 => 'Producte generat correctament!',

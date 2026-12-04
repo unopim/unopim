@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => '你有魔术',
             'ai-generation' => [
                 'apply'                  => '申请',
+                'cancel'                 => '取消',
                 'generate'               => '产生',
                 'generated-content'      => '生成的内容',
                 'generated-content-info' => 'AI内容可能会产生误导。在应用之前，请查看生成的内容。',

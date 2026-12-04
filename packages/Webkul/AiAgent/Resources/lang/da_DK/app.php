@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Tilføj aktiver',
         'generate-btn'            => 'Generer',
         'generating'              => 'Genererer…',
+        'cancel'                  => 'Annuller',
+        'cancelled'               => 'Stoppet. Der blev ikke oprettet noget produkt.',
         'credential'              => 'AI-legitimationsoplysning',
         'select-credential'       => 'Vælg venligst en AI-legitimationsoplysning først.',
         'success'                 => 'Produkt genereret!',

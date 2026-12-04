@@ -5,8 +5,8 @@ namespace Webkul\AiAgent\Chat;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Stop requests for running chat turns, shared through the cache so the
- * request or queue worker generating the turn sees them.
+ * Stop requests for running chat turns and other AI requests, shared through
+ * the cache so the request or queue worker doing the work sees them.
  */
 class ChatCancellation
 {
@@ -28,11 +28,19 @@ class ChatCancellation
      */
     public function requested(ChatContext $context): bool
     {
-        if (! $context->user || ! $context->requestId) {
+        return $this->requestedBy($context->user?->id, $context->requestId);
+    }
+
+    /**
+     * Whether the admin asked their AI request with this id to stop.
+     */
+    public function requestedBy(?int $userId, ?string $requestId): bool
+    {
+        if (! $userId || ! $requestId) {
             return false;
         }
 
-        return Cache::has($this->key((int) $context->user->id, $context->requestId));
+        return Cache::has($this->key($userId, $requestId));
     }
 
     protected function key(int $userId, string $requestId): string

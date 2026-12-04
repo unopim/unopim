@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Sihir yang Anda miliki',
             'ai-generation' => [
                 'apply'                  => 'Menerapkan',
+                'cancel'                 => 'Batal',
                 'generate'               => 'Menghasilkan',
                 'generated-content'      => 'Konten yang dihasilkan',
                 'generated-content-info' => 'Konten AI bisa menyesatkan.Harap tinjau konten yang dihasilkan sebelum menerapkannya.',

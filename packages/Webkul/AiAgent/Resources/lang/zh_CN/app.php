@@ -169,6 +169,8 @@ return [
         'add-assets'              => '添加资源',
         'generate-btn'            => '生成',
         'generating'              => '正在生成…',
+        'cancel'                  => '取消',
+        'cancelled'               => '已停止。未创建任何产品。',
         'credential'              => 'AI 凭证',
         'select-credential'       => '请先选择 AI 凭证。',
         'success'                 => '产品生成成功！',

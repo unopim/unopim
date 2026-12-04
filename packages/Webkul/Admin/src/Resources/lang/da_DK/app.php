@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Magisk AI',
             'ai-generation' => [
                 'apply'                  => 'Anvend',
+                'cancel'                 => 'Annuller',
                 'generate'               => 'Generer',
                 'generated-content'      => 'Genereret indhold',
                 'generated-content-info' => 'AI-indhold kan være vildledende. Vær venlig at gennemgå det genererede indhold, før du anvender det.',

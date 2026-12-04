@@ -6,6 +6,9 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
+use Webkul\AiAgent\Chat\ChatCancellation;
+use Webkul\AiAgent\Exceptions\GenerationCancelledException;
+use Webkul\AiAgent\Http\Requests\CancelGenerateRequest;
 use Webkul\AiAgent\Http\Requests\GenerateForm;
 use Webkul\AiAgent\Repositories\CredentialRepository;
 use Webkul\AiAgent\Services\ImageToProductService;
@@ -15,6 +18,7 @@ class GenerateController extends Controller
     public function __construct(
         protected CredentialRepository $credentialRepository,
         protected ImageToProductService $imageToProductService,
+        protected ChatCancellation $chatCancellation,
     ) {}
 
     /**
@@ -45,6 +49,8 @@ class GenerateController extends Controller
                 options: [
                     'locale'      => app()->getLocale(),
                     'instruction' => $validated['instruction'] ?? '',
+                    'user_id'     => (int) auth()->guard('admin')->id(),
+                    'request_id'  => $validated['request_id'] ?? null,
                 ],
             );
 
@@ -66,10 +72,25 @@ class GenerateController extends Controller
                     'image_path'       => $ctx->imagePath,
                 ],
             ]);
+        } catch (GenerationCancelledException) {
+            return new JsonResponse([
+                'cancelled' => true,
+                'message'   => trans('ai-agent::app.generate.cancelled'),
+            ], 409);
         } catch (\Throwable $e) {
             return new JsonResponse([
                 'message' => $e->getMessage(),
             ], 422);
         }
+    }
+
+    /**
+     * Stop the admin's running image to product request before it creates a product.
+     */
+    public function cancel(CancelGenerateRequest $request): JsonResponse
+    {
+        $this->chatCancellation->request((int) auth()->guard('admin')->id(), $request->validated('request_id'));
+
+        return new JsonResponse(['cancelled' => true]);
     }
 }

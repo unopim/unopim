@@ -165,6 +165,8 @@ return [
         'add-assets'              => 'Aggiungi Risorse',
         'generate-btn'            => 'Genera',
         'generating'              => 'Generazione in corso…',
+        'cancel'                  => 'Annulla',
+        'cancelled'               => 'Interrotto. Nessun prodotto è stato creato.',
         'credential'              => 'Credenziale AI',
         'select-credential'       => 'Seleziona prima una credenziale AI.',
         'success'                 => 'Prodotto generato con successo!',

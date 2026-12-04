@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => '魔法AI',
             'ai-generation' => [
                 'apply'                  => '應用',
+                'cancel'                 => '取消',
                 'generate'               => '生成',
                 'generated-content'      => '生成的內容',
                 'generated-content-info' => 'AI內容可能會引起誤導。請在應用之前仔細檢查生成的內容。',

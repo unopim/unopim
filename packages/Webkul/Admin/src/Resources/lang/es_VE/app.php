@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Inteligencia AI',
             'ai-generation' => [
                 'apply'                  => 'Aplicar',
+                'cancel'                 => 'Cancelar',
                 'generate'               => 'Generar',
                 'generated-content'      => 'Contenido generado',
                 'generated-content-info' => 'El contenido generado por AI puede ser engañoso. Revise el contenido generado antes de aplicarlo.',

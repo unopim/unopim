@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Magia AI',
             'ai-generation' => [
                 'apply'                  => 'Applica',
+                'cancel'                 => 'Annulla',
                 'generate'               => 'Genera',
                 'generated-content'      => 'Contenuto generato',
                 'generated-content-info' => 'Il contenuto AI può essere fuorviante. Si prega di esaminare il contenuto generato prima di applicarlo.',

@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Magdagdag ng Mga Asset',
         'generate-btn'            => 'Bumuo',
         'generating'              => 'Bumubuo…',
+        'cancel'                  => 'Kanselahin',
+        'cancelled'               => 'Itinigil. Walang nalikhang produkto.',
         'credential'              => 'Kredensyal ng AI',
         'select-credential'       => 'Pumili muna ng kredensyal ng AI.',
         'success'                 => 'Matagumpay na nabuo ang produkto!',

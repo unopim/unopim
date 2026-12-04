@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Dodaj zasoby',
         'generate-btn'            => 'Generuj',
         'generating'              => 'Generowanie…',
+        'cancel'                  => 'Anuluj',
+        'cancelled'               => 'Zatrzymano. Nie utworzono żadnego produktu.',
         'credential'              => 'Poświadczenie AI',
         'select-credential'       => 'Najpierw wybierz poświadczenie AI.',
         'success'                 => 'Produkt wygenerowany pomyślnie!',

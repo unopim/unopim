@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Assets toevoegen',
         'generate-btn'            => 'Genereren',
         'generating'              => 'Bezig met genereren…',
+        'cancel'                  => 'Annuleren',
+        'cancelled'               => 'Gestopt. Er is geen product aangemaakt.',
         'credential'              => 'AI-inloggegevens',
         'select-credential'       => 'Selecteer eerst AI-inloggegevens.',
         'success'                 => 'Product succesvol gegenereerd!',

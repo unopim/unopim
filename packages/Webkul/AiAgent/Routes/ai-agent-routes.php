@@ -51,6 +51,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::post('generate', [GenerateController::class, 'process'])
             ->name('generate.process');
 
+        Route::post('generate/cancel', [GenerateController::class, 'cancel'])
+            ->middleware('throttle:30,1')
+            ->name('generate.cancel');
+
         // ── Execution ────────────────────────────────────────
         Route::post('execute', [ExecutionController::class, 'execute'])
             ->name('execute');

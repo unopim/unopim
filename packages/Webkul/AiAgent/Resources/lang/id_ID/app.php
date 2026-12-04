@@ -165,6 +165,8 @@ return [
         'add-assets'              => 'Tambah Aset',
         'generate-btn'            => 'Hasilkan',
         'generating'              => 'Menghasilkan…',
+        'cancel'                  => 'Batal',
+        'cancelled'               => 'Dihentikan. Tidak ada produk yang dibuat.',
         'credential'              => 'Kredensial AI',
         'select-credential'       => 'Silakan pilih kredensial AI terlebih dahulu.',
         'success'                 => 'Produk berhasil dihasilkan!',

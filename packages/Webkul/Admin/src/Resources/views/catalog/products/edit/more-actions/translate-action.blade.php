@@ -17,6 +17,8 @@
 >
 </v-translate-attribute>
 
+<x-admin::magic-ai.request />
+
 @pushOnce('scripts')
     <script type="text/x-template" id="v-translate-attribute-template">
         <li
@@ -395,10 +397,19 @@
                                 <!-- Step 2: Back + Translate -->
                                 <template v-else-if="currentStep === 2 && ! translatedValues">
                                     <button
+                                        v-if="isLoading"
+                                        type="button"
+                                        class="secondary-button"
+                                        @click="cancelTranslation"
+                                    >
+                                        @lang('admin::app.catalog.products.edit.translate.cancel')
+                                    </button>
+
+                                    <button
+                                        v-else
                                         type="button"
                                         class="secondary-button"
                                         @click="goBackToStep1"
-                                        :disabled="isLoading"
                                     >
                                         @lang('admin::app.catalog.products.edit.translate.back')
                                     </button>
@@ -480,6 +491,8 @@
                     sourceData: null,
                     translatedValues: null,
                     isLoading: false,
+
+                    aiRequest: null,
                     sourceLocale: this.localeValue,
                     sourceChannel: this.channelValue,
                     targetChannel: this.channelTarget,
@@ -554,11 +567,7 @@
                             this.attributeValues = response.data?.values ?? {};
                             this.selectedAttributes = options;
 
-                            this.$nextTick(() => {
-                                if (this.$refs['attributesOptionsRef']) {
-                                    this.$refs['attributesOptionsRef'].selectedValue = options;
-                                }
-                            });
+                            this.syncSelectedAttributes();
                         })
                         .catch((error) => {
                             console.error('Error fetching attributes:', error);
@@ -757,9 +766,12 @@
 
                     formData.append('resource_id', this.resourceId);
                     formData.append('resource_type', 'product');
-                    this.$axios.post("{{ route('admin.magic_ai.translate.all.attribute') }}", formData)
+                    this.aiRequest = this.$aiRequest.start();
+
+                    this.$axios.post("{{ route('admin.magic_ai.translate.all.attribute') }}", formData, { signal: this.aiRequest.signal })
                         .then((response) => {
                             this.isLoading = false;
+                            this.aiRequest = null;
 
                             let translatedData = response.data;
 
@@ -776,11 +788,25 @@
                         })
                         .catch((error) => {
                             this.isLoading = false;
+                            this.aiRequest = null;
+
+                            if (this.$aiRequest.isCancelled(error)) {
+                                return;
+                            }
+
                             console.error("Error in translation request:", error);
                             if (setErrors) {
                                 setErrors(error.response?.data?.errors || {});
                             }
+
+                            if (error.response?.data?.message) {
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                            }
                         });
+                },
+
+                cancelTranslation() {
+                    this.aiRequest?.cancel();
                 },
 
                 apply() {
@@ -844,6 +870,16 @@
                 goBackToStep2() {
                     this.translatedValues = null;
                     this.currentStep = 2;
+
+                    this.syncSelectedAttributes();
+                },
+
+                syncSelectedAttributes() {
+                    this.$nextTick(() => {
+                        if (this.$refs['attributesOptionsRef']) {
+                            this.$refs['attributesOptionsRef'].selectedValue = this.selectedAttributes;
+                        }
+                    });
                 },
 
                 nextStep(e) {

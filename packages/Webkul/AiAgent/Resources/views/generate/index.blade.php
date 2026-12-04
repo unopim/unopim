@@ -1,4 +1,6 @@
 <x-admin::layouts>
+    <x-admin::magic-ai.request />
+
     <x-slot:title>
         @lang('ai-agent::app.generate.title')
     </x-slot>
@@ -108,6 +110,15 @@
                                         @change="onFileSelect"
                                     />
                                 </label>
+
+                                <button
+                                    v-if="isGenerating"
+                                    type="button"
+                                    class="transparent-button"
+                                    @click="cancelGeneration"
+                                >
+                                    @lang('ai-agent::app.generate.cancel')
+                                </button>
 
                                 <button
                                     type="button"
@@ -253,6 +264,7 @@
                         credentials: @json($credentials ?? []),
                         isDragOver: false,
                         isGenerating: false,
+                        aiRequest: null,
                         result: null,
                     };
                 },
@@ -331,11 +343,15 @@
                         formData.append('instruction', this.instruction);
                         formData.append('credential_id', this.credentialId);
 
+                        this.aiRequest = this.$aiRequest.start("{{ route('ai-agent.generate.cancel') }}");
+
+                        formData.append('request_id', this.aiRequest.id);
+
                         try {
                             const response = await this.$axios.post(
                                 "{{ route('ai-agent.generate.process') }}",
                                 formData,
-                                { headers: { 'Content-Type': 'multipart/form-data' } }
+                                { headers: { 'Content-Type': 'multipart/form-data' }, signal: this.aiRequest.signal }
                             );
 
                             this.result = response.data.data;
@@ -345,6 +361,15 @@
                                 message: response.data.message,
                             });
                         } catch (error) {
+                            if (this.$aiRequest.isCancelled(error) || error.response?.data?.cancelled) {
+                                this.$emitter.emit('add-flash', {
+                                    type: 'info',
+                                    message: "@lang('ai-agent::app.generate.cancelled')",
+                                });
+
+                                return;
+                            }
+
                             const msg = error.response?.data?.message
                                 || "@lang('ai-agent::app.generate.error-generic')";
 
@@ -354,7 +379,12 @@
                             });
                         } finally {
                             this.isGenerating = false;
+                            this.aiRequest = null;
                         }
+                    },
+
+                    cancelGeneration() {
+                        this.aiRequest?.cancel();
                     },
 
                     formatValue(value) {

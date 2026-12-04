@@ -169,6 +169,8 @@ return [
         'add-assets'              => '에셋 추가',
         'generate-btn'            => '생성',
         'generating'              => '생성 중…',
+        'cancel'                  => '취소',
+        'cancelled'               => '중지되었습니다. 상품이 생성되지 않았습니다.',
         'credential'              => 'AI 자격 증명',
         'select-credential'       => '먼저 AI 자격 증명을 선택해 주세요.',
         'success'                 => '제품이 성공적으로 생성되었습니다!',

@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => 'Magic AI',
             'ai-generation' => [
                 'apply'                  => 'Toepassen',
+                'cancel'                 => 'Annuleren',
                 'generate'               => 'Genereren',
                 'generated-content'      => 'Gegenereerde inhoud',
                 'generated-content-info' => 'AI-inhoud kan onjuist zijn. Controleer de gegenereerde inhoud voordat je deze toepast.',

@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Magija AI',
             'ai-generation' => [
                 'apply'                  => 'Primijeni',
+                'cancel'                 => 'Odustani',
                 'generate'               => 'Generiraj',
                 'generated-content'      => 'Generirani sadržaj',
                 'generated-content-info' => 'Sadržaj AI može biti obmanjujući. Pregledajte generirani sadržaj prije nego što ga primijenite.',

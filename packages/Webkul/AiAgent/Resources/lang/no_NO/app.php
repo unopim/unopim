@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Legg til ressurser',
         'generate-btn'            => 'Generer',
         'generating'              => 'Genererer…',
+        'cancel'                  => 'Avbryt',
+        'cancelled'               => 'Stoppet. Ingen produkter ble opprettet.',
         'credential'              => 'AI-legitimasjon',
         'select-credential'       => 'Vennligst velg en AI-legitimasjon først.',
         'success'                 => 'Produktet ble generert!',

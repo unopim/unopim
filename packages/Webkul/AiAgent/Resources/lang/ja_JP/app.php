@@ -165,6 +165,8 @@ return [
         'add-assets'              => 'アセットを追加',
         'generate-btn'            => '生成',
         'generating'              => '生成中…',
+        'cancel'                  => 'キャンセル',
+        'cancelled'               => '停止しました。商品は作成されていません。',
         'credential'              => 'AI 認証情報',
         'select-credential'       => '最初に AI 認証情報を選択してください。',
         'success'                 => '製品が正常に生成されました！',

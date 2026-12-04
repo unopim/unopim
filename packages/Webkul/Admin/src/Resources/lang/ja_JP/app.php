@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => '魔法のAI',
             'ai-generation' => [
                 'apply'                  => '適用',
+                'cancel'                 => 'キャンセル',
                 'generate'               => '生成',
                 'generated-content'      => '生成されたコンテンツ',
                 'generated-content-info' => 'AI コンテンツは誤解を招く可能性があります。適用する前に、生成されたコンテンツを確認してください。',

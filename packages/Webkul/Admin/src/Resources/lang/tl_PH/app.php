@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => 'Magic AI',
             'ai-generation' => [
                 'apply'                  => 'Ilapat',
+                'cancel'                 => 'Kanselahin',
                 'generate'               => 'Bumuo',
                 'generated-content'      => 'Nilikhang Nilalaman',
                 'generated-content-info' => 'Maaaring nakaliligaw ang nilalaman ng AI. Mangyaring suriin ang nilikhang nilalaman bago ito ilapat.',

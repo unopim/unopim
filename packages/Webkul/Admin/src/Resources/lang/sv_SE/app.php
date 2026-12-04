@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => 'Magisk AI',
             'ai-generation' => [
                 'apply'                  => 'Använd',
+                'cancel'                 => 'Avbryt',
                 'generate'               => 'Generera',
                 'generated-content'      => 'Genererat Innehåll',
                 'generated-content-info' => 'AI-genererat innehåll kan vara vilseledande. Vänligen granska det genererade innehållet innan du använder det.',

@@ -169,6 +169,8 @@ return [
         'add-assets'              => 'Lisää resursseja',
         'generate-btn'            => 'Luo',
         'generating'              => 'Luodaan…',
+        'cancel'                  => 'Peruuta',
+        'cancelled'               => 'Pysäytetty. Tuotetta ei luotu.',
         'credential'              => 'AI-tunnistetiedot',
         'select-credential'       => 'Valitse ensin AI-tunnistetiedot.',
         'success'                 => 'Tuote luotu onnistuneesti!',

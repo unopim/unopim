@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => 'AI ma thuật',
             'ai-generation' => [
                 'apply'                  => 'Áp dụng',
+                'cancel'                 => 'Hủy',
                 'generate'               => 'Tạo',
                 'generated-content'      => 'Nội dung đã tạo',
                 'generated-content-info' => 'Nội dung AI có thể gây hiểu lầm. Vui lòng xem lại nội dung đã tạo trước khi áp dụng nó.',

@@ -2955,6 +2955,7 @@ return [
             'ai-btn-tile'   => 'Taikatekoäly',
             'ai-generation' => [
                 'apply'                  => 'Käytä',
+                'cancel'                 => 'Peruuta',
                 'generate'               => 'Luo',
                 'generated-content'      => 'Luo sisältöä',
                 'generated-content-info' => 'AI-sisältö voi olla harhaanjohtavaa. Tarkista luotu sisältö ennen sen käyttöä.',

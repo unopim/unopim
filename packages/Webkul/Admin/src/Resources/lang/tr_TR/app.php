@@ -2958,6 +2958,7 @@ return [
             'ai-btn-tile'   => 'Sihirli AI',
             'ai-generation' => [
                 'apply'                  => 'Uygula',
+                'cancel'                 => 'İptal',
                 'generate'               => 'Oluştur',
                 'generated-content'      => 'Oluşturulan İçerik',
                 'generated-content-info' => 'AI içeriği yanıltıcı olabilir. Lütfen oluşturulan içeriği uygulamadan önce gözden geçirin.',

@@ -46,6 +46,8 @@
     <x-admin::shimmer.media />
 </v-media-gallery>
 
+<x-admin::magic-ai.request />
+
     <x-admin::media.image-viewer v-if="false" />
 </x-admin::media.field>
 
@@ -393,6 +395,15 @@
                                     <div v-else></div>
 
                                     <div class="flex gap-x-2.5 items-center">
+                                        <button
+                                            v-if="isLoading"
+                                            type="button"
+                                            class="transparent-button"
+                                            @click="cancelGeneration"
+                                        >
+                                            @lang('admin::app.components.media.images.cancel')
+                                        </button>
+
                                         <template v-if="! ai.images.length">
                                             <button
                                                 class="secondary-button"
@@ -653,6 +664,8 @@
 
                     isLoading: false,
 
+                    aiRequest: null,
+
                     ai: {
                         enabled: @json(!! core()->getConfigData('general.magic_ai.image_generation.enabled') && bouncer()->hasPermission('ai-agent')),
 
@@ -858,6 +871,8 @@
                             });
 
                             tribute.attach(this.$refs.imagePromptInput);
+
+                            this.promptTribute = tribute;
                         }
                     });
                 },
@@ -915,29 +930,50 @@
                 },
 
                 async fetchSuggestionValues(text, cb) {
-                    if (!text && this.suggestionValues.length) {
+                    if (! text && this.suggestionValues.length) {
                         cb(this.suggestionValues);
+
                         return;
                     }
 
-                    const response = await fetch(`{{ route('admin.magic_ai.suggestion_values') }}?query=${text}&&entity_name=${this.entityName}&&locale={{ core()->getRequestedLocaleCode() }}`);
-                    const data = await response.json();
-                    this.suggestionValues = data;
+                    const params = new URLSearchParams({ query: text, entity_name: this.entityName, locale: '{{ core()->getRequestedLocaleCode() }}' });
+
+                    try {
+                        const response = await fetch(`{{ route('admin.magic_ai.suggestion_values') }}?${params}`, {
+                            headers: { Accept: 'application/json' },
+                        });
+
+                        const items = response.ok ? await response.json() : [];
+
+                        this.suggestionValues = Array.isArray(items) ? items : [];
+                    } catch {
+                        this.suggestionValues = [];
+                    }
 
                     cb(this.suggestionValues);
                 },
 
                 openSuggestions() {
-                    this.ai.prompt = this.ai.prompt ?? '';
-                    this.ai.prompt += ' @';
-                    this.$nextTick(() => {
-                        this.$refs.imagePromptInput.focus();
-                        const textarea = this.$refs.imagePromptInput;
-                        const keydownEvent = new KeyboardEvent("keydown", { key: "@", bubbles: true });
-                        textarea.dispatchEvent(keydownEvent);
-                        const event = new KeyboardEvent("keyup", { key: "@", bubbles: true });
-                        textarea.dispatchEvent(event);
-                    });
+                    const textarea = this.$refs.imagePromptInput;
+
+                    if (! this.promptTribute || ! textarea) {
+                        return;
+                    }
+
+                    if (textarea.value !== '' && ! /\s$/.test(textarea.value)) {
+                        textarea.value += ' ';
+                    }
+
+                    textarea.focus();
+                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+                    this.promptTribute.showMenuForCollection(textarea);
+
+                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                },
+
+                cancelGeneration() {
+                    this.aiRequest?.cancel();
                 },
 
                 getResourceType() {
@@ -962,9 +998,12 @@
                     params.channel = "{{ core()->getRequestedChannelCode() }}";
                     params.locale = "{{ core()->getRequestedLocaleCode() }}";
 
-                    this.$axios.post("{{ route('admin.magic_ai.image') }}", params)
+                    this.aiRequest = this.$aiRequest.start();
+
+                    this.$axios.post("{{ route('admin.magic_ai.image') }}", params, { signal: this.aiRequest.signal })
                         .then(response => {
                             this.isLoading = false;
+                            this.aiRequest = null;
 
                             self.ai.images = response.data.images;
 
@@ -972,6 +1011,11 @@
                         })
                         .catch(error => {
                             this.isLoading = false;
+                            this.aiRequest = null;
+
+                            if (this.$aiRequest.isCancelled(error)) {
+                                return;
+                            }
 
                             if (error.response.status == 422) {
                                 const errors = error.response.data.errors ?? {};
