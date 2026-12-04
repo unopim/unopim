@@ -14,6 +14,9 @@ beforeEach(function (): void {
 
     app()->instance(ProductEmbeddingIndex::class, new class extends ProductEmbeddingIndex
     {
+        /**
+         * Report the embedding index as enabled.
+         */
         public function isEnabled(): bool
         {
             return true;

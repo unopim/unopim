@@ -149,15 +149,25 @@ it('keeps the group-owned axis value when the leaf repeats it unchanged', functi
 });
 
 /**
+ * Return the first two configurable attributes of the family, used as the variant axes.
+ *
+ * @return array{0: Attribute, 1: Attribute}
+ */
+function apiVariantRollbackConfigurableAxes(AttributeFamily $family): array
+{
+    $configurableAttributes = $family->getConfigurableAttributes();
+
+    return [$configurableAttributes->first(), $configurableAttributes->skip(1)->first()];
+}
+
+/**
  * Build a configurable create payload with one variant that uses the given SKU.
  *
  * @return array<string, mixed>
  */
 function apiVariantRollbackConfigurablePayload(AttributeFamily $family, string $parentSku, string $variantSku): array
 {
-    $configurableAttributes = $family->getConfigurableAttributes();
-    $first = $configurableAttributes->first();
-    $second = $configurableAttributes->skip(1)->first();
+    [$first, $second] = apiVariantRollbackConfigurableAxes($family);
 
     return [
         'status'           => true,
@@ -257,9 +267,7 @@ it('rolls back a variant created under a configurable parent when its save fails
         ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-plain-parent', 'vrb-plain-first'))
         ->assertCreated();
 
-    $configurableAttributes = $family->getConfigurableAttributes();
-    $first = $configurableAttributes->first();
-    $second = $configurableAttributes->skip(1)->first();
+    [$first, $second] = apiVariantRollbackConfigurableAxes($family);
 
     Product::created(function (Product $product): void {
         if ($product->sku === 'vrb-plain-leaf') {
@@ -317,9 +325,7 @@ it('refuses a variant under an existing product from a key that may only create 
         ->json('POST', route('admin.api.configurable_products.store'), apiVariantRollbackConfigurablePayload($family, 'vrb-scope-parent', 'vrb-scope-first'))
         ->assertCreated();
 
-    $configurableAttributes = $family->getConfigurableAttributes();
-    $first = $configurableAttributes->first();
-    $second = $configurableAttributes->skip(1)->first();
+    [$first, $second] = apiVariantRollbackConfigurableAxes($family);
 
     $payload = [
         'parent'  => 'vrb-scope-parent',
@@ -332,7 +338,8 @@ it('refuses a variant under an existing product from a key that may only create 
 
     $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create']))
         ->json('POST', route('admin.api.products.store'), $payload)
-        ->assertForbidden();
+        ->assertForbidden()
+        ->assertJson(['error' => trans('admin::app.common.unauthorized')]);
 
     $this->assertDatabaseMissing('products', ['sku' => 'vrb-scope-leaf']);
 
@@ -371,8 +378,8 @@ it('rolls back a product update that fails after the row is saved', function (st
     $product->update(['status' => 1]);
 
     $announced = new ArrayObject;
-    Event::listen('catalog.product.update.after', function ($updated) use ($announced): void {
-        $announced[] = $updated->sku ?? null;
+    Event::listen('catalog.product.update.after', function (Product $updated) use ($announced): void {
+        $announced[] = $updated->sku;
     });
 
     $rowSaved = new ArrayObject;
@@ -426,7 +433,8 @@ it('refuses a variant group under an existing product from a key that may only c
 
     $this->withHeaders($this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.products.create']))
         ->json('POST', route('admin.api.configurable_products.store'), $payload)
-        ->assertForbidden();
+        ->assertForbidden()
+        ->assertJson(['error' => trans('admin::app.common.unauthorized')]);
 
     $this->assertDatabaseMissing('products', ['sku' => 'vrb-scope-new-group']);
 

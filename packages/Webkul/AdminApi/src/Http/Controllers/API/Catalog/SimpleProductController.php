@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\AdminApi\ApiDataSource\Catalog\SimpleProductDataSource;
-use Webkul\AdminApi\Http\Middleware\ScopeMiddleware;
 use Webkul\AdminApi\Http\Requests\Catalog\PartialUpdateSimpleProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreSimpleProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateSimpleProductRequest;
@@ -81,8 +80,10 @@ class SimpleProductController extends ProductController
             'associations',
         ]);
 
-        if (! empty($data['parent']) && ! resolve(ScopeMiddleware::class)->hasPermission('api.catalog.products.edit')) {
-            return response()->json(['error' => 'This action is unauthorized'], Response::HTTP_FORBIDDEN);
+        $denied = empty($data['parent']) ? null : $this->deniedChildProductWrite();
+
+        if ($denied) {
+            return $denied;
         }
 
         try {

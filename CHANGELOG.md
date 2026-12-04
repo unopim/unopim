@@ -10,6 +10,7 @@
 - AI agent tools and Magic AI endpoints that write data now require the matching create or edit permission instead of the view permission of the area: creating attributes and families, adding attribute options, rolling back an AI changeset, saving Magic AI translations, the Magic AI settings, export links and memories stored for every user.
 - Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, and role and user imports require role and user rights.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
+- An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 
 ## New features
 
@@ -38,6 +39,7 @@
 
 ## Bug fixes
 
+- Fixed a REST API product create or update that failed part way leaving a half-saved product or variant behind, so a retry failed with "SKU already taken". Product, variant and value writes on `products` and `configurable-products` now save as one unit, the save events fire only after it commits, and a variant SKU that is duplicated, already taken or equal to the parent SKU returns 422 instead of 500.
 - Fixed the category API ignoring the parent rules on updates and creates: a PUT or PATCH that did not send `parent` no longer detaches the category to the root, and an unknown parent code now returns 422 on create, PUT and PATCH instead of silently creating or moving the category to the root. A parent that is the category itself or one of its descendants returns 422 with the same message as the admin panel instead of a 500. Clients that sent the string `"null"` as the parent used to get a root category and now get a 422; send JSON `null` to detach a category.
 - Fixed `php artisan db:seed` deleting custom attributes, attribute groups, options, families, categories, channels, locales, currencies and admin users on an existing install, and failing once products existed. It now keeps existing data: it adds back any missing default attributes, attribute groups, options and default family mappings, fills the other tables only when they are empty, and no longer duplicates the Magic AI prompts or recreates measurement families. Use `unopim:install` to reset to defaults.
 - Fixed saving a new export failing with "The File Format field is required" after changing its job type. Filters that the new job type also supports, such as the file format, are now kept.

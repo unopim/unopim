@@ -11,7 +11,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\AdminApi\ApiDataSource\Catalog\ConfigurableProductDataSource;
-use Webkul\AdminApi\Http\Middleware\ScopeMiddleware;
 use Webkul\AdminApi\Http\Requests\Catalog\PartialUpdateConfigurableProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreConfigurableProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateConfigurableProductRequest;
@@ -100,8 +99,10 @@ class ConfigurableProductController extends ProductController
     public function store(StoreConfigurableProductRequest $request): JsonResponse
     {
         if ($request->input('type') === ProductType::VariantGroup->value) {
-            if (! resolve(ScopeMiddleware::class)->hasPermission('api.catalog.products.edit')) {
-                return response()->json(['error' => 'This action is unauthorized'], Response::HTTP_FORBIDDEN);
+            $denied = $this->deniedChildProductWrite();
+
+            if ($denied) {
+                return $denied;
             }
 
             try {
@@ -408,7 +409,7 @@ class ConfigurableProductController extends ProductController
      *
      * @throws ValidationException
      */
-    protected function normalizeVariantsPayload(array $variants, string $parentSku): array
+    protected function normalizeVariantsPayload(array $variants, string $parentSku = ''): array
     {
         $validator = Validator::make(
             ['variants' => $variants],

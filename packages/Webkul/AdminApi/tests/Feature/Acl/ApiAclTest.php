@@ -7,11 +7,12 @@ use Webkul\Category\Models\Category;
 use Webkul\Product\Models\Product;
 
 /**Locale Acl Test */
-it('should not display the locale list if does not have permission', function () {
+it('should not display the locale list if does not have permission', function (): void {
     $headers = $this->getAuthenticationHeaders('custom');
 
     $this->withHeaders($headers)->json('GET', route('admin.api.locales.index'))
-        ->assertForbidden();
+        ->assertForbidden()
+        ->assertJson(['error' => trans('admin::app.common.unauthorized')]);
 });
 
 it('should not display the locale get route if does not have permission', function () {
