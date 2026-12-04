@@ -228,3 +228,17 @@ it('takes the first variant image for a parent without its own, down to the gran
 
     expect(app(ProductDisplayImage::class)->variantUrl($model->refresh(), 'default', 'en_US'))->toBe(Storage::url('product/1/leaf.jpg'));
 });
+
+it('stops walking variants when stored parent ids form a cycle', function () {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $first = displayImageProduct($family, ['common' => []], ['type' => ProductType::Configurable->value]);
+
+    $second = displayImageProduct($family, ['common' => []], ['type' => ProductType::VariantGroup->value, 'parent_id' => $first->id]);
+
+    $first->forceFill(['parent_id' => $second->id])->saveQuietly();
+
+    expect(app(ProductDisplayImage::class)->variantUrl($first->refresh(), 'default', 'en_US'))->toBeNull();
+});

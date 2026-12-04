@@ -57,6 +57,11 @@ class ProductDisplayImage
     }
 
     /**
+     * Deepest variant level below a product model; also stops a corrupt parent_id cycle.
+     */
+    protected const MAX_VARIANT_DEPTH = 3;
+
+    /**
      * Return the first image URL found on the product's variants, for a product without its own.
      *
      * @param  Collection<int, Attribute>|null  $attributes
@@ -67,12 +72,32 @@ class ProductDisplayImage
             return null;
         }
 
-        $attributes ??= $this->attributes($product);
+        $visited = [(int) $product->id => true];
+
+        return $this->findVariantUrl($product, $channel, $locale, $attributes ?? $this->attributes($product), $visited, 1);
+    }
+
+    /**
+     * Walk the variants depth first, skipping products already seen.
+     *
+     * @param  Collection<int, Attribute>  $attributes
+     * @param  array<int, true>  $visited
+     */
+    protected function findVariantUrl(Product $product, string $channel, string $locale, Collection $attributes, array &$visited, int $depth): ?string
+    {
+        if ($depth > self::MAX_VARIANT_DEPTH) {
+            return null;
+        }
 
         foreach ($product->variants as $variant) {
-            $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first();
+            if (isset($visited[(int) $variant->id])) {
+                continue;
+            }
 
-            $url ??= $this->variantUrl($variant, $channel, $locale, $attributes);
+            $visited[(int) $variant->id] = true;
+
+            $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first()
+                ?? $this->findVariantUrl($variant, $channel, $locale, $attributes, $visited, $depth + 1);
 
             if ($url) {
                 return $url;
