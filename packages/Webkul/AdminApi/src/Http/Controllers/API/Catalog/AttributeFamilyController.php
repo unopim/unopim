@@ -62,6 +62,8 @@ class AttributeFamilyController extends ApiController
         $errors = [];
         $requestData = $this->normalize($requestData, $errors);
 
+        $requestData = $this->setDisplayAttributes($requestData);
+
         if ($errors) {
             return $this->validateErrorResponse($errors);
         }
@@ -95,6 +97,8 @@ class AttributeFamilyController extends ApiController
         $id = $attributeFamily->id;
         $errors = [];
         $requestData = $this->normalize($requestData, $errors, $id);
+
+        $requestData = $this->setDisplayAttributes($requestData);
 
         if ($errors) {
             return $this->validateErrorResponse($errors);
@@ -185,6 +189,28 @@ class AttributeFamilyController extends ApiController
         }
 
         $requestData['attribute_groups'] = $attributeGroup;
+
+        return $requestData;
+    }
+
+    /**
+     * Replace the title and image attribute codes sent by the client with their ids.
+     */
+    private function setDisplayAttributes(array $requestData): array
+    {
+        unset($requestData['title_attribute_id'], $requestData['image_attribute_id']);
+
+        foreach (['title_attribute', 'image_attribute'] as $key) {
+            if (! array_key_exists($key, $requestData)) {
+                continue;
+            }
+
+            $requestData[$key.'_id'] = $requestData[$key]
+                ? $this->attributeRepository->findOneByField('code', $requestData[$key])?->id
+                : null;
+
+            unset($requestData[$key]);
+        }
 
         return $requestData;
     }

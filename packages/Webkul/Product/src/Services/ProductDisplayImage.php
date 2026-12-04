@@ -32,6 +32,8 @@ class ProductDisplayImage
 
         $types = array_keys($sources);
 
+        $preferredId = (int) $product->attribute_family->image_attribute_id;
+
         return $product->attribute_family->customAttributes()
             ->whereIn('attributes.type', $types)
             ->orderBy('attribute_family_group_mappings.position')
@@ -39,7 +41,7 @@ class ProductDisplayImage
             ->orderBy('attributes.id')
             ->get()
             ->unique('id')
-            ->sortBy(fn (Attribute $attribute): int => array_search($attribute->type, $types, true))
+            ->sortBy(fn (Attribute $attribute): int => (int) $attribute->id === $preferredId ? -1 : (int) array_search($attribute->type, $types, true))
             ->values();
     }
 
@@ -80,6 +82,16 @@ class ProductDisplayImage
         }
 
         return null;
+    }
+
+    /**
+     * Return the attribute types that can provide a display image, most preferred first.
+     *
+     * @return list<string>
+     */
+    public function types(): array
+    {
+        return array_keys($this->sources());
     }
 
     /**

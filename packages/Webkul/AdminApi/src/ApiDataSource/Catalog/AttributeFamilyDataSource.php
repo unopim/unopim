@@ -4,6 +4,7 @@ namespace Webkul\AdminApi\ApiDataSource\Catalog;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 use Webkul\AdminApi\ApiDataSource;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeGroupRepository;
@@ -49,11 +50,15 @@ class AttributeFamilyDataSource extends ApiDataSource
     {
         $paginator = $this->paginator->toArray();
 
-        return array_map(function ($data) {
+        $codes = $this->displayAttributeCodes($paginator['data'] ?? []);
+
+        return array_map(function (array $data) use ($codes): array {
             return [
                 'code'             => $data['code'],
                 'labels'           => $this->getTranslations($data),
                 'attribute_groups' => $this->getFamilyGroups($data),
+                'title_attribute'  => $codes[$data['title_attribute_id'] ?? 0] ?? null,
+                'image_attribute'  => $codes[$data['image_attribute_id'] ?? 0] ?? null,
             ];
         }, $paginator['data'] ?? []);
     }
@@ -89,11 +94,33 @@ class AttributeFamilyDataSource extends ApiDataSource
             );
         }
 
+        $codes = $this->displayAttributeCodes([$attributeFamily]);
+
         return [
             'code'             => $attributeFamily['code'],
             'labels'           => $this->getTranslations($attributeFamily),
             'attribute_groups' => $this->getFamilyGroups($attributeFamily),
+            'title_attribute'  => $codes[$attributeFamily['title_attribute_id'] ?? 0] ?? null,
+            'image_attribute'  => $codes[$attributeFamily['image_attribute_id'] ?? 0] ?? null,
         ];
+    }
+
+    /**
+     * Map the title and image attribute ids of the given families to their codes in one query.
+     *
+     * @param  array<int, array<string, mixed>>  $families
+     * @return array<int, string>
+     */
+    protected function displayAttributeCodes(array $families): array
+    {
+        $ids = collect($families)
+            ->flatMap(fn (array $family): array => [$family['title_attribute_id'] ?? null, $family['image_attribute_id'] ?? null])
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        return $ids === [] ? [] : DB::table('attributes')->whereIn('id', $ids)->pluck('code', 'id')->all();
     }
 
     /**

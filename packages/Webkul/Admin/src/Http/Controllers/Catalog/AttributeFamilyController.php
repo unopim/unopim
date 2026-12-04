@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AttributeFamilyDataGrid;
@@ -23,6 +24,7 @@ use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
+use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Services\VariantStructureWriter;
 
 class AttributeFamilyController extends Controller
@@ -254,7 +256,8 @@ class AttributeFamilyController extends Controller
 
         return view('admin::catalog.families.edit', [
             ...$this->normalize($attributeFamily),
-            'allChannels' => '[]',
+            'allChannels'             => '[]',
+            'displayAttributeOptions' => $this->displayAttributeOptions($attributeFamily),
         ]);
     }
 
@@ -264,7 +267,9 @@ class AttributeFamilyController extends Controller
     public function update(int $id): RedirectResponse
     {
         $this->validate(request(), [
-            'code' => ['required', 'unique:attribute_families,code,'.$id, new Code],
+            'code'               => ['required', 'unique:attribute_families,code,'.$id, new Code],
+            'title_attribute_id' => ['nullable', 'integer', Rule::exists('attributes', 'id')->whereIn('type', AttributeFamily::TITLE_ATTRIBUTE_TYPES)],
+            'image_attribute_id' => ['nullable', 'integer', Rule::exists('attributes', 'id')->whereIn('type', app(ProductDisplayImage::class)->types())],
         ]);
 
         $requestData = request()->except(['code', '_attribute_groups_dirty']);
@@ -777,6 +782,36 @@ class AttributeFamilyController extends Controller
         return [
             'level_1' => array_values(array_unique(array_filter($axes['level_1'] ?? []))),
             'level_2' => array_values(array_unique(array_filter($axes['level_2'] ?? []))),
+        ];
+    }
+
+    /**
+     * Get the family attributes that can stand for a product as its title or its image.
+     *
+     * @return array{title: array<int, array{id: int, label: string}>, image: array<int, array{id: int, label: string}>}
+     */
+    protected function displayAttributeOptions(AttributeFamily $attributeFamily): array
+    {
+        $imageTypes = app(ProductDisplayImage::class)->types();
+
+        $attributes = $attributeFamily->customAttributes()
+            ->whereIn('attributes.type', [...AttributeFamily::TITLE_ATTRIBUTE_TYPES, ...$imageTypes])
+            ->orderBy('attributes.code')
+            ->get();
+
+        $options = fn (array $types): array => $attributes
+            ->filter(fn (Attribute $attribute): bool => in_array($attribute->type, $types, true))
+            ->unique('id')
+            ->map(fn (Attribute $attribute): array => [
+                'id'    => (int) $attribute->id,
+                'label' => $attribute->admin_name ?? $attribute->name ?? $attribute->code,
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'title' => $options(AttributeFamily::TITLE_ATTRIBUTE_TYPES),
+            'image' => $options($imageTypes),
         ];
     }
 

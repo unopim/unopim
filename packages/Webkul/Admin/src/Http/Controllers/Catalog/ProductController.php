@@ -39,6 +39,7 @@ use Webkul\Core\Rules\Sku;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductAssociation as ProductAssociationContract;
 use Webkul\Product\Contracts\VariantStructurePlanner;
+use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Facades\ProductValueMapper as ProductValueMapperFacade;
@@ -605,6 +606,8 @@ class ProductController extends Controller
 
         $headerImage = $this->headerImage($product);
 
+        $headerTitle = $this->headerTitle($product);
+
         $productLevel = $this->productLevel($product);
 
         $family = $product->attribute_family;
@@ -640,6 +643,7 @@ class ProductController extends Controller
             'variantTree',
             'variantFieldLocks',
             'headerImage',
+            'headerTitle',
             'productLevel',
             'lazyGroups',
             'renderGroups',
@@ -1023,6 +1027,24 @@ class ProductController extends Controller
         }
 
         return $labels;
+    }
+
+    /**
+     * Resolve the value of the family's title attribute in the edited scope, or null to show the SKU.
+     */
+    protected function headerTitle(Product $product): ?string
+    {
+        $attribute = $product->attribute_family?->titleAttribute;
+
+        if (! $attribute || ! in_array($attribute->type, AttributeFamily::TITLE_ATTRIBUTE_TYPES, true)) {
+            return null;
+        }
+
+        $values = $product->parent_id ? app(VariantValueResolver::class)->resolve($product) : ($product->values ?? []);
+
+        $title = $attribute->getValueFromProductValues($values, core()->getRequestedChannelCode(), core()->getRequestedLocaleCode());
+
+        return is_string($title) && trim($title) !== '' ? trim($title) : null;
     }
 
     /**

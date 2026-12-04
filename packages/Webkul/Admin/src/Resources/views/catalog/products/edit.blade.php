@@ -10,7 +10,7 @@
         {!! view_render_event('unopim.admin.catalog.product.edit.actions.before', ['product' => $product]) !!}
 
         <x-admin::layouts.edit-page-header
-            :title="$product->sku"
+            :title="$headerTitle ?? $product->sku"
             :back-url="route('admin.catalog.products.index')"
             :back-label="trans('admin::app.account.edit.back-btn')"
             :sticky="false"
@@ -22,6 +22,17 @@
                     'level'      => $productLevel,
                 ])
             </x-slot>
+
+            @if ($headerTitle)
+                <x-slot:subtitle>
+                    <p
+                        class="text-sm text-gray-600 dark:text-gray-300"
+                        data-product-header-sku
+                    >
+                        {{ $product->sku }}
+                    </p>
+                </x-slot>
+            @endif
 
             <x-slot:beforeActions>
                 {!! view_render_event('unopim.pdf.product.edit.actions.before', ['product' => $product]) !!}
