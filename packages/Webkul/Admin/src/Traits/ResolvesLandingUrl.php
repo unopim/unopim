@@ -22,9 +22,9 @@ trait ResolvesLandingUrl
      */
     protected function firstAllowedUrl(): string
     {
-        $items = array_filter(config('menu.admin') ?? [], fn ($item) => ! empty($item['key']));
+        $items = array_filter(config('menu.admin') ?? [], fn (array $item): bool => ! empty($item['key']));
 
-        usort($items, fn ($a, $b) => [substr_count($a['key'], '.'), $a['sort'] ?? 0] <=> [substr_count($b['key'], '.'), $b['sort'] ?? 0]);
+        usort($items, fn (array $a, array $b): int => [substr_count($a['key'], '.'), $a['sort'] ?? 0] <=> [substr_count($b['key'], '.'), $b['sort'] ?? 0]);
 
         $gate = resolve(ModuleGate::class);
 

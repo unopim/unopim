@@ -82,9 +82,9 @@ it('hides the passports menu item from a role that has the parent permission but
 
     $this->loginWithPermissions('custom', ['dashboard', 'catalog', 'catalog.passport', 'catalog.passport.template.view']);
 
-    expect(passportMenuItems())->not->toHaveKey('passport');
+    expect(passportMenuItems()['passport']['url'] ?? null)->toBe(route('admin.catalog.passports.templates.index'));
 
-    expect(app('unopim.admin.menu')['tree']->items)->not->toHaveKey('catalog');
+    expect(app('unopim.admin.menu')['tree']->items)->toHaveKey('catalog');
 
     $this->get(route('admin.catalog.passports.index'))->assertForbidden();
 });

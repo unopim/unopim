@@ -201,6 +201,8 @@ class AdminServiceProvider extends ServiceProvider
 
         $allowed = array_filter($visible, fn (array $item): bool => bouncer()->hasPermission($item['key']));
 
+        $allowed = array_map($this->withAccessibleRoute(...), $allowed);
+
         $deniedByRoute = array_filter($allowed, fn (array $item): bool => $this->isRouteDenied($item, $items));
 
         $allowed = array_diff_key($allowed, $deniedByRoute);
@@ -230,6 +232,26 @@ class AdminServiceProvider extends ServiceProvider
             'tree'       => $tree,
             'landingUrl' => $landing['url'] ?? route('admin.session.create'),
         ];
+    }
+
+    /**
+     * Point an item at the first of its `route` and `alternate_routes` the user may open, so a role
+     * holding only a sibling permission (e.g. Passport templates) still reaches the item.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    protected function withAccessibleRoute(array $item): array
+    {
+        foreach (array_merge([$item['route'] ?? null], $item['alternate_routes'] ?? []) as $route) {
+            if ($route && bouncer()->canAccessRoute($route)) {
+                $item['route'] = $route;
+
+                break;
+            }
+        }
+
+        return $item;
     }
 
     /**
