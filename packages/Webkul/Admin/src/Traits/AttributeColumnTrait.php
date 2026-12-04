@@ -45,10 +45,8 @@ trait AttributeColumnTrait
 
     /**
      * Name what an attribute's values vary by, so the grid can show which channel and locale a column reads.
-     *
-     * @param  object  $attribute
      */
-    protected function attributeValueScope($attribute): ?string
+    protected function attributeValueScope(object $attribute): ?string
     {
         return match (true) {
             (bool) $attribute->value_per_channel && (bool) $attribute->value_per_locale => 'channel_locale',

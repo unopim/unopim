@@ -6,15 +6,17 @@ const { createSimpleProductRecord, deleteProductBySku } = require('../utils/prod
  * side rail stay in view while the attribute groups scroll underneath.
  */
 
-const firstProductEditUrl = async (page) => {
-  const grid = await page.request.get('/admin/catalog/products', {
-    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    params: { 'pagination[page]': 1, 'pagination[per_page]': 10 },
-  });
+const createdSkus = [];
 
-  const record = ((await grid.json()).records ?? [])[0];
+/** Create a product for the test and return its edit page path; afterEach deletes it. */
+const productEditUrl = async (page) => {
+  const sku = `sticky-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  return new URL(record.actions.find((action) => action.index === 'edit').url).pathname;
+  const id = await createSimpleProductRecord(page, sku);
+
+  createdSkus.push(sku);
+
+  return `/admin/catalog/products/edit/${id}`;
 };
 
 const box = (page, selector) => page.locator(selector).first().evaluate((node) => {
@@ -24,10 +26,16 @@ const box = (page, selector) => page.locator(selector).first().evaluate((node) =
 });
 
 test.describe('product edit sticky scope bar', () => {
+  test.afterEach(async ({ page }) => {
+    while (createdSkus.length) {
+      await deleteProductBySku(page, createdSkus.pop());
+    }
+  });
+
   test('keeps the header, scope bar and side rail in view while the form scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
 
-    await page.goto(await firstProductEditUrl(page));
+    await page.goto(await productEditUrl(page));
     await page.waitForLoadState('networkidle');
 
     const before = await box(page, '.js-sticky-scope-bar');
@@ -52,7 +60,7 @@ test.describe('product edit sticky scope bar', () => {
   test('keeps the title of the attribute group being edited under the scope bar', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
 
-    await page.goto(await firstProductEditUrl(page));
+    await page.goto(await productEditUrl(page));
     await page.waitForLoadState('networkidle');
 
     const header = page.locator('[data-attribute-group-header]').first();
@@ -75,7 +83,7 @@ test.describe('product edit sticky scope bar', () => {
   test('shows the product image beside the title', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
 
-    await page.goto(await firstProductEditUrl(page));
+    await page.goto(await productEditUrl(page));
     await page.waitForLoadState('networkidle');
 
     const image = page.locator('[data-product-header-image]');
@@ -121,7 +129,7 @@ test.describe('product edit sticky scope bar', () => {
   test('lets the side rail scroll with the page on narrow screens', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 800 });
 
-    await page.goto(await firstProductEditUrl(page));
+    await page.goto(await productEditUrl(page));
     await page.waitForLoadState('networkidle');
 
     const position = await page.locator('.right-column').first().evaluate((node) => getComputedStyle(node).position);

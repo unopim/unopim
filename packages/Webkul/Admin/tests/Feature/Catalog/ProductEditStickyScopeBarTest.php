@@ -38,6 +38,28 @@ it('offers duplicate and delete in the product edit more menu', function (): voi
         ->and($content)->toContain(route('admin.catalog.products.delete', $product->id));
 });
 
+it('hides duplicate and delete in the product edit more menu from roles without those permissions', function (): void {
+    $this->loginWithPermissions(permissions: ['catalog', 'catalog.products', 'catalog.products.edit']);
+
+    $product = Product::factory()->simple()->create();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    expect($content)->not->toContain('data-product-duplicate')
+        ->and($content)->not->toContain('data-product-delete');
+});
+
+it('offers only the more menu item the role is allowed to use', function (): void {
+    $this->loginWithPermissions(permissions: ['catalog', 'catalog.products', 'catalog.products.edit', 'catalog.products.copy']);
+
+    $product = Product::factory()->simple()->create();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    expect($content)->toContain('data-product-duplicate')
+        ->and($content)->not->toContain('data-product-delete');
+});
+
 it('keeps the channel and locale when a product is duplicated from its edit page', function (): void {
     $this->loginAsAdmin();
 

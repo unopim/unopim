@@ -5,6 +5,7 @@ namespace Webkul\Product\Services;
 use Illuminate\Support\Collection;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Product\Contracts\DisplayImageSource;
+use Webkul\Product\Contracts\PreloadsDisplayImages;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Models\Product;
 
@@ -15,6 +16,21 @@ use Webkul\Product\Models\Product;
  */
 class ProductDisplayImage
 {
+    /**
+     * Deepest variant level below a product model; also stops a corrupt parent_id cycle.
+     */
+    protected const MAX_VARIANT_DEPTH = 3;
+
+    /**
+     * Number of variants read per query while looking for an image.
+     */
+    protected const VARIANT_CHUNK_SIZE = 100;
+
+    /**
+     * Most variants read for one fallback image, so a large model without images stays cheap.
+     */
+    protected const VARIANT_SCAN_LIMIT = 1000;
+
     public function __construct(protected VariantValueResolver $variantValueResolver) {}
 
     /**
@@ -57,12 +73,27 @@ class ProductDisplayImage
     }
 
     /**
-     * Deepest variant level below a product model; also stops a corrupt parent_id cycle.
+     * Return the URL of the first image in the product's own values, or else on its variants.
+     *
+     * Unlike candidates() this reads no inherited parent values, so each node of a variant
+     * tree shows its own image.
+     *
+     * @param  Collection<int, Attribute>|null  $attributes
      */
-    protected const MAX_VARIANT_DEPTH = 3;
+    public function url(Product $product, string $channel, string $locale, ?Collection $attributes = null): ?string
+    {
+        $attributes ??= $this->attributes($product);
+
+        $own = collect($this->resolveValues($product->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first();
+
+        return $own ?: $this->variantUrl($product, $channel, $locale, $attributes);
+    }
 
     /**
      * Return the first image URL found on the product's variants, for a product without its own.
+     *
+     * Variants are read one level at a time in chunks of ids and values only, and the scan
+     * stops at the first image or after VARIANT_SCAN_LIMIT variants.
      *
      * @param  Collection<int, Attribute>|null  $attributes
      */
@@ -72,54 +103,78 @@ class ProductDisplayImage
             return null;
         }
 
+        $attributes ??= $this->attributes($product);
+
+        if ($attributes->isEmpty()) {
+            return null;
+        }
+
+        $resolvers = $this->resolvers();
+
         $visited = [(int) $product->id => true];
 
-        return $this->findVariantUrl($product, $channel, $locale, $attributes ?? $this->attributes($product), $visited, 1);
-    }
-
-    /**
-     * Number of variants read per query while looking for an image.
-     */
-    protected const VARIANT_CHUNK_SIZE = 100;
-
-    /**
-     * Scan the variants one level at a time, reading only ids and values in chunks and stopping at the first image.
-     *
-     * @param  Collection<int, Attribute>  $attributes
-     * @param  array<int, true>  $visited
-     */
-    protected function findVariantUrl(Product $product, string $channel, string $locale, Collection $attributes, array &$visited, int $depth): ?string
-    {
         $parentIds = [(int) $product->id];
 
-        for (; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== []; $depth++) {
+        $url = null;
+
+        for ($depth = 1; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== [] && $url === null && count($visited) <= self::VARIANT_SCAN_LIMIT; $depth++) {
             $childIds = [];
 
-            $variants = $product->newQuery()
+            $product->newQuery()
                 ->select(['id', 'parent_id', 'values'])
                 ->whereIn('parent_id', $parentIds)
-                ->lazyById(self::VARIANT_CHUNK_SIZE);
+                ->chunkById(self::VARIANT_CHUNK_SIZE, function (Collection $variants) use (&$url, &$visited, &$childIds, $resolvers, $attributes, $channel, $locale): bool {
+                    $variants = $variants->reject(fn (Product $variant): bool => isset($visited[(int) $variant->id]));
 
-            foreach ($variants as $variant) {
-                if (isset($visited[(int) $variant->id])) {
-                    continue;
-                }
+                    $this->preload($variants, $channel, $locale, $attributes, $resolvers);
 
-                $visited[(int) $variant->id] = true;
+                    foreach ($variants as $variant) {
+                        $visited[(int) $variant->id] = true;
 
-                $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first();
+                        $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes, $resolvers))->pluck('url')->filter()->first();
 
-                if ($url) {
-                    return $url;
-                }
+                        if ($url) {
+                            return false;
+                        }
 
-                $childIds[] = (int) $variant->id;
-            }
+                        $childIds[] = (int) $variant->id;
+                    }
+
+                    return count($visited) <= self::VARIANT_SCAN_LIMIT;
+                });
 
             $parentIds = $childIds;
         }
 
-        return null;
+        return $url ?: null;
+    }
+
+    /**
+     * Let sources that support it load the values of a chunk of variants at once.
+     *
+     * @param  Collection<int, Product>  $variants
+     * @param  Collection<int, Attribute>  $attributes
+     * @param  array<string, DisplayImageSource>  $resolvers
+     */
+    protected function preload(Collection $variants, string $channel, string $locale, Collection $attributes, array $resolvers): void
+    {
+        foreach ($attributes as $attribute) {
+            $resolver = $resolvers[$attribute->type] ?? null;
+
+            if (! $resolver instanceof PreloadsDisplayImages) {
+                continue;
+            }
+
+            $values = $variants
+                ->map(fn (Product $variant): mixed => $attribute->getValueFromProductValues($variant->values ?? [], $channel, $locale))
+                ->filter(fn (mixed $value): bool => $value !== null && $value !== '' && $value !== [])
+                ->values()
+                ->all();
+
+            if ($values !== []) {
+                $resolver->preload($attribute, $values);
+            }
+        }
     }
 
     /**
@@ -137,32 +192,44 @@ class ProductDisplayImage
     }
 
     /**
+     * Return one resolver per configured attribute type.
+     *
+     * @return array<string, DisplayImageSource>
+     */
+    protected function resolvers(): array
+    {
+        return collect($this->sources())
+            ->map(fn (string $source): mixed => app($source))
+            ->filter(fn (mixed $resolver): bool => $resolver instanceof DisplayImageSource)
+            ->all();
+    }
+
+    /**
      * Resolve the display image attributes of a values array to URLs.
      *
      * @param  Collection<int, Attribute>  $attributes
+     * @param  array<string, DisplayImageSource>|null  $resolvers
      * @return array<int, array{code: string, url: ?string}>
      */
-    protected function resolveValues(array $values, string $channel, string $locale, Collection $attributes): array
+    protected function resolveValues(array $values, string $channel, string $locale, Collection $attributes, ?array $resolvers = null): array
     {
-        $sources = $this->sources();
+        $resolvers ??= $this->resolvers();
 
         return $attributes->map(fn (Attribute $attribute): array => [
             'code' => $attribute->code,
-            'url'  => $this->resolveUrl($sources[$attribute->type] ?? null, $attribute, $attribute->getValueFromProductValues($values, $channel, $locale)),
+            'url'  => $this->resolveUrl($resolvers[$attribute->type] ?? null, $attribute, $attribute->getValueFromProductValues($values, $channel, $locale)),
         ])->values()->all();
     }
 
     /**
      * Resolve one attribute value to a URL through its source.
      */
-    protected function resolveUrl(?string $source, Attribute $attribute, mixed $value): ?string
+    protected function resolveUrl(?DisplayImageSource $resolver, Attribute $attribute, mixed $value): ?string
     {
-        if (! $source || $value === null || $value === '' || $value === []) {
+        if (! $resolver || $value === null || $value === '' || $value === []) {
             return null;
         }
 
-        $resolver = app($source);
-
-        return $resolver instanceof DisplayImageSource ? $resolver->url($attribute, $value) : null;
+        return $resolver->url($attribute, $value);
     }
 }

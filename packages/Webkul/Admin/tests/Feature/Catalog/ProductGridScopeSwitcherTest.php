@@ -8,6 +8,7 @@ use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Core\Models\Channel;
 use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
 
 use function Pest\Laravel\get;
@@ -20,6 +21,11 @@ beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
+/**
+ * Create a product whose new text attribute holds a value only in the given channel.
+ *
+ * @return array{0: Product, 1: Attribute}
+ */
 function productWithChannelSpecificName(Channel $channel, string $value): array
 {
     $attribute = Attribute::factory()->create([
@@ -49,6 +55,13 @@ function productWithChannelSpecificName(Channel $channel, string $value): array
     return [$product, $attribute];
 }
 
+/**
+ * Return one product's row from the product grid prepared with the given columns and scope.
+ *
+ * @param  array<int, string>  $columns
+ * @param  array<string, string>  $scope
+ * @return array<string, mixed>|null
+ */
 function scopedProductGridRecord(int $productId, array $columns, array $scope = []): ?array
 {
     request()->replace([
@@ -135,6 +148,26 @@ it('opens the product edit page in the channel and locale selected in the produc
     $edit = collect(collect($records)->firstWhere('product_id', $product->id)['actions'] ?? [])->firstWhere('index', 'edit')['url'] ?? null;
 
     expect($edit)->toBe(route('admin.catalog.products.edit', [
+        'id'      => $product->id,
+        'channel' => $channel->code,
+        'locale'  => $locale,
+    ]));
+});
+
+it('duplicates a product in the channel and locale selected in the product grid', function (): void {
+    $product = app(ProductRepository::class)->create([
+        'type'                => ProductType::Simple->value,
+        'attribute_family_id' => AttributeFamily::first()->id,
+        'sku'                 => 'SCD-'.Str::random(8),
+    ]);
+
+    $channel = core()->getDefaultChannel();
+
+    $locale = $channel->locales->first()->code;
+
+    $record = scopedProductGridRecord($product->id, [], ['channel' => $channel->code, 'locale' => $locale]);
+
+    expect(collect($record['actions'] ?? [])->firstWhere('index', 'copy')['url'] ?? null)->toBe(route('admin.catalog.products.copy', [
         'id'      => $product->id,
         'channel' => $channel->code,
         'locale'  => $locale,
