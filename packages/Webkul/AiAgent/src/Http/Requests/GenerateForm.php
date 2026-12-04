@@ -3,6 +3,7 @@
 namespace Webkul\AiAgent\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class GenerateForm extends FormRequest
 {
@@ -25,7 +26,8 @@ class GenerateForm extends FormRequest
         return [
             'images'        => ['required', 'array', 'min:1', 'max:10'],
             'images.*'      => ['required', 'image', 'mimes:jpeg,png,webp,gif', 'max:10240'],
-            'credential_id' => ['required', 'integer', 'exists:ai_agent_credentials,id'],
+            'platform_id'   => ['nullable', 'required_without:credential_id', 'integer', Rule::exists('magic_ai_platforms', 'id')->where('status', true)],
+            'credential_id' => ['nullable', 'required_without:platform_id', 'integer', 'exists:ai_agent_credentials,id'],
             'instruction'   => ['nullable', 'string', 'max:2000'],
             'request_id'    => ['nullable', 'uuid'],
         ];
@@ -39,10 +41,12 @@ class GenerateForm extends FormRequest
     public function messages(): array
     {
         return [
-            'images.required'        => trans('ai-agent::app.generate.validation.images-required'),
-            'images.*.image'         => trans('ai-agent::app.generate.validation.image-invalid'),
-            'images.*.max'           => trans('ai-agent::app.generate.validation.image-too-large'),
-            'credential_id.required' => trans('ai-agent::app.generate.validation.credential-required'),
+            'images.required'              => trans('ai-agent::app.generate.validation.images-required'),
+            'images.*.image'               => trans('ai-agent::app.generate.validation.image-invalid'),
+            'images.*.max'                 => trans('ai-agent::app.generate.validation.image-too-large'),
+            'credential_id.required'       => trans('ai-agent::app.generate.validation.credential-required'),
+            'platform_id.required_without' => trans('ai-agent::app.generate.validation.platform-required'),
+            'platform_id.exists'           => trans('ai-agent::app.generate.validation.platform-unavailable'),
         ];
     }
 }

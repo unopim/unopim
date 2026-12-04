@@ -14,7 +14,6 @@ use Webkul\AiAgent\Support\CustomInstructions;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Completeness\Repositories\CompletenessSettingsRepository;
 use Webkul\Core\Repositories\ChannelRepository;
-use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
 use Webkul\MagicAI\Support\ModelRecommender;
@@ -200,14 +199,7 @@ class ProductAutoEnricher
         $this->tokenBudget->ensureAvailable($userId);
 
         $apiClient = resolve(AiApiClient::class);
-        $apiClient->configure(new CredentialConfig(
-            id: $platform->id,
-            label: $platform->label,
-            provider: $platform->provider,
-            apiUrl: $platform->api_url ?: AiProvider::from($platform->provider)->defaultUrl(),
-            apiKey: (string) $platform->api_key,
-            model: $model,
-        ));
+        $apiClient->configure(CredentialConfig::fromPlatform($platform, $model));
 
         $reference = [];
 

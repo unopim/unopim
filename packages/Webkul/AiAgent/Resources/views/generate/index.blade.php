@@ -149,17 +149,17 @@
                         <div class="mt-4 flex justify-end">
                             <div class="flex items-center gap-2">
                                 <label class="text-xs text-gray-500 dark:text-gray-400">
-                                    @lang('ai-agent::app.generate.credential')
+                                    @lang('ai-agent::app.generate.platform')
                                 </label>
                                 <select
-                                    v-model="credentialId"
+                                    v-model="source"
                                     class="text-xs border border-gray-200 dark:border-cherry-800 rounded px-2 py-1 bg-white dark:bg-cherry-900 text-gray-700 dark:text-gray-300 focus:outline-none focus:border-primary-500"
                                 >
                                     <option
-                                        v-for="cred in credentials"
-                                        :key="cred.id"
-                                        :value="cred.id"
-                                        v-text="cred.label"
+                                        v-for="option in sources"
+                                        :key="option.value"
+                                        :value="option.value"
+                                        v-text="option.label"
                                     ></option>
                                 </select>
                             </div>
@@ -260,8 +260,9 @@
                     return {
                         images: [],
                         instruction: '',
-                        credentialId: null,
+                        source: null,
                         credentials: @json($credentials ?? []),
+                        platforms: @json($platforms ?? []),
                         isDragOver: false,
                         isGenerating: false,
                         aiRequest: null,
@@ -269,10 +270,19 @@
                     };
                 },
 
+                computed: {
+                    sources() {
+                        return [
+                            ...this.platforms.map((platform) => ({ value: `platform:${platform.id}`, label: platform.label })),
+                            ...this.credentials.map((credential) => ({ value: `credential:${credential.id}`, label: credential.label })),
+                        ];
+                    },
+                },
+
                 mounted() {
-                    if (this.credentials.length > 0) {
-                        this.credentialId = this.credentials[0].id;
-                    }
+                    const preferred = this.platforms.find((platform) => platform.is_default) ?? this.platforms[0];
+
+                    this.source = preferred ? `platform:${preferred.id}` : (this.sources[0]?.value ?? null);
                 },
 
                 methods: {
@@ -323,10 +333,10 @@
 
                     async generate() {
                         if (this.images.length === 0) return;
-                        if (! this.credentialId) {
+                        if (! this.source) {
                             this.$emitter.emit('add-flash', {
                                 type: 'warning',
-                                message: "@lang('ai-agent::app.generate.select-credential')",
+                                message: "@lang('ai-agent::app.generate.select-platform')",
                             });
                             return;
                         }
@@ -341,7 +351,9 @@
                         });
 
                         formData.append('instruction', this.instruction);
-                        formData.append('credential_id', this.credentialId);
+                        const [sourceType, sourceId] = this.source.split(':');
+
+                        formData.append(sourceType === 'credential' ? 'credential_id' : 'platform_id', sourceId);
 
                         this.aiRequest = this.$aiRequest.start("{{ route('ai-agent.generate.cancel') }}");
 

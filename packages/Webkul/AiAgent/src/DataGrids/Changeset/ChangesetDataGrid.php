@@ -149,7 +149,7 @@ class ChangesetDataGrid extends DataGrid
 
         $this->addAction([
             'index'     => 'undo',
-            'icon'      => 'icon-left',
+            'icon'      => 'icon-undo',
             'title'     => trans('ai-agent::app.changesets.datagrid.undo'),
             'method'    => 'POST',
             'url'       => fn ($row): string => route('ai-agent.dashboard.rollback', $row->id),
