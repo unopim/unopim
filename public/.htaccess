@@ -24,6 +24,11 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+# Block PHP per-directory config from being read over HTTP
+<Files ".user.ini">
+    Require all denied
+</Files>
+
 # Media Files Cache-Control
 <FilesMatch ".(jpg|jpeg|gif|png|svg|swf|webp)$">
     <IfModule mod_headers.c>
