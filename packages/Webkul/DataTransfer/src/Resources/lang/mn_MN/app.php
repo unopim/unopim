@@ -245,7 +245,7 @@ return [
                     'disable' => 'Идэвхгүй',
                     'all'     => 'Бүгд',
                 ],
-                'sku'              => 'Уран жимс',
+                'sku'              => 'SKU',
                 'sku-info'         => 'Comma separated SKUs to export, e.g. SKU001, SKU002, SKU003. Leave empty to export every product.',
                 'identifiers'      => 'Танигчид',
                 'identifiers-info' => 'Зөвхөн тэдгээр бүтээгдэхүүнийг экспортлохын тулд мөр бүрт нэг SKU / танигч буулгана уу. Бүх бүтээгдэхүүнийг экспортлохын тулд хоосон үлдээнэ үү.',
