@@ -143,7 +143,11 @@
                 @include('admin::catalog.products.edit.completeness-indicator')
             </div>
 
-            @include('admin::catalog.products.edit.more-actions.index', ['product' => $product, 'currentChannel' => $currentChannel, 'currentLocale' => $currentLocale])
+            <div class="flex gap-4 items-center ltr:ml-auto rtl:mr-auto">
+                @include('admin::catalog.products.edit.more-actions.index', ['product' => $product, 'currentChannel' => $currentChannel, 'currentLocale' => $currentLocale])
+
+                <x-admin::layouts.side-rail.toggle />
+            </div>
         </div>
 
         {!! view_render_event('unopim.admin.catalog.product.edit.actions.after', ['product' => $product]) !!}
@@ -153,8 +157,8 @@
         @php
             $variantHiddenCodes = $variantFieldLocks['hidden'] ?? [];
         @endphp
-        <div class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
-            <div class="left-column flex flex-col gap-2 flex-1 max-xl:flex-auto">
+        <div class="js-product-panes flex gap-2.5 mt-3.5 max-xl:flex-wrap xl:h-[var(--product-pane-height,auto)]">
+            <div class="left-column flex flex-col gap-2 flex-1 max-xl:flex-auto xl:max-h-full xl:overflow-y-auto" data-product-form-pane>
                 @php
                     $renderedAttributeCodes = [];
                 @endphp
@@ -201,7 +205,9 @@
             </div>
             @include('admin::catalog.products.edit.section-store')
             <x-admin::layouts.side-rail
+                class="xl:max-h-full"
                 :sticky="true"
+                :external-toggle="true"
                 :navigation-title="trans('admin::app.catalog.products.edit.navigation')"
                 :info-title="trans('admin::app.catalog.products.edit.product-info.title')"
             >
@@ -250,6 +256,12 @@
     @pushOnce('scripts')
         <script>
             (function () {
+                /**
+                 * Below this height the form and side rail share the page scroll instead of
+                 * scrolling as two panes, so a short window still shows a usable form.
+                 */
+                const minPaneHeight = 360;
+
                 const update = () => {
                     const main = document.getElementById('main-content');
 
@@ -268,10 +280,39 @@
 
                     main.style.setProperty('--product-group-top', `${scopeTop + bar.getBoundingClientRect().height - 1}px`);
                     main.style.setProperty('--side-rail-top', `${scopeTop + bar.offsetHeight + railGap}px`);
-                    main.style.setProperty('--side-rail-toggle-top', `${-(railGap + bar.offsetHeight / 2 + 14)}px`);
+
+                    const panes = document.querySelector('.js-product-panes');
+
+                    if (! panes) {
+                        return;
+                    }
+
+                    main.style.removeProperty('--product-pane-height');
+
+                    const offset = panes.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+
+                    const unsavedBar = document.body.classList.contains('unsaved-bar-open') ? document.querySelector('.unsaved-bar') : null;
+
+                    const bottomGap = Math.max(parseFloat(getComputedStyle(main).paddingBottom || 0), unsavedBar ? unsavedBar.offsetHeight + 8 : 0);
+
+                    const height = main.clientHeight - offset - bottomGap;
+
+                    if (window.matchMedia('(min-width: 1280px)').matches && height >= minPaneHeight) {
+                        main.style.setProperty('--product-pane-height', `${height}px`);
+                        main.style.setProperty('--product-group-top', '0px');
+                        main.style.setProperty('--side-rail-top', '0px');
+                    }
                 };
 
                 window.__stickyProductHeaderObserver?.disconnect();
+
+                window.__productPaneBodyObserver?.disconnect();
+
+                const bodyObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => requestAnimationFrame(update));
+
+                bodyObserver?.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+                window.__productPaneBodyObserver = bodyObserver;
 
                 const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
 
@@ -293,6 +334,10 @@
 
                 document.addEventListener('unopim:navigate:before', function cleanup() {
                     observer?.disconnect();
+
+                    bodyObserver?.disconnect();
+
+                    window.__productPaneBodyObserver = null;
 
                     window.removeEventListener('resize', update);
 

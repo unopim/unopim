@@ -32,52 +32,126 @@ test.describe('product edit sticky scope bar', () => {
     }
   });
 
-  test('keeps the header, scope bar and side rail in view while the form scrolls', async ({ page }) => {
+  test('scrolls the form and the side rail as separate panes under a fixed header and scope bar', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
 
     await page.goto(await productEditUrl(page));
     await page.waitForLoadState('networkidle');
 
+    const pane = page.locator('[data-product-form-pane]');
+
+    await expect.poll(async () => page.locator('#main-content').evaluate((main) => main.style.getPropertyValue('--product-pane-height'))).not.toBe('');
+
     const before = await box(page, '.js-sticky-scope-bar');
 
-    await page.locator('#main-content').evaluate((main) => main.scrollTo(0, main.scrollHeight));
+    await pane.evaluate((node) => node.scrollTo(0, node.scrollHeight));
 
-    await expect.poll(async () => page.locator('#main-content').evaluate((main) => main.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(async () => pane.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+
+    expect(await page.locator('#main-content').evaluate((main) => main.scrollTop)).toBe(0);
 
     const header = await box(page, '.js-sticky-header');
     const bar = await box(page, '.js-sticky-scope-bar');
     const rail = await box(page, '.right-column');
 
-    await expect(page.locator('.js-sticky-scope-bar')).toBeInViewport();
-    await expect(page.locator('.js-sticky-header')).toBeInViewport();
-
+    expect(bar.top).toBe(before.top);
     expect(Math.abs(bar.top - header.bottom)).toBeLessThanOrEqual(1);
-    expect(bar.top).toBeLessThanOrEqual(before.top);
     expect(rail.top).toBeGreaterThanOrEqual(bar.bottom);
     expect(rail.top).toBeLessThanOrEqual(bar.bottom + 16);
+    expect(await page.locator('.right-column').evaluate((node) => node.getBoundingClientRect().top)).toBe(rail.top);
   });
 
-  test('keeps the title of the attribute group being edited under the scope bar', async ({ page }) => {
+  test('keeps the title of the attribute group being edited at the top of the form pane', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
 
     await page.goto(await productEditUrl(page));
     await page.waitForLoadState('networkidle');
 
-    const header = page.locator('[data-attribute-group-header]').first();
+    const pane = page.locator('[data-product-form-pane]');
 
     await page.locator('[data-attribute-group]').first().evaluate((group) => {
-      const main = document.getElementById('main-content');
-
-      main.scrollTop += group.getBoundingClientRect().height / 2;
+      group.closest('[data-product-form-pane]').scrollTop += group.getBoundingClientRect().height / 2;
     });
 
-    const bar = await box(page, '.js-sticky-scope-bar');
+    const top = await box(page, '[data-product-form-pane]');
 
-    await expect.poll(async () => (await box(page, '[data-attribute-group-header]')).top).toBeLessThanOrEqual(bar.bottom);
+    await expect.poll(async () => (await box(page, '[data-attribute-group-header]')).top).toBeLessThanOrEqual(top.top + 1);
 
-    expect((await box(page, '[data-attribute-group-header]')).top).toBeGreaterThanOrEqual(bar.bottom - 2);
+    expect((await box(page, '[data-attribute-group-header]')).top).toBeGreaterThanOrEqual(top.top - 1);
 
-    await expect(header).toBeInViewport();
+    await expect(page.locator('[data-attribute-group-header]').first()).toBeInViewport();
+
+    expect(await pane.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  });
+
+  test('keeps the side rail toggle in the scope bar and usable while the More menu is open', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+
+    await page.goto(await productEditUrl(page));
+    await page.waitForLoadState('networkidle');
+
+    await page.evaluate(() => window.localStorage.removeItem('unopim-side-rail'));
+
+    const toggle = page.locator('.js-sticky-scope-bar [data-side-rail-toggle]');
+
+    await expect(toggle).toBeVisible();
+
+    await page.getByTitle('More Actions').click();
+
+    await expect(page.locator('[data-product-more-menu]')).toBeVisible();
+
+    const covered = await toggle.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+
+      return ! node.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+    });
+
+    expect(covered).toBe(false);
+
+    await page.locator('h1').first().click();
+
+    await expect(page.locator('[data-product-more-menu]')).toHaveCount(0);
+
+    await toggle.click();
+
+    await expect(page.locator('.right-column')).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.locator('.right-column')).toBeHidden();
+
+    await page.locator('.js-sticky-scope-bar [data-side-rail-toggle]').click();
+
+    await expect(page.locator('.right-column')).toBeVisible();
+  });
+
+  test('ends the panes above the unsaved changes bar', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+
+    await page.goto(await productEditUrl(page));
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('#product-edit-form input[type="text"]:visible').nth(1).fill(`edited ${Date.now()}`);
+
+    const unsavedBar = page.locator('.unsaved-bar');
+
+    await expect(unsavedBar).toBeVisible();
+
+    await expect.poll(async () => (await box(page, '[data-product-form-pane]')).bottom).toBeLessThanOrEqual((await box(page, '.unsaved-bar')).top);
+
+    expect((await box(page, '.right-column')).bottom).toBeLessThanOrEqual((await box(page, '.unsaved-bar')).top);
+  });
+
+  test('falls back to one page scroll when the window is too short for two panes', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 420 });
+
+    await page.goto(await productEditUrl(page));
+    await page.waitForLoadState('networkidle');
+
+    expect(await page.locator('#main-content').evaluate((main) => main.style.getPropertyValue('--product-pane-height'))).toBe('');
+    expect(await page.locator('#main-content').evaluate((main) => main.scrollHeight > main.clientHeight)).toBe(true);
   });
 
   test('shows the product image beside the title', async ({ page }) => {

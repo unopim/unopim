@@ -3,6 +3,7 @@
     'infoTitle'       => '',
     'storageKey'      => 'unopim-side-rail',
     'sticky'          => false,
+    'externalToggle'  => false,
 ])
 
 <v-side-rail
@@ -10,6 +11,7 @@
     info-title="{{ $infoTitle }}"
     storage-key="{{ $storageKey }}"
     :sticky="{{ $sticky ? 'true' : 'false' }}"
+    :external-toggle="{{ $externalToggle ? 'true' : 'false' }}"
     {{ $attributes }}
 >
     @isset($navigation)
@@ -32,10 +34,12 @@
     >
         <div
             class="right-column relative flex flex-col self-start shrink-0 transition-all"
-            :class="{'items-center': collapsed, 'xl:sticky xl:top-[var(--side-rail-top,0px)] xl:z-[998]': sticky}"
+            :class="{'items-center': collapsed, 'xl:sticky xl:top-[var(--side-rail-top,0px)]': sticky, 'xl:z-[998]': sticky && ! externalToggle}"
             :style="{ width: collapsed ? '44px' : '360px', maxWidth: '100%' }"
+            v-show="! (collapsed && externalToggle)"
         >
             <button
+                v-if="! externalToggle"
                 type="button"
                 class="absolute flex shrink-0 items-center justify-center w-7 h-7 rounded-md text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-cherry-800 dark:hover:text-white ltr:right-0 rtl:left-0"
                 :style="{ top: sticky ? 'var(--side-rail-toggle-top, -50px)' : '-50px' }"
@@ -50,7 +54,7 @@
             </button>
 
             <div
-                class="flex flex-col gap-2 w-full"
+                class="flex flex-col gap-2 w-full min-h-0"
                 :class="{'xl:max-h-[calc(100vh-var(--side-rail-top,0px)-6rem)] xl:overflow-y-auto': sticky}"
                 v-show="! collapsed"
             >
@@ -85,6 +89,11 @@
                     type: Boolean,
                     default: false,
                 },
+
+                externalToggle: {
+                    type: Boolean,
+                    default: false,
+                },
             },
 
             data() {
@@ -97,6 +106,14 @@
 
             mounted() {
                 this.collapsed = window.localStorage.getItem(this.storageKey) === '1';
+
+                this.$emitter.on('side-rail:toggle', this.toggleFromOutside);
+
+                this.announce();
+            },
+
+            beforeUnmount() {
+                this.$emitter.off('side-rail:toggle', this.toggleFromOutside);
             },
 
             methods: {
@@ -104,6 +121,21 @@
                     this.collapsed = ! this.collapsed;
 
                     window.localStorage.setItem(this.storageKey, this.collapsed ? '1' : '0');
+
+                    this.announce();
+                },
+
+                /**
+                 * Toggle when an x-admin::layouts.side-rail.toggle for this rail's storage key is clicked.
+                 */
+                toggleFromOutside(event) {
+                    if (event?.storageKey === this.storageKey) {
+                        this.toggle();
+                    }
+                },
+
+                announce() {
+                    this.$emitter.emit('side-rail:changed', { storageKey: this.storageKey, collapsed: this.collapsed });
                 },
             },
         });
