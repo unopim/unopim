@@ -56,13 +56,21 @@ abstract class AdminCredentialsRequest extends FormRequest
     }
 
     /**
+     * Minimum administrator password length, falling back to 8.
+     */
+    public static function passwordMin(): int
+    {
+        return (int) config('admin.auth.password_min', 8) ?: 8;
+    }
+
+    /**
      * Rules for the administrator password.
      *
      * @return array<int, mixed>
      */
     public static function passwordRules(): array
     {
-        $passwordMin = (int) config('admin.auth.password_min', 8) ?: 8;
+        $passwordMin = static::passwordMin();
 
         return [
             'required',

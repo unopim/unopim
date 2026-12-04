@@ -4,6 +4,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 use Webkul\Installer\Console\Commands\Installer;
+use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
 use Webkul\User\Models\Admin;
 
 uses(DatabaseTransactions::class);
@@ -257,4 +258,22 @@ it('should validate database prefix in unopim:install command', function () {
         ->expectsQuestion('Please enter your database username', 'root')
         ->expectsQuestion('Please enter your database password', 'root')
         ->assertExitCode(0);
+});
+
+it('should reject an invalid admin name, email and password in unopim:install command', function (): void {
+    $command = new class extends Installer
+    {
+        public function credentialError(string $field, string $value, array $rules): ?string
+        {
+            return $this->firstCredentialError($field, $value, $rules);
+        }
+    };
+
+    expect($command->credentialError('admin', 'Bad<Name>', AdminCredentialsRequest::nameRules()))->not->toBeNull()
+        ->and($command->credentialError('admin', 'Admin User', AdminCredentialsRequest::nameRules()))->toBeNull()
+        ->and($command->credentialError('email', 'not-an-email', AdminCredentialsRequest::emailRules()))->not->toBeNull()
+        ->and($command->credentialError('email', 'admin@example.com', AdminCredentialsRequest::emailRules()))->toBeNull()
+        ->and($command->credentialError('password', 'short', AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', str_repeat('é', 40), AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', 'securepassword', AdminCredentialsRequest::passwordRules()))->toBeNull();
 });
