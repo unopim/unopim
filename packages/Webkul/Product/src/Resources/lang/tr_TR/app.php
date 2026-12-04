@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => ':type türündeki ürünler kopyalanamaz',
     ],
 
+    'identifier' => [
+        'code' => 'Kod',
+    ],
+
     'type'     => [
         'configurable'  => 'Ayarlanabilir',
         'simple'        => 'Basit',

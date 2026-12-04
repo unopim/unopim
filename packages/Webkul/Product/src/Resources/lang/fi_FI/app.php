@@ -15,6 +15,10 @@ return [
         'product-can-not-be-copied' => 'Tyyppisiä tuotteita :type ei voi kopioida',
     ],
 
+    'identifier' => [
+        'code' => 'Koodi',
+    ],
+
     'type'     => [
         'configurable'  => 'Konfiguroitava',
         'simple'        => 'Yksinkertainen',
