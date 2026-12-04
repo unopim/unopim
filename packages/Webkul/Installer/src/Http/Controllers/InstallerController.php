@@ -4,21 +4,20 @@ namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
-use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
+use Webkul\Installer\Http\Requests\AdminConfigSetupRequest;
+use Webkul\Installer\Http\Requests\PrepareInstallRequest;
 
 class InstallerController extends Controller
 {
@@ -142,33 +141,6 @@ class InstallerController extends Controller
                 || (time() - $createdAt) > self::ADMIN_SEED_PROMOTION_WINDOW,
             403
         );
-    }
-
-    /**
-     * Reject an admin password that opens or closes with whitespace, before
-     * any install state is written.
-     *
-     * Every other password entry point (user forms, account settings, reset)
-     * applies the same rule, and the login page strips a leading space on the
-     * assumption that no stored password starts with one — so the installer
-     * must never mint the account that breaks that assumption.
-     */
-    protected function validateAdminPassword(array $payload, string $attribute): ?JsonResponse
-    {
-        $validator = Validator::make($payload, [
-            $attribute => ['nullable', 'string', new PasswordWithoutSurroundingWhitespace],
-        ], [], [
-            $attribute => trans('installer::app.installer.index.create-administrator.password'),
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'error'  => $validator->errors()->first($attribute),
-                'errors' => $validator->errors()->toArray(),
-            ], 422);
-        }
-
-        return null;
     }
 
     /**
@@ -394,7 +366,7 @@ class InstallerController extends Controller
      *
      * @return void
      */
-    public function adminConfigSetup()
+    public function adminConfigSetup(AdminConfigSetupRequest $request)
     {
         $this->abortIfInstalled();
 
@@ -404,23 +376,19 @@ class InstallerController extends Controller
         // Only ever promote the seeder's freshly-created default admin.
         $this->abortUnlessAdminIsFreshlySeeded();
 
-        if (($invalid = $this->validateAdminPassword(request()->all(), 'password')) instanceof JsonResponse) {
-            return $invalid;
-        }
-
         $this->reloadDatabaseConfigFromEnv();
 
-        $password = password_hash((string) request()->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
-        $uiLocaleId = DB::table('locales')->where('code', request()->input('locale'))->where('status', 1)->first()?->id ?? 58;
+        $password = password_hash((string) $request->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
+        $uiLocaleId = DB::table('locales')->where('code', $request->input('locale'))->where('status', 1)->first()?->id ?? 58;
 
         try {
             DB::table('admins')->updateOrInsert(
                 [
                     'id' => self::USER_ID,
                 ], [
-                    'name'         => request()->input('admin'),
-                    'email'        => request()->input('email'),
-                    'timezone'     => request()->input('timezone'),
+                    'name'         => $request->input('admin'),
+                    'email'        => $request->input('email'),
+                    'timezone'     => $request->input('timezone'),
                     'ui_locale_id' => $uiLocaleId,
                     'password'     => $password,
                     'role_id'      => 1,
@@ -437,7 +405,7 @@ class InstallerController extends Controller
             ], 500);
         }
 
-        if (! request()->boolean('seed_sample_data')) {
+        if (! $request->boolean('seed_sample_data')) {
             $this->markInstalled();
         }
     }
@@ -480,7 +448,7 @@ class InstallerController extends Controller
      * travels in a query string; it is read back from the state file inside
      * the SSE stream.
      */
-    public function prepareInstall(Request $request): JsonResponse
+    public function prepareInstall(PrepareInstallRequest $request): JsonResponse
     {
         $this->abortIfInstalled();
 
@@ -489,12 +457,6 @@ class InstallerController extends Controller
         $this->abortIfDatabasePopulated();
 
         $this->reloadDatabaseConfigFromEnv();
-
-        $payload = $request->all();
-
-        if (($invalid = $this->validateAdminPassword($payload, 'admin.password')) instanceof JsonResponse) {
-            return $invalid;
-        }
 
         $admin = $request->input('admin', []);
 

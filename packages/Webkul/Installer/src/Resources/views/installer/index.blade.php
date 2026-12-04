@@ -666,7 +666,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="admin"
-                                                        rules="required"
+                                                        rules="required|max:60|regex:^[a-zA-Z0-9\s'\u0600-\u06FF\u0750-\u077F]+$"
                                                         value="Admin"
                                                         :label="trans('installer::app.installer.index.create-administrator.admin')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.unopim')"
@@ -684,7 +684,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="email"
-                                                        rules="required"
+                                                        rules="required|email|max:191"
                                                         value="admin@example.com"
                                                         :label="trans('installer::app.installer.index.create-administrator.email')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.email-address')"
@@ -702,7 +702,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="password"
                                                         name="password"
-                                                        rules="required|min:{{ config('admin.auth.password_min') }}"
+                                                        rules="required|min:{{ config('admin.auth.password_min', 8) }}|max_bytes:72|no_surrounding_space"
                                                         :value="old('password')"
                                                         :label="trans('installer::app.installer.index.create-administrator.password')"
                                                     />

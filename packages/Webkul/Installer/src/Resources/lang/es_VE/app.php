@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Correo Electrónico',
                 'password'                => 'Contraseña',
+                'password-max-bytes'      => 'El campo :attribute no puede superar los :max bytes (algunos caracteres ocupan más de un byte).',
                 'title'                   => 'Crear Administrador',
                 'seed-sample-data'        => 'Instalar productos de muestra y datos de demostración',
                 'seeding-sample-data'     => 'Sembrando productos de muestra y datos de demostración, esto puede tardar unos minutos...',

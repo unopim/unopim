@@ -237,6 +237,7 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Sähköposti',
                 'password'                => 'Salasana',
+                'password-max-bytes'      => 'Kentän :attribute enimmäispituus on :max tavua (jotkin merkit vievät useamman tavun).',
                 'title'                   => 'Luo Ylläpitäjä',
                 'seed-sample-data'        => 'Asenna esimerkkituotteet ja demodata',
                 'seeding-sample-data'     => 'Esimerkkituotteita ja demodataa luodaan, tämä voi kestää muutaman minuutin...',
