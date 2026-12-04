@@ -64,7 +64,7 @@ it('rejects a payload the grid could not apply', function () {
     ])->assertUnprocessable();
 });
 
-it('rejects a page size the product grid does not offer', function () {
+it('rejects a page size the product grid does not offer', function (): void {
     $this->loginAsAdmin();
 
     $this->postJson(route('admin.catalog.products.grid_views.store'), [

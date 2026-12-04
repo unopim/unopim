@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
-use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 
 return new class extends Migration
 {
@@ -11,7 +10,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $options = resolve(ProductDataGrid::class)->getPerPageOptions();
+        $options = [10, 20, 30, 40, 50];
 
         DB::table('product_grid_views')->lazyById()->each(function (object $view) use ($options): void {
             $payload = json_decode((string) $view->payload, true);
@@ -32,6 +31,8 @@ return new class extends Migration
     public function down(): void {}
 
     /**
+     * Pick the largest option at or below the given page size, or the smallest option.
+     *
      * @param  array<int, int>  $options
      */
     private function nearestOption(int $perPage, array $options): int

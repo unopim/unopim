@@ -248,7 +248,7 @@ describe('DataGrid own defaults', function (): void {
     it('offers the grid default page size among the page size options', function (): void {
         $grid = datagridInputGridWithOwnDefaults();
 
-        expect((fn (): array => $this->getPerPageOptions())->call($grid))->toBe([10, 20, 25, 30, 40, 50]);
+        expect($grid->getPerPageOptions())->toBe([10, 20, 25, 30, 40, 50]);
     });
 });
 
