@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'نسخة :value القيمة',
                     'delete'                  => 'يمسح',
                     'edit'                    => 'يحرر',
-                    'copy'                    => 'ينسخ',
+                    'copy'                    => 'تكرار',
                     'disable'                 => 'إبطال',
                     'id'                      => 'بطاقة تعريف',
                     'id-value'                => 'المعرف: :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'يزيل',
                 'save-btn'   => 'حفظ المنتج',
                 'title'      => 'تحرير المنتج',
+
+                'product-level' => [
+                    'simple'    => 'منتج بسيط',
+                    'model'     => 'نموذج المنتج',
+                    'sub-model' => 'نموذج فرعي',
+                    'variant'   => 'متغير',
+                ],
                 'categories' => [
                     'title'            => 'فئات',
                     'root-not-allowed' => 'لا يمكن تعيين الفئة الجذرية لمنتج.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'تم إنشاء المنتج بنجاح',
             'delete-failed'                   => 'فشل حذف المنتج',
             'delete-success'                  => 'تم حذف المنتج بنجاح',
-            'product-copied'                  => 'تم نسخ المنتج بنجاح',
+            'product-copied'                  => 'تم تكرار المنتج بنجاح',
             'saved-inventory-message'         => 'تم حفظ المنتج بنجاح',
             'update-success'                  => 'تم تحديث المنتج بنجاح',
             'unique-validation'               => 'هذه القيمة مأخوذة بالفعل.',
@@ -2725,6 +2732,9 @@ return [
                 'copy-failed'                      => 'فشل النسخ. يرجى نسخ الرابط يدويًا.',
             ],
             'toolbar' => [
+                'channel'             => 'القناة',
+                'locale'              => 'اللغة',
+                'scope'               => 'القناة واللغة',
                 'length-of'           => ':length من',
                 'of'                  => 'of',
                 'per-page'            => 'لكل صفحة',

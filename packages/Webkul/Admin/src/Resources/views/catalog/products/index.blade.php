@@ -39,7 +39,9 @@
         views-src="{{ route('admin.catalog.products.grid_views.index') }}"
         scope-channel="{{ core()->getRequestedChannelCode() }}"
         scope-locale="{{ core()->getRequestedLocaleCode() }}"
+        :scope-channels="json_encode($scopeChannels ?? [])"
         :isMultiRow="true"
+        :sticky-header="true"
     >
 
     </x-admin::datagrid>

@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => '複製自-:value',
                     'delete'                  => '刪除',
                     'edit'                    => '編輯',
-                    'copy'                    => '複製',
+                    'copy'                    => '建立副本',
                     'disable'                 => '禁用',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => '刪除',
                 'save-btn'   => '保存產品',
                 'title'      => '編輯產品',
+
+                'product-level' => [
+                    'simple'    => '簡單產品',
+                    'model'     => '產品模型',
+                    'sub-model' => '子模型',
+                    'variant'   => '變體',
+                ],
                 'categories' => [
                     'title'            => '分類',
                     'root-not-allowed' => '根類別不能指派給產品。',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => '產品創建成功',
             'delete-failed'                   => '刪除產品時出錯',
             'delete-success'                  => '產品已成功刪除',
-            'product-copied'                  => '產品已成功複製',
+            'product-copied'                  => '產品副本已建立',
             'saved-inventory-message'         => '產品已成功保存',
             'update-success'                  => '產品已成功更新',
             'unique-validation'               => '此值已經存在。',
@@ -2728,6 +2735,9 @@ return [
                 'copy-failed'                      => '複製失敗。請手動複製連結。',
             ],
             'toolbar' => [
+                'channel'             => '頻道',
+                'locale'              => '語言',
+                'scope'               => '頻道和語言',
                 'length-of'           => ':length 的',
                 'of'                  => '的',
                 'per-page'            => '每頁',

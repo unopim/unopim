@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ use Webkul\Admin\Http\Requests\SelectableMassUpdateRequest;
 use Webkul\Admin\Http\Requests\VariantChildrenForm;
 use Webkul\Admin\Http\Requests\VariantNodeForm;
 use Webkul\Admin\Http\Resources\Catalog\AssociationTypeLinkResource;
+use Webkul\Admin\Http\Resources\Catalog\GridScopeChannelResource;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 use Webkul\Admin\Jobs\ProcessMassActionSelection;
 use Webkul\Admin\Traits\AttributeColumnTrait;
@@ -35,6 +37,7 @@ use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Jobs\ProductCompletenessJob;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Rules\Sku;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductAssociation as ProductAssociationContract;
 use Webkul\Product\Contracts\VariantStructurePlanner;
@@ -98,13 +101,15 @@ class ProductController extends Controller
 
     /**
      * Display a listing of the resource.
-     *
-     * @return View
      */
     public function index(): View|JsonResponse|RedirectResponse
     {
         if (! request()->ajax()) {
-            return view('admin::catalog.products.index');
+            return view('admin::catalog.products.index', [
+                'scopeChannels' => GridScopeChannelResource::collection(
+                    $this->channelRepository->with(['translations', 'locales'])->all()
+                )->resolve(),
+            ]);
         }
 
         if (request()->boolean('export')) {
@@ -408,12 +413,12 @@ class ProductController extends Controller
         $childrenQuery = $parent->variants()->where('type', $expectedRole);
 
         if ($search !== '') {
-            $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn ($query) => $query->whereIn('code', $axes))
+            $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', $axes))
                 ->whereTranslationLike('label', '%'.$search.'%')
                 ->limit(self::VARIANT_CHILDREN_MAX_MATCHED_OPTIONS)
                 ->pluck('code');
 
-            $childrenQuery->where(function ($builder) use ($axes, $search, $matchingOptionCodes) {
+            $childrenQuery->where(function (Builder $builder) use ($axes, $search, $matchingOptionCodes): void {
                 $builder->where('sku', 'LIKE', '%'.$search.'%');
 
                 if ($matchingOptionCodes->isNotEmpty()) {
@@ -427,8 +432,8 @@ class ProductController extends Controller
         $paginator = $childrenQuery->orderBy('id')->paginate($perPage, ['*'], 'page', $page);
 
         $optionCodes = $paginator->getCollection()
-            ->flatMap(fn (Product $child) => array_map(
-                fn (string $axisCode) => $child->values['common'][$axisCode] ?? null,
+            ->flatMap(fn (Product $child): array => array_map(
+                fn (string $axisCode): mixed => $child->values['common'][$axisCode] ?? null,
                 $axes
             ))
             ->filter()
@@ -475,11 +480,12 @@ class ProductController extends Controller
                 ->pluck('aggregate', 'p.parent_id')
             : collect();
 
-        $imageAttributes = $configurable->getImageAttributes();
-        $channelCode = $channel?->code;
-        $localeCode = $locale?->code;
+        $displayImage = app(DisplayImageResolver::class);
+        $imageAttributes = $displayImage->attributes($configurable);
+        $channelCode = $channel?->code ?? core()->getRequestedChannelCode();
+        $localeCode = $locale?->code ?? core()->getRequestedLocaleCode();
 
-        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $imageAttributes, $channelCode, $localeCode) {
+        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $displayImage, $imageAttributes, $channelCode, $localeCode): array {
             $axisValues = [];
 
             foreach ($axes as $axisCode) {
@@ -490,14 +496,14 @@ class ProductController extends Controller
 
             $label = $axisValues ? implode(', ', $axisValues) : $child->sku;
 
-            $imagePath = $child->getProductDisplayImage($channelCode, $localeCode, $imageAttributes);
+            $image = $displayImage->url($child, $channelCode, $localeCode, $imageAttributes);
 
             return [
                 'id'              => $child->id,
                 'axisValues'      => $axisValues,
                 'label'           => $label,
                 'sku'             => $child->sku,
-                'image'           => $imagePath ? Storage::url($imagePath) : null,
+                'image'           => $image,
                 'completeness'    => $isGroupList ? null : (isset($completenessByProduct[$child->id]) ? (int) $completenessByProduct[$child->id] : null),
                 'variantTotal'    => $isGroupList ? (int) ($leafTotals[$child->id] ?? 0) : null,
                 'variantComplete' => $isGroupList ? (int) ($leafComplete[$child->id] ?? 0) : null,
@@ -584,7 +590,7 @@ class ProductController extends Controller
 
         $requiredAttributes = $product->getCompletenessAttributes($requestedChannelId, core()->getRequestedLocale()->id)
             ->keyBy('attribute_id')
-            ->map(fn ($item) => $item->attribute_id)
+            ->map(fn (object $item): int => (int) $item->attribute_id)
             ->toArray();
 
         $scores = $product->getCompletenessScore($requestedChannelId);
@@ -596,6 +602,10 @@ class ProductController extends Controller
         $variantTree = $this->buildVariantTree($product);
 
         $variantFieldLocks = $this->buildVariantFieldLocks($product);
+
+        $headerImage = $this->headerImage($product);
+
+        $productLevel = $this->productLevel($product);
 
         $family = $product->attribute_family;
 
@@ -629,6 +639,8 @@ class ProductController extends Controller
             'associationTypes',
             'variantTree',
             'variantFieldLocks',
+            'headerImage',
+            'productLevel',
             'lazyGroups',
             'renderGroups',
             'groupAttributes',
@@ -1014,6 +1026,49 @@ class ProductController extends Controller
     }
 
     /**
+     * Resolve the image candidates shown beside the product title, most preferred first.
+     *
+     * @return array{candidates: array<int, array{code: string, url: ?string}>, fallback: ?string}
+     */
+    protected function headerImage(Product $product): array
+    {
+        $displayImage = app(DisplayImageResolver::class);
+
+        $channel = core()->getRequestedChannelCode();
+
+        $locale = core()->getRequestedLocaleCode();
+
+        $attributes = $displayImage->attributes($product);
+
+        $candidates = $displayImage->candidates($product, $channel, $locale, $attributes);
+
+        $hasOwnImage = collect($candidates)->contains(fn (array $candidate): bool => $candidate['url'] !== null);
+
+        return [
+            'candidates' => $candidates,
+            'fallback'   => $hasOwnImage ? null : $displayImage->variantUrl($product, $channel, $locale, $attributes),
+        ];
+    }
+
+    /**
+     * The product's place in its variant hierarchy and how many levels sit at or
+     * below it, which the edit page header draws as stacked images.
+     *
+     * @return array{code: string, layers: int}
+     */
+    protected function productLevel(Product $product): array
+    {
+        return match ($product->type) {
+            ProductType::Configurable->value => [
+                'code'   => 'model',
+                'layers' => min(3, 1 + max(1, (int) ($product->variantStructure?->levels ?? 1))),
+            ],
+            ProductType::VariantGroup->value => ['code' => 'sub-model', 'layers' => 2],
+            default                          => ['code' => $product->parent_id ? 'variant' : 'simple', 'layers' => 1],
+        };
+    }
+
+    /**
      * Resolve the configurable ancestor a variant tree is built from: the product
      * itself when already configurable, otherwise its `configurable` ancestor. The
      * walk is depth-guarded, bounded by the structure's level count.
@@ -1068,7 +1123,7 @@ class ProductController extends Controller
 
         $channel = core()->getRequestedChannel();
         $locale = core()->getRequestedLocale();
-        $chainIds = array_map(fn (Product $n) => $n->id, $chain);
+        $chainIds = array_map(fn (Product $n): int => $n->id, $chain);
 
         $scoresByProduct = ($channel && $locale)
             ? DB::table('product_completeness')
@@ -1079,7 +1134,7 @@ class ProductController extends Controller
             : collect();
 
         $groupIds = array_values(array_filter(array_map(
-            fn (Product $n) => $n->type === ProductType::VariantGroup->value ? $n->id : null,
+            fn (Product $n): ?int => $n->type === ProductType::VariantGroup->value ? $n->id : null,
             $chain
         )));
 
@@ -1103,9 +1158,10 @@ class ProductController extends Controller
                 ->pluck('aggregate', 'p.parent_id')
             : collect();
 
-        $imageAttributes = $configurable->getImageAttributes();
-        $channelCode = $channel?->code;
-        $localeCode = $locale?->code;
+        $displayImage = app(DisplayImageResolver::class);
+        $imageAttributes = $displayImage->attributes($configurable);
+        $channelCode = $channel?->code ?? core()->getRequestedChannelCode();
+        $localeCode = $locale?->code ?? core()->getRequestedLocaleCode();
 
         $nodes = [];
         $parentId = null;
@@ -1113,7 +1169,7 @@ class ProductController extends Controller
         foreach ($chain as $ancestor) {
             $owned = $ancestor->values['common'] ?? [];
 
-            $imagePath = $ancestor->getProductDisplayImage($channelCode, $localeCode, $imageAttributes);
+            $image = $displayImage->url($ancestor, $channelCode, $localeCode, $imageAttributes);
 
             $isGroup = $ancestor->type === ProductType::VariantGroup->value;
 
@@ -1124,7 +1180,7 @@ class ProductController extends Controller
                 'axisFix'         => array_intersect_key($owned, array_flip($allAxisCodes)),
                 'owned'           => $owned,
                 'sku'             => $ancestor->sku,
-                'image'           => $imagePath ? Storage::url($imagePath) : null,
+                'image'           => $image,
                 'completeness'    => $isGroup ? null : (isset($scoresByProduct[$ancestor->id]) ? (int) $scoresByProduct[$ancestor->id] : null),
                 'variantTotal'    => $isGroup ? (int) ($leafTotals[$ancestor->id] ?? 0) : null,
                 'variantComplete' => $isGroup ? (int) ($leafComplete[$ancestor->id] ?? 0) : null,
@@ -1372,7 +1428,11 @@ class ProductController extends Controller
         session()->flash('success', trans('admin::app.catalog.products.product-copied'));
 
         return new JsonResponse([
-            'redirect_url' => route('admin.catalog.products.edit', $product->id),
+            'redirect_url' => route('admin.catalog.products.edit', array_filter([
+                'id'      => $product->id,
+                'channel' => core()->getRequestedChannelCode(false),
+                'locale'  => core()->getRequestedLocaleCode('locale', false),
+            ])),
         ]);
     }
 

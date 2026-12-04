@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopija-:value',
                     'delete'                  => 'Izbriši',
                     'edit'                    => 'Uredi',
-                    'copy'                    => 'Kopiraj',
+                    'copy'                    => 'Dupliciraj',
                     'disable'                 => 'Onemogući',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Ukloni',
                 'save-btn'   => 'Spremi proizvod',
                 'title'      => 'Uredi proizvod',
+
+                'product-level' => [
+                    'simple'    => 'Jednostavan proizvod',
+                    'model'     => 'Model proizvoda',
+                    'sub-model' => 'Podmodel',
+                    'variant'   => 'Varijanta',
+                ],
                 'categories' => [
                     'title'            => 'Kategorije',
                     'root-not-allowed' => 'Korijensku kategoriju nije moguće dodijeliti proizvodu.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Proizvod uspješno stvoren',
             'delete-failed'                   => 'Brisanje proizvoda nije uspjelo',
             'delete-success'                  => 'Proizvod uspješno obrisan',
-            'product-copied'                  => 'Proizvod uspješno kopiran',
+            'product-copied'                  => 'Proizvod je uspješno dupliciran',
             'saved-inventory-message'         => 'Proizvod uspješno spremljen',
             'update-success'                  => 'Proizvod uspješno ažuriran',
             'unique-validation'               => 'Ova vrijednost je već zauzeta.',
@@ -2725,6 +2732,9 @@ return [
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Jezik',
+                'scope'               => 'Kanal i jezik',
                 'length-of'           => ':length od',
                 'of'                  => 'od',
                 'per-page'            => 'Po stranici',

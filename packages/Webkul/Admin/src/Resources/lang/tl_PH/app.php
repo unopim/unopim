@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopya-:value',
                     'delete'                  => 'Tanggalin',
                     'edit'                    => 'I-edit',
-                    'copy'                    => 'Kopyahin',
+                    'copy'                    => 'I-duplicate',
                     'disable'                 => 'I-disable',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Alisin',
                 'save-btn'   => 'I-save ang produkto',
                 'title'      => 'I-edit ang produkto',
+
+                'product-level' => [
+                    'simple'    => 'Simpleng produkto',
+                    'model'     => 'Modelo ng produkto',
+                    'sub-model' => 'Sub-modelo',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Mga Kategorya',
                     'root-not-allowed' => 'Ang kategoryang ugat ay hindi maaaring italaga sa isang produkto.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Matagumpay na nalikha ang produkto',
             'delete-failed'                   => 'Nabigong tanggalin ang produkto',
             'delete-success'                  => 'Matagumpay na tinanggal ang produkto',
-            'product-copied'                  => 'Matagumpay na kinopya ang produkto',
+            'product-copied'                  => 'Matagumpay na na-duplicate ang produkto',
             'saved-inventory-message'         => 'Matagumpay na na-save ang produkto',
             'update-success'                  => 'Matagumpay na na-update ang produkto',
             'unique-validation'               => 'Ang halagang ito ay ginagamit na.',
@@ -2728,6 +2735,9 @@ return [
                 'copy-failed'                      => 'Nabigo ang pagkopya. Mangyaring kopyahin ang link nang manu-mano.',
             ],
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Wika',
+                'scope'               => 'Channel at wika',
                 'length-of'           => ':length ng',
                 'of'                  => 'of',
                 'per-page'            => 'Bawat Pahina',

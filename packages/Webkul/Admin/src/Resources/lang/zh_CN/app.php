@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => ':value 的副本',
                     'delete'                  => '删除',
                     'edit'                    => '编辑',
-                    'copy'                    => '复制',
+                    'copy'                    => '创建副本',
                     'disable'                 => '禁用',
                     'id'                      => 'ID',
                     'id-value'                => '编号——:id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => '消除',
                 'save-btn'   => '保存产品',
                 'title'      => '编辑产品',
+
+                'product-level' => [
+                    'simple'    => '简单产品',
+                    'model'     => '产品模型',
+                    'sub-model' => '子模型',
+                    'variant'   => '变体',
+                ],
                 'categories' => [
                     'title'            => '类别',
                     'root-not-allowed' => '根类别不能分配给产品。',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => '成功创建的产品',
             'delete-failed'                   => '产品删除失败',
             'delete-success'                  => '产品成功删除',
-            'product-copied'                  => '产品成功复制',
+            'product-copied'                  => '产品副本已创建',
             'saved-inventory-message'         => '产品成功保存',
             'update-success'                  => '产品成功更新',
             'unique-validation'               => '此值已经采用。',
@@ -2728,6 +2735,9 @@ return [
                 'copy-failed'                      => '复制失败。请手动复制链接。',
             ],
             'toolbar' => [
+                'channel'             => '渠道',
+                'locale'              => '语言',
+                'scope'               => '渠道和语言',
                 'length-of'           => ':length 的',
                 'of'                  => '的',
                 'per-page'            => '每页',

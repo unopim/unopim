@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'Copy-of-:value',
                     'delete'                  => 'Menghapus',
                     'edit'                    => 'Edit',
-                    'copy'                    => 'Menyalin',
+                    'copy'                    => 'Duplikat',
                     'disable'                 => 'Cacat',
                     'id'                      => 'Pengenal',
                     'id-value'                => 'Pengenal - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Menghapus',
                 'save-btn'   => 'Simpan produk',
                 'title'      => 'Edit produk',
+
+                'product-level' => [
+                    'simple'    => 'Produk sederhana',
+                    'model'     => 'Model produk',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Varian',
+                ],
                 'categories' => [
                     'title'            => 'Kategori',
                     'root-not-allowed' => 'Kategori induk tidak dapat ditetapkan ke produk.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Produk berhasil dibuat',
             'delete-failed'                   => 'Produk dihapus gagal',
             'delete-success'                  => 'Produk berhasil dihapus',
-            'product-copied'                  => 'Produk disalin dengan sukses',
+            'product-copied'                  => 'Produk berhasil diduplikasi',
             'saved-inventory-message'         => 'Produk disimpan dengan sukses',
             'update-success'                  => 'Produk diperbarui dengan sukses',
             'unique-validation'               => 'Nilai ini sudah diambil.',
@@ -2725,6 +2732,9 @@ return [
                 'copy-failed'                      => 'Penyalinan gagal. Silakan salin tautan secara manual.',
             ],
             'toolbar' => [
+                'channel'             => 'Saluran',
+                'locale'              => 'Bahasa',
+                'scope'               => 'Saluran dan bahasa',
                 'length-of'           => ':length dari',
                 'of'                  => 'dari',
                 'per-page'            => 'Per halaman',

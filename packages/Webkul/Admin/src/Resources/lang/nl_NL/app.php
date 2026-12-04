@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => 'kopie-van-:value',
                     'delete'                  => 'Verwijderen',
                     'edit'                    => 'Bewerken',
-                    'copy'                    => 'Kopiëren',
+                    'copy'                    => 'Dupliceren',
                     'disable'                 => 'Uitschakelen',
                     'id'                      => 'ID',
                     'id-value'                => 'ID: :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Verwijderen',
                 'save-btn'   => 'Product opslaan',
                 'title'      => 'Product bewerken',
+
+                'product-level' => [
+                    'simple'    => 'Eenvoudig product',
+                    'model'     => 'Productmodel',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Categorieën',
                     'root-not-allowed' => 'De hoofdcategorie kan niet aan een product worden toegewezen.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => 'Product succesvol aangemaakt.',
             'delete-failed'                   => 'Product verwijderen mislukt.',
             'delete-success'                  => 'Product succesvol verwijderd.',
-            'product-copied'                  => 'Product succesvol gekopieerd.',
+            'product-copied'                  => 'Product succesvol gedupliceerd',
             'saved-inventory-message'         => 'Product succesvol opgeslagen.',
             'update-success'                  => 'Product succesvol bijgewerkt.',
             'unique-validation'               => 'Deze waarde is al genomen.',
@@ -2728,6 +2735,9 @@ return [
                 'copy-failed'                      => 'Kopiëren mislukt. Kopieer de link handmatig.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanaal',
+                'locale'              => 'Taal',
+                'scope'               => 'Kanaal en taal',
                 'length-of'           => ':length van',
                 'of'                  => 'van',
                 'per-page'            => 'Per pagina',
