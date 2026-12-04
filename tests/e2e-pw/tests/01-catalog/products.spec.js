@@ -306,7 +306,7 @@ test.describe('Simple Product CRUD', () => {
     await selectMultiselect(adminPage, 'attribute_family_id');
     await adminPage.locator('input[name="sku"]').fill(sku);
     await clickSave(adminPage, 'Save Product');
-    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The sku has already been taken.');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU has already been taken.');
     await deleteProductBySku(adminPage, sku);
   });
 
