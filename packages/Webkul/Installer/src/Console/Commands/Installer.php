@@ -845,7 +845,7 @@ class Installer extends Command
             label: 'Input a Password for Administrator',
             required: true,
             validate: fn (string $value): ?string => $this->firstCredentialError('password', $value, AdminCredentialsRequest::passwordRules()),
-            hint: 'Minimum '.((int) config('admin.auth.password_min', 8) ?: 8).' characters',
+            hint: 'Minimum '.AdminCredentialsRequest::passwordMin().' characters',
         );
 
         $password = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 10]);
