@@ -171,7 +171,7 @@ class ApiKeysController extends Controller
     }
 
     /**
-     * Generate a new OAuth client for a live integration owned by an API user.
+     * Generate the OAuth client of a live integration owned by an API user that has none yet.
      */
     public function generateKey(GenerateKeyRequest $request): JsonResponse
     {
@@ -182,6 +182,8 @@ class ApiKeysController extends Controller
         $apiKey = $this->findLiveIntegrationOrFail($request->integer('apiId'));
 
         abort_unless($apiKey->admins?->isApiUser(), 404);
+
+        abort_if(filled($apiKey->oauth_client_id), 409);
 
         $client = $this->generateClientIdAndSecretKey($apiKey->admin_id, $apiKey->name);
 

@@ -149,16 +149,16 @@ it('refuses to regenerate the robot password of a deleted integration', function
     expect($apiKey->admins->fresh()->password)->toBe($passwordHash);
 });
 
-it('still generates a new client for a live api user integration', function (): void {
+it('refuses to generate a second client for an integration that already has one', function (): void {
     $client = regenerateSecretIntegrationClient('api');
     $apiKey = Apikey::where('oauth_client_id', $client->getKey())->sole();
+    $clientCount = Client::count();
 
-    $response = $this->post(route('admin.configuration.integrations.generate_key'), ['name' => $apiKey->name, 'apiId' => $apiKey->id]);
+    $this->post(route('admin.configuration.integrations.generate_key'), ['name' => $apiKey->name, 'apiId' => $apiKey->id])
+        ->assertStatus(409);
 
-    $response->assertOk();
-
-    expect($apiKey->fresh()->oauth_client_id)->toBe($response->json('client_id'))
-        ->and($response->json('client_id'))->not->toBe($client->getKey());
+    expect($apiKey->fresh()->oauth_client_id)->toBe($client->getKey())
+        ->and(Client::count())->toBe($clientCount);
 });
 
 it('refuses to open or update a deleted integration', function (): void {
