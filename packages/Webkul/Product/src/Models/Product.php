@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Shetabit\Visitor\Traits\Visitable;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Attribute\Models\AttributeProxy;
@@ -29,6 +28,7 @@ use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Database\Factories\ProductFactory;
 use Webkul\Product\Presenters\ProductValuesPresenter;
+use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Type\AbstractType;
 
 #[Fillable([
@@ -43,16 +43,6 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 {
     use HasFactory, Visitable;
     use HistoryTrait;
-
-    /**
-     * Deepest variant level below a product model.
-     */
-    protected const MAX_VARIANT_DEPTH = 3;
-
-    /**
-     * Number of variants read per query while looking for a display image.
-     */
-    protected const VARIANT_CHUNK_SIZE = 100;
 
     protected $historyTags = ['product'];
 
@@ -317,8 +307,10 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Return the first image path found on the product's variants, read one variant level at a
-     * time; the depth cap also stops a corrupt parent_id cycle.
+     * Return the first image attribute path found on the product's variants.
+     *
+     * Reads variants through ProductDisplayImage::firstVariant(), so it shares that walk's depth
+     * cap, scan limit and cycle guard. Only image attributes count, since callers expect a storage path.
      */
     public function getVariantDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
@@ -332,48 +324,30 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
         $currentLocaleCode ??= core()->getRequestedLocaleCode();
 
-        $visited = [(int) $this->id => true];
-
-        $parentIds = [(int) $this->id];
-
-        for ($depth = 1; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== []; $depth++) {
-            $childIds = [];
-
-            $variants = $this->newQuery()
-                ->select(['id', 'parent_id', 'values'])
-                ->whereIn('parent_id', $parentIds)
-                ->lazyById(self::VARIANT_CHUNK_SIZE);
-
-            foreach ($variants as $variant) {
-                if (isset($visited[(int) $variant->id])) {
-                    continue;
+        return app(ProductDisplayImage::class)->firstVariant($this, function (self $variant) use ($imageAttributes, $currentChannelCode, $currentLocaleCode): ?string {
+            foreach ($imageAttributes as $attribute) {
+                if ($image = $attribute->getValueFromProductValues($variant->values ?? [], $currentChannelCode, $currentLocaleCode)) {
+                    return $image;
                 }
-
-                $visited[(int) $variant->id] = true;
-
-                foreach ($imageAttributes as $attribute) {
-                    if ($image = $attribute->getValueFromProductValues($variant->values ?? [], $currentChannelCode, $currentLocaleCode)) {
-                        return $image;
-                    }
-                }
-
-                $childIds[] = (int) $variant->id;
             }
 
-            $parentIds = $childIds;
-        }
-
-        return null;
+            return null;
+        });
     }
 
     /**
-     * Normalize product data with product image displaye url
+     * Normalize product data with the URL of the image that stands for the product.
+     *
+     * The image is picked by ProductDisplayImage, as on the product edit page header; $imageAttributes
+     * is kept for existing callers and no longer narrows the pick to image attributes.
      */
     public function normalizeWithImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): array
     {
-        $image = $this->getProductDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
-
-        $image = $image ? Storage::url($image) : null;
+        $image = app(ProductDisplayImage::class)->url(
+            $this,
+            $currentChannelCode ?? core()->getRequestedChannelCode(),
+            $currentLocaleCode ?? core()->getRequestedLocaleCode(),
+        );
 
         return [
             'id'              => $this->id,

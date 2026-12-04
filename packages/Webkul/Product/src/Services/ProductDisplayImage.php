@@ -4,6 +4,7 @@ namespace Webkul\Product\Services;
 
 use Illuminate\Support\Collection;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Core\RequestMemo;
 use Webkul\Product\Contracts\DisplayImageSource;
 use Webkul\Product\Contracts\PreloadsDisplayImages;
 use Webkul\Product\Contracts\VariantValueResolver;
@@ -36,6 +37,8 @@ class ProductDisplayImage
     /**
      * Return the display image attributes of the product's family, most preferred first.
      *
+     * Memoised per family for the request, so lists that resolve an image per product query them once.
+     *
      * @return Collection<int, Attribute>
      */
     public function attributes(Product $product): Collection
@@ -48,7 +51,15 @@ class ProductDisplayImage
 
         $types = array_keys($sources);
 
-        return $product->attribute_family->customAttributes()
+        $memo = app(RequestMemo::class);
+
+        $memoKey = 'product_display_image.attributes.'.$product->attribute_family_id.'.'.implode(',', $types);
+
+        if ($memo->has($memoKey)) {
+            return $memo->get($memoKey);
+        }
+
+        $attributes = $product->attribute_family->customAttributes()
             ->whereIn('attributes.type', $types)
             ->orderBy('attribute_family_group_mappings.position')
             ->orderBy('attribute_group_mappings.position')
@@ -57,6 +68,10 @@ class ProductDisplayImage
             ->unique('id')
             ->sortBy(fn (Attribute $attribute): int => array_search($attribute->type, $types, true))
             ->values();
+
+        $memo->set($memoKey, $attributes);
+
+        return $attributes;
     }
 
     /**
@@ -111,29 +126,59 @@ class ProductDisplayImage
 
         $resolvers = $this->resolvers();
 
+        return $this->firstVariant(
+            $product,
+            fn (Product $variant): ?string => collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes, $resolvers))->pluck('url')->filter()->first() ?: null,
+            function (Collection $variants) use ($channel, $locale, $attributes, $resolvers): void {
+                $this->preload($variants, $channel, $locale, $attributes, $resolvers);
+            },
+        );
+    }
+
+    /**
+     * Return the first non-null result of $find over the product's variants.
+     *
+     * Variants are read one level at a time in chunks of ids, parent ids and values only. The walk
+     * stops at the first result, after MAX_VARIANT_DEPTH levels (which also ends a corrupt parent_id
+     * cycle) or after VARIANT_SCAN_LIMIT variants. $beforeChunk sees each chunk before $find does.
+     *
+     * @template TResult
+     *
+     * @param  callable(Product): (TResult|null)  $find
+     * @param  (callable(Collection<int, Product>): void)|null  $beforeChunk
+     * @return TResult|null
+     */
+    public function firstVariant(Product $product, callable $find, ?callable $beforeChunk = null): mixed
+    {
+        if (! $product->id) {
+            return null;
+        }
+
         $visited = [(int) $product->id => true];
 
         $parentIds = [(int) $product->id];
 
-        $url = null;
+        $found = null;
 
-        for ($depth = 1; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== [] && $url === null && count($visited) <= self::VARIANT_SCAN_LIMIT; $depth++) {
+        for ($depth = 1; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== [] && $found === null && count($visited) <= self::VARIANT_SCAN_LIMIT; $depth++) {
             $childIds = [];
 
             $product->newQuery()
                 ->select(['id', 'parent_id', 'values'])
                 ->whereIn('parent_id', $parentIds)
-                ->chunkById(self::VARIANT_CHUNK_SIZE, function (Collection $variants) use (&$url, &$visited, &$childIds, $resolvers, $attributes, $channel, $locale): bool {
+                ->chunkById(self::VARIANT_CHUNK_SIZE, function (Collection $variants) use (&$found, &$visited, &$childIds, $find, $beforeChunk): bool {
                     $variants = $variants->reject(fn (Product $variant): bool => isset($visited[(int) $variant->id]));
 
-                    $this->preload($variants, $channel, $locale, $attributes, $resolvers);
+                    if ($beforeChunk) {
+                        $beforeChunk($variants);
+                    }
 
                     foreach ($variants as $variant) {
                         $visited[(int) $variant->id] = true;
 
-                        $url = collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes, $resolvers))->pluck('url')->filter()->first();
+                        $found = $find($variant);
 
-                        if ($url) {
+                        if ($found !== null) {
                             return false;
                         }
 
@@ -146,7 +191,7 @@ class ProductDisplayImage
             $parentIds = $childIds;
         }
 
-        return $url ?: null;
+        return $found;
     }
 
     /**
