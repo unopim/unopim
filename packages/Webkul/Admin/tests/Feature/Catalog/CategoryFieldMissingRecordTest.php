@@ -84,17 +84,17 @@ it('redirects to the category fields listing with an error when editing a field 
         ->assertSessionHas('error', trans('admin::app.catalog.category_fields.record-not-found'));
 });
 
-it('redirects to the category fields listing with an error when updating a field deleted in another tab', function (): void {
+it('returns a not found error when saving the edit form of a field deleted in another tab', function (): void {
     $this->deleteJson(route('admin.catalog.category_fields.delete', $this->categoryField->id))->assertOk();
 
-    $this->put(route('admin.catalog.category_fields.update', $this->categoryField->id), [
+    $this->putJson(route('admin.catalog.category_fields.update', $this->categoryField->id), [
         'code'    => 'qa_stale_cf',
         'type'    => 'text',
         'status'  => 1,
         'section' => 'left',
     ])
-        ->assertRedirect(route('admin.catalog.category_fields.index'))
-        ->assertSessionHas('error', trans('admin::app.catalog.category_fields.record-not-found'));
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('admin::app.catalog.category_fields.record-not-found'));
 
     $this->assertDatabaseMissing($this->getFullTableName(CategoryField::class), ['code' => 'qa_stale_cf']);
 });
