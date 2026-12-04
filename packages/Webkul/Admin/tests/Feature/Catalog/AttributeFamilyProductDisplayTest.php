@@ -315,7 +315,21 @@ it('keeps vue from reading template syntax in a product title', function (): voi
 
     $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
 
-    expect($content)->toContain('<span v-pre>{{ 7 * 7 }}</span>');
+    $document = new DOMDocument;
+
+    $previous = libxml_use_internal_errors(true);
+
+    $document->loadHTML($content);
+
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+
+    $compiledText = (new DOMXPath($document))->query(
+        "//text()[contains(., '{{ 7 * 7 }}')][not(ancestor::*[@v-pre])][not(ancestor::script[not(@type='text/x-template')])]"
+    );
+
+    expect($content)->toContain('<span v-pre>{{ 7 * 7 }}</span>')
+        ->and($compiledText->length)->toBe(0);
 });
 
 it('keeps the plain sku heading for a family without a title attribute', function (): void {
