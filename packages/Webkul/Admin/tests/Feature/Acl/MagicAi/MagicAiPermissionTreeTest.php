@@ -79,15 +79,48 @@ it('backfills the new create permissions for roles that could already do those a
         ->not->toContain('ai-agent.prompt.create');
 });
 
-it('strips the hidden Magic AI permissions from custom roles and leaves the visible ones', function (): void {
+it('keeps the hidden Magic AI permissions on custom roles that already hold them', function (): void {
+    $permissions = ['ai-agent', 'ai-agent.generate', 'ai-agent.execute', 'ai-agent.credentials', 'ai-agent.agents', 'ai-agent.dashboard', 'ai-agent.prompt', 'catalog'];
+
     $role = Role::factory()->create([
         'permission_type' => 'custom',
-        'permissions'     => ['ai-agent', 'ai-agent.generate', 'ai-agent.execute', 'ai-agent.credentials', 'ai-agent.agents', 'ai-agent.dashboard', 'ai-agent.prompt', 'catalog'],
+        'permissions'     => $permissions,
     ]);
 
     (include base_path('packages/Webkul/User/src/Database/Migrations/2026_11_18_120000_add_magic_ai_create_edit_delete_permissions.php'))->up();
 
-    expect($role->fresh()->permissions)->toBe(['ai-agent', 'ai-agent.prompt', 'catalog']);
+    expect($role->fresh()->permissions)->toBe($permissions);
+});
+
+it('still opens the agents page for a custom role that held the hidden agents permission before the upgrade', function (): void {
+    $this->loginWithPermissions('custom', ['ai-agent', 'ai-agent.agents']);
+
+    (include base_path('packages/Webkul/User/src/Database/Migrations/2026_11_18_120000_add_magic_ai_create_edit_delete_permissions.php'))->up();
+
+    expect($this->get(route('ai-agent.agents.index'))->status())->not->toBe(403);
+});
+
+it('carries the stored hidden Magic AI permissions over when the role form is saved', function (): void {
+    $this->loginWithPermissions('all');
+
+    $role = Role::factory()->create([
+        'permission_type' => 'custom',
+        'permissions'     => ['ai-agent', 'ai-agent.generate', 'ai-agent.agents', 'ai-agent.prompt'],
+    ]);
+
+    $this->put(route('admin.settings.roles.update', $role->id), [
+        'name'            => $role->name,
+        'description'     => 'Updated',
+        'permission_type' => 'custom',
+        'permissions'     => ['ai-agent', 'ai-agent.prompt', 'ai-agent.execute'],
+    ])->assertRedirect();
+
+    $stored = $role->fresh()->permissions;
+
+    expect($stored)->toContain('ai-agent.generate')
+        ->toContain('ai-agent.agents')
+        ->toContain('ai-agent.prompt')
+        ->not->toContain('ai-agent.execute');
 });
 
 it('offers only platforms, settings, prompts and system prompts as Magic AI permission checkboxes', function (): void {

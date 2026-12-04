@@ -23,6 +23,13 @@ class Tree
     public array $alternateRoles = [];
 
     /**
+     * Keys of ACL items flagged `hidden`, which no role form offers.
+     *
+     * @var list<string>
+     */
+    public array $hiddenKeys = [];
+
+    /**
      * Contains current item route
      *
      * @var string
@@ -66,7 +73,7 @@ class Tree
      *
      * An ACL item flagged `hidden` still guards its routes, but is not offered as an assignable
      * permission checkbox, so no role form can grant it. Custom roles that stored the key before it
-     * was hidden would keep passing its routes, which is why a migration strips it from them.
+     * was hidden keep it and keep passing its routes.
      *
      * @param  array<string, mixed>  $item
      */
@@ -97,6 +104,8 @@ class Tree
             }
 
             if (! empty($item['hidden'])) {
+                $this->hiddenKeys[] = $item['key'];
+
                 return;
             }
         }

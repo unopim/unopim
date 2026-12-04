@@ -5,8 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Backfill: Magic AI prompts and system prompts gained their own create / edit / delete
- * permissions. Roles that could already perform those actions keep them, and the Magic AI
- * permissions that are no longer assignable are removed from custom roles.
+ * permissions. Roles that could already perform those actions keep them; no existing permission is removed.
  *
  * The keys are plain strings, so the migration also runs on installs without the AiAgent package.
  */
@@ -18,20 +17,11 @@ return new class extends Migration
         'ai-agent.system-prompt.create' => 'ai-agent.system-prompt.edit',
     ];
 
-    /** Permissions that are hidden from the role form now; only full-access roles pass them. */
-    private const HIDDEN = [
-        'ai-agent.generate',
-        'ai-agent.execute',
-        'ai-agent.credentials',
-        'ai-agent.agents',
-        'ai-agent.dashboard',
-    ];
-
-    /** Grant each new create permission to the custom roles holding the edit one, and strip the hidden keys. */
+    /** Grant each new create permission to the custom roles holding the edit one. */
     public function up(): void
     {
         $this->eachCustomRole(function (object $role, array $permissions): void {
-            $updated = array_values(array_diff($permissions, self::HIDDEN));
+            $updated = $permissions;
 
             foreach (self::GRANTS as $granted => $required) {
                 if (in_array($required, $permissions, true) && ! in_array($granted, $updated, true)) {
