@@ -38,6 +38,21 @@ it('returns a not found error when updating an attribute deleted in another tab 
     $this->assertDatabaseMissing($this->getFullTableName(Attribute::class), ['id' => $this->attribute->id]);
 });
 
+it('redirects to the attributes listing with an error when saving a select attribute deleted in another tab', function (): void {
+    $select = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'text']);
+
+    $this->deleteJson(route('admin.catalog.attributes.delete', $select->id))->assertOk();
+
+    $this->put(route('admin.catalog.attributes.update', $select->id), [
+        'code'        => $select->code,
+        'type'        => 'select',
+        'swatch_type' => 'text',
+    ])
+        ->assertRedirect(route('admin.catalog.attributes.index'))
+        ->assertSessionHas('error', trans('admin::app.catalog.attributes.record-not-found'))
+        ->assertSessionDoesntHaveErrors();
+});
+
 it('redirects to the attributes listing with an error when editing an attribute deleted in another tab', function (): void {
     $this->get(route('admin.catalog.attributes.edit', $this->attribute->id))
         ->assertRedirect(route('admin.catalog.attributes.index'))

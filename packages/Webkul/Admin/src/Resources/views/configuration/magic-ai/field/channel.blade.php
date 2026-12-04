@@ -83,6 +83,10 @@
                     }
                 },
                 emitChangeEvent(value) {
+                    if (typeof value !== 'string') {
+                        return;
+                    }
+
                     this.$emitter.emit('config-channel-changed', {
                         value: value
                     });

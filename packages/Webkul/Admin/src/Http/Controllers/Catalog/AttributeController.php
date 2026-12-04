@@ -10,13 +10,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AttributeDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
-use Webkul\Attribute\Rules\NotSupportedAttributes;
-use Webkul\Attribute\Rules\SwatchTypes;
 use Webkul\Core\Repositories\LocaleRepository;
-use Webkul\Core\Rules\Code;
 use Webkul\Product\Repositories\ProductRepository;
 
 class AttributeController extends Controller
@@ -67,19 +65,9 @@ class AttributeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse
+    public function store(AttributeForm $request): RedirectResponse
     {
-        $this->validate(request(), [
-            'code'        => ['required', 'unique:attributes,code', new Code, new NotSupportedAttributes],
-            'type'        => 'required',
-            'swatch_type' => [
-                'required_if:type,select,multiselect',
-                'prohibited_unless:type,select,multiselect',
-                new SwatchTypes,
-            ],
-        ]);
-
-        $requestData = request()->all();
+        $requestData = $request->all();
 
         if (($requestData['validation'] ?? null) === 'none') {
             $requestData['validation'] = null;
@@ -127,23 +115,25 @@ class AttributeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): JsonResponse|RedirectResponse
+    public function update(AttributeForm $request, int $id): JsonResponse|RedirectResponse
     {
-        if (! $this->attributeRepository->find($id)) {
+        $attribute = $this->attributeRepository->find($id);
+
+        if (! $attribute) {
             return $this->attributeNotFound();
         }
 
-        $this->validate(request(), [
-            'code'        => ['required', 'unique:attributes,code,'.$id, new Code],
-            'type'        => 'required',
-            'swatch_type' => [
-                'required_if:type,select,multiselect',
-                'prohibited_unless:type,select,multiselect',
-                new SwatchTypes,
-            ],
-        ]);
+        $immutable = ['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique'];
 
-        $requestData = request()->except(['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique']);
+        if (! in_array($attribute->type, ['select', 'multiselect'], true) || $attribute->swatch_type) {
+            $immutable[] = 'swatch_type';
+        }
+
+        $requestData = $request->except($immutable);
+
+        if (($requestData['validation'] ?? null) === 'none') {
+            $requestData['validation'] = null;
+        }
 
         if (empty($requestData['ai_translate'])) {
             $requestData['ai_translate'] = self::AI_TRANSLATE_DISABLED;
