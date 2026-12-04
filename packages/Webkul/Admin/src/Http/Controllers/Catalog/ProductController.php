@@ -171,6 +171,8 @@ class ProductController extends Controller
             'type'                => 'required',
             'attribute_family_id' => 'required',
             'sku'                 => ['required', 'unique:products,sku', new Sku],
+        ], [], [
+            'sku' => ProductTypeHelper::identifierLabel(request()->string('type')->toString()),
         ]);
 
         $data = request()->only([

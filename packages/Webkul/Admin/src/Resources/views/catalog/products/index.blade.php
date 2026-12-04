@@ -110,7 +110,7 @@
                                                 $types[] = [
                                                     'id'               => $id,
                                                     'label'            => trans($type['name']),
-                                                    'identifier_label' => trans($type['identifier_label'] ?? 'admin::app.catalog.products.index.create.sku'),
+                                                    'identifier_label' => \Webkul\Product\Helpers\ProductType::identifierLabel($id),
                                                 ];
                                             }
                                         @endphp
@@ -244,7 +244,7 @@
 
                 computed: {
                     identifierLabel() {
-                        return this.identifierLabels[this.type] ?? @json(trans('admin::app.catalog.products.index.create.sku'));
+                        return this.identifierLabels[this.type] ?? @json(\Webkul\Product\Helpers\ProductType::identifierLabel(null));
                     },
                 },
 

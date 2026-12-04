@@ -17,6 +17,7 @@ return [
 
     'identifier' => [
         'code' => '코드',
+        'sku'  => 'SKU',
     ],
 
     'type'     => [
