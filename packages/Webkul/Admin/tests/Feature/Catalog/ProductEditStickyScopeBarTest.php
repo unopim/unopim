@@ -3,7 +3,7 @@
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 
-it('keeps the channel and locale bar and the side rail sticky on the product edit page', function () {
+it('keeps the channel and locale bar and the side rail sticky on the product edit page', function (): void {
     $this->loginAsAdmin();
 
     $product = Product::factory()->create(['type' => ProductType::Simple->value]);
@@ -20,13 +20,13 @@ it('keeps the channel and locale bar and the side rail sticky on the product edi
         ->and($content)->toContain('top-[var(--product-group-top,0px)]');
 });
 
-it('leaves the side rail unsticky unless a page asks for it', function () {
+it('leaves the side rail unsticky unless a page asks for it', function (): void {
     $html = (string) $this->blade('<x-admin::layouts.side-rail />');
 
     expect($html)->toContain(':sticky="false"');
 });
 
-it('offers duplicate and delete in the product edit more menu', function () {
+it('offers duplicate and delete in the product edit more menu', function (): void {
     $this->loginAsAdmin();
 
     $product = Product::factory()->simple()->create();
@@ -38,7 +38,7 @@ it('offers duplicate and delete in the product edit more menu', function () {
         ->and($content)->toContain(route('admin.catalog.products.delete', $product->id));
 });
 
-it('keeps the channel and locale when a product is duplicated from its edit page', function () {
+it('keeps the channel and locale when a product is duplicated from its edit page', function (): void {
     $this->loginAsAdmin();
 
     $product = seedRequiredProductValues(Product::factory()->simple()->create());

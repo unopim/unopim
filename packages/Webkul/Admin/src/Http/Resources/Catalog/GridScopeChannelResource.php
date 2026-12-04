@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Resources\Catalog;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Webkul\Core\Contracts\Locale;
 
 class GridScopeChannelResource extends JsonResource
 {
@@ -17,7 +18,7 @@ class GridScopeChannelResource extends JsonResource
         return [
             'code'    => $this->code,
             'name'    => $this->name ?: "[{$this->code}]",
-            'locales' => $this->locales->sortBy('name')->map(fn ($locale): array => [
+            'locales' => $this->locales->sortBy('name')->map(fn (Locale $locale): array => [
                 'code' => $locale->code,
                 'name' => $locale->name,
             ])->values()->all(),
