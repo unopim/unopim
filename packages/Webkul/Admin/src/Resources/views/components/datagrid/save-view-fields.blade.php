@@ -6,19 +6,17 @@
     $save = $drawer ? 'saveViewFromDrawer()' : 'saveView()';
 @endphp
 
-<input
-    aria-label="@lang('admin::app.components.datagrid.filters.saved-filters.name')"
-    type="text"
-    data-{{ $prefix }}view-name
-    @class([
-        'w-full rounded-md border bg-white px-3 py-1.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 focus:outline-none dark:border-cherry-800 dark:text-gray-300 dark:hover:border-gray-400',
-        'dark:bg-cherry-900' => $drawer,
-        'dark:bg-cherry-800' => ! $drawer,
-    ])
-    placeholder="@lang('admin::app.components.datagrid.filters.saved-filters.name')"
-    v-model="viewName"
-    @keyup.enter="{{ $save }}"
-/>
+<x-admin::form.control-group class="!mb-0">
+    <x-admin::form.control-group.control
+        type="text"
+        :name="$prefix.'view_name'"
+        v-model="viewName"
+        :aria-label="trans('admin::app.components.datagrid.filters.saved-filters.name')"
+        :placeholder="trans('admin::app.components.datagrid.filters.saved-filters.name')"
+        @keyup.enter="{{ $save }}"
+        {{ $attributes->only([])->merge(['data-'.$prefix.'view-name' => '']) }}
+    />
+</x-admin::form.control-group>
 
 <x-admin::form.control-group class="!mb-0 flex items-center gap-2">
     <x-admin::form.control-group.control
@@ -31,12 +29,12 @@
         @change="viewShared = $event.target.checked"
     />
 
-    <label
-        class="cursor-pointer text-xs font-medium text-gray-600 dark:text-gray-300"
-        for="{{ $shareId }}"
+    <x-admin::form.control-group.label
+        class="!mb-0 cursor-pointer !text-gray-600 dark:!text-gray-300"
+        :for="$shareId"
     >
         @lang('admin::app.components.datagrid.filters.saved-filters.share')
-    </label>
+    </x-admin::form.control-group.label>
 </x-admin::form.control-group>
 
 <button
