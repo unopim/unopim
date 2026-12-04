@@ -831,6 +831,7 @@ return [
             'user-define-error'     => 'Nie można usunąć grupy atrybutów systemowych',
             'attribute-group-error' => 'Grupa jest używana w rodzinach.',
             'not-found'             => 'Grupa atrybutów o kodzie ":code" nie została znaleziona',
+            'group-not-found'       => 'Nie znaleziono grupy atrybutów.',
         ],
         'categories' => [
             'index' => [
@@ -1338,6 +1339,8 @@ return [
             'update-success'                  => 'Rodzina została zaktualizowana.',
             'user-define-error'               => 'Nie możesz usunąć rodziny atrybutów systemowych.',
             'not-found'                       => 'Rodzina atrybutów o kodzie ":code" nie została znaleziona.',
+            'family-not-found'                => 'Nie znaleziono rodziny atrybutów.',
+            'variant-structure-not-found'     => 'Nie znaleziono struktury wariantów.',
             'can-not-update-variant-options'  => 'Nie można zaktualizować opcji konfiguracji, ponieważ ta rodzina ma już warianty produktów.',
             'variant-axis-attribute-required' => 'Atrybutu ":attributes" nie można usunąć, ponieważ jest używany jako oś wariantu w tej rodzinie.',
         ],
@@ -2726,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Musisz wybrać akcję masową.',
                 'link-copied'                      => 'Link skopiowany do schowka.',
                 'copy-failed'                      => 'Kopiowanie nie powiodło się. Skopiuj link ręcznie.',
+                'action-failed'                    => 'Nie udało się wykonać akcji. Spróbuj ponownie.',
             ],
             'toolbar' => [
                 'length-of'           => ':length z',

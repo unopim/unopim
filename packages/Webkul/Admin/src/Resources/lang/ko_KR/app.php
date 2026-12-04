@@ -831,6 +831,7 @@ return [
             'user-define-error'     => '시스템 속성 그룹을 삭제할 수 없습니다.',
             'attribute-group-error' => '그룹이 패밀리에서 사용되고 있습니다.',
             'not-found'             => '"코드":code" 속성 그룹을 찾을 수 없습니다.',
+            'group-not-found'       => '속성 그룹을 찾을 수 없습니다.',
         ],
         'categories' => [
             'index' => [
@@ -1338,6 +1339,8 @@ return [
             'update-success'                  => '가족이 성공적으로 업데이트되었습니다.',
             'user-define-error'               => '시스템 속성 가족은 삭제할 수 없습니다.',
             'not-found'                       => '코드 ":code"에 해당하는 속성 그룹을 찾을 수 없습니다.',
+            'family-not-found'                => '속성 패밀리를 찾을 수 없습니다.',
+            'variant-structure-not-found'     => '변형 구조를 찾을 수 없습니다.',
             'can-not-update-variant-options'  => '이 가족에는 이미 제품 변형이 있어 구성 옵션을 업데이트할 수 없습니다.',
             'variant-axis-attribute-required' => '":attributes" 속성은 이 패밀리의 variant 축으로 사용 중이므로 제거할 수 없습니다.',
         ],
@@ -2726,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => '대량 작업을 선택해야 합니다.',
                 'link-copied'                      => '링크가 클립보드에 복사되었습니다.',
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
+                'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도해 주세요.',
             ],
             'toolbar' => [
                 'length-of'           => ':length',

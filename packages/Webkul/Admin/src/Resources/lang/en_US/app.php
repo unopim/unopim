@@ -884,6 +884,7 @@ return [
             'user-define-error'     => 'Can not delete system Attribute Group',
             'attribute-group-error' => 'group is used in families.',
             'not-found'             => 'Attribute group with code ":code" could not be found',
+            'group-not-found'       => 'Attribute group not found.',
         ],
 
         'categories' => [
@@ -1411,6 +1412,8 @@ return [
             'update-success'                  => 'Family updated successfully.',
             'user-define-error'               => 'Can not delete system Attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
+            'family-not-found'                => 'Attribute family not found.',
+            'variant-structure-not-found'     => 'Variant structure not found.',
             'can-not-update-variant-options'  => 'Can not update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],
@@ -2882,6 +2885,7 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
 
             'toolbar' => [

@@ -831,6 +831,7 @@ return [
             'user-define-error'     => 'Você não pode excluir grupos de atributos do sistema',
             'attribute-group-error' => 'Grupo está sendo usado nas famílias.',
             'not-found'             => 'Grupo de atributos com código ":code" não encontrado',
+            'group-not-found'       => 'Grupo de atributos não encontrado.',
         ],
         'categories' => [
             'index' => [
@@ -1338,6 +1339,8 @@ return [
             'update-success'                  => 'Família atualizada com sucesso.',
             'user-define-error'               => 'Você não pode excluir uma família de atributos do sistema.',
             'not-found'                       => 'Família de atributos com o código ":code" não encontrada.',
+            'family-not-found'                => 'Família de atributos não encontrada.',
+            'variant-structure-not-found'     => 'Estrutura de variantes não encontrada.',
             'can-not-update-variant-options'  => 'Não é possível atualizar as opções de configuração, pois esta família já possui variantes de produtos.',
             'variant-axis-attribute-required' => 'O atributo ":attributes" não pode ser removido porque é usado como eixo de variação nesta família.',
         ],
@@ -2726,6 +2729,7 @@ return [
                 'must-select-a-mass-action'        => 'Você deve selecionar uma ação em massa.',
                 'link-copied'                      => 'Link copiado para a área de transferência.',
                 'copy-failed'                      => 'Falha ao copiar. Por favor, copie o link manualmente.',
+                'action-failed'                    => 'Não foi possível concluir a ação. Por favor, tente novamente.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

@@ -720,6 +720,7 @@
                                         this.toggleGroup(firstGroup);
                                     }
                                 })
+                                .catch(error => this.showRequestError(error))
                                 .finally(() => {
                                     this.isSearchingAssigned = false;
                                 });
@@ -764,12 +765,25 @@
 
                                         return group;
                                     })
+                                    .catch(error => {
+                                        this.showRequestError(error);
+
+                                        return group;
+                                    })
                                     .finally(() => {
                                         group.attributesRequest = null;
                                     });
                             }
 
                             return group.attributesRequest;
+                        },
+
+                        showRequestError(error) {
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('admin::app.components.datagrid.index.action-failed')),
+                            });
                         },
 
                         getVisibleGroupAttributes(group) {

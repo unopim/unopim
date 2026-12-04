@@ -1581,7 +1581,15 @@
                                             this.get();
                                         })
                                         .catch((error) => {
-                                            this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                                            this.$emitter.emit('add-flash', {
+                                                type: 'error',
+                                                message: error.response?.data?.message
+                                                    || @json(trans('admin::app.components.datagrid.index.action-failed')),
+                                            });
+
+                                            if (error.response?.status === 404) {
+                                                this.get();
+                                            }
                                         });
                                 }
                             });

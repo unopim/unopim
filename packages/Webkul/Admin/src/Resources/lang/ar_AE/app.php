@@ -830,6 +830,7 @@ return [
             'user-define-error'     => 'لا يمكن حذف مجموعة سمة النظام',
             'attribute-group-error' => 'يتم استخدام المجموعة في العائلات.',
             'not-found'             => 'لم يتم العثور على مجموعة السمات برمز ":code"',
+            'group-not-found'       => 'مجموعة السمات غير موجودة.',
         ],
         'categories' => [
             'index' => [
@@ -1337,6 +1338,8 @@ return [
             'update-success'                  => 'تحديث الأسرة بنجاح.',
             'user-define-error'               => 'لا يمكن حذف عائلة سمة النظام',
             'not-found'                       => 'لم يتم العثور على عائلة السمات برمز ":code"',
+            'family-not-found'                => 'عائلة السمات غير موجودة.',
+            'variant-structure-not-found'     => 'هيكل المتغيرات غير موجود.',
             'can-not-update-variant-options'  => 'لا يمكن تحديث الخيارات القابلة للتكوين لأن هذه العائلة لديها بالفعل منتجات متغيرة.',
             'variant-axis-attribute-required' => 'لا يمكن إزالة السمة/السمات ":attributes" لأنها مستخدمة كمحور متغير في هذه العائلة.',
         ],
@@ -2723,6 +2726,7 @@ return [
                 'must-select-a-mass-action'        => 'يجب عليك تحديد إجراء جماعي.',
                 'link-copied'                      => 'تم نسخ الرابط إلى الحافظة.',
                 'copy-failed'                      => 'فشل النسخ. يرجى نسخ الرابط يدويًا.',
+                'action-failed'                    => 'تعذر إكمال الإجراء. يرجى المحاولة مرة أخرى.',
             ],
             'toolbar' => [
                 'length-of'           => ':length من',
