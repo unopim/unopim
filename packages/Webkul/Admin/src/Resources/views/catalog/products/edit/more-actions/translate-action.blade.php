@@ -43,6 +43,7 @@
                     ref="translationModal"
                     clip
                     @toggle="handleToggle"
+                    @close="closeMoreActions"
                 >
                     <x-slot:header class="!px-6 !py-4">
                         <p class="flex items-center text-lg font-bold text-gray-800 dark:text-white">
@@ -466,6 +467,9 @@
     <script type="module">
         app.component('v-translate-attribute', {
             template: '#v-translate-attribute-template',
+            inject: {
+                closeMoreActions: { default: () => () => {} },
+            },
             props: [
                 'channelValue',
                 'localeValue',
@@ -901,6 +905,8 @@
                 handleToggle(params) {
                     if (false === params?.isActive) {
                         this.currentStep = 1;
+
+                        this.closeMoreActions();
                     }
                 }
             },

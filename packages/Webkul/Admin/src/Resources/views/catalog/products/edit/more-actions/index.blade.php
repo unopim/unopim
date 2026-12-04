@@ -40,6 +40,11 @@
     <script type="module">
         app.component('v-custom-dropdown', {
             template: '#v-custom-dropdown-template',
+            provide() {
+                return {
+                    closeMoreActions: () => this.hideMenu(),
+                };
+            },
             data() {
                 return {
                     isOpen: false,
