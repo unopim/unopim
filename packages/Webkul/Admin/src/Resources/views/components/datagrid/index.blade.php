@@ -533,6 +533,10 @@
 
                             this.available.meta = meta;
 
+                            if (meta?.per_page && this.applied.pagination.perPage != meta.per_page) {
+                                this.applied.pagination.perPage = meta.per_page;
+                            }
+
                             this.available.searchPlaceholder = search_placeholder;
 
                             const declaredFilters = this.available.meta?.default_filters;

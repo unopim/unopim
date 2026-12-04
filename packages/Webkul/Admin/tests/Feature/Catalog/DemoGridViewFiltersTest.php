@@ -24,7 +24,8 @@ it('applies every seeded product grid view without a filter error', function () 
     expect($views)->not->toBeEmpty();
 
     foreach ($views as $name => $payload) {
-        $filters = json_decode($payload, true, 512, JSON_THROW_ON_ERROR)['filters'] ?? [];
+        $view = json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
+        $filters = $view['filters'] ?? [];
 
         $query = [];
 
@@ -33,7 +34,8 @@ it('applies every seeded product grid view without a filter error', function () 
         }
 
         $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
-            ->json('GET', route('admin.catalog.products.index'), ['filters' => $query])
-            ->assertOk("saved view \"$name\" could not be applied");
+            ->json('GET', route('admin.catalog.products.index'), ['filters' => $query, 'pagination' => ['per_page' => $view['perPage']]])
+            ->assertOk("saved view \"$name\" could not be applied")
+            ->assertJsonPath('meta.per_page', $view['perPage']);
     }
 });
