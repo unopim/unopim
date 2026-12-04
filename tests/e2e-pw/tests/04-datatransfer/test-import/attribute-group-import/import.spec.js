@@ -1,10 +1,9 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid } = require('../../../../utils/helpers');
+const { navigateTo, deleteImport } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Attribute Group Import', () => {
-    const uid = generateUid();
-    const importCode = `attribute-group-import-${uid}`;
+    const importCode = 'attribute-group-import-e2e';
 
     test('Create Attribute Group Import', async ({ adminPage }) => {
         await navigateTo(adminPage, 'imports');
@@ -24,15 +23,6 @@ test.describe('Attribute Group Import', () => {
     });
 
     test('Delete Attribute Group Import', async ({ adminPage }) => {
-        await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('domcontentloaded');
-
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Delete"]').first().click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
-
-        await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
+        await deleteImport(adminPage, importCode);
     });
 });

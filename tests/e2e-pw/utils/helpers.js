@@ -190,6 +190,41 @@ async function clickDeleteOnRow(page, rowText) {
 }
 
 /**
+ * Search a DataGrid for a record and return its row. Fails instead of falling
+ * back to another record when the search finds nothing, so a row action can
+ * never hit a record another spec created.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} rowText — text that identifies exactly one row, e.g. a unique code
+ * @returns {Promise<import('@playwright/test').Locator>}
+ */
+async function findDataGridRow(page, rowText) {
+  const { expect } = require('@playwright/test');
+
+  await searchInDataGrid(page, rowText);
+
+  const row = page.locator('div.row.grid.cursor-pointer').filter({ hasText: rowText });
+  await expect(row).toHaveCount(1);
+
+  return row;
+}
+
+/**
+ * Delete an import job by its code from the imports grid. Fails when the search
+ * does not find exactly that one job, so it never deletes another spec's import.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} code — the import job's code
+ */
+async function deleteImport(page, code) {
+  const { expect } = require('@playwright/test');
+
+  await navigateTo(page, 'imports');
+  const row = await findDataGridRow(page, code);
+  await row.getByTitle('Delete', { exact: true }).click();
+  await confirmDelete(page);
+  await expect(page.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
+}
+
+/**
  * Confirm the delete modal by clicking the Delete/Agree button.
  * @param {import('@playwright/test').Page} page
  */
@@ -450,6 +485,8 @@ module.exports = {
   submitAndSettle,
   clickEditOnRow,
   clickDeleteOnRow,
+  findDataGridRow,
+  deleteImport,
   confirmDelete,
   expectSuccessToast,
   clickSave,

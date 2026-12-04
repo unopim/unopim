@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo } = require('../../../../utils/helpers');
+const { navigateTo, deleteImport } = require('../../../../utils/helpers');
 
 test.describe('Attribute_Options_Import', () => {
 
@@ -19,14 +19,7 @@ test.describe('Attribute_Options_Import', () => {
     });
 
     test('Delete Attribute_Options_Import', async ({ adminPage }) => {
-        await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill('Attribute_Options_Import');
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('domcontentloaded');
-        const itemRow = await adminPage.locator('div', { hasText: 'Attribute_Options_Import' });
-        await itemRow.locator('span[title="Delete"]').first().click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
-        await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
+        await deleteImport(adminPage, 'Attribute_Options_Import');
     });
 
 });

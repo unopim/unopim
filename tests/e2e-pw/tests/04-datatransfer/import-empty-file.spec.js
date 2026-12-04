@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/fixtures');
-const { navigateTo, generateUid, clickSaveAndExpect } = require('../../utils/helpers');
+const { navigateTo, generateUid, clickSaveAndExpect, deleteImport } = require('../../utils/helpers');
 
 /**
  * Helper: Create a product import job with a specific file.
@@ -13,22 +13,6 @@ async function createProductImport(adminPage, code, filePath) {
   const fileInput = adminPage.locator('input[type="file"]').first();
   await fileInput.setInputFiles(filePath);
   await clickSaveAndExpect(adminPage, 'Save changes', /Import created successfully/i);
-}
-
-/**
- * Helper: Delete an import job by code via search + delete action.
- */
-async function deleteImport(adminPage, code) {
-  await navigateTo(adminPage, 'imports');
-  await adminPage.getByRole('textbox', { name: 'Search', exact: true }).fill(code);
-  await adminPage.keyboard.press('Enter');
-  await adminPage.waitForLoadState('networkidle');
-  const deleteBtn = adminPage.locator('.row', { hasText: code }).locator('span[title="Delete"]');
-  if (await deleteBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await deleteBtn.click();
-    await adminPage.getByRole('button', { name: 'Delete' }).click();
-    await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
-  }
 }
 
 test.describe('Import Empty File Validation (Issue #696)', () => {
