@@ -2,6 +2,8 @@
 
 namespace Webkul\AiAgent\Repositories;
 
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Models\Proposal;
 use Webkul\Core\Eloquent\Repository;
@@ -39,6 +41,24 @@ class ProposalRepository extends Repository
             ],
             'status'          => Proposal::STATUS_PENDING,
         ]);
+    }
+
+    /**
+     * Delete settled or abandoned proposals created before the cutoff.
+     *
+     * Proposals still being applied are kept so their outcome is recorded.
+     */
+    public function pruneCreatedBefore(DateTimeInterface $cutoff): int
+    {
+        return $this->prunableBefore($cutoff)->delete();
+    }
+
+    /**
+     * Count the proposals pruneCreatedBefore() would delete.
+     */
+    public function countCreatedBefore(DateTimeInterface $cutoff): int
+    {
+        return $this->prunableBefore($cutoff)->count();
     }
 
     /**
@@ -92,6 +112,16 @@ class ProposalRepository extends Repository
                 'changeset_id' => $changesetId,
                 'decided_at'   => now(),
             ]);
+    }
+
+    /**
+     * @return Builder<Proposal>
+     */
+    protected function prunableBefore(DateTimeInterface $cutoff): Builder
+    {
+        return $this->model->newQuery()
+            ->where('created_at', '<', $cutoff)
+            ->where('status', '!=', Proposal::STATUS_APPLYING);
     }
 
     /**
