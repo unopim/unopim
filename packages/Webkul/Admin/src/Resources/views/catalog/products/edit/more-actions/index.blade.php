@@ -25,6 +25,7 @@
             <button
                 type="button"
                 class="flex gap-x-1 items-center px-2.5 py-1.5 border-2 border-transparent rounded-md font-semibold whitespace-nowrap cursor-pointer appearance-none transition-all hover:!bg-primary-50 dark:hover:!bg-cherry-900 text-gray-600 dark:!text-slate-50"
+                ref="toggle"
                 :aria-expanded="isOpen ? 'true' : 'false'"
                 @click="toggleDropdown"
                 title="@lang('admin::app.catalog.products.edit.more-actions')"
@@ -34,9 +35,13 @@
                 <span class="icon-chevron-down text-2xl" aria-hidden="true"></span>
             </button>
 
+            <Teleport to="body">
             <div
                 v-if="isOpen"
-                class="absolute right-0.5 top-full mt-1 w-36 max-sm:left-1/2 bg-white dark:bg-cherry-900 shadow-lg z-[10001] text-gray-700 border-2 border-primary-100 dark:border-cherry-800 min-h[110px] rounded-md"
+                ref="menu"
+                class="fixed w-36 bg-white dark:bg-cherry-900 shadow-lg z-[10010] text-gray-700 border-2 border-primary-100 dark:border-cherry-800 rounded-md"
+                :style="menuStyle"
+                data-product-more-menu
             >
                 <ul class="text-gray-700 rounded">
                     {!! view_render_event('unopim.admin.catalog.product.edit.more-actions.list.before', ['product' => $product]) !!}
@@ -78,6 +83,7 @@
                     {!! view_render_event('unopim.admin.catalog.product.edit.more-actions.list.after', ['product' => $product]) !!}
                 </ul>
             </div>
+            </Teleport>
         </div>
     </script>
     <script type="module">
@@ -87,32 +93,46 @@
                 return {
                     isOpen: false,
 
+                    menuStyle: {},
+
                     urls: @json($moreActionUrls),
                 };
-            },
-
-            watch: {
-                /**
-                 * The side rail is stacked above the scope bar so its toggle stays visible; lift the
-                 * bar while the menu is open so the menu and the translate modal inside it are not
-                 * drawn under the rail or the page header.
-                 */
-                isOpen(open) {
-                    const bar = this.$el.closest('.js-sticky-scope-bar');
-
-                    if (bar) {
-                        bar.style.zIndex = open ? '10000' : '';
-                    }
-                },
             },
 
             methods: {
                 toggleDropdown() {
                     this.isOpen = ! this.isOpen;
+
+                    if (this.isOpen) {
+                        this.$nextTick(this.positionMenu);
+                    }
+                },
+
+                /**
+                 * Pin the menu under the toggle. It is teleported to the body so it opens above the
+                 * side rail without lifting the sticky scope bar over the rail's collapse toggle.
+                 */
+                positionMenu() {
+                    const toggle = this.$refs.toggle;
+
+                    const menu = this.$refs.menu;
+
+                    if (! this.isOpen || ! toggle || ! menu) {
+                        return;
+                    }
+
+                    const anchor = toggle.getBoundingClientRect();
+
+                    const left = document.dir === 'rtl' ? anchor.left : anchor.right - menu.offsetWidth;
+
+                    this.menuStyle = {
+                        top: `${anchor.bottom + 4}px`,
+                        left: `${Math.max(8, Math.min(left, window.innerWidth - menu.offsetWidth - 8))}px`,
+                    };
                 },
 
                 closeDropdown(event) {
-                    if (! this.$el.contains(event.target)) {
+                    if (! this.$el.contains(event.target) && ! this.$refs.menu?.contains(event.target)) {
                         this.isOpen = false;
                     }
                 },
@@ -166,16 +186,18 @@
 
             mounted() {
                 document.addEventListener('click', this.closeDropdown);
+
+                window.addEventListener('resize', this.positionMenu);
+
+                window.addEventListener('scroll', this.positionMenu, true);
             },
 
             beforeUnmount() {
                 document.removeEventListener('click', this.closeDropdown);
 
-                const bar = this.$el.closest('.js-sticky-scope-bar');
+                window.removeEventListener('resize', this.positionMenu);
 
-                if (bar) {
-                    bar.style.zIndex = '';
-                }
+                window.removeEventListener('scroll', this.positionMenu, true);
             },
         });
     </script>
