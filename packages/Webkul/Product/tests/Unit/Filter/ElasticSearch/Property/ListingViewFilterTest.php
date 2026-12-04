@@ -6,7 +6,7 @@ use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Contracts\ListingView;
 use Webkul\Product\Filter\ElasticSearch\Property\ListingViewFilter;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['elasticsearch.enabled' => true]);
 });
 

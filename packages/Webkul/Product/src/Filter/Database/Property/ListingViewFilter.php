@@ -19,7 +19,9 @@ class ListingViewFilter extends AbstractListingViewFilter
 
         $this->queryBuilder->where(function (Builder $query) use ($views, $table): void {
             foreach ($views as $view) {
-                $query->orWhere(fn (Builder $clause) => $view->applyToDatabase($clause, $table));
+                $query->orWhere(function (Builder $clause) use ($view, $table): void {
+                    $view->applyToDatabase($clause, $table);
+                });
             }
         });
     }

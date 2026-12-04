@@ -445,7 +445,7 @@ class ProductRepository extends Repository
             ->orderBy('sku')
             ->get()
             ->groupBy('parent_id')
-            ->map(fn ($rows): array => $rows->pluck('sku')->map(strval(...))->all())
+            ->map(fn (Collection $rows): array => $rows->pluck('sku')->map(strval(...))->all())
             ->mapWithKeys(fn (array $skus, int|string $parentId): array => [(int) $parentId => $skus])
             ->all();
     }

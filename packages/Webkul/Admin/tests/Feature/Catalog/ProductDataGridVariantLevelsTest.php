@@ -154,7 +154,7 @@ function variantLevelsFilteredIds(array $fixture, array $filters): array
         'pagination' => ['page' => 1, 'per_page' => 50],
     ]);
 
-    return collect($records)->pluck('product_id')->map(fn ($id): int => (int) $id)->sort()->values()->all();
+    return collect($records)->pluck('product_id')->map(fn (int|string $id): int => (int) $id)->sort()->values()->all();
 }
 
 function variantLevelsSortedIds(array $fixture, array $keys): array
