@@ -323,5 +323,11 @@ return [
         'reaped'          => ':count fastnade jobb markerades som misslyckade.',
         'stopped'         => 'Importen stoppades efter validering med :count fel. Inga rader importerades.',
         'module-disabled' => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
+        'migrate'         => [
+            'nothing-pending' => 'Det finns inga spårade filer kvar på den publika disken.',
+            'pending-heading' => 'Filer som fortfarande finns på den publika disken (kör igen med --move för att flytta dem):',
+            'moved'           => ':count fil(er) flyttades till den privata disken.',
+            'failed-heading'  => ':count fil(er) kunde inte flyttas och blev kvar på den publika disken:',
+        ],
     ],
 ];

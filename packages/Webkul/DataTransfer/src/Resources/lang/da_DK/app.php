@@ -323,5 +323,11 @@ return [
         'reaped'          => ':count fastlåste job blev markeret som mislykkede.',
         'stopped'         => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
         'module-disabled' => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'migrate'         => [
+            'nothing-pending' => 'Der er ikke flere sporede filer tilbage på den offentlige disk.',
+            'pending-heading' => 'Filer, der stadig er på den offentlige disk (kør igen med --move for at flytte dem):',
+            'moved'           => ':count fil(er) blev flyttet til den private disk.',
+            'failed-heading'  => ':count fil(er) kunne ikke flyttes og forblev på den offentlige disk:',
+        ],
     ],
 ];

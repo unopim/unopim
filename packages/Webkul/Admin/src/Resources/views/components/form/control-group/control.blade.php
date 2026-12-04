@@ -1285,11 +1285,25 @@
                 v-model="selectedValue"
                 v-bind="field"
             >
-                @isset($option)
-                    <template v-slot:option="{ option }">
-                        {{ $option }}
-                    </template>
-                @endisset
+                <template v-slot:option="{ option }">
+                    <div class="flex items-center gap-2 py-1">
+                        <span
+                            v-if="multiple && ! option.isTag"
+                            class="text-2xl"
+                            :class="isSelected(option) ? 'icon-checkbox-check text-primary-700' : 'icon-checkbox-normal'"
+                            aria-hidden="true"
+                        ></span>
+
+                        @isset($option)
+                            {{ $option }}
+                        @else
+                            <v-select-option-label
+                                :option="option"
+                                :label-by="labelBy"
+                            ></v-select-option-label>
+                        @endisset
+                    </div>
+                </template>
 
                 @isset($singleLabel)
                     <template v-slot:singleLabel="{ option }">
@@ -1678,6 +1692,14 @@
 
                             this.$emitter.emit('add-flash', { type: 'warning', message: message });
                         });
+                },
+
+                isSelected(option) {
+                    if (! this.multiple || ! Array.isArray(this.selectedValue)) {
+                        return false;
+                    }
+
+                    return this.selectedValue.some((selected) => String(selected?.[this.trackBy]) === String(option?.[this.trackBy]));
                 },
 
                 previewImage(option) {

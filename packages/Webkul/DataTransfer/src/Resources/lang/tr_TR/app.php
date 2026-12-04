@@ -323,5 +323,11 @@ return [
         'reaped'          => ':count takılı kalan iş başarısız olarak işaretlendi.',
         'stopped'         => 'İçe aktarma, doğrulamada :count hata bulunduğu için durduruldu. Hiçbir satır içe aktarılmadı.',
         'module-disabled' => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
+        'migrate'         => [
+            'nothing-pending' => 'Herkese açık diskte izlenen dosya kalmadı.',
+            'pending-heading' => 'Hâlâ herkese açık diskte olan dosyalar (taşımak için --move ile yeniden çalıştırın):',
+            'moved'           => ':count dosya özel diske taşındı.',
+            'failed-heading'  => ':count dosya taşınamadı ve herkese açık diskte kaldı:',
+        ],
     ],
 ];

@@ -323,5 +323,11 @@ return [
         'reaped'          => 'Contrassegnati :count processi bloccati come falliti.',
         'stopped'         => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
         'module-disabled' => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
+        'migrate'         => [
+            'nothing-pending' => 'Non ci sono più file monitorati sul disco pubblico.',
+            'pending-heading' => 'File ancora presenti sul disco pubblico (rieseguire con --move per spostarli):',
+            'moved'           => ':count file spostati sul disco privato.',
+            'failed-heading'  => 'Impossibile spostare :count file, rimasti sul disco pubblico:',
+        ],
     ],
 ];
