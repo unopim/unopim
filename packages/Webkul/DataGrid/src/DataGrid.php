@@ -2,6 +2,7 @@
 
 namespace Webkul\DataGrid;
 
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -284,7 +285,9 @@ abstract class DataGrid
                     foreach ($requestedValues as $value) {
                         collect($this->columns)
                             ->filter(fn ($column): bool => $column->searchable && $column->type !== ColumnTypeEnum::BOOLEAN->value)
-                            ->each(fn ($column) => $scopeQueryBuilder->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false));
+                            ->each(function (Column $column) use ($scopeQueryBuilder, $value): void {
+                                $this->searchColumn($scopeQueryBuilder, $column, (string) $value);
+                            });
                     }
                 });
             } else {
@@ -303,7 +306,7 @@ abstract class DataGrid
                 match ($column->type) {
                     ColumnTypeEnum::STRING->value => $this->queryBuilder->where(function ($scopeQueryBuilder) use ($column, $requestedValues): void {
                         foreach ($requestedValues as $value) {
-                            $scopeQueryBuilder->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
+                            $this->searchColumn($scopeQueryBuilder, $column, (string) $value);
                         }
                     }),
                     ColumnTypeEnum::INTEGER->value => $this->queryBuilder->where(function ($scopeQueryBuilder) use ($column, $requestedValues): void {
@@ -336,7 +339,7 @@ abstract class DataGrid
                     }),
                     default => $this->queryBuilder->where(function ($scopeQueryBuilder) use ($column, $requestedValues): void {
                         foreach ($requestedValues as $value) {
-                            $scopeQueryBuilder->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
+                            $this->searchColumn($scopeQueryBuilder, $column, (string) $value);
                         }
                     }),
                 };
@@ -344,6 +347,16 @@ abstract class DataGrid
         }
 
         return $this->queryBuilder;
+    }
+
+    /**
+     * Match the rows whose column contains the value, for the search box and the text filters.
+     *
+     * Override it to search a column by something other than its stored value.
+     */
+    protected function searchColumn(Builder|EloquentBuilder $query, Column $column, string $value): void
+    {
+        $query->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
     }
 
     /**
