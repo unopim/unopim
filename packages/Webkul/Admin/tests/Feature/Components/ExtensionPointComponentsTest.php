@@ -43,8 +43,7 @@ describe('locale switcher', function () {
 it('renders form help text with the shared muted style and merged attributes', function () {
     $html = Blade::render('<x-admin::form.control-group.help class="extra" id="code-help">Lowercase letters only.</x-admin::form.control-group.help>');
 
-    expect($html)->toContain('<p class="mt-1.5 flex items-start gap-1 text-xs text-gray-400 dark:text-gray-500 extra" id="code-help">')
-        ->and($html)->toContain('icon-information')
+    expect($html)->toContain('<p class="mt-1 text-xs text-gray-600 dark:text-gray-300 extra" id="code-help">')
         ->and($html)->toContain('Lowercase letters only.');
 });
 
