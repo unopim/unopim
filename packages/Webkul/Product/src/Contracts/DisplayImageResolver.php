@@ -9,6 +9,13 @@ use Webkul\Product\Models\Product;
 interface DisplayImageResolver
 {
     /**
+     * Return the attribute types that can hold a display image, most preferred first.
+     *
+     * @return array<int, string>
+     */
+    public function types(): array;
+
+    /**
      * Return the display image attributes of the product's family, most preferred first.
      *
      * @return Collection<int, Attribute>

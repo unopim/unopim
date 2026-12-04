@@ -10,7 +10,7 @@
         {!! view_render_event('unopim.admin.catalog.product.edit.actions.before', ['product' => $product]) !!}
 
         <x-admin::layouts.edit-page-header
-            :title="$product->sku"
+            :title="$headerTitle ?? $product->sku"
             :back-url="route('admin.catalog.products.index')"
             :back-label="trans('admin::app.account.edit.back-btn')"
             :sticky="false"
@@ -22,6 +22,33 @@
                     'level'      => $productLevel,
                 ])
             </x-slot>
+
+            @if ($headerTitleField)
+                <x-slot:heading>
+                    @include('admin::catalog.products.edit.header-title', [
+                        'field' => $headerTitleField,
+                        'title' => $headerTitle,
+                        'sku'   => $product->sku,
+                    ])
+                </x-slot>
+
+                <x-slot:subtitle>
+                    <v-product-header-sku
+                        sku="{{ $product->sku }}"
+                        :initial-visible="{{ $headerTitle ? 'true' : 'false' }}"
+                    >
+                        @if ($headerTitle)
+                            <p
+                                class="text-sm text-gray-600 dark:text-gray-300"
+                                data-product-header-sku
+                                v-pre
+                            >
+                                {{ $product->sku }}
+                            </p>
+                        @endif
+                    </v-product-header-sku>
+                </x-slot>
+            @endif
 
             <x-slot:beforeActions>
                 {!! view_render_event('unopim.pdf.product.edit.actions.before', ['product' => $product]) !!}
