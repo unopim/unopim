@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-mail',
                 'password'                => 'Adgangskode',
+                'show-password'           => 'Vis adgangskode',
+                'hide-password'           => 'Skjul adgangskode',
                 'title'                   => 'Opret administrator',
                 'seed-sample-data'        => 'Installer demoprodukter og demodata',
                 'seeding-sample-data'     => 'Indlæser demoprodukter og demodata, dette kan tage et par minutter...',

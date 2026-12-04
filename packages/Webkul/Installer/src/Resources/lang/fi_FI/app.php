@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Sähköposti',
                 'password'                => 'Salasana',
+                'show-password'           => 'Näytä salasana',
+                'hide-password'           => 'Piilota salasana',
                 'title'                   => 'Luo Ylläpitäjä',
                 'seed-sample-data'        => 'Asenna esimerkkituotteet ja demodata',
                 'seeding-sample-data'     => 'Esimerkkituotteita ja demodataa luodaan, tämä voi kestää muutaman minuutin...',

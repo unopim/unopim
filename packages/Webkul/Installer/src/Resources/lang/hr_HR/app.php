@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-mail',
                 'password'                => 'Lozinka',
+                'show-password'           => 'Prikaži lozinku',
+                'hide-password'           => 'Sakrij lozinku',
                 'title'                   => 'Kreiraj Administratora',
                 'seed-sample-data'        => 'Instaliraj ogledne proizvode i demo podatke',
                 'seeding-sample-data'     => 'Stvaranje oglednih proizvoda i demo podataka, ovo može potrajati nekoliko minuta...',

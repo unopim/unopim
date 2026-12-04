@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@exemple.com',
                 'email'                   => 'Courriel',
                 'password'                => 'Mot de passe',
+                'show-password'           => 'Afficher le mot de passe',
+                'hide-password'           => 'Masquer le mot de passe',
                 'title'                   => 'Créer un administrateur',
                 'seed-sample-data'        => 'Installer les produits d\'exemple et les données de démonstration',
                 'seeding-sample-data'     => 'Création des produits d\'exemple et des données de démonstration, cela peut prendre quelques minutes...',

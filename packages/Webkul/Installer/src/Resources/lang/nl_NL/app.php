@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'beheerder@voorbeeld.com',
                 'email'                   => 'E-mail',
                 'password'                => 'Wachtwoord',
+                'show-password'           => 'Wachtwoord tonen',
+                'hide-password'           => 'Wachtwoord verbergen',
                 'title'                   => 'Beheerder aanmaken',
                 'seed-sample-data'        => 'Voorbeeldproducten en demogegevens installeren',
                 'seeding-sample-data'     => 'Voorbeeldproducten en demogegevens worden geladen, dit kan enkele minuten duren...',

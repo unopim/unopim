@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => '电子邮件',
                 'password'                => '密码',
+                'show-password'           => '显示密码',
+                'hide-password'           => '隐藏密码',
                 'title'                   => '创建管理员',
                 'seed-sample-data'        => '安装示例产品和演示数据',
                 'seeding-sample-data'     => '正在生成示例产品和演示数据，这可能需要几分钟...',

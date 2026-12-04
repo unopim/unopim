@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Email',
                 'password'                => 'Kata Sandi',
+                'show-password'           => 'Tampilkan kata sandi',
+                'hide-password'           => 'Sembunyikan kata sandi',
                 'title'                   => 'Buat Administrator',
                 'seed-sample-data'        => 'Instal produk contoh dan data demo',
                 'seeding-sample-data'     => 'Menanamkan produk contoh dan data demo, ini mungkin memakan waktu beberapa menit...',

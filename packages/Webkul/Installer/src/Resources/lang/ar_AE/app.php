@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'بريد إلكتروني',
                 'password'                => 'كلمة المرور',
+                'show-password'           => 'إظهار كلمة المرور',
+                'hide-password'           => 'إخفاء كلمة المرور',
                 'title'                   => 'إنشاء المسؤول',
                 'seed-sample-data'        => 'تثبيت منتجات وبيانات تجريبية',
                 'seeding-sample-data'     => 'جارٍ إنشاء منتجات العينة وبيانات التجريب، قد يستغرق ذلك بضع دقائق...',

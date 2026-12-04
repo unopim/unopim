@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Email',
                 'password'                => 'Password',
+                'show-password'           => 'Ipakita ang password',
+                'hide-password'           => 'Itago ang password',
                 'title'                   => 'Lumikha ng Tagapangasiwa',
                 'seed-sample-data'        => 'I-install ang sample na produkto at demo data',
                 'seeding-sample-data'     => 'Naglalagay ng sample na produkto at demo data, maaaring tumagal ito ng ilang minuto...',

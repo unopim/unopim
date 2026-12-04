@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-posta',
                 'password'                => 'Şifre',
+                'show-password'           => 'Parolayı göster',
+                'hide-password'           => 'Parolayı gizle',
                 'title'                   => 'Yönetici Oluştur',
                 'seed-sample-data'        => 'Örnek ürünleri ve demo verileri kur',
                 'seeding-sample-data'     => 'Örnek ürünler ve demo veriler oluşturuluyor, bu işlem birkaç dakika sürebilir...',

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Webkul\Core\Rules\AlphaNumericSpace;
 use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
@@ -145,25 +146,35 @@ class InstallerController extends Controller
     }
 
     /**
-     * Reject an admin password that opens or closes with whitespace, before
-     * any install state is written.
+     * Validate the administrator name, email and password before any install
+     * state is written.
      *
-     * Every other password entry point (user forms, account settings, reset)
-     * applies the same rule, and the login page strips a leading space on the
-     * assumption that no stored password starts with one — so the installer
-     * must never mint the account that breaks that assumption.
+     * The password must not open or close with whitespace: every other password
+     * entry point (user forms, account settings, reset) applies the same rule,
+     * and the login page strips a leading space on the assumption that no
+     * stored password starts with one — so the installer must never mint the
+     * account that breaks that assumption.
+     *
+     * @param  string  $prefix  Payload key prefix, e.g. 'admin.' for nested payloads.
      */
-    protected function validateAdminPassword(array $payload, string $attribute): ?JsonResponse
+    protected function validateAdminCredentials(array $payload, string $prefix = ''): ?JsonResponse
     {
+        $passwordMin = (int) config('admin.auth.password_min', 8) ?: 8;
+        $label = fn (string $key): string => trans('installer::app.installer.index.create-administrator.'.$key);
+
         $validator = Validator::make($payload, [
-            $attribute => ['nullable', 'string', new PasswordWithoutSurroundingWhitespace],
+            $prefix.'admin'    => ['required', 'string', new AlphaNumericSpace],
+            $prefix.'email'    => ['required', 'string', 'email:rfc', 'max:191', 'regex:/@[^@\s]+\.[^@\s]+$/'],
+            $prefix.'password' => ['required', 'string', 'min:'.$passwordMin, new PasswordWithoutSurroundingWhitespace],
         ], [], [
-            $attribute => trans('installer::app.installer.index.create-administrator.password'),
+            $prefix.'admin'    => $label('admin'),
+            $prefix.'email'    => $label('email'),
+            $prefix.'password' => $label('password'),
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'error'  => $validator->errors()->first($attribute),
+                'error'  => $validator->errors()->first(),
                 'errors' => $validator->errors()->toArray(),
             ], 422);
         }
@@ -404,7 +415,7 @@ class InstallerController extends Controller
         // Only ever promote the seeder's freshly-created default admin.
         $this->abortUnlessAdminIsFreshlySeeded();
 
-        if (($invalid = $this->validateAdminPassword(request()->all(), 'password')) instanceof JsonResponse) {
+        if (($invalid = $this->validateAdminCredentials(request()->all())) instanceof JsonResponse) {
             return $invalid;
         }
 
@@ -492,7 +503,7 @@ class InstallerController extends Controller
 
         $payload = $request->all();
 
-        if (($invalid = $this->validateAdminPassword($payload, 'admin.password')) instanceof JsonResponse) {
+        if (($invalid = $this->validateAdminCredentials($payload, 'admin.')) instanceof JsonResponse) {
             return $invalid;
         }
 

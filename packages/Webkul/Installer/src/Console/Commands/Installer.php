@@ -8,9 +8,12 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Webkul\Core\ElasticSearch;
+use Webkul\Core\Rules\AlphaNumericSpace;
+use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 use Webkul\Installer\Console\Prompts\PreselectedSearchValue;
 use Webkul\Installer\Database\Seeders\DatabaseSeeder as UnoPimDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
@@ -805,38 +808,47 @@ class Installer extends Command
     }
 
     /**
+     * Run a value through the given rules and return the first error message,
+     * or null when the value is valid.
+     *
+     * @param  array<int, mixed>  $rules
+     */
+    protected function firstCredentialError(string $field, string $value, array $rules): ?string
+    {
+        $validator = Validator::make([$field => $value], [$field => $rules]);
+
+        return $validator->fails() ? $validator->errors()->first() : null;
+    }
+
+    /**
      * Create a admin credentials.
      *
      * @return mixed
      */
     protected function createAdminCredentials()
     {
+        $passwordMin = (int) config('admin.auth.password_min', 8) ?: 8;
+
         $adminName = text(
             label: 'Set the Name for Administrator',
             default  : 'Example',
             required: true,
+            validate: fn (string $value): ?string => $this->firstCredentialError('admin', trim($value), ['required', 'string', new AlphaNumericSpace]),
             transform: trim(...),
         );
 
         $adminEmail = text(
             label: 'Provide Email of Administrator',
             default  : 'admin@example.com',
-            validate: fn (string $value): ?string => match (true) {
-                ! filter_var(trim($value), FILTER_VALIDATE_EMAIL) => 'The email address you entered is not valid please try again.',
-                default                                           => null
-            },
+            validate: fn (string $value): ?string => $this->firstCredentialError('email', trim($value), ['required', 'string', 'email:rfc,filter', 'max:191']),
             transform: trim(...),
         );
 
         $adminPassword = password(
             label: 'Input a Password for Administrator',
             required: true,
-            validate: fn (string $value): ?string => match (true) {
-                strlen($value) < 6       => 'Password must be at least 6 characters.',
-                trim($value) !== $value  => 'Password must not begin or end with whitespace.',
-                default                  => null,
-            },
-            hint: 'Minimum 6 characters',
+            validate: fn (string $value): ?string => $this->firstCredentialError('password', $value, ['required', 'string', 'min:'.$passwordMin, new PasswordWithoutSurroundingWhitespace]),
+            hint: 'Minimum '.$passwordMin.' characters',
         );
 
         $password = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 10]);

@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Correu electrònic',
                 'password'                => 'Contrasenya',
+                'show-password'           => 'Mostra la contrasenya',
+                'hide-password'           => 'Amaga la contrasenya',
                 'title'                   => 'Crea administrador',
                 'seed-sample-data'        => 'Instal·la productes de mostra i dades de demostració',
                 'seeding-sample-data'     => 'Carregant productes de mostra i dades de demostració, això pot trigar uns minuts...',

@@ -259,6 +259,8 @@ return [
                 'email-address'            => 'admin@example.com',
                 'email'                    => 'Email',
                 'password'                 => 'Password',
+                'show-password'            => 'Show password',
+                'hide-password'            => 'Hide password',
                 'title'                    => 'Create Administrator',
                 'seed-sample-data'         => 'Install sample products and demo data',
                 'seeding-sample-data'      => 'Seeding sample products and demo data, this may take a few minutes...',

@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'ईमेल',
                 'password'                => 'पासवर्ड',
+                'show-password'           => 'पासवर्ड दिखाएँ',
+                'hide-password'           => 'पासवर्ड छिपाएँ',
                 'title'                   => 'व्यवस्थापक बनाएँ',
                 'seed-sample-data'        => 'नमूना उत्पाद और डेमो डेटा स्थापित करें',
                 'seeding-sample-data'     => 'नमूना उत्पाद और डेमो डेटा बनाया जा रहा है, इसमें कुछ मिनट लग सकते हैं...',

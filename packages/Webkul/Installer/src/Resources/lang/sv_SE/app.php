@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-post',
                 'password'                => 'Lösenord',
+                'show-password'           => 'Visa lösenord',
+                'hide-password'           => 'Dölj lösenord',
                 'title'                   => 'Skapa Administratör',
                 'seed-sample-data'        => 'Installera exempelprodukter och demodata',
                 'seeding-sample-data'     => 'Skapar exempelprodukter och demodata, detta kan ta några minuter...',

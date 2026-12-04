@@ -237,6 +237,8 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'Email',
                 'password'                => 'Mật khẩu',
+                'show-password'           => 'Hiện mật khẩu',
+                'hide-password'           => 'Ẩn mật khẩu',
                 'title'                   => 'Tạo quản trị viên',
                 'seed-sample-data'        => 'Cài đặt sản phẩm mẫu và dữ liệu demo',
                 'seeding-sample-data'     => 'Đang tạo sản phẩm mẫu và dữ liệu demo, quá trình này có thể mất vài phút...',
