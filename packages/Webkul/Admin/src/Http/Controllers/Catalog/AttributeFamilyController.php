@@ -19,12 +19,12 @@ use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Rules\FamilyDisplayAttribute;
-use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Services\VariantStructureWriter;
 
 class AttributeFamilyController extends Controller
@@ -792,7 +792,7 @@ class AttributeFamilyController extends Controller
      */
     protected function displayAttributeOptions(AttributeFamily $attributeFamily): array
     {
-        $imageTypes = app(ProductDisplayImage::class)->types();
+        $imageTypes = app(DisplayImageResolver::class)->types();
 
         $attributes = $attributeFamily->customAttributes()
             ->whereIn('attributes.type', [...AttributeFamily::TITLE_ATTRIBUTE_TYPES, ...$imageTypes])

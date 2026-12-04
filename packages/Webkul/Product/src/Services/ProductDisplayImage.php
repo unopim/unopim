@@ -5,34 +5,26 @@ namespace Webkul\Product\Services;
 use Illuminate\Support\Collection;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\RequestMemo;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\DisplayImageSource;
 use Webkul\Product\Contracts\PreloadsDisplayImages;
 use Webkul\Product\Contracts\VariantValueResolver;
+use Webkul\Product\Contracts\VariantWalker;
 use Webkul\Product\Models\Product;
 
 /**
  * Picks the image that stands for a product: attribute types are tried in the order of
  * config('product_display_image'), and attributes of one type in the order of the family form,
  * so packages add their own media types (such as DAM assets) without touching this class.
+ * Bound to DisplayImageResolver, so a package can also replace the whole strategy.
  */
-class ProductDisplayImage
+class ProductDisplayImage implements DisplayImageResolver
 {
-    /**
-     * Deepest variant level below a product model; also stops a corrupt parent_id cycle.
-     */
-    protected const MAX_VARIANT_DEPTH = 3;
-
-    /**
-     * Number of variants read per query while looking for an image.
-     */
-    protected const VARIANT_CHUNK_SIZE = 100;
-
-    /**
-     * Most variants read for one fallback image, so a large model without images stays cheap.
-     */
-    protected const VARIANT_SCAN_LIMIT = 1000;
-
-    public function __construct(protected VariantValueResolver $variantValueResolver) {}
+    public function __construct(
+        protected VariantValueResolver $variantValueResolver,
+        protected VariantWalker $variantWalker,
+        protected RequestMemo $memo,
+    ) {}
 
     /**
      * Return the display image attributes of the product's family, most preferred first.
@@ -53,12 +45,10 @@ class ProductDisplayImage
 
         $preferredId = (int) $product->attribute_family->image_attribute_id;
 
-        $memo = app(RequestMemo::class);
-
         $memoKey = 'product_display_image.attributes.'.$product->attribute_family_id.'.'.$preferredId.'.'.implode(',', $types);
 
-        if ($memo->has($memoKey)) {
-            return $memo->get($memoKey);
+        if ($this->memo->has($memoKey)) {
+            return $this->memo->get($memoKey);
         }
 
         $attributes = $product->attribute_family->customAttributes()
@@ -71,7 +61,7 @@ class ProductDisplayImage
             ->sortBy(fn (Attribute $attribute): int => (int) $attribute->id === $preferredId ? -1 : (int) array_search($attribute->type, $types, true))
             ->values();
 
-        $memo->set($memoKey, $attributes);
+        $this->memo->set($memoKey, $attributes);
 
         return $attributes;
     }
@@ -128,72 +118,13 @@ class ProductDisplayImage
 
         $resolvers = $this->resolvers();
 
-        return $this->firstVariant(
+        return $this->variantWalker->first(
             $product,
             fn (Product $variant): ?string => collect($this->resolveValues($variant->values ?? [], $channel, $locale, $attributes, $resolvers))->pluck('url')->filter()->first() ?: null,
             function (Collection $variants) use ($channel, $locale, $attributes, $resolvers): void {
                 $this->preload($variants, $channel, $locale, $attributes, $resolvers);
             },
         );
-    }
-
-    /**
-     * Return the first non-null result of $find over the product's variants.
-     *
-     * Variants are read one level at a time in chunks of ids, parent ids and values only. The walk
-     * stops at the first result, after MAX_VARIANT_DEPTH levels (which also ends a corrupt parent_id
-     * cycle) or after VARIANT_SCAN_LIMIT variants. $beforeChunk sees each chunk before $find does.
-     *
-     * @template TResult
-     *
-     * @param  callable(Product): (TResult|null)  $find
-     * @param  (callable(Collection<int, Product>): void)|null  $beforeChunk
-     * @return TResult|null
-     */
-    public function firstVariant(Product $product, callable $find, ?callable $beforeChunk = null): mixed
-    {
-        if (! $product->id) {
-            return null;
-        }
-
-        $visited = [(int) $product->id => true];
-
-        $parentIds = [(int) $product->id];
-
-        $found = null;
-
-        for ($depth = 1; $depth <= self::MAX_VARIANT_DEPTH && $parentIds !== [] && $found === null && count($visited) <= self::VARIANT_SCAN_LIMIT; $depth++) {
-            $childIds = [];
-
-            $product->newQuery()
-                ->select(['id', 'parent_id', 'values'])
-                ->whereIn('parent_id', $parentIds)
-                ->chunkById(self::VARIANT_CHUNK_SIZE, function (Collection $variants) use (&$found, &$visited, &$childIds, $find, $beforeChunk): bool {
-                    $variants = $variants->reject(fn (Product $variant): bool => isset($visited[(int) $variant->id]));
-
-                    if ($beforeChunk) {
-                        $beforeChunk($variants);
-                    }
-
-                    foreach ($variants as $variant) {
-                        $visited[(int) $variant->id] = true;
-
-                        $found = $find($variant);
-
-                        if ($found !== null) {
-                            return false;
-                        }
-
-                        $childIds[] = (int) $variant->id;
-                    }
-
-                    return count($visited) <= self::VARIANT_SCAN_LIMIT;
-                });
-
-            $parentIds = $childIds;
-        }
-
-        return $found;
     }
 
     /**
@@ -214,7 +145,7 @@ class ProductDisplayImage
 
             $values = $variants
                 ->map(fn (Product $variant): mixed => $attribute->getValueFromProductValues($variant->values ?? [], $channel, $locale))
-                ->filter(fn (mixed $value): bool => $value !== null && $value !== '' && $value !== [])
+                ->filter(fn (mixed $value): bool => ! in_array($value, [null, '', []], true))
                 ->values()
                 ->all();
 
@@ -256,7 +187,7 @@ class ProductDisplayImage
     protected function resolvers(): array
     {
         return collect($this->sources())
-            ->map(fn (string $source): mixed => app($source))
+            ->map(fn (string $source): mixed => resolve($source))
             ->filter(fn (mixed $resolver): bool => $resolver instanceof DisplayImageSource)
             ->all();
     }
@@ -283,7 +214,7 @@ class ProductDisplayImage
      */
     protected function resolveUrl(?DisplayImageSource $resolver, Attribute $attribute, mixed $value): ?string
     {
-        if (! $resolver || $value === null || $value === '' || $value === []) {
+        if (! $resolver instanceof DisplayImageSource || $value === null || $value === '' || $value === []) {
             return null;
         }
 

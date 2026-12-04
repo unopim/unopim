@@ -5,7 +5,7 @@ namespace Webkul\Product\Rules;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Webkul\Attribute\Models\AttributeFamily;
-use Webkul\Product\Services\ProductDisplayImage;
+use Webkul\Product\Contracts\DisplayImageResolver;
 
 class FamilyDisplayAttribute
 {
@@ -22,6 +22,6 @@ class FamilyDisplayAttribute
      */
     public static function image(string $column = 'id'): Exists
     {
-        return Rule::exists('attributes', $column)->whereIn('type', app(ProductDisplayImage::class)->types());
+        return Rule::exists('attributes', $column)->whereIn('type', app(DisplayImageResolver::class)->types());
     }
 }
