@@ -322,6 +322,7 @@ return [
         'stalled'         => 'Tugas berhenti merespons selama lebih dari :minutes menit dan ditandai gagal. Proses yang menjalankannya kemungkinan besar dihentikan.',
         'reaped'          => ':count tugas yang macet ditandai sebagai gagal.',
         'stopped'         => 'Impor dihentikan setelah validasi dengan :count kesalahan. Tidak ada baris yang diimpor.',
+        'rows-skipped'    => ':count dari :total baris gagal validasi dan dilewati. Unduh laporan kesalahan untuk melihat baris yang terdampak.',
         'module-disabled' => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
     ],
 ];

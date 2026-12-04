@@ -322,6 +322,7 @@ return [
         'stalled'         => 'Zadatak nije odgovarao više od :minutes minuta i označen je kao neuspješan. Proces koji ga je izvršavao vjerojatno je prekinut.',
         'reaped'          => 'Označeno je :count zaustavljenih zadataka kao neuspješnih.',
         'stopped'         => 'Uvoz je zaustavljen nakon provjere s :count pogrešaka. Nijedan redak nije uvezen.',
+        'rows-skipped'    => ':count od :total redaka nije prošlo provjeru i preskočeno je. Preuzmite izvješće o pogreškama da biste vidjeli zahvaćene retke.',
         'module-disabled' => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
     ],
 ];

@@ -27,6 +27,7 @@ beforeEach(function (): void {
         ['code' => 'valid-two', 'status' => '1'],
     ];
     StopOnErrorsTestImporter::$failValidation = false;
+    StopOnErrorsTestImporter::$invalidStatusMessage = 'Invalid status.';
     StopOnErrorsTestImporter::$importedCodes = [];
     Event::fake([
         'data_transfer.imports.started',
@@ -88,6 +89,78 @@ it('logs why the import stopped after validation', function (string $strategy, i
     expect($message)->not->toBe('data_transfer::app.job.stopped')
         ->and(File::get(storage_path(JobLogger::getJobLogPath($track->id))))->toContain('ERROR: '.$message);
 })->with('stopping validations');
+
+it('logs each validation error that stopped the import', function (string $strategy, int $allowedErrors, bool $failValidation): void {
+    StopOnErrorsTestImporter::$failValidation = $failValidation;
+    $track = makeStopOnErrorsTrack($strategy, $allowedErrors);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+
+    expect($log)->toContain('ERROR: Row(s) 2: Invalid status.')
+        ->and($log)->not->toContain('WARNING:')
+        ->and($log)->not->toContain(trans('data_transfer::app.job.rows-skipped', ['count' => 1, 'total' => 3]));
+
+    if ($failValidation) {
+        expect($log)->toContain('ERROR: Validation failed after preparing batches.');
+    }
+})->with('stopping validations');
+
+it('logs rows that share an error message as one grouped line', function (): void {
+    StopOnErrorsTestImporter::$rows[] = ['code' => 'invalid-two', 'status' => 'invalid'];
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+
+    expect($track->fresh()->state)->toBe(Import::STATE_COMPLETED)
+        ->and($log)->toContain('WARNING: Row(s) 2, 4: Invalid status.')
+        ->and(substr_count($log, 'Invalid status.'))->toBe(1)
+        ->and($log)->toContain('WARNING: '.trans('data_transfer::app.job.rows-skipped', ['count' => 2, 'total' => 4]));
+});
+
+it('keeps a validation error carrying line breaks on a single log line', function (): void {
+    StopOnErrorsTestImporter::$invalidStatusMessage = "Invalid status.\r\n[2026-01-01 00:00:00] testing.ERROR: forged\rentry\nend";
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+
+    expect($log)->toContain('WARNING: Row(s) 2: Invalid status. [2026-01-01 00:00:00] testing.ERROR: forged entry end')
+        ->and($log)->not->toMatch('/^\[2026-01-01 00:00:00\] testing\.ERROR: forged/m')
+        ->and($log)->not->toContain("\r");
+});
+
+it('logs a warning for each row skipped by an import that still completes', function (string $strategy, int $allowedErrors): void {
+    $track = makeStopOnErrorsTrack($strategy, $allowedErrors);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+    $skipped = trans('data_transfer::app.job.rows-skipped', ['count' => 1, 'total' => 3]);
+
+    expect($track->fresh()->state)->toBe(Import::STATE_COMPLETED)
+        ->and($skipped)->not->toBe('data_transfer::app.job.rows-skipped')
+        ->and($log)->toContain('WARNING: Row(s) 2: Invalid status.')
+        ->and($log)->toContain('WARNING: '.$skipped)
+        ->and($log)->not->toContain('ERROR:');
+})->with([
+    'stop-on-errors within allowed errors' => [Import::VALIDATION_STRATEGY_STOP_ON_ERROR, 1],
+    'skip-errors'                          => [Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0],
+]);
+
+it('logs no validation warning when every row is valid', function (): void {
+    StopOnErrorsTestImporter::$rows = [['code' => 'valid-only', 'status' => '1']];
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_STOP_ON_ERROR, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    expect($track->fresh()->state)->toBe(Import::STATE_COMPLETED)
+        ->and(File::get(storage_path(JobLogger::getJobLogPath($track->id))))->not->toContain('WARNING:');
+});
 
 it('does not let already queued batch and completion jobs revive a failed track', function (string $strategy, int $allowedErrors, bool $failValidation): void {
     StopOnErrorsTestImporter::$failValidation = $failValidation;
