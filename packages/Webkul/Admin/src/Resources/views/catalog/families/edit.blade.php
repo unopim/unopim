@@ -149,9 +149,9 @@
                                         :placeholder="trans('admin::app.catalog.families.edit.product-display.use-sku')"
                                     />
 
-                                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                                    <x-admin::form.control-group.help>
                                         @lang('admin::app.catalog.families.edit.product-display.title-attribute-info')
-                                    </p>
+                                    </x-admin::form.control-group.help>
 
                                     <x-admin::form.control-group.error control-name="title_attribute_id" />
                                 </x-admin::form.control-group>
@@ -173,9 +173,9 @@
                                         :placeholder="trans('admin::app.catalog.families.edit.product-display.first-image')"
                                     />
 
-                                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                                    <x-admin::form.control-group.help>
                                         @lang('admin::app.catalog.families.edit.product-display.image-attribute-info')
-                                    </p>
+                                    </x-admin::form.control-group.help>
 
                                     <x-admin::form.control-group.error control-name="image_attribute_id" />
                                 </x-admin::form.control-group>
