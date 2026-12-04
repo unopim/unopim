@@ -957,6 +957,7 @@ return [
                     'disabled'            => 'Dezactivat',
                     'update-status'       => 'Actualizează statutul',
                     'mass-update-success' => 'Actualizat cu succes',
+                    'mass-update-failed'  => 'Câmpurile de categorie selectate nu au putut fi actualizate.',
                     'status'              => 'Statut',
                     'position'            => 'Poziție',
                     'delete-failed'       => 'Acest câmp de categorie nu poate fi șters.',
@@ -1094,6 +1095,7 @@ return [
             'update-success'    => 'Câmp de categorie actualizat cu succes',
             'user-define-error' => 'Nu se poate șterge câmpul de categorie sistem',
             'not-found'         => 'Câmp de categorie cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Câmpul de categorie nu a fost găsit. Este posibil să fi fost șters, reîmprospătați pagina.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
         ],
         'association_types' => [
@@ -2726,6 +2728,7 @@ return [
                 'must-select-a-mass-action'        => 'Trebuie să selectați o acțiune în masă.',
                 'link-copied'                      => 'Linkul a fost copiat în clipboard.',
                 'copy-failed'                      => 'Copierea a eșuat. Vă rugăm să copiați linkul manual.',
+                'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Încercați din nou.',
             ],
             'toolbar' => [
                 'length-of'           => ':length de',

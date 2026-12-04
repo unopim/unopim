@@ -956,6 +956,7 @@ return [
                     'disabled'            => 'Inaktiverad',
                     'update-status'       => 'Uppdatera status',
                     'mass-update-success' => 'Uppdaterad framgångsrikt',
+                    'mass-update-failed'  => 'De valda kategorifälten kunde inte uppdateras.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Detta kategori fält kan inte raderas.',
@@ -1093,6 +1094,7 @@ return [
             'update-success'    => 'Kategori fält uppdaterades framgångsrikt',
             'user-define-error' => 'Det går inte att radera systemdefinierade fält',
             'not-found'         => 'Kategori fält med kod ":code" kunde inte hittas',
+            'record-not-found'  => 'Kategorifältet hittades inte. Det kan ha tagits bort, uppdatera sidan.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
         ],
         'association_types' => [
@@ -2726,6 +2728,7 @@ return [
                 'must-select-a-mass-action'        => 'Du måste välja en massaktion.',
                 'link-copied'                      => 'Länken har kopierats till urklipp.',
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
+                'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
                 'length-of'           => ':length av',

@@ -956,6 +956,7 @@ return [
                     'disabled'            => 'Devre Dışı Bırakıldı',
                     'update-status'       => 'Durum Güncelle',
                     'mass-update-success' => 'Başarıyla güncellendi.',
+                    'mass-update-failed'  => 'Seçilen kategori alanları güncellenemedi.',
                     'status'              => 'Durum',
                     'position'            => 'Pozisyon',
                     'delete-failed'       => 'Bu kategori alanı silinemiyor.',
@@ -1093,6 +1094,7 @@ return [
             'update-success'    => 'Kategori Alanı başarıyla güncellendi',
             'user-define-error' => 'Sistem tanımlı kategori alanı silinemez',
             'not-found'         => 'Kategori Alanı ":code" bulunamadı',
+            'record-not-found'  => 'Kategori alanı bulunamadı. Silinmiş olabilir, lütfen sayfayı yenileyin.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
         ],
         'association_types' => [
@@ -2726,6 +2728,7 @@ return [
                 'must-select-a-mass-action'        => 'Bir toplu eylem seçmelisiniz.',
                 'link-copied'                      => 'Bağlantı panoya kopyalandı.',
                 'copy-failed'                      => 'Kopyalama başarısız oldu. Lütfen bağlantıyı manuel olarak kopyalayın.',
+                'action-failed'                    => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
             ],
             'toolbar' => [
                 'length-of'           => ':length içinden',

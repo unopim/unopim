@@ -957,6 +957,7 @@ return [
                     'disabled'            => 'Deaktivert',
                     'update-status'       => 'Oppdater status',
                     'mass-update-success' => 'Oppdatert suksessfullt',
+                    'mass-update-failed'  => 'De valgte kategorifeltene kunne ikke oppdateres.',
                     'status'              => 'Status',
                     'position'            => 'Posisjon',
                     'delete-failed'       => 'Dette kategorifeltet kan ikke slettes.',
@@ -1094,6 +1095,7 @@ return [
             'update-success'    => 'Kategorifelt Oppdatert',
             'user-define-error' => 'Kan ikke slette system Kategorifelt',
             'not-found'         => 'Kategorifelt med kode ":code" ble ikke funnet',
+            'record-not-found'  => 'Kategorifeltet ble ikke funnet. Det kan ha blitt slettet, oppdater siden.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
         ],
         'association_types' => [
@@ -2726,6 +2728,7 @@ return [
                 'must-select-a-mass-action'        => 'Du må velge en mass action.',
                 'link-copied'                      => 'Lenken er kopiert til utklippstavlen.',
                 'copy-failed'                      => 'Kopiering mislyktes. Vennligst kopier lenken manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke fullføres. Prøv igjen.',
             ],
             'toolbar' => [
                 'length-of'           => ':length av',
