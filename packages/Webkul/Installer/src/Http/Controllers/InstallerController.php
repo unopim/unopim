@@ -4,7 +4,6 @@ namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -379,17 +378,17 @@ class InstallerController extends Controller
 
         $this->reloadDatabaseConfigFromEnv();
 
-        $password = password_hash((string) request()->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
-        $uiLocaleId = DB::table('locales')->where('code', request()->input('locale'))->where('status', 1)->first()?->id ?? 58;
+        $password = password_hash((string) $request->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
+        $uiLocaleId = DB::table('locales')->where('code', $request->input('locale'))->where('status', 1)->first()?->id ?? 58;
 
         try {
             DB::table('admins')->updateOrInsert(
                 [
                     'id' => self::USER_ID,
                 ], [
-                    'name'         => request()->input('admin'),
-                    'email'        => request()->input('email'),
-                    'timezone'     => request()->input('timezone'),
+                    'name'         => $request->input('admin'),
+                    'email'        => $request->input('email'),
+                    'timezone'     => $request->input('timezone'),
                     'ui_locale_id' => $uiLocaleId,
                     'password'     => $password,
                     'role_id'      => 1,
@@ -406,7 +405,7 @@ class InstallerController extends Controller
             ], 500);
         }
 
-        if (! request()->boolean('seed_sample_data')) {
+        if (! $request->boolean('seed_sample_data')) {
             $this->markInstalled();
         }
     }
