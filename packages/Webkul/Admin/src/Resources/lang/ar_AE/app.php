@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'لا يمكن حذف سمة النظام',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
             'not-found'         => 'لم يتم العثور على السمة برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على السمة. ربما تم حذفها، يرجى إعادة تحميل الصفحة.',
         ],
         'attribute-options' => [
             'delete-success'       => 'تم حذف خيار السمة بنجاح',

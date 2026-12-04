@@ -39,6 +39,10 @@
 
 ## Bug fixes
 
+- Fixed deleting an attribute already deleted in another tab showing a raw database error; it now shows "Attribute not found".
+- Fixed saving an attribute deleted in another tab failing with a server error; it now shows "Attribute not found".
+- Fixed opening the edit link of an attribute deleted in another tab showing a 404 page; it now returns to the attributes list with "Attribute not found".
+- Fixed mass deleting already deleted attributes reporting "can not be deleted"; it now reports "Attribute not found" and still deletes the rest.
 - Fixed the category API ignoring the parent rules on updates and creates: a PUT or PATCH that did not send `parent` no longer detaches the category to the root, and an unknown parent code now returns 422 on create, PUT and PATCH instead of silently creating or moving the category to the root. A parent that is the category itself or one of its descendants returns 422 with the same message as the admin panel instead of a 500. Clients that sent the string `"null"` as the parent used to get a root category and now get a 422; send JSON `null` to detach a category.
 - Fixed `php artisan db:seed` deleting custom attributes, attribute groups, options, families, categories, channels, locales, currencies and admin users on an existing install, and failing once products existed. It now keeps existing data: it adds back any missing default attributes, attribute groups, options and default family mappings, fills the other tables only when they are empty, and no longer duplicates the Magic AI prompts or recreates measurement families. Use `unopim:install` to reset to defaults.
 - Fixed saving a new export failing with "The File Format field is required" after changing its job type. Filters that the new job type also supports, such as the file format, are now kept.

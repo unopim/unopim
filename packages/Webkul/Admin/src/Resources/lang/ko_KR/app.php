@@ -784,6 +784,7 @@ return [
             'user-define-error' => '시스템 속성은 삭제할 수 없습니다',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
             'not-found'         => '코드 ":code"에 해당하는 속성을 찾을 수 없습니다',
+            'record-not-found'  => '속성을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'attribute-options' => [
             'delete-success'       => '속성 옵션이 성공적으로 삭제되었습니다',

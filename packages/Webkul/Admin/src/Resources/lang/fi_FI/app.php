@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Ei voi poistaa järjestelmän ominaisuutta',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
             'not-found'         => 'Ominaisuutta koodilla ":code" ei löytynyt',
+            'record-not-found'  => 'Attribuuttia ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Määriteoptio poistettu onnistuneesti',

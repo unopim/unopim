@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Impossible de supprimer un attribut système',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
             'not-found'         => 'L\'attribut avec le code ":code" est introuvable',
+            'record-not-found'  => 'Attribut introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Option d\'attribut supprimée avec succès',

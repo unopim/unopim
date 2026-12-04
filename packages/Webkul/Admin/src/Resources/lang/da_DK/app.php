@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattribut',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
             'not-found'         => 'Attribut med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Attributten blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributindstilling slettet',

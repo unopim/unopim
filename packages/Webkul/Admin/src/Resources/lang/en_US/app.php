@@ -831,6 +831,7 @@ return [
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
             'not-found'         => 'Attribute with code ":code" could not be found',
+            'record-not-found'  => 'Attribute not found. It may have been deleted, please reload the page.',
         ],
 
         'attribute-options' => [
