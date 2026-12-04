@@ -27,6 +27,7 @@ beforeEach(function (): void {
         ['code' => 'valid-two', 'status' => '1'],
     ];
     StopOnErrorsTestImporter::$failValidation = false;
+    StopOnErrorsTestImporter::$invalidStatusMessage = 'Invalid status.';
     StopOnErrorsTestImporter::$importedCodes = [];
     Event::fake([
         'data_transfer.imports.started',
@@ -118,6 +119,19 @@ it('logs rows that share an error message as one grouped line', function (): voi
         ->and($log)->toContain('WARNING: Row(s) 2, 4: Invalid status.')
         ->and(substr_count($log, 'Invalid status.'))->toBe(1)
         ->and($log)->toContain('WARNING: '.trans('data_transfer::app.job.rows-skipped', ['count' => 2, 'total' => 4]));
+});
+
+it('keeps a validation error carrying line breaks on a single log line', function (): void {
+    StopOnErrorsTestImporter::$invalidStatusMessage = "Invalid status.\r\n[2026-01-01 00:00:00] testing.ERROR: forged\rentry\nend";
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+
+    expect($log)->toContain('WARNING: Row(s) 2: Invalid status. [2026-01-01 00:00:00] testing.ERROR: forged entry end')
+        ->and($log)->not->toMatch('/^\[2026-01-01 00:00:00\] testing\.ERROR: forged/m')
+        ->and($log)->not->toContain("\r");
 });
 
 it('logs a warning for each row skipped by an import that still completes', function (string $strategy, int $allowedErrors): void {

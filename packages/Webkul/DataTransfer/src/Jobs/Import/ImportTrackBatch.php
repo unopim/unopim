@@ -157,11 +157,14 @@ class ImportTrackBatch implements ShouldQueue
     /**
      * Write each validation error to the job log, so rows that were skipped or that
      * stopped the import are visible there and not only in the error report.
+     *
+     * Messages carry raw row values, so line breaks are flattened to keep one
+     * record per line and stop a cell from forging extra log entries.
      */
     protected function logValidationErrors(LoggerInterface $logger, string $level): void
     {
         foreach ($this->importBatch->errors ?? [] as $error) {
-            $logger->log($level, $error);
+            $logger->log($level, str_replace(["\r\n", "\r", "\n"], ' ', (string) $error));
         }
     }
 
