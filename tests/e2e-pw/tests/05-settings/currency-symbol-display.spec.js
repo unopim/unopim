@@ -92,15 +92,61 @@ async function pickChannelOption(page, inputName, label, { exact = false } = {})
   await closeDropdown(page);
 }
 
+/**
+ * Record what the server and the channel form hold for the currency, so an intermittent
+ * "No elements found" in CI can be traced to the data, the rendered page or the picker.
+ */
+async function currencyPickerDiagnostics(page, currencyCode) {
+  const currencyRecords = await gridRecords(page, CURRENCIES_PATH, { 'filters[code][]': currencyCode }).catch((error) => String(error));
+  const channelsHtml = await page.request.get(adminUrl(CHANNELS_PATH)).then((response) => response.text()).catch((error) => String(error));
+  const encodedCode = `&quot;code&quot;:&quot;${currencyCode}&quot;`;
+
+  const picker = await page.evaluate((code) => {
+    const multiselect = [...document.querySelectorAll('.multiselect')].find((element) => element.querySelector('input[name="currencies"]'));
+
+    if (! multiselect) {
+      return { found: false };
+    }
+
+    const labels = [...multiselect.querySelectorAll('.multiselect__element')].map((element) => element.textContent.trim());
+
+    return {
+      found: true,
+      search: multiselect.querySelector('input.multiselect__input')?.value ?? null,
+      renderedOptions: labels.length,
+      matching: labels.filter((label) => label.includes(code)),
+    };
+  }, currencyCode).catch((error) => String(error));
+
+  return {
+    currencyCode,
+    url: page.url(),
+    currencyRecords,
+    channelsPageHasCurrency: typeof channelsHtml === 'string' && channelsHtml.includes(encodedCode),
+    channelsPageCurrencyEntries: typeof channelsHtml === 'string' ? (channelsHtml.match(/&quot;decimal&quot;/g) ?? []).length : null,
+    picker,
+  };
+}
+
 async function createChannel(page, code, currencyCode) {
-  await expect(async () => {
-    await gotoPage(page, adminUrl(CHANNELS_PATH));
-    await page.getByRole('button', { name: 'Create Channel' }).click();
-    await page.getByRole('textbox', { name: 'Code' }).fill(code);
-    await pickChannelOption(page, 'root_category_id', '[root]');
-    await pickChannelOption(page, 'locales', 'English (United States)');
-    await pickChannelOption(page, 'currencies', currencyCode, { exact: true });
-  }).toPass({ intervals: [1000, 2000, 5000], timeout: 60000 });
+  try {
+    await expect(async () => {
+      await gotoPage(page, adminUrl(CHANNELS_PATH));
+      await page.getByRole('button', { name: 'Create Channel' }).click();
+      await page.getByRole('textbox', { name: 'Code' }).fill(code);
+      await pickChannelOption(page, 'root_category_id', '[root]');
+      await pickChannelOption(page, 'locales', 'English (United States)');
+      await pickChannelOption(page, 'currencies', currencyCode, { exact: true });
+    }).toPass({ intervals: [1000, 2000, 5000], timeout: 60000 });
+  } catch (error) {
+    const diagnostics = JSON.stringify(await currencyPickerDiagnostics(page, currencyCode), null, 2);
+
+    console.log(`[currency-picker-diagnostics] ${diagnostics}`);
+    await test.info().attach('currency-picker-diagnostics', { body: diagnostics, contentType: 'application/json' });
+
+    throw error;
+  }
+
   await clickSaveAndExpect(page, 'Save Channel', /Channel created successfully/i);
 }
 
