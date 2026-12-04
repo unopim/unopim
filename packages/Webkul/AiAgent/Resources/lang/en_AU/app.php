@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'System Prompts',
         'generate'       => 'Generate',
+        'changesets'     => 'AI Changes',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Change not found or already rolled back.',
         'not-reversible'   => 'This change has no saved previous values, so it cannot be rolled back.',
         'auto-enrichment'  => 'Auto-enrichment of :sku: :fields',
+        'rolled-back'      => 'Change undone. :count product(s) restored.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'AI Changes',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Change',
+            'source'      => 'Source',
+            'user'        => 'Made by',
+            'products'    => 'Products',
+            'status'      => 'Status',
+            'date'        => 'Date',
+            'undo'        => 'Undo',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agent chat',
+            'auto_enrichment' => 'Auto-enrichment',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Applied',
+            'rolled_back' => 'Undone',
+        ],
     ],
 
     'auto-enrichment' => [

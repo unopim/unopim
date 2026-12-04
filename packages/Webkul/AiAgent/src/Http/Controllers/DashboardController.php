@@ -113,13 +113,13 @@ class DashboardController extends Controller
         $changeset = $changesetRepository->findApplied($id);
 
         if (! $changeset instanceof Changeset) {
-            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-found')], 404);
+            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-found'), 'message' => trans('ai-agent::app.changesets.not-found')], 404);
         }
 
         $targets = $this->rollbackTargets((array) $changeset->getAttribute('changes'));
 
         if ($targets === []) {
-            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-reversible')], 422);
+            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-reversible'), 'message' => trans('ai-agent::app.changesets.not-reversible')], 422);
         }
 
         if (count($targets) > 1) {
@@ -146,12 +146,13 @@ class DashboardController extends Controller
         });
 
         if ($rolledBack === null) {
-            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-found')], 404);
+            return new JsonResponse(['error' => trans('ai-agent::app.changesets.not-found'), 'message' => trans('ai-agent::app.changesets.not-found')], 404);
         }
 
         return new JsonResponse([
             'rolled_back' => true,
             'affected'    => $rolledBack,
+            'message'     => trans('ai-agent::app.changesets.rolled-back', ['count' => $rolledBack]),
         ]);
     }
 

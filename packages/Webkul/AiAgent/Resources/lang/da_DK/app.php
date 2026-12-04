@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Systemprompts',
         'generate'       => 'Generer',
+        'changesets'     => 'AI-ændringer',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Ændringen blev ikke fundet eller er allerede fortrudt.',
         'not-reversible'   => 'Denne ændring har ingen gemte tidligere værdier og kan derfor ikke fortrydes.',
         'auto-enrichment'  => 'Automatisk berigelse af :sku: :fields',
+        'rolled-back'      => 'Ændringen er fortrudt. :count produkt(er) gendannet.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'AI-ændringer',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Ændring',
+            'source'      => 'Kilde',
+            'user'        => 'Udført af',
+            'products'    => 'Produkter',
+            'status'      => 'Status',
+            'date'        => 'Dato',
+            'undo'        => 'Fortryd',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchat',
+            'auto_enrichment' => 'Automatisk berigelse',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Anvendt',
+            'rolled_back' => 'Fortrudt',
+        ],
     ],
 
     'auto-enrichment' => [

@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Systemprompts',
         'generate'       => 'Generieren',
+        'changesets'     => 'KI-Änderungen',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Änderung nicht gefunden oder bereits rückgängig gemacht.',
         'not-reversible'   => 'Für diese Änderung sind keine vorherigen Werte gespeichert, daher kann sie nicht rückgängig gemacht werden.',
         'auto-enrichment'  => 'Automatische Anreicherung von :sku: :fields',
+        'rolled-back'      => 'Änderung rückgängig gemacht. :count Produkt(e) wiederhergestellt.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'KI-Änderungen',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Änderung',
+            'source'      => 'Quelle',
+            'user'        => 'Durchgeführt von',
+            'products'    => 'Produkte',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Rückgängig',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agent-Chat',
+            'auto_enrichment' => 'Automatische Anreicherung',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Angewendet',
+            'rolled_back' => 'Rückgängig gemacht',
+        ],
     ],
 
     'auto-enrichment' => [

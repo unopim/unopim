@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Zapytania',
         'system-prompt'  => 'Zapytania systemowe',
         'generate'       => 'Generuj',
+        'changesets'     => 'Zmiany AI',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Nie znaleziono zmiany lub została już cofnięta.',
         'not-reversible'   => 'Ta zmiana nie ma zapisanych poprzednich wartości, więc nie można jej cofnąć.',
         'auto-enrichment'  => 'Automatyczne wzbogacanie produktu :sku: :fields',
+        'rolled-back'      => 'Zmianę cofnięto. Przywrócono produkty: :count.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'Zmiany AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Zmiana',
+            'source'      => 'Źródło',
+            'user'        => 'Wykonał',
+            'products'    => 'Produkty',
+            'status'      => 'Status',
+            'date'        => 'Data',
+            'undo'        => 'Cofnij',
+        ],
+
+        'sources' => [
+            'chat'            => 'Czat z agentem',
+            'auto_enrichment' => 'Automatyczne wzbogacanie',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Zastosowano',
+            'rolled_back' => 'Cofnięto',
+        ],
     ],
 
     'auto-enrichment' => [

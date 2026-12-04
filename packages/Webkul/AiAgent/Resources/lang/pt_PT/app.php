@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Prompts de Sistema',
         'generate'       => 'Gerar',
+        'changesets'     => 'Alterações de IA',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Alteração não encontrada ou já revertida.',
         'not-reversible'   => 'Esta alteração não tem valores anteriores guardados, pelo que não pode ser revertida.',
         'auto-enrichment'  => 'Enriquecimento automático de :sku: :fields',
+        'rolled-back'      => 'Alteração anulada. :count produto(s) restaurado(s).',
+        'system'           => 'Sistema',
+
+        'index' => [
+            'title' => 'Alterações de IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Alteração',
+            'source'      => 'Origem',
+            'user'        => 'Efetuada por',
+            'products'    => 'Produtos',
+            'status'      => 'Estado',
+            'date'        => 'Data',
+            'undo'        => 'Anular',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat do agente',
+            'auto_enrichment' => 'Enriquecimento automático',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Aplicada',
+            'rolled_back' => 'Anulada',
+        ],
     ],
 
     'auto-enrichment' => [

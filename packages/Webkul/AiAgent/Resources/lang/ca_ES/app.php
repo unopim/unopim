@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Indicacions',
         'system-prompt'  => 'Indicacions del sistema',
         'generate'       => 'Generar',
+        'changesets'     => 'Canvis d\'IA',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'No s\'ha trobat el canvi o ja s\'ha revertit.',
         'not-reversible'   => 'Aquest canvi no té valors anteriors desats, per tant no es pot revertir.',
         'auto-enrichment'  => 'Enriquiment automàtic de :sku: :fields',
+        'rolled-back'      => 'Canvi desfet. S\'han restaurat :count producte(s).',
+        'system'           => 'Sistema',
+
+        'index' => [
+            'title' => 'Canvis d\'IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Canvi',
+            'source'      => 'Origen',
+            'user'        => 'Fet per',
+            'products'    => 'Productes',
+            'status'      => 'Estat',
+            'date'        => 'Data',
+            'undo'        => 'Desfés',
+        ],
+
+        'sources' => [
+            'chat'            => 'Xat de l\'agent',
+            'auto_enrichment' => 'Enriquiment automàtic',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Aplicat',
+            'rolled_back' => 'Desfet',
+        ],
     ],
 
     'auto-enrichment' => [

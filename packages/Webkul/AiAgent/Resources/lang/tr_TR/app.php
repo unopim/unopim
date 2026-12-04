@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Promptlar',
         'system-prompt'  => 'Sistem Promptları',
         'generate'       => 'Oluştur',
+        'changesets'     => 'Yapay Zeka Değişiklikleri',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Değişiklik bulunamadı veya zaten geri alındı.',
         'not-reversible'   => 'Bu değişiklik için kayıtlı önceki değerler yok, bu nedenle geri alınamaz.',
         'auto-enrichment'  => ':sku otomatik zenginleştirme: :fields',
+        'rolled-back'      => 'Değişiklik geri alındı. :count ürün geri yüklendi.',
+        'system'           => 'Sistem',
+
+        'index' => [
+            'title' => 'Yapay Zeka Değişiklikleri',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Değişiklik',
+            'source'      => 'Kaynak',
+            'user'        => 'Yapan',
+            'products'    => 'Ürünler',
+            'status'      => 'Durum',
+            'date'        => 'Tarih',
+            'undo'        => 'Geri al',
+        ],
+
+        'sources' => [
+            'chat'            => 'Ajan sohbeti',
+            'auto_enrichment' => 'Otomatik zenginleştirme',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Uygulandı',
+            'rolled_back' => 'Geri alındı',
+        ],
     ],
 
     'auto-enrichment' => [

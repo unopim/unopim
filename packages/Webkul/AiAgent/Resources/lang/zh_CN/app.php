@@ -25,6 +25,7 @@ return [
         'prompt'         => '提示词',
         'system-prompt'  => '系统提示词',
         'generate'       => '生成',
+        'changesets'     => 'AI 变更',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => '未找到该更改，或已回滚。',
         'not-reversible'   => '此更改没有保存的原值，因此无法回滚。',
         'auto-enrichment'  => '自动丰富 :sku::fields',
+        'rolled-back'      => '变更已撤销。已恢复 :count 个产品。',
+        'system'           => '系统',
+
+        'index' => [
+            'title' => 'AI 变更',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => '变更',
+            'source'      => '来源',
+            'user'        => '操作人',
+            'products'    => '产品',
+            'status'      => '状态',
+            'date'        => '日期',
+            'undo'        => '撤销',
+        ],
+
+        'sources' => [
+            'chat'            => '代理聊天',
+            'auto_enrichment' => '自动丰富',
+        ],
+
+        'statuses' => [
+            'applied'     => '已应用',
+            'rolled_back' => '已撤销',
+        ],
     ],
 
     'auto-enrichment' => [

@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompts',
         'system-prompt'  => 'Systeemprompts',
         'generate'       => 'Genereren',
+        'changesets'     => 'AI-wijzigingen',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Wijziging niet gevonden of al teruggedraaid.',
         'not-reversible'   => 'Van deze wijziging zijn geen eerdere waarden opgeslagen, dus ze kan niet worden teruggedraaid.',
         'auto-enrichment'  => 'Automatische verrijking van :sku: :fields',
+        'rolled-back'      => 'Wijziging ongedaan gemaakt. :count product(en) hersteld.',
+        'system'           => 'Systeem',
+
+        'index' => [
+            'title' => 'AI-wijzigingen',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Wijziging',
+            'source'      => 'Bron',
+            'user'        => 'Uitgevoerd door',
+            'products'    => 'Producten',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Ongedaan maken',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchat',
+            'auto_enrichment' => 'Automatische verrijking',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Toegepast',
+            'rolled_back' => 'Ongedaan gemaakt',
+        ],
     ],
 
     'auto-enrichment' => [

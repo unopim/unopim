@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Lệnh nhắc',
         'system-prompt'  => 'Lệnh nhắc hệ thống',
         'generate'       => 'Tạo',
+        'changesets'     => 'Thay đổi AI',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Không tìm thấy thay đổi hoặc đã được hoàn tác.',
         'not-reversible'   => 'Thay đổi này không có giá trị cũ được lưu nên không thể hoàn tác.',
         'auto-enrichment'  => 'Tự động làm giàu :sku: :fields',
+        'rolled-back'      => 'Đã hoàn tác thay đổi. Đã khôi phục :count sản phẩm.',
+        'system'           => 'Hệ thống',
+
+        'index' => [
+            'title' => 'Thay đổi AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Thay đổi',
+            'source'      => 'Nguồn',
+            'user'        => 'Thực hiện bởi',
+            'products'    => 'Sản phẩm',
+            'status'      => 'Trạng thái',
+            'date'        => 'Ngày',
+            'undo'        => 'Hoàn tác',
+        ],
+
+        'sources' => [
+            'chat'            => 'Trò chuyện với tác nhân',
+            'auto_enrichment' => 'Làm giàu tự động',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Đã áp dụng',
+            'rolled_back' => 'Đã hoàn tác',
+        ],
     ],
 
     'auto-enrichment' => [

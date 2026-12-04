@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Ledetekster',
         'system-prompt'  => 'Systemledetekster',
         'generate'       => 'Generer',
+        'changesets'     => 'KI-endringer',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Endringen ble ikke funnet eller er allerede rullet tilbake.',
         'not-reversible'   => 'Denne endringen har ingen lagrede tidligere verdier og kan derfor ikke rulles tilbake.',
         'auto-enrichment'  => 'Automatisk berikelse av :sku: :fields',
+        'rolled-back'      => 'Endringen er angret. :count produkt(er) gjenopprettet.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'KI-endringer',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Endring',
+            'source'      => 'Kilde',
+            'user'        => 'Utført av',
+            'products'    => 'Produkter',
+            'status'      => 'Status',
+            'date'        => 'Dato',
+            'undo'        => 'Angre',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchat',
+            'auto_enrichment' => 'Automatisk berikelse',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Brukt',
+            'rolled_back' => 'Angret',
+        ],
     ],
 
     'auto-enrichment' => [

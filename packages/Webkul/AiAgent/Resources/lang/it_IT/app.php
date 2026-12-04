@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompt',
         'system-prompt'  => 'Prompt di Sistema',
         'generate'       => 'Genera',
+        'changesets'     => 'Modifiche IA',
     ],
 
     'common' => [
@@ -245,6 +246,33 @@ return [
         'not-found'         => 'Modifica non trovata o già annullata.',
         'not-reversible'    => 'Questa modifica non ha valori precedenti salvati, quindi non può essere annullata.',
         'auto-enrichment'   => 'Arricchimento automatico di :sku: :fields',
+        'rolled-back'       => 'Modifica annullata. :count prodotto/i ripristinato/i.',
+        'system'            => 'Sistema',
+
+        'index' => [
+            'title' => 'Modifiche IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Modifica',
+            'source'      => 'Origine',
+            'user'        => 'Eseguita da',
+            'products'    => 'Prodotti',
+            'status'      => 'Stato',
+            'date'        => 'Data',
+            'undo'        => 'Annulla',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat dell\'agente',
+            'auto_enrichment' => 'Arricchimento automatico',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Applicata',
+            'rolled_back' => 'Annullata',
+        ],
     ],
 
     'auto-enrichment' => [

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Webkul\AiAgent\Http\Controllers\AgentController;
+use Webkul\AiAgent\Http\Controllers\ChangesetController;
 use Webkul\AiAgent\Http\Controllers\ChatController;
 use Webkul\AiAgent\Http\Controllers\ConversationController;
 use Webkul\AiAgent\Http\Controllers\DashboardController;
@@ -130,6 +131,9 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
 
             Route::get('dashboard/audit-trail', [DashboardController::class, 'auditTrail'])
                 ->name('dashboard.audit-trail');
+
+            Route::get('changesets', [ChangesetController::class, 'index'])
+                ->name('changesets.index');
 
             Route::post('dashboard/rollback/{id}', [DashboardController::class, 'rollback'])
                 ->name('dashboard.rollback')

@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Mga Prompt',
         'system-prompt'  => 'Mga System Prompt',
         'generate'       => 'Bumuo',
+        'changesets'     => 'Mga Pagbabago ng AI',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Hindi nahanap ang pagbabago o naibalik na ito.',
         'not-reversible'   => 'Walang naka-save na dating halaga ang pagbabagong ito, kaya hindi ito maibabalik.',
         'auto-enrichment'  => 'Awtomatikong pagpapayaman ng :sku: :fields',
+        'rolled-back'      => 'Na-undo ang pagbabago. :count produkto ang naibalik.',
+        'system'           => 'Sistema',
+
+        'index' => [
+            'title' => 'Mga Pagbabago ng AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Pagbabago',
+            'source'      => 'Pinagmulan',
+            'user'        => 'Ginawa ni',
+            'products'    => 'Mga Produkto',
+            'status'      => 'Katayuan',
+            'date'        => 'Petsa',
+            'undo'        => 'I-undo',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat ng ahente',
+            'auto_enrichment' => 'Awtomatikong pagpapayaman',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Naipatupad',
+            'rolled_back' => 'Na-undo',
+        ],
     ],
 
     'auto-enrichment' => [

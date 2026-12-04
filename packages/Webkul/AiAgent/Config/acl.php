@@ -389,6 +389,12 @@ return [
     [
         'key'   => 'ai-agent.dashboard',
         'name'  => 'ai-agent::app.acl.dashboard',
+        'route' => 'ai-agent.changesets.index',
+        'sort'  => 9,
+    ],
+    [
+        'key'   => 'ai-agent.dashboard',
+        'name'  => 'ai-agent::app.acl.dashboard',
         'route' => 'ai-agent.dashboard.notifications',
         'sort'  => 9,
     ],

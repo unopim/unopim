@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Indicaciones',
         'system-prompt'  => 'Indicaciones del sistema',
         'generate'       => 'Generar',
+        'changesets'     => 'Cambios de IA',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Cambio no encontrado o ya revertido.',
         'not-reversible'   => 'Este cambio no tiene valores anteriores guardados, por lo que no se puede revertir.',
         'auto-enrichment'  => 'Enriquecimiento automático de :sku: :fields',
+        'rolled-back'      => 'Cambio deshecho. Se restauraron :count producto(s).',
+        'system'           => 'Sistema',
+
+        'index' => [
+            'title' => 'Cambios de IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Cambio',
+            'source'      => 'Origen',
+            'user'        => 'Realizado por',
+            'products'    => 'Productos',
+            'status'      => 'Estado',
+            'date'        => 'Fecha',
+            'undo'        => 'Deshacer',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat del agente',
+            'auto_enrichment' => 'Enriquecimiento automático',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Aplicado',
+            'rolled_back' => 'Deshecho',
+        ],
     ],
 
     'auto-enrichment' => [

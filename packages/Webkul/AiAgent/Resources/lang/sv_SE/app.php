@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompter',
         'system-prompt'  => 'Systemprompter',
         'generate'       => 'Generera',
+        'changesets'     => 'AI-ändringar',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Ändringen hittades inte eller har redan återställts.',
         'not-reversible'   => 'Ändringen har inga sparade tidigare värden och kan därför inte återställas.',
         'auto-enrichment'  => 'Automatisk berikning av :sku: :fields',
+        'rolled-back'      => 'Ändringen har ångrats. :count produkt(er) återställda.',
+        'system'           => 'System',
+
+        'index' => [
+            'title' => 'AI-ändringar',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Ändring',
+            'source'      => 'Källa',
+            'user'        => 'Utförd av',
+            'products'    => 'Produkter',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Ångra',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentchatt',
+            'auto_enrichment' => 'Automatisk berikning',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Tillämpad',
+            'rolled_back' => 'Ångrad',
+        ],
     ],
 
     'auto-enrichment' => [

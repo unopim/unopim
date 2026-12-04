@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Prompturi',
         'system-prompt'  => 'Prompturi de Sistem',
         'generate'       => 'Generează',
+        'changesets'     => 'Modificări IA',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Modificarea nu a fost găsită sau a fost deja anulată.',
         'not-reversible'   => 'Această modificare nu are valori anterioare salvate, deci nu poate fi anulată.',
         'auto-enrichment'  => 'Îmbogățire automată pentru :sku: :fields',
+        'rolled-back'      => 'Modificare anulată. :count produs(e) restaurat(e).',
+        'system'           => 'Sistem',
+
+        'index' => [
+            'title' => 'Modificări IA',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Modificare',
+            'source'      => 'Sursă',
+            'user'        => 'Efectuată de',
+            'products'    => 'Produse',
+            'status'      => 'Stare',
+            'date'        => 'Dată',
+            'undo'        => 'Anulează',
+        ],
+
+        'sources' => [
+            'chat'            => 'Chat cu agentul',
+            'auto_enrichment' => 'Îmbogățire automată',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Aplicată',
+            'rolled_back' => 'Anulată',
+        ],
     ],
 
     'auto-enrichment' => [

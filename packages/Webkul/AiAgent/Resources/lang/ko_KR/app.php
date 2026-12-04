@@ -25,6 +25,7 @@ return [
         'prompt'         => '프롬프트',
         'system-prompt'  => '시스템 프롬프트',
         'generate'       => '생성',
+        'changesets'     => 'AI 변경 사항',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => '변경 사항을 찾을 수 없거나 이미 롤백되었습니다.',
         'not-reversible'   => '이 변경 사항에는 저장된 이전 값이 없어 롤백할 수 없습니다.',
         'auto-enrichment'  => ':sku 자동 보강: :fields',
+        'rolled-back'      => '변경 사항을 되돌렸습니다. 제품 :count개가 복원되었습니다.',
+        'system'           => '시스템',
+
+        'index' => [
+            'title' => 'AI 변경 사항',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => '변경 사항',
+            'source'      => '소스',
+            'user'        => '작업자',
+            'products'    => '제품',
+            'status'      => '상태',
+            'date'        => '날짜',
+            'undo'        => '실행 취소',
+        ],
+
+        'sources' => [
+            'chat'            => '에이전트 채팅',
+            'auto_enrichment' => '자동 보강',
+        ],
+
+        'statuses' => [
+            'applied'     => '적용됨',
+            'rolled_back' => '되돌림',
+        ],
     ],
 
     'auto-enrichment' => [

@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Запити',
         'system-prompt'  => 'Системні запити',
         'generate'       => 'Генерувати',
+        'changesets'     => 'Зміни ШІ',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => 'Зміну не знайдено або вже скасовано.',
         'not-reversible'   => 'Для цієї зміни немає збережених попередніх значень, тому її не можна скасувати.',
         'auto-enrichment'  => 'Автоматичне збагачення товару :sku: :fields',
+        'rolled-back'      => 'Зміну скасовано. Відновлено товарів: :count.',
+        'system'           => 'Система',
+
+        'index' => [
+            'title' => 'Зміни ШІ',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Зміна',
+            'source'      => 'Джерело',
+            'user'        => 'Виконав',
+            'products'    => 'Товари',
+            'status'      => 'Статус',
+            'date'        => 'Дата',
+            'undo'        => 'Скасувати',
+        ],
+
+        'sources' => [
+            'chat'            => 'Чат з агентом',
+            'auto_enrichment' => 'Автозбагачення',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Застосовано',
+            'rolled_back' => 'Скасовано',
+        ],
     ],
 
     'auto-enrichment' => [

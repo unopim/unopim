@@ -25,6 +25,7 @@ return [
         'prompt'         => 'プロンプト',
         'system-prompt'  => 'システムプロンプト',
         'generate'       => '生成',
+        'changesets'     => 'AIによる変更',
     ],
 
     'common' => [
@@ -245,6 +246,33 @@ return [
         'not-found'         => '変更が見つからないか、すでに元に戻されています。',
         'not-reversible'    => 'この変更には以前の値が保存されていないため、元に戻せません。',
         'auto-enrichment'   => ':sku の自動エンリッチメント::fields',
+        'rolled-back'       => '変更を元に戻しました。:count 件の商品を復元しました。',
+        'system'            => 'システム',
+
+        'index' => [
+            'title' => 'AIによる変更',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => '変更',
+            'source'      => 'ソース',
+            'user'        => '実行者',
+            'products'    => '商品',
+            'status'      => 'ステータス',
+            'date'        => '日付',
+            'undo'        => '元に戻す',
+        ],
+
+        'sources' => [
+            'chat'            => 'エージェントチャット',
+            'auto_enrichment' => '自動エンリッチメント',
+        ],
+
+        'statuses' => [
+            'applied'     => '適用済み',
+            'rolled_back' => '元に戻しました',
+        ],
     ],
 
     'auto-enrichment' => [

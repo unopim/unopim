@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Kehotteet',
         'system-prompt'  => 'Järjestelmäkehotteet',
         'generate'       => 'Luo',
+        'changesets'     => 'Tekoälymuutokset',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'         => 'Muutosta ei löytynyt tai se on jo peruttu.',
         'not-reversible'    => 'Tällä muutoksella ei ole tallennettuja aiempia arvoja, joten sitä ei voi perua.',
         'auto-enrichment'   => 'Tuotteen :sku automaattinen rikastus: :fields',
+        'rolled-back'       => 'Muutos kumottu. :count tuote(tta) palautettu.',
+        'system'            => 'Järjestelmä',
+
+        'index' => [
+            'title' => 'Tekoälymuutokset',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Muutos',
+            'source'      => 'Lähde',
+            'user'        => 'Tekijä',
+            'products'    => 'Tuotteet',
+            'status'      => 'Tila',
+            'date'        => 'Päivämäärä',
+            'undo'        => 'Kumoa',
+        ],
+
+        'sources' => [
+            'chat'            => 'Agentin keskustelu',
+            'auto_enrichment' => 'Automaattinen rikastus',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Otettu käyttöön',
+            'rolled_back' => 'Kumottu',
+        ],
     ],
 
     'auto-enrichment' => [

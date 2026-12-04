@@ -25,6 +25,7 @@ return [
         'prompt'         => '提示詞',
         'system-prompt'  => '系統提示詞',
         'generate'       => '產生',
+        'changesets'     => 'AI 變更',
     ],
 
     'common' => [
@@ -250,6 +251,33 @@ return [
         'not-found'        => '找不到該變更，或已還原。',
         'not-reversible'   => '此變更沒有儲存的原值，因此無法還原。',
         'auto-enrichment'  => '自動豐富 :sku::fields',
+        'rolled-back'      => '變更已復原。已還原 :count 個產品。',
+        'system'           => '系統',
+
+        'index' => [
+            'title' => 'AI 變更',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => '變更',
+            'source'      => '來源',
+            'user'        => '操作者',
+            'products'    => '產品',
+            'status'      => '狀態',
+            'date'        => '日期',
+            'undo'        => '復原',
+        ],
+
+        'sources' => [
+            'chat'            => '代理聊天',
+            'auto_enrichment' => '自動豐富',
+        ],
+
+        'statuses' => [
+            'applied'     => '已套用',
+            'rolled_back' => '已復原',
+        ],
     ],
 
     'auto-enrichment' => [

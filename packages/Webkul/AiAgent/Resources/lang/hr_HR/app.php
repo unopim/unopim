@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Upiti',
         'system-prompt'  => 'Sistemski upiti',
         'generate'       => 'Generiraj',
+        'changesets'     => 'AI promjene',
     ],
 
     'common' => [
@@ -245,6 +246,33 @@ return [
         'not-found'         => 'Promjena nije pronađena ili je već poništena.',
         'not-reversible'    => 'Ova promjena nema spremljene prethodne vrijednosti pa se ne može poništiti.',
         'auto-enrichment'   => 'Automatsko obogaćivanje proizvoda :sku: :fields',
+        'rolled-back'       => 'Promjena poništena. Vraćeno proizvoda: :count.',
+        'system'            => 'Sustav',
+
+        'index' => [
+            'title' => 'AI promjene',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Promjena',
+            'source'      => 'Izvor',
+            'user'        => 'Izvršio',
+            'products'    => 'Proizvodi',
+            'status'      => 'Status',
+            'date'        => 'Datum',
+            'undo'        => 'Poništi',
+        ],
+
+        'sources' => [
+            'chat'            => 'Razgovor s agentom',
+            'auto_enrichment' => 'Automatsko obogaćivanje',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Primijenjeno',
+            'rolled_back' => 'Poništeno',
+        ],
     ],
 
     'auto-enrichment' => [

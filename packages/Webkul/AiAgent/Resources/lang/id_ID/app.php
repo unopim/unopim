@@ -25,6 +25,7 @@ return [
         'prompt'         => 'Perintah',
         'system-prompt'  => 'Perintah Sistem',
         'generate'       => 'Hasilkan',
+        'changesets'     => 'Perubahan AI',
     ],
 
     'common' => [
@@ -245,6 +246,33 @@ return [
         'not-found'         => 'Perubahan tidak ditemukan atau sudah dibatalkan.',
         'not-reversible'    => 'Perubahan ini tidak memiliki nilai sebelumnya yang tersimpan, sehingga tidak dapat dibatalkan.',
         'auto-enrichment'   => 'Pengayaan otomatis :sku: :fields',
+        'rolled-back'       => 'Perubahan dibatalkan. :count produk dipulihkan.',
+        'system'            => 'Sistem',
+
+        'index' => [
+            'title' => 'Perubahan AI',
+        ],
+
+        'datagrid' => [
+            'id'          => 'ID',
+            'description' => 'Perubahan',
+            'source'      => 'Sumber',
+            'user'        => 'Dibuat oleh',
+            'products'    => 'Produk',
+            'status'      => 'Status',
+            'date'        => 'Tanggal',
+            'undo'        => 'Urungkan',
+        ],
+
+        'sources' => [
+            'chat'            => 'Obrolan agen',
+            'auto_enrichment' => 'Pengayaan otomatis',
+        ],
+
+        'statuses' => [
+            'applied'     => 'Diterapkan',
+            'rolled_back' => 'Diurungkan',
+        ],
     ],
 
     'auto-enrichment' => [
