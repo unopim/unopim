@@ -259,14 +259,6 @@ return [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Ürün görsellerinizi ve medya varlıklarınızı merkezileştirin, düzenleyin ve yeniden kullanın.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Shopify Bağlayıcı',
-                        'description'  => 'Ürünleri, kategorileri ve envanteri UnoPim ile Shopify arasında senkronize edin.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Bağlayıcı',
-                        'description'  => 'Zenginleştirilmiş kataloğunuzu UnoPim\'den Bagisto mağazanıza aktarın.',
-                    ],
                 ],
                 'title-step' => 'Eklentiler',
             ],

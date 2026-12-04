@@ -13,11 +13,11 @@ use Webkul\Product\Enums\ProductType;
 function parseGeneratedCsv(string $csv): array
 {
     $lines = array_values(array_filter(explode("\n", trim($csv)), fn ($l) => $l !== ''));
-    $header = str_getcsv(array_shift($lines), ProductImportCsvNormalizer::DELIMITER);
+    $header = str_getcsv(array_shift($lines), ProductImportCsvNormalizer::DELIMITER, escape: '\\');
 
     $rows = [];
     foreach ($lines as $line) {
-        $rows[] = array_combine($header, str_getcsv($line, ProductImportCsvNormalizer::DELIMITER));
+        $rows[] = array_combine($header, str_getcsv($line, ProductImportCsvNormalizer::DELIMITER, escape: '\\'));
     }
 
     return ['header' => $header, 'rows' => $rows];
