@@ -60,7 +60,7 @@
 
 @font-face {
     font-family: "unopim-admin";
-    src: url("../fonts/unopim-admin.woff?lsb24d") format("woff");
+    src: url("../fonts/unopim-admin.woff?rf93c1") format("woff");
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -476,6 +476,10 @@
 
     .icon-data-hub:before {
         content: "\e93b";
+    }
+
+    .icon-refresh:before {
+        content: "\e93c";
     }
     /** Icons END */
 
