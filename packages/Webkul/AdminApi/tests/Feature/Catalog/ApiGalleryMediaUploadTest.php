@@ -474,3 +474,20 @@ it('sizes the stored gallery files before locking the product and only the new u
 
     expect(apiGalleryUploadedNames($recorder->sizedWhileLocked, 'product/'.$this->product->id.'/'.$gallery->code))->toBe(['third.png']);
 });
+
+it('keeps no file when saving the product fails for a reason other than validation', function (): void {
+    $gallery = apiGalleryMediaAttribute('gallery');
+    $productId = $this->product->id;
+
+    Product::saving(fn (): never => throw new RuntimeException('Deadlock found when trying to get lock'));
+
+    $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.product.store'), [
+            'sku'       => $this->product->sku,
+            'attribute' => $gallery->code,
+            'file'      => UploadedFile::fake()->image('first.png'),
+        ])
+        ->assertServerError();
+
+    expect(Storage::allFiles('product/'.$productId))->toBe([]);
+});
