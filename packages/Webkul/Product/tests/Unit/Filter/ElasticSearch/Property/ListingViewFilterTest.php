@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Database\Query\Builder;
 use Webkul\ElasticSearch\ElasticSearchQuery;
 use Webkul\ElasticSearch\Enums\FilterOperators;
+use Webkul\Product\Contracts\ListingView;
 use Webkul\Product\Filter\ElasticSearch\Property\ListingViewFilter;
 
 beforeEach(function () {
@@ -57,3 +59,32 @@ it('rejects a property it does not support', function () {
 
     $filter->applyPropertyFilter('type', FilterOperators::IN, ['top_level']);
 })->throws(InvalidArgumentException::class);
+
+it('uses the clause of a view registered by a package', function () {
+    config(['product_listing_views.disabled' => ListingViewFilterTestDisabledView::class]);
+
+    expect(listingViewClauses(['disabled'])[0]['bool']['should'])->toBe([['term' => ['status' => 0]]]);
+});
+
+class ListingViewFilterTestDisabledView implements ListingView
+{
+    public function label(): string
+    {
+        return 'Disabled';
+    }
+
+    public function hint(): string
+    {
+        return 'Disabled products';
+    }
+
+    public function applyToDatabase(Builder $query, string $table): void
+    {
+        $query->where("$table.status", 0);
+    }
+
+    public function elasticSearchClause(): array
+    {
+        return ['term' => ['status' => 0]];
+    }
+}

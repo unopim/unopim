@@ -1,11 +1,14 @@
 <?php
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\Completeness\Services\ScoreThresholds;
+use Webkul\Product\Contracts\ListingView;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
@@ -14,6 +17,29 @@ use Webkul\Product\Repositories\ProductRepository;
 uses(DatabaseTransactions::class);
 
 beforeEach(fn () => config(['elasticsearch.enabled' => false]));
+
+class VariantLevelsSubModelView implements ListingView
+{
+    public function label(): string
+    {
+        return 'Sub-models';
+    }
+
+    public function hint(): string
+    {
+        return 'Variant groups only';
+    }
+
+    public function applyToDatabase(Builder $query, string $table): void
+    {
+        $query->where("$table.type", ProductType::VariantGroup->value);
+    }
+
+    public function elasticSearchClause(): array
+    {
+        return ['terms' => ['type' => [ProductType::VariantGroup->value]]];
+    }
+}
 
 /**
  * Model -> sub-model -> variant, a variant directly under the model, and a standalone simple product.
@@ -212,6 +238,25 @@ it('shows how many variants are complete when completeness is tracked', function
         ->and($subModelCell)->toContain('pill-high');
 });
 
+it('counts a variant as complete from the configured green threshold', function () {
+    $this->loginAsAdmin();
+
+    $fixture = variantLevelsFixture();
+
+    $greenFrom = (int) app(ScoreThresholds::class)->greenFrom();
+
+    DB::table('products')->whereIn('id', [$fixture['variant']->id, $fixture['directVariant']->id])->update(['avg_completeness_score' => $greenFrom]);
+
+    $records = variantLevelsGrid(['productIds' => variantLevelsIds($fixture)]);
+
+    $modelCell = variantLevelsRecord($records, $fixture['model']->id)['variant_count'];
+
+    expect(strip_tags($modelCell))->toBe('2/2')
+        ->and($modelCell)->toContain('pill-high')
+        ->and(app(ProductRepository::class)->getVariantSummaries([$fixture['model']->id], $greenFrom)[$fixture['model']->id]['complete'])->toBe(2)
+        ->and(app(ProductRepository::class)->getVariantSummaries([$fixture['model']->id], $greenFrom + 1)[$fixture['model']->id]['complete'])->toBe(0);
+});
+
 it('colours the variant pill red when no variant is complete', function () {
     $this->loginAsAdmin();
 
@@ -323,6 +368,28 @@ it('ignores an unknown view value instead of failing', function () {
 
     expect(variantLevelsFilteredIds($fixture, ['listing_view' => ['everything']]))
         ->toBe(variantLevelsSortedIds($fixture, ['model', 'subModel', 'variant', 'directVariant', 'simple']));
+});
+
+it('lets a package register its own display view', function () {
+    $this->loginAsAdmin();
+
+    config(['product_listing_views.sub_models' => VariantLevelsSubModelView::class]);
+
+    $fixture = variantLevelsFixture();
+
+    request()->replace([]);
+
+    $grid = app(ProductDataGrid::class);
+
+    $grid->prepare();
+
+    $options = collect(json_decode(json_encode($grid->formatData()['columns']), true))
+        ->firstWhere('index', 'listing_view')['options']['params']['options'];
+
+    expect(array_column($options, 'value'))->toBe(['', 'top_level', 'sellable', 'sub_models'])
+        ->and(end($options)['label'])->toBe('Sub-models')
+        ->and(variantLevelsFilteredIds($fixture, ['listing_view' => ['sub_models']]))
+        ->toBe(variantLevelsSortedIds($fixture, ['subModel']));
 });
 
 it('filters by a sub-model SKU as the parent', function () {

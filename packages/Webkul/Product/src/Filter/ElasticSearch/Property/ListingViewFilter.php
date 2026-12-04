@@ -2,12 +2,11 @@
 
 namespace Webkul\Product\Filter\ElasticSearch\Property;
 
-use Webkul\Product\Enums\ProductListingView;
-use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Contracts\ListingView;
 use Webkul\Product\Filter\AbstractListingViewFilter;
 
 /**
- * Narrows the product listing to one level of the variant tree for an Elasticsearch query.
+ * Applies the selected Display views to an Elasticsearch product query.
  */
 class ListingViewFilter extends AbstractListingViewFilter
 {
@@ -18,10 +17,7 @@ class ListingViewFilter extends AbstractListingViewFilter
     {
         $this->queryBuilder->where([
             'bool' => [
-                'should' => array_map(fn (ProductListingView $view): array => match ($view) {
-                    ProductListingView::TopLevel => ['bool' => ['must_not' => [['exists' => ['field' => 'parent_id']]]]],
-                    ProductListingView::Sellable => ['terms' => ['type' => [ProductType::Simple->value]]],
-                }, $views),
+                'should'               => array_map(fn (ListingView $view): array => $view->elasticSearchClause(), $views),
                 'minimum_should_match' => 1,
             ],
         ]);

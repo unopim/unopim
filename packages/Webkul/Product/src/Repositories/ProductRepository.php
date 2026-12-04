@@ -378,12 +378,13 @@ class ProductRepository extends Repository
      * Count each parent's sellable variants and how many of them are fully complete.
      *
      * Two grouped queries cover a whole page: variants directly under a parent, and
-     * variants under its sub-models. `scored` counts the variants that have a score.
+     * variants under its sub-models. `complete` counts the variants scoring at least
+     * `$completeFrom`; `scored` counts the variants that have a score.
      *
      * @param  array<int, int>  $parentIds
      * @return array<int, array{total: int, complete: int, scored: int}>
      */
-    public function getVariantSummaries(array $parentIds): array
+    public function getVariantSummaries(array $parentIds, float $completeFrom = self::COMPLETE_SCORE): array
     {
         $parentIds = array_values(array_unique(array_map(intval(...), $parentIds)));
 
@@ -393,13 +394,13 @@ class ProductRepository extends Repository
 
         $table = $this->getModel()->getTable();
 
-        $direct = $this->variantSummaryQuery($table, $table)
+        $direct = $this->variantSummaryQuery($table, $table, $completeFrom)
             ->addSelect("$table.parent_id as owner_id")
             ->whereIn("$table.parent_id", $parentIds)
             ->groupBy("$table.parent_id")
             ->get();
 
-        $nested = $this->variantSummaryQuery("$table as variants", 'variants')
+        $nested = $this->variantSummaryQuery("$table as variants", 'variants', $completeFrom)
             ->join("$table as sub_models", 'variants.parent_id', '=', 'sub_models.id')
             ->addSelect('sub_models.parent_id as owner_id')
             ->whereIn('sub_models.parent_id', $parentIds)
@@ -424,13 +425,13 @@ class ProductRepository extends Repository
     /**
      * Aggregate the simple products of the given table alias by completeness.
      */
-    protected function variantSummaryQuery(string $from, string $alias): QueryBuilder
+    protected function variantSummaryQuery(string $from, string $alias, float $completeFrom): QueryBuilder
     {
         $score = DB::getQueryGrammar()->wrap("$alias.avg_completeness_score");
 
         return DB::table($from)
             ->selectRaw('COUNT(*) as total')
-            ->selectRaw("SUM(CASE WHEN $score >= ? THEN 1 ELSE 0 END) as complete", [self::COMPLETE_SCORE])
+            ->selectRaw("SUM(CASE WHEN $score >= ? THEN 1 ELSE 0 END) as complete", [$completeFrom])
             ->selectRaw("COUNT($score) as scored")
             ->where("$alias.type", ProductType::Simple->value);
     }

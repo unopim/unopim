@@ -3,10 +3,11 @@
 namespace Webkul\Product\Filter;
 
 use Webkul\ElasticSearch\Enums\FilterOperators;
-use Webkul\Product\Enums\ProductListingView;
+use Webkul\Product\Contracts\ListingView;
+use Webkul\Product\ListingViews\ListingViewRegistry;
 
 /**
- * Narrows the product listing to one or more levels of the variant tree; each engine supplies the clause.
+ * Narrows the product listing to the Display views registered in the `product_listing_views` config.
  */
 abstract class AbstractListingViewFilter extends AbstractPropertyFilter
 {
@@ -33,10 +34,10 @@ abstract class AbstractListingViewFilter extends AbstractPropertyFilter
             sprintf('Unsupported property name for listing view filter, only "%s" are supported, "%s" given', implode(',', $this->supportedProperties), $property)
         );
 
-        $views = ProductListingView::fromValues($value);
+        $views = resolve(ListingViewRegistry::class)->resolve($value);
 
         if ($operator === FilterOperators::IN && $views !== []) {
-            $this->applyViews($views, $options);
+            $this->applyViews(array_values($views), $options);
         }
 
         return $this;
@@ -45,7 +46,7 @@ abstract class AbstractListingViewFilter extends AbstractPropertyFilter
     /**
      * Restrict the query to products matching any of the given views.
      *
-     * @param  array<int, ProductListingView>  $views
+     * @param  array<int, ListingView>  $views
      */
     abstract protected function applyViews(array $views, array $options): void;
 }

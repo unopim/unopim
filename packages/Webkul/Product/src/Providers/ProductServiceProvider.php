@@ -44,6 +44,7 @@ use Webkul\Product\Filter\ElasticSearch\Property\SkuFilter as ElasticSearchSkuFi
 use Webkul\Product\Filter\ElasticSearch\Property\StatusFilter as ElasticSearchStatusFilter;
 use Webkul\Product\Filter\ElasticSearch\Property\TypeFilter as ElasticSearchTypeFilter;
 use Webkul\Product\Filter\ElasticSearch\TextFilter as ElasticSearchTextFilter;
+use Webkul\Product\ListingViews\ListingViewRegistry;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\Product\Observers\ProductObserver;
 use Webkul\Product\ProductImage;
@@ -106,6 +107,7 @@ class ProductServiceProvider extends ServiceProvider
         $this->app->bind(TemplateRendererContract::class, TemplateRenderer::class);
         $this->app->bind(TemplateValidatorContract::class, TemplateValidator::class);
         $this->app->singleton(FilterRegistry::class);
+        $this->app->singleton(ListingViewRegistry::class);
     }
 
     /**
@@ -120,6 +122,8 @@ class ProductServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/association_field_types.php', 'association_field_types');
 
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/product_editor.php', 'product_editor');
+
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/product_listing_views.php', 'product_listing_views');
 
     }
 

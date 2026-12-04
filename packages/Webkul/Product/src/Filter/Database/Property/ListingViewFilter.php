@@ -3,12 +3,10 @@
 namespace Webkul\Product\Filter\Database\Property;
 
 use Illuminate\Database\Query\Builder;
-use Webkul\Product\Enums\ProductListingView;
-use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Filter\AbstractListingViewFilter;
 
 /**
- * Narrows the product listing to one level of the variant tree for a database query.
+ * Applies the selected Display views to a database product query.
  */
 class ListingViewFilter extends AbstractListingViewFilter
 {
@@ -21,10 +19,7 @@ class ListingViewFilter extends AbstractListingViewFilter
 
         $this->queryBuilder->where(function (Builder $query) use ($views, $table): void {
             foreach ($views as $view) {
-                match ($view) {
-                    ProductListingView::TopLevel => $query->orWhereNull("$table.parent_id"),
-                    ProductListingView::Sellable => $query->orWhere("$table.type", ProductType::Simple->value),
-                };
+                $query->orWhere(fn (Builder $clause) => $view->applyToDatabase($clause, $table));
             }
         });
     }

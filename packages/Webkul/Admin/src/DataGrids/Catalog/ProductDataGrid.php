@@ -25,10 +25,10 @@ use Webkul\ElasticSearch\Cursor\MatchingIdCursor;
 use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Contracts\TemplateRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
-use Webkul\Product\Enums\ProductListingView;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Factories\ElasticSearch\Cursor\ResultCursorFactory;
 use Webkul\Product\Factories\ProductQueryBuilderFactory;
+use Webkul\Product\ListingViews\ListingViewRegistry;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Normalizer\ProductAttributeValuesNormalizer;
 use Webkul\Product\Repositories\ProductRepository;
@@ -307,7 +307,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'options' => [
                     'type'   => 'basic',
                     'params' => [
-                        'options' => ProductListingView::options(),
+                        'options' => app(ListingViewRegistry::class)->options(),
                     ],
                 ],
                 'searchable' => false,
@@ -1517,7 +1517,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $summaries = [];
 
-        foreach ($this->productRepository->getVariantSummaries(array_keys($parentSkus)) as $productId => $summary) {
+        foreach ($this->productRepository->getVariantSummaries(array_keys($parentSkus), app(ScoreThresholds::class)->greenFrom()) as $productId => $summary) {
             $summaries[$productId] = ['sku' => $parentSkus[$productId]] + $summary;
         }
 
