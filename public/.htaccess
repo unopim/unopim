@@ -24,7 +24,7 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Block PHP per-directory config from being read over HTTP.
+# Block PHP per-directory config from being read over HTTP
 <Files ".user.ini">
     Require all denied
 </Files>
