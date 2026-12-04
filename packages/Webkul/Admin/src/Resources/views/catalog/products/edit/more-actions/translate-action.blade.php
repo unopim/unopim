@@ -152,7 +152,7 @@
                                             <x-admin::form.control-group.error control-name="locale" />
                                         </x-admin::form.control-group>
 
-                                        <x-admin::form.control-group>
+                                        <x-admin::form.control-group v-if="attributes === null || attributes.length">
                                             <x-admin::form.control-group.label class="required">
                                                 @lang('admin::app.catalog.products.edit.translate.attributes')
                                             </x-admin::form.control-group.label>
@@ -169,6 +169,15 @@
 
                                             <x-admin::form.control-group.error control-name="attributes" />
                                         </x-admin::form.control-group>
+
+                                        <p
+                                            v-else
+                                            class="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400"
+                                        >
+                                            <span class="icon-information text-base leading-none"></span>
+
+                                            @lang('admin::app.catalog.products.edit.translate.empty-translation-data')
+                                        </p>
                                     </div>
 
                                     <div
@@ -822,6 +831,7 @@
                     this.translatedValues = null;
                     this.localeOption = null;
                     this.targetLocOptions = null;
+                    this.attributes = null;
                     this.attributeValues = {};
                     this.selectedAttributes = [];
                     this.currentStep = 1;
