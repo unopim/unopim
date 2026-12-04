@@ -5,20 +5,21 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Admin\Traits\SearchesJobTypeTitles;
 use Webkul\DataGrid\DataGrid;
 
 class ImportDataGrid extends DataGrid
 {
-    use GatesJobTypes;
-
-    protected $importers;
+    use GatesJobTypes, SearchesJobTypeTitles;
 
     /**
-     * Initialize the importers
+     * The registries whose job types the grid lists.
+     *
+     * @return list<string>
      */
-    public function __construct()
+    protected function jobTypeRegistries(): array
     {
-        $this->importers = $this->visibleJobTypes('importers');
+        return ['importers'];
     }
 
     /**
@@ -72,12 +73,10 @@ class ImportDataGrid extends DataGrid
             'index'      => 'entity_type',
             'label'      => trans('admin::app.settings.data-transfer.imports.index.datagrid.type'),
             'type'       => 'text',
-            'searchable' => false,
+            'searchable' => true,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => function ($row) {
-                return isset($this->importers[$row->entity_type]['title']) ? trans($this->importers[$row->entity_type]['title']) : $row->entity_type;
-            },
+            'closure'    => fn ($row) => $this->jobTypeTitle($row->entity_type),
         ]);
 
         $this->addColumn([

@@ -5,20 +5,21 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Admin\Traits\SearchesJobTypeTitles;
 use Webkul\DataGrid\DataGrid;
 
 class ExportDataGrid extends DataGrid
 {
-    use GatesJobTypes;
-
-    protected $exporters;
+    use GatesJobTypes, SearchesJobTypeTitles;
 
     /**
-     * Initialize the exporters
+     * The registries whose job types the grid lists.
+     *
+     * @return list<string>
      */
-    public function __construct()
+    protected function jobTypeRegistries(): array
     {
-        $this->exporters = $this->visibleJobTypes('exporters');
+        return ['exporters'];
     }
 
     /**
@@ -70,12 +71,10 @@ class ExportDataGrid extends DataGrid
             'index'      => 'entity_type',
             'label'      => trans('admin::app.settings.data-transfer.imports.index.datagrid.type'),
             'type'       => 'text',
-            'searchable' => false,
+            'searchable' => true,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => function ($row) {
-                return isset($this->exporters[$row->entity_type]['title']) ? trans($this->exporters[$row->entity_type]['title']) : $row->entity_type;
-            },
+            'closure'    => fn ($row) => $this->jobTypeTitle($row->entity_type),
         ]);
     }
 
