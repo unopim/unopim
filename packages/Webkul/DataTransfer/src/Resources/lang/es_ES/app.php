@@ -322,6 +322,7 @@ return [
         'stalled'         => 'La tarea dejó de responder durante más de :minutes minutos y se marcó como fallida. Es probable que el proceso que la ejecutaba se detuviera.',
         'reaped'          => 'Se marcaron :count tareas detenidas como fallidas.',
         'stopped'         => 'La importación se detuvo tras la validación con :count errores. No se importó ninguna fila.',
+        'rows-skipped'    => ':count de :total filas no superaron la validación y se omitieron. Descarga el informe de errores para ver las filas afectadas.',
         'module-disabled' => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
     ],
 ];

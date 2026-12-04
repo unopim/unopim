@@ -87,7 +87,11 @@ class ImportTrackBatch implements ShouldQueue
 
         $this->importBatch = $import->getImport();
 
-        if ($import->isErrorLimitExceeded() || $this->importBatch->state === ImportHelper::STATE_FAILED || $this->rejectedEveryRow()) {
+        $mustStop = $import->isErrorLimitExceeded() || $this->importBatch->state === ImportHelper::STATE_FAILED || $this->rejectedEveryRow();
+
+        $this->logValidationErrors($logger, $mustStop ? 'error' : 'warning');
+
+        if ($mustStop) {
             $importHelper->stateUpdate(ImportHelper::STATE_FAILED, ['completed_at' => now()]);
 
             $logger->error(trans('data_transfer::app.job.stopped', [
@@ -95,6 +99,13 @@ class ImportTrackBatch implements ShouldQueue
             ]));
 
             return;
+        }
+
+        if ($this->importBatch->invalid_rows_count > 0) {
+            $logger->warning(trans('data_transfer::app.job.rows-skipped', [
+                'count' => $this->importBatch->invalid_rows_count,
+                'total' => $this->importBatch->processed_rows_count,
+            ]));
         }
 
         if ($import->isValid() && $this->importBatch->state === ImportHelper::STATE_VALIDATED) {
@@ -141,6 +152,17 @@ class ImportTrackBatch implements ShouldQueue
     protected function rejectedEveryRow(): bool
     {
         return $this->importBatch->errors_count > 0 && $this->importBatch->batches->isEmpty();
+    }
+
+    /**
+     * Write each validation error to the job log, so rows that were skipped or that
+     * stopped the import are visible there and not only in the error report.
+     */
+    protected function logValidationErrors(LoggerInterface $logger, string $level): void
+    {
+        foreach ($this->importBatch->errors ?? [] as $error) {
+            $logger->log($level, $error);
+        }
     }
 
     /**

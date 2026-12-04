@@ -322,6 +322,7 @@ return [
         'stalled'         => 'Il processo non ha risposto per più di :minutes minuti ed è stato contrassegnato come fallito. Il worker che lo eseguiva è stato probabilmente terminato.',
         'reaped'          => 'Contrassegnati :count processi bloccati come falliti.',
         'stopped'         => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
+        'rows-skipped'    => ':count righe su :total non hanno superato la convalida e sono state saltate. Scarica il report degli errori per vedere le righe interessate.',
         'module-disabled' => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
     ],
 ];
