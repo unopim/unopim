@@ -2,12 +2,14 @@
 
 namespace Webkul\Admin\Traits;
 
+use Closure;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Arr;
 use Webkul\DataGrid\Column;
 use Webkul\DataGrid\Enums\ColumnTypeEnum;
 
 /**
- * Lets a data transfer grid search its `entity_type` column by the translated title it shows.
+ * Lets a data transfer grid search its job type column by the translated title it shows.
  *
  * The column shows the title of a job type (e.g. "Category Fields") while the database holds its
  * key (e.g. `category-fields`), so a plain `LIKE` on the column misses every multi-word type. The
@@ -18,18 +20,36 @@ use Webkul\DataGrid\Enums\ColumnTypeEnum;
 trait SearchesJobTypeTitles
 {
     /**
+     * The registries (`importers`, `exporters`) whose job types the grid lists.
+     *
+     * @var list<string>
+     */
+    private array $jobTypeRegistries = [];
+
+    /**
      * Translated titles of the visible job types, keyed by entity type.
      *
      * @var array<string, list<string>>|null
      */
-    protected ?array $jobTypeTitles = null;
+    private ?array $jobTypeTitles = null;
 
     /**
-     * The registries (`importers`, `exporters`) whose job types the grid lists.
-     *
-     * @return list<string>
+     * Add the `entity_type` column, showing the title of each job type of the given registries.
      */
-    abstract protected function jobTypeRegistries(): array;
+    protected function addJobTypeColumn(string $label, string ...$registries): void
+    {
+        $this->jobTypeRegistries = $registries;
+
+        $this->addColumn([
+            'index'      => 'entity_type',
+            'label'      => $label,
+            'type'       => 'text',
+            'searchable' => true,
+            'filterable' => true,
+            'sortable'   => true,
+            'closure'    => fn ($row) => $this->jobTypeTitles()[$row->entity_type][0] ?? $row->entity_type,
+        ]);
+    }
 
     /**
      * Process requested filters.
@@ -40,59 +60,49 @@ trait SearchesJobTypeTitles
     {
         $typeColumn = collect($this->columns)->first(fn (Column $column): bool => $column->index === 'entity_type');
 
-        if (! $typeColumn) {
-            return parent::processRequestedFilters($requestedFilters);
-        }
-
-        if (isset($requestedFilters['all'])) {
-            $values = (array) $requestedFilters['all'];
-
-            unset($requestedFilters['all']);
-
+        if ($typeColumn && isset($requestedFilters['all'])) {
             $searchableColumns = collect($this->columns)
                 ->filter(fn (Column $column): bool => $column->searchable && $column->type !== ColumnTypeEnum::BOOLEAN->value);
 
-            $this->queryBuilder->where(function (Builder $query) use ($values, $searchableColumns, $typeColumn): void {
-                foreach ($values as $value) {
-                    foreach ($searchableColumns as $column) {
-                        $column === $typeColumn
-                            ? $this->orWhereJobTypeMatches($query, $column->getDatabaseColumnName(), (string) $value)
-                            : $query->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
-                    }
+            $this->whereAnyValueMatches(Arr::pull($requestedFilters, 'all'), function (Builder $query, string $value) use ($searchableColumns, $typeColumn): void {
+                foreach ($searchableColumns as $column) {
+                    $column === $typeColumn
+                        ? $this->orWhereJobTypeMatches($query, $column->getDatabaseColumnName(), $value)
+                        : $query->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
                 }
             });
         }
 
         if (
-            isset($requestedFilters['entity_type'])
+            $typeColumn
+            && isset($requestedFilters['entity_type'])
             && ! $this->extractRequestedCondition((array) $requestedFilters['entity_type'])
         ) {
-            $values = (array) $requestedFilters['entity_type'];
-
-            unset($requestedFilters['entity_type']);
-
-            $this->queryBuilder->where(function (Builder $query) use ($values, $typeColumn): void {
-                foreach ($values as $value) {
-                    $this->orWhereJobTypeMatches($query, $typeColumn->getDatabaseColumnName(), (string) $value);
-                }
-            });
+            $this->whereAnyValueMatches(
+                Arr::pull($requestedFilters, 'entity_type'),
+                fn (Builder $query, string $value) => $this->orWhereJobTypeMatches($query, $typeColumn->getDatabaseColumnName(), $value),
+            );
         }
 
         return parent::processRequestedFilters($requestedFilters);
     }
 
     /**
-     * The translated title of a job type, or its key when it has none.
+     * Keep the rows matching any of the requested values.
      */
-    protected function jobTypeTitle(?string $entityType): ?string
+    private function whereAnyValueMatches(mixed $values, Closure $matcher): void
     {
-        return $this->jobTypeTitles()[$entityType][0] ?? $entityType;
+        $this->queryBuilder->where(function (Builder $query) use ($values, $matcher): void {
+            foreach ((array) $values as $value) {
+                $matcher($query, (string) $value);
+            }
+        });
     }
 
     /**
      * Match a job type by its stored key or by its translated title, ignoring case.
      */
-    protected function orWhereJobTypeMatches(Builder $query, string $column, string $value): void
+    private function orWhereJobTypeMatches(Builder $query, string $column, string $value): void
     {
         $query->orWhereLike($column, '%'.$value.'%', false);
 
@@ -113,7 +123,7 @@ trait SearchesJobTypeTitles
      *
      * @return array<string, list<string>>
      */
-    protected function jobTypeTitles(): array
+    private function jobTypeTitles(): array
     {
         if ($this->jobTypeTitles !== null) {
             return $this->jobTypeTitles;
@@ -121,7 +131,7 @@ trait SearchesJobTypeTitles
 
         $titles = [];
 
-        foreach ($this->jobTypeRegistries() as $registry) {
+        foreach ($this->jobTypeRegistries as $registry) {
             foreach ($this->visibleJobTypes($registry) as $entityType => $jobType) {
                 if (! empty($jobType['title'])) {
                     $titles[$entityType][] = trans($jobType['title']);

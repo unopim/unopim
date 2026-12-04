@@ -13,16 +13,6 @@ class ExportDataGrid extends DataGrid
     use GatesJobTypes, SearchesJobTypeTitles;
 
     /**
-     * The registries whose job types the grid lists.
-     *
-     * @return list<string>
-     */
-    protected function jobTypeRegistries(): array
-    {
-        return ['exporters'];
-    }
-
-    /**
      * Prepare query builder.
      *
      * @return Builder
@@ -67,15 +57,7 @@ class ExportDataGrid extends DataGrid
             'sortable'   => true,
         ]);
 
-        $this->addColumn([
-            'index'      => 'entity_type',
-            'label'      => trans('admin::app.settings.data-transfer.imports.index.datagrid.type'),
-            'type'       => 'text',
-            'searchable' => true,
-            'filterable' => true,
-            'sortable'   => true,
-            'closure'    => fn ($row) => $this->jobTypeTitle($row->entity_type),
-        ]);
+        $this->addJobTypeColumn(trans('admin::app.settings.data-transfer.imports.index.datagrid.type'), 'exporters');
     }
 
     /**

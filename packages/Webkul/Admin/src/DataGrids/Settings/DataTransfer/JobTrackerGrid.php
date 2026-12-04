@@ -14,16 +14,6 @@ class JobTrackerGrid extends DataGrid
     use GatesJobTypes, SearchesJobTypeTitles;
 
     /**
-     * The registries whose job types the grid lists.
-     *
-     * @return list<string>
-     */
-    protected function jobTypeRegistries(): array
-    {
-        return ['importers', 'exporters'];
-    }
-
-    /**
      * Prepare query builder.
      *
      * @return Builder
@@ -89,15 +79,7 @@ class JobTrackerGrid extends DataGrid
             'sortable'   => true,
         ]);
 
-        $this->addColumn([
-            'index'      => 'entity_type',
-            'label'      => trans('admin::app.settings.data-transfer.tracker.index.datagrid.type'),
-            'type'       => 'text',
-            'searchable' => true,
-            'filterable' => true,
-            'sortable'   => true,
-            'closure'    => fn ($row) => $this->jobTypeTitle($row->entity_type),
-        ]);
+        $this->addJobTypeColumn(trans('admin::app.settings.data-transfer.tracker.index.datagrid.type'), 'importers', 'exporters');
 
         $this->addColumn([
             'index'      => 'type',
