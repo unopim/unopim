@@ -54,7 +54,7 @@
             </button>
 
             <div
-                class="flex flex-col gap-2 w-full"
+                class="flex flex-col gap-2 w-full min-h-0"
                 :class="{'xl:max-h-[calc(100vh-var(--side-rail-top,0px)-6rem)] xl:overflow-y-auto': sticky}"
                 v-show="! collapsed"
             >

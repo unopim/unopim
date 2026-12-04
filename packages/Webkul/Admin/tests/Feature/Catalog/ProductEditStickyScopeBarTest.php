@@ -46,6 +46,20 @@ it('puts the side rail collapse toggle in the scope bar so the scrolling rail ne
         ->and($content)->toContain("'xl:z-[998]': sticky && ! externalToggle");
 });
 
+it('scrolls the product form and the side rail as separate panes on wide screens', function (): void {
+    $this->loginAsAdmin();
+
+    $product = Product::factory()->simple()->create();
+
+    $content = $this->get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
+
+    expect($content)->toContain('js-product-panes')
+        ->and($content)->toContain('xl:h-[var(--product-pane-height,auto)]')
+        ->and($content)->toMatch('/class="left-column[^"]*xl:max-h-full xl:overflow-y-auto"\s+data-product-form-pane/')
+        ->and($content)->toContain("window.matchMedia('(min-width: 1280px)')")
+        ->and($content)->toContain('unsaved-bar-open');
+});
+
 it('renders a side rail toggle for the given storage key', function (): void {
     $html = (string) $this->blade('<x-admin::layouts.side-rail.toggle storage-key="custom-rail" />');
 
