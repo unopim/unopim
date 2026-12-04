@@ -320,7 +320,21 @@ test.describe('Simple Product CRUD', () => {
     await selectMultiselect(adminPage, 'attribute_family_id');
     await adminPage.locator('input[name="sku"]').fill(sku);
     await clickSave(adminPage, 'Save Product');
-    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The sku has already been taken.');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU has already been taken.');
+    await deleteProductBySku(adminPage, sku);
+  });
+
+  test('20a - Create Configurable Product with a taken code should fail', async ({ adminPage }) => {
+    test.setTimeout(60000);
+    const sku = `dup-code-${generateUid()}`;
+    await createSimpleProduct(adminPage, sku);
+    await navigateTo(adminPage, 'products');
+    await adminPage.getByRole('button', { name: 'Create Product' }).click();
+    await selectMultiselect(adminPage, 'type', 'Configurable');
+    await selectMultiselect(adminPage, 'attribute_family_id');
+    await adminPage.locator('input[name="sku"]').fill(sku);
+    await adminPage.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The Code has already been taken.');
     await deleteProductBySku(adminPage, sku);
   });
 
