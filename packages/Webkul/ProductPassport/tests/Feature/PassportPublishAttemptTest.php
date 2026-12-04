@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Bus;
+use Webkul\Core\Models\Locale;
 use Webkul\Publication\Enums\PublishAttemptStatus;
 use Webkul\Publication\Jobs\PublishPassportForProductChannelJob;
 use Webkul\Publication\Models\PublicationPublishAttempt;
@@ -30,6 +31,26 @@ it('hands the panel an attempt to follow when a publish is queued', function ():
     $response->assertJsonPath('attempt_url', route('admin.catalog.passports.publish_attempt', $attempt->id));
 
     Bus::assertDispatched(PublishPassportForProductChannelJob::class);
+});
+
+it('refuses locale ids sent with keys, so a dotted key cannot skip the channel check', function (): void {
+    [$product, $context] = $this->productWithSecretAndDppAttributes();
+
+    $this->enablePassportPublishing($context->channel->code);
+    $this->enablePublicTier($context->channel->code);
+
+    $this->loginWithPermissions('all');
+
+    Bus::fake();
+
+    $this->postJson(route('admin.catalog.passports.publish', $product->id), [
+        'channel_id' => $context->channel->id,
+        'locale_ids' => ['0' => $context->locale->id, 'a.b' => Locale::factory()->create()->id],
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('locale_ids');
+
+    Bus::assertNotDispatched(PublishPassportForProductChannelJob::class);
 });
 
 it('reports the published version once the job has run', function (): void {
