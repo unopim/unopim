@@ -4,13 +4,14 @@ namespace Webkul\DataTransfer\Helpers\Sources;
 
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\EmptyCell;
+use OpenSpout\Common\Entity\Cell\ErrorCell;
+use OpenSpout\Common\Exception\OpenSpoutException;
 use OpenSpout\Reader\XLSX\Options as XlsxOptions;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use OpenSpout\Reader\XLSX\RowIterator;
 use OpenSpout\Reader\XLSX\Sheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 class Excel extends AbstractSource
 {
@@ -35,6 +36,16 @@ class Excel extends AbstractSource
     protected const OVERSIZED_REFERENCE = '/\b(?:r|ref)="[^"]*?(?<![A-Z])(?:[A-Z]{4,}|X(?:F[E-Z]|[G-Z][A-Z])|[YZ][A-Z]{2})\d/i';
 
     /**
+     * Unix timestamp of day zero in the 1900 date system (1899-12-30 UTC).
+     */
+    protected const EPOCH_1900 = -2209161600;
+
+    /**
+     * Unix timestamp of day zero in the 1904 date system (1904-01-01 UTC).
+     */
+    protected const EPOCH_1904 = -2082844800;
+
+    /**
      * Worksheet used when the file cannot be streamed (xls, ods, or a mislabelled xlsx).
      */
     protected mixed $reader;
@@ -48,6 +59,21 @@ class Excel extends AbstractSource
      * Row iterator of the streamed worksheet.
      */
     protected ?RowIterator $streamRows = null;
+
+    /**
+     * Options of the streaming reader, on which it records the workbook's date system.
+     */
+    protected ?XlsxOptions $streamOptions = null;
+
+    /**
+     * Sheet rows taken from the stream so far, header included.
+     */
+    protected int $streamedRows = 0;
+
+    /**
+     * Readable path of the file, kept to switch to PhpSpreadsheet mid-stream.
+     */
+    protected string $path = '';
 
     /**
      * Sheet row the worksheet fallback reads next.
@@ -69,8 +95,12 @@ class Excel extends AbstractSource
     {
         $path = self::resolveReadablePath($filePath);
 
+        $this->path = $path;
+
         try {
-            if (! $this->openStream($path)) {
+            $streamed = $this->openStream($path);
+
+            if (! $streamed) {
                 $this->openWorksheet($path);
             }
 
@@ -82,7 +112,7 @@ class Excel extends AbstractSource
 
             $this->columnNames = $headerRow;
 
-            if ($this->streamRows instanceof RowIterator) {
+            if ($streamed) {
                 $this->totalColumns = count($headerRow);
             }
         } catch (\LogicException $e) {
@@ -124,9 +154,13 @@ class Excel extends AbstractSource
         $this->resetLookahead();
 
         if ($this->streamRows instanceof RowIterator) {
-            $this->streamRows->rewind();
+            $this->streamedRows = 1;
 
-            $this->streamRows->next();
+            $this->advanceStream(function (): void {
+                $this->streamRows->rewind();
+
+                $this->streamRows->next();
+            });
         } else {
             $this->readRowNumber = 2;
         }
@@ -172,7 +206,8 @@ class Excel extends AbstractSource
             }
 
             $this->streamRows = $selected->getRowIterator();
-            $this->streamRows->rewind();
+
+            $this->inUtc($this->streamRows->rewind(...));
         } catch (\Throwable) {
             $reader->close();
 
@@ -182,6 +217,10 @@ class Excel extends AbstractSource
         }
 
         $this->streamReader = $reader;
+
+        $this->streamOptions = $options;
+
+        $this->streamedRows = 0;
 
         return true;
     }
@@ -279,13 +318,72 @@ class Excel extends AbstractSource
 
         $values = array_map($this->cellValue(...), $this->streamRows->current()->getCells());
 
-        $this->streamRows->next();
+        $this->streamedRows++;
+
+        $this->advanceStream($this->streamRows->next(...));
 
         if ($this->totalColumns === 0) {
             return $values;
         }
 
         return array_pad(array_slice($values, 0, $this->totalColumns), $this->totalColumns, null);
+    }
+
+    /**
+     * Move the stream on, switching to PhpSpreadsheet from the next row if it cannot be parsed.
+     *
+     * The streaming reader throws on values PhpSpreadsheet accepts, such as a
+     * date-formatted cell holding a number outside Excel's date range.
+     */
+    protected function advanceStream(\Closure $advance): void
+    {
+        try {
+            $this->inUtc($advance);
+        } catch (OpenSpoutException) {
+            $this->switchToWorksheet($this->streamedRows + 1);
+        }
+    }
+
+    /**
+     * Continue reading from the given sheet row through PhpSpreadsheet.
+     */
+    protected function switchToWorksheet(int $row): void
+    {
+        $this->streamReader?->close();
+
+        $this->streamReader = null;
+
+        $this->streamRows = null;
+
+        $width = $this->totalColumns;
+
+        $this->openWorksheet($this->path);
+
+        if ($width > 0) {
+            $this->totalColumns = $width;
+        }
+
+        $this->readRowNumber = $row;
+    }
+
+    /**
+     * Run a streaming read in UTC.
+     *
+     * The streaming reader builds dates in the default timezone, so a time on a
+     * daylight-saving change day would shift by an hour; in UTC every Excel serial
+     * maps to one exact instant that converts back without loss.
+     */
+    protected function inUtc(\Closure $read): mixed
+    {
+        $timezone = date_default_timezone_get();
+
+        date_default_timezone_set('UTC');
+
+        try {
+            return $read();
+        } finally {
+            date_default_timezone_set($timezone);
+        }
     }
 
     /**
@@ -307,17 +405,19 @@ class Excel extends AbstractSource
 
     /**
      * Convert a streamed cell to the string PhpSpreadsheet's getValue() produced, so
-     * switching readers changes no imported value: dates stay Excel serials and
-     * formulas keep their source text.
+     * switching readers changes no imported value: dates stay Excel serials in the
+     * workbook's own date system, formulas keep their source text and errors their code.
      */
     protected function cellValue(Cell $cell): ?string
     {
-        $value = $cell->getValue();
+        $value = $cell instanceof ErrorCell ? $cell->getRawValue() : $cell->getValue();
+
+        $epoch = $this->streamOptions?->SHOULD_USE_1904_DATES ? static::EPOCH_1904 : static::EPOCH_1900;
 
         return match (true) {
             $cell instanceof EmptyCell,
             $value === null                      => null,
-            $value instanceof \DateTimeInterface => (string) ExcelDate::PHPToExcel($value),
+            $value instanceof \DateTimeInterface => (string) (($value->getTimestamp() - $epoch) / 86400),
             $value instanceof \DateInterval      => (string) (new \DateTimeImmutable('@0')->add($value)->getTimestamp() / 86400),
             default                              => (string) $value,
         };

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
@@ -61,6 +62,7 @@ afterEach(function (): void {
         'stream-gap.xlsx',
         'stream-trailing.csv',
         'stream-wide.xlsx',
+        'stream-dates.xlsx',
     ]);
 });
 
@@ -197,4 +199,65 @@ it('does not stream a sheet that declares more columns than excel allows', funct
 
     expect($rows)->toBe([2 => ['sku' => 'SKU-1', 'name' => 'One']])
         ->and(memory_get_peak_usage(true) - $before)->toBeLessThan(64 * 1024 * 1024);
+});
+
+it('keeps error codes and date serials in any timezone and date system', function (string $timezone, bool $date1904): void {
+    $previous = date_default_timezone_get();
+
+    date_default_timezone_set($timezone);
+
+    try {
+        $path = writeImportSheet('stream-dates.xlsx', [
+            ['sku', 'stamp', 'time', 'duration', 'error'],
+            ['SKU-1', 46110.5, 0.5208333333333334, 26.5, null],
+        ], function (Worksheet $sheet): void {
+            $sheet->getStyle('B2')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_DATE_DATETIME);
+            $sheet->getStyle('C2')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_DATE_TIME4);
+            $sheet->getStyle('D2')->getNumberFormat()->setFormatCode('[h]:mm:ss');
+            $sheet->getCell('E2')->setValueExplicit('#N/A', DataType::TYPE_ERROR);
+        });
+
+        if ($date1904) {
+            $zip = new ZipArchive;
+            $zip->open(Storage::disk('private')->path($path));
+            $zip->addFromString('xl/workbook.xml', preg_replace('/<workbookPr/', '<workbookPr date1904="1"', $zip->getFromName('xl/workbook.xml'), 1));
+            $zip->close();
+        }
+
+        expect(collectRows(new Excel($path))[2])->toBe([
+            'sku'      => 'SKU-1',
+            'stamp'    => '46110.5',
+            'time'     => (string) 0.5208333333333334,
+            'duration' => '26.5',
+            'error'    => '#N/A',
+        ])->and(date_default_timezone_get())->toBe($timezone);
+    } finally {
+        date_default_timezone_set($previous);
+    }
+})->with([
+    'utc, 1900 dates'            => ['UTC', false],
+    'berlin dst day, 1900 dates' => ['Europe/Berlin', false],
+    'new york, 1904 dates'       => ['America/New_York', true],
+]);
+
+it('keeps reading when a date-formatted cell holds a number outside the date range', function (): void {
+    $path = writeImportSheet('stream-dates.xlsx', [
+        ['sku', 'ean'],
+        ['SKU-1', 45000],
+        ['SKU-2', 4006381333931],
+        ['SKU-3', 45001],
+    ], function (Worksheet $sheet): void {
+        $sheet->getStyle('B2:B4')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_DATE_YYYYMMDD);
+    });
+
+    $source = new Excel($path);
+
+    $expected = [
+        2 => ['sku' => 'SKU-1', 'ean' => '45000'],
+        3 => ['sku' => 'SKU-2', 'ean' => '4006381333931'],
+        4 => ['sku' => 'SKU-3', 'ean' => '45001'],
+    ];
+
+    expect(collectRows($source))->toBe($expected)
+        ->and(collectRows($source))->toBe($expected);
 });
