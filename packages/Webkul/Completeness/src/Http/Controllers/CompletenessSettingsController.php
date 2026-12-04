@@ -2,6 +2,7 @@
 
 namespace Webkul\Completeness\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
@@ -82,7 +83,7 @@ class CompletenessSettingsController extends Controller
         return resolve(AttributeCompletenessDataGrid::class)->setAttributeFamilyId($familyId)->toJson();
     }
 
-    public function update(UpdateCompletenessRequest $request)
+    public function update(UpdateCompletenessRequest $request): JsonResponse
     {
         $data = $request->only(['channel_requirements', 'familyId', 'attributeId']);
 

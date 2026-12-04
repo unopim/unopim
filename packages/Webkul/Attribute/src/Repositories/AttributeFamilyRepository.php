@@ -319,14 +319,14 @@ class AttributeFamilyRepository extends Repository
             $oldValue[$groupCode] = implode(', ', $old);
         }
 
-        $removedGroupAttributeIds = [];
+        $removableMappingIds = $this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data);
 
-        foreach ($this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data) as $mappingId) {
-            $removedGroupAttributeIds = array_merge(
-                $removedGroupAttributeIds,
-                DB::table('attribute_group_mappings')->where('attribute_family_group_id', $mappingId)->pluck('attribute_id')->all()
-            );
+        $removedGroupAttributeIds = DB::table('attribute_group_mappings')
+            ->whereIn('attribute_family_group_id', $removableMappingIds)
+            ->pluck('attribute_id')
+            ->all();
 
+        foreach ($removableMappingIds as $mappingId) {
             $attributeGroup = $this->attributeGroupRepository->find(['id' => $mappingId]);
 
             $oldValue['attribute_group'][] = $attributeGroup->first()?->toArray()['code'];

@@ -408,6 +408,44 @@ it('drops the completeness settings of attributes whose whole group is removed f
     ]);
 });
 
+it('keeps the completeness settings of an attribute in a removed group that a kept group still holds', function (): void {
+    Queue::fake();
+
+    [$family, [$attributeId]] = familyWithAttributes('grp_kept_', 1);
+
+    $keptMappingId = DB::table('attribute_family_group_mappings')->insertGetId([
+        'attribute_family_id' => $family->id,
+        'attribute_group_id'  => AttributeGroup::factory()->create()->id,
+        'position'            => 2,
+    ]);
+
+    DB::table('attribute_group_mappings')->insert([
+        'attribute_id'              => $attributeId,
+        'attribute_family_group_id' => $keptMappingId,
+        'position'                  => 1,
+    ]);
+
+    $channel = Channel::factory()->create(['code' => 'grp_kept_ch']);
+
+    app(CompletenessSettingsRepository::class)->create([
+        'family_id'    => $family->id,
+        'attribute_id' => $attributeId,
+        'channel_id'   => $channel->id,
+    ]);
+
+    $this->put(route('admin.catalog.families.update', $family->id), [
+        'code'                     => $family->code,
+        'attribute_groups'         => [],
+        'retained_group_mappings'  => (string) $keptMappingId,
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('completeness_settings', [
+        'family_id'    => $family->id,
+        'attribute_id' => $attributeId,
+        'channel_id'   => $channel->id,
+    ]);
+});
+
 it('answers a single update without a family or attribute with a validation error', function (): void {
     Queue::fake();
 
