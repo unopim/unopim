@@ -2,11 +2,9 @@
 
 namespace Webkul\Admin\Traits;
 
-use Closure;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Arr;
 use Webkul\DataGrid\Column;
-use Webkul\DataGrid\Enums\ColumnTypeEnum;
 
 /**
  * Lets a data transfer grid search its job type column by the translated title it shows.
@@ -47,62 +45,28 @@ trait SearchesJobTypeTitles
             'searchable' => true,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => fn ($row) => $this->jobTypeTitles()[$row->entity_type][0] ?? $row->entity_type,
+            'closure'    => fn (object $row): ?string => $this->jobTypeTitles()[(string) $row->entity_type][0] ?? $row->entity_type,
         ]);
     }
 
     /**
-     * Process requested filters.
-     *
-     * @return Builder
+     * Search the job type column by its stored key and by the titles it shows, and other columns as usual.
      */
-    public function processRequestedFilters(array $requestedFilters)
+    protected function searchColumn(Builder|EloquentBuilder $query, Column $column, string $value): void
     {
-        $typeColumn = collect($this->columns)->first(fn (Column $column): bool => $column->index === 'entity_type');
+        if ($column->index !== 'entity_type') {
+            parent::searchColumn($query, $column, $value);
 
-        if ($typeColumn && isset($requestedFilters['all'])) {
-            $searchableColumns = collect($this->columns)
-                ->filter(fn (Column $column): bool => $column->searchable && $column->type !== ColumnTypeEnum::BOOLEAN->value);
-
-            $this->whereAnyValueMatches(Arr::pull($requestedFilters, 'all'), function (Builder $query, string $value) use ($searchableColumns, $typeColumn): void {
-                foreach ($searchableColumns as $column) {
-                    $column === $typeColumn
-                        ? $this->orWhereJobTypeMatches($query, $column->getDatabaseColumnName(), $value)
-                        : $query->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
-                }
-            });
+            return;
         }
 
-        if (
-            $typeColumn
-            && isset($requestedFilters['entity_type'])
-            && ! $this->extractRequestedCondition((array) $requestedFilters['entity_type'])
-        ) {
-            $this->whereAnyValueMatches(
-                Arr::pull($requestedFilters, 'entity_type'),
-                fn (Builder $query, string $value) => $this->orWhereJobTypeMatches($query, $typeColumn->getDatabaseColumnName(), $value),
-            );
-        }
-
-        return parent::processRequestedFilters($requestedFilters);
-    }
-
-    /**
-     * Keep the rows matching any of the requested values.
-     */
-    private function whereAnyValueMatches(mixed $values, Closure $matcher): void
-    {
-        $this->queryBuilder->where(function (Builder $query) use ($values, $matcher): void {
-            foreach ((array) $values as $value) {
-                $matcher($query, (string) $value);
-            }
-        });
+        $this->orWhereJobTypeMatches($query, $column->getDatabaseColumnName(), $value);
     }
 
     /**
      * Match a job type by its stored key or by its translated title, ignoring case.
      */
-    private function orWhereJobTypeMatches(Builder $query, string $column, string $value): void
+    private function orWhereJobTypeMatches(Builder|EloquentBuilder $query, string $column, string $value): void
     {
         $query->orWhereLike($column, '%'.$value.'%', false);
 
