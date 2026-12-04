@@ -35,7 +35,7 @@
                 <span class="icon-chevron-down text-2xl" aria-hidden="true"></span>
             </button>
 
-            <Teleport to="body">
+            <Teleport to="#app">
             <div
                 v-if="isOpen"
                 ref="menu"
