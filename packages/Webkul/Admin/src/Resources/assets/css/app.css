@@ -60,7 +60,7 @@
 
 @font-face {
     font-family: "unopim-admin";
-    src: url("../fonts/unopim-admin.woff?dh93b") format("woff");
+    src: url("../fonts/unopim-admin.woff?un93c") format("woff");
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -374,6 +374,10 @@
     }
     .icon-view-close:before {
         content: "\e91c";
+    }
+
+    .icon-undo:before {
+        content: "\e93c";
     }
     .icon-calendar:before {
         content: "\e900";
