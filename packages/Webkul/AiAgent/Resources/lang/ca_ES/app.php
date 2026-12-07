@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'S\'ha assolit el límit de peticions del proveïdor d\'IA. Torneu-ho a provar d\'aquí a :seconds segons.',
         'error-overloaded'              => 'El proveïdor d\'IA està actualment sobrecarregat. Torneu-ho a provar d\'aquí a uns moments.',
         'error-request-too-large'       => 'La vostra petició és massa gran per al proveïdor d\'IA. Escurceu el missatge o elimineu alguns adjunts i torneu-ho a provar.',
+        'no-image-model'                => 'La plataforma d\'IA ":platform" no té cap model d\'imatge que el proveïdor ofereixi actualment. Afegiu un model d\'imatge als models de la plataforma.',
         'error-image-input-unsupported' => 'El model seleccionat no pot llegir imatges. Tria un model que admeti imatges o envia el missatge sense cap imatge.',
         'upload-exceeds-server-limit'   => 'El fitxer supera la mida que permet el servidor (:size per fitxer). Puja un fitxer més petit o demana a l\'administrador que augmenti el límit.',
         'unknown-api-error'             => 'Error desconegut de l\'API',
