@@ -268,14 +268,6 @@ return [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centralizirajte, organizirajte i ponovno koristite slike proizvoda i medijske resurse.',
                     ],
-                    'shopify' => [
-                        'label'       => 'Shopify Konektor',
-                        'description' => 'Sinkronizirajte proizvode, kategorije i zalihe između UnoPim-a i Shopify-ja.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto Konektor',
-                        'description' => 'Prenesite svoj obogaćeni katalog iz UnoPim-a u svoju Bagisto trgovinu.',
-                    ],
                 ],
                 'title-step' => 'Dodatni Paketi',
             ],

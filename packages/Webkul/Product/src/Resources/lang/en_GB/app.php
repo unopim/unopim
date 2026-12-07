@@ -13,6 +13,12 @@ return [
     'response' => [
         'product-can-not-be-copied' => 'Products of type :type cannot be copied',
     ],
+
+    'identifier' => [
+        'code' => 'Code',
+        'sku'  => 'SKU',
+    ],
+
     'type' => [
         'configurable'  => 'Configurable',
         'simple'        => 'Simple',

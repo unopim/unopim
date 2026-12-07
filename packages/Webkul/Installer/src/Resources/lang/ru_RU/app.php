@@ -268,14 +268,6 @@ return [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Централизуйте, упорядочивайте и повторно используйте изображения товаров и медиафайлы.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Коннектор Shopify',
-                        'description'  => 'Синхронизируйте товары, категории и остатки между UnoPim и Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Коннектор Bagisto',
-                        'description'  => 'Передавайте обогащённый каталог из UnoPim в вашу витрину Bagisto.',
-                    ],
                 ],
                 'title-step' => 'Расширения',
             ],

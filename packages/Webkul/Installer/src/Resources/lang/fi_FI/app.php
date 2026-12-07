@@ -269,14 +269,6 @@ return [
                         'label'        => 'Digitaalisten resurssien hallinta (DAM)',
                         'description'  => 'Keskitä, järjestä ja käytä uudelleen tuotekuvasi ja mediaresurssisi.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Shopify-liitin',
-                        'description'  => 'Synkronoi tuotteet, kategoriat ja varasto UnoPimin ja Shopifyn välillä.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-liitin',
-                        'description'  => 'Lähetä rikastettu luettelosi UnoPimista Bagisto-verkkokauppaasi.',
-                    ],
                 ],
                 'title-step' => 'Lisäosat',
             ],
