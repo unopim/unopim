@@ -558,6 +558,7 @@ class CategoryRepository extends Repository
 
     /**
      * Return the ids of the given categories that any product is assigned to, directly or through a descendant.
+     * Reads the whole values column because MariaDB's JSON_VALUE, used for a `values->categories` select, is null for arrays.
      *
      * @param  array<int, int|string>  $categoryIds
      * @return array<int, int>
@@ -572,10 +573,10 @@ class CategoryRepository extends Repository
 
         foreach (array_chunk(array_keys($rootsByCode), 100) as $codeChunk) {
             $this->productsAssignedToAny($codeChunk)
-                ->select('id', 'values->categories as categories')
+                ->select('id', 'values')
                 ->lazyById(200)
                 ->each(function (object $product) use ($rootsByCode, &$pending, &$usedIds): bool {
-                    $codes = json_decode((string) $product->categories, true);
+                    $codes = json_decode((string) $product->values, true)['categories'] ?? null;
 
                     foreach (is_array($codes) ? $codes : [] as $code) {
                         foreach (is_string($code) ? ($rootsByCode[$code] ?? []) : [] as $rootId) {
