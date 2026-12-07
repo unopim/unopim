@@ -221,6 +221,16 @@ it('shows a dark logo with the default light logo when only the dark logo is set
         ->not->toContain('dark_logo');
 });
 
+it('defaults the admin panel to the light theme when no theme preference is saved', function () {
+    $this->loginAsAdmin();
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertDontSee('class="dark"', false)
+        ->assertSee("getCookie('dark_mode') || 'light'", false)
+        ->assertSee('darkMode: "light"', false);
+});
+
 it('serves the favicon matching the admin theme and swaps it when the theme changes', function () {
     storeAppearanceConfig('favicon', 'configuration/favicon.png');
     storeAppearanceConfig('favicon_dark', 'configuration/favicon-dark.png');

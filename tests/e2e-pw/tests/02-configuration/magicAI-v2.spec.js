@@ -1,10 +1,13 @@
 const { test, expect } = require('../../utils/fixtures');
+const { keepSecretsOutOfArtifacts, fillSecret } = require('../../utils/secret-helpers');
 const { clickSave, gotoPage, generateUid, closeDropdown, visiblePaginationSymbols } = require('../../utils/helpers');
-const { ensureAiPlatform } = require('../../utils/magic-ai-helpers');
+const { ensureAiPlatform, revealTranslationLocaleFields } = require('../../utils/magic-ai-helpers');
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 const MAGIC_AI_CONFIG_URL = '/admin/magic-ai/settings';
 const MAGIC_AI_PLATFORM_URL = '/admin/magic-ai/platforms';
+
+keepSecretsOutOfArtifacts(test);
 
 test.describe('UnoPim Magic AI v2.1.0 Configuration', () => {
 
@@ -221,11 +224,13 @@ test('5.7 - Translation has Target Channel dropdown', async ({ adminPage }) => {
 
 test('5.8 - Translation has Source Locale dropdown', async ({ adminPage }) => {
   await gotoPage(adminPage, MAGIC_AI_CONFIG_URL);
+  await revealTranslationLocaleFields(adminPage);
   await expect(adminPage.locator('#app').getByText('Source Locale')).toBeVisible();
 });
 
 test('5.9 - Translation has Target Locales dropdown', async ({ adminPage }) => {
   await gotoPage(adminPage, MAGIC_AI_CONFIG_URL);
+  await revealTranslationLocaleFields(adminPage);
   await expect(adminPage.locator('#app').getByText('Target Locales')).toBeVisible();
 });
 
@@ -480,7 +485,7 @@ test('9.1 - Add Platform with valid OpenAI API key fetches models automatically'
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   const modelCheckbox = adminPage.locator('.grid.grid-cols-2 label input[type="checkbox"]').first();
@@ -502,13 +507,13 @@ test('9.2 - Fetched model list includes known OpenAI models', async ({ adminPage
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
 
   await expect(adminPage.locator('#app').getByText('gpt-4o', { exact: true })).toBeVisible();
-  await expect(adminPage.locator('#app').getByText('gpt-image-1', { exact: true })).toBeVisible();
+  await expect(adminPage.locator('#app').getByText(/^gpt-image-/).first()).toBeVisible();
 
   await adminPage.locator('.icon-cancel').click();
 });
@@ -522,7 +527,7 @@ test('9.3 - Model search filters the model checkbox list', async ({ adminPage })
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -530,7 +535,7 @@ test('9.3 - Model search filters the model checkbox list', async ({ adminPage })
   const searchInput = adminPage.getByPlaceholder('Search models...');
   await searchInput.fill('gpt-image');
 
-  await expect(adminPage.locator('#app').getByText('gpt-image-1', { exact: true })).toBeVisible();
+  await expect(adminPage.locator('#app').getByText(/^gpt-image-/).first()).toBeVisible();
 
   const gpt4oVisible = await adminPage.getByRole('checkbox', { name: 'gpt-4o', exact: true }).isVisible().catch(() => false);
   expect(gpt4oVisible).toBe(false);
@@ -547,7 +552,7 @@ test('9.4 - Selecting a model adds it as a tag chip', async ({ adminPage }) => {
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -574,7 +579,7 @@ test('9.5 - Removing a model tag chip unchecks it in the list', async ({ adminPa
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -600,7 +605,7 @@ test('9.6 - Adding a custom model ID via the text input', async ({ adminPage }) 
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -629,7 +634,7 @@ test('9.8 - Save platform with valid API key and selected models succeeds', asyn
 
   await adminPage.locator('input[name="label"]').clear();
   await adminPage.locator('input[name="label"]').fill(uniqueLabel);
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await fillSecret(adminPage.locator('input[name="api_key"]'), OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
