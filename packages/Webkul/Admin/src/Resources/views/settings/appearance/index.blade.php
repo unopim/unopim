@@ -51,11 +51,11 @@
                     <x-admin::form.control-group.error :control-name="$field['name']" />
                 </x-admin::form.control-group>
 
-                <p class="text-xs text-gray-600 dark:text-gray-300 leading-[140%]">
+                <x-admin::form.control-group.help>
                     @foreach ($field['hints'] as $hint)
                         <span class="block">@lang('admin::app.settings.appearance.'.$hint)</span>
                     @endforeach
-                </p>
+                </x-admin::form.control-group.help>
             </div>
         @endforeach
     </div>

@@ -134,6 +134,11 @@ return [
         'min_input_window' => (int) env('AI_AGENT_MIN_INPUT_WINDOW', 1024),
     ],
 
+    'model_catalog' => [
+        'cache_ttl'   => (int) env('AI_AGENT_MODEL_CATALOG_CACHE_TTL', 21600),
+        'retry_after' => (int) env('AI_AGENT_MODEL_CATALOG_RETRY_AFTER', 300),
+    ],
+
     'category_tree' => [
         'relevance_candidate_limit' => (int) env('AI_AGENT_CATEGORY_TREE_RELEVANCE_CANDIDATE_LIMIT', 1000),
         'relevance_batch_size'      => (int) env('AI_AGENT_CATEGORY_TREE_RELEVANCE_BATCH_SIZE', 100),

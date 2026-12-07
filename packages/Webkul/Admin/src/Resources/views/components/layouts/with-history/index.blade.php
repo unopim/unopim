@@ -7,7 +7,7 @@
 ])
 
 @php
-    $darkModePreference = request()->cookie('dark_mode', 'auto');
+    $darkModePreference = request()->cookie('dark_mode', 'light');
 @endphp
 
 <!DOCTYPE html>
@@ -32,7 +32,7 @@
                     return parts.length === 2 ? parts.pop().split(';').shift() : null;
                 };
 
-                const preference = getCookie('dark_mode') || 'auto';
+                const preference = getCookie('dark_mode') || 'light';
                 const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const shouldUseDark = preference === 'dark' || preference === '1' || (preference === 'auto' && prefersDark);
 
