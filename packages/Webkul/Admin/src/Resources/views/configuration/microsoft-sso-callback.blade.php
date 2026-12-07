@@ -39,9 +39,7 @@
         function copyMicrosoftSsoRedirectUri(trigger) {
             const field = trigger.parentElement.querySelector('input');
 
-            field.select();
-
-            navigator.clipboard.writeText(field.value).then(() => {
+            const showCopied = () => {
                 const originalTitle = trigger.getAttribute('title');
 
                 trigger.classList.replace('icon-copy', 'icon-done');
@@ -53,7 +51,19 @@
 
                     trigger.setAttribute('title', originalTitle);
                 }, 2000);
-            });
+            };
+
+            field.select();
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(field.value).then(showCopied);
+
+                return;
+            }
+
+            if (document.execCommand('copy')) {
+                showCopied();
+            }
         }
     </script>
 @endPushOnce
