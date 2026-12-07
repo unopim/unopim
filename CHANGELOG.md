@@ -3,6 +3,8 @@
 ## Security
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
+- A stored `validation` or `regex_pattern` setting of an attribute, category field or association type field can no longer add rules on the server. Only the validation types the admin forms offer (`regex`, `number`, `decimal`, `email`, `url`) become a rule, and the pattern is checked through a rule object instead of a `regex:` rule string, so a pipe or quote in it cannot be read as further rules. A pattern that does not compile fails the field instead of raising a warning. The admin attribute routes only accept an offered validation type, a regex pattern that compiles and a registered attribute type, the attribute and category field importers and the Admin API do the same for the validation and pattern, and the attribute and category field edit pages write the stored type settings into their script as JSON, so a value ending in a backslash can no longer leave the page blank.
+
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
 - Updated `symfony/http-foundation` to 8.1.9 for CVE-2026-108082, a ReDoS in `HeaderUtils::split()` reachable without authentication through the `Cache-Control` request header.
 - Updated the npm lockfiles to patched releases of vite, follow-redirects, source-map-js and fast-uri.
@@ -140,6 +142,10 @@
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 - Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+
+## Upgrade notes
+
+- A stored `validation` value that is not one of `regex`, `number`, `decimal`, `email` or `url` is now ignored: the admin forms, the product edit page and the client rules of the association type fields no longer treat it as a rule, and product, category and association values are validated without it. It used to be passed on as a rule name. The legacy `numeric` spelling still works. The attribute and category field importers and the admin attribute form now refuse such a value, and a regex pattern that cannot compile. Before upgrading, list affected fields with `select code, validation from <prefix>attributes where validation is not null and validation not in ('regex', 'number', 'numeric', 'decimal', 'email', 'url')`, replacing `<prefix>` with your `DB_PREFIX` (empty by default); run the same query on `category_fields` and `association_type_fields`. Set those fields to an offered type if the rule is still wanted.
 
 # 3.1.3 — September 29th, 2026
 
