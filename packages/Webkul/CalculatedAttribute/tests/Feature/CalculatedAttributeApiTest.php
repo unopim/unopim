@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Webkul\AdminApi\ApiDataSource\Catalog\ProductDataSource;
 use Webkul\Attribute\Models\Attribute;
@@ -94,7 +95,7 @@ it('computes a locale-scoped calculated value for every locale in the response',
     $payload = calcApiNormalize($product->fresh()->load('attribute_family')->toArray());
 
     $locales = Channel::with('locales')->get()
-        ->flatMap(fn ($channel) => $channel->locales->pluck('code'))
+        ->flatMap(fn (Channel $channel): Collection => $channel->locales->pluck('code'))
         ->unique();
 
     expect($locales)->not->toBeEmpty();

@@ -113,11 +113,11 @@
             <directory suffix="Test.php">packages/Webkul/ProductPassport/tests/Feature</directory>
         </testsuite>
 
-        <testsuite name="Calculated Attribute Unit Test">
+        <testsuite name="CalculatedAttribute Unit Test">
             <directory suffix="Test.php">packages/Webkul/CalculatedAttribute/tests/Unit</directory>
         </testsuite>
 
-        <testsuite name="Calculated Attribute Feature Test">
+        <testsuite name="CalculatedAttribute Feature Test">
             <directory suffix="Test.php">packages/Webkul/CalculatedAttribute/tests/Feature</directory>
         </testsuite>
     </testsuites>

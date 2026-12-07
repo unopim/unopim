@@ -37,7 +37,7 @@ it('rejects a direct circular dependency', function (): void {
         'b' => ['type' => 'calculated', 'formula' => "concat('-', a)"],
     ]);
 
-    expect(fn () => $validator->validate('a', "concat('-', b)"))
+    expect(fn (): mixed => $validator->validate('a', "concat('-', b)"))
         ->toThrow(InvalidFormulaException::class, 'a -> b -> a');
 });
 
@@ -48,7 +48,7 @@ it('rejects a transitive circular dependency', function (): void {
         'c' => ['type' => 'calculated', 'formula' => "concat('-', a)"],
     ]);
 
-    expect(fn () => $validator->validate('a', "concat('-', b)"))
+    expect(fn (): mixed => $validator->validate('a', "concat('-', b)"))
         ->toThrow(InvalidFormulaException::class, 'a -> b -> c -> a');
 });
 
@@ -70,7 +70,7 @@ it('reports the cycle path on the exception', function (): void {
 it('rejects a self reference', function (): void {
     $validator = calcValidator(['a' => ['type' => 'calculated', 'formula' => 'sku']]);
 
-    expect(fn () => $validator->validate('a', "concat('-', a)"))
+    expect(fn (): mixed => $validator->validate('a', "concat('-', a)"))
         ->toThrow(InvalidFormulaException::class, 'a -> a');
 });
 
@@ -89,42 +89,42 @@ it('allows a diamond, which is not a cycle', function (): void {
 it('rejects an unknown attribute code', function (): void {
     $validator = calcValidator(['manufacturer' => ['type' => 'text']]);
 
-    expect(fn () => $validator->validate('out', "concat('-', manufactrer)"))
+    expect(fn (): mixed => $validator->validate('out', "concat('-', manufactrer)"))
         ->toThrow(InvalidFormulaException::class, 'Unknown attribute or variable "manufactrer"');
 });
 
 it('rejects a function outside the whitelist', function (): void {
     $validator = calcValidator([]);
 
-    expect(fn () => $validator->validate('out', "shell_exec('id')"))
+    expect(fn (): mixed => $validator->validate('out', "shell_exec('id')"))
         ->toThrow(InvalidFormulaException::class, 'Function "shell_exec" is not allowed');
 });
 
 it('rejects the built-in constant() reader', function (): void {
     $validator = calcValidator([]);
 
-    expect(fn () => $validator->validate('out', "constant('PHP_VERSION')"))
+    expect(fn (): mixed => $validator->validate('out', "constant('PHP_VERSION')"))
         ->toThrow(InvalidFormulaException::class, 'Function "constant" is not allowed');
 });
 
 it('rejects the regex matches operator', function (): void {
     $validator = calcValidator([]);
 
-    expect(fn () => $validator->validate('out', "sku matches '/^a/'"))
+    expect(fn (): mixed => $validator->validate('out', "sku matches '/^a/'"))
         ->toThrow(InvalidFormulaException::class, 'The "matches" operator is not allowed');
 });
 
 it('rejects the range operator, which would build an unbounded array', function (): void {
     $validator = calcValidator([]);
 
-    expect(fn () => $validator->validate('out', 'join(\',\', 1..100000000)'))
+    expect(fn (): mixed => $validator->validate('out', 'join(\',\', 1..100000000)'))
         ->toThrow(InvalidFormulaException::class, 'The ".." operator is not allowed');
 });
 
 it('rejects the unbounded ~ concatenation operator', function (): void {
     $validator = calcValidator(['sku' => ['type' => 'text']]);
 
-    expect(fn () => $validator->validate('out', '(sku ~ sku) ~ (sku ~ sku)'))
+    expect(fn (): mixed => $validator->validate('out', '(sku ~ sku) ~ (sku ~ sku)'))
         ->toThrow(InvalidFormulaException::class, 'The "~" operator is not allowed');
 });
 
@@ -156,7 +156,7 @@ it('still finds a cycle that runs through an already explored branch', function 
         'sku' => ['type' => 'text'],
     ]);
 
-    expect(fn () => $validator->validate('top', "concat('-', c, a)"))
+    expect(fn (): mixed => $validator->validate('top', "concat('-', c, a)"))
         ->toThrow(InvalidFormulaException::class, 'top -> a -> b -> d -> top');
 });
 
@@ -182,14 +182,14 @@ it('reports no dependents for an attribute no formula reads', function (): void 
 it('rejects a reserved internal variable name', function (): void {
     $validator = calcValidator([]);
 
-    expect(fn () => $validator->validate('out', '__categories'))
+    expect(fn (): mixed => $validator->validate('out', '__categories'))
         ->toThrow(InvalidFormulaException::class);
 });
 
 it('rejects an empty formula', function (): void {
     $validator = calcValidator([]);
 
-    expect(fn () => $validator->validate('out', '   '))
+    expect(fn (): mixed => $validator->validate('out', '   '))
         ->toThrow(InvalidFormulaException::class, 'needs a formula');
 });
 
@@ -198,14 +198,14 @@ it('rejects a formula beyond the length limit', function (): void {
 
     $long = "'".str_repeat('x', FormulaCompiler::MAX_LENGTH + 10)."'";
 
-    expect(fn () => $validator->validate('out', $long))
+    expect(fn (): mixed => $validator->validate('out', $long))
         ->toThrow(InvalidFormulaException::class, 'may not be longer than');
 });
 
 it('rejects a syntactically broken formula', function (): void {
     $validator = calcValidator(['manufacturer' => ['type' => 'text']]);
 
-    expect(fn () => $validator->validate('out', "concat('-', manufacturer"))
+    expect(fn (): mixed => $validator->validate('out', "concat('-', manufacturer"))
         ->toThrow(InvalidFormulaException::class);
 });
 
