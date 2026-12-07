@@ -837,7 +837,7 @@ return [
             'user-define-error'     => 'No puede eliminar el grupo de atributos del sistema',
             'attribute-group-error' => 'El grupo se usa en familias.',
             'not-found'             => 'Grupo de atributos con código ":code" no se puede encontrar',
-            'group-not-found'       => 'No se ha encontrado el grupo de atributos.',
+            'record-not-found'      => 'No se ha encontrado el grupo de atributos. Es posible que se haya eliminado, vuelva a cargar la página.',
         ],
         'categories' => [
             'index' => [
@@ -1354,7 +1354,7 @@ return [
             'update-success'                  => 'Familia actualizada con éxito.',
             'user-define-error'               => 'No puede eliminar la familia de atributos del sistema',
             'not-found'                       => 'Familia de atributos con código ":code" No se puede encontrar',
-            'family-not-found'                => 'No se ha encontrado la familia de atributos.',
+            'record-not-found'                => 'No se ha encontrado la familia de atributos. Es posible que se haya eliminado, vuelva a cargar la página.',
             'variant-structure-not-found'     => 'No se ha encontrado la estructura de variantes.',
             'can-not-update-variant-options'  => 'No se puede actualizar opciones configurables ya que esta familia ya tiene productos variantes.',
             'variant-axis-attribute-required' => 'No se puede eliminar el atributo ":attributes" porque se usa como eje de variante en esta familia.',
@@ -2742,7 +2742,7 @@ return [
                 'must-select-a-mass-action'        => 'Debe seleccionar una acción de masa.',
                 'link-copied'                      => 'Enlace copiado al portapapeles.',
                 'copy-failed'                      => 'Error al copiar. Por favor, copia el enlace manualmente.',
-                'action-failed'                    => 'No se pudo completar la acción. Por favor, inténtalo de nuevo.',
+                'action-failed'                    => 'No se pudo completar la acción. Inténtelo de nuevo.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

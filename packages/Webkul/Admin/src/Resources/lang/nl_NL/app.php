@@ -838,7 +838,7 @@ return [
             'user-define-error'     => 'Kan de systeemattribuutgroep niet verwijderen.',
             'attribute-group-error' => 'Deze attribuutgroep wordt gebruikt in attribuutsets.',
             'not-found'             => 'Attribuutgroep met code ":code" kon niet worden gevonden.',
-            'group-not-found'       => 'Attribuutgroep niet gevonden.',
+            'record-not-found'      => 'Attribuutgroep niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'categories' => [
             'index' => [
@@ -1355,7 +1355,7 @@ return [
             'update-success'                  => 'Attribuutset succesvol bijgewerkt.',
             'user-define-error'               => 'Kan de systeemattribuutset niet verwijderen.',
             'not-found'                       => 'Attribuutset met code ":code" kon niet worden gevonden.',
-            'family-not-found'                => 'Attribuutfamilie niet gevonden.',
+            'record-not-found'                => 'Attribuutfamilie niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
             'variant-structure-not-found'     => 'Variantstructuur niet gevonden.',
             'can-not-update-variant-options'  => 'Kan configureerbare opties niet bijwerken, omdat deze attribuutset al variantproducten heeft.',
             'variant-axis-attribute-required' => 'Het attribuut ":attributes" kan niet worden verwijderd omdat het als variantas in deze familie wordt gebruikt.',

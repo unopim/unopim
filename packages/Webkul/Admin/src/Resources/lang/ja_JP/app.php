@@ -837,7 +837,7 @@ return [
             'user-define-error'     => 'システム属性グループを削除できません',
             'attribute-group-error' => 'グループはファミリで使用されています。',
             'not-found'             => 'コード ":code" の属性グループが見つかりませんでした',
-            'group-not-found'       => '属性グループが見つかりません。',
+            'record-not-found'      => '属性グループが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'categories' => [
             'index' => [
@@ -1354,7 +1354,7 @@ return [
             'update-success'                  => 'ファミリは正常に更新されました。',
             'user-define-error'               => 'システム属性ファミリを削除できません',
             'not-found'                       => 'コード ":code" の属性ファミリが見つかりませんでした',
-            'family-not-found'                => '属性ファミリーが見つかりません。',
+            'record-not-found'                => '属性ファミリーが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'variant-structure-not-found'     => 'バリアント構造が見つかりません。',
             'can-not-update-variant-options'  => 'このファミリにはすでにバリアント製品があるため、構成可能なオプションを更新できません。',
             'variant-axis-attribute-required' => '属性「:attributes」はこのファミリーのバリエーション軸として使用されているため削除できません。',

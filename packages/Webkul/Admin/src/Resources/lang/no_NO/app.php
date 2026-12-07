@@ -838,7 +838,7 @@ return [
             'user-define-error'     => 'Du kan ikke slette systemattributtgrupper',
             'attribute-group-error' => 'Gruppen er brukt i familier.',
             'not-found'             => 'Attributtgruppe med kode ":code" ble ikke funnet',
-            'group-not-found'       => 'Attributtgruppen ble ikke funnet.',
+            'record-not-found'      => 'Attributtgruppen ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
         ],
         'categories' => [
             'index' => [
@@ -1355,7 +1355,7 @@ return [
             'update-success'                  => 'Familie oppdatert.',
             'user-define-error'               => 'Du kan ikke slette en systemattributtfamilie',
             'not-found'                       => 'Attributtfamilie med kode ":code" ble ikke funnet.',
-            'family-not-found'                => 'Attributtfamilien ble ikke funnet.',
+            'record-not-found'                => 'Attributtfamilien ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
             'variant-structure-not-found'     => 'Variantstrukturen ble ikke funnet.',
             'can-not-update-variant-options'  => 'Kan ikke oppdatere konfigurasjonsalternativer, fordi denne familien allerede har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributtet ":attributes" kan ikke fjernes fordi det brukes som variantakse i denne familien.',
@@ -2745,7 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Du må velge en mass action.',
                 'link-copied'                      => 'Lenken er kopiert til utklippstavlen.',
                 'copy-failed'                      => 'Kopiering mislyktes. Vennligst kopier lenken manuelt.',
-                'action-failed'                    => 'Handlingen kunne ikke fullføres. Vennligst prøv igjen.',
+                'action-failed'                    => 'Handlingen kunne ikke fullføres. Prøv igjen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

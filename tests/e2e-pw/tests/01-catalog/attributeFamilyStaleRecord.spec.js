@@ -2,7 +2,7 @@ const { test, expect } = require('../../utils/family-fixtures');
 const { generateUid, clickSave } = require('../../utils/helpers');
 const { INDEX_PATH, gotoIndex, createFamily, deleteFamilyByCode, setFamilyLabel } = require('../../utils/family-helpers');
 
-const NOT_FOUND = 'Attribute family not found.';
+const NOT_FOUND = 'Attribute family not found. It may have been deleted, please reload the page.';
 const RAW_ERROR = /No query results for model/;
 
 /**

@@ -837,7 +837,7 @@ return [
             'user-define-error'     => '无法删除系统属性组',
             'attribute-group-error' => '小组用于家庭。',
             'not-found'             => '找不到代码为“:code”的属性组',
-            'group-not-found'       => '未找到属性组。',
+            'record-not-found'      => '未找到属性组。它可能已被删除，请重新加载页面。',
         ],
         'categories' => [
             'index' => [
@@ -1354,7 +1354,7 @@ return [
             'update-success'                  => '家庭成功更新了。',
             'user-define-error'               => '无法删除系统属性家庭',
             'not-found'                       => '无法找到代码为“:code”的属性系列',
-            'family-not-found'                => '未找到属性族。',
+            'record-not-found'                => '未找到属性族。它可能已被删除，请重新加载页面。',
             'variant-structure-not-found'     => '未找到变体结构。',
             'can-not-update-variant-options'  => '无法更新可配置的选项，因为该家族已经拥有变体产品。',
             'variant-axis-attribute-required' => '属性“:attributes”正用作该属性族的变体轴，无法移除。',

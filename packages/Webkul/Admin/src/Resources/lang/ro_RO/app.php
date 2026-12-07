@@ -838,7 +838,7 @@ return [
             'user-define-error'     => 'Nu poți șterge grupurile de atribute ale sistemului',
             'attribute-group-error' => 'Grupul este folosit în familii.',
             'not-found'             => 'Grupul de atribute cu codul ":code" nu a fost găsit',
-            'group-not-found'       => 'Grupul de atribute nu a fost găsit.',
+            'record-not-found'      => 'Grupul de atribute nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'categories' => [
             'index' => [
@@ -1355,7 +1355,7 @@ return [
             'update-success'                  => 'Familia a fost actualizată cu succes.',
             'user-define-error'               => 'Nu poți șterge o familie de atribute de sistem.',
             'not-found'                       => 'Familia de atribute cu codul ":code" nu a fost găsită.',
-            'family-not-found'                => 'Familia de atribute nu a fost găsită.',
+            'record-not-found'                => 'Familia de atribute nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
             'variant-structure-not-found'     => 'Structura de variante nu a fost găsită.',
             'can-not-update-variant-options'  => 'Nu se pot actualiza opțiunile de configurare deoarece această familie are deja variante de produse.',
             'variant-axis-attribute-required' => 'Atributul ":attributes" nu poate fi eliminat deoarece este folosit ca axă de variantă în această familie.',
@@ -2745,7 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Trebuie să selectați o acțiune în masă.',
                 'link-copied'                      => 'Linkul a fost copiat în clipboard.',
                 'copy-failed'                      => 'Copierea a eșuat. Vă rugăm să copiați linkul manual.',
-                'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Vă rugăm să încercați din nou.',
+                'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Încercați din nou.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

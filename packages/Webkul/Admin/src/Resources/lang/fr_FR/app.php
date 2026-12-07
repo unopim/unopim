@@ -837,7 +837,7 @@ return [
             'user-define-error'     => 'Impossible de supprimer le groupe d\'attribut système',
             'attribute-group-error' => 'Le groupe est utilisé dans les familles.',
             'not-found'             => 'Le groupe d\'attributs avec code ":code" est introuvable',
-            'group-not-found'       => 'Groupe d\'attributs introuvable.',
+            'record-not-found'      => 'Groupe d\'attributs introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
         ],
         'categories' => [
             'index' => [
@@ -1354,7 +1354,7 @@ return [
             'update-success'                  => 'La famille a été mise à jour avec succès.',
             'user-define-error'               => 'Impossible de supprimer la famille d\'attributs système',
             'not-found'                       => 'La famille d\'attributs avec le code ":code" est introuvable',
-            'family-not-found'                => 'Famille d\'attributs introuvable.',
+            'record-not-found'                => 'Famille d\'attributs introuvable. Elle a peut-être été supprimée, veuillez recharger la page.',
             'variant-structure-not-found'     => 'Structure de variantes introuvable.',
             'can-not-update-variant-options'  => 'Impossible de mettre à jour les options configurables car cette famille dispose déjà de variations.',
             'variant-axis-attribute-required' => 'L\'attribut ":attributes" ne peut pas être supprimé car il est utilisé comme axe de variante dans cette famille.',

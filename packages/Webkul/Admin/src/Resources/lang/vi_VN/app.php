@@ -837,7 +837,7 @@ return [
             'user-define-error'     => 'Không thể xóa các nhóm thuộc tính hệ thống',
             'attribute-group-error' => 'Nhóm này đang được sử dụng trong các gia đình.',
             'not-found'             => 'Không tìm thấy nhóm thuộc tính với mã ":code"',
-            'group-not-found'       => 'Không tìm thấy nhóm thuộc tính.',
+            'record-not-found'      => 'Không tìm thấy nhóm thuộc tính. Nhóm có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'categories' => [
             'index' => [
@@ -1354,7 +1354,7 @@ return [
             'update-success'                  => 'Gia đình đã được cập nhật thành công.',
             'user-define-error'               => 'Không thể xóa gia đình thuộc tính hệ thống.',
             'not-found'                       => 'Không tìm thấy gia đình thuộc tính với mã ":code".',
-            'family-not-found'                => 'Không tìm thấy họ thuộc tính.',
+            'record-not-found'                => 'Không tìm thấy họ thuộc tính. Họ thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
             'variant-structure-not-found'     => 'Không tìm thấy cấu trúc biến thể.',
             'can-not-update-variant-options'  => 'Không thể cập nhật tùy chọn cấu hình vì gia đình này đã có sản phẩm biến thể.',
             'variant-axis-attribute-required' => 'Không thể xóa thuộc tính ":attributes" vì nó đang được dùng làm trục biến thể trong nhóm này.',

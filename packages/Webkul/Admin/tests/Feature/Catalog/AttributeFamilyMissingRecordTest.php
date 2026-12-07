@@ -11,7 +11,7 @@ beforeEach(function (): void {
 
     $this->family = AttributeFamily::factory()->create(['code' => 'qa_stale_fam_'.Str::random(6)]);
 
-    $this->notFound = trans('admin::app.catalog.families.family-not-found');
+    $this->notFound = trans('admin::app.catalog.families.record-not-found');
 });
 
 /**

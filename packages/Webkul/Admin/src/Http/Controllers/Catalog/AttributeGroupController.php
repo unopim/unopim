@@ -178,7 +178,9 @@ class AttributeGroupController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attribute-groups.delete-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -188,7 +190,7 @@ class AttributeGroupController extends Controller
     private function groupNotFound(): JsonResponse|RedirectResponse
     {
         return $this->respondError(
-            trans('admin::app.catalog.attribute-groups.group-not-found'),
+            trans('admin::app.catalog.attribute-groups.record-not-found'),
             JsonResponse::HTTP_NOT_FOUND,
             route('admin.catalog.attribute.groups.index')
         );

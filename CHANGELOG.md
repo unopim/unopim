@@ -87,7 +87,8 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
-- Fixed opening, saving or deleting an attribute family or group deleted in another tab showing a raw error with the internal model name and id. It now shows "Attribute family not found." or "Attribute group not found."
+- Fixed opening, saving or deleting an attribute family or group deleted in another tab showing a raw error with the internal model name and id. It now shows an "Attribute family not found" or "Attribute group not found" message.
+- Fixed a failed attribute group deletion showing the raw error text. It now shows a translated message.
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 

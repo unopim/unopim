@@ -991,7 +991,7 @@ class AttributeFamilyController extends Controller
     private function familyNotFound(): JsonResponse|RedirectResponse
     {
         return $this->respondError(
-            trans('admin::app.catalog.families.family-not-found'),
+            trans('admin::app.catalog.families.record-not-found'),
             JsonResponse::HTTP_NOT_FOUND,
             route('admin.catalog.families.index')
         );

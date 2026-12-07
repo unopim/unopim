@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\AttributeGroup;
 
@@ -10,7 +11,7 @@ beforeEach(function (): void {
 
     $this->deleteJson(route('admin.catalog.attribute.groups.delete', $this->group->id))->assertOk();
 
-    $this->notFound = trans('admin::app.catalog.attribute-groups.group-not-found');
+    $this->notFound = trans('admin::app.catalog.attribute-groups.record-not-found');
 });
 
 it('redirects to the groups listing with an error when editing a group deleted in another tab', function (): void {
@@ -46,4 +47,16 @@ it('returns a not found error when deleting a group already deleted in another t
     $this->deleteJson(route('admin.catalog.attribute.groups.delete', $this->group->id))
         ->assertNotFound()
         ->assertJsonPath('message', $this->notFound);
+});
+
+it('returns a translated error instead of the exception text when deleting a group fails', function (): void {
+    $group = AttributeGroup::factory()->create();
+
+    Event::listen('catalog.attribute.group.delete.before', fn (): never => throw new RuntimeException('raw exception text'));
+
+    $this->deleteJson(route('admin.catalog.attribute.groups.delete', $group->id))
+        ->assertInternalServerError()
+        ->assertExactJson(['message' => trans('admin::app.catalog.attribute-groups.delete-failed')]);
+
+    $this->assertDatabaseHas('attribute_groups', ['id' => $group->id]);
 });
