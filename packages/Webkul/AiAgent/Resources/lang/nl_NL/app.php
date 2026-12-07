@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'De aanvraaglimiet van de AI-provider is bereikt. Probeer het over :seconds seconden opnieuw.',
         'error-overloaded'              => 'De AI-provider is momenteel overbelast. Probeer het over enkele ogenblikken opnieuw.',
         'error-request-too-large'       => 'Je aanvraag is te groot voor de AI-provider. Kort je bericht in of verwijder enkele bijlagen en probeer het opnieuw.',
+        'no-image-model'                => 'Het AI-platform ":platform" heeft geen afbeeldingsmodel dat de aanbieder momenteel levert. Voeg een afbeeldingsmodel toe aan de modellen van het platform.',
         'error-image-input-unsupported' => 'Het geselecteerde model kan geen afbeeldingen lezen. Kies een model dat afbeeldingen ondersteunt of verstuur je bericht zonder afbeelding.',
         'upload-exceeds-server-limit'   => 'Het bestand is groter dan de server toestaat (:size per bestand). Upload een kleiner bestand of vraag je beheerder de limiet te verhogen.',
         'unknown-api-error'             => 'Onbekende API-fout',
