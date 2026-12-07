@@ -41,8 +41,8 @@ class InMemoryAttributeRegistry extends AttributeRegistry
             'per_channel' => $definition['per_channel'] ?? false,
         ];
 
-        $this->allowedNames = null;
         $this->hasCalculated = null;
+        unset($this->missing[$code]);
 
         $this->version++;
 
@@ -55,9 +55,22 @@ class InMemoryAttributeRegistry extends AttributeRegistry
      */
     public function flush(): void
     {
-        $this->allowedNames = null;
         $this->hasCalculated = null;
 
         $this->version++;
+    }
+
+    /**
+     * Mark codes outside the literal definitions as missing; there is no table to look them up in.
+     *
+     * @param  array<int, string>  $codes
+     */
+    protected function load(array $codes): void
+    {
+        foreach ($codes as $code) {
+            if (! isset($this->attributes[$code])) {
+                $this->missing[$code] = true;
+            }
+        }
     }
 }

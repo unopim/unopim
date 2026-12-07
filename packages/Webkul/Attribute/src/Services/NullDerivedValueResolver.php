@@ -40,6 +40,11 @@ class NullDerivedValueResolver implements DerivedValueResolver
     /**
      * {@inheritdoc}
      */
+    public function prepare(array $products): void {}
+
+    /**
+     * {@inheritdoc}
+     */
     public function mergeInto(array $values, ProductContext $product, ?string $channel, ?string $locale): array
     {
         return $values;

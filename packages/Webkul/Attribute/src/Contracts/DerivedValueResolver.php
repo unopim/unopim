@@ -45,6 +45,14 @@ interface DerivedValueResolver
     public function resolveScopes(ProductContext $product, array $channelsAndLocales, ?array $codes = null): array;
 
     /**
+     * Load what deriving values for the given products will need, once for the
+     * whole batch, before the products are processed one by one.
+     *
+     * @param  array<int, ProductContext>  $products
+     */
+    public function prepare(array $products): void;
+
+    /**
      * Merge derived values into a `values` array under each attribute's own
      * scope, leaving stored values untouched.
      *

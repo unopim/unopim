@@ -10,8 +10,12 @@ use Webkul\Attribute\Repositories\AttributeRepository;
  * A lightweight view of the attribute table: which attributes exist, which are
  * calculated, and how each one scopes its value.
  *
- * The rows are read once through the repository and flattened into plain
- * arrays. The export loop reads this per product per channel-locale pair, and
+ * Only what formulas need is read: every calculated attribute, and the
+ * attributes their formulas reference, chunked through the repository. Any
+ * other code is looked up on demand the first time it is asked about, so an
+ * installation with thousands of attributes and a handful of formulas never
+ * loads its whole attribute table. The rows are flattened into plain arrays:
+ * the export loop reads this per product per channel-locale pair, and
  * Astrotomic's translatable models resolve configuration on every property
  * read — the same trap documented in the product Exporter, which precomputes
  * its own flat attribute metadata for exactly this reason.
@@ -24,16 +28,28 @@ use Webkul\Attribute\Repositories\AttributeRepository;
 class AttributeRegistry
 {
     /**
-     * code => ['type' => string, 'formula' => ?string, 'per_locale' => bool, 'per_channel' => bool]
+     * How many codes are looked up per query.
+     */
+    protected const CHUNK = 500;
+
+    /**
+     * The attribute columns the snapshot needs.
+     */
+    protected const COLUMNS = ['code', 'type', 'formula', 'value_per_locale', 'value_per_channel'];
+
+    /**
+     * Attributes loaded so far, by code.
      *
      * @var array<string, array{type: string, formula: string|null, per_locale: bool, per_channel: bool}>|null
      */
     protected ?array $attributes = null;
 
     /**
-     * @var array<int, string>|null
+     * Codes looked up that do not exist.
+     *
+     * @var array<string, true>
      */
-    protected ?array $allowedNames = null;
+    protected array $missing = [];
 
     protected ?bool $hasCalculated = null;
 
@@ -51,16 +67,6 @@ class AttributeRegistry
     ) {}
 
     /**
-     * Every attribute code, calculated or not.
-     *
-     * @return array<int, string>
-     */
-    public function codes(): array
-    {
-        return array_keys($this->all());
-    }
-
-    /**
      * Codes of attributes of type `calculated`, in a stable order.
      *
      * @return array<int, string>
@@ -73,7 +79,7 @@ class AttributeRegistry
 
         return array_keys(array_filter(
             $this->all(),
-            fn (array $meta): bool => $meta['type'] === Attribute::CALCULATED_FIELD_TYPE
+            static fn (array $meta): bool => $meta['type'] === Attribute::CALCULATED_FIELD_TYPE
         ));
     }
 
@@ -105,7 +111,7 @@ class AttributeRegistry
      */
     public function isCalculated(string $code): bool
     {
-        return ($this->all()[$code]['type'] ?? null) === Attribute::CALCULATED_FIELD_TYPE;
+        return ($this->meta($code)['type'] ?? null) === Attribute::CALCULATED_FIELD_TYPE;
     }
 
     /**
@@ -113,7 +119,7 @@ class AttributeRegistry
      */
     public function exists(string $code): bool
     {
-        return isset($this->all()[$code]);
+        return $this->meta($code) !== null;
     }
 
     /**
@@ -121,34 +127,44 @@ class AttributeRegistry
      */
     public function formula(string $code): ?string
     {
-        return $this->all()[$code]['formula'] ?? null;
+        return $this->meta($code)['formula'] ?? null;
     }
 
     /**
-     * Every identifier a formula may reference: all attribute codes that are
-     * valid expression identifiers, plus the system variables.
+     * The identifiers the given formula may reference: the attribute codes it
+     * mentions that exist and are valid expression identifiers, plus the
+     * system variables.
      *
-     * Computed once per snapshot rather than once per evaluation. Codes that
-     * are not valid identifiers (an attribute code may legally start with a
-     * digit) are dropped, because the grammar could never name them anyway.
+     * Only the names the formula itself mentions are looked up, so parsing a
+     * new formula on save never loads the whole attribute table. A code that
+     * is not a valid identifier (an attribute code may legally start with a
+     * digit) can never be named by the grammar anyway.
      *
      * @return array<int, string>
      */
-    public function allowedNames(): array
+    public function allowedNamesFor(string $formula): array
     {
-        if ($this->allowedNames !== null) {
-            return $this->allowedNames;
-        }
+        $mentioned = array_filter(
+            self::identifiersIn($formula),
+            fn (string $code): bool => ! in_array($code, FormulaValidator::SYSTEM_VARIABLES, true) && $this->exists($code)
+        );
 
-        $codes = array_filter($this->codes(), static fn (string $code): bool => preg_match(
-            '/^[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*$/',
-            $code
-        ) === 1);
+        return array_values(array_unique(array_merge(array_values($mentioned), FormulaValidator::SYSTEM_VARIABLES)));
+    }
 
-        return $this->allowedNames = array_values(array_unique(array_merge(
-            array_values($codes),
-            FormulaValidator::SYSTEM_VARIABLES
-        )));
+    /**
+     * Get every word in a formula that could name an attribute.
+     *
+     * A superset on purpose: function names and words inside string literals
+     * are included and simply turn out not to be attributes.
+     *
+     * @return array<int, string>
+     */
+    public static function identifiersIn(string $formula): array
+    {
+        preg_match_all('/[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*/', $formula, $matches);
+
+        return array_values(array_unique($matches[0]));
     }
 
     /**
@@ -185,7 +201,8 @@ class AttributeRegistry
     }
 
     /**
-     * The whole snapshot, read on first use.
+     * The attributes loaded so far: every calculated attribute and everything
+     * their formulas reference, plus any code asked about since.
      *
      * The column is guarded rather than the table: the attribute type is
      * registered by this package's service provider, so a boot that happens
@@ -201,26 +218,84 @@ class AttributeRegistry
             return $this->attributes;
         }
 
-        if (! Schema::hasColumn('attributes', 'formula')) {
+        if (! $this->hasCalculated() || ! Schema::hasColumn('attributes', 'formula')) {
             return $this->attributes = [];
         }
 
-        $attributes = [];
+        $this->attributes = [];
 
-        $rows = $this->attributeRepository
-            ->orderBy('id')
-            ->all(['code', 'type', 'formula', 'value_per_locale', 'value_per_channel']);
+        $this->remember($this->attributeRepository->findWhere(
+            ['type' => Attribute::CALCULATED_FIELD_TYPE],
+            self::COLUMNS
+        ));
 
+        $referenced = [];
+
+        foreach ($this->attributes as $meta) {
+            foreach (self::identifiersIn((string) $meta['formula']) as $code) {
+                $referenced[$code] = true;
+            }
+        }
+
+        $this->load(array_keys($referenced));
+
+        return $this->attributes;
+    }
+
+    /**
+     * Get one attribute's metadata, looking it up if it has not been loaded yet.
+     *
+     * @return array{type: string, formula: string|null, per_locale: bool, per_channel: bool}|null
+     */
+    public function meta(string $code): ?array
+    {
+        $attributes = $this->all();
+
+        if (! isset($attributes[$code]) && ! isset($this->missing[$code])) {
+            $this->load([$code]);
+        }
+
+        return $this->attributes[$code] ?? null;
+    }
+
+    /**
+     * Look up the given codes that are neither loaded nor known to be missing.
+     *
+     * @param  array<int, string>  $codes
+     */
+    protected function load(array $codes): void
+    {
+        $wanted = array_values(array_filter(
+            $codes,
+            fn (string $code): bool => $code !== '' && ! isset($this->attributes[$code]) && ! isset($this->missing[$code])
+        ));
+
+        foreach (array_chunk($wanted, self::CHUNK) as $chunk) {
+            $this->remember($this->attributeRepository->findWhereIn('code', $chunk, self::COLUMNS));
+
+            foreach ($chunk as $code) {
+                if (! isset($this->attributes[$code])) {
+                    $this->missing[$code] = true;
+                }
+            }
+        }
+    }
+
+    /**
+     * Flatten attribute rows into the snapshot.
+     *
+     * @param  iterable<object>  $rows
+     */
+    protected function remember(iterable $rows): void
+    {
         foreach ($rows as $row) {
-            $attributes[(string) $row->code] = [
+            $this->attributes[(string) $row->code] = [
                 'type'        => (string) $row->type,
-                'formula'     => $row->formula === null ? null : (string) $row->formula,
+                'formula'     => isset($row->formula) ? (string) $row->formula : null,
                 'per_locale'  => (bool) $row->value_per_locale,
                 'per_channel' => (bool) $row->value_per_channel,
             ];
         }
-
-        return $this->attributes = $attributes;
     }
 
     /**
@@ -233,7 +308,7 @@ class AttributeRegistry
      */
     public function valueFrom(array $values, string $code, ?string $channel, ?string $locale): mixed
     {
-        $meta = $this->all()[$code] ?? null;
+        $meta = $this->meta($code);
 
         if ($meta === null) {
             return null;
@@ -262,7 +337,7 @@ class AttributeRegistry
      */
     public function placeValue(array &$values, string $code, mixed $value, ?string $channel, ?string $locale): void
     {
-        $meta = $this->all()[$code] ?? null;
+        $meta = $this->meta($code);
 
         if ($meta === null) {
             return;
@@ -296,7 +371,7 @@ class AttributeRegistry
     public function flush(): void
     {
         $this->attributes = null;
-        $this->allowedNames = null;
+        $this->missing = [];
         $this->hasCalculated = null;
         $this->version++;
     }
