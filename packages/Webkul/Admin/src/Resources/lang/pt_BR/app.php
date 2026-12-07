@@ -1104,7 +1104,7 @@ return [
             'update-success'    => 'Campo de categoria atualizado com sucesso',
             'user-define-error' => 'Não é possível excluir o campo de categoria do sistema',
             'not-found'         => 'Campo de categoria com o código ":code" não encontrado',
-            'record-not-found'  => 'Campo de categoria não encontrado. Ele pode ter sido excluído, atualize a página.',
+            'record-not-found'  => 'Campo de categoria não encontrado. Ele pode ter sido excluído, recarregue a página.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
         ],
         'association_types' => [

@@ -1103,7 +1103,7 @@ return [
             'update-success'    => '類別欄位更新成功',
             'user-define-error' => '無法刪除系統預設類別欄位',
             'not-found'         => '找不到代碼為 ":code" 的類別欄位',
-            'record-not-found'  => '找不到類別欄位。它可能已被刪除，請重新整理頁面。',
+            'record-not-found'  => '找不到類別欄位。它可能已被刪除，請重新載入頁面。',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
         ],
         'association_types' => [

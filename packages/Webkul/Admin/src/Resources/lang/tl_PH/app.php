@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Matagumpay na na-update ang field ng kategorya',
             'user-define-error' => 'Hindi maaaring tanggalin ang field ng kategorya ng sistema',
             'not-found'         => 'Hindi natagpuan ang field ng kategorya na may code ":code"',
-            'record-not-found'  => 'Hindi nahanap ang field ng kategorya. Maaaring natanggal na ito, paki-refresh ang pahina.',
+            'record-not-found'  => 'Hindi nahanap ang field ng kategorya. Maaaring natanggal na ito, pakireload ang pahina.',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
         ],
         'association_types' => [

@@ -1104,7 +1104,7 @@ return [
             'update-success'    => 'Câmp de categorie actualizat cu succes',
             'user-define-error' => 'Nu se poate șterge câmpul de categorie sistem',
             'not-found'         => 'Câmp de categorie cu codul ":code" nu a fost găsit',
-            'record-not-found'  => 'Câmpul de categorie nu a fost găsit. Este posibil să fi fost șters, reîmprospătați pagina.',
+            'record-not-found'  => 'Câmpul de categorie nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
         ],
         'association_types' => [

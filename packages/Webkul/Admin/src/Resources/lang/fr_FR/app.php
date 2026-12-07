@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Le champ de catégorie a été mis à jour avec succès',
             'user-define-error' => 'Impossible de supprimer un champ de catégorie système',
             'not-found'         => 'Le champ de catégorie avec le code ":code" est introuvable',
-            'record-not-found'  => 'Champ de catégorie introuvable. Il a peut-être été supprimé, veuillez actualiser la page.',
+            'record-not-found'  => 'Champ de catégorie introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
         ],
         'association_types' => [

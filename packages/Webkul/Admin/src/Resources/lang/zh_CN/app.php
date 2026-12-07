@@ -1103,7 +1103,7 @@ return [
             'update-success'    => '类别字段成功更新',
             'user-define-error' => '无法删除系统类别字段',
             'not-found'         => '无法找到代码为“:code”的类别字段',
-            'record-not-found'  => '未找到类别字段。它可能已被删除，请刷新页面。',
+            'record-not-found'  => '未找到类别字段。它可能已被删除，请重新加载页面。',
             'immutable-fields'  => '以下字段无法修改：:fields。',
         ],
         'association_types' => [

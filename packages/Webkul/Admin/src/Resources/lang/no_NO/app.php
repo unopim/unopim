@@ -1104,7 +1104,7 @@ return [
             'update-success'    => 'Kategorifelt Oppdatert',
             'user-define-error' => 'Kan ikke slette system Kategorifelt',
             'not-found'         => 'Kategorifelt med kode ":code" ble ikke funnet',
-            'record-not-found'  => 'Kategorifeltet ble ikke funnet. Det kan ha blitt slettet, oppdater siden.',
+            'record-not-found'  => 'Kategorifeltet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
         ],
         'association_types' => [

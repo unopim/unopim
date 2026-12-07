@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Polje Kategorije Ažurirano Uspješno',
             'user-define-error' => 'Ne možete obrisati sistemsko Polje Kategorije',
             'not-found'         => 'Polje Kategorije s kodom ":code" nije pronađeno',
-            'record-not-found'  => 'Polje kategorije nije pronađeno. Možda je izbrisano, osvježite stranicu.',
+            'record-not-found'  => 'Polje kategorije nije pronađeno. Možda je izbrisano, ponovno učitajte stranicu.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
         ],
         'association_types' => [

@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Kategoriakenttä päivitettiin onnistuneesti',
             'user-define-error' => 'Ei voida poistaa järjestelmän kategoria kenttää',
             'not-found'         => 'Kategoria kenttää koodilla ":code" ei löydy',
-            'record-not-found'  => 'Kategoriakenttää ei löytynyt. Se on ehkä poistettu, päivitä sivu.',
+            'record-not-found'  => 'Kategoriakenttää ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
         ],
         'association_types' => [

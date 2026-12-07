@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Kategori fält uppdaterades framgångsrikt',
             'user-define-error' => 'Det går inte att radera systemdefinierade fält',
             'not-found'         => 'Kategori fält med kod ":code" kunde inte hittas',
-            'record-not-found'  => 'Kategorifältet hittades inte. Det kan ha tagits bort, uppdatera sidan.',
+            'record-not-found'  => 'Kategorifältet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
         ],
         'association_types' => [

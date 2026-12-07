@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Campo de Categoría Actualizado Exitosamente',
             'user-define-error' => 'No se puede eliminar un Campo de Categoría del sistema',
             'not-found'         => 'No se encuentra el Campo de Categoría con el código ":code"',
-            'record-not-found'  => 'No se encontró el campo de categoría. Es posible que se haya eliminado, actualice la página.',
+            'record-not-found'  => 'No se encontró el campo de categoría. Es posible que se haya eliminado, vuelva a cargar la página.',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
         ],
         'association_types' => [

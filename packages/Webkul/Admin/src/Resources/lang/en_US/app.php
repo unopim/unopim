@@ -1169,7 +1169,7 @@ return [
             'update-success'    => 'Category Field Updated Successfully',
             'user-define-error' => 'Can not delete system Category Field',
             'not-found'         => 'Category Field with code ":code" could not be found',
-            'record-not-found'  => 'Category field not found. It may have been deleted, please refresh the page.',
+            'record-not-found'  => 'Category field not found. It may have been deleted, please reload the page.',
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
         ],

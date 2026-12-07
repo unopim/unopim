@@ -1104,7 +1104,7 @@ return [
             'update-success'    => 'Categorieveld succesvol bijgewerkt.',
             'user-define-error' => 'Kan het systeemcategorieveld niet verwijderen.',
             'not-found'         => 'Categorieveld met code ":code" kon niet worden gevonden.',
-            'record-not-found'  => 'Categorieveld niet gevonden. Het is mogelijk verwijderd, vernieuw de pagina.',
+            'record-not-found'  => 'Categorieveld niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
         ],
         'association_types' => [

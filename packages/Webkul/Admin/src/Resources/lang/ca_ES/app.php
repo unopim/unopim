@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Camp de Categoria Actualitzat Correctament',
             'user-define-error' => 'No es pot eliminar un Camp de Categoria del sistema',
             'not-found'         => 'No s\'ha trobat el Camp de Categoria amb el codi ":code"',
-            'record-not-found'  => 'No s\'ha trobat el camp de categoria. És possible que s\'hagi suprimit; actualitzeu la pàgina.',
+            'record-not-found'  => 'No s\'ha trobat el camp de categoria. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
         ],
         'association_types' => [

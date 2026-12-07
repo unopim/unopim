@@ -1103,7 +1103,7 @@ return [
             'update-success'    => 'Kategori Alanı başarıyla güncellendi',
             'user-define-error' => 'Sistem tanımlı kategori alanı silinemez',
             'not-found'         => 'Kategori Alanı ":code" bulunamadı',
-            'record-not-found'  => 'Kategori alanı bulunamadı. Silinmiş olabilir, lütfen sayfayı yenileyin.',
+            'record-not-found'  => 'Kategori alanı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
         ],
         'association_types' => [

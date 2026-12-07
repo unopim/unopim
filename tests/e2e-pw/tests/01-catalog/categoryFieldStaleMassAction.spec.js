@@ -2,7 +2,7 @@ const { test, expect } = require('../../utils/fixtures');
 const { navigateTo, generateUid, searchInDataGrid } = require('../../utils/helpers');
 const { xsrfToken, seedDisabledCategoryField } = require('../../utils/category-field-helpers');
 
-const NOT_FOUND = 'Category field not found. It may have been deleted, please refresh the page.';
+const NOT_FOUND = 'Category field not found. It may have been deleted, please reload the page.';
 
 /**
  * Delete the field the way a second tab would, without touching the open grid.
