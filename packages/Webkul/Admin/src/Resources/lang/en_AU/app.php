@@ -968,6 +968,8 @@ return [
                     'position'            => 'Position',
                     'delete-failed'       => 'This category field cannot be deleted.',
                     'mass-delete-failed'  => 'Selected category fields cannot be deleted.',
+                    'mass-delete-partial' => 'Selected category fields were deleted. Skipped: :count (protected or already deleted).',
+                    'mass-update-partial' => 'Selected category fields were updated. Skipped: :count (already deleted).',
                 ],
             ],
             'create' => [

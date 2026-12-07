@@ -969,6 +969,8 @@ return [
                     'position'            => 'Poziție',
                     'delete-failed'       => 'Acest câmp de categorie nu poate fi șters.',
                     'mass-delete-failed'  => 'Câmpurile de categorie selectate nu pot fi șterse.',
+                    'mass-delete-partial' => 'Câmpurile de categorie selectate au fost șterse. Omise: :count (protejate sau deja șterse).',
+                    'mass-update-partial' => 'Câmpurile de categorie selectate au fost actualizate. Omise: :count (deja șterse).',
                 ],
             ],
             'create' => [

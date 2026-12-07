@@ -969,6 +969,8 @@ return [
                     'position'            => 'Posição',
                     'delete-failed'       => 'Este campo de categoria não pode ser excluído.',
                     'mass-delete-failed'  => 'Os campos de categoria selecionados não podem ser excluídos.',
+                    'mass-delete-partial' => 'Os campos de categoria selecionados foram excluídos. Ignorados: :count (protegidos ou já excluídos).',
+                    'mass-update-partial' => 'Os campos de categoria selecionados foram atualizados. Ignorados: :count (já excluídos).',
                 ],
             ],
             'create' => [

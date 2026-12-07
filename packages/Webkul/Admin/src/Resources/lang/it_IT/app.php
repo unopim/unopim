@@ -968,6 +968,8 @@ return [
                     'position'            => 'Posizione',
                     'delete-failed'       => 'Impossibile eliminare questo campo',
                     'mass-delete-failed'  => 'Impossibile eliminare i campi selezionati',
+                    'mass-delete-partial' => 'I campi categoria selezionati sono stati eliminati. Ignorati: :count (protetti o già eliminati).',
+                    'mass-update-partial' => 'I campi categoria selezionati sono stati aggiornati. Ignorati: :count (già eliminati).',
                 ],
             ],
             'create' => [

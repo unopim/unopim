@@ -969,6 +969,8 @@ return [
                     'position'            => 'Pozycja',
                     'delete-failed'       => 'Nie można usunąć tego pola kategorii.',
                     'mass-delete-failed'  => 'Nie można usunąć wybranych pól kategorii.',
+                    'mass-delete-partial' => 'Wybrane pola kategorii zostały usunięte. Pominięto: :count (chronione lub już usunięte).',
+                    'mass-update-partial' => 'Wybrane pola kategorii zostały zaktualizowane. Pominięto: :count (już usunięte).',
                 ],
             ],
             'create' => [

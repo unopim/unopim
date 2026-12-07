@@ -263,7 +263,7 @@ it('should not delete the "name" category field through mass delete ', function 
     $this->post(route('admin.catalog.category_fields.mass_delete'), ['indices' => [...$categoryFieldIds, $nameFieldId]])
         ->assertOk()
         ->assertJsonFragment([
-            'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-success'),
+            'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-partial', ['count' => 1]),
         ]);
 
     foreach ($categoryFieldIds as $id) {

@@ -968,6 +968,8 @@ return [
                     'position'            => '位置',
                     'delete-failed'       => 'このカテゴリ フィールドは削除できません。',
                     'mass-delete-failed'  => '選択されたカテゴリ フィールドは削除できません。',
+                    'mass-delete-partial' => '選択したカテゴリフィールドを削除しました。スキップ: :count 件（保護されているか、すでに削除済み）。',
+                    'mass-update-partial' => '選択したカテゴリフィールドを更新しました。スキップ: :count 件（すでに削除済み）。',
                 ],
             ],
             'create' => [

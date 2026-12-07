@@ -968,6 +968,8 @@ return [
                     'position'            => 'Position',
                     'delete-failed'       => 'Dieses Kategoriefeld kann nicht gelöscht werden.',
                     'mass-delete-failed'  => 'Ausgewählte Kategoriefelder können nicht gelöscht werden.',
+                    'mass-delete-partial' => 'Die ausgewählten Kategoriefelder wurden gelöscht. Übersprungen: :count (geschützt oder bereits gelöscht).',
+                    'mass-update-partial' => 'Die ausgewählten Kategoriefelder wurden aktualisiert. Übersprungen: :count (bereits gelöscht).',
                 ],
             ],
             'create' => [

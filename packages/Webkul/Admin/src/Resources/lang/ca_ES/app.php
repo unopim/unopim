@@ -968,6 +968,8 @@ return [
                     'position'            => 'Posició',
                     'delete-failed'       => 'No es pot eliminar aquest camp de categoria.',
                     'mass-delete-failed'  => 'Els camps de categoria seleccionats no es poden eliminar.',
+                    'mass-delete-partial' => 'S\'han eliminat els camps de categoria seleccionats. Omesos: :count (protegits o ja eliminats).',
+                    'mass-update-partial' => 'S\'han actualitzat els camps de categoria seleccionats. Omesos: :count (ja eliminats).',
                 ],
             ],
             'create' => [

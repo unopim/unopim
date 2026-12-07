@@ -968,6 +968,8 @@ return [
                     'position'            => 'Position',
                     'delete-failed'       => 'Dette kategori felt kan ikke slettes.',
                     'mass-delete-failed'  => 'Valgte kategori felter kan ikke slettes.',
+                    'mass-delete-partial' => 'De valgte kategorifelter blev slettet. Sprunget over: :count (beskyttet eller allerede slettet).',
+                    'mass-update-partial' => 'De valgte kategorifelter blev opdateret. Sprunget over: :count (allerede slettet).',
                 ],
             ],
             'create' => [

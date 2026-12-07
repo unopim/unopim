@@ -968,6 +968,8 @@ return [
                     'position'            => '位置',
                     'delete-failed'       => '此類別欄位無法刪除。',
                     'mass-delete-failed'  => '選定的類別欄位無法刪除。',
+                    'mass-delete-partial' => '所選的類別欄位已刪除。已略過：:count 個（受保護或已被刪除）。',
+                    'mass-update-partial' => '所選的類別欄位已更新。已略過：:count 個（已被刪除）。',
                 ],
             ],
             'create' => [

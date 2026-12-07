@@ -27,9 +27,23 @@ it('deletes the remaining category fields when a mass delete also selects one al
         'indices' => [$this->categoryField->id, $remaining->id],
     ])
         ->assertOk()
-        ->assertJsonPath('message', trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-success'));
+        ->assertJsonPath('message', trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-partial', ['count' => 1]));
 
     $this->assertDatabaseMissing($this->getFullTableName(CategoryField::class), ['id' => $remaining->id]);
+});
+
+it('returns a not found error when a mass delete selects the protected field and one already deleted in another tab', function (): void {
+    $protected = CategoryField::where('code', CategoryField::NON_DELETABLE_FIELD_CODE)->firstOrFail();
+
+    $this->deleteJson(route('admin.catalog.category_fields.delete', $this->categoryField->id))->assertOk();
+
+    $this->postJson(route('admin.catalog.category_fields.mass_delete'), [
+        'indices' => [$this->categoryField->id, $protected->id],
+    ])
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('admin::app.catalog.category_fields.record-not-found'));
+
+    $this->assertDatabaseHas($this->getFullTableName(CategoryField::class), ['id' => $protected->id]);
 });
 
 it('returns a not found error when mass updating only category fields already deleted in another tab', function (): void {
@@ -55,7 +69,7 @@ it('updates the remaining category fields when a mass update also selects one al
         'value'   => 1,
     ])
         ->assertOk()
-        ->assertJsonPath('message', trans('admin::app.catalog.category_fields.index.datagrid.mass-update-success'));
+        ->assertJsonPath('message', trans('admin::app.catalog.category_fields.index.datagrid.mass-update-partial', ['count' => 1]));
 
     $this->assertDatabaseHas($this->getFullTableName(CategoryField::class), ['id' => $remaining->id, 'status' => 1]);
 });

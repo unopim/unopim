@@ -968,6 +968,8 @@ return [
                     'position'            => 'Pozisyon',
                     'delete-failed'       => 'Bu kategori alanı silinemiyor.',
                     'mass-delete-failed'  => 'Seçilen kategori alanları silinemiyor.',
+                    'mass-delete-partial' => 'Seçilen kategori alanları silindi. Atlanan: :count (korumalı veya zaten silinmiş).',
+                    'mass-update-partial' => 'Seçilen kategori alanları güncellendi. Atlanan: :count (zaten silinmiş).',
                 ],
             ],
             'create' => [

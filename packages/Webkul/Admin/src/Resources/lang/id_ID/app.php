@@ -968,6 +968,8 @@ return [
                     'position'            => 'Posisi',
                     'delete-failed'       => 'Bidang kategori ini tidak dapat dihapus.',
                     'mass-delete-failed'  => 'Bidang kategori yang dipilih tidak dapat dihapus.',
+                    'mass-delete-partial' => 'Bidang kategori yang dipilih telah dihapus. Dilewati: :count (dilindungi atau sudah dihapus).',
+                    'mass-update-partial' => 'Bidang kategori yang dipilih telah diperbarui. Dilewati: :count (sudah dihapus).',
                 ],
             ],
             'create' => [

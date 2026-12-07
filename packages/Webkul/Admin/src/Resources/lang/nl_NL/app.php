@@ -969,6 +969,8 @@ return [
                     'position'            => 'Positie',
                     'delete-failed'       => 'Dit categorieveld kan niet worden verwijderd.',
                     'mass-delete-failed'  => 'Geselecteerde categorievelden kunnen niet worden verwijderd.',
+                    'mass-delete-partial' => 'De geselecteerde categorievelden zijn verwijderd. Overgeslagen: :count (beveiligd of al verwijderd).',
+                    'mass-update-partial' => 'De geselecteerde categorievelden zijn bijgewerkt. Overgeslagen: :count (al verwijderd).',
                 ],
             ],
             'create' => [

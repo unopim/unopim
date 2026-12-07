@@ -969,6 +969,8 @@ return [
                     'position'            => '위치',
                     'delete-failed'       => '이 카테고리 필드는 삭제할 수 없습니다.',
                     'mass-delete-failed'  => '선택한 카테고리 필드를 삭제할 수 없습니다.',
+                    'mass-delete-partial' => '선택한 카테고리 필드를 삭제했습니다. 건너뜀: :count개 (보호되었거나 이미 삭제됨).',
+                    'mass-update-partial' => '선택한 카테고리 필드를 업데이트했습니다. 건너뜀: :count개 (이미 삭제됨).',
                 ],
             ],
             'create' => [

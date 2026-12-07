@@ -968,6 +968,8 @@ return [
                     'position'            => 'Vị Trí',
                     'delete-failed'       => 'Không thể xóa trường danh mục này.',
                     'mass-delete-failed'  => 'Không thể xóa các trường danh mục đã chọn.',
+                    'mass-delete-partial' => 'Đã xóa các trường danh mục đã chọn. Đã bỏ qua: :count (được bảo vệ hoặc đã bị xóa).',
+                    'mass-update-partial' => 'Đã cập nhật các trường danh mục đã chọn. Đã bỏ qua: :count (đã bị xóa).',
                 ],
             ],
             'create' => [

@@ -968,6 +968,8 @@ return [
                     'position'            => 'Position',
                     'delete-failed'       => 'Erreur lors de la suppression de la catégorie.',
                     'mass-delete-failed'  => 'Les champs de catégorie sélectionnés ne peuvent pas être supprimés.',
+                    'mass-delete-partial' => 'Les champs de catégorie sélectionnés ont été supprimés. Ignorés : :count (protégés ou déjà supprimés).',
+                    'mass-update-partial' => 'Les champs de catégorie sélectionnés ont été mis à jour. Ignorés : :count (déjà supprimés).',
                 ],
             ],
             'create' => [

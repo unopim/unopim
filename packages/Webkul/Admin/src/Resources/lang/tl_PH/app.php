@@ -968,6 +968,8 @@ return [
                     'position'            => 'Posisyon',
                     'delete-failed'       => 'Ang field ng kategorya na ito ay hindi maaaring tanggalin.',
                     'mass-delete-failed'  => 'Ang mga napiling field ng kategorya ay hindi maaaring tanggalin.',
+                    'mass-delete-partial' => 'Natanggal ang mga napiling field ng kategorya. Nilaktawan: :count (protektado o natanggal na).',
+                    'mass-update-partial' => 'Na-update ang mga napiling field ng kategorya. Nilaktawan: :count (natanggal na).',
                 ],
             ],
             'create' => [

@@ -968,6 +968,8 @@ return [
                     'position'            => 'Pozicija',
                     'delete-failed'       => 'Ovo polje kategorije ne može biti izbrisano.',
                     'mass-delete-failed'  => 'Odabrana polja kategorije ne mogu biti izbrisana.',
+                    'mass-delete-partial' => 'Odabrana polja kategorije su izbrisana. Preskočeno: :count (zaštićeno ili već izbrisano).',
+                    'mass-update-partial' => 'Odabrana polja kategorije su ažurirana. Preskočeno: :count (već izbrisano).',
                 ],
             ],
             'create' => [

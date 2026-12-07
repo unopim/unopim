@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\CategoryFieldDataGrid;
+use Webkul\Admin\Helpers\MassActionCounter;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CategoryFieldForm;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
@@ -167,13 +168,14 @@ class CategoryFieldController extends Controller
     }
 
     /**
-     * Remove the specified resources from database. Fields already deleted elsewhere are
-     * skipped; when nothing was deleted and some selected fields were missing, it answers 404.
+     * Remove the specified resources from database. Protected fields and fields already deleted
+     * elsewhere are skipped and counted; when nothing was deleted it answers 404, unless every
+     * selected field still exists and is protected.
      */
     public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse|RedirectResponse
     {
         $indices = $massDestroyRequest->selectedIds(CategoryFieldDataGrid::class);
-        $delete = false;
+        $counter = new MassActionCounter;
         $missing = false;
 
         foreach ($indices as $index) {
@@ -181,40 +183,41 @@ class CategoryFieldController extends Controller
 
             if (! $category) {
                 $missing = true;
+                $counter->skipped();
 
                 continue;
             }
 
             if (! $category->canBeDeleted()) {
+                $counter->skipped();
+
                 continue;
             }
 
             Event::dispatch('catalog.category_field.delete.before', $index);
 
             $this->categoryFieldRepository->delete($index);
-            $delete = true;
+            $counter->succeeded();
 
             Event::dispatch('catalog.category_field.delete.after', $index);
         }
 
-        if (! $delete && $missing) {
+        if ($counter->succeededCount() === 0 && ($missing || $counter->skippedCount() === 0)) {
             return $this->categoryFieldNotFound();
         }
 
-        if (! $delete) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-failed'),
-            ], JsonResponse::HTTP_BAD_REQUEST);
-        }
-
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-success'),
-        ]);
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.category_fields.index.datagrid.mass-delete-failed',
+            'admin::app.catalog.category_fields.index.datagrid.mass-delete-partial',
+            'admin::app.catalog.category_fields.index.datagrid.mass-delete-success',
+            JsonResponse::HTTP_BAD_REQUEST,
+        );
     }
 
     /**
-     * Updates the status of category fields. Fields already deleted elsewhere are skipped;
-     * when none of the selected fields still exists, it answers 404.
+     * Updates the status of category fields. Fields already deleted elsewhere are skipped
+     * and counted; when none of the selected fields still exists, it answers 404.
      */
     public function massUpdate(SelectableMassUpdateRequest $massUpdateRequest): JsonResponse|RedirectResponse
     {
@@ -222,12 +225,11 @@ class CategoryFieldController extends Controller
 
         $value = $massUpdateRequest->input('value');
 
-        $updated = false;
-        $missing = false;
+        $counter = new MassActionCounter;
 
         foreach ($categoryFieldIds as $fieldId) {
             if (! $this->categoryFieldRepository->find($fieldId)) {
-                $missing = true;
+                $counter->skipped();
 
                 continue;
             }
@@ -239,7 +241,7 @@ class CategoryFieldController extends Controller
                     'status' => $value,
                 ], $fieldId);
 
-                $updated = true;
+                $counter->succeeded();
 
                 Event::dispatch('catalog.category_field.update.after', $fieldId);
             } catch (\Exception $e) {
@@ -251,13 +253,16 @@ class CategoryFieldController extends Controller
             }
         }
 
-        if (! $updated && $missing) {
+        if ($counter->succeededCount() === 0) {
             return $this->categoryFieldNotFound();
         }
 
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-update-success'),
-        ], JsonResponse::HTTP_OK);
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.category_fields.index.datagrid.mass-update-failed',
+            'admin::app.catalog.category_fields.index.datagrid.mass-update-partial',
+            'admin::app.catalog.category_fields.index.datagrid.mass-update-success',
+        );
     }
 
     /**

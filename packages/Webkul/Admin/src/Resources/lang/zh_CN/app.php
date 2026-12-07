@@ -968,6 +968,8 @@ return [
                     'position'            => '位置',
                     'delete-failed'       => '该类别字段无法删除。',
                     'mass-delete-failed'  => '所选类别字段无法删除。',
+                    'mass-delete-partial' => '所选类别字段已删除。已跳过：:count 个（受保护或已被删除）。',
+                    'mass-update-partial' => '所选类别字段已更新。已跳过：:count 个（已被删除）。',
                 ],
             ],
             'create' => [

@@ -968,6 +968,8 @@ return [
                     'position'            => 'Position',
                     'delete-failed'       => 'Detta kategori fält kan inte raderas.',
                     'mass-delete-failed'  => 'De valda kategori fälten kan inte raderas.',
+                    'mass-delete-partial' => 'De valda kategorifälten har tagits bort. Överhoppade: :count (skyddade eller redan borttagna).',
+                    'mass-update-partial' => 'De valda kategorifälten har uppdaterats. Överhoppade: :count (redan borttagna).',
                 ],
             ],
             'create' => [
