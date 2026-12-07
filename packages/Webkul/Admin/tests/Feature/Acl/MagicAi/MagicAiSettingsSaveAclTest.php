@@ -182,3 +182,11 @@ it('still refuses a settings page whose only group the role cannot open', functi
     $this->get(route('admin.configuration.edit', ['general', 'debug']))
         ->assertForbidden();
 });
+
+it('keeps the magic ai settings routes on the general permission while listing the agentic pim permission under it', function (): void {
+    $acl = app('acl');
+
+    expect($acl->roles['admin.magic_ai.settings.index'])->toBe('ai-agent.general')
+        ->and($acl->roles['admin.magic_ai.settings.store'])->toBe('ai-agent.general')
+        ->and($acl->items['ai-agent']['children']['general']['children'])->toHaveKey('agentic-pim');
+});

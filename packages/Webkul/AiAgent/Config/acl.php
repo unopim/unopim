@@ -47,7 +47,7 @@ return [
     [
         'key'    => 'ai-agent.general.agentic-pim',
         'name'   => 'admin::app.configuration.index.general.magic-ai.agentic-pim.title',
-        'route'  => null,
+        'route'  => 'admin.magic_ai.settings.store',
         'sort'   => 1,
     ],
     [
