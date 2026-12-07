@@ -4,6 +4,7 @@ namespace Webkul\Core\Repositories;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Event;
+use Prettus\Repository\Events\RepositoryEntityDeleted;
 use Webkul\Core\Contracts\Currency;
 use Webkul\Core\Eloquent\Repository;
 
@@ -71,7 +72,11 @@ class CurrencyRepository extends Repository
             return false;
         }
 
-        if ($this->model->destroy($id)) {
+        $currency = $this->model->find($id);
+
+        if ($currency?->delete()) {
+            event(new RepositoryEntityDeleted($this, $currency));
+
             Event::dispatch('core.currency.delete.after', $id);
 
             return true;

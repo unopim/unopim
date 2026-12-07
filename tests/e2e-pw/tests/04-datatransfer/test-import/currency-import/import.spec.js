@@ -3,6 +3,8 @@ const { navigateTo, generateUid } = require('../../../../utils/helpers');
 const path = require('path');
 
 test.describe('Currency Import', () => {
+    test.describe.configure({ mode: 'serial' });
+
     const uid = generateUid();
     const importCode = `currency-import-${uid}`;
 
