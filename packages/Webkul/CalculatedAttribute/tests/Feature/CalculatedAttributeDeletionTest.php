@@ -94,7 +94,7 @@ it('refuses to delete an attribute a formula reads, through an attribute import'
     $importer->setErrorHelper($errors);
     $importer->setImport($import);
 
-    (fn () => $this->attributeStorage->load([$source->code]))->call($importer);
+    (fn (): mixed => $this->attributeStorage->load([$source->code]))->call($importer);
 
     expect($importer->validateRow(['code' => $source->code], 1))->toBeFalse()
         ->and(json_encode($errors->getAllErrors()))->toContain($derived->code);
@@ -136,4 +136,37 @@ it('does not count a code that only appears inside a string literal', function (
     $this->delete(route('admin.catalog.attributes.delete', $source->id))->assertOk();
 
     $this->assertDatabaseMissing('attributes', ['id' => $source->id]);
+});
+
+it('refuses required, unique or filterable on a calculated attribute through an attribute import', function (string $flag): void {
+    [, $derived] = calcDependencyPair();
+
+    $import = Mockery::mock(JobTrackContract::class)->makePartial();
+    $import->action = Import::ACTION_APPEND;
+
+    $errors = app(Error::class);
+
+    $importer = app(AttributeImporter::class);
+    $importer->setErrorHelper($errors);
+    $importer->setImport($import);
+
+    (fn (): mixed => $this->attributeStorage->load([$derived->code]))->call($importer);
+
+    expect($importer->validateRow(['code' => $derived->code, 'locale' => 'en_US', $flag => '1'], 1))->toBeFalse()
+        ->and(json_encode($errors->getAllErrors()))->toContain($flag);
+})->with(['is_required', 'is_unique', 'is_filterable']);
+
+it('still imports flags switched off on a calculated attribute', function (): void {
+    [, $derived] = calcDependencyPair();
+
+    $import = Mockery::mock(JobTrackContract::class)->makePartial();
+    $import->action = Import::ACTION_APPEND;
+
+    $importer = app(AttributeImporter::class);
+    $importer->setErrorHelper(app(Error::class));
+    $importer->setImport($import);
+
+    (fn (): mixed => $this->attributeStorage->load([$derived->code]))->call($importer);
+
+    expect($importer->validateRow(['code' => $derived->code, 'locale' => 'en_US', 'is_required' => '0'], 1))->toBeTrue();
 });

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Webkul\Attribute\Contracts\Attribute as AttributeContract;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Support\AttributeDeletionGuard;
+use Webkul\Attribute\Support\AttributeValidationRules;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
@@ -196,10 +197,12 @@ class Importer extends AbstractImporter
 
         $isUpdate = $this->attributeStorage->has($rowData['code']) || in_array($rowData['code'], $this->attributeCodesInBatch);
 
-        $validator = Validator::make($rowData, [
+        $attributeId = $isUpdate ? $this->attributeStorage->get($rowData['code']) : null;
+
+        $validator = Validator::make($rowData, AttributeValidationRules::extend([
             'code' => ['required', 'string', new Code],
             'type' => [$isUpdate ? 'nullable' : 'required', 'string', 'in:text,textarea,boolean,price,select,multiselect,datetime,date,checkbox,file,image,gallery'],
-        ]);
+        ], $rowData, $attributeId));
 
         if ($validator->fails()) {
             $failedAttributes = $validator->failed();
