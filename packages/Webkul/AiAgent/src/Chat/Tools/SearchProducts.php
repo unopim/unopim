@@ -19,19 +19,19 @@ class SearchProducts implements PimTool
 {
     public function __construct(
         protected SemanticRankingService $semanticRankingService,
+        protected VariantValueResolver $variantValueResolver,
     ) {}
 
     public function register(ChatContext $context): Tool
     {
-        $semanticRankingService = $this->semanticRankingService;
-
-        return new class($context, $semanticRankingService) extends ContextualTool
+        return new class($context, $this->semanticRankingService, $this->variantValueResolver) extends ContextualTool
         {
             use ChecksPermission;
 
             public function __construct(
                 ChatContext $context,
                 protected SemanticRankingService $semanticRankingService,
+                protected VariantValueResolver $variantValueResolver,
             ) {
                 parent::__construct($context);
             }
@@ -158,7 +158,7 @@ class SearchProducts implements PimTool
 
                 $products = $qb->orderByDesc('p.id')->limit($candidateLimit)->get();
 
-                $inherited = resolve(VariantValueResolver::class)->resolveBatch($products);
+                $inherited = $this->variantValueResolver->resolveBatch($products->whereNull('product_name'));
 
                 $editBaseUrl = route('admin.catalog.products.edit', ['id' => '__ID__']);
 
@@ -166,7 +166,7 @@ class SearchProducts implements PimTool
                     fn ($p): string => $this->flattenSearchableValues($p->values, $searchable)
                 )->values();
 
-                $results = $products->map(fn ($p): array => [
+                $results = $products->map(fn (object $p): array => [
                     'id'              => $p->id,
                     'sku'             => $p->sku,
                     'name'            => $p->product_name ?? data_get($inherited[$p->id] ?? [], $namePath) ?? $p->url_key ?? '(unnamed)',
