@@ -2,6 +2,8 @@
 
 namespace Webkul\Core\Eloquent;
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Prettus\Repository\Contracts\CacheableInterface;
 use Prettus\Repository\Eloquent\BaseRepository;
 use Prettus\Repository\Exceptions\RepositoryException;
@@ -35,9 +37,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     {
         $className = static::class;
 
-        $cacheEnabled = config("repository.cache.repositories.{$className}.enabled", config('repository.cache.enabled', true));
-
-        if (! $cacheEnabled) {
+        if (! $this->isCacheEnabled()) {
             return false;
         }
 
@@ -53,6 +53,35 @@ abstract class Repository extends BaseRepository implements CacheableInterface
         }
 
         return is_null($cacheOnly) && is_null($cacheExcept);
+    }
+
+    public function isCacheEnabled(): bool
+    {
+        $className = static::class;
+
+        return (bool) config("repository.cache.repositories.{$className}.enabled", config('repository.cache.enabled', true));
+    }
+
+    public function getCacheKey($method, $args = null)
+    {
+        $fingerprint = serialize($args).$this->serializeCriteria().resolve(Request::class)->fullUrl().$this->cacheGeneration();
+
+        return sprintf('%s@%s-%s', static::class, $method, md5($fingerprint));
+    }
+
+    public function cacheGenerationKey(): string
+    {
+        return static::class.'@cache-generation';
+    }
+
+    public function refreshCacheGeneration(): void
+    {
+        $this->getCacheRepository()->forever($this->cacheGenerationKey(), (string) Str::uuid());
+    }
+
+    protected function cacheGeneration(): string
+    {
+        return (string) $this->getCacheRepository()->get($this->cacheGenerationKey(), 'initial');
     }
 
     /**
