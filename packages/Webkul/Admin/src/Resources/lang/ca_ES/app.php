@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'còpia-de-:value',
                     'delete'                  => 'Eliminar',
                     'edit'                    => 'Editar',
-                    'copy'                    => 'Copiar',
+                    'copy'                    => 'Duplicar',
                     'disable'                 => 'Deshabilitar',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Eliminar',
                 'save-btn'   => 'Desar Producte',
                 'title'      => 'Editar Producte',
+
+                'product-level' => [
+                    'simple'    => 'Producte simple',
+                    'model'     => 'Model de producte',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Categories',
                     'root-not-allowed' => 'La categoria arrel no es pot assignar a un producte.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Producte creat amb èxit',
             'delete-failed'                   => 'Eliminació del producte fallida',
             'delete-success'                  => 'Producte eliminat correctament',
-            'product-copied'                  => 'Producte copiat correctament',
+            'product-copied'                  => 'Producte duplicat correctament',
             'saved-inventory-message'         => 'Producte desat correctament',
             'update-success'                  => 'Producte actualitzat amb èxit',
             'unique-validation'               => 'Aquest valor ja està en ús.',
@@ -2728,6 +2735,9 @@ return [
                 'action-failed'                    => 'No s\'ha pogut completar l\'acció. Torneu-ho a provar.',
             ],
             'toolbar' => [
+                'channel'             => 'Canal',
+                'locale'              => 'Idioma',
+                'scope'               => 'Canal i idioma',
                 'length-of'           => ':length de',
                 'of'                  => 'de',
                 'per-page'            => 'Por página',

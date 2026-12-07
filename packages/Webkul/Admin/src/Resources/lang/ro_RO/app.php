@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => 'copie-:value',
                     'delete'                  => 'Șterge',
                     'edit'                    => 'Editează',
-                    'copy'                    => 'Copiază',
+                    'copy'                    => 'Duplică',
                     'disable'                 => 'Dezactivează',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Elimină',
                 'save-btn'   => 'Salvează produs',
                 'title'      => 'Editează produs',
+
+                'product-level' => [
+                    'simple'    => 'Produs simplu',
+                    'model'     => 'Model de produs',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variantă',
+                ],
                 'categories' => [
                     'title'            => 'Categorii',
                     'root-not-allowed' => 'Categoria rădăcină nu poate fi atribuită unui produs.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => 'Produs creat cu succes',
             'delete-failed'                   => 'Ștergerea produsului a eșuat',
             'delete-success'                  => 'Produsul a fost șters cu succes',
-            'product-copied'                  => 'Produsul a fost copiat cu succes',
+            'product-copied'                  => 'Produsul a fost duplicat cu succes',
             'saved-inventory-message'         => 'Produsul a fost salvat cu succes',
             'update-success'                  => 'Produsul a fost actualizat cu succes',
             'unique-validation'               => 'Această valoare este deja utilizată.',
@@ -2731,6 +2738,9 @@ return [
                 'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Încercați din nou.',
             ],
             'toolbar' => [
+                'channel'             => 'Canal',
+                'locale'              => 'Limbă',
+                'scope'               => 'Canal și limbă',
                 'length-of'           => ':length de',
                 'of'                  => 'din',
                 'per-page'            => 'Pe Pagina',

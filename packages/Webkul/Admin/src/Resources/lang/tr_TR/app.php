@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopya-:value',
                     'delete'                  => 'Sil',
                     'edit'                    => 'Düzenle',
-                    'copy'                    => 'Kopyala',
+                    'copy'                    => 'Çoğalt',
                     'disable'                 => 'Devre dışı bırak',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Kaldır',
                 'save-btn'   => 'Ürünü kaydet',
                 'title'      => 'Ürünü düzenle',
+
+                'product-level' => [
+                    'simple'    => 'Basit ürün',
+                    'model'     => 'Ürün modeli',
+                    'sub-model' => 'Alt model',
+                    'variant'   => 'Varyant',
+                ],
                 'categories' => [
                     'title'            => 'Kategoriler',
                     'root-not-allowed' => 'Kök kategori bir ürüne atanamaz.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Ürün başarıyla oluşturuldu',
             'delete-failed'                   => 'Ürün silinirken hata oluştu',
             'delete-success'                  => 'Ürün başarıyla silindi',
-            'product-copied'                  => 'Ürün başarıyla kopyalandı',
+            'product-copied'                  => 'Ürün başarıyla çoğaltıldı',
             'saved-inventory-message'         => 'Ürün başarıyla kaydedildi',
             'update-success'                  => 'Ürün başarıyla güncellendi',
             'unique-validation'               => 'Bu değer zaten kullanılıyor.',
@@ -2731,6 +2738,9 @@ return [
                 'action-failed'                    => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Dil',
+                'scope'               => 'Kanal ve dil',
                 'length-of'           => ':length içinden',
                 'of'                  => 'of',
                 'per-page'            => 'Sayfa Başına',

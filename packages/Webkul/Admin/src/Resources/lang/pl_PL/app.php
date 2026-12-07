@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => 'kopie-:value',
                     'delete'                  => 'Usuń',
                     'edit'                    => 'Edytuj',
-                    'copy'                    => 'Kopiuj',
+                    'copy'                    => 'Duplikuj',
                     'disable'                 => 'Dezaktywuj',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Usuń',
                 'save-btn'   => 'Zapisz produkt',
                 'title'      => 'Edytuj produkt',
+
+                'product-level' => [
+                    'simple'    => 'Produkt prosty',
+                    'model'     => 'Model produktu',
+                    'sub-model' => 'Podmodel',
+                    'variant'   => 'Wariant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorie',
                     'root-not-allowed' => 'Kategorii głównej nie można przypisać do produktu.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => 'Produkt został pomyślnie utworzony',
             'delete-failed'                   => 'Usuwanie produktu nie powiodło się',
             'delete-success'                  => 'Produkt został pomyślnie usunięty',
-            'product-copied'                  => 'Produkt został pomyślnie skopiowany',
+            'product-copied'                  => 'Produkt został zduplikowany',
             'saved-inventory-message'         => 'Produkt został pomyślnie zapisany',
             'update-success'                  => 'Produkt został pomyślnie zaktualizowany',
             'unique-validation'               => 'Ta wartość jest już w użyciu.',
@@ -2731,6 +2738,9 @@ return [
                 'action-failed'                    => 'Nie można ukończyć akcji. Spróbuj ponownie.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanał',
+                'locale'              => 'Język',
+                'scope'               => 'Kanał i język',
                 'length-of'           => ':length z',
                 'of'                  => 'z',
                 'per-page'            => 'Na stronę',

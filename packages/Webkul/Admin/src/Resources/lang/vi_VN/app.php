@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'sao-chep-tu-:value',
                     'delete'                  => 'Xóa',
                     'edit'                    => 'Chỉnh sửa',
-                    'copy'                    => 'Sao chép',
+                    'copy'                    => 'Nhân bản',
                     'disable'                 => 'Tắt',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Xóa',
                 'save-btn'   => 'Lưu sản phẩm',
                 'title'      => 'Chỉnh sửa sản phẩm',
+
+                'product-level' => [
+                    'simple'    => 'Sản phẩm đơn giản',
+                    'model'     => 'Mẫu sản phẩm',
+                    'sub-model' => 'Mẫu con',
+                    'variant'   => 'Biến thể',
+                ],
                 'categories' => [
                     'title'            => 'Danh mục',
                     'root-not-allowed' => 'Danh mục gốc không thể được gán cho sản phẩm.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Sản phẩm đã được tạo thành công',
             'delete-failed'                   => 'Đã có lỗi khi xóa sản phẩm',
             'delete-success'                  => 'Sản phẩm đã được xóa thành công',
-            'product-copied'                  => 'Sản phẩm đã được sao chép thành công',
+            'product-copied'                  => 'Đã nhân bản sản phẩm thành công',
             'saved-inventory-message'         => 'Sản phẩm đã được lưu thành công',
             'update-success'                  => 'Sản phẩm đã được cập nhật thành công',
             'unique-validation'               => 'Giá trị này đã được sử dụng.',
@@ -2731,6 +2738,9 @@ return [
                 'action-failed'                    => 'Không thể hoàn tất thao tác. Vui lòng thử lại.',
             ],
             'toolbar' => [
+                'channel'             => 'Kênh',
+                'locale'              => 'Ngôn ngữ',
+                'scope'               => 'Kênh và ngôn ngữ',
                 'length-of'           => ':length của',
                 'of'                  => 'của',
                 'per-page'            => 'Mỗi trang',

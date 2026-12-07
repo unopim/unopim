@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopia-:value',
                     'delete'                  => 'Radera',
                     'edit'                    => 'Redigera',
-                    'copy'                    => 'Kopiera',
+                    'copy'                    => 'Duplicera',
                     'disable'                 => 'Inaktivera',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Ta bort',
                 'save-btn'   => 'Spara produkt',
                 'title'      => 'Redigera produkt',
+
+                'product-level' => [
+                    'simple'    => 'Enkel produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Undermodell',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rotkategorin kan inte tilldelas en produkt.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Produkten skapades framgångsrikt',
             'delete-failed'                   => 'Fel vid radering av produkt',
             'delete-success'                  => 'Produkten raderades framgångsrikt',
-            'product-copied'                  => 'Produkten kopierades framgångsrikt',
+            'product-copied'                  => 'Produkten har duplicerats',
             'saved-inventory-message'         => 'Produkten sparades framgångsrikt',
             'update-success'                  => 'Produkten uppdaterades framgångsrikt',
             'unique-validation'               => 'Detta värde används redan.',
@@ -2731,6 +2738,9 @@ return [
                 'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Språk',
+                'scope'               => 'Kanal och språk',
                 'length-of'           => ':length av',
                 'of'                  => 'av',
                 'per-page'            => 'Per Sida',

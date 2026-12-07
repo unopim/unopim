@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => ':value のコピー',
                     'delete'                  => '削除',
                     'edit'                    => '編集',
-                    'copy'                    => 'コピー',
+                    'copy'                    => '複製',
                     'disable'                 => '無効',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => '削除',
                 'save-btn'   => '商品を保存',
                 'title'      => '商品を編集',
+
+                'product-level' => [
+                    'simple'    => 'シンプル商品',
+                    'model'     => '商品モデル',
+                    'sub-model' => 'サブモデル',
+                    'variant'   => 'バリアント',
+                ],
                 'categories' => [
                     'title'            => 'カテゴリー',
                     'root-not-allowed' => 'ルートカテゴリを製品に割り当てることはできません。',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => '製品が正常に作成されました',
             'delete-failed'                   => '製品の削除に失敗しました',
             'delete-success'                  => '製品の削除に成功しました',
-            'product-copied'                  => '製品のコピーに成功しました',
+            'product-copied'                  => '製品を複製しました',
             'saved-inventory-message'         => '製品の保存に成功しました',
             'update-success'                  => '製品の更新に成功しました',
             'unique-validation'               => 'この値は既に使用されています。',
@@ -2728,6 +2735,9 @@ return [
                 'action-failed'                    => '操作を完了できませんでした。もう一度お試しください。',
             ],
             'toolbar' => [
+                'channel'             => 'チャネル',
+                'locale'              => 'ロケール',
+                'scope'               => 'チャネルとロケール',
                 'length-of'           => ':length の',
                 'of'                  => 'の',
                 'per-page'            => '/ページ',

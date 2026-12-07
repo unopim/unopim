@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopi-af-:value',
                     'delete'                  => 'Slet',
                     'edit'                    => 'Rediger',
-                    'copy'                    => 'Kopier',
+                    'copy'                    => 'Dupliker',
                     'disable'                 => 'Deaktiver',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Fjern',
                 'save-btn'   => 'Gem Produkt',
                 'title'      => 'Rediger Produkt',
+
+                'product-level' => [
+                    'simple'    => 'Simpelt produkt',
+                    'model'     => 'Produktmodel',
+                    'sub-model' => 'Undermodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rodkategorien kan ikke tildeles et produkt.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Produkt oprettet med succes',
             'delete-failed'                   => 'Produkt sletning mislykkedes',
             'delete-success'                  => 'Produkt slettet med succes',
-            'product-copied'                  => 'Produkt kopieret med succes',
+            'product-copied'                  => 'Produktet er duplikeret',
             'saved-inventory-message'         => 'Produkt gemt med succes',
             'update-success'                  => 'Produkt opdateret med succes',
             'unique-validation'               => 'Denne værdi er allerede taget.',
@@ -2728,6 +2735,9 @@ return [
                 'action-failed'                    => 'Handlingen kunne ikke gennemføres. Prøv igen.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Sprog',
+                'scope'               => 'Kanal og sprog',
                 'length-of'           => ':length af',
                 'of'                  => 'af',
                 'per-page'            => 'Pr. side',

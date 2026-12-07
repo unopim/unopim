@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => '복사본-:value',
                     'delete'                  => '삭제',
                     'edit'                    => '편집',
-                    'copy'                    => '복사',
+                    'copy'                    => '복제',
                     'disable'                 => '비활성화',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => '제거',
                 'save-btn'   => '제품 저장',
                 'title'      => '제품 편집',
+
+                'product-level' => [
+                    'simple'    => '단순 제품',
+                    'model'     => '제품 모델',
+                    'sub-model' => '하위 모델',
+                    'variant'   => '변형',
+                ],
                 'categories' => [
                     'title'            => '카테고리',
                     'root-not-allowed' => '루트 카테고리는 제품에 할당할 수 없습니다.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => '제품이 성공적으로 생성되었습니다',
             'delete-failed'                   => '제품 삭제 실패',
             'delete-success'                  => '제품이 성공적으로 삭제되었습니다',
-            'product-copied'                  => '제품이 성공적으로 복사되었습니다',
+            'product-copied'                  => '제품이 복제되었습니다',
             'saved-inventory-message'         => '제품이 성공적으로 저장되었습니다',
             'update-success'                  => '제품이 성공적으로 업데이트되었습니다',
             'unique-validation'               => '이 값은 이미 사용 중입니다.',
@@ -2731,6 +2738,9 @@ return [
                 'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도하세요.',
             ],
             'toolbar' => [
+                'channel'             => '채널',
+                'locale'              => '로케일',
+                'scope'               => '채널 및 로케일',
                 'length-of'           => ':length',
                 'of'                  => '중',
                 'per-page'            => '페이지 당',

@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopio-:value',
                     'delete'                  => 'Poista',
                     'edit'                    => 'Muokkaa',
-                    'copy'                    => 'Kopioi',
+                    'copy'                    => 'Monista',
                     'disable'                 => 'Poista käytöstä',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Poista',
                 'save-btn'   => 'Tallenna tuote',
                 'title'      => 'Muokkaa tuotetta',
+
+                'product-level' => [
+                    'simple'    => 'Yksinkertainen tuote',
+                    'model'     => 'Tuotemalli',
+                    'sub-model' => 'Alamalli',
+                    'variant'   => 'Variantti',
+                ],
                 'categories' => [
                     'title'            => 'Kategoriat',
                     'root-not-allowed' => 'Juuriluokkaa ei voi liittää tuotteeseen.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Tuote luotiin onnistuneesti',
             'delete-failed'                   => 'Tuotteen poistaminen epäonnistui',
             'delete-success'                  => 'Tuote poistettiin onnistuneesti',
-            'product-copied'                  => 'Tuote kopioitiin onnistuneesti',
+            'product-copied'                  => 'Tuote monistettiin onnistuneesti',
             'saved-inventory-message'         => 'Tuote tallennettiin onnistuneesti',
             'update-success'                  => 'Tuote päivitettiin onnistuneesti',
             'unique-validation'               => 'Tämä arvo on jo käytössä.',
@@ -2728,6 +2735,9 @@ return [
                 'action-failed'                    => 'Toimintoa ei voitu suorittaa. Yritä uudelleen.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanava',
+                'locale'              => 'Kieli',
+                'scope'               => 'Kanava ja kieli',
                 'length-of'           => ':length of',
                 'of'                  => '/',
                 'per-page'            => 'Per sivu',

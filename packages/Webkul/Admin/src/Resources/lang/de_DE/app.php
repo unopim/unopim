@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'Kopie von :value',
                     'delete'                  => 'Löschen',
                     'edit'                    => 'Bearbeiten',
-                    'copy'                    => 'Kopieren',
+                    'copy'                    => 'Duplizieren',
                     'disable'                 => 'Deaktivieren',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Entfernen',
                 'save-btn'   => 'Produkt speichern',
                 'title'      => 'Produkt bearbeiten',
+
+                'product-level' => [
+                    'simple'    => 'Einfaches Produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Untermodell',
+                    'variant'   => 'Variante',
+                ],
                 'categories' => [
                     'title'            => 'Kategorien',
                     'root-not-allowed' => 'Die Stammkategorie kann einem Produkt nicht zugewiesen werden.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Produkt erfolgreich erstellt',
             'delete-failed'                   => 'Produkt gelöscht Fehlgeschlagen',
             'delete-success'                  => 'Produkt erfolgreich gelöscht',
-            'product-copied'                  => 'Produkt erfolgreich kopiert',
+            'product-copied'                  => 'Produkt erfolgreich dupliziert',
             'saved-inventory-message'         => 'Produkt erfolgreich gespeichert',
             'update-success'                  => 'Produkt erfolgreich aktualisiert',
             'unique-validation'               => 'Dieser Wert ist bereits vergeben.',
@@ -2728,6 +2735,9 @@ return [
                 'action-failed'                    => 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Sprache',
+                'scope'               => 'Kanal und Sprache',
                 'length-of'           => ':length von',
                 'of'                  => 'von',
                 'per-page'            => 'Pro Seite',
