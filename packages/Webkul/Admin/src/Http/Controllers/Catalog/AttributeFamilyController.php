@@ -19,10 +19,12 @@ use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
+use Webkul\Product\Rules\FamilyDisplayAttribute;
 use Webkul\Product\Services\VariantStructureWriter;
 
 class AttributeFamilyController extends Controller
@@ -266,7 +268,8 @@ class AttributeFamilyController extends Controller
 
         return view('admin::catalog.families.edit', [
             ...$this->normalize($attributeFamily),
-            'allChannels' => '[]',
+            'allChannels'             => '[]',
+            'displayAttributeOptions' => $this->displayAttributeOptions($attributeFamily),
         ]);
     }
 
@@ -280,7 +283,9 @@ class AttributeFamilyController extends Controller
         }
 
         $this->validate(request(), [
-            'code' => ['required', 'unique:attribute_families,code,'.$id, new Code],
+            'code'               => ['required', 'unique:attribute_families,code,'.$id, new Code],
+            'title_attribute_id' => ['nullable', 'integer', FamilyDisplayAttribute::title()],
+            'image_attribute_id' => ['nullable', 'integer', FamilyDisplayAttribute::image()],
         ]);
 
         $requestData = request()->except(['code', '_attribute_groups_dirty']);
@@ -823,6 +828,38 @@ class AttributeFamilyController extends Controller
         return [
             'level_1' => array_values(array_unique(array_filter($axes['level_1'] ?? []))),
             'level_2' => array_values(array_unique(array_filter($axes['level_2'] ?? []))),
+        ];
+    }
+
+    /**
+     * Get the family attributes that can stand for a product as its title or its image.
+     *
+     * @return array{title: array<int, array{id: int, label: string}>, image: array<int, array{id: int, label: string}>}
+     */
+    protected function displayAttributeOptions(AttributeFamily $attributeFamily): array
+    {
+        $imageTypes = app(DisplayImageResolver::class)->types();
+
+        $attributes = $attributeFamily->customAttributes()
+            ->whereIn('attributes.type', [...AttributeFamily::TITLE_ATTRIBUTE_TYPES, ...$imageTypes])
+            ->where('attributes.code', '!=', AttributeFamilyRepository::DEFAULT_ATTRIBUTE_CODE)
+            ->with('translations')
+            ->get()
+            ->unique('id');
+
+        $options = fn (array $types): array => $attributes
+            ->filter(fn (Attribute $attribute): bool => in_array($attribute->type, $types, true))
+            ->map(fn (Attribute $attribute): array => [
+                'id'    => (int) $attribute->id,
+                'label' => $attribute->name ?: '['.$attribute->code.']',
+            ])
+            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+
+        return [
+            'title' => $options(AttributeFamily::TITLE_ATTRIBUTE_TYPES),
+            'image' => $options($imageTypes),
         ];
     }
 

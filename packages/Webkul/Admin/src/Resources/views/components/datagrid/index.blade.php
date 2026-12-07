@@ -1,12 +1,14 @@
 @props([
     'isMultiRow' => false,
     'compact' => false,
+    'stickyHeader' => false,
 ])
 
 <x-admin::form.fields.load :types="['text', 'number', 'category-tree']" />
 
 <v-datagrid
     compact="{{ $compact ? 'true' : 'false' }}"
+    sticky-header="{{ $stickyHeader ? 'true' : 'false' }}"
     {{ $attributes }}
 >
     <x-admin::shimmer.datagrid :isMultiRow="$isMultiRow" />
@@ -67,7 +69,7 @@
         app.component('v-datagrid', {
             template: '#v-datagrid-template',
 
-            props: ['src', 'filterAttributesSrc', 'viewsSrc', 'scopeChannel', 'scopeLocale', 'compact', 'storageKey'],
+            props: ['src', 'filterAttributesSrc', 'viewsSrc', 'scopeChannel', 'scopeLocale', 'scopeChannels', 'compact', 'stickyHeader', 'storageKey'],
 
             data() {
                 return {
@@ -94,6 +96,12 @@
                     savedViews: [],
 
                     viewScope: null,
+
+                    isScopeChanging: false,
+
+                    latestRequest: 0,
+
+                    showSaveViewForm: false,
 
                     appliedViewId: null,
 
@@ -229,6 +237,71 @@
                     return this.storageKey || this.src;
                 },
 
+                scopeOptions() {
+                    const channels = typeof this.scopeChannels === 'string'
+                        ? JSON.parse(this.scopeChannels || '[]')
+                        : this.scopeChannels;
+
+                    return Array.isArray(channels) ? channels : [];
+                },
+
+                /**
+                 * A stored or saved scope can name a channel that was deleted since, so
+                 * it only wins while the channel still exists.
+                 */
+                activeScopeChannel() {
+                    const requested = this.viewScope?.channel ?? this.scopeChannel ?? null;
+
+                    if (! this.scopeOptions.length || this.scopeOptions.some(channel => channel.code === requested)) {
+                        return requested;
+                    }
+
+                    return this.scopeChannel ?? null;
+                },
+
+                activeScopeChannelOption() {
+                    return this.scopeOptions.find(channel => channel.code === this.activeScopeChannel) ?? null;
+                },
+
+                activeScopeLocale() {
+                    const requested = this.viewScope?.locale ?? this.scopeLocale ?? null;
+
+                    const locales = this.activeScopeChannelOption?.locales ?? [];
+
+                    if (! locales.length || locales.some(locale => locale.code === requested)) {
+                        return requested;
+                    }
+
+                    return locales[0].code;
+                },
+
+                activeScopeLabel() {
+                    const channel = this.activeScopeChannelOption?.name ?? this.activeScopeChannel ?? '';
+
+                    const locales = this.activeScopeChannelOption?.locales ?? [];
+
+                    const language = (this.activeScopeLocale ?? '').split('_')[0];
+
+                    const sharesLanguage = locales.filter(locale => locale.code.split('_')[0] === language).length > 1;
+
+                    const locale = sharesLanguage
+                        ? (this.activeScopeLocale ?? '').replace('_', '-')
+                        : language;
+
+                    return [channel, locale.toUpperCase()].filter(Boolean).join(' · ');
+                },
+
+                activeScopeTitle() {
+                    return [
+                        this.activeScopeChannelOption?.name ?? this.activeScopeChannel,
+                        this.activeScopeLocaleOption?.name ?? this.activeScopeLocale,
+                    ].filter(Boolean).join(' · ');
+                },
+
+                activeScopeLocaleOption() {
+                    return (this.activeScopeChannelOption?.locales ?? []).find(locale => locale.code === this.activeScopeLocale) ?? null;
+                },
+
                 /**
                  * The toolbar has to stay on one line beside anything that narrows the
                  * page (the docked Agentic PIM panel, a split view), so its density is
@@ -239,19 +312,25 @@
                         return {};
                     }
 
+                    const hasScope = this.scopeOptions.length > 0;
+
+                    const scopeWidth = hasScope ? 80 : 0;
+
                     if (this.toolbarWidth < 460) {
                         return {
                             'is-stacked':   true,
                             'is-compact':   true,
                             'is-condensed': true,
                             'is-tight':     true,
+                            'is-scope-compact': true,
                         };
                     }
 
                     return {
-                        'is-compact':   this.toolbarWidth < 1200,
-                        'is-condensed': this.toolbarWidth < 1000,
-                        'is-tight':     this.toolbarWidth < 760,
+                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth,
+                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth,
+                        'is-tight':     this.toolbarWidth < 760 + scopeWidth,
+                        'is-scope-compact': hasScope && this.toolbarWidth < 1400,
                     };
                 },
 
@@ -303,6 +382,12 @@
             },
 
             watch: {
+                isLoading(loading) {
+                    if (! loading) {
+                        this.isScopeChanging = false;
+                    }
+                },
+
                 toolbarLayout: {
                     handler(layout) {
                         this.syncBottomBarClass(!! layout['is-stacked']);
@@ -395,6 +480,10 @@
                     return this.compact === true || this.compact === 'true';
                 },
 
+                hasStickyHeader() {
+                    return this.stickyHeader === true || this.stickyHeader === 'true';
+                },
+
                 /**
                  * Initialization: This function checks for any previously saved filters in local storage and applies them as needed.
                  *
@@ -474,11 +563,17 @@
 
                     this.$refs['filterDrawer'].close();
 
+                    const request = ++this.latestRequest;
+
                     this.$axios
                         .get(this.src, {
                             params: { ...params, ...extraParams }
                         })
                         .then((response) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
                             /**
                              * Precisely taking all the keys to the data prop to avoid adding any extra keys from the response.
                              */
@@ -617,12 +712,12 @@
                         params.filters[column.index] = column.value;
                     });
 
-                    if (this.viewScope?.channel) {
-                        params.channel = this.viewScope.channel;
+                    if (this.activeScopeChannel) {
+                        params.channel = this.activeScopeChannel;
                     }
 
-                    if (this.viewScope?.locale) {
-                        params.locale = this.viewScope.locale;
+                    if (this.activeScopeLocale) {
+                        params.locale = this.activeScopeLocale;
                     }
 
                     params.managedColumns = this.available.meta?.managedColumn?.columns;
@@ -1653,8 +1748,8 @@
                     return JSON.stringify({
                         filters,
                         columns: this.available.meta?.managedColumn?.columns ?? [],
-                        channel: this.viewScope?.channel ?? this.scopeChannel ?? null,
-                        locale: this.viewScope?.locale ?? this.scopeLocale ?? null,
+                        channel: this.activeScopeChannel,
+                        locale: this.activeScopeLocale,
                     });
                 },
 
@@ -1718,6 +1813,57 @@
                     this.applied.sort = { column: null, order: null };
                     this.applied.pagination.perPage = this.defaultPerPage;
                     this.viewScope = null;
+                },
+
+                columnScopeHint(column) {
+                    if (! column.scope || ! this.scopeOptions.length) {
+                        return '';
+                    }
+
+                    const channel = this.activeScopeChannelOption?.name ?? this.activeScopeChannel;
+
+                    const locale = this.activeScopeLocaleOption?.name ?? this.activeScopeLocale;
+
+                    return {
+                        channel: channel,
+                        locale: locale,
+                        channel_locale: [channel, locale].filter(Boolean).join(' · '),
+                    }[column.scope] ?? '';
+                },
+
+                changeScope(channelCode, localeCode = null) {
+                    const channel = this.scopeOptions.find(option => option.code === channelCode);
+
+                    if (! channel) {
+                        return;
+                    }
+
+                    const locales = channel.locales ?? [];
+
+                    const requestedLocale = localeCode ?? this.activeScopeLocale;
+
+                    const locale = locales.some(option => option.code === requestedLocale)
+                        ? requestedLocale
+                        : (locales[0]?.code ?? null);
+
+                    if (channel.code === this.activeScopeChannel && locale === this.activeScopeLocale) {
+                        return;
+                    }
+
+                    this.viewScope = {
+                        channel: channel.code,
+                        locale: locale,
+                    };
+
+                    this.isScopeChanging = true;
+
+                    this.applied.pagination.page = 1;
+
+                    this.clearMassSelection();
+
+                    this.get();
+
+                    this.autosaveAppliedView();
                 },
 
                 closeSavedFilters() {
@@ -1818,9 +1964,22 @@
                             order: this.applied.sort.order ?? null,
                         },
                         perPage: this.applied.pagination.perPage,
-                        channel: this.viewScope?.channel ?? this.scopeChannel ?? null,
-                        locale: this.viewScope?.locale ?? this.scopeLocale ?? null,
+                        channel: this.activeScopeChannel,
+                        locale: this.activeScopeLocale,
                     };
+                },
+
+                /**
+                 * Save the filters set in the drawer as a view and show the result.
+                 */
+                saveViewFromDrawer() {
+                    if (! this.viewName.trim()) {
+                        return;
+                    }
+
+                    this.saveView();
+
+                    this.runFilters();
                 },
 
                 saveView() {
@@ -1845,6 +2004,7 @@
                             this.viewSnapshot = this.dirtySignature();
                             this.viewName = '';
                             this.viewShared = false;
+                            this.showSaveViewForm = false;
 
                             this.updateDatagrids();
 

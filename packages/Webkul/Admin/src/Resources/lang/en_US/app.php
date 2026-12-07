@@ -238,7 +238,7 @@ return [
                     'copy-of-slug'           => 'copy-of-:value',
                     'delete'                 => 'Delete',
                     'edit'                   => 'Edit',
-                    'copy'                   => 'Copy',
+                    'copy'                   => 'Duplicate',
                     'disable'                => 'Disable',
                     'id'                     => 'ID',
                     'id-value'               => 'ID - :id',
@@ -292,6 +292,13 @@ return [
                 'remove'     => 'Remove',
                 'save-btn'   => 'Save Product',
                 'title'      => 'Edit Product',
+
+                'product-level' => [
+                    'simple'    => 'Simple product',
+                    'model'     => 'Product model',
+                    'sub-model' => 'Sub-model',
+                    'variant'   => 'Variant',
+                ],
 
                 'categories' => [
                     'title'            => 'Categories',
@@ -634,7 +641,7 @@ return [
             'create-success'          => 'Product created successfully',
             'delete-failed'           => 'Product deleted Failed',
             'delete-success'          => 'Product deleted successfully',
-            'product-copied'          => 'Product copied successfully',
+            'product-copied'          => 'Product duplicated successfully',
             'saved-inventory-message' => 'Product saved successfully',
             'update-success'          => 'Product updated successfully',
             'unique-validation'       => 'This value is already taken.',
@@ -1268,6 +1275,15 @@ return [
 
             'edit' => [
                 'locale'                           => 'Locale',
+                'product-display'                  => [
+                    'title'                => 'Product Display',
+                    'title-attribute'      => 'Title attribute',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Shown as the product title on the edit page. Empty shows the SKU.',
+                    'image-attribute'      => 'Main image attribute',
+                    'first-image'          => 'First image on the form',
+                    'image-attribute-info' => 'Shown beside the product title. Empty uses the first image on the form.',
+                ],
                 'assign-group-btn'                 => 'Assign Attribute Group',
                 'assign-group-title'               => 'Assign Attribute Group',
                 'back-btn'                         => 'Back',
@@ -2889,6 +2905,9 @@ return [
             ],
 
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Locale',
+                'scope'               => 'Channel and locale',
                 'length-of'           => ':length of',
                 'of'                  => 'of',
                 'per-page'            => 'Per Page',
