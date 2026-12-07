@@ -259,14 +259,6 @@ return [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Бүтээгдэхүүний зураг болон медиа хөрөнгөө төвлөрүүлж, зохион байгуулж, дахин ашиглаарай.',
                     ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'UnoPim болон Shopify хооронд бүтээгдэхүүн, ангилал, нөөцийг синхрончилно.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Баяжуулсан каталогаа UnoPim-ээс Bagisto дэлгүүр рүү дамжуулна.',
-                    ],
                 ],
                 'title-step' => 'Нэмэлт боломжууд',
             ],

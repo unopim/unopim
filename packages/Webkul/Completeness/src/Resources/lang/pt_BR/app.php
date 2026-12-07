@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Cores da pontuação de completude',
+            'title'           => 'Completude',
             'info'            => 'Defina as pontuações a partir das quais os indicadores de completude ficam verdes ou vermelhos.',
             'green-from'      => 'Verde a partir de (%)',
             'green-from-info' => 'Pontuações iguais ou superiores a este valor são exibidas em verde.',

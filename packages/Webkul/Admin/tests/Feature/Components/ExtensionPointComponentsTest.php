@@ -40,10 +40,12 @@ describe('locale switcher', function () {
     });
 });
 
-it('renders form help text with the shared muted style and merged attributes', function () {
+it('renders form help text with an info icon, the shared muted style and merged attributes', function (): void {
     $html = Blade::render('<x-admin::form.control-group.help class="extra" id="code-help">Lowercase letters only.</x-admin::form.control-group.help>');
 
-    expect($html)->toContain('<p class="mt-1 text-xs text-gray-600 dark:text-gray-300 extra" id="code-help">')
+    expect($html)->toContain('<p class="mt-1.5 flex items-start gap-1 text-xs text-gray-500 dark:text-gray-400 extra" id="code-help">')
+        ->and($html)->toContain('class="icon-information')
+        ->and($html)->toContain('aria-hidden="true"')
         ->and($html)->toContain('Lowercase letters only.');
 });
 
@@ -158,5 +160,5 @@ it('treats the current breadcrumb as the leaf when only the host differs from AP
 
     expect($html)->toContain('href="https://pim.example.com/admin/catalog"')
         ->and($html)->not->toContain('href="https://pim.example.com/admin/catalog/products"')
-        ->and($html)->toMatch('/<span class="text-gray-400 dark:text-gray-500">\s*Products\s*<\/span>/');
+        ->and($html)->toMatch('/<span class="text-gray-400 dark:text-gray-500" v-pre>\s*Products\s*<\/span>/');
 });
