@@ -271,6 +271,23 @@ it('refuses an upload that would take a gallery past its file limit and keeps th
         ->and(Storage::allFiles('product/'.$this->product->id))->toBe([]);
 });
 
+it('counts an upload naming the gallery in another letter case against the same gallery limit', function (): void {
+    config(['media.gallery.max_files' => 2]);
+
+    $gallery = apiGalleryMediaAttribute('gallery');
+
+    apiGalleryStoreValue($this->product, $gallery->code, ['product/existing/one.png', 'product/existing/two.png']);
+
+    $this->withHeaders($this->headers)->post(route('admin.api.media-files.product.store'), [
+        'sku'       => $this->product->sku,
+        'attribute' => strtoupper($gallery->code),
+        'file'      => UploadedFile::fake()->image('three.png'),
+    ])->assertUnprocessable();
+
+    expect($this->product->fresh()->values['common'])->toBe([$gallery->code => ['product/existing/one.png', 'product/existing/two.png']])
+        ->and(Storage::allFiles('product/'.$this->product->id))->toBe([]);
+});
+
 it('accepts an upload that fills a gallery exactly to its file limit', function (): void {
     config(['media.gallery.max_files' => 2]);
 
