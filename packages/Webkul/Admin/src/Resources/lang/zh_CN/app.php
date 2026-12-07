@@ -837,6 +837,7 @@ return [
             'user-define-error'     => '无法删除系统属性组',
             'attribute-group-error' => '小组用于家庭。',
             'not-found'             => '找不到代码为“:code”的属性组',
+            'record-not-found'      => '未找到属性组。它可能已被删除，请重新加载页面。',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => '家庭成功更新了。',
             'user-define-error'               => '无法删除系统属性家庭',
             'not-found'                       => '无法找到代码为“:code”的属性系列',
+            'record-not-found'                => '未找到属性族。它可能已被删除，请重新加载页面。',
+            'variant-structure-not-found'     => '未找到变体结构。它可能已被删除，请重新加载页面。',
             'can-not-update-variant-options'  => '无法更新可配置的选项，因为该家族已经拥有变体产品。',
             'variant-axis-attribute-required' => '属性“:attributes”正用作该属性族的变体轴，无法移除。',
         ],
@@ -2742,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => '您必须选择质量行动。',
                 'link-copied'                      => '链接已复制到剪贴板。',
                 'copy-failed'                      => '复制失败。请手动复制链接。',
+                'action-failed'                    => '无法完成该操作。请重试。',
             ],
             'toolbar' => [
                 'channel'             => '渠道',

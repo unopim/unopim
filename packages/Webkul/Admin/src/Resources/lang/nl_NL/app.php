@@ -838,6 +838,7 @@ return [
             'user-define-error'     => 'Kan de systeemattribuutgroep niet verwijderen.',
             'attribute-group-error' => 'Deze attribuutgroep wordt gebruikt in attribuutsets.',
             'not-found'             => 'Attribuutgroep met code ":code" kon niet worden gevonden.',
+            'record-not-found'      => 'Attribuutgroep niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'categories' => [
             'index' => [
@@ -1354,6 +1355,8 @@ return [
             'update-success'                  => 'Attribuutset succesvol bijgewerkt.',
             'user-define-error'               => 'Kan de systeemattribuutset niet verwijderen.',
             'not-found'                       => 'Attribuutset met code ":code" kon niet worden gevonden.',
+            'record-not-found'                => 'Attribuutfamilie niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
+            'variant-structure-not-found'     => 'Variantstructuur niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
             'can-not-update-variant-options'  => 'Kan configureerbare opties niet bijwerken, omdat deze attribuutset al variantproducten heeft.',
             'variant-axis-attribute-required' => 'Het attribuut ":attributes" kan niet worden verwijderd omdat het als variantas in deze familie wordt gebruikt.',
         ],
@@ -2742,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Je moet een bulkactie selecteren.',
                 'link-copied'                      => 'Link gekopieerd naar het klembord.',
                 'copy-failed'                      => 'Kopiëren mislukt. Kopieer de link handmatig.',
+                'action-failed'                    => 'De actie kon niet worden voltooid. Probeer het opnieuw.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanaal',

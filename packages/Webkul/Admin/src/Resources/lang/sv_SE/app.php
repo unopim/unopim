@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Du kan inte ta bort systemattributgrupper',
             'attribute-group-error' => 'Gruppen används i familjer.',
             'not-found'             => 'Attributgrupp med kod ":code" hittades inte',
+            'record-not-found'      => 'Attributgruppen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => 'Familjen uppdaterades framgångsrikt.',
             'user-define-error'               => 'Du kan inte ta bort en systemattributfamilj.',
             'not-found'                       => 'Attributfamilj med kod ":code" hittades inte.',
+            'record-not-found'                => 'Attributfamiljen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
+            'variant-structure-not-found'     => 'Variantstrukturen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
             'can-not-update-variant-options'  => 'Kan inte uppdatera konfigurationsalternativ eftersom denna familj redan har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributet ":attributes" kan inte tas bort eftersom det används som variantaxel i den här familjen.',
         ],
@@ -2742,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Du måste välja en massaktion.',
                 'link-copied'                      => 'Länken har kopierats till urklipp.',
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
+                'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

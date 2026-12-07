@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Ne možete izbrisati sistemsku grupu atributa',
             'attribute-group-error' => 'Grupa se koristi u obiteljima.',
             'not-found'             => 'Grupa atributa s kodom ":code" nije pronađena',
+            'record-not-found'      => 'Grupa atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => 'Obitelj uspješno ažurirana.',
             'user-define-error'               => 'Ne možete izbrisati sustavsku atributnu obitelj',
             'not-found'                       => 'Atributna obitelj s kodom ":code" nije pronađena',
+            'record-not-found'                => 'Obitelj atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
+            'variant-structure-not-found'     => 'Struktura varijanti nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
             'can-not-update-variant-options'  => 'Ne možete ažurirati opcije konfiguracije jer ova obitelj već ima varijante proizvoda.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" nije moguće ukloniti jer se koristi kao os varijante u ovoj obitelji.',
         ],
@@ -2739,6 +2742,7 @@ return [
                 'must-select-a-mass-action'        => 'Morate odabrati masovnu akciju.',
                 'link-copied'                      => 'Veza je kopirana u međuspremnik.',
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
+                'action-failed'                    => 'Radnju nije moguće dovršiti. Pokušajte ponovno.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

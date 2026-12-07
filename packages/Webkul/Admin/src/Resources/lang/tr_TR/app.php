@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Sistem öznitelik grupları silinemez',
             'attribute-group-error' => 'Bu grup ailelerde kullanılmaktadır.',
             'not-found'             => '":code" koduna sahip öznitelik grubu bulunamadı',
+            'record-not-found'      => 'Nitelik grubu bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => 'Aile başarıyla güncellendi.',
             'user-define-error'               => 'Bir sistem özelliği ailesi silinemez.',
             'not-found'                       => '":code" kodlu özellik ailesi bulunamadı.',
+            'record-not-found'                => 'Nitelik ailesi bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
+            'variant-structure-not-found'     => 'Varyant yapısı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'can-not-update-variant-options'  => 'Bu ailede zaten ürün varyantları olduğu için konfigürasyon seçenekleri güncellenemiyor.',
             'variant-axis-attribute-required' => '":attributes" özelliği bu ailede varyant ekseni olarak kullanıldığı için kaldırılamaz.',
         ],
@@ -2742,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Bir toplu eylem seçmelisiniz.',
                 'link-copied'                      => 'Bağlantı panoya kopyalandı.',
                 'copy-failed'                      => 'Kopyalama başarısız oldu. Lütfen bağlantıyı manuel olarak kopyalayın.',
+                'action-failed'                    => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

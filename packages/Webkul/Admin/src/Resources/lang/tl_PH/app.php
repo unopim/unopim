@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Hindi mo maaaring tanggalin ang mga system attribute group',
             'attribute-group-error' => 'Ginagamit ang grupo sa mga pamilya.',
             'not-found'             => 'Ang grupo ng attribute na may kode ":code" ay hindi natagpuan',
+            'record-not-found'      => 'Hindi nahanap ang attribute group. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => 'Matagumpay na na-update ang pamilya.',
             'user-define-error'               => 'Hindi mo maaaring tanggalin ang isang pamilya ng mga system attribute.',
             'not-found'                       => 'Hindi natagpuan ang pamilya ng mga katangian na may kodigo ":code".',
+            'record-not-found'                => 'Hindi nahanap ang attribute family. Maaaring natanggal na ito, pakireload ang pahina.',
+            'variant-structure-not-found'     => 'Hindi nahanap ang variant structure. Maaaring natanggal na ito, pakireload ang pahina.',
             'can-not-update-variant-options'  => 'Hindi ma-update ang mga opsyon ng configuration dahil mayroon nang mga produkto ng variant sa pamilya.',
             'variant-axis-attribute-required' => 'Hindi maaaring alisin ang attribute na ":attributes" dahil ginagamit ito bilang variant axis sa family na ito.',
         ],
@@ -2742,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Dapat kang pumili ng mass action.',
                 'link-copied'                      => 'Nakopya na ang link sa clipboard.',
                 'copy-failed'                      => 'Nabigo ang pagkopya. Mangyaring kopyahin ang link nang manu-mano.',
+                'action-failed'                    => 'Hindi makumpleto ang aksyon. Pakisubukang muli.',
             ],
             'toolbar' => [
                 'channel'             => 'Channel',

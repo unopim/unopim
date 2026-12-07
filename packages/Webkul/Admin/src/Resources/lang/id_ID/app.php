@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Tidak dapat menghapus grup atribut sistem',
             'attribute-group-error' => 'Kelompok digunakan dalam keluarga.',
             'not-found'             => 'Grup atribut dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'      => 'Grup atribut tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => 'Keluarga berhasil diperbarui.',
             'user-define-error'               => 'Tidak dapat menghapus keluarga atribut sistem',
             'not-found'                       => 'Atribut keluarga dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'                => 'Keluarga atribut tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
+            'variant-structure-not-found'     => 'Struktur varian tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
             'can-not-update-variant-options'  => 'Tidak dapat memperbarui opsi yang dapat dikonfigurasi karena keluarga ini sudah memiliki produk varian.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" tidak dapat dihapus karena digunakan sebagai sumbu varian pada famili ini.',
         ],
@@ -2739,6 +2742,7 @@ return [
                 'must-select-a-mass-action'        => 'Anda harus memilih tindakan massa.',
                 'link-copied'                      => 'Tautan disalin ke papan klip.',
                 'copy-failed'                      => 'Penyalinan gagal. Silakan salin tautan secara manual.',
+                'action-failed'                    => 'Tindakan tidak dapat diselesaikan. Silakan coba lagi.',
             ],
             'toolbar' => [
                 'channel'             => 'Saluran',

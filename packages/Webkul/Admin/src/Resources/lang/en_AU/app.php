@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Cannot Delete System Attribute Group',
             'attribute-group-error' => 'Group is in use in families.',
             'not-found'             => 'Attribute Group with Code ":code" Not Found',
+            'record-not-found'      => 'Attribute group not found. It may have been deleted, please reload the page.',
         ],
         'categories' => [
             'index' => [
@@ -1353,6 +1354,8 @@ return [
             'update-success'                  => 'Family updated successfully.',
             'user-define-error'               => 'Cannot delete system attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
+            'record-not-found'                => 'Attribute family not found. It may have been deleted, please reload the page.',
+            'variant-structure-not-found'     => 'Variant structure not found. It may have been deleted, please reload the page.',
             'can-not-update-variant-options'  => 'Cannot update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],
@@ -2739,6 +2742,7 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
             'toolbar' => [
                 'channel'             => 'Channel',
