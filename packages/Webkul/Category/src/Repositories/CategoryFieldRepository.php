@@ -121,7 +121,7 @@ class CategoryFieldRepository extends Repository
     }
 
     /**
-     * Only a textarea field can use the wysiwyg editor.
+     * Force enable_wysiwyg off unless the field is a textarea.
      */
     protected function withWysiwygOnlyForTextarea(array $data, ?string $type): array
     {
