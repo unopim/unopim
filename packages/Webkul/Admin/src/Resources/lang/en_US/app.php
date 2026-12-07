@@ -1274,6 +1274,15 @@ return [
 
             'edit' => [
                 'locale'                           => 'Locale',
+                'product-display'                  => [
+                    'title'                => 'Product Display',
+                    'title-attribute'      => 'Title attribute',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Shown as the product title on the edit page. Empty shows the SKU.',
+                    'image-attribute'      => 'Main image attribute',
+                    'first-image'          => 'First image on the form',
+                    'image-attribute-info' => 'Shown beside the product title. Empty uses the first image on the form.',
+                ],
                 'assign-group-btn'                 => 'Assign Attribute Group',
                 'assign-group-title'               => 'Assign Attribute Group',
                 'back-btn'                         => 'Back',
