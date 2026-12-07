@@ -36,13 +36,12 @@ class ClientValidationRules
             }
         }
 
-        if ($validation) {
-            $rules += match ($validation) {
-                'regex'  => ['regex' => (string) $regexPattern],
-                'number' => ['numeric' => true],
-                default  => [$validation => true],
-            };
-        }
+        $rules += match (StoredValidationTypes::canonical($validation)) {
+            'regex'  => ['regex' => (string) $regexPattern],
+            'number' => ['numeric' => true],
+            null     => [],
+            default  => [$validation => true],
+        };
 
         return self::encode($rules);
     }

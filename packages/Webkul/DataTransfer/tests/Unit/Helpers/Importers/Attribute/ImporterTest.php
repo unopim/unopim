@@ -602,3 +602,50 @@ it('records a readable error for an unrecognised boolean value containing a perc
         ->and($errorHelper->getAllErrors()[1][0])->toMatchArray(['code' => 'invalid_boolean', 'column' => 'is_required'])
         ->and($errorHelper->getAllErrors()[1][0]['message'])->toContain('is_required')->toContain('100%');
 });
+
+describe('validateRow validation settings', function () {
+    it('skips a row whose validation type is not one the attribute form offers', function (string $validation) {
+        ['importer' => $importer, 'attributeStorage' => $storage, 'errorHelper' => $errorHelper] = makeImporter();
+
+        $importer->setImport(makeImport(Import::ACTION_APPEND));
+
+        $storage->shouldReceive('has')->with('brand')->andReturn(false);
+
+        $importer->validateRow(['code' => 'brand', 'locale' => 'en', 'type' => 'text', 'validation' => $validation], 1);
+
+        $errorHelper->shouldHaveReceived('addError')->once();
+    })->with(['rule name' => 'exists:admin_users,email', 'identifier' => 'required', 'trailing backslash' => 'x\\']);
+
+    it('skips a row whose regex pattern can never compile', function (string $pattern) {
+        ['importer' => $importer, 'attributeStorage' => $storage, 'errorHelper' => $errorHelper] = makeImporter();
+
+        $importer->setImport(makeImport(Import::ACTION_APPEND));
+
+        $storage->shouldReceive('has')->with('brand')->andReturn(false);
+
+        $importer->validateRow(['code' => 'brand', 'locale' => 'en', 'type' => 'text', 'validation' => 'regex', 'regex_pattern' => $pattern], 1);
+
+        $errorHelper->shouldHaveReceived('addError')->once();
+    })->with(['double quote' => 'a"b', 'unbalanced bracket' => '[a-']);
+
+    it('accepts an offered, legacy or empty validation type', function (?string $validation, ?string $pattern) {
+        ['importer' => $importer, 'attributeStorage' => $storage, 'errorHelper' => $errorHelper] = makeImporter();
+
+        $importer->setImport(makeImport(Import::ACTION_APPEND));
+
+        $storage->shouldReceive('has')->with('brand')->andReturn(false);
+
+        $result = $importer->validateRow(['code' => 'brand', 'locale' => 'en', 'type' => 'text', 'validation' => $validation, 'regex_pattern' => $pattern], 1);
+
+        expect($result)->toBeTrue();
+
+        $errorHelper->shouldNotHaveReceived('addError');
+    })->with([
+        'email'   => ['email', null],
+        'numeric' => ['numeric', null],
+        'none'    => ['none', null],
+        'empty'   => ['', null],
+        'null'    => [null, null],
+        'regex'   => ['regex', '^\d{3}-[A-Z]+$'],
+    ]);
+});
