@@ -216,7 +216,7 @@
                                             @input="onApiUrlInput($event)"
                                         />
                                     </div>
-                                    <p class="mt-1 text-xs text-gray-500">@lang('admin::app.configuration.platform.fields.api-url-hint')</p>
+                                    <x-admin::form.control-group.help>@lang('admin::app.configuration.platform.fields.api-url-hint')</x-admin::form.control-group.help>
                                     <x-admin::form.control-group.error control-name="api_url" />
                                 </x-admin::form.control-group>
 

@@ -259,14 +259,6 @@ return [
                         'label'        => 'إدارة الأصول الرقمية (DAM)',
                         'description'  => 'مركزة صور منتجاتك ووسائطك وتنظيمها وإعادة استخدامها.',
                     ],
-                    'shopify' => [
-                        'label'        => 'موصّل Shopify',
-                        'description'  => 'مزامنة المنتجات والفئات والمخزون بين UnoPim وShopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'موصّل Bagisto',
-                        'description'  => 'ادفع كتالوجك المُثرى من UnoPim إلى واجهة متجر Bagisto الخاصة بك.',
-                    ],
                 ],
                 'title-step' => 'الإضافات',
             ],
