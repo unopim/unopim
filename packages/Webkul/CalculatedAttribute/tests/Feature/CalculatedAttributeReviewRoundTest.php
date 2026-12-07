@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -154,8 +155,11 @@ it('shows the read-only hint through the admin help component', function (): voi
         'value'     => 'X',
     ])->render();
 
-    expect($html)->toContain('<p class="mt-1 text-xs text-gray-600 dark:text-gray-300">')
-        ->and($html)->toContain(trans('calculated_attribute::app.formula.read-only-hint'))
+    $help = Blade::render('<x-admin::form.control-group.help>{{ $hint }}</x-admin::form.control-group.help>', [
+        'hint' => trans('calculated_attribute::app.formula.read-only-hint'),
+    ]);
+
+    expect(preg_replace('/\s+/', ' ', $html))->toContain(trim(preg_replace('/\s+/', ' ', $help)))
         ->and($html)->not->toContain('<span class="text-xs');
 });
 
