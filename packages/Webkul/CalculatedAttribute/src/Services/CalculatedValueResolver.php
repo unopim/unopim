@@ -4,6 +4,7 @@ namespace Webkul\CalculatedAttribute\Services;
 
 use Webkul\Attribute\Contracts\DerivedValueResolver;
 use Webkul\Attribute\Support\ProductContext;
+use Webkul\CalculatedAttribute\Contracts\CategoryPathProvider;
 use Webkul\CalculatedAttribute\Exceptions\InvalidFormulaException;
 use Webkul\CalculatedAttribute\Expression\FormulaFunctions;
 use Webkul\CalculatedAttribute\Expression\SafeExpressionLanguage;
@@ -55,7 +56,55 @@ class CalculatedValueResolver implements DerivedValueResolver
         protected SafeExpressionLanguage $expressionLanguage,
         protected FormulaCompiler $compiler,
         protected AttributeRegistry $registry,
+        protected ?CategoryPathProvider $categories = null,
     ) {}
+
+    /**
+     * {@inheritdoc}
+     *
+     * Only the categories matter here: every formula reading them would
+     * otherwise load each product's categories and ancestors as it is reached.
+     */
+    public function prepare(array $products): void
+    {
+        if (! $this->hasDerivedValues() || ! $this->readsCategories()) {
+            return;
+        }
+
+        $codes = [];
+
+        foreach ($products as $product) {
+            foreach ($product->categories as $code) {
+                $codes[$code] = true;
+            }
+        }
+
+        if ($codes !== []) {
+            ($this->categories ??= app(CategoryPathProvider::class))->preload(array_keys($codes));
+        }
+    }
+
+    /**
+     * Determine if any calculated attribute calls a category function.
+     */
+    protected function readsCategories(): bool
+    {
+        foreach ($this->registry->calculatedCodes() as $code) {
+            try {
+                $compiled = $this->compiler->compile((string) $this->registry->formula($code));
+            } catch (InvalidFormulaException) {
+                continue;
+            }
+
+            foreach ($compiled->functions as $function) {
+                if (str_starts_with($function, 'category_')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /**
      * {@inheritdoc}
@@ -164,7 +213,7 @@ class CalculatedValueResolver implements DerivedValueResolver
             return $this->scopes[$code];
         }
 
-        $meta = $this->registry->all()[$code] ?? [];
+        $meta = $this->registry->meta($code) ?? [];
 
         $varies = [
             'channel' => (bool) ($meta['per_channel'] ?? false),

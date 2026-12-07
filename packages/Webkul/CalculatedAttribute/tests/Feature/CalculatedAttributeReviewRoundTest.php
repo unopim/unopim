@@ -2,9 +2,21 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Support\ProductContext;
+use Webkul\CalculatedAttribute\Contracts\CategoryPathProvider;
+use Webkul\CalculatedAttribute\Expression\FormulaFunctions;
+use Webkul\CalculatedAttribute\Expression\SafeExpressionLanguage;
 use Webkul\CalculatedAttribute\Services\AttributeRegistry;
+use Webkul\CalculatedAttribute\Services\CalculatedValueResolver;
+use Webkul\CalculatedAttribute\Services\CategoryPathResolver;
+use Webkul\CalculatedAttribute\Services\FormulaCompiler;
 use Webkul\CalculatedAttribute\Services\FormulaValidator;
+use Webkul\CalculatedAttribute\Tests\Support\FakeCategoryPaths;
+use Webkul\CalculatedAttribute\Tests\Support\InMemoryAttributeRegistry;
+use Webkul\CalculatedAttribute\View\Composers\CalculatedFieldValues;
+use Webkul\Category\Models\Category;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -145,4 +157,148 @@ it('shows the read-only hint through the admin help component', function (): voi
     expect($html)->toContain('<p class="mt-1 text-xs text-gray-600 dark:text-gray-300">')
         ->and($html)->toContain(trans('calculated_attribute::app.formula.read-only-hint'))
         ->and($html)->not->toContain('<span class="text-xs');
+});
+
+it('does not write a formula from the ambient request when an attribute is saved outside the attribute endpoints', function (): void {
+    $attribute = Attribute::factory()->create([
+        'code'    => 'calc_'.Str::random(6),
+        'type'    => 'calculated',
+        'formula' => 'upper(sku)',
+    ]);
+
+    request()->merge(['formula' => 'lower(sku)']);
+
+    $attribute->fresh()->forceFill(['position' => 7])->save();
+
+    expect($attribute->fresh()->formula)->toBe('upper(sku)');
+});
+
+it('evaluates the formulas once per product page, not once per attribute group panel', function (): void {
+    $resolver = Mockery::mock(CalculatedValueResolver::class);
+    $resolver->shouldReceive('hasDerivedValues')->andReturn(true);
+    $resolver->shouldReceive('mergeForProduct')->once()->andReturn(['common' => ['calc' => 'X']]);
+
+    $composer = new CalculatedFieldValues($resolver);
+
+    $product = (object) ['id' => 5, 'values' => []];
+    $channel = (object) ['code' => 'default'];
+    $locale = (object) ['code' => 'en_US'];
+
+    foreach (range(1, 3) as $group) {
+        $view = Mockery::mock(View::class);
+        $view->shouldReceive('getData')->andReturn(['product' => $product, 'currentChannel' => $channel, 'currentLocale' => $locale]);
+        $view->shouldReceive('with')->once()->with('fieldValues', ['common' => ['calc' => 'X']]);
+
+        $composer->compose($view);
+    }
+
+    expect(app(CalculatedFieldValues::class))->toBe(app(CalculatedFieldValues::class));
+});
+
+it('preloads the categories of a whole export batch in one go', function (): void {
+    $registry = new InMemoryAttributeRegistry([
+        'path' => ['type' => 'calculated', 'formula' => "category_label_path('/')"],
+    ]);
+
+    $language = new SafeExpressionLanguage(new FormulaFunctions(new FakeCategoryPaths));
+
+    $categories = Mockery::mock(CategoryPathProvider::class);
+    $categories->shouldReceive('preload')->once()->with(['a', 'b', 'c']);
+
+    (new CalculatedValueResolver($language, new FormulaCompiler($language, $registry), $registry, $categories))->prepare([
+        new ProductContext(categories: ['a', 'b']),
+        new ProductContext(categories: ['b', 'c']),
+    ]);
+});
+
+it('skips the preload when no formula reads categories', function (): void {
+    $registry = new InMemoryAttributeRegistry([
+        'upper_sku' => ['type' => 'calculated', 'formula' => 'upper(sku)'],
+    ]);
+
+    $language = new SafeExpressionLanguage(new FormulaFunctions(new FakeCategoryPaths));
+
+    $categories = Mockery::mock(CategoryPathProvider::class);
+    $categories->shouldNotReceive('preload');
+
+    (new CalculatedValueResolver($language, new FormulaCompiler($language, $registry), $registry, $categories))
+        ->prepare([new ProductContext(categories: ['a'])]);
+});
+
+it('answers category paths of a preloaded batch without further queries', function (): void {
+    $codes = Category::query()->whereNotNull('parent_id')->limit(5)->pluck('code')->all();
+
+    expect($codes)->not->toBeEmpty();
+
+    $resolver = app(CategoryPathResolver::class);
+    $resolver->flush();
+    $resolver->preload($codes);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    foreach ($codes as $code) {
+        $resolver->deepestPath([$code], 'en_US');
+    }
+
+    $queries = DB::getQueryLog();
+
+    DB::disableQueryLog();
+
+    expect($queries)->toBe([]);
+});
+
+it('loads only calculated attributes and what their formulas reference, not the whole table', function (): void {
+    $source = Attribute::factory()->create(['code' => 'src_'.Str::random(6), 'type' => 'text']);
+
+    Attribute::factory()->count(3)->create();
+
+    Attribute::factory()->create([
+        'code'    => 'calc_'.Str::random(6),
+        'type'    => 'calculated',
+        'formula' => "concat('-', {$source->code}, sku)",
+    ]);
+
+    $registry = app(AttributeRegistry::class);
+    $registry->flush();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $registry->all();
+
+    $queries = DB::getQueryLog();
+
+    DB::disableQueryLog();
+
+    $loaded = array_keys($registry->all());
+
+    expect($loaded)->toContain($source->code)
+        ->and($loaded)->toContain('sku')
+        ->and(count($loaded))->toBeLessThan(Attribute::query()->count())
+        ->and(collect($queries)->pluck('query')->filter(fn (string $sql): bool => str_contains($sql, 'attributes') && ! str_contains($sql, 'where'))->all())->toBe([]);
+});
+
+it('looks up a code outside the snapshot on demand and remembers a missing one', function (): void {
+    $other = Attribute::factory()->create(['code' => 'other_'.Str::random(6), 'type' => 'text']);
+
+    Attribute::factory()->create(['code' => 'calc_'.Str::random(6), 'type' => 'calculated', 'formula' => 'upper(sku)']);
+
+    $registry = app(AttributeRegistry::class);
+    $registry->flush();
+    $registry->all();
+
+    expect($registry->exists($other->code))->toBeTrue()
+        ->and($registry->exists('does_not_exist_'.Str::random(4)))->toBeFalse();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $registry->exists($other->code);
+
+    $queries = DB::getQueryLog();
+
+    DB::disableQueryLog();
+
+    expect($queries)->toBe([]);
 });
