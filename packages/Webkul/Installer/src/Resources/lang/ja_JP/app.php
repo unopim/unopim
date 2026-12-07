@@ -259,14 +259,6 @@ return [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => '商品画像やメディアアセットを一元管理、整理、再利用できます。',
                     ],
-                    'shopify' => [
-                        'label'       => 'Shopify コネクタ',
-                        'description' => 'UnoPim と Shopify の間で商品、カテゴリ、在庫を同期します。',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto コネクタ',
-                        'description' => '充実したカタログを UnoPim から Bagisto ストアフロントへ送信します。',
-                    ],
                 ],
                 'title-step' => 'アドオン',
             ],

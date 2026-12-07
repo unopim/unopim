@@ -44,15 +44,16 @@ async function ensureAiPlatform(page, apiKey) {
 }
 
 /**
- * Switch one Magic AI section's `enabled` flag through a direct form POST,
- * which avoids racing the Vue toggle's render. Store-wide: a spec calling this
- * carries @global-state.
+ * Switch one Magic AI boolean setting (a section's `enabled` flag by default)
+ * through a direct form POST, which avoids racing the Vue toggle's render.
+ * Store-wide: a spec calling this carries @global-state.
  * @param {import('@playwright/test').Page} page
- * @param {'settings'|'translation'} section
+ * @param {'settings'|'translation'|'agentic_pim'} section
  * @param {boolean} enabled
+ * @param {string} [flag]
  */
-async function setMagicAISection(page, section, enabled) {
-  const field = `general[magic_ai][${section}][enabled]`;
+async function setMagicAISection(page, section, enabled, flag = 'enabled') {
+  const field = `general[magic_ai][${section}][${flag}]`;
   const checkbox = `input[type="checkbox"][name="${field}"]`;
 
   await gotoPage(page, MAGIC_AI_CONFIG_URL);
@@ -84,7 +85,7 @@ async function setMagicAISection(page, section, enabled) {
     return { ok: res.ok, status: res.status };
   }, { name: field, on: enabled });
 
-  expect(result, `Setting Magic AI ${section} to ${enabled} failed: ${JSON.stringify(result)}`).toMatchObject({ ok: true });
+  expect(result, `Setting Magic AI ${section}.${flag} to ${enabled} failed: ${JSON.stringify(result)}`).toMatchObject({ ok: true });
 
   await gotoPage(page, MAGIC_AI_CONFIG_URL);
 
@@ -105,9 +106,34 @@ const ensureMagicAITranslationEnabled = (page) => setMagicAISection(page, 'trans
  */
 const ensureMagicAITranslationDisabled = (page) => setMagicAISection(page, 'translation', false);
 
+/**
+ * Pick a source and a target channel on the Magic AI settings page, without
+ * saving, so the Source Locale and Target Locales fields appear. They stay
+ * hidden until their channel is chosen. A channel already chosen is kept.
+ */
+async function revealTranslationLocaleFields(page) {
+  const fields = [
+    ['general[magic_ai][translation][source_channel]', 'general[magic_ai][translation][source_locale]'],
+    ['general[magic_ai][translation][target_channel]', 'general[magic_ai][translation][target_locale]'],
+  ];
+
+  for (const [channelName, localeName] of fields) {
+    const channel = page.locator(`[id="${channelName}"]`);
+
+    if ((await channel.locator('.multiselect__single').count()) === 0) {
+      await channel.getByRole('combobox').click();
+      await channel.getByRole('option').first().click();
+    }
+
+    await expect(page.locator(`[id="${localeName}"]`)).toBeVisible();
+  }
+}
+
 module.exports = {
   ensureAiPlatform,
+  setMagicAISection,
   ensureMagicAITextEnabled,
   ensureMagicAITranslationEnabled,
   ensureMagicAITranslationDisabled,
+  revealTranslationLocaleFields,
 };
