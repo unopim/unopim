@@ -2,6 +2,7 @@
 
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Helpers\ProductType as ProductTypeHelper;
+use Webkul\Product\Type\Simple;
 
 describe('isProductType', function () {
     it('returns true for simple product type', function () {
@@ -49,5 +50,34 @@ describe('getAllTypesHavingVariants', function () {
         $types = ProductTypeHelper::getAllTypesHavingVariants();
 
         expect($types)->not->toBeEmpty();
+    });
+});
+
+describe('identifierLabel', function (): void {
+    it('returns the label a product type declares', function (): void {
+        expect(ProductTypeHelper::identifierLabel(ProductType::Configurable->value))
+            ->toBe(trans('product::app.identifier.code'));
+    });
+
+    it('falls back to the SKU label for a type without one', function (): void {
+        expect(ProductTypeHelper::identifierLabel(ProductType::Simple->value))
+            ->toBe(trans('product::app.identifier.sku'));
+    });
+
+    it('falls back to the SKU label for an unknown or missing type', function (): void {
+        expect(ProductTypeHelper::identifierLabel('nonexistent'))->toBe(trans('product::app.identifier.sku'))
+            ->and(ProductTypeHelper::identifierLabel(null))->toBe(trans('product::app.identifier.sku'));
+    });
+
+    it('uses the label of a product type registered by a package', function (): void {
+        config(['product_types.bundle' => [
+            'key'              => 'bundle',
+            'name'             => 'Bundle',
+            'class'            => Simple::class,
+            'sort'             => 4,
+            'identifier_label' => 'Bundle code',
+        ]]);
+
+        expect(ProductTypeHelper::identifierLabel('bundle'))->toBe('Bundle code');
     });
 });
