@@ -66,7 +66,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
     {
         $fingerprint = serialize($args).$this->serializeCriteria().resolve(Request::class)->fullUrl().$this->cacheGeneration();
 
-        return sprintf('%s@%s-%s', static::class, $method, md5($fingerprint));
+        return sprintf('%s@%s-%s', static::class, $method, hash('xxh128', $fingerprint));
     }
 
     public function cacheGenerationKey(): string
