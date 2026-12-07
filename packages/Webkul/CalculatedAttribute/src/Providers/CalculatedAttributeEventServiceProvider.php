@@ -5,11 +5,10 @@ namespace Webkul\CalculatedAttribute\Providers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Attribute\Models\Attribute;
-use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Support\AttributeDeletionGuard;
 use Webkul\Attribute\Support\AttributeValidationRules;
-use Webkul\CalculatedAttribute\Observers\AttributeFormula;
+use Webkul\CalculatedAttribute\Listeners\PersistAttributeFormula;
 use Webkul\CalculatedAttribute\Rules\ValidFormula;
 use Webkul\CalculatedAttribute\Services\AttributeRegistry;
 use Webkul\CalculatedAttribute\Services\CategoryPathResolver;
@@ -26,7 +25,7 @@ class CalculatedAttributeEventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        AttributeProxy::observe(AttributeFormula::class);
+        $this->registerFormulaPersistence();
 
         $this->registerFormTemplates();
 
@@ -35,6 +34,19 @@ class CalculatedAttributeEventServiceProvider extends ServiceProvider
         $this->registerValidationRules();
 
         $this->registerDeletionGuard();
+    }
+
+    /**
+     * Store the validated formula after an attribute create or update.
+     *
+     * Registered before the cache invalidation below, so the registry snapshot
+     * is dropped only once the new formula is in the database.
+     */
+    protected function registerFormulaPersistence(): void
+    {
+        foreach (['catalog.attribute.create.after', 'catalog.attribute.update.after'] as $event) {
+            Event::listen($event, PersistAttributeFormula::class.'@handle');
+        }
     }
 
     /**
