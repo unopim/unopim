@@ -124,3 +124,4 @@ exports.test = base.test.extend({
 });
 
 exports.expect = base.expect;
+exports.HIDE_WIDGET_SCRIPT = HIDE_WIDGET_SCRIPT;

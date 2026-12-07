@@ -1,0 +1,26 @@
+name: Issue Labels
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  help-wanted:
+    if: github.repository == 'unopim/unopim' && github.event.label.name == 'help wanted'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Invite a contribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --body-file - <<'EOF'
+          This issue is open for community contributions, and the maintainers would welcome a pull request.
+
+          Comment here before you start so others know it is taken, target the `3.x` branch, and include tests. The [contributing guide](https://github.com/unopim/unopim/blob/3.x/.github/CONTRIBUTING.md) explains the rest.
+          EOF

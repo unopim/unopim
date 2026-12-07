@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => ':type 유형의 제품은 복사할 수 없습니다.',
     ],
 
+    'identifier' => [
+        'code' => '코드',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => '설정 가능한',
         'simple'        => '단순한',
