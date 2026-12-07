@@ -5,11 +5,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Admin\Http\Controllers\Catalog\ProductController;
+use Webkul\Attribute\Contracts\Attribute as AttributeContract;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOption;
-use Webkul\Product\Contracts\Product as ProductContract;
-use Webkul\Product\Contracts\ProductImageFallbackResolver;
+use Webkul\Product\Contracts\DisplayImageSource;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
@@ -179,16 +179,33 @@ it('shows the configurable\'s inherited image on a variant_group child with none
         ->and($options[0]['image'])->toBe(Storage::url('product/configurable/image.jpg'));
 });
 
-it('routes the variant list and the variant tree images through the fallback resolver', function (): void {
+it('routes the variant list and the variant tree images through the bound display image resolver', function (): void {
     [$configurable, $color, , $colorCode, $sizeCode] = makeConfigurableForVariantChildren();
 
-    app()->bind(ProductImageFallbackResolver::class, fn (): ProductImageFallbackResolver => new class implements ProductImageFallbackResolver
+    $source = new class implements DisplayImageSource
     {
-        public function resolveFallbackUrl(ProductContract $product, ?string $currentChannelCode = null, ?string $currentLocaleCode = null): ?string
+        public function url(AttributeContract $attribute, mixed $value): ?string
         {
-            return 'https://dam.example.test/assets/'.$product->id;
+            return 'https://dam.example.test/assets/'.$value;
         }
-    });
+    };
+
+    app()->instance($source::class, $source);
+
+    config(['product_display_image' => ['asset' => ['source' => $source::class, 'sort' => 10]]]);
+
+    $asset = Attribute::factory()->create(['code' => 'asset_'.Str::lower(Str::random(8)), 'type' => 'text']);
+    $asset->forceFill(['type' => 'asset'])->saveQuietly();
+
+    $family = $configurable->attribute_family;
+    $family->factory()->linkAttributeGroupToFamily($family);
+    $family->refresh();
+    $family->factory()->linkAttributesToFamily($family, $asset);
+
+    $configurable->values = array_merge($configurable->values ?? [], [
+        'common' => array_merge($configurable->values['common'] ?? [], [$asset->code => '42']),
+    ]);
+    $configurable->save();
 
     $group = $configurable->getTypeInstance()->createVariantGroup($configurable->refresh(), [
         'group_axis_code'   => $colorCode,
@@ -201,12 +218,12 @@ it('routes the variant list and the variant tree images through the fallback res
         ->getJson(route('admin.catalog.products.variant_children', $configurable->id).'?'.http_build_query(['axis' => $colorCode]))
         ->assertOk();
 
-    expect($response->json('options.0.image'))->toBe('https://dam.example.test/assets/'.$group->id);
+    expect($response->json('options.0.image'))->toBe('https://dam.example.test/assets/42');
 
     $nodes = (new ReflectionMethod(ProductController::class, 'buildVariantNodeAncestry'))
         ->invoke(app(ProductController::class), $configurable, $group->refresh(), [$colorCode, $sizeCode]);
 
-    expect($nodes[(string) $group->id]['image'])->toBe('https://dam.example.test/assets/'.$group->id);
+    expect($nodes[(string) $group->id]['image'])->toBe('https://dam.example.test/assets/42');
 });
 
 it('paginates children according to page/perPage', function () {
@@ -461,4 +478,32 @@ it('reports a zero variant fraction for a group with no leaves', function () {
         ->assertJsonPath('options.0.completeness', null)
         ->assertJsonPath('options.0.variantTotal', 0)
         ->assertJsonPath('options.0.variantComplete', 0);
+});
+
+it('shows a group child image picked the same way as the edit page header, gallery included', function (): void {
+    [$configurable, $color, , $colorCode] = makeConfigurableForVariantChildren();
+
+    $gallery = Attribute::factory()->create(['code' => 'gal_'.Str::random(8), 'type' => 'gallery', 'value_per_locale' => 0, 'value_per_channel' => 0]);
+
+    AttributeFamily::factory()->linkAttributeGroupToFamily($configurable->attribute_family);
+    AttributeFamily::factory()->linkAttributesToFamily($configurable->attribute_family, collect([$gallery]));
+
+    $optionCode = $color->options->first()->code;
+
+    $group = $configurable->getTypeInstance()->createVariantGroup($configurable, [
+        'group_axis_code'   => $colorCode,
+        'group_axis_option' => $optionCode,
+        'group_values'      => [],
+        'sku'               => $configurable->sku.'-'.$optionCode,
+    ]);
+
+    $group->values = array_replace_recursive($group->values ?? [], ['common' => [$gallery->code => ['product/children/gallery.png']]]);
+    $group->save();
+
+    $options = $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson(route('admin.catalog.products.variant_children', $configurable->id).'?'.http_build_query(['axis' => $colorCode]))
+        ->assertOk()
+        ->json('options');
+
+    expect($options[0]['image'])->toBe(Storage::url('product/children/gallery.png'));
 });

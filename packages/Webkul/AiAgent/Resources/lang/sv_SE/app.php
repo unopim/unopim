@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Begärandegränsen för AI-leverantören har nåtts. Försök igen om :seconds sekunder.',
         'error-overloaded'              => 'AI-leverantören är för närvarande överbelastad. Försök igen om en liten stund.',
         'error-request-too-large'       => 'Din begäran är för stor för AI-leverantören. Förkorta meddelandet eller ta bort några bilagor och försök igen.',
+        'no-image-model'                => 'AI-plattformen ":platform" har ingen bildmodell som leverantören erbjuder just nu. Lägg till en bildmodell bland plattformens modeller.',
         'error-image-input-unsupported' => 'Den valda modellen kan inte läsa bilder. Välj en modell som stöder bilder eller skicka meddelandet utan bild.',
         'upload-exceeds-server-limit'   => 'Filen är större än servern tillåter (:size per fil). Ladda upp en mindre fil eller be administratören att höja gränsen.',
         'unknown-api-error'             => 'Okänt API-fel',

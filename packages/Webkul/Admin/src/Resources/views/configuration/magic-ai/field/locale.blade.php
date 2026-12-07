@@ -49,6 +49,7 @@
                 return {
                     localeOption: null,
                     localValue: this.value,
+                    currentChannel: this.channel || null,
                     isTranslationEnabled: Boolean('{{ core()->getConfigData("general.magic_ai.translation.enabled") == 1 }}'),
                 };
             },
@@ -62,59 +63,34 @@
                 });
 
                 this.$emitter.on('config-channel-changed', (data) => {
+                    let channelId = null;
+
                     try {
-                        let event = data.value;
-                        if (typeof event === "string" && event.trim() !== "") {
-                            let parsedEvent;
-                            try {
-                                parsedEvent = JSON.parse(event);
-                            } catch (parseError) {
-                                console.error('Failed to parse event JSON:', parseError);
-                                return;
-                            }
-
-                            const channelId = parsedEvent && parsedEvent.id ? parsedEvent.id : '';
-
-                            this.$axios.get("{{ route('admin.magic_ai.channel_locales') }}", {
-                                    params: {
-                                        channel: channelId
-                                    }
-                                })
-                                .then((response) => {
-                                    const options = response.data?.locales;
-                                    this.localeOption = JSON.stringify(options);
-                                    if (this.$refs['localeRef']) {
-                                        this.$refs['localeRef'].selectedValue = null;
-                                    }
-
-                                    if (options.length === 1) {
-                                        this.sourceLocale = options[0].id;
-                                        if (this.$refs['localeRef']) {
-                                            this.$refs['localeRef'].selectedValue = options[0];
-                                        }
-                                    }
-                                })
-                                .catch((error) => {
-                                    console.error('Error fetching locales:', error);
-                                });
-                        } else {
-                            this.localeOption = null;
-                        }
+                        channelId = data?.value ? JSON.parse(data.value)?.id ?? null : null;
                     } catch (error) {
-                        console.error('Unexpected error in getLocale:', error);
+                        channelId = null;
                     }
+
+                    this.currentChannel = channelId;
+
+                    this.fetchlocales();
                 });
             },
 
             methods: {
+                /**
+                 * Load the locales of the current channel, hiding the field when no channel is chosen.
+                 * The saved locale is reselected only while the saved channel is chosen.
+                 */
                 fetchlocales() {
-                    if (! this.channel) {
-                        this.localeOption = '[]';
+                    const channelId = this.currentChannel;
+
+                    if (! channelId) {
+                        this.localeOption = null;
+                        this.localValue = '';
 
                         return;
                     }
-
-                    const channelId = this.channel;
 
                     this.$axios.get("{{ route('admin.magic_ai.channel_locales') }}", {
                             params: {
@@ -122,18 +98,30 @@
                             }
                         })
                         .then((response) => {
-                            const options = response.data?.locales;
-                            this.localeOption = JSON.stringify(options);
-                            if (this.$refs['localeRef']) {
-                                this.$refs['localeRef'].selectedValue = null;
+                            if (channelId !== this.currentChannel) {
+                                return;
                             }
 
-                            if (options.length === 1) {
-                                this.sourceLocale = options[0].id;
-                                if (this.$refs['localeRef']) {
-                                    this.$refs['localeRef'].selectedValue = options[0];
-                                }
+                            const options = response.data?.locales ?? [];
+
+                            let selected = channelId === this.channel
+                                ? options.find(option => option.id === this.value)
+                                : null;
+
+                            if (! selected && options.length === 1) {
+                                selected = options[0];
                             }
+
+                            this.localValue = selected ? selected.id : '';
+                            this.localeOption = JSON.stringify(options);
+
+                            this.$nextTick(() => {
+                                if (this.$refs['localeRef']) {
+                                    this.$refs['localeRef'].selectedValue = selected ?? null;
+                                }
+
+                                this.emitChangeEvent(selected ? JSON.stringify(selected) : '');
+                            });
                         })
                         .catch((error) => {
                             console.error('Error fetching locales:', error);
@@ -141,6 +129,10 @@
                 },
 
                 emitChangeEvent(event) {
+                    if (typeof event !== 'string') {
+                        return;
+                    }
+
                     this.$emitter.emit('source-locale-changed', event);
                 }
             }

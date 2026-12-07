@@ -3,6 +3,7 @@
 use Webkul\Category\Models\Category;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Currency;
+use Webkul\Core\Repositories\CurrencyRepository;
 
 use function Pest\Laravel\postJson;
 
@@ -91,4 +92,28 @@ it('reports a partial result when only some selected currencies could be disable
         ->and((int) $linked->fresh()->status)->toBe(1)
         ->and($response->json('message'))
         ->not->toBe(trans('admin::app.settings.currencies.index.update-success'));
+});
+
+it('shows the new status in the cached currency list after a mass update', function () use ($massUpdate): void {
+    $this->loginAsAdmin();
+
+    $currency = Currency::factory()->create(['status' => 1]);
+
+    $this->get(route('admin.settings.channels.index'))->assertOk();
+
+    $massUpdate([$currency->id], 0)->assertOk();
+
+    $this->get(route('admin.settings.channels.index'))->assertOk();
+
+    expect((int) app(CurrencyRepository::class)->all()->firstWhere('id', $currency->id)?->status)->toBe(0);
+});
+
+it('keeps the currency decimal places when the status is mass updated', function () use ($massUpdate): void {
+    $this->loginAsAdmin();
+
+    $currency = Currency::factory()->create(['status' => 1, 'decimal' => 3]);
+
+    $massUpdate([$currency->id], 0)->assertOk();
+
+    expect((int) $currency->fresh()->decimal)->toBe(3);
 });

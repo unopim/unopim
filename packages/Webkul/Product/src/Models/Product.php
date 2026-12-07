@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Shetabit\Visitor\Traits\Visitable;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Attribute\Models\AttributeProxy;
@@ -23,10 +22,11 @@ use Webkul\HistoryControl\Contracts\HistoryAuditable;
 use Webkul\HistoryControl\Interfaces\PresentableHistoryInterface;
 use Webkul\HistoryControl\Presenters\BooleanPresenter;
 use Webkul\HistoryControl\Traits\HistoryTrait;
+use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
-use Webkul\Product\Contracts\ProductImageFallbackResolver;
 use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Contracts\VariantValueResolver;
+use Webkul\Product\Contracts\VariantWalker;
 use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Database\Factories\ProductFactory;
 use Webkul\Product\Presenters\ProductValuesPresenter;
@@ -270,7 +270,12 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
             return $memo->get($memoKey);
         }
 
-        $imageAttributes = $this->attribute_family->customAttributes()->where('type', 'image')->get();
+        $imageAttributes = $this->attribute_family->customAttributes()
+            ->where('attributes.type', 'image')
+            ->orderBy('attribute_family_group_mappings.position')
+            ->orderBy('attribute_group_mappings.position')
+            ->orderBy('attributes.id')
+            ->get();
 
         $memo->set($memoKey, $imageAttributes);
 
@@ -279,59 +284,34 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
     /**
      * Find the first image which has value in the product to be displayed as display image
-     * This will be the image to be displayed as product thumbnail from product values.
-     *
-     * Order is own value, then the most specific variant image found by walking
-     * down the tree, and only as a last resort the value inherited from the
-     * configurable ancestors, so a variant group with its own representative
-     * variant photos never gets outranked by a generic parent image.
+     * This will be the image to be displayed as product thumbnail from product values
      */
     public function getProductDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
         $imageAttributes ??= $this->getImageAttributes();
 
+        $productImage = null;
+
+        $productValues = $this->values ?? [];
+
         $currentChannelCode ??= core()->getRequestedChannelCode();
 
         $currentLocaleCode ??= core()->getRequestedLocaleCode();
 
-        if ($image = $this->getOwnOrVariantDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode)) {
-            return $image;
-        }
-
-        if (! $this->parent_id) {
-            return null;
-        }
-
-        return $this->getOwnDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode, $this->resolvedValues());
-    }
-
-    /**
-     * Find an image on this product or its variants, never on an ancestor.
-     */
-    protected function getOwnOrVariantDisplayImage(iterable $imageAttributes, string $currentChannelCode, string $currentLocaleCode): ?string
-    {
-        return $this->getOwnDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode)
-            ?? $this->getVariantDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
-    }
-
-    /**
-     * Find the first image attribute with a value in the given values, own values by default.
-     */
-    protected function getOwnDisplayImage(iterable $imageAttributes, string $currentChannelCode, string $currentLocaleCode, ?array $values = null): ?string
-    {
-        $values ??= $this->values;
-
         foreach ($imageAttributes as $attribute) {
-            if ($image = $attribute->getValueFromProductValues($values, $currentChannelCode, $currentLocaleCode)) {
-                return $image;
+            if ($productImage = $attribute->getValueFromProductValues($productValues, $currentChannelCode, $currentLocaleCode)) {
+                break;
             }
         }
 
-        return null;
+        return $productImage ?: $this->getVariantDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
     }
 
     /**
-     * Find a representative image among this product's variants.
+     * Return the first image attribute path found on the product's variants.
+     *
+     * Reads variants through the bound VariantWalker, so it shares the depth cap, scan limit and
+     * cycle guard of the edit page header. Only image attributes count, since callers expect a storage path.
      */
     public function getVariantDisplayImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
     {
@@ -345,37 +325,30 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
         $currentLocaleCode ??= core()->getRequestedLocaleCode();
 
-        foreach ($this->variants as $variant) {
-            if ($variantImage = $variant->getOwnOrVariantDisplayImage($imageAttributes, $currentChannelCode, $currentLocaleCode)) {
-                return $variantImage;
+        return app(VariantWalker::class)->first($this, function (self $variant) use ($imageAttributes, $currentChannelCode, $currentLocaleCode): ?string {
+            foreach ($imageAttributes as $attribute) {
+                if ($image = $attribute->getValueFromProductValues($variant->values ?? [], $currentChannelCode, $currentLocaleCode)) {
+                    return $image;
+                }
             }
-        }
 
-        return null;
+            return null;
+        });
     }
 
     /**
-     * Resolve the display image URL: the inherited image, else the bound fallback resolver's URL.
-     */
-    public function getDisplayImageUrl(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): ?string
-    {
-        $currentChannelCode ??= core()->getRequestedChannelCode();
-
-        $currentLocaleCode ??= core()->getRequestedLocaleCode();
-
-        $image = $this->getProductDisplayImage($currentChannelCode, $currentLocaleCode, $imageAttributes);
-
-        return $image
-            ? Storage::url($image)
-            : app(ProductImageFallbackResolver::class)->resolveFallbackUrl($this, $currentChannelCode, $currentLocaleCode);
-    }
-
-    /**
-     * Normalize product data with its display image URL.
+     * Normalize product data with the URL of the image that stands for the product.
+     *
+     * The image is picked by the bound DisplayImageResolver, as on the product edit page header; $imageAttributes
+     * is kept for existing callers and no longer narrows the pick to image attributes.
      */
     public function normalizeWithImage(?string $currentChannelCode = null, ?string $currentLocaleCode = null, mixed $imageAttributes = null): array
     {
-        $image = $this->getDisplayImageUrl($currentChannelCode, $currentLocaleCode, $imageAttributes);
+        $image = app(DisplayImageResolver::class)->url(
+            $this,
+            $currentChannelCode ?? core()->getRequestedChannelCode(),
+            $currentLocaleCode ?? core()->getRequestedLocaleCode(),
+        );
 
         return [
             'id'              => $this->id,

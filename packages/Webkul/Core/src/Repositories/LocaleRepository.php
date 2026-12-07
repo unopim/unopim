@@ -5,6 +5,7 @@ namespace Webkul\Core\Repositories;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Prettus\Repository\Events\RepositoryEntityDeleted;
 use Webkul\Core\Contracts\Locale;
 use Webkul\Core\Eloquent\Repository;
 
@@ -62,6 +63,8 @@ class LocaleRepository extends Repository
         $locale = parent::find($id);
 
         $locale->delete($id);
+
+        event(new RepositoryEntityDeleted($this, $locale));
 
         Storage::delete((string) $locale->logo_path);
 

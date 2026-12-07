@@ -42,18 +42,6 @@ return [
                 'label'    => 'Digital Asset Management (DAM)',
                 'install'  => 'dam-package:install',
             ],
-
-            'shopify' => [
-                'composer' => 'unopim/shopify-connector',
-                'label'    => 'Shopify Connector',
-                'install'  => 'shopify-package:install',
-            ],
-
-            // 'bagisto' => [
-            //     'composer' => 'unopim/bagisto-connector',
-            //     'label'    => 'Bagisto Connector',
-            //     'install'  => 'bagisto-package:install',
-            // ],
         ],
     ],
 ];

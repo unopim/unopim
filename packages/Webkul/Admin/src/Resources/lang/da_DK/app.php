@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopi-af-:value',
                     'delete'                  => 'Slet',
                     'edit'                    => 'Rediger',
-                    'copy'                    => 'Kopier',
+                    'copy'                    => 'Dupliker',
                     'disable'                 => 'Deaktiver',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Fjern',
                 'save-btn'   => 'Gem Produkt',
                 'title'      => 'Rediger Produkt',
+
+                'product-level' => [
+                    'simple'    => 'Simpelt produkt',
+                    'model'     => 'Produktmodel',
+                    'sub-model' => 'Undermodel',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rodkategorien kan ikke tildeles et produkt.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Produkt oprettet med succes',
             'delete-failed'                   => 'Produkt sletning mislykkedes',
             'delete-success'                  => 'Produkt slettet med succes',
-            'product-copied'                  => 'Produkt kopieret med succes',
+            'product-copied'                  => 'Produktet er duplikeret',
             'saved-inventory-message'         => 'Produkt gemt med succes',
             'update-success'                  => 'Produkt opdateret med succes',
             'unique-validation'               => 'Denne værdi er allerede taget.',
@@ -1274,6 +1281,15 @@ return [
                 'variant-levels'                   => 'Variantniveauer',
                 'variants'                         => 'Varianter',
                 'variant-structure'                => 'Variantstruktur',
+                'product-display'                  => [
+                    'title'                => 'Produktvisning',
+                    'title-attribute'      => 'Titelattribut',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Vises som produkttitel på redigeringssiden. Tom viser SKU.',
+                    'image-attribute'      => 'Hovedbilledattribut',
+                    'first-image'          => 'Første billede i formularen',
+                    'image-attribute-info' => 'Vises ved siden af produkttitlen. Tom bruger det første billede i formularen.',
+                ],
                 'assign-group-btn'                 => 'Tildel Attributgruppe',
                 'assign-group-title'               => 'Tildel Attributgruppe',
                 'back-btn'                         => 'Tilbage',
@@ -2350,6 +2366,7 @@ return [
             're-generate-secret-key-success' => 'API-hjemmelig nøgle regenereret med succes',
             'client-not-found'               => 'Klient ikke fundet',
             'oauth-keys-missing'             => 'API-signeringsnøglerne mangler eller skal udskiftes. Kør "php artisan unopim:passport:keys" for at oprette nye.',
+            'secret-shown-once'              => 'Klienthemmeligheden vises ikke igen, så gem den et sikkert sted nu.',
         ],
         'prompt' => [
             'index' => [
@@ -2724,6 +2741,9 @@ return [
                 'copy-failed'                      => 'Kopiering mislykkedes. Kopier venligst linket manuelt.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Sprog',
+                'scope'               => 'Kanal og sprog',
                 'length-of'           => ':length af',
                 'of'                  => 'af',
                 'per-page'            => 'Pr. side',
