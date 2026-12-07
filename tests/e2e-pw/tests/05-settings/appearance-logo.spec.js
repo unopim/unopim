@@ -178,6 +178,32 @@ test.describe('Appearance — admin logo', { tag: '@global-state' }, () => {
     expect(scanRequests).toHaveLength(0);
   });
 
+  test('keeps the saved logo when its replacement is oversized', async ({ adminPage }) => {
+    await gotoSettings(adminPage);
+    await deleteLogoIfPresent(adminPage);
+    await uploadLogoAndSave(adminPage);
+    await gotoSettings(adminPage);
+
+    const logo = logoImage(adminPage);
+    await expect(logo).toBeVisible({ timeout: 15000 });
+    const savedSrc = await logo.getAttribute('src');
+
+    const replaceInput = adminPage.locator('input[type="file"][name="logo_image[]"]');
+    await replaceInput.setInputFiles({ name: 'large.png', mimeType: 'image/png', buffer: Buffer.alloc(2048 * 1024 + 1) });
+
+    await expect(adminPage.getByText('The uploaded file exceeds the maximum allowed size of 2 MB.')).toBeVisible();
+    await expect.poll(() => replaceInput.evaluate((input) => input.files.length)).toBe(0);
+
+    const response = adminPage.waitForResponse(
+      (res) => res.url().includes('/system.appearance') && res.request().method() === 'POST',
+    );
+    await replaceInput.evaluate((input) => input.form.requestSubmit());
+    expect((await response).status()).toBeLessThan(400);
+
+    await gotoSettings(adminPage);
+    await expect(logoImage(adminPage)).toHaveAttribute('src', savedSrc);
+  });
+
   test('deleting the logo falls back to the default and restores the upload tile', async ({ adminPage }) => {
     await gotoSettings(adminPage);
     await deleteLogoIfPresent(adminPage);

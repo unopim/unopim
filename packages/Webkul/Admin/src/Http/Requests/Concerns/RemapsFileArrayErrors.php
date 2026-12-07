@@ -8,14 +8,14 @@ use Illuminate\Validation\ValidationException;
 trait RemapsFileArrayErrors
 {
     /**
-     * Fields the media component posts as `field[]`, whose errors arrive keyed `field.0`.
+     * Get the fields the media component posts as `field[]`, whose errors arrive keyed `field.0`.
      *
      * @return list<string>
      */
     abstract protected function fileArrayFields(): array;
 
     /**
-     * Moves `field.0` errors to `field`, where the form renders them.
+     * Move `field.0` errors to `field`, where the form renders them.
      *
      * @throws ValidationException
      */

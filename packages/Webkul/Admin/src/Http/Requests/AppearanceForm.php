@@ -81,17 +81,25 @@ class AppearanceForm extends FormRequest
     public function attributes(): array
     {
         return [
-            'logo_image.*' => trans('admin::app.settings.appearance.logo'),
-            'favicon.*'    => trans('admin::app.settings.appearance.favicon'),
+            'logo_image'        => trans('admin::app.settings.appearance.logo'),
+            'logo_image.*'      => trans('admin::app.settings.appearance.logo'),
+            'logo_image_dark'   => trans('admin::app.settings.appearance.dark-logo'),
+            'logo_image_dark.*' => trans('admin::app.settings.appearance.dark-logo'),
+            'favicon'           => trans('admin::app.settings.appearance.favicon'),
+            'favicon.*'         => trans('admin::app.settings.appearance.favicon'),
+            'favicon_dark'      => trans('admin::app.settings.appearance.dark-favicon'),
+            'favicon_dark.*'    => trans('admin::app.settings.appearance.dark-favicon'),
         ];
     }
 
     /**
+     * Get the fields the media component posts as arrays.
+     *
      * @return list<string>
      */
     protected function fileArrayFields(): array
     {
-        return ['logo_image', 'favicon'];
+        return ['logo_image', 'logo_image_dark', 'favicon', 'favicon_dark'];
     }
 
     /**

@@ -127,6 +127,8 @@ class UserForm extends FormRequest
     }
 
     /**
+     * Get the fields the media component posts as arrays.
+     *
      * @return list<string>
      */
     protected function fileArrayFields(): array

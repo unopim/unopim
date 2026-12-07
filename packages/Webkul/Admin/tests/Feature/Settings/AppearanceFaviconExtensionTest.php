@@ -73,17 +73,19 @@ it('rejects a favicon whose type is outside the supported list', function () {
         ->toBe($existing);
 });
 
-it('advertises the server size limits to the appearance upload controls', function () {
+it('advertises the server size limits to the appearance upload controls', function (): void {
     $this->loginAsAdmin();
 
     $content = $this->get(route('admin.settings.appearance.index'))->assertOk()->getContent();
 
     expect($content)
         ->toMatch('/<v-media-image\s[^>]*name="logo_image"[^>]*v-bind:max-size="'.AppearanceForm::LOGO_MAX_SIZE.'"/s')
-        ->toMatch('/<v-media-image\s[^>]*name="favicon"[^>]*v-bind:max-size="'.AppearanceForm::FAVICON_MAX_SIZE.'"/s');
+        ->toMatch('/<v-media-image\s[^>]*name="logo_image_dark"[^>]*v-bind:max-size="'.AppearanceForm::LOGO_MAX_SIZE.'"/s')
+        ->toMatch('/<v-media-image\s[^>]*name="favicon"[^>]*v-bind:max-size="'.AppearanceForm::FAVICON_MAX_SIZE.'"/s')
+        ->toMatch('/<v-media-image\s[^>]*name="favicon_dark"[^>]*v-bind:max-size="'.AppearanceForm::FAVICON_MAX_SIZE.'"/s');
 });
 
-it('rejects appearance images larger than the allowed size and shows the error', function (string $field, string $code, int $maxSize, string $label) {
+it('rejects appearance images larger than the allowed size and shows the error', function (string $field, string $code, int $maxSize, string $label): void {
     Storage::fake(config('filesystems.default'));
 
     $this->loginAsAdmin();
@@ -103,6 +105,16 @@ it('rejects appearance images larger than the allowed size and shows the error',
         ])
         ->assertSee(e(json_encode([$field => [trans('validation.max.file', ['attribute' => $label, 'max' => $maxSize])]])), false);
 })->with([
-    'logo'    => ['logo_image', 'general.design.admin_logo.logo_image', AppearanceForm::LOGO_MAX_SIZE, 'Logo'],
-    'favicon' => ['favicon', 'general.design.admin_logo.favicon', AppearanceForm::FAVICON_MAX_SIZE, 'Favicon'],
+    'logo'         => ['logo_image', 'general.design.admin_logo.logo_image', AppearanceForm::LOGO_MAX_SIZE, 'Logo'],
+    'dark logo'    => ['logo_image_dark', 'general.design.admin_logo.logo_image_dark', AppearanceForm::LOGO_MAX_SIZE, 'Dark Mode Logo'],
+    'favicon'      => ['favicon', 'general.design.admin_logo.favicon', AppearanceForm::FAVICON_MAX_SIZE, 'Favicon'],
+    'dark favicon' => ['favicon_dark', 'general.design.admin_logo.favicon_dark', AppearanceForm::FAVICON_MAX_SIZE, 'Dark Mode Favicon'],
 ]);
+
+it('names the field when a scalar upload is too large', function (): void {
+    $this->loginAsAdmin();
+
+    $this->put(route('admin.settings.appearance.update'), [
+        'logo_image_dark' => UploadedFile::fake()->image('large.png', 16, 16)->size(AppearanceForm::LOGO_MAX_SIZE + 1),
+    ])->assertSessionHasErrors(['logo_image_dark' => trans('validation.max.file', ['attribute' => 'Dark Mode Logo', 'max' => AppearanceForm::LOGO_MAX_SIZE])]);
+});
