@@ -6,10 +6,13 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Webkul\Attribute\Contracts\Attribute as AttributeContract;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Core\Helpers\StoredValidationTypes;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
+use Webkul\Core\Rules\ValidRegexPattern;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
@@ -185,9 +188,13 @@ class Importer extends AbstractImporter
 
         $isUpdate = $this->attributeStorage->has($rowData['code']) || in_array($rowData['code'], $this->attributeCodesInBatch);
 
+        $validationIsRegex = ($rowData['validation'] ?? null) === 'regex';
+
         $validator = Validator::make($rowData, [
-            'code' => ['required', 'string', new Code],
-            'type' => [$isUpdate ? 'nullable' : 'required', 'string', 'in:text,textarea,boolean,price,select,multiselect,datetime,date,checkbox,file,image,gallery'],
+            'code'          => ['required', 'string', new Code],
+            'type'          => [$isUpdate ? 'nullable' : 'required', 'string', 'in:text,textarea,boolean,price,select,multiselect,datetime,date,checkbox,file,image,gallery'],
+            'validation'    => ['nullable', 'string', Rule::in(StoredValidationTypes::accepted())],
+            'regex_pattern' => $validationIsRegex ? ['nullable', 'string', new ValidRegexPattern] : ['nullable'],
         ]);
 
         if ($validator->fails()) {
