@@ -14,6 +14,7 @@ use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\AiAgent\Services\ProductImportCsvNormalizer;
 use Webkul\AiAgent\Services\ProductWriterService;
+use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Rules\Sku;
 use Webkul\DataTransfer\Helpers\Import as ImportHelper;
 use Webkul\DataTransfer\Jobs\Import\ImportTrackBatch;
@@ -76,7 +77,7 @@ class ImportProducts implements PimTool
             public function schema(JsonSchema $schema): array
             {
                 return [
-                    'family_code' => $schema->string()->description('Attribute family code to use for new products (default: first available)'),
+                    'family_code' => $schema->string()->description('Attribute family code for rows that have no attribute_family column value (default: first available)'),
                 ];
             }
 
@@ -208,8 +209,8 @@ class ImportProducts implements PimTool
                     ]);
                 }
 
-                $familyAttrs = $this->outer->writerService()->getFamilyAttributesPublic($familyId);
-                $currencies = DB::table('currencies')->where('status', 1)->pluck('code')->toArray() ?: ['USD'];
+                $familyAttrs = $this->outer->attributesOfFamilies($filteredRows, $familyId);
+                $currencies = $this->outer->channelCurrencies($this->context->channel);
 
                 $csv = $this->outer->normalizer()->toCsv(
                     $filteredRows,
@@ -220,6 +221,8 @@ class ImportProducts implements PimTool
                     $this->context->locale,
                 );
 
+                $ignoredColumns = $this->outer->normalizer()->ignoredColumns($filteredRows, $familyAttrs, $currencies);
+
                 $storedFilePath = $this->outer->storeNormalizedCsv($csv);
                 $jobInstance = $this->outer->createJobInstance($storedFilePath, $familyCode, $this->context);
                 $jobTrack = $this->outer->createJobTrack($jobInstance);
@@ -228,13 +231,14 @@ class ImportProducts implements PimTool
 
                 return json_encode([
                     'result' => [
-                        'total_rows'  => count($rows),
-                        'queued_rows' => count($filteredRows),
-                        'skipped'     => count($skippedInvalidSku) + $aclSkipped,
-                        'errors'      => $aclErrors === [] ? null : array_slice($aclErrors, 0, 5),
-                        'tracker_id'  => $jobTrack->id,
-                        'tracker_url' => route('admin.settings.data_transfer.tracker.view', $jobTrack->id),
-                        'message'     => trans('ai-agent::app.common.import-queued', ['count' => count($filteredRows)]),
+                        'total_rows'      => count($rows),
+                        'queued_rows'     => count($filteredRows),
+                        'skipped'         => count($skippedInvalidSku) + $aclSkipped,
+                        'errors'          => $aclErrors === [] ? null : array_slice($aclErrors, 0, 5),
+                        'ignored_columns' => $ignoredColumns === [] ? null : $ignoredColumns,
+                        'tracker_id'      => $jobTrack->id,
+                        'tracker_url'     => route('admin.settings.data_transfer.tracker.view', $jobTrack->id),
+                        'message'         => trans('ai-agent::app.common.import-queued', ['count' => count($filteredRows)]),
                     ],
                 ]);
             }
@@ -459,6 +463,37 @@ class ImportProducts implements PimTool
         });
 
         return ! $fails;
+    }
+
+    /**
+     * Collect the attributes of every family the rows name, plus the default one for rows that name none.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<string, array{type: string, value_per_locale: bool, value_per_channel: bool, attribute_id: int}>
+     */
+    public function attributesOfFamilies(array $rows, int $defaultFamilyId): array
+    {
+        $codes = array_unique(array_filter(array_map(fn (array $row): string => trim((string) ($row['attribute_family'] ?? '')), $rows)));
+
+        $familyIds = $codes === [] ? [] : DB::table('attribute_families')->whereIn('code', $codes)->pluck('id')->all();
+
+        $attributes = [];
+
+        foreach (array_unique([$defaultFamilyId, ...array_map(intval(...), $familyIds)]) as $familyId) {
+            $attributes += $this->writerService->getFamilyAttributesPublic($familyId);
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * Return the currency codes of a channel, the only ones the core importer is sure to accept.
+     *
+     * @return array<int, string>
+     */
+    public function channelCurrencies(string $channelCode): array
+    {
+        return ChannelProxy::query()->where('code', $channelCode)->first()?->currencies->pluck('code')->all() ?? [];
     }
 
     /**

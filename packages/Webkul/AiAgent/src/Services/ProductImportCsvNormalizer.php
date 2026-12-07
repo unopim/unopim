@@ -44,7 +44,10 @@ class ProductImportCsvNormalizer
      *
      * @param  array<int, array<string, mixed>>  $rows  Lowercase-keyed rows, already SKU- and ACL-filtered
      * @param  array<string, array{type: string, value_per_locale: bool, value_per_channel: bool, attribute_id: int}>  $familyAttrs
-     * @param  array<int, string>  $currencies  Active currency codes
+     * @param  array<int, string>  $currencies  Currency codes of the chat channel
+     * @param  string  $familyCode  Used for rows without an `attribute_family`
+     * @param  string  $channel  Used for rows without a `channel`
+     * @param  string  $locale  Used for rows without a `locale`
      */
     public function toCsv(
         array $rows,
@@ -80,6 +83,49 @@ class ProductImportCsvNormalizer
     }
 
     /**
+     * List the columns of the rows that the generated CSV leaves out.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, array{type: string, value_per_locale: bool, value_per_channel: bool, attribute_id: int}>  $familyAttrs
+     * @param  array<int, string>  $currencies
+     * @return array<int, string>
+     */
+    public function ignoredColumns(array $rows, array $familyAttrs, array $currencies): array
+    {
+        $ignored = [];
+
+        $currencies = array_map(strtolower(...), $currencies);
+
+        foreach ($rows as $row) {
+            foreach (array_keys($this->normalizeKeys($row)) as $column) {
+                $column = (string) $column;
+                $code = $this->attributeCode($column, $familyAttrs);
+
+                $isKept = \in_array($column, [...self::STRUCTURAL_COLUMNS, 'categories'], true)
+                    || (isset($familyAttrs[$code]) && ($code === $column || \in_array(substr($column, -4, 3), $currencies, true)));
+
+                if (! $isKept && $column !== '') {
+                    $ignored[$column] = true;
+                }
+            }
+        }
+
+        return array_map(strval(...), array_keys($ignored));
+    }
+
+    /**
+     * Return the attribute code of a column, dropping the currency of a core price column such as `price (usd)`.
+     *
+     * @param  array<string, array{type: string, value_per_locale: bool, value_per_channel: bool, attribute_id: int}>  $familyAttrs
+     */
+    protected function attributeCode(string $column, array $familyAttrs): string
+    {
+        $base = (string) preg_replace('/ \([a-z]{3}\)$/', '', $column);
+
+        return ($familyAttrs[$base]['type'] ?? null) === 'price' ? $base : $column;
+    }
+
+    /**
      * Compute the ordered header: structural columns, then attribute columns
      * present across the rows (price attributes, given plain or per currency
      * as core's `price (USD)`, expanded per currency), then
@@ -100,7 +146,7 @@ class ProductImportCsvNormalizer
 
         foreach ($rows as $row) {
             foreach (array_keys($this->normalizeKeys($row)) as $column) {
-                $column = preg_replace('/ \([a-z]{3}\)$/', '', $column);
+                $column = $this->attributeCode((string) $column, $familyAttrs);
 
                 if ($column === 'categories') {
                     $hasCategories = true;
@@ -166,13 +212,13 @@ class ProductImportCsvNormalizer
             case 'type':
                 return ((string) ($row['type'] ?? '')) ?: ProductType::Simple->value;
             case 'attribute_family':
-                return $familyCode;
+                return trim((string) ($row['attribute_family'] ?? '')) ?: $familyCode;
             case 'parent':
                 return (string) ($row['parent'] ?? '');
             case 'channel':
-                return $channel;
+                return trim((string) ($row['channel'] ?? '')) ?: $channel;
             case 'locale':
-                return $locale;
+                return trim((string) ($row['locale'] ?? '')) ?: $locale;
             case 'status':
                 return $this->formatStatus($row['status'] ?? null);
             case 'categories':
