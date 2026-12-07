@@ -7,6 +7,7 @@ use Mockery;
 use stdClass;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Support\AttributeDeletionGuard;
+use Webkul\Attribute\Support\AttributeValidationRules;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
@@ -31,6 +32,7 @@ function makeImporter(array $overrides = []): array
 
     $attributeStorage->shouldReceive('init')->byDefault();
     $attributeStorage->shouldReceive('load')->byDefault();
+    $attributeStorage->shouldReceive('get')->andReturn(null)->byDefault();
 
     $errorHelper->shouldReceive('addErrorMessage')->byDefault();
     $errorHelper->shouldReceive('addError')->byDefault();
@@ -38,6 +40,7 @@ function makeImporter(array $overrides = []): array
     $errorHelper->shouldReceive('isRowInvalid')->andReturn(false)->byDefault();
 
     Event::forget(AttributeDeletionGuard::EVENT);
+    Event::forget(AttributeValidationRules::EVENT);
 
     $importer = new Importer($batchRepo, $attributeRepo, $attributeStorage, $localeRepo);
     $importer->setErrorHelper($errorHelper);
@@ -113,7 +116,7 @@ describe('validateRow', function () {
         expect($result)->toBeTrue();
     });
 
-    it('skips row when action is DELETE and a deletion guard objects', function () {
+    it('skips row when action is DELETE and a deletion guard objects', function (): void {
         ['importer' => $importer, 'attributeStorage' => $storage, 'errorHelper' => $errorHelper] = makeImporter();
 
         Event::listen(AttributeDeletionGuard::EVENT, fn (object $attribute): ?string => $attribute->code === 'manufacturer'
@@ -555,7 +558,7 @@ describe('importBatch', function () {
         expect($result)->toBeTrue();
     });
 
-    it('does not delete an attribute a deletion guard objects to', function () {
+    it('does not delete an attribute a deletion guard objects to', function (): void {
         ['importer' => $importer, 'batchRepo' => $batchRepo, 'attributeStorage' => $storage, 'attributeRepo' => $repo] = makeImporter();
 
         Event::listen(AttributeDeletionGuard::EVENT, fn (object $attribute): ?string => $attribute->code === 'manufacturer'
