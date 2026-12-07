@@ -123,6 +123,63 @@
                                     :placeholder="trans('admin::app.catalog.families.edit.enter-name')"
                                 />
                             </div>
+
+                            <div
+                                class="relative p-[16px] bg-white dark:bg-cherry-800 rounded-[4px] box-shadow"
+                                data-family-product-display
+                            >
+                                <p class="mb-4 text-base text-gray-800 dark:text-white font-semibold">
+                                    @lang('admin::app.catalog.families.edit.product-display.title')
+                                </p>
+
+                                <x-admin::form.control-group>
+                                    <x-admin::form.control-group.label class="!text-gray-800 dark:!text-white">
+                                        @lang('admin::app.catalog.families.edit.product-display.title-attribute')
+                                    </x-admin::form.control-group.label>
+
+                                    <x-admin::form.control-group.control
+                                        type="select"
+                                        id="title_attribute_id"
+                                        name="title_attribute_id"
+                                        :value="old('title_attribute_id') ?? $attributeFamily['family']->title_attribute_id"
+                                        :options="json_encode($displayAttributeOptions['title'])"
+                                        track-by="id"
+                                        label-by="label"
+                                        :label="trans('admin::app.catalog.families.edit.product-display.title-attribute')"
+                                        :placeholder="trans('admin::app.catalog.families.edit.product-display.use-sku')"
+                                    />
+
+                                    <x-admin::form.control-group.help>
+                                        @lang('admin::app.catalog.families.edit.product-display.title-attribute-info')
+                                    </x-admin::form.control-group.help>
+
+                                    <x-admin::form.control-group.error control-name="title_attribute_id" />
+                                </x-admin::form.control-group>
+
+                                <x-admin::form.control-group class="!mb-0">
+                                    <x-admin::form.control-group.label class="!text-gray-800 dark:!text-white">
+                                        @lang('admin::app.catalog.families.edit.product-display.image-attribute')
+                                    </x-admin::form.control-group.label>
+
+                                    <x-admin::form.control-group.control
+                                        type="select"
+                                        id="image_attribute_id"
+                                        name="image_attribute_id"
+                                        :value="old('image_attribute_id') ?? $attributeFamily['family']->image_attribute_id"
+                                        :options="json_encode($displayAttributeOptions['image'])"
+                                        track-by="id"
+                                        label-by="label"
+                                        :label="trans('admin::app.catalog.families.edit.product-display.image-attribute')"
+                                        :placeholder="trans('admin::app.catalog.families.edit.product-display.first-image')"
+                                    />
+
+                                    <x-admin::form.control-group.help>
+                                        @lang('admin::app.catalog.families.edit.product-display.image-attribute-info')
+                                    </x-admin::form.control-group.help>
+
+                                    <x-admin::form.control-group.error control-name="image_attribute_id" />
+                                </x-admin::form.control-group>
+                            </div>
                         </div>
 
                         {!! view_render_event('unopim.admin.catalog.families.edit.card.accordion.general.after', ['attributeFamily' => $attributeFamily]) !!}

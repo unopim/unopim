@@ -125,6 +125,20 @@ class ModelRecommender
         '/(^|[-_])image([-_]|$)/i',
         '/(^|[-_])image-?\d/i',
         '/(^|[-_])video-?\d/i',
+        '/nano-?banana/i',
+    ];
+
+    /**
+     * Patterns identifying the video generation models among the image-only
+     * ones, which the image tools must never call.
+     *
+     * @var string[]
+     */
+    protected const VIDEO_PATTERNS = [
+        '/(^|[-_])(sora|veo|kling|luma|pika|runway)([-_]|$)/i',
+        '/video/i',
+        '/(^|[-_])wan-?\d/i',
+        '/animate-?diff/i',
     ];
 
     /**
@@ -321,6 +335,30 @@ class ModelRecommender
         $chat = array_filter($textModels, static fn (string $model): bool => ! self::isExcluded($model));
 
         return array_values(array_unique([...$chat, ...$textModels]));
+    }
+
+    /**
+     * The image generation models among $models, newest first by the release
+     * timestamp the provider reports, then by the version in the model name.
+     *
+     * @param  string[]  $models
+     * @param  array<string, int|null>  $released
+     * @return string[]
+     */
+    public static function imageModels(array $models, array $released = []): array
+    {
+        $imageModels = array_values(array_filter(array_map(strval(...), $models), self::isImageModel(...)));
+
+        return self::newestFirst($imageModels, $released);
+    }
+
+    /**
+     * Whether the model generates images, as opposed to text or video.
+     */
+    public static function isImageModel(string $model): bool
+    {
+        return self::isImageOnly($model)
+            && ! array_any(self::VIDEO_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
     }
 
     protected static function isExcluded(string $model): bool

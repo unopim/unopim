@@ -15,6 +15,7 @@
     'instructions'         => '',
     'readOnly'           => false,
     'allowDownload'      => false,
+    'darkSurface'        => false,
 ])
 
 @php
@@ -43,6 +44,7 @@
     v-bind:full-preview="{{ $fullPreview ? 'true' : 'false' }}"
     v-bind:read-only="{{ $readOnly ? 'true' : 'false' }}"
     v-bind:allow-download="{{ $allowDownload ? 'true' : 'false' }}"
+    v-bind:dark-surface="{{ $darkSurface ? 'true' : 'false' }}"
     :accepted-extensions='@json($acceptedExtensions)'
     v-bind:max-size="{{ (int) $maxSize }}"
     :errors="errors"
@@ -69,7 +71,11 @@
                 :style="responsive ? { gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))' } : null"
             >
                 {{-- Add Image tile (shared dropzone; ordered last via CSS order) --}}
-                <template v-if="images.length === 0">
+                <div
+                    v-if="images.length === 0"
+                    class="contents"
+                    :class="{ dark: darkSurface }"
+                >
                     <v-media-add-tile
                         v-if="ai.enabled"
                         :trigger-modal="true"
@@ -98,7 +104,7 @@
                         @change="add"
                         @drop="onDrop"
                     ></v-media-add-tile>
-                </template>
+                </div>
 
                 <draggable
                     class="contents"
@@ -122,6 +128,7 @@
                             :max-size="maxSize"
                             :read-only="readOnly"
                             :allow-download="allowDownload"
+                            :dark-surface="darkSurface"
                             @onRemove="remove($event)"
                             @size-exceeded="sizeError = $event ? sizeErrorMessage() : null"
                         >
@@ -457,23 +464,28 @@
 
     <script type="text/x-template" id="v-media-image-item-template">
         <div>
-            <v-media-card
-                :media="image"
-                mode="image"
-                :width="responsive ? null : width"
-                :height="responsive ? '176px' : `calc(${height} + 36px)`"
-                :object-fit="objectFit"
-                :allow-preview="true"
-                :allow-replace="! readOnly"
-                :allow-remove="! readOnly"
-                :allow-download="allowDownload"
-                :show-drag-handle="! readOnly"
-                :show-extension="false"
-                :invalid="isInvalid"
-                @preview="preview"
-                @replace="replace"
-                @remove="remove"
-            ></v-media-card>
+            <div
+                class="contents"
+                :class="{ dark: darkSurface }"
+            >
+                <v-media-card
+                    :media="image"
+                    mode="image"
+                    :width="responsive ? null : width"
+                    :height="responsive ? '176px' : `calc(${height} + 36px)`"
+                    :object-fit="objectFit"
+                    :allow-preview="true"
+                    :allow-replace="! readOnly"
+                    :allow-remove="! readOnly"
+                    :allow-download="allowDownload"
+                    :show-drag-handle="! readOnly"
+                    :show-extension="false"
+                    :invalid="isInvalid || sizeExceeded"
+                    @preview="preview"
+                    @replace="replace"
+                    @remove="remove"
+                ></v-media-card>
+            </div>
 
             <input type="hidden" :name="name" v-if="! readOnly && ! image.is_new && image.value" :value="image.value"/>
             <input
@@ -595,6 +607,11 @@
                     default: false,
                 },
 
+                darkSurface: {
+                    type: Boolean,
+                    default: false,
+                },
+
                 readOnly: {
                     type: Boolean,
                     default: false,
@@ -707,7 +724,17 @@
                     try {
                         this.ai.quality = JSON.parse(newVal)?.value     // Return true if parsing succeeds
                     } catch (e) {}
-                }
+                },
+
+                images: {
+                    deep: true,
+                    handler(images) {
+                        this.$emitter.emit('media-image:change', {
+                            name: this.name,
+                            url: images[0]?.url ?? null,
+                        });
+                    },
+                },
             },
 
             mounted() {
@@ -786,6 +813,8 @@
                         return false;
                     }
 
+                    this.sizeError = null;
+
                     const validFiles = Array.from(files).every(file => this.isFileAccepted(file));
 
                     if (! validFiles) {
@@ -796,8 +825,6 @@
 
                         return false;
                     }
-
-                    this.sizeError = null;
 
                     if (Array.from(files).some(file => this.maxSize && file.size > this.maxSize * 1024)) {
                         this.sizeError = this.sizeErrorMessage();
@@ -828,7 +855,7 @@
                 },
 
                 sizeErrorMessage() {
-                    const max = this.maxSize >= 1024 ? `${this.maxSize / 1024} MB` : `${this.maxSize} KB`;
+                    const max = this.maxSize % 1024 === 0 ? `${this.maxSize / 1024} MB` : `${this.maxSize} KB`;
 
                     return @json(trans('admin::app.common.file-size-exceeds')).replace(':max', max);
                 },
@@ -1081,9 +1108,15 @@
         app.component('v-media-image-item', {
             template: '#v-media-image-item-template',
 
-            props: ['index', 'image', 'name', 'width', 'height', 'objectFit', 'responsive', 'fullPreview', 'acceptedExtensions', 'maxSize', 'readOnly', 'allowDownload'],
+            props: ['index', 'image', 'name', 'width', 'height', 'objectFit', 'responsive', 'fullPreview', 'acceptedExtensions', 'maxSize', 'readOnly', 'allowDownload', 'darkSurface'],
 
             emits: ['onRemove', 'size-exceeded'],
+
+            data() {
+                return {
+                    sizeExceeded: false,
+                };
+            },
 
             computed: {
                 acceptAttribute() {
@@ -1160,20 +1193,24 @@
                             message: @json(trans('admin::app.components.media.images.not-allowed-error'))
                         });
 
+                        this.setSizeExceeded(false);
+
+                        this.discardRejectedFile(imageInput);
+
                         return;
                     }
 
-                    const exceedsMaxSize = !! this.maxSize && imageInput.files[0].size > this.maxSize * 1024;
+                    this.setSizeExceeded(!! this.maxSize && imageInput.files[0].size > this.maxSize * 1024);
 
-                    this.$emit('size-exceeded', exceedsMaxSize);
-
-                    if (exceedsMaxSize) {
+                    if (this.sizeExceeded) {
                         this.discardRejectedFile(imageInput);
 
                         return;
                     }
 
                     if (! await this.scanFile(imageInput.files[0])) {
+                        this.discardRejectedFile(imageInput);
+
                         return;
                     }
 
@@ -1207,6 +1244,12 @@
 
                 closeFullPreview() {
                     this.$refs.imagePreviewModalFull.close();
+                },
+
+                setSizeExceeded(exceeded) {
+                    this.sizeExceeded = exceeded;
+
+                    this.$emit('size-exceeded', exceeded);
                 },
 
                 discardRejectedFile(imageInput) {
