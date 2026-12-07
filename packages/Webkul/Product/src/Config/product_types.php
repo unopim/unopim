@@ -14,10 +14,11 @@ return [
     ],
 
     ProductType::Configurable->value => [
-        'key'   => ProductType::Configurable->value,
-        'name'  => 'product::app.type.configurable',
-        'class' => Configurable::class,
-        'sort'  => 2,
+        'key'              => ProductType::Configurable->value,
+        'name'             => 'product::app.type.configurable',
+        'class'            => Configurable::class,
+        'sort'             => 2,
+        'identifier_label' => 'product::app.identifier.code',
     ],
 
     ProductType::VariantGroup->value => [

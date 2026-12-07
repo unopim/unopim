@@ -448,15 +448,21 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
      */
     public function prepareActions()
     {
+        $scope = array_filter([
+            'channel' => core()->getRequestedChannelCode(false),
+            'locale'  => core()->getRequestedLocaleCode('locale', false),
+        ]);
+
         if (bouncer()->hasPermission('catalog.products.edit')) {
             $this->addAction([
                 'index'  => 'edit',
                 'icon'   => 'icon-edit',
                 'title'  => trans('admin::app.catalog.products.index.datagrid.edit'),
                 'method' => 'GET',
-                'url'    => function ($row) {
-                    return route('admin.catalog.products.edit', $row->product_id);
-                },
+                'url'    => fn (object $row): string => route('admin.catalog.products.edit', [
+                    'id' => $row->product_id,
+                    ...$scope,
+                ]),
             ]);
         }
 
@@ -466,9 +472,10 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'icon'   => 'icon-copy',
                 'title'  => trans('admin::app.catalog.products.index.datagrid.copy'),
                 'method' => 'POST',
-                'url'    => function ($row) {
-                    return route('admin.catalog.products.copy', $row->product_id);
-                },
+                'url'    => fn (object $row): string => route('admin.catalog.products.copy', [
+                    'id' => $row->product_id,
+                    ...$scope,
+                ]),
             ]);
         }
 
@@ -478,9 +485,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 'index'  => 'delete',
                 'title'  => trans('admin::app.catalog.products.index.datagrid.delete'),
                 'method' => 'DELETE',
-                'url'    => function ($row) {
-                    return route('admin.catalog.products.delete', $row->product_id);
-                },
+                'url'    => fn (object $row): string => route('admin.catalog.products.delete', $row->product_id),
             ]);
         }
     }
