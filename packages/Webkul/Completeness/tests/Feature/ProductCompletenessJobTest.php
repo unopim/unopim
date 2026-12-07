@@ -1,5 +1,7 @@
 <?php
 
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\Completeness\Jobs\ProductCompletenessJob;
@@ -176,3 +178,53 @@ it('counts a zero attribute value as filled', function (mixed $value) {
     'string zero'  => ['0'],
     'integer zero' => [0],
 ]);
+
+it('stamps score rows and moves updated_at only when the score changes', function (): void {
+    $channel = ChannelProxy::first();
+
+    $attribute = AttributeProxy::factory()->create([
+        'type'              => 'text',
+        'is_required'       => 1,
+        'value_per_channel' => 1,
+        'value_per_locale'  => 0,
+    ]);
+
+    $familyId = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create()->id;
+
+    $product = ProductProxy::factory()->create(['attribute_family_id' => $familyId]);
+
+    CompletenessSettingProxy::factory()->create([
+        'family_id'    => $familyId,
+        'attribute_id' => $attribute->id,
+        'channel_id'   => $channel->id,
+    ]);
+
+    $this->travelTo(now()->subDays(10)->startOfSecond());
+    $firstRun = now();
+
+    ProductCompletenessJob::dispatchSync([$product->id]);
+
+    $row = fn (): ?object => DB::table('product_completeness')
+        ->where('product_id', $product->id)
+        ->where('channel_id', $channel->id)
+        ->first();
+
+    expect($row()->score)->toBe(0)
+        ->and($row()->created_at)->not->toBeNull()
+        ->and(Carbon::parse($row()->updated_at)->equalTo($firstRun))->toBeTrue();
+
+    $this->travelBack();
+
+    ProductCompletenessJob::dispatchSync([$product->id]);
+
+    expect(Carbon::parse($row()->updated_at)->equalTo($firstRun))->toBeTrue();
+
+    $product->values = ['channel_specific' => [$channel->code => [$attribute->code => 'Filled']]];
+    $product->saveQuietly();
+
+    ProductCompletenessJob::dispatchSync([$product->id]);
+
+    expect($row()->score)->toBe(100)
+        ->and(Carbon::parse($row()->updated_at)->isAfter($firstRun->copy()->addDays(9)))->toBeTrue()
+        ->and(Carbon::parse($row()->created_at)->equalTo($firstRun))->toBeTrue();
+});
