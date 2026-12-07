@@ -13,7 +13,7 @@
     :locale-value='@json($localeValue)'
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
-    :model="'{{$model}}'"
+    :model='@json((string) $model)'
 >
 </v-translate-attribute>
 
@@ -257,11 +257,9 @@
                                             <x-admin::form.control-group.error control-name="targetLocale" />
                                         </x-admin::form.control-group>
 
-                                        <p class="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                            <span class="icon-information text-base leading-none"></span>
-
+                                        <x-admin::form.control-group.help>
                                             @lang('admin::app.catalog.products.edit.translate.overwrite-warning')
-                                        </p>
+                                        </x-admin::form.control-group.help>
                                     </div>
 
                                 </template>

@@ -260,8 +260,12 @@
 
                 this.$emitter.on('section-drawer:touch', this._onSectionTouch);
 
+                /**
+                 * Lets content elsewhere on the page dismiss a drawer, e.g. a link inside
+                 * it that jumps to a field on the page behind.
+                 */
                 this._onSectionClose = (id) => {
-                    if (id === this.id && this.isOpen) {
+                    if (id === this.id) {
                         this.close();
                     }
                 };
