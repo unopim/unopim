@@ -354,6 +354,26 @@ class ProductRepository extends Repository
     }
 
     /**
+     * Find the stored row of a product by SKU, exactly or else in another letter case.
+     *
+     * PostgreSQL compares SKUs case-sensitively, unlike MySQL, so two SKUs there can differ only by case. An ambiguous SKU finds nothing.
+     */
+    public function findRowBySku(string $sku): ?object
+    {
+        $query = $this->getModel()->newQuery()->toBase();
+
+        $exact = (clone $query)->where('sku', $sku)->first();
+
+        if ($exact !== null) {
+            return $exact;
+        }
+
+        $matches = $query->whereLike('sku', addcslashes($sku, '%_\\'))->limit(2)->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
+    }
+
+    /**
      * SKUs starting with the prefix, case-insensitively, in id order.
      *
      * @return Collection<int, string>

@@ -3,20 +3,31 @@
 namespace Webkul\AiAgent\Chat\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Facades\DB;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
+use Webkul\Product\Repositories\ProductRepository;
 
 class VerifyProduct implements PimTool
 {
+    public function __construct(
+        protected ProductRepository $productRepository,
+    ) {}
+
     public function register(ChatContext $context): Tool
     {
-        return new class($context) extends ContextualTool
+        return new class($context, $this->productRepository) extends ContextualTool
         {
             use ChecksPermission;
+
+            public function __construct(
+                ChatContext $context,
+                protected ProductRepository $productRepository,
+            ) {
+                parent::__construct($context);
+            }
 
             public function name(): string
             {
@@ -43,7 +54,7 @@ class VerifyProduct implements PimTool
 
                 $sku = $request->string('sku')->toString();
 
-                $product = DB::table('products')->where('sku', $sku)->first();
+                $product = $this->productRepository->findRowBySku($sku);
 
                 if (! $product) {
                     return json_encode(['error' => "Product not found: {$sku}"]);

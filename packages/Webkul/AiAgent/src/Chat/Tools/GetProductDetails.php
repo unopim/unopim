@@ -9,14 +9,26 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
+use Webkul\Product\Repositories\ProductRepository;
 
 class GetProductDetails implements PimTool
 {
+    public function __construct(
+        protected ProductRepository $productRepository,
+    ) {}
+
     public function register(ChatContext $context): Tool
     {
-        return new class($context) extends ContextualTool
+        return new class($context, $this->productRepository) extends ContextualTool
         {
             use ChecksPermission;
+
+            public function __construct(
+                ChatContext $context,
+                protected ProductRepository $productRepository,
+            ) {
+                parent::__construct($context);
+            }
 
             public function name(): string
             {
@@ -48,7 +60,7 @@ class GetProductDetails implements PimTool
                 $product = null;
 
                 if ($sku) {
-                    $product = DB::table('products')->where('sku', $sku)->first();
+                    $product = $this->productRepository->findRowBySku($sku);
                 } elseif ($productId) {
                     $product = DB::table('products')->where('id', $productId)->first();
                 }

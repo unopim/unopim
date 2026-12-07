@@ -3,7 +3,6 @@
 namespace Webkul\AiAgent\Chat\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Facades\DB;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -19,18 +18,20 @@ class GenerateContent implements PimTool
 {
     public function __construct(
         protected EnrichmentService $enrichmentService,
+        protected ProductRepository $productRepository,
     ) {}
 
     public function register(ChatContext $context): Tool
     {
-        $enrichmentService = $this->enrichmentService;
-
-        return new class($context, $enrichmentService) extends ContextualTool
+        return new class($context, $this->enrichmentService, $this->productRepository) extends ContextualTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected EnrichmentService $enrichmentService)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected EnrichmentService $enrichmentService,
+                protected ProductRepository $productRepository,
+            ) {
                 parent::__construct($context);
             }
 
@@ -61,7 +62,7 @@ class GenerateContent implements PimTool
                 $sku = $request->string('sku')->toString();
                 $instruction = $request->string('instruction')->toString() ?: null;
 
-                $product = DB::table('products')->where('sku', $sku)->first();
+                $product = $this->productRepository->findRowBySku($sku);
 
                 if (! $product) {
                     return json_encode(['error' => "Product not found: {$sku}"]);
@@ -106,13 +107,12 @@ class GenerateContent implements PimTool
                         $productValues['channel_locale_specific'][$this->context->channel][$this->context->locale][$key] = $value;
                     }
 
-                    $repo = resolve(ProductRepository::class);
-                    $repo->updateWithValues(['values' => $productValues], $product->id);
+                    $this->productRepository->updateWithValues(['values' => $productValues], $product->id);
 
                     return json_encode([
                         'result' => [
                             'generated' => array_keys($generated),
-                            'sku'       => $sku,
+                            'sku'       => $product->sku,
                             'content'   => $generated,
                         ],
                         'product_url' => route('admin.catalog.products.edit', $product->id),
