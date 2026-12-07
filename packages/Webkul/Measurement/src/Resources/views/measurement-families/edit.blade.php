@@ -546,10 +546,7 @@
                                     return;
                                 }
 
-                                this.$emitter.emit('add-flash', {
-                                    type: 'error',
-                                    message: @json(trans('measurement::app.messages.family.error')),
-                                });
+                                this.$refs.datagrid.get();
                             });
                     },
 

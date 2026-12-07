@@ -144,7 +144,7 @@ class MeasurementUnitsController extends Controller
         $unit = collect($family->units)->firstWhere('code', '===', $code);
 
         if (! $unit) {
-            return $this->unitNotFound();
+            return $this->unitNotFound($familyId);
         }
 
         $isStandard = $family->standard_unit === $code;
@@ -187,7 +187,7 @@ class MeasurementUnitsController extends Controller
         }
 
         if (! $this->familyHasUnit($family, $code)) {
-            return $this->unitNotFound();
+            return $this->unitNotFound($familyId);
         }
 
         request()->validate(
@@ -293,7 +293,7 @@ class MeasurementUnitsController extends Controller
         }
 
         if (! $this->familyHasUnit($family, $code)) {
-            return $this->unitNotFound();
+            return $this->unitNotFound($familyId);
         }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
@@ -324,11 +324,13 @@ class MeasurementUnitsController extends Controller
     }
 
     /**
-     * Answer a request for a unit the family no longer holds.
+     * Answer a request for a unit the family no longer holds: a 404 for JSON callers,
+     * otherwise a redirect to the family's units page with an error flash. The target
+     * is fixed so the request's referer cannot choose it.
      */
-    private function unitNotFound(): JsonResponse|RedirectResponse
+    private function unitNotFound(int $familyId): JsonResponse|RedirectResponse
     {
-        return $this->respondError(trans('measurement::app.messages.unit.units_not_found'), JsonResponse::HTTP_NOT_FOUND);
+        return $this->respondError(trans('measurement::app.messages.unit.units_not_found'), JsonResponse::HTTP_NOT_FOUND, route('admin.measurement.families.units', $familyId));
     }
 
     /**

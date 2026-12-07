@@ -101,6 +101,16 @@ it('returns a not found error when opening a unit deleted in another tab', funct
         ->assertJsonPath('message', trans('measurement::app.messages.unit.units_not_found'));
 });
 
+it('redirects to the units page, not to the referer, when a missing unit is opened outside the modal', function (): void {
+    $unitRoute = ['familyId' => $this->family->id, 'code' => 'QA_STALE_UNIT'];
+
+    $this->deleteJson(route('admin.measurement.families.units.delete', $unitRoute))->assertOk();
+
+    $this->get(route('admin.measurement.families.units.edit', $unitRoute), ['Referer' => 'https://example.com/'])
+        ->assertRedirect(route('admin.measurement.families.units', $this->family->id))
+        ->assertSessionHas('error', trans('measurement::app.messages.unit.units_not_found'));
+});
+
 it('returns a not found error when deleting a unit already deleted in another tab', function (): void {
     $unitRoute = ['familyId' => $this->family->id, 'code' => 'QA_STALE_UNIT'];
 
