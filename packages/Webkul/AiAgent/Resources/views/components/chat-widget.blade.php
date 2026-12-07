@@ -973,7 +973,7 @@ const AGENTIC_PIM_IMAGE_ONLY_PATTERNS = [
     // OpenAI / Azure
     /dall-?e/i, /(^|[-_])gpt-image/i, /chatgpt-image/i, /(^|[-_])sora([-_]|$)/i,
     // Google (Gemini / Vertex)
-    /imagen/i, /(^|[-_])veo([-_]|$)/i,
+    /imagen/i, /(^|[-_])veo([-_]|$)/i, /nano-?banana/i,
     // Stability / Black Forest Labs / Midjourney / Playground
     /stable-?diffusion/i, /(^|[-_])flux([-_]|$)/i, /midjourney/i, /playground-v/i,
     // Ideogram / Recraft / Kling / Luma / Pika / Runway / Hunyuan / CogVideo
