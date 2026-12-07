@@ -621,6 +621,8 @@ class Exporter extends AbstractExporter
         $withAssociations = (bool) ($this->getFilters()['with_associations'] ?? false);
         $renderTemplates = $this->shouldRenderTemplates();
 
+        $this->prepareDerivedValues($productsByIds, $mergedValuesById);
+
         foreach ($productsByIds as $product) {
             $productValues = $mergedValuesById[$product->id] ?? ($product->values ?? []);
 
@@ -721,6 +723,32 @@ class Exporter extends AbstractExporter
             $this->channelsAndLocales,
             $this->selectedAttributeCodes === [] ? null : $this->selectedAttributeCodes,
         );
+    }
+
+    /**
+     * Let the derived value resolver load what the whole batch needs at once.
+     *
+     * @param  iterable<object>  $products
+     * @param  array<int, array<string, mixed>>  $mergedValuesById
+     */
+    protected function prepareDerivedValues(iterable $products, array $mergedValuesById): void
+    {
+        $resolver = $this->derivedValueResolver();
+
+        if (! $resolver->hasDerivedValues()) {
+            return;
+        }
+
+        $contexts = [];
+
+        foreach ($products as $product) {
+            $contexts[] = ProductContext::fromExportRow(
+                ['sku' => $product->sku],
+                $mergedValuesById[$product->id] ?? ($product->values ?? [])
+            );
+        }
+
+        $resolver->prepare($contexts);
     }
 
     /**

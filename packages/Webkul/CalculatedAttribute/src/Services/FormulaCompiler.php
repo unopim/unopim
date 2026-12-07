@@ -89,7 +89,7 @@ class FormulaCompiler
         }
 
         try {
-            $parsed = $this->expressionLanguage->parse($formula, $this->registry->allowedNames());
+            $parsed = $this->expressionLanguage->parse($formula, $this->registry->allowedNamesFor($formula));
         } catch (SyntaxError $error) {
             throw $this->translateSyntaxError($error);
         }

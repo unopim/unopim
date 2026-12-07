@@ -29,4 +29,12 @@ interface CategoryPathProvider
      * @return array<int, string>
      */
     public function labels(array $codes, ?string $locale = null): array;
+
+    /**
+     * Load the given categories and their ancestors ahead of use, so a batch
+     * of products costs a fixed number of queries instead of a few per product.
+     *
+     * @param  array<int, string>  $codes
+     */
+    public function preload(array $codes): void;
 }

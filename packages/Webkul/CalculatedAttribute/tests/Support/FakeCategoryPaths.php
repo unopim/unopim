@@ -87,4 +87,11 @@ class FakeCategoryPaths implements CategoryPathProvider
 
         return $this->tree[$code]['names'][$locale] ?? $code;
     }
+
+    /**
+     * Load nothing; the tree is already in memory.
+     *
+     * @param  array<int, string>  $codes
+     */
+    public function preload(array $codes): void {}
 }

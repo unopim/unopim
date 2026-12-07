@@ -27,6 +27,11 @@ class CategoryPathResolver implements CategoryPathProvider
      *
      * @var array<int, array{code: string, parent_id: int|null, names: array<string, string>}>
      */
+    /**
+     * How many category codes are loaded per query when preloading a batch.
+     */
+    protected const PRELOAD_CHUNK = 1000;
+
     protected array $byId = [];
 
     /**
@@ -120,6 +125,16 @@ class CategoryPathResolver implements CategoryPathProvider
         }
 
         return $labels;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function preload(array $codes): void
+    {
+        foreach (array_chunk(array_values(array_unique($codes)), self::PRELOAD_CHUNK) as $chunk) {
+            $this->load($chunk);
+        }
     }
 
     /**

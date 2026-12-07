@@ -88,6 +88,8 @@ class CalculatedAttributeServiceProvider extends ServiceProvider
 
         $this->app->scoped(CalculatedValueResolver::class);
 
+        $this->app->scoped(CalculatedFieldValues::class);
+
         $this->app->bind(
             DerivedValueResolverContract::class,
             fn (Application $app): CalculatedValueResolver => $app->make(CalculatedValueResolver::class)
