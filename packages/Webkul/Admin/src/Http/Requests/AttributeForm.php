@@ -8,8 +8,9 @@ use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\Attribute\Rules\AttributeTypes;
 use Webkul\Attribute\Rules\NotSupportedAttributes;
 use Webkul\Attribute\Rules\SwatchTypes;
-use Webkul\Attribute\Rules\ValidationTypes;
+use Webkul\Core\Helpers\StoredValidationTypes;
 use Webkul\Core\Rules\Code;
+use Webkul\Core\Rules\ValidRegexPattern;
 
 class AttributeForm extends FormRequest
 {
@@ -19,6 +20,17 @@ class AttributeForm extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Turn what the attribute form submits into what is stored: "none" clears the
+     * validation and the legacy "numeric" becomes "number".
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('validation')) {
+            $this->merge(['validation' => StoredValidationTypes::normalize($this->input('validation'))]);
+        }
     }
 
     /**
@@ -32,7 +44,9 @@ class AttributeForm extends FormRequest
     {
         $id = $this->route('id');
 
-        $validation = ['nullable', Rule::in([...ValidationTypes::VALIDATION_TYPES, 'none'])];
+        $validation = ['nullable', Rule::in(StoredValidationTypes::OFFERED)];
+
+        $regexPattern = $this->input('validation') === 'regex' ? ['nullable', 'string', new ValidRegexPattern] : [];
 
         if ($id) {
             $storedType = AttributeProxy::modelClass()::query()->whereKey($id)->value('type');
@@ -48,6 +62,7 @@ class AttributeForm extends FormRequest
                     ? ['nullable', new SwatchTypes]
                     : ['prohibited'],
                 'validation'  => $validation,
+                ...($regexPattern ? ['regex_pattern' => $regexPattern] : []),
             ];
         }
 
@@ -60,6 +75,7 @@ class AttributeForm extends FormRequest
                 new SwatchTypes,
             ],
             'validation'  => $validation,
+            ...($regexPattern ? ['regex_pattern' => $regexPattern] : []),
         ];
     }
 }
