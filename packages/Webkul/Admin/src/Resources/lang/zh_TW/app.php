@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => '複製自-:value',
                     'delete'                  => '刪除',
                     'edit'                    => '編輯',
-                    'copy'                    => '複製',
+                    'copy'                    => '建立副本',
                     'disable'                 => '禁用',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => '刪除',
                 'save-btn'   => '保存產品',
                 'title'      => '編輯產品',
+
+                'product-level' => [
+                    'simple'    => '簡單產品',
+                    'model'     => '產品模型',
+                    'sub-model' => '子模型',
+                    'variant'   => '變體',
+                ],
                 'categories' => [
                     'title'            => '分類',
                     'root-not-allowed' => '根類別不能指派給產品。',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => '產品創建成功',
             'delete-failed'                   => '刪除產品時出錯',
             'delete-success'                  => '產品已成功刪除',
-            'product-copied'                  => '產品已成功複製',
+            'product-copied'                  => '產品副本已建立',
             'saved-inventory-message'         => '產品已成功保存',
             'update-success'                  => '產品已成功更新',
             'unique-validation'               => '此值已經存在。',
@@ -1274,6 +1281,15 @@ return [
                 'variant-levels'                   => '變體層級',
                 'variants'                         => '變體',
                 'variant-structure'                => '變體結構',
+                'product-display'                  => [
+                    'title'                => '商品顯示',
+                    'title-attribute'      => '標題屬性',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => '在編輯頁面作為商品標題顯示。留空則顯示 SKU。',
+                    'image-attribute'      => '主圖屬性',
+                    'first-image'          => '表單中的第一張圖片',
+                    'image-attribute-info' => '顯示在商品標題旁邊。留空則使用表單中的第一張圖片。',
+                ],
                 'assign-group-btn'                 => '指派屬性組',
                 'assign-group-title'               => '指派屬性組',
                 'back-btn'                         => '返回',
@@ -2352,6 +2368,7 @@ return [
             're-generate-secret-key-success' => 'API秘密密鑰成功重新生成',
             'client-not-found'               => '客戶端未找到',
             'oauth-keys-missing'             => 'API 簽署金鑰遺失或需要更換。請執行「php artisan unopim:passport:keys」來建立新的金鑰。',
+            'secret-shown-once'              => '用戶端密鑰不會再次顯示，請立即妥善保存。',
         ],
         'prompt' => [
             'index' => [
@@ -2727,6 +2744,9 @@ return [
                 'copy-failed'                      => '複製失敗。請手動複製連結。',
             ],
             'toolbar' => [
+                'channel'             => '頻道',
+                'locale'              => '語言',
+                'scope'               => '頻道和語言',
                 'length-of'           => ':length 的',
                 'of'                  => '的',
                 'per-page'            => '每頁',

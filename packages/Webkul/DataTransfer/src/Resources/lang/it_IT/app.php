@@ -315,11 +315,12 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Esecuzione del lavoro iniziata',
-        'completed'       => 'Esecuzione del lavoro completata',
-        'stalled'         => 'Il processo non ha risposto per più di :minutes minuti ed è stato contrassegnato come fallito. Il worker che lo eseguiva è stato probabilmente terminato.',
-        'reaped'          => 'Contrassegnati :count processi bloccati come falliti.',
-        'stopped'         => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
-        'module-disabled' => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
+        'started'               => 'Esecuzione del lavoro iniziata',
+        'completed'             => 'Esecuzione del lavoro completata',
+        'stalled'               => 'Il processo non ha risposto per più di :minutes minuti ed è stato contrassegnato come fallito. Il worker che lo eseguiva è stato probabilmente terminato.',
+        'reaped'                => 'Contrassegnati :count processi bloccati come falliti.',
+        'stopped'               => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
+        'trailing-rows-ignored' => 'Le righe a partire dalla riga :row non hanno alcun valore nelle colonne :columns e sono state ignorate.',
+        'module-disabled'       => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
     ],
 ];

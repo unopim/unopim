@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => ':type 类型的产品无法复制',
     ],
 
+    'identifier' => [
+        'code' => '编码',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => '可配置',
         'simple'        => '简单',

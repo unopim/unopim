@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => 'copia-:value',
                     'delete'                  => 'Excluir',
                     'edit'                    => 'Editar',
-                    'copy'                    => 'Copiar',
+                    'copy'                    => 'Duplicar',
                     'disable'                 => 'Desativar',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Remover',
                 'save-btn'   => 'Salvar produto',
                 'title'      => 'Editar produto',
+
+                'product-level' => [
+                    'simple'    => 'Produto simples',
+                    'model'     => 'Modelo de produto',
+                    'sub-model' => 'Submodelo',
+                    'variant'   => 'Variante',
+                ],
                 'categories' => [
                     'title'            => 'Categorias',
                     'root-not-allowed' => 'A categoria raiz não pode ser atribuída a um produto.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => 'Produto criado com sucesso',
             'delete-failed'                   => 'Falha ao excluir o produto',
             'delete-success'                  => 'Produto excluído com sucesso',
-            'product-copied'                  => 'Produto copiado com sucesso',
+            'product-copied'                  => 'Produto duplicado com sucesso',
             'saved-inventory-message'         => 'Produto salvo com sucesso',
             'update-success'                  => 'Produto atualizado com sucesso',
             'unique-validation'               => 'Este valor já está em uso.',
@@ -1275,6 +1282,15 @@ return [
                 'variant-levels'                   => 'Níveis de variante',
                 'variants'                         => 'Variantes',
                 'variant-structure'                => 'Estrutura de variantes',
+                'product-display'                  => [
+                    'title'                => 'Apresentação do produto',
+                    'title-attribute'      => 'Atributo de título',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Apresentado como título do produto na página de edição. Vazio mostra o SKU.',
+                    'image-attribute'      => 'Atributo de imagem principal',
+                    'first-image'          => 'Primeira imagem do formulário',
+                    'image-attribute-info' => 'Apresentado ao lado do título do produto. Vazio usa a primeira imagem do formulário.',
+                ],
                 'assign-group-btn'                 => 'Atribuir grupo de atributos',
                 'assign-group-title'               => 'Atribuir grupo de atributos',
                 'back-btn'                         => 'Voltar',
@@ -2352,6 +2368,7 @@ return [
             're-generate-secret-key-success' => 'Chave secreta da API regenerada com sucesso',
             'client-not-found'               => 'Cliente não encontrado',
             'oauth-keys-missing'             => 'As chaves de assinatura da API estão em falta ou têm de ser substituídas. Execute "php artisan unopim:passport:keys" para criar novas.',
+            'secret-shown-once'              => 'O segredo do cliente não voltará a ser mostrado, por isso guarde-o já num local seguro.',
         ],
         'prompt' => [
             'index' => [
@@ -2727,6 +2744,9 @@ return [
                 'copy-failed'                      => 'Falha na cópia. Por favor, copie o link manualmente.',
             ],
             'toolbar' => [
+                'channel'             => 'Canal',
+                'locale'              => 'Idioma',
+                'scope'               => 'Canal e idioma',
                 'length-of'           => ':length de',
                 'of'                  => 'de',
                 'per-page'            => 'Por Página',

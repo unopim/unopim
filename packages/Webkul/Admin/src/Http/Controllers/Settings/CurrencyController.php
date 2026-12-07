@@ -201,9 +201,7 @@ class CurrencyController extends Controller
             }
 
             try {
-                $currency->status = $value;
-
-                $currency->save();
+                $this->currencyRepository->update(['status' => $value, 'decimal' => $currency->decimal], $currencyId);
 
                 $counter->succeeded();
             } catch (\Exception $e) {

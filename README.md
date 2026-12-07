@@ -20,6 +20,7 @@
   <a href="https://packagist.org/packages/unopim/unopim"><img src="https://img.shields.io/packagist/dt/unopim/unopim" alt="Downloads"></a>
   <a href="https://hub.docker.com/r/webkul/unopim"><img src="https://img.shields.io/docker/pulls/webkul/unopim?label=docker%20pulls" alt="Docker pulls"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/unopim/unopim" alt="MIT License"></a>
+  <a href="https://insights.linuxfoundation.org/project/unopim-unopim"><img src="https://insights.linuxfoundation.org/api/badge/health-score?project=unopim-unopim" alt="Health score"></a>
 </p>
 
 <p align="center">
@@ -181,20 +182,16 @@ Free, open-source and MIT licensed.
       Upload, preview, tag and organize assets, with AI auto-tagging on upload and bulk assignment to products.
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/unopim/shopify-connector"><img src="https://raw.githubusercontent.com/unopim/temp-media/main/Shopify-Connector/Export%20Product.png" alt="Shopify Connector product export"></a><br>
-      <b><a href="https://github.com/unopim/shopify-connector">Shopify Connector</a></b><br>
-      Sync products, prices, descriptions and images to a Shopify store.
+      <b><a href="https://github.com/unopim/master-data-management">Master Data Management</a></b> <sup>NEW</sup><br>
+      Governed master records, matching, approvals and code lists, alongside the PIM or standalone.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <b><a href="https://github.com/unopim/master-data-management">Master Data Management</a></b> <sup>NEW</sup><br>
-      Governed master records, matching, approvals and code lists, alongside the PIM or standalone.
-    </td>
-    <td width="50%" valign="top">
       <b><a href="https://github.com/unopim/bagisto-connector">Bagisto Connector</a></b><br>
       Sync products, attributes and media to a <a href="https://bagisto.com/">Bagisto</a> store, with customizable mappings.
     </td>
+    <td width="50%" valign="top"></td>
   </tr>
 </table>
 
@@ -202,7 +199,7 @@ Free, open-source and MIT licensed.
 
 | You need | UnoPim gives you |
 | --- | --- |
-| Storefront connectors | Shopify and Bagisto (free), plus [Magento 2, WooCommerce and Shopware 6](https://unopim.com/extensions/) (paid) |
+| Storefront connectors | [Shopify Connector](https://store.webkul.com/unopim-shopify-connector.html) (paid), [Magento 2, WooCommerce and Shopware 6](https://unopim.com/extensions/) (paid), plus Bagisto (free) |
 | ERP integration | [Odoo connector](https://unopim.com/extensions/odoo-pim-integration/) (paid), or the REST API and webhooks |
 | Approval workflows | [Maker Checker Workflow](https://store.webkul.com/unopim-maker-checker-workflow.html) (paid): drafts, side-by-side review and multi-level approval for products and assets |
 | Supplier onboarding | [Supplier Data Portal](https://store.webkul.com/unopim-supplier-data-portal.html) (paid): suppliers sign in to their own portal and submit products for your approval |
