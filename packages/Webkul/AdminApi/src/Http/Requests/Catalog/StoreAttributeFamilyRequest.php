@@ -4,6 +4,7 @@ namespace Webkul\AdminApi\Http\Requests\Catalog;
 
 use Webkul\AdminApi\Http\Requests\ApiFormRequest;
 use Webkul\Core\Rules\Code;
+use Webkul\Product\Rules\FamilyDisplayAttribute;
 
 class StoreAttributeFamilyRequest extends ApiFormRequest
 {
@@ -19,6 +20,8 @@ class StoreAttributeFamilyRequest extends ApiFormRequest
             'attribute_groups'                     => ['sometimes', 'array'],
             'attribute_groups.*.code'              => ['required_with:attribute_groups', 'string'],
             'attribute_groups.*.custom_attributes' => ['sometimes', 'array'],
+            'title_attribute'                      => ['sometimes', 'nullable', 'string', FamilyDisplayAttribute::title('code')],
+            'image_attribute'                      => ['sometimes', 'nullable', 'string', FamilyDisplayAttribute::image('code')],
         ];
     }
 }
