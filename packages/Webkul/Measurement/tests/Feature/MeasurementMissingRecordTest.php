@@ -157,3 +157,38 @@ it('returns a not found error for unit actions on a family deleted in another ta
         ->assertNotFound()
         ->assertJsonPath('message', trans('measurement::app.messages.family.not_found'));
 });
+
+it('still exports the units grid of an existing family', function (): void {
+    $this->get(route('admin.measurement.families.units', ['id' => $this->family->id, 'export' => 1, 'format' => 'csv']), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertOk()
+        ->assertDownload();
+});
+
+it('does not treat a numerically equal code as the unit deleted in another tab', function (): void {
+    $this->family->update([
+        'units' => [
+            ...$this->family->units,
+            [
+                'code'                  => '10',
+                'labels'                => ['en_US' => 'Ten'],
+                'symbol'                => 't',
+                'convert_from_standard' => [['operator' => 'mul', 'value' => '10']],
+            ],
+        ],
+    ]);
+
+    $unitRoute = ['familyId' => $this->family->id, 'code' => '010'];
+
+    $this->getJson(route('admin.measurement.families.units.edit', $unitRoute))->assertNotFound();
+
+    $this->putJson(route('admin.measurement.families.units.update', $unitRoute), [
+        'symbol' => 'x',
+        'labels' => ['en_US' => 'Stale'],
+    ])->assertNotFound();
+
+    $this->deleteJson(route('admin.measurement.families.units.delete', $unitRoute))
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('measurement::app.messages.unit.units_not_found'));
+
+    expect(collect($this->family->fresh()->units)->pluck('code')->all())->toContain('10');
+});

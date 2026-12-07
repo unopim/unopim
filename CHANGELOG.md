@@ -93,6 +93,13 @@
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
 
+## BC Breaks
+
+### Classes
+
+- `Webkul\Measurement\Http\Controllers\MeasurementFamilyController::destroy()` and `massDelete()`, and `MeasurementUnitsController::units()`, `storeUnit()`, `updateUnit()` and `deleteUnit()`, now declare a return type. Upgrade note: a class that overrides one of them without a return type fails with a fatal error. Add `JsonResponse|RedirectResponse` (`View|JsonResponse|RedirectResponse|BinaryFileResponse` for `units()`), or a narrower type.
+- `MeasurementFamilyController::edit()` and `update()`, and `MeasurementUnitsController::editUnit()`, can now also return `JsonResponse` or `RedirectResponse` when the record no longer exists. Upgrade note: an override that returns the parent's result needs its return type widened to match.
+
 # 3.1.3 — September 29th, 2026
 
 ## Improvements

@@ -542,7 +542,14 @@
                             .catch((error) => {
                                 if (error.response?.status === 404) {
                                     window.location.reload();
+
+                                    return;
                                 }
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: @json(trans('measurement::app.messages.family.error')),
+                                });
                             });
                     },
 

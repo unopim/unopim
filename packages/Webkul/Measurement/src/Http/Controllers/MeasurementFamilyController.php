@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\MeasurementFamilyDataGrid;
+use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingFamily;
 use Webkul\Measurement\Http\Requests\MassDeleteMeasurementFamilyRequest;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
@@ -17,6 +18,8 @@ use Webkul\Measurement\Validation\MeasurementFamilyValidator;
 
 class MeasurementFamilyController extends Controller
 {
+    use RespondsToMissingFamily;
+
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -41,8 +44,10 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Store a newly created measurement family.
+     *
+     * @return JsonResponse
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request)
     {
         $request->validate(MeasurementFamilyValidator::storeRules(), MeasurementFamilyValidator::messages());
 
@@ -95,7 +100,7 @@ class MeasurementFamilyController extends Controller
                 ],
             ]);
 
-        } catch (\Exception) {
+        } catch (\Exception $e) {
 
             return response()->json([
                 'error'   => trans('measurement::app.messages.family.error'),
@@ -264,14 +269,5 @@ class MeasurementFamilyController extends Controller
             'success' => true,
             'message' => trans('measurement::app.messages.family.deleted'),
         ]);
-    }
-
-    /**
-     * Answer a request for a family that no longer exists: a 404 for JSON callers,
-     * otherwise a redirect to the families listing with an error flash.
-     */
-    private function familyNotFound(): JsonResponse|RedirectResponse
-    {
-        return $this->respondError(trans('measurement::app.messages.family.not_found'), JsonResponse::HTTP_NOT_FOUND, route('admin.measurement.families.index'));
     }
 }

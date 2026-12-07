@@ -5,9 +5,11 @@ namespace Webkul\Measurement\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\UnitDataGrid;
+use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingFamily;
 use Webkul\Measurement\Models\MeasurementFamily;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
@@ -15,6 +17,8 @@ use Webkul\Measurement\Validation\MeasurementUnitValidator;
 
 class MeasurementUnitsController extends Controller
 {
+    use RespondsToMissingFamily;
+
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -24,7 +28,7 @@ class MeasurementUnitsController extends Controller
     /**
      * Display units for a measurement family (DataGrid or view).
      */
-    public function units(int $id): View|JsonResponse|RedirectResponse
+    public function units(int $id): View|JsonResponse|RedirectResponse|BinaryFileResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
@@ -137,7 +141,7 @@ class MeasurementUnitsController extends Controller
             return $this->familyNotFound();
         }
 
-        $unit = collect($family->units)->firstWhere('code', $code);
+        $unit = collect($family->units)->firstWhere('code', '===', $code);
 
         if (! $unit) {
             return $this->unitNotFound();
@@ -320,15 +324,6 @@ class MeasurementUnitsController extends Controller
     }
 
     /**
-     * Answer a request for a family that no longer exists: a 404 for JSON callers,
-     * otherwise a redirect to the families listing with an error flash.
-     */
-    private function familyNotFound(): JsonResponse|RedirectResponse
-    {
-        return $this->respondError(trans('measurement::app.messages.family.not_found'), JsonResponse::HTTP_NOT_FOUND, route('admin.measurement.families.index'));
-    }
-
-    /**
      * Answer a request for a unit the family no longer holds.
      */
     private function unitNotFound(): JsonResponse|RedirectResponse
@@ -341,6 +336,6 @@ class MeasurementUnitsController extends Controller
      */
     private function familyHasUnit(MeasurementFamily $family, string $code): bool
     {
-        return collect($family->units ?? [])->contains('code', $code);
+        return collect($family->units ?? [])->contains('code', '===', $code);
     }
 }
