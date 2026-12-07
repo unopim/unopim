@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => 'प्रकार :type के उत्पादों की प्रतिलिपि नहीं बनाई जा सकती',
     ],
 
+    'identifier' => [
+        'code' => 'कोड',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => 'कॉन्फ़िगर करने योग्य',
         'simple'        => 'सरल',
