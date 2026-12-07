@@ -36,6 +36,10 @@ it('still creates an attribute for every supported type', function (): void {
             $payload['swatch_type'] = 'text';
         }
 
+        if ($type === 'calculated') {
+            $payload['formula'] = 'upper(sku)';
+        }
+
         postJson(route('admin.catalog.attributes.store'), $payload)->assertStatus(302);
 
         expect(Attribute::where('code', $code)->value('type'))->toBe($type);
