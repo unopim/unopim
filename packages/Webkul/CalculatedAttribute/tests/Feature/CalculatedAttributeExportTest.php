@@ -97,7 +97,7 @@ function calcCategoryFixture(): array
     $locales = Channel::first()?->locales->pluck('code')->all() ?: [config('app.locale')];
 
     $makeNames = fn (string $name): array => [
-        'locale_specific' => collect($locales)->mapWithKeys(fn ($locale) => [$locale => ['name' => $name]])->all(),
+        'locale_specific' => collect($locales)->mapWithKeys(fn (string $locale): array => [$locale => ['name' => $name]])->all(),
     ];
 
     $parent = Category::create(['code' => 'arbeitskleidung_'.Str::random(6), 'parent_id' => $root->id]);
