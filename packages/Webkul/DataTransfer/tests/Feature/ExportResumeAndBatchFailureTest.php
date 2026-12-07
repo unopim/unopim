@@ -321,3 +321,17 @@ it('deletes the buffer when a stalled export is failed', function (): void {
         ->and($jobTrack->fresh()->state)->toBe(Export::STATE_FAILED)
         ->and($jobTrack->fresh()->meta)->not->toHaveKey(JSONFileBuffer::META_KEY);
 });
+
+it('reopens an existing buffer without leaving a stray temp file', function (): void {
+    $buffer = new JSONFileBuffer;
+    $buffer->write(['sku' => 'buffered']);
+
+    $before = glob(sys_get_temp_dir().'/'.JSONFileBuffer::FILE_PREFIX.'*');
+
+    $reopened = JSONFileBuffer::load($buffer->getFilename());
+
+    expect(iterator_to_array($reopened))->toBe([['sku' => 'buffered']])
+        ->and(glob(sys_get_temp_dir().'/'.JSONFileBuffer::FILE_PREFIX.'*'))->toBe($before);
+
+    $reopened->delete();
+});

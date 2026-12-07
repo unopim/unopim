@@ -22,7 +22,7 @@ class JSONFileBuffer implements \Iterator
 
     public function __construct(?string $filename = null)
     {
-        $this->filename = tempnam(sys_get_temp_dir(), $filename);
+        $this->filename = tempnam(sys_get_temp_dir(), $filename ?? self::FILE_PREFIX);
         $this->openFile();
     }
 
@@ -115,7 +115,7 @@ class JSONFileBuffer implements \Iterator
     {
         throw_unless(file_exists($filename), \InvalidArgumentException::class, "File not found: $filename");
 
-        $instance = new self;
+        $instance = (new \ReflectionClass(self::class))->newInstanceWithoutConstructor();
         $instance->filename = $filename;
         $instance->openFile();
 
