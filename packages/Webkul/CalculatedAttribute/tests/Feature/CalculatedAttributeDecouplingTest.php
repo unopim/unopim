@@ -90,7 +90,7 @@ it('renders the product form against the default resolver', function (): void {
     $family = AttributeFamily::factory()->create(['code' => 'fam_'.Str::random(6)]);
 
     $product = Product::create([
-        'sku'                 => 'DEC-'.Str::random(6),
+        'sku'                 => 'dec-'.Str::lower(Str::random(6)),
         'type'                => 'simple',
         'status'              => 1,
         'attribute_family_id' => $family->id,
