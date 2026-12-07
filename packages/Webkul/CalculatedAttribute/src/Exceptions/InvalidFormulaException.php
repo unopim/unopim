@@ -97,6 +97,8 @@ class InvalidFormulaException extends RuntimeException
     }
 
     /**
+     * Get the attribute codes that form the reported cycle, in order.
+     *
      * @return array<int, string>
      */
     public function cycle(): array
