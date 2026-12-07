@@ -423,3 +423,46 @@ it('keeps OCR models out of the recommendation', function () {
     expect(ModelRecommender::recommend(['mistral-ocr-latest', 'mistral-large-latest']))
         ->toBe(['mistral-large-latest']);
 });
+
+it('lists image models newest first by the release timestamp the provider reports', function (): void {
+    expect(ModelRecommender::imageModels(
+        ['gpt-5.4', 'gpt-image-1.5', 'gpt-image-2', 'dall-e-3'],
+        ['gpt-5.4' => 1772000000, 'gpt-image-1.5' => 1765000000, 'gpt-image-2' => 1770000000, 'dall-e-3' => 1698000000],
+    ))->toBe(['gpt-image-2', 'gpt-image-1.5', 'dall-e-3']);
+});
+
+it('ranks image models by the version in the name when the provider reports no release dates', function (): void {
+    expect(ModelRecommender::imageModels(['gemini-2.5-flash-image', 'gemini-3-flash', 'gemini-3.1-flash-image']))
+        ->toBe(['gemini-3.1-flash-image', 'gemini-2.5-flash-image']);
+});
+
+it('recognizes the image models of each provider', function (string $model): void {
+    expect(ModelRecommender::isImageModel($model))->toBeTrue();
+})->with([
+    'gpt-image-2',
+    'chatgpt-image-latest',
+    'dall-e-3',
+    'imagen-4.0-generate-001',
+    'gemini-3.1-flash-image',
+    'gemini-nano-banana-2.1',
+    'grok-imagine-image',
+]);
+
+it('never lists a video or text model as an image model', function (string $model): void {
+    expect(ModelRecommender::isImageModel($model))->toBeFalse()
+        ->and(ModelRecommender::imageModels([$model]))->toBe([]);
+})->with([
+    'sora-2',
+    'sora-2-pro',
+    'veo-3.1-generate-preview',
+    'grok-imagine-video',
+    'hunyuan-video',
+    'wan-2.1',
+    'kling-v2',
+    'gpt-5.4',
+    'gemini-3-flash',
+]);
+
+it('never picks nano banana as a text model', function (): void {
+    expect(ModelRecommender::pickTextModel(['gemini-nano-banana-2.1', 'gemini-3-flash']))->toBe('gemini-3-flash');
+});

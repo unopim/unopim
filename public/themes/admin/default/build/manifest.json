@@ -239,12 +239,12 @@
     "src": "node_modules/@fontsource/inter/files/inter-vietnamese-700-normal.woff2"
   },
   "src/Resources/assets/css/app.css": {
-    "file": "assets/app-DcrrHpkr.css",
+    "file": "assets/app-8G954o8C.css",
     "src": "src/Resources/assets/css/app.css",
     "isEntry": true
   },
   "src/Resources/assets/fonts/unopim-admin.woff": {
-    "file": "assets/unopim-admin-zd0Pb4jf.woff",
+    "file": "assets/unopim-admin-PMBGZts_.woff",
     "src": "src/Resources/assets/fonts/unopim-admin.woff"
   },
   "src/Resources/assets/images/dark_logo.svg": {
@@ -336,7 +336,7 @@
     "src": "src/Resources/assets/images/favicon.svg"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-Bn2NNd85.js",
+    "file": "assets/app-k5_-3jn1.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true,
