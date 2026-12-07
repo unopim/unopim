@@ -230,9 +230,13 @@ it('skips the preload when no formula reads categories', function (): void {
 });
 
 it('answers category paths of a preloaded batch without further queries', function (): void {
-    $codes = Category::query()->whereNotNull('parent_id')->limit(5)->pluck('code')->all();
+    $root = Category::factory()->create(['parent_id' => null]);
+    $branch = Category::factory()->create(['parent_id' => $root->id]);
 
-    expect($codes)->not->toBeEmpty();
+    $codes = collect(range(1, 3))
+        ->map(fn (): string => Category::factory()->create(['parent_id' => $branch->id])->code)
+        ->push($branch->code)
+        ->all();
 
     $resolver = app(CategoryPathResolver::class);
     $resolver->flush();
