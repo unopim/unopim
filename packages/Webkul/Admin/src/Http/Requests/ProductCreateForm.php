@@ -20,7 +20,9 @@ class ProductCreateForm extends FormRequest
      */
     public function authorize(): bool
     {
-        return bouncer()->hasPermission('catalog.products.create');
+        abort_unless(bouncer()->hasPermission('catalog.products.create'), 403, trans('admin::app.common.unauthorized'));
+
+        return true;
     }
 
     /**

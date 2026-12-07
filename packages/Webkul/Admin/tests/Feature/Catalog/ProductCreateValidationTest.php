@@ -3,6 +3,7 @@
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
+use Webkul\User\Http\Middleware\Bouncer;
 
 beforeEach(function (): void {
     $this->loginAsAdmin();
@@ -129,4 +130,32 @@ it('still creates a product from valid data', function (): void {
         'sku'                 => 'valid-create-sku',
         'attribute_family_id' => $this->family->id,
     ]);
+});
+
+it('denies an admin without the create permission and creates nothing', function (): void {
+    $this->loginWithPermissions(permissions: ['catalog', 'catalog.products']);
+
+    $this->postJson(route('admin.catalog.products.store'), [
+        'sku'                 => 'denied-create-sku',
+        'type'                => ProductType::Simple->value,
+        'attribute_family_id' => $this->family->id,
+    ])
+        ->assertForbidden();
+
+    $this->assertDatabaseMissing('products', ['sku' => 'denied-create-sku']);
+});
+
+it('denies in the form request itself with a translated message when the permission middleware is absent', function (): void {
+    $this->loginWithPermissions(permissions: ['catalog', 'catalog.products']);
+
+    $this->withoutMiddleware(Bouncer::class)
+        ->postJson(route('admin.catalog.products.store'), [
+            'sku'                 => 'denied-form-sku',
+            'type'                => ProductType::Simple->value,
+            'attribute_family_id' => $this->family->id,
+        ])
+        ->assertForbidden()
+        ->assertJsonPath('message', trans('admin::app.common.unauthorized'));
+
+    $this->assertDatabaseMissing('products', ['sku' => 'denied-form-sku']);
 });
