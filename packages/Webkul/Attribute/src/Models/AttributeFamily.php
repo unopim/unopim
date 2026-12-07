@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -20,6 +21,8 @@ use Webkul\Product\Models\ProductProxy;
 #[Fillable([
     'code',
     'status',
+    'title_attribute_id',
+    'image_attribute_id',
 ])]
 #[WithoutTimestamps]
 class AttributeFamily extends TranslatableModel implements AttributeFamilyContract, HistoryAuditable
@@ -30,6 +33,11 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     const ALLOWED_VARIANT_OPTION_TYPES = [
         'select',
     ];
+
+    /**
+     * Attribute types a family may show as the product title.
+     */
+    public const array TITLE_ATTRIBUTE_TYPES = ['text'];
 
     public $translatedAttributes = ['name'];
 
@@ -443,6 +451,22 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
             ->where('attributes.value_per_locale', 0)
             ->where('attributes.value_per_channel', 0)
             ->get();
+    }
+
+    /**
+     * Get the attribute shown as the product title on the product edit page.
+     */
+    public function titleAttribute(): BelongsTo
+    {
+        return $this->belongsTo(AttributeProxy::modelClass(), 'title_attribute_id');
+    }
+
+    /**
+     * Get the attribute whose media is shown first beside the product title.
+     */
+    public function imageAttribute(): BelongsTo
+    {
+        return $this->belongsTo(AttributeProxy::modelClass(), 'image_attribute_id');
     }
 
     /**

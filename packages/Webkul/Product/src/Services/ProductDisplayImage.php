@@ -43,7 +43,9 @@ class ProductDisplayImage implements DisplayImageResolver
 
         $types = array_keys($sources);
 
-        $memoKey = 'product_display_image.attributes.'.$product->attribute_family_id.'.'.implode(',', $types);
+        $preferredId = (int) $product->attribute_family->image_attribute_id;
+
+        $memoKey = 'product_display_image.attributes.'.$product->attribute_family_id.'.'.$preferredId.'.'.implode(',', $types);
 
         if ($this->memo->has($memoKey)) {
             return $this->memo->get($memoKey);
@@ -56,7 +58,7 @@ class ProductDisplayImage implements DisplayImageResolver
             ->orderBy('attributes.id')
             ->get()
             ->unique('id')
-            ->sortBy(fn (Attribute $attribute): int => array_search($attribute->type, $types, true))
+            ->sortBy(fn (Attribute $attribute): int => (int) $attribute->id === $preferredId ? -1 : (int) array_search($attribute->type, $types, true))
             ->values();
 
         $this->memo->set($memoKey, $attributes);
@@ -151,6 +153,16 @@ class ProductDisplayImage implements DisplayImageResolver
                 $resolver->preload($attribute, $values);
             }
         }
+    }
+
+    /**
+     * Return the attribute types that can provide a display image, most preferred first.
+     *
+     * @return list<string>
+     */
+    public function types(): array
+    {
+        return array_keys($this->sources());
     }
 
     /**
