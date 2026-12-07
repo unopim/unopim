@@ -4,7 +4,6 @@ namespace Webkul\Core\Listeners;
 
 use Illuminate\Support\Facades\Log;
 use Prettus\Repository\Events\RepositoryEventBase;
-use Prettus\Repository\Helpers\CacheKeys;
 use Prettus\Repository\Listeners\CleanCacheRepository as BaseCleanCacheRepository;
 
 class CleanCacheRepository extends BaseCleanCacheRepository
@@ -14,7 +13,7 @@ class CleanCacheRepository extends BaseCleanCacheRepository
         try {
             $this->repository = $event->getRepository();
 
-            $cleanEnabled = $this->repository->allowedClean();
+            $cleanEnabled = $this->repository->allowedClean() && $this->repository->isCacheEnabled();
 
             if ($cleanEnabled) {
                 $this->model = $event->getModel();
@@ -23,13 +22,7 @@ class CleanCacheRepository extends BaseCleanCacheRepository
                 $className = $this->repository::class;
 
                 if (config("repository.cache.repositories.{$className}.clean.on.{$this->action}", config("repository.cache.clean.on.{$this->action}", true))) {
-                    $cacheKeys = CacheKeys::getKeys($className);
-
-                    if (is_array($cacheKeys)) {
-                        foreach ($cacheKeys as $key) {
-                            $this->cache->forget($key);
-                        }
-                    }
+                    $this->repository->refreshCacheGeneration();
                 }
             }
         } catch (\Exception $e) {
