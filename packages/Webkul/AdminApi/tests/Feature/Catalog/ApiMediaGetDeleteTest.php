@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
@@ -369,6 +370,32 @@ it('stores a swatch upload whose file name contains a comma under a generated na
     expect($swatchValue)->not->toContain(',')
         ->and(Storage::exists($swatchValue))->toBeTrue();
 });
+
+it('keys category media on the stored field code when the request spells it in another letter case', function (): void {
+    $field = CategoryField::factory()->create(['type' => 'image', 'value_per_locale' => 0]);
+    $category = Category::factory()->create();
+
+    $path = $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.category.store'), [
+            'code'           => $category->code,
+            'category_field' => strtoupper($field->code),
+            'file'           => UploadedFile::fake()->image('logo.png'),
+        ])
+        ->assertOk()
+        ->json('data.filePath');
+
+    expect($path)->toStartWith('category/'.$category->id.'/'.$field->code.'/');
+
+    $category->additional_data = ['common' => [$field->code => $path]];
+    $category->save();
+
+    $this->withHeaders($this->headers)
+        ->json('DELETE', route('admin.api.media-files.category.delete', ['code' => $category->code, 'category_field' => strtoupper($field->code)]))
+        ->assertOk();
+
+    Storage::assertMissing($path);
+    expect($category->fresh()->additional_data['common'][$field->code] ?? null)->toBeNull();
+})->skip(fn (): bool => DB::getDriverName() === 'pgsql', 'PostgreSQL compares codes case-sensitively, so the request is refused before anything is stored');
 
 it('keeps both files when a category field gets two uploads with the same name', function (): void {
     $field = CategoryField::factory()->create(['type' => 'image', 'value_per_locale' => 0]);

@@ -25,6 +25,7 @@ use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\AttributeTypes;
+use Webkul\Category\Repositories\CategoryFieldRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Category\Validator\Catalog\CategoryMediaValidator;
 use Webkul\Core\Filesystem\FileStorer;
@@ -71,7 +72,7 @@ class MediaFileController extends ApiController
         }
 
         $attributeValue = $requestData['file'];
-        $attribute = $requestData['attribute'];
+        $attribute = $this->storedAttributeCode($requestData['attribute']);
         $storeOptions = [FileStorer::HASHED_FOLDER_NAME_KEY => true];
 
         try {
@@ -133,7 +134,7 @@ class MediaFileController extends ApiController
         }
 
         $fieldValue = $requestData['file'];
-        $field = $requestData['category_field'];
+        $field = $this->storedCategoryFieldCode($requestData['category_field']);
 
         try {
             if ($fieldValue instanceof UploadedFile) {
@@ -254,7 +255,7 @@ class MediaFileController extends ApiController
             return $this->modelNotFoundResponse(trans('admin::app.catalog.products.product-not-found', ['sku' => $request->input('sku')]));
         }
 
-        [, $values, $path] = $this->resolveProductMediaSlot($product, (string) $request->input('attribute'));
+        [$attribute, $values, $path] = $this->resolveProductMediaSlot($product, (string) $request->input('attribute'));
 
         $stored = $this->splitPaths(Arr::get($values, $path));
         if ($stored === []) {
@@ -262,7 +263,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored, $this->productMediaFolder($product->id, (string) $request->input('attribute')).'/');
+            $this->deleteFiles($stored, $this->productMediaFolder($product->id, $attribute?->code ?? (string) $request->input('attribute')).'/');
             Arr::forget($values, $path);
             $product->values = $values;
             $product->save();
@@ -283,7 +284,7 @@ class MediaFileController extends ApiController
             return $this->modelNotFoundResponse(trans('admin::app.catalog.categories.not-found', ['code' => $request->input('code')]));
         }
 
-        $field = (string) $request->input('category_field');
+        $field = $this->storedCategoryFieldCode((string) $request->input('category_field'));
         $values = $category->additional_data ?? [];
 
         return response()->json([
@@ -301,7 +302,7 @@ class MediaFileController extends ApiController
             return $this->modelNotFoundResponse(trans('admin::app.catalog.categories.not-found', ['code' => $request->input('code')]));
         }
 
-        $field = (string) $request->input('category_field');
+        $field = $this->storedCategoryFieldCode((string) $request->input('category_field'));
         $values = $category->additional_data ?? [];
         $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
         $key = Arr::has($values, "common.$field") ? "common.$field" : "locale_specific.$locale.$field";
@@ -401,6 +402,7 @@ class MediaFileController extends ApiController
      */
     private function productMediaPath(?Attribute $attribute, string $attributeCode): string
     {
+        $attributeCode = $attribute?->code ?? $attributeCode;
         $channel = request()->input('channel') ?: core()->getDefaultChannelCode();
         $locale = request()->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel();
 
@@ -507,6 +509,22 @@ class MediaFileController extends ApiController
             $lockedProduct->values = $values;
             $lockedProduct->save();
         });
+    }
+
+    /**
+     * The attribute code as stored, so a request spelling it in another letter case reaches the same values and folder.
+     */
+    private function storedAttributeCode(string $attributeCode): string
+    {
+        return $this->attributeRepository->findOneByField('code', $attributeCode)?->code ?? $attributeCode;
+    }
+
+    /**
+     * The category field code as stored, so a request spelling it in another letter case reaches the same values and folder.
+     */
+    private function storedCategoryFieldCode(string $fieldCode): string
+    {
+        return app(CategoryFieldRepository::class)->findOneByField('code', $fieldCode)?->code ?? $fieldCode;
     }
 
     /**
