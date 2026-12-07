@@ -705,7 +705,17 @@
                     try {
                         this.ai.quality = JSON.parse(newVal)?.value     // Return true if parsing succeeds
                     } catch (e) {}
-                }
+                },
+
+                images: {
+                    deep: true,
+                    handler(images) {
+                        this.$emitter.emit('media-image:change', {
+                            name: this.name,
+                            url: images[0]?.url ?? null,
+                        });
+                    },
+                },
             },
 
             mounted() {

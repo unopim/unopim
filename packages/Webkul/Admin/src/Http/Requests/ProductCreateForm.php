@@ -44,10 +44,12 @@ class ProductCreateForm extends FormRequest
      */
     public function attributes(): array
     {
+        $type = $this->input('type');
+
         return [
             'type'                => trans('admin::app.catalog.products.index.create.type'),
             'attribute_family_id' => trans('admin::app.catalog.products.index.create.family'),
-            'sku'                 => trans('admin::app.catalog.products.index.create.sku'),
+            'sku'                 => ProductType::identifierLabel(is_string($type) ? $type : null),
         ];
     }
 }
