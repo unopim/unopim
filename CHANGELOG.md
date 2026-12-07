@@ -12,6 +12,7 @@
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
+- `admin.vue_js_select.select.options` and the datagrid column picker (`admin.datagrid.available_columns`) now return an entity's options only to an admin holding a permission for it, such as `catalog.attributes` or `catalog.products` for attributes, and reject unsafe filter columns and operators with a 422. Upgrade note: a package calling either route for admins without one of the permissions in `SelectOptionsForm::ENTITY_PERMISSIONS` now gets a 403.
 
 ## New features
 
