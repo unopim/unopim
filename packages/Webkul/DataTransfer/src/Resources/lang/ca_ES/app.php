@@ -317,11 +317,12 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Inici de l\'execució de la feina',
-        'completed'       => 'Finalització de l\'execució de la feina',
-        'stalled'         => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
-        'reaped'          => 'S\'han marcat :count tasques aturades com a fallides.',
-        'stopped'         => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
-        'module-disabled' => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
+        'started'               => 'Inici de l\'execució de la feina',
+        'completed'             => 'Finalització de l\'execució de la feina',
+        'stalled'               => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
+        'reaped'                => 'S\'han marcat :count tasques aturades com a fallides.',
+        'stopped'               => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
+        'trailing-rows-ignored' => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
+        'module-disabled'       => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
     ],
 ];

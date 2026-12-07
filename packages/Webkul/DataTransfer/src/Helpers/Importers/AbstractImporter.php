@@ -205,7 +205,21 @@ abstract class AbstractImporter
     {
         $this->source = $source;
 
+        if ($source instanceof AbstractSource) {
+            $source->setRequiredColumns($this->requiredColumns());
+        }
+
         return $this;
+    }
+
+    /**
+     * Columns a record fills; trailing rows that leave all of them empty are ignored.
+     *
+     * @return list<string>
+     */
+    protected function requiredColumns(): array
+    {
+        return $this->permanentAttributes ?? [];
     }
 
     /**

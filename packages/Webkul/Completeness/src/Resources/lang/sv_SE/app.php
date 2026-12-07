@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Färger för fullständighetspoäng',
+            'title'           => 'Fullständighet',
             'info'            => 'Ange de poäng där fullständighetsindikatorer blir gröna eller röda.',
             'green-from'      => 'Grön från (%)',
             'green-from-info' => 'Poäng som är lika med eller över detta värde visas i grönt.',

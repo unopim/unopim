@@ -12,6 +12,7 @@ use Laravel\Ai\Image;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
+use Webkul\AiAgent\Chat\Concerns\RequestsImageModel;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Filesystem\FileStorer;
@@ -22,6 +23,8 @@ use Webkul\Product\Repositories\ProductRepository;
 
 class EditImage implements PimTool
 {
+    use RequestsImageModel;
+
     public function register(ChatContext $context): Tool
     {
         $outer = $this;
@@ -87,7 +90,9 @@ class EditImage implements PimTool
                 $resolvedIndex = $sourceResult['index'];
                 $scope = $sourceResult['scope'];
 
-                $aiProvider = AiProvider::from($this->context->platform->provider);
+                $platform = $this->outer->resolveImagePlatform($this->context);
+
+                $aiProvider = AiProvider::from($platform->provider);
 
                 if (! $aiProvider->supportsImages()) {
                     return json_encode([
@@ -96,33 +101,22 @@ class EditImage implements PimTool
                 }
 
                 try {
-                    $configKey = $aiProvider->configKey();
-                    config([
-                        "ai.providers.{$configKey}.key" => $this->context->platform->api_key,
-                    ]);
+                    $imageModel = $this->outer->resolveImageModel($this->context, $platform);
+                } catch (\RuntimeException $e) {
+                    return json_encode(['error' => $e->getMessage()]);
+                }
 
-                    if ($this->context->platform->api_url) {
-                        config(["ai.providers.{$configKey}.url" => $this->context->platform->api_url]);
-                    }
-
-                    $imageModel = $this->outer->resolveImageModel($this->context);
-
-                    $sizeMap = [
-                        '1024x1024' => '1:1',
-                        '1024x1792' => '2:3',
-                        '1792x1024' => '3:2',
-                    ];
-
-                    $response = Image::of($instruction)
-                        ->attachments([
-                            AiImage::fromPath($imagePath),
-                        ])
-                        ->size($sizeMap[$size] ?? '1:1')
-                        ->quality('high')
-                        ->generate(
-                            provider: $aiProvider->toLab(),
-                            model: $imageModel,
-                        );
+                try {
+                    $response = $this->outer->requestImage(
+                        $platform,
+                        $aiProvider,
+                        Image::of($instruction)
+                            ->attachments([
+                                AiImage::fromPath($imagePath),
+                            ]),
+                        $size,
+                        $imageModel,
+                    );
 
                     if (empty($response->images)) {
                         return json_encode(['error' => 'Image editing returned no results.']);
@@ -147,6 +141,7 @@ class EditImage implements PimTool
 
                     $result = [
                         'edited'       => true,
+                        'model'        => $imageModel,
                         'sku'          => $sku,
                         'attribute'    => $resolvedAttribute->code,
                         'instruction'  => $instruction,
@@ -343,58 +338,5 @@ class EditImage implements PimTool
         $repo->updateWithValues(['values' => $values], $product->id);
 
         return ['stored_path' => $storedPath];
-    }
-
-    /**
-     * Resolve an image-editing capable model for the provider.
-     */
-    public function resolveImageModel(ChatContext $context): string
-    {
-        $provider = $context->platform->provider;
-
-        $imageModelPatterns = match ($provider) {
-            'openai' => ['dall-e', 'gpt-image'],
-            'gemini' => ['gemini-2', 'imagen'],
-            'xai'    => ['grok'],
-            default  => [],
-        };
-
-        if ($context->model !== '' && $context->model !== '0') {
-            foreach ($imageModelPatterns as $pattern) {
-                if (stripos($context->model, $pattern) !== false) {
-                    return $context->model;
-                }
-            }
-        }
-
-        $knownImageModels = match ($provider) {
-            'openai' => ['gpt-image-1', 'gpt-image-1-mini', 'gpt-image-1.5', 'dall-e-3', 'dall-e-2'],
-            'gemini' => ['gemini-2.0-flash-preview-image-generation', 'gemini-2.5-flash-image'],
-            'xai'    => ['grok-2-image'],
-            default  => [],
-        };
-
-        $models = $context->platform->model_list ?? [];
-
-        foreach ($knownImageModels as $known) {
-            if (in_array($known, $models, true)) {
-                return $known;
-            }
-        }
-
-        foreach ($models as $model) {
-            foreach ($imageModelPatterns as $pattern) {
-                if (stripos((string) $model, $pattern) !== false) {
-                    return $model;
-                }
-            }
-        }
-
-        return match ($provider) {
-            'openai' => 'gpt-image-1',
-            'gemini' => 'gemini-2.0-flash-preview-image-generation',
-            'xai'    => 'grok-2-image',
-            default  => $context->model,
-        };
     }
 }
