@@ -9,6 +9,9 @@
     # Public uploads must never be interpreted as server-side or active HTML content.
     RewriteRule ^storage/.*\.(php[0-9]?|phtml|pht|phar|html?|shtml|xhtml)$ - [F,L,NC]
 
+    # Block PHP per-directory config from being read over HTTP
+    RewriteRule (^|/)\.user\.ini$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -23,11 +26,6 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
-
-# Block PHP per-directory config from being read over HTTP
-<Files ".user.ini">
-    Require all denied
-</Files>
 
 # Media Files Cache-Control
 <FilesMatch ".(jpg|jpeg|gif|png|svg|swf|webp)$">
