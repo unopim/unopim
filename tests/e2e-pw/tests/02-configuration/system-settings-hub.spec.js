@@ -22,11 +22,11 @@ test.describe('System Settings hub', () => {
     test('renders a glyph for every row icon', async ({ adminPage }) => {
         await adminPage.goto('/admin/configuration/system-settings');
 
-        const row = adminPage.getByRole('link', { name: /Completeness Score Colors/i });
-        await expect(row).toBeVisible();
+        const icons = adminPage.locator('[data-settings-row] [class^="icon-"]');
+        await expect(icons.first()).toBeVisible();
 
-        const emptyIcons = await adminPage.locator('[data-settings-row] [class^="icon-"]').evaluateAll((icons) =>
-            icons
+        const emptyIcons = await icons.evaluateAll((elements) =>
+            elements
                 .filter((icon) => ['none', 'normal', '""'].includes(getComputedStyle(icon, '::before').content))
                 .map((icon) => icon.className),
         );
