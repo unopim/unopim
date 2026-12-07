@@ -219,6 +219,23 @@ class Import
         return $this;
     }
 
+    /**
+     * Note in the job log from which row trailing rows were ignored.
+     */
+    protected function logIgnoredTrailingRows(AbstractSource $source): void
+    {
+        $fromRow = $source->getIgnoredTrailingRowsFrom();
+
+        if ($fromRow === null) {
+            return;
+        }
+
+        $this->getLogger()->warning(trans('data_transfer::app.job.trailing-rows-ignored', [
+            'row'     => $fromRow,
+            'columns' => implode(', ', $source->getRequiredColumns()),
+        ]));
+    }
+
     protected function getHeartbeatTrack(): mixed
     {
         return $this->import ?? null;
@@ -241,7 +258,11 @@ class Import
                     throw new \RuntimeException('The import source file is missing or unreadable, so this job cannot be validated.');
                 }
 
+                $source->setProgressCallback($this->heartbeat(...));
+
                 $this->getTypeImporter()->setSource($source)->validateData();
+
+                $this->logIgnoredTrailingRows($source);
             } else {
                 $this->getTypeImporter()->validateData();
             }

@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Tamlık Puanı Renkleri',
+            'title'           => 'Tamlık',
             'info'            => 'Tamlık göstergelerinin yeşil veya kırmızıya döndüğü puanları belirleyin.',
             'green-from'      => 'Yeşil Başlangıcı (%)',
             'green-from-info' => 'Bu değere eşit veya bundan yüksek puanlar yeşil gösterilir.',
