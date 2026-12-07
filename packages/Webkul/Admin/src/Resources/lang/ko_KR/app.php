@@ -1356,7 +1356,7 @@ return [
             'user-define-error'               => '시스템 속성 가족은 삭제할 수 없습니다.',
             'not-found'                       => '코드 ":code"에 해당하는 속성 그룹을 찾을 수 없습니다.',
             'record-not-found'                => '속성 패밀리를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
-            'variant-structure-not-found'     => '변형 구조를 찾을 수 없습니다.',
+            'variant-structure-not-found'     => '변형 구조를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'can-not-update-variant-options'  => '이 가족에는 이미 제품 변형이 있어 구성 옵션을 업데이트할 수 없습니다.',
             'variant-axis-attribute-required' => '":attributes" 속성은 이 패밀리의 variant 축으로 사용 중이므로 제거할 수 없습니다.',
         ],

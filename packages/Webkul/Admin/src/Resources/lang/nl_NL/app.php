@@ -1356,7 +1356,7 @@ return [
             'user-define-error'               => 'Kan de systeemattribuutset niet verwijderen.',
             'not-found'                       => 'Attribuutset met code ":code" kon niet worden gevonden.',
             'record-not-found'                => 'Attribuutfamilie niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
-            'variant-structure-not-found'     => 'Variantstructuur niet gevonden.',
+            'variant-structure-not-found'     => 'Variantstructuur niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
             'can-not-update-variant-options'  => 'Kan configureerbare opties niet bijwerken, omdat deze attribuutset al variantproducten heeft.',
             'variant-axis-attribute-required' => 'Het attribuut ":attributes" kan niet worden verwijderd omdat het als variantas in deze familie wordt gebruikt.',
         ],

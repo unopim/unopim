@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Du kan inte ta bort en systemattributfamilj.',
             'not-found'                       => 'Attributfamilj med kod ":code" hittades inte.',
             'record-not-found'                => 'Attributfamiljen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
-            'variant-structure-not-found'     => 'Variantstrukturen hittades inte.',
+            'variant-structure-not-found'     => 'Variantstrukturen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
             'can-not-update-variant-options'  => 'Kan inte uppdatera konfigurationsalternativ eftersom denna familj redan har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributet ":attributes" kan inte tas bort eftersom det används som variantaxel i den här familjen.',
         ],

@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'No puede eliminar la familia de atributos del sistema',
             'not-found'                       => 'Familia de atributos con código ":code" No se puede encontrar',
             'record-not-found'                => 'No se ha encontrado la familia de atributos. Es posible que se haya eliminado, vuelva a cargar la página.',
-            'variant-structure-not-found'     => 'No se ha encontrado la estructura de variantes.',
+            'variant-structure-not-found'     => 'No se ha encontrado la estructura de variantes. Es posible que se haya eliminado, vuelva a cargar la página.',
             'can-not-update-variant-options'  => 'No se puede actualizar opciones configurables ya que esta familia ya tiene productos variantes.',
             'variant-axis-attribute-required' => 'No se puede eliminar el atributo ":attributes" porque se usa como eje de variante en esta familia.',
         ],

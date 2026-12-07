@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Tidak dapat menghapus keluarga atribut sistem',
             'not-found'                       => 'Atribut keluarga dengan kode ":code" tidak dapat ditemukan',
             'record-not-found'                => 'Keluarga atribut tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
-            'variant-structure-not-found'     => 'Struktur varian tidak ditemukan.',
+            'variant-structure-not-found'     => 'Struktur varian tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
             'can-not-update-variant-options'  => 'Tidak dapat memperbarui opsi yang dapat dikonfigurasi karena keluarga ini sudah memiliki produk varian.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" tidak dapat dihapus karena digunakan sebagai sumbu varian pada famili ini.',
         ],

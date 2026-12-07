@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Impossible de supprimer la famille d\'attributs système',
             'not-found'                       => 'La famille d\'attributs avec le code ":code" est introuvable',
             'record-not-found'                => 'Famille d\'attributs introuvable. Elle a peut-être été supprimée, veuillez recharger la page.',
-            'variant-structure-not-found'     => 'Structure de variantes introuvable.',
+            'variant-structure-not-found'     => 'Structure de variantes introuvable. Elle a peut-être été supprimée, veuillez recharger la page.',
             'can-not-update-variant-options'  => 'Impossible de mettre à jour les options configurables car cette famille dispose déjà de variations.',
             'variant-axis-attribute-required' => 'L\'attribut ":attributes" ne peut pas être supprimé car il est utilisé comme axe de variante dans cette famille.',
         ],

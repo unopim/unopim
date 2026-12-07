@@ -1356,7 +1356,7 @@ return [
             'user-define-error'               => 'Nie możesz usunąć rodziny atrybutów systemowych.',
             'not-found'                       => 'Rodzina atrybutów o kodzie ":code" nie została znaleziona.',
             'record-not-found'                => 'Nie znaleziono rodziny atrybutów. Mogła zostać usunięta, odśwież stronę.',
-            'variant-structure-not-found'     => 'Nie znaleziono struktury wariantów.',
+            'variant-structure-not-found'     => 'Nie znaleziono struktury wariantów. Mogła zostać usunięta, odśwież stronę.',
             'can-not-update-variant-options'  => 'Nie można zaktualizować opcji konfiguracji, ponieważ ta rodzina ma już warianty produktów.',
             'variant-axis-attribute-required' => 'Atrybutu ":attributes" nie można usunąć, ponieważ jest używany jako oś wariantu w tej rodzinie.',
         ],

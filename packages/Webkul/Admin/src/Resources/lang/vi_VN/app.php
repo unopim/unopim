@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Không thể xóa gia đình thuộc tính hệ thống.',
             'not-found'                       => 'Không tìm thấy gia đình thuộc tính với mã ":code".',
             'record-not-found'                => 'Không tìm thấy họ thuộc tính. Họ thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
-            'variant-structure-not-found'     => 'Không tìm thấy cấu trúc biến thể.',
+            'variant-structure-not-found'     => 'Không tìm thấy cấu trúc biến thể. Cấu trúc có thể đã bị xóa, vui lòng tải lại trang.',
             'can-not-update-variant-options'  => 'Không thể cập nhật tùy chọn cấu hình vì gia đình này đã có sản phẩm biến thể.',
             'variant-axis-attribute-required' => 'Không thể xóa thuộc tính ":attributes" vì nó đang được dùng làm trục biến thể trong nhóm này.',
         ],

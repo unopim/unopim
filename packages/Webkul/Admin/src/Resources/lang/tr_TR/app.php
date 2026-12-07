@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Bir sistem özelliği ailesi silinemez.',
             'not-found'                       => '":code" kodlu özellik ailesi bulunamadı.',
             'record-not-found'                => 'Nitelik ailesi bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
-            'variant-structure-not-found'     => 'Varyant yapısı bulunamadı.',
+            'variant-structure-not-found'     => 'Varyant yapısı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'can-not-update-variant-options'  => 'Bu ailede zaten ürün varyantları olduğu için konfigürasyon seçenekleri güncellenemiyor.',
             'variant-axis-attribute-required' => '":attributes" özelliği bu ailede varyant ekseni olarak kullanıldığı için kaldırılamaz.',
         ],

@@ -1356,7 +1356,7 @@ return [
             'user-define-error'               => 'Nu poți șterge o familie de atribute de sistem.',
             'not-found'                       => 'Familia de atribute cu codul ":code" nu a fost găsită.',
             'record-not-found'                => 'Familia de atribute nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
-            'variant-structure-not-found'     => 'Structura de variante nu a fost găsită.',
+            'variant-structure-not-found'     => 'Structura de variante nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
             'can-not-update-variant-options'  => 'Nu se pot actualiza opțiunile de configurare deoarece această familie are deja variante de produse.',
             'variant-axis-attribute-required' => 'Atributul ":attributes" nu poate fi eliminat deoarece este folosit ca axă de variantă în această familie.',
         ],

@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Ne možete izbrisati sustavsku atributnu obitelj',
             'not-found'                       => 'Atributna obitelj s kodom ":code" nije pronađena',
             'record-not-found'                => 'Obitelj atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
-            'variant-structure-not-found'     => 'Struktura varijanti nije pronađena.',
+            'variant-structure-not-found'     => 'Struktura varijanti nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
             'can-not-update-variant-options'  => 'Ne možete ažurirati opcije konfiguracije jer ova obitelj već ima varijante proizvoda.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" nije moguće ukloniti jer se koristi kao os varijante u ovoj obitelji.',
         ],

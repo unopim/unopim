@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Et voi poistaa järjestelmäattribuuttiperhettä',
             'not-found'                       => 'Attribuuttiperheellä, jonka koodi on ":code", ei löytynyt',
             'record-not-found'                => 'Ominaisuusperhettä ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
-            'variant-structure-not-found'     => 'Varianttirakennetta ei löytynyt.',
+            'variant-structure-not-found'     => 'Varianttirakennetta ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'can-not-update-variant-options'  => 'Ei voida päivittää määritettäväviä vaihtoehtoja, koska tällä perheellä on jo varianttituotteita.',
             'variant-axis-attribute-required' => 'Attribuuttia ":attributes" ei voi poistaa, koska sitä käytetään tämän perheen varianttiakselina.',
         ],

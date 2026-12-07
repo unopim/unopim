@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Hindi mo maaaring tanggalin ang isang pamilya ng mga system attribute.',
             'not-found'                       => 'Hindi natagpuan ang pamilya ng mga katangian na may kodigo ":code".',
             'record-not-found'                => 'Hindi nahanap ang attribute family. Maaaring natanggal na ito, pakireload ang pahina.',
-            'variant-structure-not-found'     => 'Hindi nahanap ang variant structure.',
+            'variant-structure-not-found'     => 'Hindi nahanap ang variant structure. Maaaring natanggal na ito, pakireload ang pahina.',
             'can-not-update-variant-options'  => 'Hindi ma-update ang mga opsyon ng configuration dahil mayroon nang mga produkto ng variant sa pamilya.',
             'variant-axis-attribute-required' => 'Hindi maaaring alisin ang attribute na ":attributes" dahil ginagamit ito bilang variant axis sa family na ito.',
         ],

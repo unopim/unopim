@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'No es pot eliminar la família d\'atributs del sistema',
             'not-found'                       => 'No s\'ha trobat la família d\'atributs amb el codi ":code"',
             'record-not-found'                => 'No s\'ha trobat la família d\'atributs. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
-            'variant-structure-not-found'     => 'No s\'ha trobat l\'estructura de variants.',
+            'variant-structure-not-found'     => 'No s\'ha trobat l\'estructura de variants. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'can-not-update-variant-options'  => 'No es poden actualitzar les opcions configurables ja que aquesta família ja té productes variants.',
             'variant-axis-attribute-required' => 'No es pot eliminar l\'atribut ":attributes" perquè s\'utilitza com a eix de variant en aquesta família.',
         ],

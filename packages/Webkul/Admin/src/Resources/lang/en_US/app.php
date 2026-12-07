@@ -1429,7 +1429,7 @@ return [
             'user-define-error'               => 'Can not delete system Attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
             'record-not-found'                => 'Attribute family not found. It may have been deleted, please reload the page.',
-            'variant-structure-not-found'     => 'Variant structure not found.',
+            'variant-structure-not-found'     => 'Variant structure not found. It may have been deleted, please reload the page.',
             'can-not-update-variant-options'  => 'Can not update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],

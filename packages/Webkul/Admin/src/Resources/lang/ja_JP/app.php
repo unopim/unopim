@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'システム属性ファミリを削除できません',
             'not-found'                       => 'コード ":code" の属性ファミリが見つかりませんでした',
             'record-not-found'                => '属性ファミリーが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
-            'variant-structure-not-found'     => 'バリアント構造が見つかりません。',
+            'variant-structure-not-found'     => 'バリアント構造が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'can-not-update-variant-options'  => 'このファミリにはすでにバリアント製品があるため、構成可能なオプションを更新できません。',
             'variant-axis-attribute-required' => '属性「:attributes」はこのファミリーのバリエーション軸として使用されているため削除できません。',
         ],

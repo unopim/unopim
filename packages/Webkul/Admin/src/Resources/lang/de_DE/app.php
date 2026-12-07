@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Systemattributfamilie kann nicht gelöscht werden',
             'not-found'                       => 'Attributfamilie mit Code „:code“ konnte nicht gefunden werden',
             'record-not-found'                => 'Attributfamilie nicht gefunden. Sie wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
-            'variant-structure-not-found'     => 'Variantenstruktur nicht gefunden.',
+            'variant-structure-not-found'     => 'Variantenstruktur nicht gefunden. Sie wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
             'can-not-update-variant-options'  => 'Konfigurierbare Optionen können nicht aktualisiert werden, da diese Familie bereits Variantenprodukte hat.',
             'variant-axis-attribute-required' => 'Das Attribut ":attributes" kann nicht entfernt werden, da es in dieser Familie als Variantenachse verwendet wird.',
         ],

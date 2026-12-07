@@ -1356,7 +1356,7 @@ return [
             'user-define-error'               => 'Du kan ikke slette en systemattributtfamilie',
             'not-found'                       => 'Attributtfamilie med kode ":code" ble ikke funnet.',
             'record-not-found'                => 'Attributtfamilien ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
-            'variant-structure-not-found'     => 'Variantstrukturen ble ikke funnet.',
+            'variant-structure-not-found'     => 'Variantstrukturen ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
             'can-not-update-variant-options'  => 'Kan ikke oppdatere konfigurasjonsalternativer, fordi denne familien allerede har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributtet ":attributes" kan ikke fjernes fordi det brukes som variantakse i denne familien.',
         ],

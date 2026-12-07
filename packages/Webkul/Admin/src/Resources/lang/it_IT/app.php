@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => 'Non puoi eliminare una famiglia di attributi di sistema',
             'not-found'                       => 'Famiglia di attributi con codice ":code" non trovata',
             'record-not-found'                => 'Famiglia di attributi non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
-            'variant-structure-not-found'     => 'Struttura delle varianti non trovata.',
+            'variant-structure-not-found'     => 'Struttura delle varianti non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
             'can-not-update-variant-options'  => 'Impossibile aggiornare le opzioni di configurazione poiché questa famiglia ha già varianti di prodotto.',
             'variant-axis-attribute-required' => 'L\'attributo ":attributes" non può essere rimosso perché è usato come asse di variante in questa famiglia.',
         ],

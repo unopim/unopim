@@ -1355,7 +1355,7 @@ return [
             'user-define-error'               => '無法刪除系統屬性家族。',
             'not-found'                       => '找不到代碼 ":code" 的屬性家族。',
             'record-not-found'                => '找不到屬性族。它可能已被刪除，請重新載入頁面。',
-            'variant-structure-not-found'     => '找不到變體結構。',
+            'variant-structure-not-found'     => '找不到變體結構。它可能已被刪除，請重新載入頁面。',
             'can-not-update-variant-options'  => '此家族已有產品變體，因此無法更新配置選項。',
             'variant-axis-attribute-required' => '屬性「:attributes」正用作該屬性族的變體軸，無法移除。',
         ],
