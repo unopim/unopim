@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Webkul\Admin\DataGrids\Catalog\AttributeOptionDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -36,15 +37,23 @@ class AttributeOptionController extends Controller
     /**
      * Store a newly created option.
      */
-    public function store(int $attributeId, AttributeOptionForm $request): JsonResponse
+    public function store(int $attributeId, AttributeOptionForm $request): JsonResponse|RedirectResponse
     {
+        $attribute = $this->attributeRepository->find($attributeId);
+
+        if (! $attribute) {
+            return $this->respondError(
+                trans('admin::app.catalog.attributes.record-not-found'),
+                JsonResponse::HTTP_NOT_FOUND,
+                route('admin.catalog.attributes.index')
+            );
+        }
+
         $requestData = $request->input('locales');
 
         $requestData['attribute_id'] = $attributeId;
 
         $requestData['code'] = $request->input('code');
-
-        $attribute = $this->attributeRepository->find($attributeId);
 
         if (in_array($attribute->swatch_type, SwatchTypeEnum::getValues(), true)) {
             $swatchValue = $request->file('swatch_value') ?? $request->input('swatch_value');
@@ -63,7 +72,9 @@ class AttributeOptionController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            return new JsonResponse([
+                'message' => trans('admin::app.components.form.ajax-error'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         Event::dispatch('catalog.attribute.option.create.after', $attribute);

@@ -205,13 +205,14 @@ class AttributeController extends Controller
     /**
      * Remove the specified resources from database. Attributes already deleted elsewhere
      * are skipped; when nothing was deleted and some of the selected attributes no longer
-     * exist the request fails with a not found error.
+     * exist the request fails with a not found error, unless a protected one was selected.
      */
     public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse|RedirectResponse
     {
         $deleted = 0;
         $inUse = 0;
         $missing = 0;
+        $hasProtected = false;
 
         foreach ($massDestroyRequest->selectedIds(AttributeDataGrid::class)->chunk(500) as $chunk) {
             $indices = $chunk->values()->all();
@@ -234,6 +235,8 @@ class AttributeController extends Controller
                 }
 
                 if (! $attribute->canBeDeleted()) {
+                    $hasProtected = true;
+
                     continue;
                 }
 
@@ -265,7 +268,7 @@ class AttributeController extends Controller
             ], $deleted > 0 ? JsonResponse::HTTP_OK : JsonResponse::HTTP_BAD_REQUEST);
         }
 
-        if ($deleted === 0 && $missing > 0) {
+        if ($deleted === 0 && $missing > 0 && ! $hasProtected) {
             return $this->attributeNotFound();
         }
 

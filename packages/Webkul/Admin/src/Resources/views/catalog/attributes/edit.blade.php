@@ -892,8 +892,21 @@
                                 resetForm();
                             })
                             .catch(error => {
-                                if (error.response.status === 422) {
+                                if (error.response?.status === 422) {
                                     this.$refs.modelForm.setErrors(error.response.data.errors);
+
+                                    return;
+                                }
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response?.data?.message || @json(trans('admin::app.components.form.ajax-error')),
+                                });
+
+                                if (error.response?.status === 404) {
+                                    this.$refs.addOptionsRow.toggle();
+
+                                    this.$refs.optionsDataGrid.get();
                                 }
                             });
                     },
