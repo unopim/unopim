@@ -169,26 +169,26 @@ class CategoryFieldController extends Controller
 
     /**
      * Remove the specified resources from database. Protected fields and fields already deleted
-     * elsewhere are skipped and counted; when nothing was deleted it answers 404, unless every
-     * selected field still exists and is protected.
+     * elsewhere are skipped and counted; when nothing was deleted it answers 404, unless a
+     * protected field was selected.
      */
     public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse|RedirectResponse
     {
         $indices = $massDestroyRequest->selectedIds(CategoryFieldDataGrid::class);
         $counter = new MassActionCounter;
-        $missing = false;
+        $hasProtected = false;
 
         foreach ($indices as $index) {
             $category = $this->categoryFieldRepository->find($index);
 
             if (! $category) {
-                $missing = true;
                 $counter->skipped();
 
                 continue;
             }
 
             if (! $category->canBeDeleted()) {
+                $hasProtected = true;
                 $counter->skipped();
 
                 continue;
@@ -202,7 +202,7 @@ class CategoryFieldController extends Controller
             Event::dispatch('catalog.category_field.delete.after', $index);
         }
 
-        if ($counter->succeededCount() === 0 && ($missing || $counter->skippedCount() === 0)) {
+        if ($counter->succeededCount() === 0 && ! $hasProtected) {
             return $this->categoryFieldNotFound();
         }
 
