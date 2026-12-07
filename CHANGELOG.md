@@ -1,3 +1,64 @@
+# Unreleased
+
+## Bug fixes
+
+- Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
+- Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
+- The REST API media endpoints now return 422 for an upload that would take a gallery past `media.gallery.max_files` or `max_total_size_kilobytes`, a `channel` or `locale` that does not exist or a locale the channel does not hold for an attribute stored per channel and locale, an `attribute` that is not an existing image, file or gallery attribute, a category field that is not an image or file field, a product or category upload whose file name contains a comma, a product media request without a `sku`, and a swatch media request without an existing `attribute_code` and option `code` (previously 404).
+- REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
+- Fixed `php artisan db:seed` deleting custom attributes, attribute groups, options, families, categories, channels, locales, currencies and admin users on an existing install, and failing once products existed. It now keeps existing data: it adds back any missing default attributes, attribute groups, options and default family mappings, fills the other tables only when they are empty, and no longer duplicates the Magic AI prompts or recreates measurement families. Use `unopim:install` to reset to defaults.
+- Fixed saving a new export failing with "The File Format field is required" after changing its job type. Filters that the new job type also supports, such as the file format, are now kept.
+- Fixed exports in the XLS format writing an XLSX workbook with an `.xls` name, which Excel opened with a format warning. The file is now a genuine Excel 97-2003 workbook. An XLS export is rejected before any batch runs when it needs more than 65,536 rows, 256 columns or 500,000 cells, the most that can be converted within a queue worker's timeout and memory, and the export is marked as failed with the reason. Larger product exports, such as about 3,300 products with 150 columns in one channel and locale, that previously produced the mislabelled XLSX file must use the XLSX or CSV format.
+- Fixed saving a product with an unchanged status recording a status change in its history on PostgreSQL. `status` is now cast to a boolean on every database, so code comparing it with `=== 1` or `=== 0` should use a truthy check instead.
+- Fixed the Magic AI system prompt form accepting a Max Tokens value outside the 100 to 5000 range its help text gives; the server allowed 1 to 32768. A saved prompt already outside the range keeps its value and is still used as is when generating content, but its Max Tokens must be brought within 100 to 5000 before the prompt can be saved again.
+- Fixed Magic AI offering chat models such as `gpt-4o` as image models, and image edits with `chatgpt-image-latest` or `openai/gpt-image-1` failing with "Unknown parameter: 'response_format'". The image model list now offers only models whose names match a known image model (`dall-e`, `gpt-image` or `image` for OpenAI, `imagen` or `image` for Gemini, `image` or `grok…vision` for xAI), and is empty when none match or the platform cannot be found. A platform on a custom API URL, such as a proxy or gateway, still offers its full model list when no name matches.
+- Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
+- Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
+- Fixed false boolean values in imports; invalid boolean values are now reported.
+- Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
+- Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
+- Fixed the `variant_structure` header being required in product imports.
+- Fixed scoped variant-level values being lost on import.
+- Fixed documents, audio and most image types in an import zip being skipped, so file attributes are imported.
+- Fixed a blank timezone in a user import row overwriting the stored one, and an invalid user timezone breaking dates; it now falls back to the app timezone.
+- Fixed per-attribute allowed file extensions being ignored on upload, so extensions such as zip were always rejected. A blocked-extension list still keeps executable and markup types out.
+- Fixed products and categories upgraded from 2.x failing to save because their stored media paths sat outside `product/<id>/`.
+- Fixed lazily loaded attribute groups on the product edit page rendering and saving under the default channel and locale instead of the selected one.
+- Fixed negative measurement values being rejected, and a comma decimal separator being dropped so `20,5` was saved as `205`.
+- Fixed measurement unit imports matching case-insensitively first, so `MW` became milliwatt and `B` became bit.
+- Fixed catalog grids dropping values that contain a less-than sign, such as `Washer <5mm thick`.
+- Fixed "Select all matching" being lost when a row was unticked or the page changed.
+- Fixed the applied date-range filter pill spanning only half the filter panel.
+- Fixed the REST product delete events receiving the SKU instead of the product id, which made the publication guard check the wrong product.
+- Fixed a REST category PATCH without a `parent` field moving the category to the root.
+- Fixed REST attribute option endpoints returning 500 on malformed payloads, and an option update changing another attribute's option with the same code.
+- Fixed unknown configuration download paths returning 500 instead of 404.
+- Fixed the code generator overwriting the disabled code of an existing attribute or category field option.
+- Fixed generated codes ending in an underscore when the label exceeded 191 characters.
+- Fixed the family form not being marked as changed when attribute groups were reordered.
+- Fixed the category image field tile not lining up with its label.
+- Fixed the dashboard channel readiness widget showing channel codes instead of names.
+- Fixed Magic AI prompt editing not showing attribute suggestions.
+- Fixed AI products created in strict confirm mode being silently lost.
+- Fixed product embeddings storing no attribute family, so similar-product search never found kNN matches. `php artisan ai-agent:embeddings:index` repairs existing documents without re-embedding them.
+- Fixed base64 JPEG images in the AI image agent being treated as missing file paths.
+- Fixed public passports listing every field in the first section and repeating fields in later ones.
+- Fixed replacing a passport document not sealing a new version, so the old file kept being served.
+- Fixed erasing a publication leaving superseded versions readable. A redacted passport now answers `410 Gone`, and tombstones are `private, no-store` and `noindex`.
+- Fixed republishing removing the document index of superseded publication versions.
+- Fixed the installer failing with "Unknown database" when the database did not exist yet.
+- Fixed table prefixes not being quoted, and let several installations share one database with different prefixes. An unattended install without a prefix now needs `--force` to drop tables.
+- Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
+- Fixed re-seeding the demo catalog failing once a publication release existed.
+- Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::assignMediaToProductAttribute()` now takes `Product $product` and `array $filePaths` instead of an untyped product and a comma-joined `string $filePath`, and throws `ValidationException` when a gallery would exceed its limits. Update overrides and callers.
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::getProductMedia()` and `deleteProductMedia()` now take a `ProductMediaRequest`, `getCategoryMedia()` and `deleteCategoryMedia()` a `CategoryMediaRequest`, and `getSwatchMedia()` and `deleteSwatchMedia()` a `SwatchMediaRequest`, instead of no parameters. Update overrides to the new signatures.
+
 # 3.1.4 — November 23rd, 2026
 
 This is a security release. Upgrade promptly and follow the upgrade steps: several actions now require a permission they did not check before, and some Magic AI platform and import settings that were accepted before are now refused.
