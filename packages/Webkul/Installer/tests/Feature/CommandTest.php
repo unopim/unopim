@@ -84,7 +84,7 @@ it('should ask for name if name option is not provided in the command', function
         ->assertExitCode(0);
 });
 
-it('should warn and ask for the name again when the name option is too short or too long', function (string $name, string $message): void {
+it('should warn and ask for the name again when the name option is invalid', function (string $name): void {
     $this->artisan('unopim:user:create', [
         '--name'      => $name,
         '--email'     => 'name.limit.'.uniqid().'@example.com',
@@ -92,23 +92,40 @@ it('should warn and ask for the name again when the name option is too short or 
         '--ui_locale' => 'en_US',
         '--timezone'  => 'UTC',
     ])
-        ->expectsOutputToContain($message)
+        ->expectsOutputToContain(DefaultUser::nameError($name))
         ->expectsQuestion('Set the Name for User', 'Valid Name')
         ->assertExitCode(0);
 })->with([
-    'one character'         => ['A', 'Name too short: 1 character(s), minimum is 2.'],
-    'only spaces'           => ['    ', 'Name too short: 0 character(s), minimum is 2.'],
-    'one char among spaces' => ['  A  ', 'Name too short: 1 character(s), minimum is 2.'],
-    'one over the maximum'  => [fn (): string => str_repeat('a', DefaultUser::NAME_MAX_LENGTH + 1), 'Limit exceeded: name has 101 characters, maximum is 100.'],
+    'one character'         => 'A',
+    'only spaces'           => '    ',
+    'one char among spaces' => '  A  ',
+    'one over the maximum'  => fn (): string => str_repeat('a', AdminCredentialsRequest::NAME_MAX_LENGTH + 1),
 ]);
 
-it('reports how a name breaks the length limits, for the installer prompt too', function (string $name, ?string $message): void {
-    expect(DefaultUser::nameLengthError($name))->toBe($message);
+it('should fail without creating a user when the name option is invalid in non-interactive mode', function (): void {
+    $email = 'name.silent.'.uniqid().'@example.com';
+
+    $this->artisan('unopim:user:create', [
+        '--name'           => 'A',
+        '--email'          => $email,
+        '--password'       => 'securepassword',
+        '--ui_locale'      => 'en_US',
+        '--timezone'       => 'UTC',
+        '--no-interaction' => true,
+    ])->assertFailed();
+
+    expect(Admin::where('email', $email)->exists())->toBeFalse();
+});
+
+it('validates a user name for both command prompts', function (string $name, bool $valid): void {
+    expect(DefaultUser::nameError($name) === null)->toBe($valid);
 })->with([
-    'too short'    => ['A', 'Name too short: 1 character(s), minimum is 2.'],
-    'too long'     => [fn (): string => str_repeat('a', 101), 'Limit exceeded: name has 101 characters, maximum is 100.'],
-    'at the limit' => [fn (): string => str_repeat('a', 100), null],
-    'normal'       => ['Jane Doe', null],
+    'too short'    => ['A', false],
+    'too long'     => [fn (): string => str_repeat('a', 61), false],
+    'markup'       => ['<b>Jane</b>', false],
+    'at the limit' => [fn (): string => str_repeat('a', 60), true],
+    'apostrophe'   => ["O'Brien", true],
+    'normal'       => ['Jane Doe', true],
 ]);
 
 it('should accept names exactly at the minimum and maximum length', function (string $name): void {
@@ -124,8 +141,8 @@ it('should accept names exactly at the minimum and maximum length', function (st
 
     expect(Admin::where('email', $email)->value('name'))->toBe($name);
 })->with([
-    'minimum' => fn (): string => str_repeat('a', DefaultUser::NAME_MIN_LENGTH),
-    'maximum' => fn (): string => str_repeat('a', DefaultUser::NAME_MAX_LENGTH),
+    'minimum' => fn (): string => str_repeat('a', AdminCredentialsRequest::NAME_MIN_LENGTH),
+    'maximum' => fn (): string => str_repeat('a', AdminCredentialsRequest::NAME_MAX_LENGTH),
 ]);
 
 it('should ask for password if password option is not provided in the command', function () {

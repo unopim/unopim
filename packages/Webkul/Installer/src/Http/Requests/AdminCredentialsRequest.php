@@ -23,6 +23,16 @@ use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 abstract class AdminCredentialsRequest extends FormRequest
 {
     /**
+     * Fewest characters a name may have.
+     */
+    public const int NAME_MIN_LENGTH = 2;
+
+    /**
+     * Most characters a name may have.
+     */
+    public const int NAME_MAX_LENGTH = 60;
+
+    /**
      * Maximum password length in bytes accepted by bcrypt.
      */
     public const PASSWORD_MAX_BYTES = 72;
@@ -42,7 +52,7 @@ abstract class AdminCredentialsRequest extends FormRequest
      */
     public static function nameRules(): array
     {
-        return ['required', 'string', new AlphaNumericSpace];
+        return ['bail', 'required', 'string', 'min:'.self::NAME_MIN_LENGTH, 'max:'.self::NAME_MAX_LENGTH, new AlphaNumericSpace];
     }
 
     /**

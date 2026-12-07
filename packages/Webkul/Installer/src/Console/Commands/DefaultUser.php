@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
 
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
@@ -25,16 +27,6 @@ use function Laravel\Prompts\text;
         {--admin : Specify if the user is an admin}')]
 class DefaultUser extends Command
 {
-    /**
-     * Fewest characters a user name may have.
-     */
-    public const NAME_MIN_LENGTH = 2;
-
-    /**
-     * Most characters a user name may have.
-     */
-    public const NAME_MAX_LENGTH = 100;
-
     /**
      * Locales list.
      *
@@ -411,7 +403,11 @@ class DefaultUser extends Command
     {
         $userName = $this->option('name');
 
-        if ($userName && ($error = $this->nameError((string) $userName))) {
+        if ($userName && ($error = static::nameError((string) $userName))) {
+            if (! $this->input->isInteractive()) {
+                $this->fail($error);
+            }
+
             $this->generateWarnings($error);
             $userName = null;
         }
@@ -420,35 +416,18 @@ class DefaultUser extends Command
             label: 'Set the Name for User',
             default: $isAdmin ? 'Admin' : 'User',
             required: true,
-            validate: fn (string $value): ?string => $this->nameError($value)
+            validate: fn (string $value): ?string => static::nameError($value)
         );
     }
 
     /**
-     * Describe why a user name is not acceptable, or null when it is: letters, digits and spaces only,
-     * between the minimum and maximum length once surrounding spaces are ignored.
+     * Get the first validation error for a user name, or null when it is valid.
      */
-    protected function nameError(string $name): ?string
+    public static function nameError(string $name): ?string
     {
-        if (! preg_match('/^[a-zA-Z0-9\s]+$/', $name)) {
-            return 'The name can only accept alphanumeric characters and spaces.';
-        }
+        $validator = Validator::make(['name' => trim($name)], ['name' => AdminCredentialsRequest::nameRules()]);
 
-        return static::nameLengthError($name);
-    }
-
-    /**
-     * Describe how a name breaks the length limits, or null when it fits; shared with the installer prompt.
-     */
-    public static function nameLengthError(string $name): ?string
-    {
-        $length = Str::length(trim($name));
-
-        return match (true) {
-            $length < self::NAME_MIN_LENGTH => 'Name too short: '.$length.' character(s), minimum is '.self::NAME_MIN_LENGTH.'.',
-            $length > self::NAME_MAX_LENGTH => 'Limit exceeded: name has '.$length.' characters, maximum is '.self::NAME_MAX_LENGTH.'.',
-            default                         => null,
-        };
+        return $validator->fails() ? $validator->errors()->first('name') : null;
     }
 
     /**
