@@ -189,12 +189,9 @@
                                     :label="trans('admin::app.catalog.attributes.create.enable-templates')"
                                 />
 
-                                <p
-                                    v-if="! templatesSupported"
-                                    class="mt-1 text-xs text-gray-500 dark:text-gray-400"
-                                >
+                                <x-admin::form.control-group.help v-if="! templatesSupported">
                                     @lang('admin::app.catalog.attributes.create.templates-unsupported')
-                                </p>
+                                </x-admin::form.control-group.help>
 
                                 <x-admin::form.control-group.error control-name="enable_templates" />
                             </x-admin::form.control-group>
