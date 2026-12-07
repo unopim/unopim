@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'La limite de requêtes du fournisseur d\'IA a été atteinte. Veuillez réessayer dans :seconds secondes.',
         'error-overloaded'              => 'Le fournisseur d\'IA est actuellement surchargé. Veuillez réessayer dans quelques instants.',
         'error-request-too-large'       => 'Votre requête est trop volumineuse pour le fournisseur d\'IA. Veuillez raccourcir votre message ou supprimer des pièces jointes et réessayer.',
+        'no-image-model'                => 'La plateforme d\'IA « :platform » n\'a aucun modèle d\'image actuellement proposé par le fournisseur. Ajoutez un modèle d\'image aux modèles de la plateforme.',
         'error-image-input-unsupported' => 'Le modèle sélectionné ne peut pas lire les images. Choisissez un modèle compatible avec les images ou envoyez votre message sans image.',
         'upload-exceeds-server-limit'   => 'Le fichier dépasse la taille autorisée par le serveur (:size par fichier). Envoyez un fichier plus petit ou demandez à votre administrateur d\'augmenter la limite.',
         'unknown-api-error'             => 'Erreur API inconnue',
