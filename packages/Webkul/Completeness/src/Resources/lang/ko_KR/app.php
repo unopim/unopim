@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => '완성도 점수 색상',
+            'title'           => '완전성',
             'info'            => '완성도 표시가 초록색 또는 빨간색으로 바뀌는 점수를 설정합니다.',
             'green-from'      => '초록색 시작 (%)',
             'green-from-info' => '이 값 이상인 점수는 초록색으로 표시됩니다.',

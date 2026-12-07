@@ -322,6 +322,7 @@ return [
         'stalled'                  => 'La tarea dejó de responder por más de :minutes minutos y se marcó como fallida. Es probable que el proceso que la ejecutaba se detuviera.',
         'reaped'                   => 'Se marcaron :count tareas detenidas como fallidas.',
         'stopped'                  => 'La importación se detuvo tras la validación con :count errores. No se importó ninguna fila.',
+        'trailing-rows-ignored'    => 'Las filas a partir de la fila :row no tienen ningún valor en las columnas :columns y fueron ignoradas.',
         'module-disabled'          => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
         'search-index-out-of-sync' => 'No se pudo actualizar el índice de búsqueda para :count productos eliminados. Ejecute la reindexación de productos para quitarlos de la búsqueda.',
     ],

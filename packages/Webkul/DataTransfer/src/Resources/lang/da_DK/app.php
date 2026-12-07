@@ -322,6 +322,7 @@ return [
         'stalled'                  => 'Jobbet holdt op med at svare i mere end :minutes minutter og blev markeret som mislykket. Arbejdsprocessen blev sandsynligvis afbrudt.',
         'reaped'                   => ':count fastlåste job blev markeret som mislykkede.',
         'stopped'                  => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
+        'trailing-rows-ignored'    => 'Rækker fra række :row og frem har ingen værdi i kolonnerne :columns og blev ignoreret.',
         'module-disabled'          => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
         'search-index-out-of-sync' => 'Søgeindekset kunne ikke opdateres for :count slettede produkter. Kør produktgenindekseringen for at fjerne dem fra søgningen.',
     ],

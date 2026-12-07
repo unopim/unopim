@@ -322,6 +322,7 @@ return [
         'stalled'                  => 'Der Auftrag hat länger als :minutes Minuten nicht reagiert und wurde als fehlgeschlagen markiert. Der ausführende Worker wurde vermutlich beendet.',
         'reaped'                   => ':count hängengebliebene Aufträge wurden als fehlgeschlagen markiert.',
         'stopped'                  => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
+        'trailing-rows-ignored'    => 'Zeilen ab Zeile :row haben in keiner der Spalten :columns einen Wert und wurden ignoriert.',
         'module-disabled'          => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
         'search-index-out-of-sync' => 'Der Suchindex konnte für :count gelöschte Produkte nicht aktualisiert werden. Führen Sie die Produkt-Neuindizierung aus, um sie aus der Suche zu entfernen.',
     ],
