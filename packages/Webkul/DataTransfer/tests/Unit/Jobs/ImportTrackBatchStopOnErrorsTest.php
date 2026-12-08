@@ -58,6 +58,18 @@ function makeStopOnErrorsTrack(string $strategy, int $allowedErrors, string $sta
     return $track;
 }
 
+/**
+ * Build the given number of invalid rows, followed by a valid one so the import can still run.
+ *
+ * @return list<array{code: string, status: string}>
+ */
+function makeInvalidRows(int $count): array
+{
+    $rows = array_map(fn (int $row): array => ['code' => "invalid-{$row}", 'status' => 'invalid'], range(1, $count));
+
+    return [...$rows, ['code' => 'valid-one', 'status' => '1']];
+}
+
 it('does not execute pending batches after validation must stop', function (string $strategy, int $allowedErrors, bool $failValidation): void {
     StopOnErrorsTestImporter::$failValidation = $failValidation;
     $track = makeStopOnErrorsTrack($strategy, $allowedErrors);
@@ -151,6 +163,61 @@ it('logs a warning for each row skipped by an import that still completes', func
     'stop-on-errors within allowed errors' => [Import::VALIDATION_STRATEGY_STOP_ON_ERROR, 1],
     'skip-errors'                          => [Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0],
 ]);
+
+it('logs only the first validation errors of an import with many different ones', function (int $extra): void {
+    $errors = ImportTrackBatch::MAX_LOGGED_ERRORS + $extra;
+
+    StopOnErrorsTestImporter::$invalidStatusMessage = 'Invalid status for :code.';
+    StopOnErrorsTestImporter::$rows = makeInvalidRows($errors);
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+    $last = ImportTrackBatch::MAX_LOGGED_ERRORS;
+
+    expect($track->fresh()->state)->toBe(Import::STATE_COMPLETED)
+        ->and($track->fresh()->errors)->toHaveCount($errors)
+        ->and(substr_count($log, 'WARNING: Row(s)'))->toBe($last)
+        ->and($log)->toContain("WARNING: Row(s) {$last}: Invalid status for invalid-{$last}.")
+        ->and($log)->toContain('WARNING: '.trans('data_transfer::app.job.rows-skipped', ['count' => $errors, 'total' => $errors + 1]));
+})->with([
+    'at the limit'   => [0],
+    'over the limit' => [5],
+]);
+
+it('lists only the first rows of a validation error many rows share', function (int $extra, string $suffix): void {
+    $errors = ImportTrackBatch::MAX_LOGGED_ROWS + $extra;
+
+    StopOnErrorsTestImporter::$rows = makeInvalidRows($errors);
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $listed = implode(', ', range(1, ImportTrackBatch::MAX_LOGGED_ROWS));
+
+    expect($track->fresh()->errors)->toBe(['Row(s) '.implode(', ', range(1, $errors)).': Invalid status.'])
+        ->and(File::get(storage_path(JobLogger::getJobLogPath($track->id))))
+        ->toContain("WARNING: Row(s) {$listed}{$suffix}: Invalid status.");
+})->with([
+    'at the limit'   => [0, ''],
+    'over the limit' => [5, ', ... (+5)'],
+]);
+
+it('still logs the exception that failed validation after many row errors', function (): void {
+    StopOnErrorsTestImporter::$failValidation = true;
+    StopOnErrorsTestImporter::$invalidStatusMessage = 'Invalid status for :code.';
+    StopOnErrorsTestImporter::$rows = makeInvalidRows(ImportTrackBatch::MAX_LOGGED_ERRORS + 5);
+    $track = makeStopOnErrorsTrack(Import::VALIDATION_STRATEGY_SKIP_ERRORS, 0);
+
+    (new ImportTrackBatch($track))->handle();
+
+    $log = File::get(storage_path(JobLogger::getJobLogPath($track->id)));
+
+    expect($track->fresh()->state)->toBe(Import::STATE_FAILED)
+        ->and($log)->toContain('ERROR: Validation failed after preparing batches.')
+        ->and(substr_count($log, 'ERROR: Row(s)'))->toBe(ImportTrackBatch::MAX_LOGGED_ERRORS - 1);
+});
 
 it('logs no validation warning when every row is valid', function (): void {
     StopOnErrorsTestImporter::$rows = [['code' => 'valid-only', 'status' => '1']];
