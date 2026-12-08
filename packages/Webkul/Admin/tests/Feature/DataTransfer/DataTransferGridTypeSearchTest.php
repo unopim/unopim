@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Webkul\Core\Models\Locale;
 use Webkul\Core\Tests\Concerns\InteractsWithPlatformModules;
 use Webkul\DataTransfer\Models\JobInstances;
 use Webkul\DataTransfer\Models\JobTrack;
@@ -154,6 +155,22 @@ it('shows the translated title in the data transfer grid type column', function 
         ->firstWhere('id', $this->gridIds[$grid]['category-fields']);
 
     expect($record['entity_type'])->toBe('Category Fields');
+})->with('data transfer grids');
+
+it('searches a data transfer grid by the type title in the locale of the admin', function (string $grid): void {
+    $germanLocale = Locale::query()->where('code', 'de_DE')->first()
+        ?? Locale::factory()->create(['code' => 'de_DE']);
+
+    $this->loginAsAdmin()->update(['ui_locale_id' => $germanLocale->id]);
+
+    expect(dataTransferGridTypesMatching($grid, ['entity_type' => ['Kategoriefelder']]))->toBe(['category-fields'])
+        ->and(dataTransferGridTypesMatching($grid, ['all' => ['kategoriefelder']]))->toBe(['category-fields'])
+        ->and(dataTransferGridTypesMatching($grid, ['entity_type' => ['Category Fields']]))->toBe([]);
+
+    $record = collect(fetchDataTransferGrid($grid, ['entity_type' => ['Kategoriefelder']])['records'])
+        ->firstWhere('id', $this->gridIds[$grid]['category-fields']);
+
+    expect($record['entity_type'])->toBe('Kategoriefelder');
 })->with('data transfer grids');
 
 it('searches the job tracker by the titles of import and export job types', function (): void {
