@@ -16,7 +16,7 @@ const { deleteProductBySku } = require('../../utils/product-helpers');
 
 const GRID_URL = '/admin/catalog/products';
 
-async function fetchGrid(adminPage, { column, order, columns = [] }) {
+async function fetchGrid(adminPage, { column, order, columns = [], sku }) {
   const params = new URLSearchParams();
 
   params.set('sort[column]', column);
@@ -24,6 +24,10 @@ async function fetchGrid(adminPage, { column, order, columns = [] }) {
   params.set('pagination[page]', '1');
   params.set('pagination[per_page]', '50');
   columns.forEach((code) => params.append('managedColumns[]', code));
+
+  if (sku) {
+    params.set('filters[sku][]', sku);
+  }
 
   const response = await adminPage.request.get(`${GRID_URL}?${params.toString()}`, {
     headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
@@ -132,7 +136,7 @@ test.describe('Product DataGrid numeric text attribute sorting', () => {
           const expected = order === 'asc' ? ascending : [...ascending].reverse();
 
           await expect.poll(async () => {
-            const grid = await fetchGrid(adminPage, { column: code, order, columns: ['sku', code] });
+            const grid = await fetchGrid(adminPage, { column: code, order, columns: ['sku', code], sku: code });
 
             return (grid.records ?? [])
               .filter((row) => skus.includes(row.sku))
