@@ -5,12 +5,13 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Admin\Traits\SearchesJobTypeTitles;
 use Webkul\DataGrid\DataGrid;
 use Webkul\DataTransfer\Helpers\Import;
 
 class JobTrackerGrid extends DataGrid
 {
-    use GatesJobTypes;
+    use GatesJobTypes, SearchesJobTypeTitles;
 
     protected $importers;
 
@@ -57,6 +58,7 @@ class JobTrackerGrid extends DataGrid
 
         $this->addFilter('id', 'job_track.id');
         $this->addFilter('job_code', 'job.code');
+        $this->addFilter('entity_type', 'job.entity_type');
         $this->addFilter('type', 'job.type');
 
         return $queryBuilder;
@@ -87,17 +89,7 @@ class JobTrackerGrid extends DataGrid
             'sortable'   => true,
         ]);
 
-        $this->addColumn([
-            'index'      => 'entity_type',
-            'label'      => trans('admin::app.settings.data-transfer.tracker.index.datagrid.type'),
-            'type'       => 'text',
-            'searchable' => true,
-            'filterable' => true,
-            'sortable'   => true,
-            'closure'    => function ($row) {
-                return isset($this->importers[$row->entity_type]['title']) ? trans($this->importers[$row->entity_type]['title']) : $row->entity_type;
-            },
-        ]);
+        $this->addJobTypeColumn(trans('admin::app.settings.data-transfer.tracker.index.datagrid.type'), 'importers', 'exporters');
 
         $this->addColumn([
             'index'      => 'type',
