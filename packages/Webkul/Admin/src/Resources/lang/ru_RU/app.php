@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Продукт обновлен успешно',
             'unique-validation'               => 'Это значение уже взято.',
             'invalid-type'                    => 'Тип продукта со значением ":type" не найден',
+            'not-found'                       => 'Продукт не найден',
             'product-not-found'               => 'Продукт с sku ":sku" не найден',
             'parent-not-found'                => 'Родитель с sku ":sku" не найден',
             'upload-success'                  => 'Файл продукта успешно загружен.',

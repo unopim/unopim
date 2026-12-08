@@ -1482,6 +1482,12 @@ class ProductController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
+        if (! $this->productRepository->find($id)) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.products.not-found'),
+            ], JsonResponse::HTTP_NOT_FOUND);
+        }
+
         try {
             Event::dispatch('catalog.product.delete.before', $id);
 

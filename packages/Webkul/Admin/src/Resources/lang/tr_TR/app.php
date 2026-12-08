@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Ürün başarıyla güncellendi',
             'unique-validation'               => 'Bu değer zaten kullanılıyor.',
             'invalid-type'                    => '":type" türü bulunamadı',
+            'not-found'                       => 'Ürün bulunamadı',
             'product-not-found'               => '":sku" SKU\'ya sahip ürün bulunamadı',
             'parent-not-found'                => '":sku" SKU\'ya sahip üst ürün bulunamadı',
             'upload-success'                  => 'Ürün dosyası başarıyla yüklendi.',

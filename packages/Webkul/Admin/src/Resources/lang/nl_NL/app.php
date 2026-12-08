@@ -608,6 +608,7 @@ return [
             'update-success'                  => 'Product succesvol bijgewerkt.',
             'unique-validation'               => 'Deze waarde is al genomen.',
             'invalid-type'                    => 'Producttype ":type" is onbekend of wordt niet ondersteund.',
+            'not-found'                       => 'Product niet gevonden',
             'product-not-found'               => 'Product met SKU ":sku" kon niet worden gevonden.',
             'parent-not-found'                => 'Hoofdproduct met SKU ":sku" kon niet worden gevonden.',
             'upload-success'                  => 'Productbestand succesvol geüpload.',

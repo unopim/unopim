@@ -608,6 +608,7 @@ return [
             'update-success'                  => 'Produsul a fost actualizat cu succes',
             'unique-validation'               => 'Această valoare este deja utilizată.',
             'invalid-type'                    => 'Tipul produsului ":type" nu a fost găsit',
+            'not-found'                       => 'Produsul nu a fost găsit',
             'product-not-found'               => 'Produsul cu SKU ":sku" nu a fost găsit',
             'parent-not-found'                => 'Părintele cu SKU ":sku" nu a fost găsit',
             'upload-success'                  => 'Fișierul produsului a fost încărcat cu succes.',

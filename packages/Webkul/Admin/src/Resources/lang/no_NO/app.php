@@ -608,6 +608,7 @@ return [
             'update-success'                  => 'Produkt oppdatert vellykket',
             'unique-validation'               => 'Denne verdien er allerede i bruk.',
             'invalid-type'                    => 'Produkt type ":type" ikke funnet',
+            'not-found'                       => 'Produktet ble ikke funnet',
             'product-not-found'               => 'Produkt med SKU ":sku" ikke funnet',
             'parent-not-found'                => 'Forelder med SKU ":sku" ikke funnet',
             'upload-success'                  => 'Produkt fil lastet opp vellykket.',

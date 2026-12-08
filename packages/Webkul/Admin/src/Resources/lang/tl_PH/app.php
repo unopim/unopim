@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Matagumpay na na-update ang produkto',
             'unique-validation'               => 'Ang halagang ito ay ginagamit na.',
             'invalid-type'                    => 'Hindi nakita ang uri ng produkto ":type"',
+            'not-found'                       => 'Hindi nakita ang produkto',
             'product-not-found'               => 'Hindi nakita ang produkto na may SKU ":sku"',
             'parent-not-found'                => 'Hindi nakita ang magulang na may SKU ":sku"',
             'upload-success'                  => 'Matagumpay na na-upload ang produktong file.',
