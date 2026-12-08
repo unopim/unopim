@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'O limite de solicitações do provedor de IA foi atingido. Tente novamente em :seconds segundos.',
         'error-overloaded'              => 'O provedor de IA está sobrecarregado no momento. Tente novamente em alguns instantes.',
         'error-request-too-large'       => 'Sua solicitação é muito grande para o provedor de IA. Encurte sua mensagem ou remova alguns anexos e tente novamente.',
+        'no-image-model'                => 'A plataforma de IA ":platform" não tem nenhum modelo de imagem oferecido atualmente pelo provedor. Adicione um modelo de imagem aos modelos da plataforma.',
         'error-image-input-unsupported' => 'O modelo selecionado não consegue ler imagens. Escolha um modelo compatível com imagens ou envie sua mensagem sem imagem.',
         'upload-exceeds-server-limit'   => 'O arquivo é maior do que o servidor permite (:size por arquivo). Envie um arquivo menor ou peça ao administrador para aumentar o limite.',
         'unknown-api-error'             => 'Erro de API desconhecido',

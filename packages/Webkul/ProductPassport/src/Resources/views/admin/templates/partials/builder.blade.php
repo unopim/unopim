@@ -94,9 +94,9 @@
 
                         <x-admin::form.control-group.error control-name="families" />
 
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">
+                        <x-admin::form.control-group.help>
                             @lang('passport::app.templates.builder.families-info')
-                        </p>
+                        </x-admin::form.control-group.help>
                     </x-admin::form.control-group>
                 </x-slot>
             </x-admin::accordion>
@@ -622,9 +622,9 @@
                                 @input="draftField.role = optionId($event)"
                             />
 
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">
+                            <x-admin::form.control-group.help>
                                 @lang('passport::app.templates.builder.role-info')
-                            </p>
+                            </x-admin::form.control-group.help>
                         </x-admin::form.control-group>
 
                         <x-admin::form.control-group class="flex items-center gap-2.5">

@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => '已達到AI供應商的請求速率限制。請在 :seconds 秒後重試。',
         'error-overloaded'              => 'AI供應商目前負載過高。請稍後重試。',
         'error-request-too-large'       => '您的請求對AI供應商來說太大。請縮短訊息或移除一些附件後重試。',
+        'no-image-model'                => 'AI 平台「:platform」沒有供應商目前提供的影像模型。請在平台的模型中新增一個影像模型。',
         'error-image-input-unsupported' => '所選模型無法讀取圖片。請選擇支援圖片的模型，或不附加圖片傳送訊息。',
         'upload-exceeds-server-limit'   => '檔案超過伺服器允許的大小（每個檔案 :size）。請上傳較小的檔案，或請管理員提高上限。',
         'unknown-api-error'             => '未知的 API 錯誤',
