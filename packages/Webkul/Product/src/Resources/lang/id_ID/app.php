@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => 'Produk bertipe :type tidak dapat disalin',
     ],
 
+    'identifier' => [
+        'code' => 'Kode',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => 'Dapat dikonfigurasi',
         'simple'        => 'Sederhana',

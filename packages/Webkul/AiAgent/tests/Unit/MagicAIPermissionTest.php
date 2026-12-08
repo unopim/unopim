@@ -36,7 +36,8 @@ describe('Magic AI permission guard (Issue #647)', function () {
             base_path('packages/Webkul/Admin/src/Resources/views/catalog/products/edit/more-actions/index.blade.php')
         );
 
-        expect($source)->toMatch('/@if\s*\(\s*\$hasTranslateAction\s*\)\s*\R\s*<v-custom-dropdown><\/v-custom-dropdown>\s*\R\s*@endif/');
+        expect($source)->toMatch('/\$hasMoreActions\s*=\s*\$hasTranslateAction\s*\|\|/')
+            ->and($source)->toMatch('/@if\s*\(\s*\$hasMoreActions\s*\)\s*\R\s*<v-custom-dropdown><\/v-custom-dropdown>\s*\R\s*@endif/');
     });
 
     it('image generation enabled flag checks ai-agent permission in the images component', function () {

@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Das Anfrage-Limit des KI-Anbieters wurde erreicht. Bitte versuchen Sie es in :seconds Sekunden erneut.',
         'error-overloaded'              => 'Der KI-Anbieter ist derzeit überlastet. Bitte versuchen Sie es in Kürze erneut.',
         'error-request-too-large'       => 'Ihre Anfrage ist zu groß für den KI-Anbieter. Bitte kürzen Sie Ihre Nachricht oder entfernen Sie einige Anhänge und versuchen Sie es erneut.',
+        'no-image-model'                => 'Die KI-Plattform ":platform" hat kein Bildmodell, das der Anbieter derzeit bereitstellt. Fügen Sie den Modellen der Plattform ein Bildmodell hinzu.',
         'error-image-input-unsupported' => 'Das ausgewählte Modell kann keine Bilder lesen. Wählen Sie ein Modell mit Bildunterstützung oder senden Sie Ihre Nachricht ohne Bild.',
         'upload-exceeds-server-limit'   => 'Die Datei ist größer, als der Server erlaubt (:size pro Datei). Laden Sie eine kleinere Datei hoch oder bitten Sie Ihren Administrator, das Limit zu erhöhen.',
         'unknown-api-error'             => 'Unbekannter API-Fehler',
