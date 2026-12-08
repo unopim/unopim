@@ -701,11 +701,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         if ($attributePath = $this->getAttributePathForSort($sortColumn)) {
             $attribute = $this->attributeService->findAttributeByCode($sortColumn);
 
-            $castType = $attribute && (
-                $attribute->type === 'price'
-                || $attribute->type === AttributeModel::MEASUREMENT_FIELD_TYPE
-                || in_array($attribute->validation, ['numeric', 'number', 'decimal'], true)
-            )
+            $castType = $attribute?->type === 'price' || $this->isNumericColumn($sortColumn)
                 ? 'DECIMAL(30,10)'
                 : null;
 
@@ -1005,7 +1001,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $sortOrder = strtolower($params['order'] ?? $this->sortOrder) === 'asc' ? 'asc' : 'desc';
 
-        if ($this->isMeasurementColumn($params['column'] ?? $this->elasticSearchSortColumn)) {
+        if ($this->isNumericColumn($params['column'] ?? $this->elasticSearchSortColumn)) {
             $this->prepareQuery->orderBy(['_script' => $this->numericScriptSort($sort, $sortOrder)]);
 
             return;
@@ -1020,15 +1016,21 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         ]);
     }
 
-    protected function isMeasurementColumn(?string $code): bool
+    /**
+     * Whether the column holds a measurement or a number validated attribute.
+     */
+    protected function isNumericColumn(?string $code): bool
     {
-        return $code
-            && $this->attributeService->findAttributeByCode($code)?->type === AttributeModel::MEASUREMENT_FIELD_TYPE;
+        $attribute = $code ? $this->attributeService->findAttributeByCode($code) : null;
+
+        return $attribute && (
+            $attribute->type === AttributeModel::MEASUREMENT_FIELD_TYPE
+            || in_array($attribute->validation, ['numeric', 'number', 'decimal'], true)
+        );
     }
 
     /**
-     * `base_data` is indexed as a keyword, so a plain sort is alphabetical ("18.5" before "2.1").
-     * Sort on its numeric value instead, keeping rows without a value last in both directions.
+     * Sort a keyword field by its numeric value, keeping rows without a number last in both directions.
      */
     protected function numericScriptSort(string $field, string $order): array
     {
@@ -1037,7 +1039,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             'order'  => $order,
             'script' => [
                 'lang'   => 'painless',
-                'source' => 'doc[params.field].size() == 0 ? params.missing : Double.parseDouble(doc[params.field].value)',
+                'source' => 'if (! doc.containsKey(params.field) || doc[params.field].size() == 0) { return params.missing; } '
+                    .'try { return Double.parseDouble(doc[params.field].value); } '
+                    .'catch (NumberFormatException e) { return params.missing; }',
                 'params' => [
                     'field'   => $field,
                     'missing' => $order === 'asc' ? PHP_FLOAT_MAX : -PHP_FLOAT_MAX,
