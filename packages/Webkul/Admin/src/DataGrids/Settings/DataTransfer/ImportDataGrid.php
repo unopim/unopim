@@ -12,6 +12,16 @@ class ImportDataGrid extends DataGrid
 {
     use GatesJobTypes, SearchesJobTypeTitles;
 
+    protected $importers;
+
+    /**
+     * Initialize the importers
+     */
+    public function __construct()
+    {
+        $this->importers = $this->visibleJobTypes('importers');
+    }
+
     /**
      * Prepare query builder.
      *

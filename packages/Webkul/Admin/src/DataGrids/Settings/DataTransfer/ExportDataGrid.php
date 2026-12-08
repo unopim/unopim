@@ -12,6 +12,16 @@ class ExportDataGrid extends DataGrid
 {
     use GatesJobTypes, SearchesJobTypeTitles;
 
+    protected $exporters;
+
+    /**
+     * Initialize the exporters
+     */
+    public function __construct()
+    {
+        $this->exporters = $this->visibleJobTypes('exporters');
+    }
+
     /**
      * Prepare query builder.
      *
