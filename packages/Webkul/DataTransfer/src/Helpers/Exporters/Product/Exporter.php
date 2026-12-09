@@ -586,6 +586,8 @@ class Exporter extends AbstractExporter
 
     /**
      * List the optional association columns in their exported order.
+     *
+     * @return array<int, string>
      */
     protected function getAssociationColumns(): array
     {
