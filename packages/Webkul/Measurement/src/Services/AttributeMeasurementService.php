@@ -94,6 +94,8 @@ class AttributeMeasurementService
     /**
      * Falls back from the exact locale to any locale sharing its language, and
      * finally to the unit code, so a unit is never rendered unlabelled.
+     *
+     * @param  array<string, mixed>  $unit
      */
     protected function resolveUnitLabel(array $unit, string $locale, string $language): string
     {

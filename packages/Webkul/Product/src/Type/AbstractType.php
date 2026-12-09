@@ -484,6 +484,8 @@ abstract class AbstractType
 
     /**
      * Process price values for common attribute
+     *
+     * @param  array<string, mixed>  $oldData
      */
     public function processCommonPriceValues(string $field, array $newData, array $oldData): array
     {
@@ -872,6 +874,8 @@ abstract class AbstractType
     }
 
     /**
+     * @param  array<string, mixed>  $options1
+     * @param  array<string, mixed>  $options2
      * @return bool
      */
     public function compareOptions(array $options1, array $options2)

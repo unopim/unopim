@@ -100,6 +100,8 @@ class SKUStorage
 
     /**
      * Get SKU information
+     *
+     * @param  array<string, mixed>  $data
      */
     public function set(string $sku, array $data): self
     {
