@@ -1703,6 +1703,8 @@
                         <div class="flex justify-between items-center mb-2 text-sm text-gray-500 dark:text-gray-400">
                             <p class="text-sm text-gray-500 dark:text-gray-400" v-text="fieldData.value.name || field.value"></p>
                             <button
+                                title="@lang('admin::app.common.remove-file')"
+                                aria-label="@lang('admin::app.common.remove-file')"
                                 type="button"
                                 @click="clearFile"
                                 class="icon-cancel text-3xl cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"

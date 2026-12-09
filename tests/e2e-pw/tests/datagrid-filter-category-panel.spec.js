@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { xsrfToken } = require('../utils/category-field-helpers');
 
 const PANEL = '.fixed[data-section-id="datagrid-filter-categories"]';
 
@@ -137,5 +138,81 @@ test.describe('datagrid filter category panel stacking', { tag: '@global-state' 
     } finally {
       await setAgenticPimEnabled(page, wasEnabled);
     }
+  });
+});
+
+/**
+ * Seeds a throwaway child under the installer's root category (id 1) so the
+ * root renders as an expandable branch even on an empty database.
+ */
+const seedRootChild = async (page, code) => {
+  await page.goto('/admin/catalog/categories', { waitUntil: 'load' });
+
+  const response = await page.request.post('/admin/catalog/categories/create', {
+    headers: { 'X-XSRF-TOKEN': await xsrfToken(page.context()) },
+    form: { code, parent_id: '1', panel: '1' },
+  });
+
+  const match = response.url().match(/[?&]category=(\d+)/);
+
+  if (! match) {
+    throw new Error(`Seeding category "${code}" failed: HTTP ${response.status()} at ${response.url()}`);
+  }
+
+  return Number(match[1]);
+};
+
+const deleteSeededCategory = async (page, id) => {
+  if (! id) {
+    return;
+  }
+
+  await page.request.delete(`/admin/catalog/categories/edit/${id}`, {
+    headers: { 'X-XSRF-TOKEN': await xsrfToken(page.context()) },
+  }).catch(() => {});
+};
+
+test.describe('datagrid filter category tree labels', { tag: '@global-state' }, () => {
+  test('the folder icon explains and toggles selecting a whole branch', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await pinAgenticPim(page, false);
+
+    let childId = null;
+
+    try {
+      childId = await seedRootChild(page, `icon_label_${Date.now()}`);
+
+      await page.goto('/admin/catalog/products');
+      await openCategoryFilterPanel(page);
+
+      const folder = page.locator(`${PANEL} i.icon-folder[role="button"]`).first();
+      await expect(folder).toHaveAttribute('title', /^Select .+ and all its subcategories$/);
+      await expect(folder).toHaveAttribute('aria-label', /^Select .+ and all its subcategories$/);
+
+      const toggle = page.locator(`${PANEL} i.icon-chevron-down, ${PANEL} i.icon-chevron-right`).first();
+      await expect(toggle).toHaveAttribute('title', 'Show or hide');
+
+      await folder.click();
+
+      await expect(folder).toHaveAttribute('title', /^Deselect .+ and all its subcategories$/);
+    } finally {
+      await deleteSeededCategory(page, childId);
+    }
+  });
+
+  test('the filter drawer close control is labelled', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await pinAgenticPim(page, false);
+    await page.goto('/admin/catalog/products');
+
+    const filterToggle = page.locator('.icon-filter').first();
+    await expect(filterToggle).toBeVisible({ timeout: 60_000 });
+    await filterToggle.click();
+
+    const drawer = page.locator('[data-drawer-panel]');
+    await expect(drawer).toBeVisible();
+    const close = drawer.locator('.icon-cancel[aria-label="Close"]').first();
+    await expect(close).toBeVisible();
+    await expect(close).toHaveAttribute('title', 'Close');
   });
 });

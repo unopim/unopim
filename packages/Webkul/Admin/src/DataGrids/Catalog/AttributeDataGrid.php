@@ -46,6 +46,7 @@ class AttributeDataGrid extends DataGrid
                 'is_unique',
                 'value_per_locale',
                 'value_per_channel',
+                'is_filterable',
                 'created_at',
                 DB::raw(
                     "(CASE 
@@ -133,6 +134,16 @@ class AttributeDataGrid extends DataGrid
             'filterable' => true,
             'sortable'   => true,
             'closure'    => fn ($row) => $row->value_per_channel ? '<span class="label-active">'.trans('admin::app.common.yes').'</span>' : '<span class="label-info">'.trans('admin::app.common.no').'</span>',
+        ]);
+
+        $this->addColumn([
+            'index'      => 'is_filterable',
+            'label'      => trans('admin::app.catalog.attributes.index.datagrid.filterable'),
+            'type'       => 'boolean',
+            'searchable' => true,
+            'filterable' => true,
+            'sortable'   => true,
+            'closure'    => fn ($row) => $row->is_filterable ? '<span class="label-active">'.trans('admin::app.common.yes').'</span>' : '<span class="label-info">'.trans('admin::app.common.no').'</span>',
         ]);
 
         $this->addColumn([

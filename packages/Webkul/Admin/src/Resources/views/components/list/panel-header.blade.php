@@ -20,6 +20,8 @@
 
         @if ($searching)
             <button
+                title="@lang('admin::app.common.search')"
+                aria-label="@lang('admin::app.common.search')"
                 type="button"
                 class="icon-search flex cursor-pointer items-center text-2xl"
                 v-if="! {{ $searching }}"

@@ -150,6 +150,8 @@
     <script type="text/x-template" id="v-product-variations-mass-action-template">
         <div class="flex gap-1.5 items-center px-4">
             <span
+                title="@lang('admin::app.common.select-all')"
+                aria-label="@lang('admin::app.common.select-all')"
                 class="flex icon-checkbox-normal text-2xl cursor-pointer select-none"
                 :class="{
                     '!icon-checkbox-check text-primary-700': variants.length == selectedVariants.length,

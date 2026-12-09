@@ -145,6 +145,23 @@ it('should return the attribute datagrid', function () {
     ]);
 });
 
+it('should show whether each attribute is filterable in the attribute datagrid', function () {
+    $this->loginAsAdmin();
+
+    $filterable = Attribute::factory()->create(['is_filterable' => 1]);
+    $hidden = Attribute::factory()->create(['is_filterable' => 0]);
+
+    $gridFor = fn (string $code) => $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->json('GET', route('admin.catalog.attributes.index', ['filters' => ['code' => [$code]]]))
+        ->assertOk();
+
+    $response = $gridFor($filterable->code);
+
+    expect(collect($response->json('columns'))->pluck('index'))->toContain('is_filterable')
+        ->and(collect($response->json('records'))->firstWhere('code', $filterable->code)['is_filterable'])->toContain(trans('admin::app.common.yes'))
+        ->and(collect($gridFor($hidden->code)->json('records'))->firstWhere('code', $hidden->code)['is_filterable'])->toContain(trans('admin::app.common.no'));
+});
+
 it('should show the create attribute form', function () {
     $this->loginAsAdmin();
 

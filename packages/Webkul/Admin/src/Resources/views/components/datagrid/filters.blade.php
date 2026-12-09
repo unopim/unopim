@@ -313,6 +313,8 @@
                                     <span v-text="column.options.find((option => option.value == appliedColumnValue))?.label"></span>
 
                                     <span
+                                        title="@lang('admin::app.common.remove-filter')"
+                                        aria-label="@lang('admin::app.common.remove-filter')"
                                         class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                                         @click.stop="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                     ></span>
@@ -362,6 +364,8 @@
                                         <span v-text="column.options.params.options.find((option => option.value == appliedColumnValue))?.label"></span>
 
                                         <span
+                                            title="@lang('admin::app.common.remove-filter')"
+                                            aria-label="@lang('admin::app.common.remove-filter')"
                                             class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                                             @click.stop="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                         ></span>
@@ -472,6 +476,8 @@
                         <span v-text="appliedColumnValue.join(' – ')"></span>
 
                         <span
+                            title="@lang('admin::app.common.remove-filter')"
+                            aria-label="@lang('admin::app.common.remove-filter')"
                             class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                             @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                         >
@@ -532,6 +538,8 @@
                         <span v-text="appliedColumnValue.join(' – ')"></span>
 
                         <span
+                            title="@lang('admin::app.common.remove-filter')"
+                            aria-label="@lang('admin::app.common.remove-filter')"
                             class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                             @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                         >
@@ -597,6 +605,8 @@
                         <span v-text="appliedColumnValue.join(' – ')"></span>
 
                         <span
+                            title="@lang('admin::app.common.remove-filter')"
+                            aria-label="@lang('admin::app.common.remove-filter')"
                             class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                             @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                         >
@@ -625,6 +635,8 @@
                     <span v-text="appliedColumnValue"></span>
 
                     <span
+                        title="@lang('admin::app.common.remove-filter')"
+                        aria-label="@lang('admin::app.common.remove-filter')"
                         class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                         @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                     >
@@ -652,6 +664,8 @@
                     <span v-text="appliedColumnValue"></span>
 
                     <span
+                        title="@lang('admin::app.common.remove-filter')"
+                        aria-label="@lang('admin::app.common.remove-filter')"
                         class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                         @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                     >
