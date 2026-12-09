@@ -471,6 +471,8 @@ class Export
 
     /**
      * Start the import process
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function uploadFile(string $filePath, string $temporaryPath, array $filters): void
     {

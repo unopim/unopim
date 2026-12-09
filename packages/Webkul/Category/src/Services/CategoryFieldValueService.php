@@ -35,6 +35,9 @@ class CategoryFieldValueService
         });
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     protected function spreadToLocales(array $data, string $code, array $locales): ?array
     {
         $value = $data['common'][$code] ?? null;
@@ -52,6 +55,9 @@ class CategoryFieldValueService
         return $data;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     protected function collapseToCommon(array $data, string $code, ?string $preferred): ?array
     {
         $localeValues = [];

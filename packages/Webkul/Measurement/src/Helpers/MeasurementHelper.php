@@ -145,6 +145,7 @@ class MeasurementHelper
      * display_unit_symbol setting, keeping the label when the unit has no symbol.
      *
      * @param  bool|null  $displaySymbol  Pre-read setting, so per-row callers read it once.
+     * @param  array<string, mixed>  $unit
      */
     public function formatUnitLabel(array $unit, string $label, ?bool $displaySymbol = null): string
     {
@@ -370,6 +371,8 @@ class MeasurementHelper
 
     /**
      * Get the unit labels ordered by locale preference.
+     *
+     * @param  array<string, mixed>  $unit
      */
     protected function getUnitLabels(array $unit, ?string $locale = null): array
     {
