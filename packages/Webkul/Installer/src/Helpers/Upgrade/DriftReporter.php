@@ -41,6 +41,9 @@ class DriftReporter
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $report
+     */
     public function hasDrift(array $report): bool
     {
         return $report['env']['missing'] !== []

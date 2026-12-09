@@ -14,6 +14,9 @@ abstract class AbstractPrompt
         return Str::matchAll('/@\w+/', $string)->toArray();
     }
 
+    /**
+     * @param  array<string, mixed>  $values
+     */
     public function getValue(array $values, string $key)
     {
         return $values[$key] ?? '';

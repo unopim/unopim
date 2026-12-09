@@ -167,6 +167,9 @@ abstract class DataGrid
         return $this->massActions;
     }
 
+    /**
+     * @param  array<string, mixed>  $column
+     */
     public function addColumn(array $column): void
     {
         $this->columns[] = new Column(
@@ -188,6 +191,9 @@ abstract class DataGrid
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $action
+     */
     public function addAction(array $action): void
     {
         $this->actions[] = new Action(
@@ -201,6 +207,9 @@ abstract class DataGrid
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $massAction
+     */
     public function addMassAction(array $massAction): void
     {
         $this->massActions[] = new MassAction(
@@ -392,6 +401,7 @@ abstract class DataGrid
     }
 
     /**
+     * @param  array<string, mixed>  $requestedSort
      * @return Builder
      */
     public function processRequestedSorting(array $requestedSort)
@@ -409,6 +419,9 @@ abstract class DataGrid
         return $this->queryBuilder->orderBy($sortColumn, $sortOrder);
     }
 
+    /**
+     * @param  array<string, mixed>  $requestedPagination
+     */
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {
         return $this->queryBuilder->paginate(

@@ -40,6 +40,9 @@ class FileBuffer
         return $temporaryFileFactory->make($fileExtension, $fileName);
     }
 
+    /**
+     * @param  array<string, mixed>  $options
+     */
     protected function getWriter($filePath, array $options = [])
     {
         throw_unless(isset($options['type']), \InvalidArgumentException::class, 'Option "type" have to be defined');
