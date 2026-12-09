@@ -176,6 +176,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
 
     /**
      * @param  string  $classNamespace
+     * @return string[]
      */
     public function getModels($classNamespace): array
     {
