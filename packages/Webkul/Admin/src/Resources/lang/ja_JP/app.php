@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'SKU「:sku」の親が見つかりませんでした',
             'upload-success'                  => '製品ファイルが正常にアップロードされました。',
             'update-failure'                  => '商品は更新できませんでした。',
+            'not-found'                       => '更新しようとしている商品は存在しません。削除された可能性があります。',
             'immutable-fields'                => '次のフィールドは変更できません: :fields。',
             'variant-structure-not-found'     => 'コード「:code」のバリアント構造はファミリー「:family」に見つかりませんでした',
             'variant-structure-axis-mismatch' => '指定されたスーパー属性はバリアント構造「:code」の軸と一致しません。期待される値: :axes',

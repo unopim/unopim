@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'Le produit parent avec le sku ":sku" est introuvable',
             'upload-success'                  => 'Fichier produit téléchargé avec succès.',
             'update-failure'                  => 'Le produit n\'a pas pu être mis à jour.',
+            'not-found'                       => 'Le produit que vous essayez de mettre à jour n\'existe plus. Il a peut-être été supprimé.',
             'immutable-fields'                => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
             'variant-structure-not-found'     => 'La structure de variations avec le code ":code" est introuvable dans la famille ":family"',
             'variant-structure-axis-mismatch' => 'Les super attributs fournis ne correspondent pas aux axes de la structure de variations ":code". Attendu : :axes',

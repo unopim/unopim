@@ -612,6 +612,7 @@ return [
             'parent-not-found'                => 'Pai com SKU ":sku" não encontrado',
             'upload-success'                  => 'Arquivo do produto carregado com sucesso.',
             'update-failure'                  => 'Produto não pôde ser atualizado.',
+            'not-found'                       => 'O produto que você está tentando atualizar não existe mais. Ele pode ter sido excluído.',
             'immutable-fields'                => 'Os seguintes campos não podem ser modificados: :fields.',
             'variant-structure-not-found'     => 'A estrutura de variantes com o código ":code" não foi encontrada na família ":family"',
             'variant-structure-axis-mismatch' => 'Os superatributos informados não correspondem aos eixos da estrutura de variantes ":code". Esperado: :axes',

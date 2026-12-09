@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'Vanhempaa SKU:lla ":sku" ei löytynyt',
             'upload-success'                  => 'Tuotetiedosto ladattiin onnistuneesti.',
             'update-failure'                  => 'Tuotetta ei voitu päivittää.',
+            'not-found'                       => 'Tuotetta, jota yrität päivittää, ei ole enää olemassa. Se on voitu poistaa.',
             'immutable-fields'                => 'Seuraavia kenttiä ei voi muokata: :fields.',
             'variant-structure-not-found'     => 'Varianttirakennetta koodilla ":code" ei löytynyt perheestä ":family"',
             'variant-structure-axis-mismatch' => 'Annetut superattribuutit eivät vastaa varianttirakenteen ":code" akseleita. Odotettiin: :axes',

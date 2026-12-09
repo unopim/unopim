@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'Übergeordnetes Element mit SKU „:sku“ konnte nicht gefunden werden',
             'upload-success'                  => 'Produktdatei erfolgreich hochgeladen.',
             'update-failure'                  => 'Produkt konnte nicht aktualisiert werden.',
+            'not-found'                       => 'Das Produkt, das Sie aktualisieren möchten, existiert nicht mehr. Es wurde möglicherweise gelöscht.',
             'immutable-fields'                => 'Die folgenden Felder können nicht geändert werden: :fields.',
             'variant-structure-not-found'     => 'Variantenstruktur mit dem Code ":code" wurde in der Familie ":family" nicht gefunden',
             'variant-structure-axis-mismatch' => 'Die angegebenen Superattribute stimmen nicht mit den Achsen der Variantenstruktur ":code" überein. Erwartet: :axes',

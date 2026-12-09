@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'تعذر العثور على الأصل ذو SKU ":sku"',
             'upload-success'                  => 'تم تحميل ملف المنتج بنجاح.',
             'update-failure'                  => 'تعذر تحديث المنتج.',
+            'not-found'                       => 'المنتج الذي تحاول تحديثه لم يعد موجودًا. قد يكون تم حذفه.',
             'immutable-fields'                => 'لا يمكن تعديل الحقول التالية: :fields.',
             'variant-structure-not-found'     => 'لم يتم العثور على بنية المتغيرات بالرمز ":code" في العائلة ":family"',
             'variant-structure-axis-mismatch' => 'السمات الفائقة المحددة لا تطابق محاور بنية المتغيرات ":code". المتوقع: :axes',

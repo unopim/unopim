@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'Pare amb SKU ":sku" no trobat',
             'upload-success'                  => 'Fitxer de producte carregat correctament.',
             'update-failure'                  => 'No es va poder actualitzar el producte.',
+            'not-found'                       => 'El producte que esteu intentant actualitzar ja no existeix. És possible que s\'hagi suprimit.',
             'immutable-fields'                => 'No es poden modificar els camps següents: :fields.',
             'variant-structure-not-found'     => 'No s\'ha trobat cap estructura de variants amb el codi ":code" a la família ":family"',
             'variant-structure-axis-mismatch' => 'Els superatributs indicats no coincideixen amb els eixos de l\'estructura de variants ":code". S\'esperava: :axes',

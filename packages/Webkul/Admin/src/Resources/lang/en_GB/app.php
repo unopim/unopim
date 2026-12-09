@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'Parent with SKU ":sku" could not be found',
             'upload-success'                  => 'Product file uploaded successfully.',
             'update-failure'                  => 'Product could not be updated.',
+            'not-found'                       => 'The product you are trying to update no longer exists. It may have been deleted.',
             'immutable-fields'                => 'The following fields cannot be modified: :fields.',
             'variant-structure-not-found'     => 'Variant structure with code ":code" could not be found in family ":family"',
             'variant-structure-axis-mismatch' => 'The given super attributes do not match the axes of variant structure ":code". Expected: :axes',

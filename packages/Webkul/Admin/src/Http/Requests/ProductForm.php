@@ -2,7 +2,9 @@
 
 namespace Webkul\Admin\Http\Requests;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Webkul\Core\Rules\Sku;
 use Webkul\Core\Traits\MergesUploadedFiles;
 use Webkul\Product\Repositories\ProductRepository;
@@ -48,7 +50,15 @@ class ProductForm extends FormRequest
          * A product deleted while its edit page was still open would otherwise
          * fatal here on a null instance rather than reporting it as gone.
          */
-        $product = $this->productRepository->findOrFail($this->id);
+        try {
+            $product = $this->productRepository->findOrFail($this->id);
+        } catch (ModelNotFoundException $e) {
+            report($e);
+
+            throw new HttpResponseException(
+                redirect()->route('admin.catalog.products.index')->with('error', trans('admin::app.catalog.products.not-found'))
+            );
+        }
 
         $this->rules = $product->getTypeInstance()->getTypeValidationRules();
 

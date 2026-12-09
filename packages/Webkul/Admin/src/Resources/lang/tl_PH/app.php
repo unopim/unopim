@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => 'Hindi nakita ang magulang na may SKU ":sku"',
             'upload-success'                  => 'Matagumpay na na-upload ang produktong file.',
             'update-failure'                  => 'Hindi na-update ang produkto.',
+            'not-found'                       => 'Ang produkto na sinusubukan mong i-update ay wala na. Posible itong natanggal.',
             'immutable-fields'                => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
             'variant-structure-not-found'     => 'Hindi natagpuan ang variant structure na may code na ":code" sa family na ":family"',
             'variant-structure-axis-mismatch' => 'Ang ibinigay na mga super attribute ay hindi tumutugma sa mga axis ng variant structure na ":code". Inaasahan: :axes',

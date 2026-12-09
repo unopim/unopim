@@ -612,6 +612,7 @@ return [
             'parent-not-found'                => 'Forelder med SKU ":sku" ikke funnet',
             'upload-success'                  => 'Produkt fil lastet opp vellykket.',
             'update-failure'                  => 'Produktet kunne ikke oppdateres.',
+            'not-found'                       => 'Produktet du forsøker å oppdatere finnes ikke lenger. Det kan ha blitt slettet.',
             'immutable-fields'                => 'Følgende felt kan ikke endres: :fields.',
             'variant-structure-not-found'     => 'Variantstrukturen med koden ":code" ble ikke funnet i familien ":family"',
             'variant-structure-axis-mismatch' => 'De oppgitte superattributtene samsvarer ikke med aksene i variantstrukturen ":code". Forventet: :axes',

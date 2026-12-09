@@ -612,6 +612,7 @@ return [
             'parent-not-found'                => 'SKU ":sku"를 가진 부모를 찾을 수 없습니다.',
             'upload-success'                  => '제품 파일이 성공적으로 업로드되었습니다.',
             'update-failure'                  => '제품을 업데이트할 수 없습니다.',
+            'not-found'                       => '업데이트하려는 제품이 더 이상 존재하지 않습니다. 삭제되었을 수 있습니다.',
             'immutable-fields'                => '다음 필드는 수정할 수 없습니다: :fields.',
             'variant-structure-not-found'     => '코드 ":code"의 배리언트 구조를 패밀리 ":family"에서 찾을 수 없습니다',
             'variant-structure-axis-mismatch' => '지정한 슈퍼 속성이 배리언트 구조 ":code"의 축과 일치하지 않습니다. 예상 값: :axes',

@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => '未找到 SKU 為 ":sku" 的父級產品',
             'upload-success'                  => '產品文件已成功上傳。',
             'update-failure'                  => '無法更新產品。',
+            'not-found'                       => '您嘗試更新的產品已不存在,可能已被刪除。',
             'immutable-fields'                => '以下欄位無法修改：:fields。',
             'variant-structure-not-found'     => '在產品族 ":family" 中找不到代碼為 ":code" 的變體結構',
             'variant-structure-axis-mismatch' => '所提供的超級屬性與變體結構 ":code" 的軸不相符。預期值：:axes',

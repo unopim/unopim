@@ -611,6 +611,7 @@ return [
             'parent-not-found'                => '":sku" SKU\'ya sahip üst ürün bulunamadı',
             'upload-success'                  => 'Ürün dosyası başarıyla yüklendi.',
             'update-failure'                  => 'Ürün güncellenemedi.',
+            'not-found'                       => 'Güncellemeye çalıştığınız ürün artık mevcut değil. Silinmiş olabilir.',
             'immutable-fields'                => 'Şu alanlar değiştirilemez: :fields.',
             'variant-structure-not-found'     => '":code" kodlu varyant yapısı ":family" ailesinde bulunamadı',
             'variant-structure-axis-mismatch' => 'Verilen süper nitelikler ":code" varyant yapısının eksenleriyle eşleşmiyor. Beklenen: :axes',
