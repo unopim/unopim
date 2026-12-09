@@ -173,6 +173,26 @@ it('renders the scopes without a channel or locale in the requested ones', funct
         ->assertJsonPath('values.channel_specific.'.$this->channel->code.'.tpl_api_banner', 'Online: Sonnenbrille');
 });
 
+it('renders channel and locale specific templates in their own channel and locale', function (array $scope): void {
+    $this->templateAttribute('tpl_api_caption', ['value_per_locale' => 1, 'value_per_channel' => 1]);
+
+    $product = Product::factory()->simple()->create(['values' => [
+        ...$this->values,
+        'channel_locale_specific' => [$this->channel->code => [
+            'de_DE' => ['tpl_api_caption' => '{{ tpl_api_name }} @ {{ tpl_api_tagline }}'],
+        ]],
+    ]]);
+
+    $this->withHeaders($this->headers)
+        ->json('GET', route('admin.api.products.get', ['code' => $product->sku, ...$scope]))
+        ->assertOk()
+        ->assertJsonPath('values.channel_locale_specific.'.$this->channel->code.'.de_DE.tpl_api_caption', 'Sonnenbrille @ Online');
+})->with([
+    'no requested scope'                         => [fn (): array => []],
+    'the default locale'                         => [fn (): array => ['locale' => $this->defaultLocale]],
+    'the default channel and its default locale' => [fn (): array => ['channel' => core()->getDefaultChannelCode(), 'locale' => $this->defaultLocale]],
+]);
+
 it('rejects an unknown channel, locale or render flag', function (array $scope, string $field): void {
     $product = Product::factory()->simple()->create(['values' => $this->values]);
 
