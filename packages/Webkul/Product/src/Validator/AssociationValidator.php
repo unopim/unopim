@@ -104,6 +104,8 @@ class AssociationValidator
 
     /**
      * Retrieves the field codes present in the request data.
+     *
+     * @param  array<string, mixed>  $requestData
      */
     protected function getRequestFields(array $requestData): array
     {
@@ -136,6 +138,8 @@ class AssociationValidator
      * every subsequent save of that same link. Per-link uniqueness is not
      * enforced in this iteration; a proper per-(product, association_type)
      * scoped check can be added later if needed.
+     *
+     * @param  array<string, mixed>  $requestData
      */
     protected function inputFieldsRules(QueueableCollection $existsFields, array $requestData, ?int $id = null, bool $skipLocaleSpecific = false): array
     {

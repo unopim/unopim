@@ -117,6 +117,8 @@ class Tree
 
     /**
      * Method to find the active links
+     *
+     * @param  array<string, mixed>  $item
      */
     public function getActive(array $item): ?bool
     {
@@ -204,6 +206,8 @@ class Tree
 
     /**
      * Remove all children unauthorized urls. This will handle all levels.
+     *
+     * @param  array<string, mixed>  $item
      */
     private function removeChildrenUnauthorizedUrls(array &$item): void
     {

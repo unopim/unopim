@@ -228,6 +228,8 @@ class VariantStructureWriter
      * may still carry them — a body read from GET round-trips — but only at their
      * stored values; axes compare order-sensitively, so a reorder is a change too.
      *
+     * @param  array<string, mixed>  $payload
+     *
      * @throws ValidationException When the payload disagrees with the stored structure.
      */
     public function assertImmutableFieldsUnchanged(VariantStructure $structure, array $payload): void

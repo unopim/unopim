@@ -70,6 +70,8 @@ class Toolbar
 
     /**
      * Get order.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function getOrder(array $params = []): array
     {
@@ -109,6 +111,8 @@ class Toolbar
 
     /**
      * Get limit.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function getLimit(array $params): int
     {
@@ -145,6 +149,8 @@ class Toolbar
 
     /**
      * Get mode.
+     *
+     * @param  array<string, mixed>  $params
      */
     public function getMode(array $params): string
     {
