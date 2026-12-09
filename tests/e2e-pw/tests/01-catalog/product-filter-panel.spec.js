@@ -181,7 +181,11 @@ test.describe('Product DataGrid filter panel', () => {
     await expect(adminPage.locator('#app').getByText(/\d+ Results?/).first()).not.toHaveText(totalBefore);
 
     await clickFilterToggle(adminPage);
-    await adminPage.locator('[data-datagrid-filter="categories"] [data-filter-toggle]').click();
+
+    const categoriesToggle = adminPage.locator('[data-datagrid-filter="categories"] [data-filter-toggle]');
+    await expect(categoriesToggle).toContainText('1 selected');
+
+    await categoriesToggle.click();
 
     await expect(adminPage.locator('[data-datagrid-filter="categories"] [data-open-tree-panel]'))
       .toContainText('1 selected');

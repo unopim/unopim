@@ -34,6 +34,7 @@
 
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
 - Admin form labels are linked to their controls, and datagrid filter, toolbar, history and search inputs have accessible names.
+- An applied category filter on the product grid reads, for example, "In list 9 selected" instead of listing every category code.
 - Admin AJAX navigation replays page scripts through a `<script>` element instead of `new Function()`, so a nonce-based Content Security Policy can apply without `unsafe-eval`.
 - The Docker Elasticsearch readiness probe authenticates with the configured credentials, passes them on stdin rather than in the process arguments, and is time-boxed.
 - Compatible with `laravel/framework` 13.37 and `laravel/ai` 1.2.
