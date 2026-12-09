@@ -250,7 +250,7 @@ class ExportProducts implements PimTool
             ['sku', 'name', 'type', 'status', 'description', 'price', 'categories'],
         ];
 
-        $renderedValues = resolve(ProductValuesRenderer::class)->renderOwnRows($products);
+        $renderedValues = resolve(ProductValuesRenderer::class)->renderOwnRows($products, $context->channel, $context->locale);
 
         foreach ($products as $product) {
             $values = $renderedValues[$product->id] ?? [];

@@ -12,6 +12,7 @@ use Webkul\AiAgent\Services\VectorStore\ProductEmbeddingDocumentBuilder;
 use Webkul\AiAgent\Services\VectorStore\ProductEmbeddingIndex;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\MagicAI\Models\MagicAIPlatform;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 use Webkul\User\Models\Admin;
@@ -139,6 +140,30 @@ it('writes the rendered description into the chat export rows', function (): voi
 
     expect($rows[1][0])->toBe($product->sku)
         ->and($rows[1][4])->toBe('<p>Lamp for every desk</p>');
+});
+
+it('renders the chat export rows in the channel and locale of the chat', function (): void {
+    $channel = $this->templateChannel(['EUR'], ['en_US', 'de_DE']);
+
+    $product = Product::factory()->simple()->create(['values' => ['common' => ['tpl_ai_title' => '{{ tpl_ai_name }} deal']]]);
+
+    $exportProducts = resolve(ExportProducts::class);
+
+    $products = $exportProducts->collectProducts(['skus' => [$product->sku], 'status' => 'all']);
+
+    $renderer = Mockery::mock(ProductValuesRenderer::class);
+
+    $renderer->shouldReceive('renderOwnRows')
+        ->once()
+        ->with($products, $channel->code, 'de_DE')
+        ->andReturn([$product->id => ['channel_locale_specific' => [$channel->code => ['de_DE' => ['name' => 'Lampe']]]]]);
+
+    app()->instance(ProductValuesRenderer::class, $renderer);
+
+    $rows = $exportProducts->buildCsvRows($products, templateRenderChatContext('de_DE', $channel->code));
+
+    expect($rows[1][0])->toBe($product->sku)
+        ->and($rows[1][1])->toBe('Lampe');
 });
 
 it('embeds the rendered template output instead of the source', function (): void {
