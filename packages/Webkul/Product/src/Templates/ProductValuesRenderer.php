@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Webkul\Product\Templates;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\Attribute as AttributeModel;
 use Webkul\Attribute\Services\AttributeService;
@@ -113,9 +114,20 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         foreach ($decodedRows as $id => $row) {
             $values = $resolvedValues[$id] ?? $row['values'];
 
-            $renderedRows[$id] = $remainingBytes > 0 && $this->holdsTemplate($values)
-                ? $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale), $remainingBytes)
-                : $values;
+            if ($remainingBytes <= 0 || ! $this->holdsTemplate($values)) {
+                $renderedRows[$id] = $values;
+
+                continue;
+            }
+
+            $renderedRows[$id] = $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale), $remainingBytes);
+
+            if ($remainingBytes <= 0) {
+                Log::warning('Product template rendering reached its batch byte budget; the templates left in this batch keep their stored source.', [
+                    'product_id' => $id,
+                    'max_bytes'  => $this->maxBatchRenderedBytes,
+                ]);
+            }
         }
 
         return $renderedRows;

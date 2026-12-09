@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
@@ -225,6 +226,26 @@ it('keeps the stored sources of the rows left once a batch has spent its rendere
 
     expect($descriptions($this->valuesRenderer->renderRows($rows)))->toBe([1 => 'Red lamp', 2 => 'Blue lamp', 3 => 'Green lamp'])
         ->and($descriptions(app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 12])->renderRows($rows)))->toBe([1 => 'Red lamp', 2 => 'Blue lamp', 3 => '{{ rv_color }} lamp']);
+});
+
+it('logs one warning naming the product where a batch spent its rendered byte budget', function (): void {
+    $rows = [
+        ['id' => 1, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'Red', 'rv_description' => '{{ rv_color }} lamp']]],
+        ['id' => 2, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'Blue', 'rv_description' => '{{ rv_color }} lamp']]],
+        ['id' => 3, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'Green', 'rv_description' => '{{ rv_color }} lamp']]],
+        ['id' => 4, 'parent_id' => null, 'values' => ['common' => ['rv_color' => 'White', 'rv_description' => '{{ rv_color }} lamp']]],
+    ];
+
+    Log::spy();
+
+    $this->valuesRenderer->renderRows($rows);
+
+    Log::shouldNotHaveReceived('warning');
+
+    app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 12])->renderRows($rows);
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context): bool => str_contains($message, 'batch byte budget')
+        && $context === ['product_id' => 2, 'max_bytes' => 12]);
 });
 
 it('renders a mixed batch of parents, variants and JSON string values with a query count that stays flat as rows grow', function (): void {
