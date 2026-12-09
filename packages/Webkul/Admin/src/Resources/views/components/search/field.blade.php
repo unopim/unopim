@@ -25,6 +25,8 @@
 
     @if ($clearWhen && $clearAction)
         <button
+            title="@lang('admin::app.common.clear-search')"
+            aria-label="@lang('admin::app.common.clear-search')"
             type="button"
             class="icon-cancel absolute top-2 flex items-center text-lg ltr:right-3 rtl:left-3"
             v-if="{{ $clearWhen }}"

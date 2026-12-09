@@ -101,7 +101,7 @@
                         ? 'inset-0 bg-black/80 dark:bg-cherry-800/90'
                         : 'inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2'"
                 >
-                    <button v-if="allowDrag && showDragHandle" type="button" class="icon-drag rounded bg-black/55 p-1.5 text-white ring-1 ring-white/70 shadow-sm" @click.stop="$emit('drag-handle', media)"></button>
+                    <button v-if="allowDrag && showDragHandle" type="button" class="icon-drag rounded bg-black/55 p-1.5 text-white ring-1 ring-white/70 shadow-sm" title="@lang('admin::app.common.drag-to-reorder')" aria-label="@lang('admin::app.common.drag-to-reorder')" @click.stop="$emit('drag-handle', media)"></button>
                     <button v-if="allowPreview" type="button" class="icon-view rounded bg-black/55 p-1.5 text-white ring-1 ring-white/70 shadow-sm" aria-label="@lang('admin::app.components.media.images.preview-image')" @click.stop="$emit('preview', media)"></button>
                     <button v-if="allowReplace" type="button" class="icon-edit rounded bg-black/55 p-1.5 text-white ring-1 ring-white/70 shadow-sm" aria-label="@lang('admin::app.components.media.images.replace-image')" @click.stop="$emit('replace', media)"></button>
                     <button v-if="allowRemove" type="button" class="icon-delete rounded bg-black/55 p-1.5 text-white ring-1 ring-white/70 shadow-sm" aria-label="@lang('admin::app.components.media.images.delete-image')" @click.stop="$emit('remove', media)"></button>

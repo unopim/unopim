@@ -487,6 +487,8 @@
                             <div class="flex items-center justify-center invisible w-full bg-white dark:bg-cherry-800 absolute top-0 bottom-0 opacity-80 group-hover:visible">
                                 <div class="flex justify-between">
                                     <span
+                                        title="@lang('admin::app.common.preview')"
+                                        aria-label="@lang('admin::app.common.preview')"
                                         class="icon-view text-2xl p-1.5 rounded-md cursor-pointer hover:bg-primary-100 dark:hover:bg-gray-800"
                                         @click.stop.prevent="previewImage(option)"
                                     ></span>

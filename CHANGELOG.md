@@ -34,6 +34,8 @@
 
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
 - Admin form labels are linked to their controls, and datagrid filter, toolbar, history and search inputs have accessible names.
+- Icon-only admin controls such as close, edit, delete, preview, remove filter value, clear search, open menu and show or hide now have a tooltip and an accessible name. In category trees with checkboxes, hovering a folder icon says it selects or deselects the category and all its subcategories, and the icon highlights like the other tree controls.
+- The attributes list has a Filterable column, and the attribute form explains that Is Filterable shows the attribute as a filter on the product grid.
 - Admin AJAX navigation replays page scripts through a `<script>` element instead of `new Function()`, so a nonce-based Content Security Policy can apply without `unsafe-eval`.
 - The Docker Elasticsearch readiness probe authenticates with the configured credentials, passes them on stdin rather than in the process arguments, and is time-boxed.
 - Compatible with `laravel/framework` 13.37 and `laravel/ai` 1.2.

@@ -613,8 +613,11 @@
                                     <label
                                         class="text-xs text-gray-600 dark:text-gray-300 font-medium {{ $attribute->code === 'sku' ? 'cursor-not-allowed' : 'cursor-pointer' }}"
                                         for="is_filterable"
+                                        title="@lang('admin::app.catalog.attributes.create.is-filterable-hint')"
                                     >
                                         @lang('admin::app.catalog.attributes.edit.is-filterable')
+
+                                        <span class="icon-information text-base align-middle cursor-help"></span>
                                     </label>
                                 </x-admin::form.control-group>
                             </x-slot>
