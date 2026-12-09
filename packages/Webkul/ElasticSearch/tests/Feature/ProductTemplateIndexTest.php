@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
 use Webkul\DataTransfer\Models\JobTrack;
@@ -120,6 +121,34 @@ it('indexes a template inherited from the parent with the values of the variant 
 
     expect($indexed['common']['tpl_es_title-textarea'])->toBe('ACME TPL-ES-RED')
         ->and($variant->fresh()->values['common'])->not->toHaveKey('tpl_es_title');
+});
+
+it('indexes a product saved in a later job with the attribute definitions of that job', function (): void {
+    $indexedTitles = [];
+
+    ElasticSearch::shouldReceive('index')
+        ->twice()
+        ->andReturnUsing(function (array $args) use (&$indexedTitles): array {
+            $indexedTitles[] = $args['body']['values']['common']['tpl_es_title-textarea'];
+
+            return [];
+        });
+
+    $product = Product::factory()->simple()->create(['sku' => 'TPL-ES-JOB', 'values' => ['common' => [
+        'sku'          => 'TPL-ES-JOB',
+        'tpl_es_brand' => 'Acme',
+        'tpl_es_title' => '{{ tpl_es_brand | upper }} {{ sku }}',
+    ]]]);
+
+    Attribute::query()->where('code', 'tpl_es_title')->update(['enable_templates' => 0]);
+
+    app()->forgetScopedInstances();
+
+    $product->status = 0;
+
+    $product->save();
+
+    expect($indexedTitles)->toBe(['ACME TPL-ES-JOB', '{{ tpl_es_brand | upper }} {{ sku }}']);
 });
 
 it('indexes rendered and inherited templates when the whole catalog is reindexed', function (): void {
