@@ -231,7 +231,7 @@ class ProductController extends Controller
                 'redirect_url' => route('admin.catalog.products.edit', $product->id),
             ],
         ]);
-    } 
+    }
 
     /**
      * Create a new `variant_group` or `simple` node under a configurable or one of
