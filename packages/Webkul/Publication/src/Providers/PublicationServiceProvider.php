@@ -81,7 +81,7 @@ class PublicationServiceProvider extends ServiceProvider
         $router->aliasMiddleware('publication.ratelimit', PublicationRateLimit::class);
         $router->aliasMiddleware('publication.headers', SecurePublicHeaders::class);
 
-        RateLimiter::for('publication', function (Request $request) {
+        RateLimiter::for('publication', function (Request $request): array {
             return [
                 Limit::perMinute((int) (core()->getConfigData('general.publication.settings.rate_limit') ?? 60))->by($request->ip()),
                 Limit::perMinute((int) config('publication.global_rate_limit'))->by('publication-global'),
