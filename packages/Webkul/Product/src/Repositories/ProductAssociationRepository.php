@@ -181,7 +181,7 @@ class ProductAssociationRepository extends Repository
 
         $skus = array_values(array_unique(array_filter(
             $skus,
-            fn ($sku) => is_string($sku) && $sku !== ''
+            fn ($sku): bool => is_string($sku) && $sku !== ''
         )));
 
         $resolvedProducts = empty($skus)
