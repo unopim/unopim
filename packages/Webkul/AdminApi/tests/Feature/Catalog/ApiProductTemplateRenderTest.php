@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
@@ -109,6 +111,55 @@ it('renders a template inherited from the parent with the values of the variant'
 
     expect($variant->fresh()->values['common'])->not->toHaveKey('tpl_api_title')
         ->and($parent->fresh()->values['common']['tpl_api_title'])->toBe('{{ tpl_api_brand }} {{ sku }}');
+});
+
+it('loads the option labels a listing page of variant templates prints with the same number of queries for two page sizes', function (): void {
+    $color = $this->variableAttribute('tpl_api_color', 'select');
+
+    $parent = Product::factory()->configurable()->create(['values' => ['common' => [
+        'tpl_api_brand' => 'Acme',
+        'tpl_api_title' => '{{ tpl_api_brand }} {{ tpl_api_color }}',
+    ]]]);
+
+    $family = AttributeFamily::factory()->create();
+
+    collect(range(1, 6))->each(function (int $number) use ($color, $parent, $family): void {
+        $this->attributeOption($color, "shade_{$number}", [$this->defaultLocale => "Shade {$number}"]);
+
+        Product::factory()->simple()->create([
+            'parent_id'           => $parent->id,
+            'attribute_family_id' => $family->id,
+            'values'              => ['common' => ['tpl_api_color' => "shade_{$number}"]],
+        ]);
+    });
+
+    $listVariants = function (int $limit) use ($family): array {
+        DB::flushQueryLog();
+
+        DB::enableQueryLog();
+
+        $response = $this->withHeaders($this->headers)
+            ->json('GET', route('admin.api.products.index', [
+                'limit'   => $limit,
+                'filters' => json_encode(['family' => [['operator' => 'IN', 'value' => [$family->code]]]]),
+            ]))
+            ->assertOk();
+
+        DB::disableQueryLog();
+
+        return [
+            collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'attribute_option'))->count(),
+            $response->json('data.*.values.common.tpl_api_title'),
+        ];
+    };
+
+    [$twoRowQueries, $twoRowTitles] = $listVariants(2);
+
+    [$sixRowQueries, $sixRowTitles] = $listVariants(6);
+
+    expect($sixRowQueries)->toBe($twoRowQueries)->toBeGreaterThan(0)
+        ->and($twoRowTitles)->toHaveCount(2)
+        ->and($sixRowTitles)->toHaveCount(6)->toContain('Acme Shade 1', 'Acme Shade 6');
 });
 
 it('renders the scopes without a channel or locale in the requested ones', function (): void {

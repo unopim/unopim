@@ -166,6 +166,13 @@ class ProductDataSource extends ApiDataSource
 
         $mergedValuesById = $this->variantValueResolver()->resolveBatch($rows);
 
+        if ($this->templateRenderScope()['render']) {
+            $this->productValuesRenderer()->preloadOptionLabels(array_map(
+                fn (array $item): ?array => $mergedValuesById[$item['id']] ?? $item['values'],
+                $rows,
+            ));
+        }
+
         return array_map(
             fn ($item) => $this->normalizeProduct($item, $withCompleteness, $completenessByProduct, mergedValues: $mergedValuesById[$item['id']] ?? null),
             $rows,
