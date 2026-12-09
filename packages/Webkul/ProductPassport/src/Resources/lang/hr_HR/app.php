@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Objava je u redu čekanja. Preskočeno je :count povučenih putovnica.',
         'publish-none-publishable'    => 'Ništa nije stavljeno u red čekanja: :count povučenih putovnica mora se vratiti prije objave.',
         'publish-withdrawn'           => 'Ova je putovnica povučena. Vratite je prije objave jezika.',
+        'publish-redacted'            => 'Ova je putovnica redigirana i ne može se ponovno objaviti.',
         'public-access-disabled'      => 'Javna objava isključena je za ovaj kanal pa bi objavljena putovnica vraćala 404. Uključite je u Konfiguracija → Objava → Postavke pa zatim objavite.',
         'mass-withdraw-queued'        => 'Povlačenje je u redu čekanja za :count putovnica.',
         'mass-reinstate-queued'       => 'Vraćanje je u redu čekanja za :count putovnica.',

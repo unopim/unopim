@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Bus;
 use Webkul\Core\Models\Locale;
+use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Enums\PublishAttemptStatus;
 use Webkul\Publication\Jobs\PublishPassportForProductChannelJob;
 use Webkul\Publication\Models\PublicationPublishAttempt;
@@ -82,6 +83,7 @@ it('reports the published version once the job has run', function (): void {
         ->assertJsonPath('status', PublishAttemptStatus::Completed->value)
         ->assertJsonPath('settled', true)
         ->assertJsonPath('refused', false)
+        ->assertJsonPath('refused_message', null)
         ->assertJsonPath('locales.0.version', 1)
         ->assertJsonPath('locales.0.published', true);
 });
@@ -116,11 +118,15 @@ it('settles an attempt whose payload was already current without claiming a new 
         ->assertJsonPath('locales.0.version', 1);
 });
 
-it('marks the attempt refused when the passport is withdrawn', function (): void {
+it('marks the attempt refused and says why when the passport is withdrawn or redacted', function (PublicationStatus $status, string $messageKey): void {
     $version = $this->publishedPassportFixture();
     $publication = $version->publication;
 
-    resolve(Publisher::class)->withdraw($publication);
+    $admin = $this->loginWithPermissions('all');
+
+    $status === PublicationStatus::Redacted
+        ? resolve(Publisher::class)->redactAll($publication, $admin->id, 'erasure request')
+        : resolve(Publisher::class)->withdraw($publication);
 
     $attempt = PublicationPublishAttempt::query()->create([
         'product_id' => $publication->product_id,
@@ -139,13 +145,15 @@ it('marks the attempt refused when the passport is withdrawn', function (): void
         $attempt->id,
     ))->handle(resolve(Publisher::class));
 
-    $this->loginWithPermissions('all');
-
     $this->getJson(route('admin.catalog.passports.publish_attempt', $attempt->id))
         ->assertOk()
         ->assertJsonPath('settled', true)
-        ->assertJsonPath('refused', true);
-});
+        ->assertJsonPath('refused', true)
+        ->assertJsonPath('refused_message', trans($messageKey));
+})->with([
+    'withdrawn' => [PublicationStatus::Withdrawn, 'passport::app.publications.publish-withdrawn'],
+    'redacted'  => [PublicationStatus::Redacted, 'passport::app.publications.publish-redacted'],
+]);
 
 it('marks the attempt failed when the job dies', function (): void {
     [$product, $context] = $this->productWithSecretAndDppAttributes();

@@ -269,6 +269,34 @@ it('hides DPP guidance and rejects publishing when the channel feature is disabl
     $this->assertDatabaseMissing('publications', ['product_id' => $product->id]);
 });
 
+it('tells the admin a redacted passport cannot be published again instead of asking to reinstate it', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $admin = $this->loginWithPermissions('all');
+
+    resolve(Publisher::class)->redactAll($publication, $admin->id, 'erasure request');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $publication->product_id, 'channel' => $publication->channel->code, 'locale' => $version->locale->code]))
+        ->assertOk()
+        ->assertSee('title="'.e(trans('passport::app.publications.publish-redacted')).'"', false)
+        ->assertDontSee('title="'.e(trans('passport::app.publications.publish-withdrawn')).'"', false);
+});
+
+it('asks the admin to reinstate a withdrawn passport before publishing', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    resolve(Publisher::class)->withdraw($publication);
+
+    $this->loginWithPermissions('all');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $publication->product_id, 'channel' => $publication->channel->code, 'locale' => $version->locale->code]))
+        ->assertOk()
+        ->assertSee('title="'.e(trans('passport::app.publications.publish-withdrawn')).'"', false)
+        ->assertDontSee(trans('passport::app.publications.publish-redacted'));
+});
+
 it('does not render publish controls for an admin with view-only passport access', function (): void {
     [$product, $context] = $this->productWithSecretAndDppAttributes();
 

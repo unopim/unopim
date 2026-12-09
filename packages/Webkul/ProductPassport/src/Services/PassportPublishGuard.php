@@ -42,8 +42,10 @@ class PassportPublishGuard
             );
         }
 
-        if (! $this->acceptsNewVersions($product->id, $channel->id)) {
-            return new PassportPublishRefusal('status', trans('passport::app.publications.publish-withdrawn'));
+        $status = $this->publicationStatus($product->id, $channel->id);
+
+        if ($status instanceof PublicationStatus && ! $status->acceptsNewVersions()) {
+            return new PassportPublishRefusal('status', $this->closedMessage($status));
         }
 
         return null;
@@ -84,11 +86,19 @@ class PassportPublishGuard
     }
 
     /**
-     * Whether the product's passport on this channel can still take a new version.
-     *
-     * A passport that does not exist yet can, since publishing creates it.
+     * The refusal message for a passport that no longer takes new versions.
      */
-    private function acceptsNewVersions(int $productId, int $channelId): bool
+    public function closedMessage(PublicationStatus $status): string
+    {
+        return $status === PublicationStatus::Redacted
+            ? trans('passport::app.publications.publish-redacted')
+            : trans('passport::app.publications.publish-withdrawn');
+    }
+
+    /**
+     * The status of the product's passport on this channel, or null when it has not been published yet.
+     */
+    private function publicationStatus(int $productId, int $channelId): ?PublicationStatus
     {
         $status = PublicationProxy::modelClass()::query()
             ->where('product_id', $productId)
@@ -96,6 +106,6 @@ class PassportPublishGuard
             ->where('type', 'dpp')
             ->value('status');
 
-        return ! $status instanceof PublicationStatus || $status->acceptsNewVersions();
+        return $status instanceof PublicationStatus ? $status : null;
     }
 }

@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Passport publishing has been queued. :count withdrawn passport(s) were skipped.',
         'publish-none-publishable'    => 'Nothing was queued: :count withdrawn passport(s) must be reinstated before publishing.',
         'publish-withdrawn'           => 'This passport is withdrawn. Reinstate it before publishing a locale.',
+        'publish-redacted'            => 'This passport is redacted and cannot be published again.',
         'public-access-disabled'      => 'Public publication is off for this channel, so a published passport would return 404. Turn it on under Configuration → Publication → Settings, then publish.',
         'mass-withdraw-queued'        => 'Withdrawal queued for :count passport(s).',
         'mass-reinstate-queued'       => 'Reinstatement queued for :count passport(s).',

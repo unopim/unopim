@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publicação enfileirada. :count passaportes retirados foram ignorados.',
         'publish-none-publishable'    => 'Nada foi enfileirado: :count passaportes retirados precisam ser restabelecidos antes da publicação.',
         'publish-withdrawn'           => 'Este passaporte está retirado. Restabeleça-o antes de publicar um idioma.',
+        'publish-redacted'            => 'Este passaporte foi ocultado e não pode ser publicado novamente.',
         'public-access-disabled'      => 'A publicação pública está desativada para este canal, portanto um passaporte publicado retornaria 404. Ative-a em Configuração → Publicação → Configurações e publique novamente.',
         'mass-withdraw-queued'        => 'Retirada enfileirada para :count passaportes.',
         'mass-reinstate-queued'       => 'Restabelecimento enfileirado para :count passaportes.',

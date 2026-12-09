@@ -222,7 +222,7 @@ it('refuses the whole publish and lists only the locales that are not ready', fu
     Queue::assertNotPushed(PublishPassportForProductChannelJob::class);
 });
 
-it('refuses to publish a withdrawn or redacted passport', function (PublicationStatus $status): void {
+it('refuses to publish a withdrawn or redacted passport', function (PublicationStatus $status, string $messageKey): void {
     [$channel, $locale] = apiPassportChannel();
     $product = apiPassportProduct();
     Publication::factory()->create(['product_id' => $product->id, 'channel_id' => $channel->id, 'type' => 'dpp', 'status' => $status]);
@@ -230,12 +230,12 @@ it('refuses to publish a withdrawn or redacted passport', function (PublicationS
 
     postApiPassportPublish($this, $product, $channel->id, [$locale->id])
         ->assertUnprocessable()
-        ->assertJsonPath('message', trans('passport::app.publications.publish-withdrawn'));
+        ->assertJsonPath('message', trans($messageKey));
 
     Queue::assertNotPushed(PublishPassportForProductChannelJob::class);
 })->with([
-    'withdrawn' => [PublicationStatus::Withdrawn],
-    'redacted'  => [PublicationStatus::Redacted],
+    'withdrawn' => [PublicationStatus::Withdrawn, 'passport::app.publications.publish-withdrawn'],
+    'redacted'  => [PublicationStatus::Redacted, 'passport::app.publications.publish-redacted'],
 ]);
 
 it('refuses with the same body as the admin publish', function (string $case): void {

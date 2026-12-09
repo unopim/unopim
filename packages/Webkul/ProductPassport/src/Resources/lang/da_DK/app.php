@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Udgivelse er sat i kø. :count tilbagetrukne pas blev sprunget over.',
         'publish-none-publishable'    => 'Intet blev sat i kø: :count tilbagetrukne pas skal genindsættes før udgivelse.',
         'publish-withdrawn'           => 'Dette pas er trukket tilbage. Gendan det, før du udgiver et sprog.',
+        'publish-redacted'            => 'Dette pas er redigeret og kan ikke udgives igen.',
         'public-access-disabled'      => 'Offentlig publicering er slået fra for denne kanal, så et publiceret pas ville returnere 404. Slå den til under Konfiguration → Publicering → Indstillinger, og udgiv derefter.',
         'mass-withdraw-queued'        => 'Tilbagetrækning er sat i kø for :count pas.',
         'mass-reinstate-queued'       => 'Gendannelse er sat i kø for :count pas.',

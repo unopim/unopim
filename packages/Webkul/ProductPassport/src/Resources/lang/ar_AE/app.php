@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'تمت جدولة نشر الجوازات. تم تخطي :count جواز مسحوب.',
         'publish-none-publishable'    => 'لم تتم جدولة أي نشر: يجب إعادة تفعيل :count جواز مسحوب قبل النشر.',
         'publish-withdrawn'           => 'هذا الجواز مسحوب. أعده قبل نشر لغة.',
+        'publish-redacted'            => 'تم تنقيح هذا الجواز ولا يمكن نشره مرة أخرى.',
         'public-access-disabled'      => 'النشر العام معطّل لهذه القناة، لذلك سيعيد جواز المنتج المنشور خطأ 404. فعّله من التهيئة → النشر → الإعدادات ثم انشر.',
         'mass-withdraw-queued'        => 'تمت جدولة سحب :count جواز.',
         'mass-reinstate-queued'       => 'تمت جدولة إعادة :count جواز.',

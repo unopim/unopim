@@ -131,11 +131,13 @@ class PublicationController extends Controller
     {
         abort_unless(bouncer()->hasPermission('catalog.passport.view'), 403);
 
-        $versions = PublicationProxy::modelClass()::query()
+        $publication = PublicationProxy::modelClass()::query()
             ->where('product_id', $attempt->product_id)
             ->where('channel_id', $attempt->channel_id)
             ->where('type', $attempt->type)
-            ->first()
+            ->first();
+
+        $versions = $publication
             ?->versions()
             ->where('is_current', true)
             ->whereIn('locale_id', $attempt->locale_ids)
@@ -143,8 +145,11 @@ class PublicationController extends Controller
             ->keyBy('locale_id');
 
         return new JsonResponse([
-            'status'   => $attempt->status->value,
-            'refused'  => $attempt->wasRefused(),
+            'status'          => $attempt->status->value,
+            'refused'         => $attempt->wasRefused(),
+            'refused_message' => $attempt->wasRefused()
+                ? $this->publishGuard->closedMessage($publication?->status ?? PublicationStatus::Withdrawn)
+                : null,
             'settled'  => $attempt->status->isSettled(),
             'locales'  => collect($attempt->locale_ids)
                 ->map(fn (int $localeId): array => [

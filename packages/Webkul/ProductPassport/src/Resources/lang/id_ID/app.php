@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Penerbitan paspor telah diantrekan. :count paspor yang ditarik dilewati.',
         'publish-none-publishable'    => 'Tidak ada yang diantrekan: :count paspor yang ditarik harus dipulihkan sebelum diterbitkan.',
         'publish-withdrawn'           => 'Paspor ini ditarik. Pulihkan sebelum menerbitkan sebuah lokal.',
+        'publish-redacted'            => 'Paspor ini telah disensor dan tidak dapat diterbitkan lagi.',
         'public-access-disabled'      => 'Publikasi publik dinonaktifkan untuk saluran ini, sehingga paspor yang diterbitkan akan mengembalikan 404. Aktifkan di Konfigurasi → Publikasi → Pengaturan, lalu terbitkan.',
         'mass-withdraw-queued'        => 'Penarikan diantrekan untuk :count paspor.',
         'mass-reinstate-queued'       => 'Pemulihan diantrekan untuk :count paspor.',
