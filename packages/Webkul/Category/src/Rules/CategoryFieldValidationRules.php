@@ -3,6 +3,7 @@
 namespace Webkul\Category\Rules;
 
 use Illuminate\Validation\Rule;
+use Webkul\Core\Rules\ValidRegexPattern;
 
 class CategoryFieldValidationRules
 {
@@ -37,7 +38,7 @@ class CategoryFieldValidationRules
         }
 
         $rules['regex_pattern'] = $validation === self::REGEX_VALIDATION
-            ? ['required', 'string', 'max:255']
+            ? ['required', 'string', 'max:255', new ValidRegexPattern]
             : self::rejected();
 
         return $rules;

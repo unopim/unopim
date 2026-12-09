@@ -770,15 +770,15 @@
                     return {
                         showSwatch: {{ in_array($attribute->type, ['select', 'multiselect']) ? 'true' : 'false' }},
 
-                        swatchType: "{{ $attribute->swatch_type == '' ? 'text' : $attribute->swatch_type }}",
+                        swatchType: @json($attribute->swatch_type == '' ? 'text' : (string) $attribute->swatch_type),
 
-                        selectedSwatchType: "{{ $attribute->swatch_type == '' ? 'text' : $attribute->swatch_type }}",
+                        selectedSwatchType: @json($attribute->swatch_type == '' ? 'text' : (string) $attribute->swatch_type),
 
-                        validationType: "{{ $attribute->validation }}",
+                        validationType: @json((string) $attribute->validation),
 
-                        selectedValidationType: "{{ $attribute->validation }}",
+                        selectedValidationType: @json((string) $attribute->validation),
 
-                        selectedAttributeType: "{{ $attribute->type }}",
+                        selectedAttributeType: @json((string) $attribute->type),
 
                         isUnique: @json((bool) $attribute->is_unique),
 

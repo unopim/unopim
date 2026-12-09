@@ -8,6 +8,7 @@ use Webkul\Attribute\Rules\NotSupportedAttributes;
 use Webkul\Attribute\Rules\SwatchTypes;
 use Webkul\Attribute\Rules\ValidationTypes;
 use Webkul\Core\Rules\Code;
+use Webkul\Core\Rules\ValidRegexPattern;
 
 class StoreAttributeRequest extends ApiFormRequest
 {
@@ -37,6 +38,10 @@ class StoreAttributeRequest extends ApiFormRequest
 
         if ($this->input('validation')) {
             $rules['validation'] = [new ValidationTypes];
+        }
+
+        if ($this->input('validation') === 'regex') {
+            $rules['regex_pattern'] = ['nullable', 'string', new ValidRegexPattern];
         }
 
         return $rules;
