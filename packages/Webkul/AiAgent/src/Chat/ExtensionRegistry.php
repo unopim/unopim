@@ -59,7 +59,7 @@ class ExtensionRegistry
     /** @return list<ProviderOption> */
     public function options(): array
     {
-        return array_values(array_map(fn ($entry) => $entry['option'], $this->providers));
+        return array_values(array_map(fn (array $entry) => $entry['option'], $this->providers));
     }
 
     /** Register trusted component/view names under a validated composer key. */
