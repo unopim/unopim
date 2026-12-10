@@ -2672,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Spring til hovedindhold',
+
             'side-rail' => [
                 'collapse' => 'Skjul panel',
                 'expand'   => 'Vis panel',
@@ -2846,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Luk',
+
             'confirm' => [
                 'agree-btn'    => 'Enig',
                 'disagree-btn' => 'Uenig',

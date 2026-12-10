@@ -2672,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'मुख्य सामग्री पर जाएँ',
+
             'side-rail' => [
                 'collapse' => 'पैनल छोटा करें',
                 'expand'   => 'पैनल बड़ा करें',
@@ -2846,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'बंद करें',
+
             'confirm' => [
                 'agree-btn'    => 'सहमत',
                 'disagree-btn' => 'असहमत',

@@ -2675,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Chuyển đến nội dung chính',
+
             'side-rail' => [
                 'collapse' => 'Thu gọn bảng',
                 'expand'   => 'Mở rộng bảng',
@@ -2849,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Đóng',
+
             'confirm' => [
                 'agree-btn'    => 'Đồng ý',
                 'disagree-btn' => 'Không đồng ý',

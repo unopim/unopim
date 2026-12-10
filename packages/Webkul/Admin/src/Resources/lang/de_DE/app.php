@@ -2672,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Zum Hauptinhalt springen',
+
             'side-rail' => [
                 'collapse' => 'Bereich einklappen',
                 'expand'   => 'Bereich ausklappen',
@@ -2846,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Schließen',
+
             'confirm' => [
                 'agree-btn'    => 'Zustimmen',
                 'disagree-btn' => 'Nicht zustimmen',

@@ -2675,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Перейти до основного вмісту',
+
             'side-rail' => [
                 'collapse' => 'Згорнути панель',
                 'expand'   => 'Розгорнути панель',
@@ -2849,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Закрити',
+
             'confirm' => [
                 'agree-btn'    => 'Згоден',
                 'disagree-btn' => 'Відхилити',

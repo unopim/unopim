@@ -2675,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hoppa till huvudinnehåll',
+
             'side-rail' => [
                 'collapse' => 'Fäll ihop panelen',
                 'expand'   => 'Expandera panelen',
@@ -2849,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Stäng',
+
             'confirm' => [
                 'agree-btn'    => 'Håller med',
                 'disagree-btn' => 'Oenig',

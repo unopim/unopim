@@ -2675,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Naar hoofdinhoud gaan',
+
             'side-rail' => [
                 'collapse' => 'Paneel inklappen',
                 'expand'   => 'Paneel uitklappen',
@@ -2849,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sluiten',
+
             'confirm' => [
                 'agree-btn'    => 'Akkoord',
                 'disagree-btn' => 'Annuleren',

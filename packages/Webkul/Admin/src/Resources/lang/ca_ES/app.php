@@ -2672,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Vés al contingut principal',
+
             'side-rail' => [
                 'collapse' => 'Replega el panell',
                 'expand'   => 'Desplega el panell',
@@ -2846,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Tanca',
+
             'confirm' => [
                 'agree-btn'    => 'Aceptar',
                 'disagree-btn' => 'Rechazar',

@@ -2672,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'メインコンテンツへ移動',
+
             'side-rail' => [
                 'collapse' => 'パネルを折りたたむ',
                 'expand'   => 'パネルを展開する',
@@ -2846,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '閉じる',
+
             'confirm' => [
                 'agree-btn'    => '同意する',
                 'disagree-btn' => '同意しない',

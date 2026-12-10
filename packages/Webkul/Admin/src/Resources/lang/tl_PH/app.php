@@ -2675,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Lumaktaw sa pangunahing nilalaman',
+
             'side-rail' => [
                 'collapse' => 'Itago ang panel',
                 'expand'   => 'Ipakita ang panel',
@@ -2849,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Isara',
+
             'confirm' => [
                 'agree-btn'    => 'Sang-ayon',
                 'disagree-btn' => 'Hindi Sang-ayon',

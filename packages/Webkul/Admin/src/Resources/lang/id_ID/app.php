@@ -2672,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Lompat ke konten utama',
+
             'side-rail' => [
                 'collapse' => 'Ciutkan panel',
                 'expand'   => 'Bentangkan panel',
@@ -2846,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Tutup',
+
             'confirm' => [
                 'agree-btn'    => 'Setuju',
                 'disagree-btn' => 'Tidak setuju',
