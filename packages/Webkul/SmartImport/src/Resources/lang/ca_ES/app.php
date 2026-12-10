@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Els preus d\'aquest fitxer són en :currency, que el canal :channel encara no utilitza.',
         'currency-replace'  => 'Els preus d\'aquest fitxer són en :currency, però el canal :channel utilitza :current. Encara no hi ha productes, així que :currency el pot substituir.',
         'add'               => 'Afegeix :name',
-        'use'               => 'Utilitza :name',
+        'use'               => 'Substitueix :current per :name',
+        'replace-confirm'   => ':current es traurà del canal :channel i es farà servir :name.',
         'ask-admin'         => 'Demana a un administrador que l\'afegeixi al canal.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'No s\'ha trobat cap taula amb noms de columna i dades al fitxer.',
         'too-many-rows'          => 'El fitxer té més de :max files. Deseu-lo com a XLSX o CSV i torneu-ho a provar.',
         'too-many-file-columns'  => 'El fitxer té més de :max columnes. Elimina les columnes buides o desa\'l com a XLSX o CSV i torna-ho a provar.',
+        'too-much-data'          => 'El fitxer conté més dades de les que es poden llegir alhora. Elimineu les files i columnes buides, o deseu-lo com a XLSX o CSV i torneu-ho a provar.',
+        'too-long-row'           => 'Una fila del fitxer és massa llarga per llegir-la. Comproveu si hi ha unes cometes sense tancar i torneu-ho a provar.',
         'unknown-operation'      => 'L\'assignació utilitza una operació desconeguda: :operation.',
         'unsafe-archive'         => 'El fitxer ZIP és massa gran o està malmès.',
         'unknown-encoding'       => 'No s\'han pogut reconèixer els caràcters d\'aquest fitxer. Deseu-lo com a CSV UTF-8 i torneu-lo a pujar.',

@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'De prijzen in dit bestand staan in :currency, die kanaal :channel nog niet gebruikt.',
         'currency-replace'  => 'De prijzen in dit bestand staan in :currency, maar kanaal :channel gebruikt :current. Er zijn nog geen producten, dus :currency kan het vervangen.',
         'add'               => ':name toevoegen',
-        'use'               => ':name gebruiken',
+        'use'               => ':current vervangen door :name',
+        'replace-confirm'   => ':current wordt uit kanaal :channel verwijderd en :name wordt in plaats daarvan gebruikt.',
         'ask-admin'         => 'Vraag een beheerder om het aan het kanaal toe te voegen.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Er is in het bestand geen tabel met kolomnamen en gegevens gevonden.',
         'too-many-rows'          => 'Het bestand heeft meer dan :max rijen. Sla het op als XLSX of CSV en probeer het opnieuw.',
         'too-many-file-columns'  => 'Het bestand heeft meer dan :max kolommen. Verwijder de lege kolommen of sla het op als XLSX of CSV en probeer het opnieuw.',
+        'too-much-data'          => 'Het bestand bevat meer gegevens dan in één keer kunnen worden gelezen. Verwijder de lege rijen en kolommen, of sla het op als XLSX of CSV en probeer het opnieuw.',
+        'too-long-row'           => 'Een rij in het bestand is te lang om te lezen. Controleer of er een aanhalingsteken niet is gesloten en probeer het opnieuw.',
         'unknown-operation'      => 'De koppeling gebruikt een onbekende bewerking: :operation.',
         'unsafe-archive'         => 'Het ZIP-bestand is te groot of beschadigd.',
         'unknown-encoding'       => 'De tekens in dit bestand konden niet worden herkend. Sla het op als CSV UTF-8 en upload het opnieuw.',

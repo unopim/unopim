@@ -21,6 +21,14 @@ it('settles the decimal mark of a column from the values that show it', function
     'both marks shown'           => [['0.125', '0,125'], null],
 ]);
 
+it('splits a cell packed with values no further than it remembers them', function (): void {
+    $rows = [new SourceRow(2, ['Material' => implode(',', range(1, 100000))])];
+
+    $profile = (new ColumnProfiler)->profile(['Material'], $rows)[0];
+
+    expect([$profile->separator, $profile->lists, $profile->entries])->toBe([',', 1, 500]);
+});
+
 it('finds the separator between the values of a cell and counts the values it gives', function (array $values, ?string $separator, int $lists, int $entries): void {
     $rows = array_map(fn (string $value, int $index): SourceRow => new SourceRow($index + 2, ['Material' => $value]), $values, array_keys($values));
 

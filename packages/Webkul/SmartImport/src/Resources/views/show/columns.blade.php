@@ -40,6 +40,8 @@
                         code="{{ $notice['code'] }}"
                         message="{{ $notice['message'] }}"
                         action="{{ $notice['action'] }}"
+                        replace="{{ $notice['replace'] }}"
+                        confirm="{{ $notice['confirm'] }}"
                     ></v-smart-import-scope>
                 @endforeach
 
@@ -199,14 +201,25 @@
                     v-text="message"
                 ></p>
 
-                <button
-                    v-if="action"
-                    type="button"
-                    class="secondary-button shrink-0"
-                    :disabled="isSending"
-                    @click="add"
-                    v-text="action"
-                ></button>
+                <div class="flex shrink-0 items-center gap-2">
+                    <button
+                        v-if="replace"
+                        type="button"
+                        class="transparent-button"
+                        :disabled="isSending"
+                        @click="confirmReplace"
+                        v-text="replace"
+                    ></button>
+
+                    <button
+                        v-if="action"
+                        type="button"
+                        class="secondary-button"
+                        :disabled="isSending"
+                        @click="add(false)"
+                        v-text="action"
+                    ></button>
+                </div>
             </div>
         </script>
 
@@ -214,7 +227,7 @@
             app.component('v-smart-import-scope', {
                 template: '#v-smart-import-scope-template',
 
-                props: ['url', 'kind', 'code', 'message', 'action'],
+                props: ['url', 'kind', 'code', 'message', 'action', 'replace', 'confirm'],
 
                 data() {
                     return {
@@ -223,10 +236,18 @@
                 },
 
                 methods: {
-                    add() {
+                    confirmReplace() {
+                        this.$emitter.emit('open-confirm-modal', {
+                            title: this.replace,
+                            message: this.confirm,
+                            agree: () => this.add(true),
+                        });
+                    },
+
+                    add(replace) {
                         this.isSending = true;
 
-                        this.$axios.put(this.url, { kind: this.kind, code: this.code })
+                        this.$axios.put(this.url, { kind: this.kind, code: this.code, replace })
                             .then(({ data }) => {
                                 this.$emitter.emit('add-flash', { type: 'success', message: data.message });
 

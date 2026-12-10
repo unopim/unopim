@@ -51,4 +51,20 @@ class UnreadableFileException extends \RuntimeException
     {
         return new self(trans('smart-import::app.errors.too-many-'.$limit, ['max' => $max]));
     }
+
+    /**
+     * Reading the file would take more memory or time than a worker has, whatever its size on disk.
+     */
+    public static function tooMuchData(): self
+    {
+        return new self(trans('smart-import::app.errors.too-much-data'));
+    }
+
+    /**
+     * One row or cell is longer than a reader may hold, usually because a quote is never closed.
+     */
+    public static function rowTooLong(): self
+    {
+        return new self(trans('smart-import::app.errors.too-long-row'));
+    }
 }

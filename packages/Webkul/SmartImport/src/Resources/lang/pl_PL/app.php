@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Ceny w tym pliku są w walucie :currency, której kanał :channel jeszcze nie używa.',
         'currency-replace'  => 'Ceny w tym pliku są w walucie :currency, ale kanał :channel używa :current. Nie ma jeszcze produktów, więc :currency może ją zastąpić.',
         'add'               => 'Dodaj :name',
-        'use'               => 'Użyj :name',
+        'use'               => 'Zastąp :current walutą :name',
+        'replace-confirm'   => ':current zostanie usunięta z kanału :channel, a zamiast niej będzie używana :name.',
         'ask-admin'         => 'Poproś administratora o dodanie go do kanału.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'W pliku nie znaleziono tabeli z nazwami kolumn i danymi.',
         'too-many-rows'          => 'Plik ma więcej niż :max wierszy. Zapisz go jako XLSX lub CSV i spróbuj ponownie.',
         'too-many-file-columns'  => 'Plik ma więcej niż :max kolumn. Usuń puste kolumny lub zapisz go jako XLSX albo CSV i spróbuj ponownie.',
+        'too-much-data'          => 'Plik zawiera więcej danych, niż można odczytać naraz. Usuń puste wiersze i kolumny albo zapisz go jako XLSX lub CSV i spróbuj ponownie.',
+        'too-long-row'           => 'Jeden z wierszy pliku jest zbyt długi, aby go odczytać. Sprawdź, czy w pliku nie ma niezamkniętego cudzysłowu, i spróbuj ponownie.',
         'unknown-operation'      => 'Mapowanie używa nieznanej operacji: :operation.',
         'unsafe-archive'         => 'Plik ZIP jest zbyt duży lub uszkodzony.',
         'unknown-encoding'       => 'Nie udało się rozpoznać znaków w tym pliku. Zapisz go jako CSV UTF-8 i prześlij ponownie.',

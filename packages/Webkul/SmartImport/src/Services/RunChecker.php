@@ -41,6 +41,16 @@ class RunChecker
     protected const int EXAMPLES = 3;
 
     /**
+     * Distinct problems totalled one by one; the values of any further ones are counted together by column.
+     */
+    protected const int TOTALLED_PROBLEMS = 2000;
+
+    /**
+     * Characters of a value kept to tell one problem from another.
+     */
+    protected const int VALUE_LENGTH = 200;
+
+    /**
      * Problems of one row that make its whole product group unsafe to import.
      */
     protected const array GROUP_PROBLEMS = ['axis_empty', 'axis_missing', 'axis_unusable', 'variants_alike', 'parent_missing'];
@@ -407,7 +417,21 @@ class RunChecker
         $examples = [];
 
         foreach ($run->rows()->whereJsonLength('problems', '>', 0)->select(['id', 'number', 'sku', 'problems'])->lazyById(self::CHUNK) as $row) {
-            foreach (array_unique(array_map(fn (array $problem): string => json_encode([$problem['code'], $problem['column'] ?? null, $problem['level'] ?? CheckContext::HOLD, in_array($problem['code'], self::PROBLEMS_PER_VALUE, true) ? $problem['value'] ?? null : null]), $row->problems)) as $key) {
+            $keys = [];
+
+            foreach ($row->problems as $problem) {
+                $kind = [$problem['code'], $problem['column'] ?? null, $problem['level'] ?? CheckContext::HOLD];
+                $value = in_array($problem['code'], self::PROBLEMS_PER_VALUE, true) && isset($problem['value']) ? mb_substr((string) $problem['value'], 0, self::VALUE_LENGTH) : null;
+                $key = json_encode([...$kind, $value]);
+
+                if (! isset($problems[$key]) && count($problems) >= self::TOTALLED_PROBLEMS) {
+                    $key = json_encode([...$kind, null]);
+                }
+
+                $keys[$key] = true;
+            }
+
+            foreach (array_keys($keys) as $key) {
                 $problems[$key] = ($problems[$key] ?? 0) + 1;
 
                 if ($problems[$key] <= self::EXAMPLES) {

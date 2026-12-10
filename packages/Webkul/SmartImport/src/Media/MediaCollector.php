@@ -79,9 +79,15 @@ class MediaCollector
 
             $paths = [];
 
-            foreach ($this->library->references($run, $field['value'], $this->hints($row)) as $reference) {
+            $references = $this->library->references($run, $field['value'], $this->hints($row));
+
+            foreach ($references as $index => $reference) {
                 if ($paths !== [] && ! $this->isMultiple($attribute)) {
                     break;
+                }
+
+                if ($index % Downloader::PARALLEL === 0 && $this->isMultiple($attribute)) {
+                    $this->prefetch($run, $row, array_slice($references, $index, Downloader::PARALLEL));
                 }
 
                 [$path, $problem] = $this->path($run, $row, $attribute, $reference);
@@ -147,6 +153,22 @@ class MediaCollector
     protected function hints(SmartImportRow $row): array
     {
         return [(string) $row->sku, (string) $row->value('name')];
+    }
+
+    /**
+     * Fetch the links among these references that the run does not hold yet, together.
+     *
+     * @param  list<string>  $references
+     */
+    protected function prefetch(SmartImportRun $run, SmartImportRow $row, array $references): void
+    {
+        $links = array_filter($references, fn (string $reference): bool => References::isLink($reference)
+            && ! isset($this->failed[$reference])
+            && $this->library->find($run, $reference, $this->hints($row)) === null);
+
+        if (count($links) > 1) {
+            $this->downloader->prefetch(array_values(array_map(References::address(...), $links)));
+        }
     }
 
     protected function fetch(SmartImportRun $run, string $reference): ?string

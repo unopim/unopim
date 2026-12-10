@@ -69,7 +69,7 @@ it('names the attributes it would create without creating them', function () {
         ->and(Attribute::query()->where('code', $plan[0]['code'] ?? '')->exists())->toBeFalse();
 });
 
-it('adds a missing locale and replaces the currency of an empty catalog', function () {
+it('adds a missing locale, and replaces the currency of an empty catalog only when asked to', function () {
     $channel = Channel::query()->where('code', 'default')->firstOrFail();
     $scope = Mockery::mock(ChannelScope::class, [
         resolve(ChannelRepository::class),
@@ -86,7 +86,13 @@ it('adds a missing locale and replaces the currency of an empty catalog', functi
     expect($scope->missing($detected, 'default'))->toHaveKeys(['currency', 'locale']);
 
     $scope->add('default', 'locale', $locale);
+    $kept = $channel->currencies->pluck('code')->all();
+
     $scope->add('default', 'currency', $currency);
+
+    expect($channel->fresh()->currencies->pluck('code')->sort()->values()->all())->toBe(collect([...$kept, $currency])->sort()->values()->all());
+
+    $scope->add('default', 'currency', $currency, true);
 
     expect($channel->fresh()->locales->pluck('code')->all())->toContain($locale)
         ->and($channel->fresh()->currencies->pluck('code')->all())->toBe([$currency])

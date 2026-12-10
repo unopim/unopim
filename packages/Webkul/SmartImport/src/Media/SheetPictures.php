@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Media;
 use Illuminate\Support\Facades\Storage;
 use SimpleXMLElement;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Readers\XmlPart;
 use ZipArchive;
 
 /**
@@ -17,8 +18,6 @@ class SheetPictures
     protected const string DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
 
     protected const string MAIN = 'http://schemas.openxmlformats.org/drawingml/2006/main';
-
-    protected const int XML_BYTES = 20971520;
 
     public function __construct(protected MediaLibrary $library) {}
 
@@ -128,14 +127,6 @@ class SheetPictures
 
     protected function xml(ZipArchive $zip, string $part): ?SimpleXMLElement
     {
-        $size = $zip->statName($part)['size'] ?? 0;
-
-        if ($size === 0 || $size > self::XML_BYTES) {
-            return null;
-        }
-
-        $xml = simplexml_load_string((string) $zip->getFromName($part), options: LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-
-        return $xml === false ? null : $xml;
+        return XmlPart::parse($zip, $part);
     }
 }

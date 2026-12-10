@@ -32,18 +32,32 @@ class XlsReader implements TableReader
 
         throw_unless(is_file($path) && $reader->canRead($path), UnreadableFileException::corrupt());
 
+        $this->guard($path);
+
         $maxRows = (int) config('smart_import.limits.xls_rows');
-        $maxColumns = (int) config('smart_import.limits.xls_columns');
+        $maxColumns = (int) config('smart_import.limits.columns');
+        $cells = 0;
 
         foreach ($reader->listWorksheetInfo($path) as $info) {
             throw_if((int) $info['totalRows'] > $maxRows, UnreadableFileException::tooLarge('rows', $maxRows));
             throw_if((int) $info['totalColumns'] > $maxColumns, UnreadableFileException::tooLarge('file-columns', $maxColumns));
+
+            $cells += (int) $info['totalRows'] * (int) $info['totalColumns'];
         }
+
+        throw_if($cells > (int) config('smart_import.limits.memory_cells'), UnreadableFileException::tooMuchData());
 
         $this->workbook = $reader->load($path);
 
         return $this;
     }
+
+    /**
+     * Refuse a file before the library opens it, for formats whose sheet list cannot be read cheaply.
+     *
+     * @throws UnreadableFileException
+     */
+    protected function guard(string $path): void {}
 
     protected function reader(): BaseReader
     {

@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Les prix de ce fichier sont en :currency, que le canal :channel n\'utilise pas encore.',
         'currency-replace'  => 'Les prix de ce fichier sont en :currency, mais le canal :channel utilise :current. Il n\'y a pas encore de produits, donc :currency peut la remplacer.',
         'add'               => 'Ajouter :name',
-        'use'               => 'Utiliser :name',
+        'use'               => 'Remplacer :current par :name',
+        'replace-confirm'   => ':current sera retirée du canal :channel et :name sera utilisée à la place.',
         'ask-admin'         => 'Demandez à un administrateur de l\'ajouter au canal.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Aucun tableau contenant des noms de colonnes et des données n\'a été trouvé dans le fichier.',
         'too-many-rows'          => 'Le fichier contient plus de :max lignes. Enregistrez-le au format XLSX ou CSV, puis réessayez.',
         'too-many-file-columns'  => 'Le fichier contient plus de :max colonnes. Supprimez les colonnes vides ou enregistrez-le en XLSX ou CSV, puis réessayez.',
+        'too-much-data'          => 'Le fichier contient plus de données qu’il n’est possible d’en lire en une fois. Supprimez les lignes et colonnes vides, ou enregistrez-le au format XLSX ou CSV, puis réessayez.',
+        'too-long-row'           => 'Une ligne du fichier est trop longue pour être lue. Vérifiez qu’aucun guillemet n’est resté ouvert, puis réessayez.',
         'unknown-operation'      => 'Le mappage utilise une opération inconnue : :operation.',
         'unsafe-archive'         => 'Le fichier ZIP est trop volumineux ou endommagé.',
         'unknown-encoding'       => 'Les caractères de ce fichier n\'ont pas pu être reconnus. Enregistrez-le au format CSV UTF-8 et téléversez-le à nouveau.',

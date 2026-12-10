@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Prices in this file are in :currency, which channel :channel does not use yet.',
         'currency-replace'  => 'Prices in this file are in :currency, but channel :channel uses :current. There are no products yet, so :currency can replace it.',
         'add'               => 'Add :name',
-        'use'               => 'Use :name',
+        'use'               => 'Replace :current with :name',
+        'replace-confirm'   => ':current will be removed from channel :channel and :name used instead.',
         'ask-admin'         => 'Ask an administrator to add it to the channel.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'No table with column names and data was found in the file.',
         'too-many-rows'          => 'The file has more than :max rows. Save it as XLSX or CSV and try again.',
         'too-many-file-columns'  => 'The file has more than :max columns. Remove the empty columns or save it as XLSX or CSV and try again.',
+        'too-much-data'          => 'The file holds more data than can be read at once. Remove the empty rows and columns, or save it as XLSX or CSV and try again.',
+        'too-long-row'           => 'A row in the file is too long to read. Check the file for a quote that is never closed and try again.',
         'unknown-operation'      => 'The mapping uses an unknown operation: :operation.',
         'unsafe-archive'         => 'The ZIP file is too large or damaged.',
         'unknown-encoding'       => 'The characters in this file could not be recognised. Save it as CSV UTF-8 and upload it again.',

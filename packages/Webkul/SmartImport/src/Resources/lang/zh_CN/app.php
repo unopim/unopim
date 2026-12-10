@@ -66,7 +66,8 @@ return [
         'currency-add'      => '此文件中的价格使用 :currency，渠道 :channel 尚未使用该币种。',
         'currency-replace'  => '此文件中的价格使用 :currency，但渠道 :channel 使用的是 :current。目前还没有产品，因此 :currency 可以替换它。',
         'add'               => '添加 :name',
-        'use'               => '使用 :name',
+        'use'               => '将 :current 替换为 :name',
+        'replace-confirm'   => ':current 将从渠道 :channel 中移除，并改用 :name。',
         'ask-admin'         => '请联系管理员将其添加到渠道。',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => '文件中未找到包含列名和数据的表格。',
         'too-many-rows'          => '文件超过 :max 行。请另存为 XLSX 或 CSV 后重试。',
         'too-many-file-columns'  => '文件的列数超过 :max。请删除空列，或另存为 XLSX 或 CSV 后重试。',
+        'too-much-data'          => '文件包含的数据过多，无法一次读取。请删除空行和空列，或将其另存为 XLSX 或 CSV 后重试。',
+        'too-long-row'           => '文件中有一行过长，无法读取。请检查文件中是否有未闭合的引号，然后重试。',
         'unknown-operation'      => '映射使用了未知操作：:operation。',
         'unsafe-archive'         => 'ZIP 文件过大或已损坏。',
         'unknown-encoding'       => '无法识别此文件中的字符。请另存为 CSV UTF-8 后重新上传。',

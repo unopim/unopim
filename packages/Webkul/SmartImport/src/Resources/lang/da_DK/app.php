@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Priserne i denne fil er i :currency, som kanalen :channel endnu ikke bruger.',
         'currency-replace'  => 'Priserne i denne fil er i :currency, men kanalen :channel bruger :current. Der er endnu ingen produkter, så :currency kan erstatte den.',
         'add'               => 'Tilføj :name',
-        'use'               => 'Brug :name',
+        'use'               => 'Erstat :current med :name',
+        'replace-confirm'   => ':current fjernes fra kanalen :channel, og :name bruges i stedet.',
         'ask-admin'         => 'Bed en administrator om at tilføje det til kanalen.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Der blev ikke fundet en tabel med kolonnenavne og data i filen.',
         'too-many-rows'          => 'Filen har mere end :max rækker. Gem den som XLSX eller CSV, og prøv igen.',
         'too-many-file-columns'  => 'Filen har mere end :max kolonner. Fjern de tomme kolonner, eller gem den som XLSX eller CSV, og prøv igen.',
+        'too-much-data'          => 'Filen indeholder flere data, end der kan læses på én gang. Fjern de tomme rækker og kolonner, eller gem den som XLSX eller CSV, og prøv igen.',
+        'too-long-row'           => 'En række i filen er for lang til at blive læst. Kontrollér, om et anførselstegn aldrig bliver lukket, og prøv igen.',
         'unknown-operation'      => 'Tilknytningen bruger en ukendt handling: :operation.',
         'unsafe-archive'         => 'ZIP-filen er for stor eller beskadiget.',
         'unknown-encoding'       => 'Tegnene i denne fil kunne ikke genkendes. Gem den som CSV UTF-8, og upload den igen.',

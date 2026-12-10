@@ -66,7 +66,8 @@ return [
         'currency-add'      => '이 파일의 가격은 :currency 기준이며, 채널 :channel에서는 아직 사용하지 않습니다.',
         'currency-replace'  => '이 파일의 가격은 :currency 기준이지만 채널 :channel은 :current을(를) 사용합니다. 아직 상품이 없으므로 :currency(으)로 바꿀 수 있습니다.',
         'add'               => ':name 추가',
-        'use'               => ':name 사용',
+        'use'               => ':current을(를) :name(으)로 바꾸기',
+        'replace-confirm'   => ':current이(가) 채널 :channel에서 제거되고 대신 :name이(가) 사용됩니다.',
         'ask-admin'         => '관리자에게 채널에 추가해 달라고 요청하세요.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => '파일에서 열 이름과 데이터가 있는 표를 찾을 수 없습니다.',
         'too-many-rows'          => '파일의 행이 :max개를 초과합니다. XLSX 또는 CSV로 저장한 후 다시 시도하세요.',
         'too-many-file-columns'  => '파일의 열이 :max개를 넘습니다. 빈 열을 삭제하거나 XLSX 또는 CSV로 저장한 뒤 다시 시도하세요.',
+        'too-much-data'          => '파일에 한 번에 읽을 수 있는 것보다 많은 데이터가 들어 있습니다. 빈 행과 열을 삭제하거나 XLSX 또는 CSV로 저장한 후 다시 시도하세요.',
+        'too-long-row'           => '파일의 한 행이 너무 길어 읽을 수 없습니다. 닫히지 않은 따옴표가 있는지 확인한 후 다시 시도하세요.',
         'unknown-operation'      => '매핑에 알 수 없는 작업이 사용되었습니다: :operation',
         'unsafe-archive'         => 'ZIP 파일이 너무 크거나 손상되었습니다.',
         'unknown-encoding'       => '이 파일의 문자를 인식할 수 없습니다. CSV UTF-8로 저장한 후 다시 업로드하세요.',

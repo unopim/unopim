@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'このファイルの価格は :currency ですが、チャネル :channel ではまだ使用されていません。',
         'currency-replace'  => 'このファイルの価格は :currency ですが、チャネル :channel は :current を使用しています。まだ商品がないため、:currency に置き換えられます。',
         'add'               => ':name を追加',
-        'use'               => ':name を使用',
+        'use'               => ':current を :name に置き換える',
+        'replace-confirm'   => ':current はチャネル :channel から削除され、代わりに :name が使われます。',
         'ask-admin'         => '管理者にチャネルへの追加を依頼してください。',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => '列名とデータを含む表がファイル内に見つかりませんでした。',
         'too-many-rows'          => 'ファイルの行数が :max 行を超えています。XLSX または CSV で保存して、もう一度お試しください。',
         'too-many-file-columns'  => 'ファイルの列数が :max を超えています。空の列を削除するか、XLSX または CSV で保存してからもう一度お試しください。',
+        'too-much-data'          => 'ファイルのデータ量が多すぎて一度に読み込めません。空の行と列を削除するか、XLSX または CSV 形式で保存してから、もう一度お試しください。',
+        'too-long-row'           => 'ファイル内の行が長すぎて読み込めません。閉じられていない引用符がないか確認して、もう一度お試しください。',
         'unknown-operation'      => 'マッピングに不明な操作が使われています: :operation',
         'unsafe-archive'         => 'ZIPファイルが大きすぎるか、破損しています。',
         'unknown-encoding'       => 'このファイルの文字を認識できませんでした。CSV UTF-8 で保存して、もう一度アップロードしてください。',

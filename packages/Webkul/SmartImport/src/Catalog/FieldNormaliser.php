@@ -13,6 +13,11 @@ class FieldNormaliser
 {
     protected const array OPTION_TYPES = ['select', 'multiselect', 'checkbox'];
 
+    /**
+     * Unknown values of one cell reported, so a cell packed with thousands of them stays one short list.
+     */
+    protected const int PROBLEMS = 20;
+
     public function __construct(
         protected Catalog $catalog,
         protected Gtin $gtin,
@@ -86,6 +91,7 @@ class FieldNormaliser
         $attribute = $trait['attribute'];
         $chosen = $recipe->values[$field['to']] ?? [];
         $codes = [];
+        $unknown = 0;
 
         $whole = $this->catalog->optionCode($attribute, $field['value']);
         $entries = $trait['type'] === 'select' || $whole !== null ? [$field['value']] : explode(',', $field['value']);
@@ -100,7 +106,9 @@ class FieldNormaliser
             $code = $this->catalog->optionCode($attribute, $entry);
 
             if ($code === null) {
-                $problems[] = ['code' => 'unknown_option', 'column' => $field['to'], 'value' => $entry];
+                if ($unknown++ < self::PROBLEMS) {
+                    $problems[] = ['code' => 'unknown_option', 'column' => $field['to'], 'value' => $entry];
+                }
 
                 continue;
             }
@@ -120,6 +128,7 @@ class FieldNormaliser
     {
         $whole = $this->catalog->categoryCode($field['value']);
         $codes = [];
+        $unknown = 0;
 
         foreach ($whole !== null ? [$field['value']] : explode(',', $field['value']) as $entry) {
             $entry = trim($entry);
@@ -131,7 +140,9 @@ class FieldNormaliser
             $code = $this->catalog->categoryCode($entry);
 
             if ($code === null) {
-                $problems[] = ['code' => 'unknown_category', 'column' => 'categories', 'level' => 'warn', 'value' => $entry];
+                if ($unknown++ < self::PROBLEMS) {
+                    $problems[] = ['code' => 'unknown_category', 'column' => 'categories', 'level' => 'warn', 'value' => $entry];
+                }
 
                 continue;
             }

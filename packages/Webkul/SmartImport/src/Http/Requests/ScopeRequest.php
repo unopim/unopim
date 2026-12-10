@@ -19,8 +19,9 @@ class ScopeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kind' => ['required', 'string', Rule::in(ChannelScope::KINDS)],
-            'code' => ['required', 'string', 'max:20'],
+            'kind'    => ['required', 'string', Rule::in(ChannelScope::KINDS)],
+            'code'    => ['required', 'string', 'max:20'],
+            'replace' => ['sometimes', 'boolean'],
         ];
     }
 }

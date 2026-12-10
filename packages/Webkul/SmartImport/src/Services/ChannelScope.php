@@ -30,7 +30,7 @@ class ChannelScope
     }
 
     /**
-     * Whether a currency replaces the channel's others: a catalog without products has no prices to keep, and the importer wants a price in every currency.
+     * Whether a currency may replace the channel's others: a catalog without products has no prices to keep, and the importer wants a price in every currency.
      */
     public function replacesCurrency(): bool
     {
@@ -56,7 +56,10 @@ class ChannelScope
             ->getModel()->newQuery()->where('code', $code)->exists(), ARRAY_FILTER_USE_BOTH);
     }
 
-    public function add(string $channelCode, string $kind, string $code): void
+    /**
+     * Add a locale or currency to the channel. A currency takes the place of the others only when asked to and no product exists.
+     */
+    public function add(string $channelCode, string $kind, string $code, bool $replace = false): void
     {
         $channel = $this->channels->findOneByField('code', $channelCode);
         $id = ($kind === 'locale' ? $this->locales : $this->currencies)->findOneByField('code', $code)->id;
@@ -67,7 +70,7 @@ class ChannelScope
         if ($kind === 'locale') {
             $locales[] = $id;
         } else {
-            $currencies = $this->replacesCurrency() ? [$id] : [...$currencies, $id];
+            $currencies = $replace && $this->replacesCurrency() ? [$id] : [...$currencies, $id];
         }
 
         Event::dispatch('core.channel.update.before', $channel->id);

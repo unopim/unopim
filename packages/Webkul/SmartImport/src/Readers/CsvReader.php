@@ -36,6 +36,8 @@ class CsvReader implements TableReader
      */
     protected bool $hasSeparatorLine = false;
 
+    protected ?int $recordBytes = null;
+
     public static function supports(string $extension): bool
     {
         return in_array($extension, ['csv', 'txt', 'tsv'], true);
@@ -68,9 +70,12 @@ class CsvReader implements TableReader
         rewind($this->handle);
 
         $number = 0;
+        $maxColumns = (int) config('smart_import.limits.columns');
 
         while (($cells = $this->record($this->delimiter)) !== null) {
             $number++;
+
+            throw_if(count($cells) > $maxColumns, UnreadableFileException::tooLarge('file-columns', $maxColumns));
 
             if ($number === 1 && $this->hasSeparatorLine) {
                 continue;
@@ -321,14 +326,26 @@ class CsvReader implements TableReader
     }
 
     /**
-     * Read one record, or null at the end of the file.
+     * Read one record, or null at the end of the file. The parser is given a line length, so a line
+     * without an end cannot become millions of cells before its size is known.
      *
      * @return list<string|null>|null
+     *
+     * @throws UnreadableFileException
      */
     protected function record(string $delimiter): ?array
     {
-        $cells = fgetcsv($this->handle, null, $delimiter, '"', '');
+        $this->recordBytes ??= (int) config('smart_import.limits.record_kilobytes') * 1024;
 
-        return $cells === false ? null : $cells;
+        $start = ftell($this->handle);
+        $cells = fgetcsv($this->handle, $this->recordBytes * 2, $delimiter, '"', '');
+
+        if ($cells === false) {
+            return null;
+        }
+
+        throw_if(ftell($this->handle) - $start > $this->recordBytes, UnreadableFileException::rowTooLong());
+
+        return $cells;
     }
 }

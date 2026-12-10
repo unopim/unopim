@@ -66,7 +66,8 @@ return [
         'currency-add'      => '此檔案中的價格使用 :currency，頻道 :channel 尚未使用該幣別。',
         'currency-replace'  => '此檔案中的價格使用 :currency，但頻道 :channel 使用的是 :current。目前還沒有產品，因此 :currency 可以取代它。',
         'add'               => '新增 :name',
-        'use'               => '使用 :name',
+        'use'               => '將 :current 取代為 :name',
+        'replace-confirm'   => ':current 將從通路 :channel 中移除，並改用 :name。',
         'ask-admin'         => '請聯絡管理員將其新增至頻道。',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => '檔案中找不到包含欄位名稱和資料的表格。',
         'too-many-rows'          => '檔案超過 :max 列。請另存為 XLSX 或 CSV 後再試一次。',
         'too-many-file-columns'  => '檔案的欄數超過 :max。請刪除空白欄，或另存為 XLSX 或 CSV 後再試一次。',
+        'too-much-data'          => '檔案包含的資料過多，無法一次讀取。請刪除空白列和空白欄，或將其另存為 XLSX 或 CSV 後再試一次。',
+        'too-long-row'           => '檔案中有一列過長，無法讀取。請檢查檔案中是否有未關閉的引號，然後再試一次。',
         'unknown-operation'      => '對應使用了未知的操作：:operation。',
         'unsafe-archive'         => 'ZIP 檔案過大或已損毀。',
         'unknown-encoding'       => '無法辨識此檔案中的字元。請另存為 CSV UTF-8 後重新上傳。',

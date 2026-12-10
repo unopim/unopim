@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Los precios de este archivo están en :currency, que el canal :channel todavía no utiliza.',
         'currency-replace'  => 'Los precios de este archivo están en :currency, pero el canal :channel utiliza :current. Todavía no hay productos, así que :currency puede sustituirla.',
         'add'               => 'Añadir :name',
-        'use'               => 'Usar :name',
+        'use'               => 'Sustituir :current por :name',
+        'replace-confirm'   => ':current se quitará del canal :channel y se usará :name en su lugar.',
         'ask-admin'         => 'Pide a un administrador que lo añada al canal.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'No se ha encontrado ninguna tabla con nombres de columna y datos en el archivo.',
         'too-many-rows'          => 'El archivo tiene más de :max filas. Guárdalo como XLSX o CSV e inténtalo de nuevo.',
         'too-many-file-columns'  => 'El archivo tiene más de :max columnas. Elimina las columnas vacías o guárdalo como XLSX o CSV y vuelve a intentarlo.',
+        'too-much-data'          => 'El archivo contiene más datos de los que se pueden leer a la vez. Elimine las filas y columnas vacías, o guárdelo como XLSX o CSV e inténtelo de nuevo.',
+        'too-long-row'           => 'Una fila del archivo es demasiado larga para leerla. Compruebe si hay unas comillas sin cerrar e inténtelo de nuevo.',
         'unknown-operation'      => 'La asignación usa una operación desconocida: :operation.',
         'unsafe-archive'         => 'El archivo ZIP es demasiado grande o está dañado.',
         'unknown-encoding'       => 'No se pudieron reconocer los caracteres de este archivo. Guárdelo como CSV UTF-8 y vuelva a subirlo.',

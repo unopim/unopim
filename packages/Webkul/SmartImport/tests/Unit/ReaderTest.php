@@ -242,9 +242,74 @@ it('finds the header when some columns have no name', function (): void {
 });
 
 it('refuses an old workbook wider than the mapping can take before loading it', function (string $type): void {
-    config(['smart_import.limits.xls_columns' => 3]);
+    config(['smart_import.limits.columns' => 3]);
 
     $path = ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
 
     smartImportTable($path);
 })->with(['Xls', 'Ods'])->throws(UnreadableFileException::class);
+
+it('refuses a workbook held in memory whose rows times columns exceed the cell budget, though neither does alone', function (string $type): void {
+    config(['smart_import.limits.memory_cells' => 7]);
+
+    $path = ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+})->with(['Xls', 'Ods']);
+
+it('measures an OpenDocument sheet before the library inflates it', function (): void {
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('content.xml', str_replace('</office:body>', str_repeat('<text:p/>', 5000).'</office:body>', (string) $zip->getFromName('content.xml')));
+    $zip->close();
+
+    config(['smart_import.limits.memory_cells' => 500]);
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('refuses a text file wider than the mapping can take', function (): void {
+    config(['smart_import.limits.columns' => 3]);
+
+    smartImportTable(($this->csv)("sku;name;price;cost\nA1;Shirt;9;5\n"));
+})->throws(UnreadableFileException::class);
+
+it('refuses a row longer than a reader may hold, as an unclosed quote makes', function (string $content): void {
+    config(['smart_import.limits.record_kilobytes' => 1]);
+
+    expect(fn () => smartImportTable(($this->csv)($content)))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-long-row'));
+})->with([
+    'one line without an end' => ["sku;name\nA1;".str_repeat(';', 5000)."\n"],
+    'a quote never closed'    => ["sku;name\nA1;\"Shirt\n".str_repeat("A2;Hat\n", 400)],
+]);
+
+it('stops walking a streamed workbook once it has read its budget of cells', function (): void {
+    config(['smart_import.limits.stream_cells' => 5]);
+
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']]));
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('counts the empty rows a streamed workbook declares against its budget', function (): void {
+    config(['smart_import.limits.stream_cells' => 50]);
+
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+        $book->getActiveSheet()->setCellValue('A500', 'A2');
+    });
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('ends a merged range on its last row and starts the next one below it', function (): void {
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['style', 'size'], ['Shirt', 'S'], [null, 'M'], ['Hat', 'S'], [null, 'M'], [null, 'S']]);
+        $book->getActiveSheet()->mergeCells('A2:A3');
+        $book->getActiveSheet()->mergeCells('A4:A5');
+    });
+
+    expect(array_column(smartImportValues($path), 'style'))->toBe(['Shirt', 'Shirt', 'Hat', 'Hat', null]);
+});

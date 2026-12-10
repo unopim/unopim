@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Tämän tiedoston hinnat ovat valuutassa :currency, jota kanava :channel ei vielä käytä.',
         'currency-replace'  => 'Tämän tiedoston hinnat ovat valuutassa :currency, mutta kanava :channel käyttää valuuttaa :current. Tuotteita ei vielä ole, joten :currency voi korvata sen.',
         'add'               => 'Lisää :name',
-        'use'               => 'Käytä :name',
+        'use'               => 'Korvaa :current valuutalla :name',
+        'replace-confirm'   => ':current poistetaan kanavalta :channel ja sen tilalla käytetään valuuttaa :name.',
         'ask-admin'         => 'Pyydä ylläpitäjää lisäämään se kanavaan.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Tiedostosta ei löytynyt taulukkoa, jossa on sarakkeiden nimet ja tietoja.',
         'too-many-rows'          => 'Tiedostossa on yli :max riviä. Tallenna se XLSX- tai CSV-muodossa ja yritä uudelleen.',
         'too-many-file-columns'  => 'Tiedostossa on yli :max saraketta. Poista tyhjät sarakkeet tai tallenna se XLSX- tai CSV-muodossa ja yritä uudelleen.',
+        'too-much-data'          => 'Tiedostossa on enemmän tietoa kuin kerralla voidaan lukea. Poista tyhjät rivit ja sarakkeet tai tallenna se XLSX- tai CSV-muodossa ja yritä uudelleen.',
+        'too-long-row'           => 'Tiedoston rivi on liian pitkä luettavaksi. Tarkista, onko jokin lainausmerkki jäänyt sulkematta, ja yritä uudelleen.',
         'unknown-operation'      => 'Kohdistus käyttää tuntematonta toimintoa: :operation.',
         'unsafe-archive'         => 'ZIP-tiedosto on liian suuri tai vioittunut.',
         'unknown-encoding'       => 'Tiedoston merkkejä ei tunnistettu. Tallenna se CSV UTF-8 -muodossa ja lataa uudelleen.',

@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Priserna i den här filen är i :currency, som kanalen :channel inte använder ännu.',
         'currency-replace'  => 'Priserna i den här filen är i :currency, men kanalen :channel använder :current. Det finns inga produkter ännu, så :currency kan ersätta den.',
         'add'               => 'Lägg till :name',
-        'use'               => 'Använd :name',
+        'use'               => 'Ersätt :current med :name',
+        'replace-confirm'   => ':current tas bort från kanalen :channel och :name används i stället.',
         'ask-admin'         => 'Be en administratör att lägga till det i kanalen.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Ingen tabell med kolumnnamn och data hittades i filen.',
         'too-many-rows'          => 'Filen har fler än :max rader. Spara den som XLSX eller CSV och försök igen.',
         'too-many-file-columns'  => 'Filen har fler än :max kolumner. Ta bort de tomma kolumnerna eller spara den som XLSX eller CSV och försök igen.',
+        'too-much-data'          => 'Filen innehåller mer data än vad som kan läsas på en gång. Ta bort de tomma raderna och kolumnerna, eller spara den som XLSX eller CSV och försök igen.',
+        'too-long-row'           => 'En rad i filen är för lång för att läsas. Kontrollera om ett citattecken aldrig stängs och försök igen.',
         'unknown-operation'      => 'Mappningen använder en okänd åtgärd: :operation.',
         'unsafe-archive'         => 'ZIP-filen är för stor eller skadad.',
         'unknown-encoding'       => 'Tecknen i den här filen kunde inte kännas igen. Spara den som CSV UTF-8 och ladda upp den igen.',

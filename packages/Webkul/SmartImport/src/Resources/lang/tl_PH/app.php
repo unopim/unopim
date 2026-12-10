@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Ang mga presyo sa file na ito ay nasa :currency, na hindi pa ginagamit ng channel na :channel.',
         'currency-replace'  => 'Ang mga presyo sa file na ito ay nasa :currency, pero :current ang ginagamit ng channel na :channel. Wala pang mga produkto, kaya maaaring palitan ng :currency ito.',
         'add'               => 'Idagdag ang :name',
-        'use'               => 'Gamitin ang :name',
+        'use'               => 'Palitan ang :current ng :name',
+        'replace-confirm'   => 'Aalisin ang :current sa channel na :channel at :name ang gagamitin kapalit nito.',
         'ask-admin'         => 'Hilingin sa isang administrator na idagdag ito sa channel.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Walang nakitang talahanayan na may mga pangalan ng column at data sa file.',
         'too-many-rows'          => 'Mahigit sa :max ang row ng file. I-save ito bilang XLSX o CSV at subukang muli.',
         'too-many-file-columns'  => 'Ang file ay may higit sa :max na column. Alisin ang mga walang lamang column o i-save ito bilang XLSX o CSV at subukang muli.',
+        'too-much-data'          => 'Mas marami ang data ng file kaysa sa kayang basahin nang sabay-sabay. Alisin ang mga bakanteng row at column, o i-save ito bilang XLSX o CSV at subukang muli.',
+        'too-long-row'           => 'Masyadong mahaba ang isang row sa file para mabasa. Tingnan kung may panipi na hindi naisara at subukang muli.',
         'unknown-operation'      => 'Gumagamit ang pagmamapa ng hindi kilalang operasyon: :operation.',
         'unsafe-archive'         => 'Masyadong malaki o sira ang ZIP file.',
         'unknown-encoding'       => 'Hindi makilala ang mga character sa file na ito. I-save ito bilang CSV UTF-8 at i-upload itong muli.',

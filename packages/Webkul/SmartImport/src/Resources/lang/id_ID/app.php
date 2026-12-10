@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Harga dalam file ini menggunakan :currency, yang belum digunakan saluran :channel.',
         'currency-replace'  => 'Harga dalam file ini menggunakan :currency, tetapi saluran :channel menggunakan :current. Belum ada produk, sehingga :currency dapat menggantikannya.',
         'add'               => 'Tambahkan :name',
-        'use'               => 'Gunakan :name',
+        'use'               => 'Ganti :current dengan :name',
+        'replace-confirm'   => ':current akan dihapus dari kanal :channel dan :name digunakan sebagai gantinya.',
         'ask-admin'         => 'Minta administrator untuk menambahkannya ke saluran.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Tidak ditemukan tabel dengan nama kolom dan data di dalam file.',
         'too-many-rows'          => 'File memiliki lebih dari :max baris. Simpan sebagai XLSX atau CSV, lalu coba lagi.',
         'too-many-file-columns'  => 'File memiliki lebih dari :max kolom. Hapus kolom kosong atau simpan sebagai XLSX atau CSV, lalu coba lagi.',
+        'too-much-data'          => 'Berkas berisi lebih banyak data daripada yang dapat dibaca sekaligus. Hapus baris dan kolom kosong, atau simpan sebagai XLSX atau CSV lalu coba lagi.',
+        'too-long-row'           => 'Salah satu baris dalam berkas terlalu panjang untuk dibaca. Periksa apakah ada tanda kutip yang tidak ditutup, lalu coba lagi.',
         'unknown-operation'      => 'Pemetaan menggunakan operasi yang tidak dikenal: :operation.',
         'unsafe-archive'         => 'File ZIP terlalu besar atau rusak.',
         'unknown-encoding'       => 'Karakter dalam file ini tidak dapat dikenali. Simpan sebagai CSV UTF-8 dan unggah lagi.',

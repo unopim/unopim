@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Bu dosyadaki fiyatlar :currency cinsinden ve :channel kanalı henüz kullanmıyor.',
         'currency-replace'  => 'Bu dosyadaki fiyatlar :currency cinsinden, ancak :channel kanalı :current kullanıyor. Henüz ürün olmadığından :currency onun yerine geçebilir.',
         'add'               => ':name ekle',
-        'use'               => ':name kullan',
+        'use'               => ':current yerine :name kullan',
+        'replace-confirm'   => ':current, :channel kanalından kaldırılacak ve yerine :name kullanılacak.',
         'ask-admin'         => 'Bir yöneticiden bunu kanala eklemesini isteyin.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Dosyada sütun adları ve veri içeren bir tablo bulunamadı.',
         'too-many-rows'          => 'Dosyada :max satırdan fazla var. XLSX veya CSV olarak kaydedip yeniden deneyin.',
         'too-many-file-columns'  => 'Dosyada :max sütundan fazla var. Boş sütunları kaldırın veya XLSX ya da CSV olarak kaydedip yeniden deneyin.',
+        'too-much-data'          => 'Dosya, tek seferde okunabilecek olandan daha fazla veri içeriyor. Boş satır ve sütunları kaldırın ya da dosyayı XLSX veya CSV olarak kaydedip yeniden deneyin.',
+        'too-long-row'           => 'Dosyadaki bir satır okunamayacak kadar uzun. Kapatılmamış bir tırnak işareti olup olmadığını kontrol edip yeniden deneyin.',
         'unknown-operation'      => 'Eşleme bilinmeyen bir işlem kullanıyor: :operation.',
         'unsafe-archive'         => 'ZIP dosyası çok büyük veya bozuk.',
         'unknown-encoding'       => 'Bu dosyadaki karakterler tanınamadı. CSV UTF-8 olarak kaydedip yeniden yükleyin.',

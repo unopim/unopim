@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Giá trong tệp này tính bằng :currency, mà kênh :channel chưa sử dụng.',
         'currency-replace'  => 'Giá trong tệp này tính bằng :currency, nhưng kênh :channel đang dùng :current. Chưa có sản phẩm nào, nên :currency có thể thay thế.',
         'add'               => 'Thêm :name',
-        'use'               => 'Dùng :name',
+        'use'               => 'Thay :current bằng :name',
+        'replace-confirm'   => ':current sẽ bị gỡ khỏi kênh :channel và :name được dùng thay thế.',
         'ask-admin'         => 'Hãy nhờ quản trị viên thêm nó vào kênh.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Không tìm thấy bảng nào có tên cột và dữ liệu trong tệp.',
         'too-many-rows'          => 'Tệp có hơn :max dòng. Hãy lưu dưới dạng XLSX hoặc CSV rồi thử lại.',
         'too-many-file-columns'  => 'Tệp có hơn :max cột. Hãy xóa các cột trống hoặc lưu dưới dạng XLSX hoặc CSV rồi thử lại.',
+        'too-much-data'          => 'Tệp chứa nhiều dữ liệu hơn mức có thể đọc trong một lần. Hãy xóa các hàng và cột trống, hoặc lưu tệp dưới dạng XLSX hoặc CSV rồi thử lại.',
+        'too-long-row'           => 'Một hàng trong tệp quá dài nên không thể đọc. Hãy kiểm tra xem có dấu ngoặc kép nào chưa được đóng không rồi thử lại.',
         'unknown-operation'      => 'Ánh xạ sử dụng một thao tác không xác định: :operation.',
         'unsafe-archive'         => 'Tệp ZIP quá lớn hoặc bị hỏng.',
         'unknown-encoding'       => 'Không thể nhận dạng các ký tự trong tệp này. Hãy lưu dưới dạng CSV UTF-8 rồi tải lên lại.',

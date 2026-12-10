@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Cijene u ovoj datoteci su u valuti :currency, koju kanal :channel još ne koristi.',
         'currency-replace'  => 'Cijene u ovoj datoteci su u valuti :currency, ali kanal :channel koristi :current. Još nema proizvoda, pa :currency može zamijeniti postojeću.',
         'add'               => 'Dodaj :name',
-        'use'               => 'Koristi :name',
+        'use'               => 'Zamijeni :current s :name',
+        'replace-confirm'   => ':current će se ukloniti iz kanala :channel, a umjesto nje koristit će se :name.',
         'ask-admin'         => 'Zamolite administratora da ga doda u kanal.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'U datoteci nije pronađena tablica s nazivima stupaca i podacima.',
         'too-many-rows'          => 'Datoteka ima više od :max redaka. Spremite je kao XLSX ili CSV i pokušajte ponovno.',
         'too-many-file-columns'  => 'Datoteka ima više od :max stupaca. Uklonite prazne stupce ili je spremite kao XLSX ili CSV i pokušajte ponovno.',
+        'too-much-data'          => 'Datoteka sadrži više podataka nego što se može pročitati odjednom. Uklonite prazne retke i stupce ili je spremite kao XLSX ili CSV pa pokušajte ponovno.',
+        'too-long-row'           => 'Jedan redak u datoteci predug je za čitanje. Provjerite postoji li navodnik koji nije zatvoren pa pokušajte ponovno.',
         'unknown-operation'      => 'Mapiranje koristi nepoznatu operaciju: :operation.',
         'unsafe-archive'         => 'ZIP datoteka je prevelika ili oštećena.',
         'unknown-encoding'       => 'Znakovi u ovoj datoteci nisu prepoznati. Spremite je kao CSV UTF-8 i ponovno je prenesite.',

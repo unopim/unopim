@@ -2,17 +2,27 @@
 
 namespace Webkul\SmartImport\Readers;
 
+use Webkul\SmartImport\Exceptions\UnreadableFileException;
+
 trait NormalisesCells
 {
+    protected ?int $cellBytes = null;
+
     /**
      * Turn a spreadsheet value into text, flagging values that cannot be trusted.
      *
      * Excel keeps 15 significant digits, so a longer number has already lost digits.
      *
      * @return array{0: string|null, 1: string|null} The text and a problem code
+     *
+     * @throws UnreadableFileException
      */
     protected function normaliseValue(mixed $value, bool $isError = false, bool $isFormula = false): array
     {
+        $this->cellBytes ??= (int) config('smart_import.limits.record_kilobytes') * 1024;
+
+        throw_if(is_string($value) && strlen($value) > $this->cellBytes, UnreadableFileException::rowTooLong());
+
         if ($isError || (is_string($value) && preg_match('/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)$/', $value))) {
             return [null, 'cell_error'];
         }

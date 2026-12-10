@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Os preços deste arquivo estão em :currency, que o canal :channel ainda não usa.',
         'currency-replace'  => 'Os preços deste arquivo estão em :currency, mas o canal :channel usa :current. Ainda não há produtos, então :currency pode substituí-la.',
         'add'               => 'Adicionar :name',
-        'use'               => 'Usar :name',
+        'use'               => 'Substituir :current por :name',
+        'replace-confirm'   => ':current será removida do canal :channel e :name será usada no lugar.',
         'ask-admin'         => 'Peça a um administrador para adicioná-lo ao canal.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Nenhuma tabela com nomes de colunas e dados foi encontrada no arquivo.',
         'too-many-rows'          => 'O arquivo tem mais de :max linhas. Salve-o como XLSX ou CSV e tente novamente.',
         'too-many-file-columns'  => 'O arquivo tem mais de :max colunas. Remova as colunas vazias ou salve-o como XLSX ou CSV e tente novamente.',
+        'too-much-data'          => 'O arquivo contém mais dados do que é possível ler de uma vez. Remova as linhas e colunas vazias ou salve-o como XLSX ou CSV e tente novamente.',
+        'too-long-row'           => 'Uma linha do arquivo é longa demais para ser lida. Verifique se há aspas que não foram fechadas e tente novamente.',
         'unknown-operation'      => 'O mapeamento usa uma operação desconhecida: :operation.',
         'unsafe-archive'         => 'O arquivo ZIP é grande demais ou está danificado.',
         'unknown-encoding'       => 'Não foi possível reconhecer os caracteres deste arquivo. Salve-o como CSV UTF-8 e envie novamente.',

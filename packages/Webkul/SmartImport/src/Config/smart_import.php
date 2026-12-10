@@ -145,12 +145,16 @@ return [
     'cost_attributes' => ['cost', 'cost_price', 'purchase_price'],
 
     'limits' => [
-        'file_kilobytes'  => 51200,
-        'media_kilobytes' => 15360,
-        'media_seconds'   => 20,
-        'xls_rows'        => 20000,
-        'xls_columns'     => 2000,
-        'keep_days'       => 14,
-        'slow_minutes'    => 10,
+        'file_kilobytes'   => 51200,
+        'media_kilobytes'  => 15360,
+        'media_seconds'    => 20,
+        'xls_rows'         => 20000,
+        'columns'          => 2000,
+        'memory_cells'     => 300000,
+        'stream_cells'     => 50000000,
+        'record_kilobytes' => 1024,
+        'xml_tags'         => 500000,
+        'keep_days'        => 14,
+        'slow_minutes'     => 10,
     ],
 ];

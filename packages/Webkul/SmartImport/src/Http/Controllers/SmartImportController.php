@@ -208,7 +208,7 @@ class SmartImportController extends Controller
 
         abort_unless(($scope->missing($run->analysis['detected'] ?? [], $channel)[$kind] ?? null) === $code, 422, trans('smart-import::app.errors.scope-not-needed'));
 
-        $scope->add($channel, $kind, $code);
+        $scope->add($channel, $kind, $code, $request->boolean('replace'));
 
         return $this->readSheet($run, (string) ($run->definition['source']['sheet'] ?? ''), trans("smart-import::app.messages.{$kind}-added", ['code' => $code, 'channel' => $channel]));
     }
@@ -499,7 +499,9 @@ class SmartImportController extends Controller
                     $isReplacing       => trans('smart-import::app.scope.currency-replace', ['currency' => $code, 'channel' => $channel, 'current' => $current]),
                     default            => trans('smart-import::app.scope.currency-add', ['currency' => $code, 'channel' => $channel]),
                 }.($canChange ? '' : ' '.trans('smart-import::app.scope.ask-admin')),
-                'action'  => $canChange ? trans($isReplacing ? 'smart-import::app.scope.use' : 'smart-import::app.scope.add', ['name' => $name]) : '',
+                'action'  => $canChange ? trans('smart-import::app.scope.add', ['name' => $name]) : '',
+                'replace' => $canChange && $isReplacing ? trans('smart-import::app.scope.use', ['name' => $name, 'current' => $current]) : '',
+                'confirm' => $canChange && $isReplacing ? trans('smart-import::app.scope.replace-confirm', ['name' => $name, 'current' => $current, 'channel' => $channel]) : '',
             ];
         }
 

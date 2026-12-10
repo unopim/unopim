@@ -60,6 +60,23 @@ it('checks the address a redirect leads to', function () {
         ->and($downloader->calls)->toBe(1);
 });
 
+it('connects straight to the address it checked, never through a proxy of the environment', function () {
+    $downloader = new class extends Downloader
+    {
+        public function sent(string $url): array
+        {
+            $contents = '';
+
+            return $this->options($url, [CURLOPT_RESOLVE => ['cdn.test:443:93.184.216.34']], $contents);
+        }
+    };
+
+    expect($downloader->sent('https://cdn.test/a.png'))
+        ->toHaveKey(CURLOPT_PROXY, '')
+        ->toHaveKey(CURLOPT_NOPROXY, '*')
+        ->toHaveKey(CURLOPT_RESOLVE, ['cdn.test:443:93.184.216.34']);
+});
+
 it('tells image columns from columns about images', function (string $column, array $samples, bool $isMedia) {
     expect(resolve(NameSource::class)->isMedia($column, $samples))->toBe($isMedia);
 })->with([

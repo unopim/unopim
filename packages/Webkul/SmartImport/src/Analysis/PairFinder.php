@@ -17,6 +17,11 @@ class PairFinder
     protected const int NAMES = 40;
 
     /**
+     * Most pairs read from one cell; a cell holding more is text, not packed values.
+     */
+    protected const int PARTS = 80;
+
+    /**
      * Filled cells of a column read to judge whether it is packed.
      */
     protected const int SAMPLE = 300;
@@ -212,9 +217,9 @@ class PairFinder
      */
     protected function packedLabels(string $value, string $items, string $between): ?array
     {
-        $parts = array_values(array_filter(array_map(trim(...), explode($items, $value)), fn (string $part): bool => $part !== ''));
+        $parts = array_values(array_filter(array_map(trim(...), explode($items, $value, self::PARTS + 1)), fn (string $part): bool => $part !== ''));
 
-        if ($parts === [] || ! array_all($parts, fn (string $part): bool => str_contains($part, $between))) {
+        if ($parts === [] || count($parts) > self::PARTS || ! array_all($parts, fn (string $part): bool => str_contains($part, $between))) {
             return null;
         }
 

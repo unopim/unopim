@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Die Preise in dieser Datei sind in :currency, was der Kanal :channel noch nicht verwendet.',
         'currency-replace'  => 'Die Preise in dieser Datei sind in :currency, aber der Kanal :channel verwendet :current. Es gibt noch keine Produkte, daher kann :currency es ersetzen.',
         'add'               => ':name hinzufügen',
-        'use'               => ':name verwenden',
+        'use'               => ':current durch :name ersetzen',
+        'replace-confirm'   => ':current wird aus dem Kanal :channel entfernt und stattdessen :name verwendet.',
         'ask-admin'         => 'Bitten Sie einen Administrator, es dem Kanal hinzuzufügen.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'In der Datei wurde keine Tabelle mit Spaltennamen und Daten gefunden.',
         'too-many-rows'          => 'Die Datei hat mehr als :max Zeilen. Speichern Sie sie als XLSX oder CSV und versuchen Sie es erneut.',
         'too-many-file-columns'  => 'Die Datei hat mehr als :max Spalten. Entfernen Sie leere Spalten oder speichern Sie sie als XLSX oder CSV und versuchen Sie es erneut.',
+        'too-much-data'          => 'Die Datei enthält mehr Daten, als auf einmal gelesen werden können. Entfernen Sie die leeren Zeilen und Spalten oder speichern Sie sie als XLSX oder CSV und versuchen Sie es erneut.',
+        'too-long-row'           => 'Eine Zeile der Datei ist zu lang, um gelesen zu werden. Prüfen Sie, ob ein Anführungszeichen nicht geschlossen wurde, und versuchen Sie es erneut.',
         'unknown-operation'      => 'Die Zuordnung verwendet einen unbekannten Vorgang: :operation.',
         'unsafe-archive'         => 'Die ZIP-Datei ist zu groß oder beschädigt.',
         'unknown-encoding'       => 'Die Zeichen in dieser Datei konnten nicht erkannt werden. Speichern Sie sie als CSV UTF-8 und laden Sie sie erneut hoch.',

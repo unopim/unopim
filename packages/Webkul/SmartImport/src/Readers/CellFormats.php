@@ -133,9 +133,7 @@ class CellFormats
 
     protected function parse(\ZipArchive $zip, string $entry): ?\SimpleXMLElement
     {
-        $content = $zip->getFromName($entry, 5_000_000);
-
-        return $content === false ? null : (@simplexml_load_string($content, options: LIBXML_NONET) ?: null);
+        return XmlPart::parse($zip, $entry);
     }
 
     protected function column(string $reference): int

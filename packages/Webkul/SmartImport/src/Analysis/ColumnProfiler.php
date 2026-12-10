@@ -59,7 +59,7 @@ class ColumnProfiler
                 }
 
                 foreach (self::SEPARATORS as $separator) {
-                    $parts = str_contains($value, $separator) ? array_filter(array_map(trim(...), explode($separator, $value)), fn (string $part): bool => $part !== '') : [$value];
+                    $parts = str_contains($value, $separator) ? array_filter(array_map(trim(...), explode($separator, $value, self::TRACKED_VALUES + 1)), fn (string $part): bool => $part !== '') : [$value];
 
                     if (count($parts) > 1) {
                         $lists[$column][$separator]++;

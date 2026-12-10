@@ -59,14 +59,25 @@ class XlsxReader implements TableReader
                 continue;
             }
 
-            $merges = $this->verticalMerges($candidate->getMergeCells());
+            $maxColumns = (int) config('smart_import.limits.columns');
+            $budget = (int) config('smart_import.limits.stream_cells');
+            $merges = $this->verticalMerges($candidate->getMergeCells(), $maxColumns);
+            $open = [];
             $formats = $this->formats->rows($this->path, $sheet);
             $number = 0;
 
             foreach ($candidate->getRowIterator() as $row) {
                 $number++;
 
-                [$cells, $problems, $numbers] = $this->normaliseRow(array_values($row->getCells()), $merges, $number, $this->formatsOf($formats, $number));
+                throw_if(count($row->getCells()) > $maxColumns, UnreadableFileException::tooLarge('file-columns', $maxColumns));
+
+                [$cells, $problems, $numbers] = $this->normaliseRow(array_values($row->getCells()), $merges[$number] ?? [], $open, $number, $this->formatsOf($formats, $number));
+
+                unset($merges[$number]);
+
+                $budget -= max(1, count($cells));
+
+                throw_if($budget < 0, UnreadableFileException::tooMuchData());
 
                 $raw = new RawRow($number, $cells, $problems, $numbers);
 
@@ -119,20 +130,21 @@ class XlsxReader implements TableReader
     }
 
     /**
-     * Index merged ranges spanning several rows by their first row and column.
+     * Last row of every merged range spanning several rows, by its first row and its column, so a row
+     * only meets the ranges that start on it or are still open.
      *
      * @param  list<string>  $ranges
-     * @return list<array{column: int, from: int, to: int, value: string|null}>
+     * @return array<int, array<int, int>>
      */
-    protected function verticalMerges(array $ranges): array
+    protected function verticalMerges(array $ranges, int $maxColumns): array
     {
         $merges = [];
 
         foreach ($ranges as $range) {
             [[$column, $from], [, $to]] = Coordinate::rangeBoundaries($range);
 
-            if ($to > $from) {
-                $merges[] = ['column' => (int) $column - 1, 'from' => (int) $from, 'to' => (int) $to, 'value' => null];
+            if ($to > $from && $column <= $maxColumns) {
+                $merges[(int) $from][(int) $column - 1] = (int) $to;
             }
         }
 
@@ -141,11 +153,12 @@ class XlsxReader implements TableReader
 
     /**
      * @param  list<Cell>  $cells
-     * @param  list<array{column: int, from: int, to: int, value: string|null}>  $merges
+     * @param  array<int, int>  $starting  Last row of the merged ranges starting on this row, by column
+     * @param  array<int, array{to: int, value: string|null}>  $open  Merged ranges of earlier rows still open, by column
      * @param  array<int, string>  $formats
      * @return array{0: list<string|null>, 1: array<int, string>, 2: list<int>}
      */
-    protected function normaliseRow(array $cells, array &$merges, int $number, array $formats): array
+    protected function normaliseRow(array $cells, array $starting, array &$open, int $number, array $formats): array
     {
         $values = [];
         $problems = [];
@@ -179,13 +192,19 @@ class XlsxReader implements TableReader
             }
         }
 
-        foreach ($merges as $key => $merge) {
-            if ($number === $merge['from']) {
-                $merges[$key]['value'] = $values[$merge['column']] ?? null;
-            } elseif ($number > $merge['from'] && $number <= $merge['to']) {
-                $values = array_pad($values, $merge['column'] + 1, null);
-                $values[$merge['column']] = $merge['value'];
+        foreach ($open as $column => $merge) {
+            if ($number > $merge['to']) {
+                unset($open[$column]);
+
+                continue;
             }
+
+            $values = array_pad($values, $column + 1, null);
+            $values[$column] = $merge['value'];
+        }
+
+        foreach ($starting as $column => $to) {
+            $open[$column] = ['to' => $to, 'value' => $values[$column] ?? null];
         }
 
         return [$values, $problems, $numbers];

@@ -66,7 +66,8 @@ return [
         'currency-add'      => 'Prețurile din acest fișier sunt în :currency, pe care canalul :channel nu o folosește încă.',
         'currency-replace'  => 'Prețurile din acest fișier sunt în :currency, dar canalul :channel folosește :current. Nu există încă produse, deci :currency o poate înlocui.',
         'add'               => 'Adaugă :name',
-        'use'               => 'Folosește :name',
+        'use'               => 'Înlocuiește :current cu :name',
+        'replace-confirm'   => ':current va fi eliminată din canalul :channel și se va folosi :name în locul ei.',
         'ask-admin'         => 'Cereți unui administrator să îl adauge la canal.',
     ],
     'settings' => [
@@ -216,6 +217,8 @@ return [
         'no-table'               => 'Nu s-a găsit în fișier niciun tabel cu nume de coloane și date.',
         'too-many-rows'          => 'Fișierul are mai mult de :max rânduri. Salvați-l ca XLSX sau CSV și încercați din nou.',
         'too-many-file-columns'  => 'Fișierul are mai mult de :max coloane. Eliminați coloanele goale sau salvați-l ca XLSX sau CSV și încercați din nou.',
+        'too-much-data'          => 'Fișierul conține mai multe date decât pot fi citite odată. Eliminați rândurile și coloanele goale sau salvați-l ca XLSX sau CSV și încercați din nou.',
+        'too-long-row'           => 'Un rând din fișier este prea lung pentru a fi citit. Verificați dacă există ghilimele rămase neînchise și încercați din nou.',
         'unknown-operation'      => 'Maparea folosește o operațiune necunoscută: :operation.',
         'unsafe-archive'         => 'Fișierul ZIP este prea mare sau deteriorat.',
         'unknown-encoding'       => 'Caracterele din acest fișier nu au putut fi recunoscute. Salvați-l ca CSV UTF-8 și încărcați-l din nou.',
