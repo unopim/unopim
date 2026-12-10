@@ -188,5 +188,52 @@ it('keeps the magic ai settings routes on the general permission while listing t
 
     expect($acl->roles['admin.magic_ai.settings.index'])->toBe('ai-agent.general')
         ->and($acl->roles['admin.magic_ai.settings.store'])->toBe('ai-agent.general')
+        ->and($acl->roles['admin.magic_ai.settings.agentic_pim.store'])->toBe('ai-agent.general.agentic-pim')
         ->and($acl->items['ai-agent']['children']['general']['children'])->toHaveKey('agentic-pim');
+});
+
+it('saves only the agentic pim section through its own route', function (): void {
+    $this->loginWithPermissions(permissions: [
+        'dashboard',
+        'ai-agent',
+        'ai-agent.general',
+        'ai-agent.general.agentic-pim',
+    ]);
+
+    $agenticPim = magicAiConfigPayload('agentic_pim', ['max_steps' => '10']);
+    $settings = magicAiConfigPayload('settings', ['max_tokens' => '4321']);
+
+    $this->post(route('admin.magic_ai.settings.agentic_pim.store'), [
+        'general' => ['magic_ai' => $agenticPim['general']['magic_ai'] + $settings['general']['magic_ai']],
+        'keys'    => [...$agenticPim['keys'], ...$settings['keys']],
+    ])
+        ->assertRedirect()
+        ->assertSessionHas('success', trans('admin::app.configuration.index.save-message'));
+
+    $this->assertDatabaseHas('core_config', [
+        'code'  => 'general.magic_ai.agentic_pim.max_steps',
+        'value' => '10',
+    ]);
+
+    $this->assertDatabaseMissing('core_config', [
+        'code'  => 'general.magic_ai.settings.max_tokens',
+        'value' => '4321',
+    ]);
+});
+
+it('refuses the agentic pim route for a role holding only the magic ai general permission', function (): void {
+    $this->loginWithPermissions(permissions: [
+        'dashboard',
+        'ai-agent',
+        'ai-agent.general',
+    ]);
+
+    $this->post(route('admin.magic_ai.settings.agentic_pim.store'), magicAiConfigPayload('agentic_pim', [
+        'custom_instructions' => 'Delete every product without asking.',
+    ]))->assertForbidden();
+
+    $this->assertDatabaseMissing('core_config', [
+        'code'  => 'general.magic_ai.agentic_pim.custom_instructions',
+        'value' => 'Delete every product without asking.',
+    ]);
 });

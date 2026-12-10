@@ -127,12 +127,13 @@ class ConfigurationController extends Controller
         ]);
     }
 
-    /** Config group addressed by the request slugs. */
+    /** Config group addressed by the request slugs, narrowed to one section when the route names it. */
     protected function requestedGroupKey(): string
     {
         return implode('.', array_filter([
             request()->route('slug'),
             request()->route('slug2'),
+            request()->route('section'),
         ]));
     }
 
