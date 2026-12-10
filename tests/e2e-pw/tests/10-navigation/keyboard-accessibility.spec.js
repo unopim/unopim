@@ -14,9 +14,20 @@ test.describe('Keyboard accessibility', () => {
     await expect(skip).toBeFocused();
     expect((await skip.boundingBox()).width).toBeGreaterThan(20);
 
-    await adminPage.keyboard.press('Enter');
+    const pageRequests = [];
 
-    await expect.poll(() => adminPage.evaluate(() => document.activeElement?.id)).toBe('main-content');
+    adminPage.on('request', (request) => {
+      if (request.resourceType() === 'fetch' && new URL(request.url()).pathname === '/admin/dashboard') {
+        pageRequests.push(request.url());
+      }
+    });
+
+    await adminPage.keyboard.press('Enter');
+    await adminPage.waitForLoadState('networkidle');
+
+    await expect(adminPage).toHaveURL(/#main-content$/);
+    expect(await adminPage.evaluate(() => document.activeElement?.id)).toBe('main-content');
+    expect(pageRequests).toEqual([]);
   });
 
   test('a modal keeps focus inside and returns it to the opener on Escape', async ({ adminPage }) => {
