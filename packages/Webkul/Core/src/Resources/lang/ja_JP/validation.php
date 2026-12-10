@@ -27,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute を空白だけにすることはできません。',
     'hideable-sections'                => ':attribute に非表示にできないセクションが含まれています。',
     'active-content-detected'          => ':attribute はアクティブコンテンツ (:reason) が含まれているためアップロードできませんでした。',
+    'uploaded-file-not-allowed'        => ':attribute にアップロードファイルを含めることはできません。ファイルはメディアエンドポイントからアップロードしてください。',
+    'swatch-path-outside-directory'    => ':attribute は attribute_option/ ディレクトリ内のファイルを指す必要があります。',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => '埋め込まれたJavaScriptまたは自動実行されるPDFアクション',
         'embedded_vba_macro'            => '埋め込まれたVBAマクロ',

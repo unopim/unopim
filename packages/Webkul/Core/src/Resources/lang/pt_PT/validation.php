@@ -27,6 +27,8 @@ return [
     'password-whitespace-only'         => 'O campo :attribute não pode conter apenas espaços.',
     'hideable-sections'                => 'O campo :attribute contém uma secção que não pode ser ocultada.',
     'active-content-detected'          => 'Não foi possível carregar :attribute porque contém conteúdo ativo (:reason).',
+    'uploaded-file-not-allowed'        => 'O campo :attribute não pode conter ficheiros carregados. Carregue os ficheiros através do endpoint de multimédia.',
+    'swatch-path-outside-directory'    => 'O campo :attribute deve apontar para um ficheiro dentro do diretório attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'JavaScript incorporado ou uma ação de PDF de execução automática',
         'embedded_vba_macro'            => 'uma macro VBA incorporada',
