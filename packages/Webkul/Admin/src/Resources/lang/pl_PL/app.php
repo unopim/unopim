@@ -924,21 +924,23 @@ return [
                 'right-section'          => 'Sekcja konfiguracji',
                 'left-section'           => 'Sekcja ogólna',
             ],
-            'category'             => 'Kategoria',
-            'create-success'       => 'Kategoria została utworzona.',
-            'delete-category-root' => 'Nie możesz usunąć kategorii głównej powiązanej z kanałem.',
-            'delete-failed'        => 'Usuwanie kategorii nie powiodło się',
-            'delete-success'       => 'Kategoria została usunięta.',
-            'update-success'       => 'Kategoria została zaktualizowana.',
-            'can-not-update'       => 'Ta kategoria główna jest powiązana z kanałem i nie może mieć kategorii nadrzędnej.',
-            'invalid-parent'       => 'Wybrana kategoria nadrzędna jest nieprawidłowa. Kategoria nie może być swoim własnym rodzicem ani potomkiem samej siebie.',
-            'unique-validation'    => 'Ta wartość jest już zajęta.',
-            'not-found'            => 'Nie znaleziono kategorii o kodzie ":code"',
-            'unknown-fields'       => 'Nie znaleziono kategorii o polu ":fields"',
-            'upload-success'       => 'Plik kategorii został załadowany.',
-            'upload-failure'       => 'Nie można przesłać pliku kategorii.',
-            'create-failure'       => 'Kategoria nie została utworzona.',
-            'update-failure'       => 'Kategoria nie została zaktualizowana.',
+            'category'               => 'Kategoria',
+            'create-success'         => 'Kategoria została utworzona.',
+            'delete-category-root'   => 'Nie możesz usunąć kategorii głównej powiązanej z kanałem.',
+            'delete-failed'          => 'Usuwanie kategorii nie powiodło się',
+            'delete-success'         => 'Kategoria została usunięta.',
+            'update-success'         => 'Kategoria została zaktualizowana.',
+            'can-not-update'         => 'Ta kategoria główna jest powiązana z kanałem i nie może mieć kategorii nadrzędnej.',
+            'invalid-parent'         => 'Wybrana kategoria nadrzędna jest nieprawidłowa. Kategoria nie może być swoim własnym rodzicem ani potomkiem samej siebie.',
+            'unique-validation'      => 'Ta wartość jest już zajęta.',
+            'not-found'              => 'Nie znaleziono kategorii o kodzie ":code"',
+            'unknown-fields'         => 'Nie znaleziono kategorii o polu ":fields"',
+            'locale-specific-fields' => 'Pole kategorii ":fields" zależy od języka i musi zostać wysłane w "locale_specific".',
+            'common-fields'          => 'Pole kategorii ":fields" nie zależy od języka i musi zostać wysłane w "common".',
+            'upload-success'         => 'Plik kategorii został załadowany.',
+            'upload-failure'         => 'Nie można przesłać pliku kategorii.',
+            'create-failure'         => 'Kategoria nie została utworzona.',
+            'update-failure'         => 'Kategoria nie została zaktualizowana.',
         ],
         'category_fields' => [
             'index' => [
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Przejdź do treści głównej',
+
             'side-rail' => [
                 'collapse' => 'Zwiń panel',
                 'expand'   => 'Rozwiń panel',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zamknij',
+
             'confirm' => [
                 'agree-btn'    => 'Zgadzam się',
                 'disagree-btn' => 'Nie zgadzam się',

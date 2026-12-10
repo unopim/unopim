@@ -327,6 +327,48 @@ php artisan route:cache
 php artisan view:cache
 ```
 
+### Clean up misplaced category values
+
+Category values must sit in the section that matches the field's
+`value_per_locale` setting: `common` or `locale_specific`. Earlier releases also
+stored values sent under the wrong one. The API still returns those values, so
+sending a fetched category back with `PUT` now fails with a 422. Updates merge
+into what is stored, so they cannot remove such a value either.
+
+List the affected categories in `php artisan tinker`:
+
+```php
+$fix = false;
+$perLocale = \Webkul\Category\Models\CategoryFieldProxy::modelClass()::query()->pluck('value_per_locale', 'code');
+
+\Webkul\Category\Models\CategoryProxy::modelClass()::query()->lazyById()->each(function ($category) use ($perLocale, $fix): void {
+    $data = $category->additional_data ?? [];
+    $misplaced = array_filter(array_keys($data['common'] ?? []), fn ($code) => (bool) $perLocale->get($code));
+
+    foreach ($misplaced as $code) {
+        dump([$category->code, "common.{$code}", $data['common'][$code]]);
+        unset($data['common'][$code]);
+    }
+
+    foreach ($data['locale_specific'] ?? [] as $locale => $values) {
+        foreach (array_keys((array) $values) as $code) {
+            if ($perLocale->has($code) && ! $perLocale->get($code)) {
+                dump([$category->code, "locale_specific.{$locale}.{$code}", $values[$code]]);
+                unset($data['locale_specific'][$locale][$code]);
+            }
+        }
+    }
+
+    if ($fix && $data !== ($category->additional_data ?? [])) {
+        $category->additional_data = $data;
+        $category->save();
+    }
+});
+```
+
+Re-enter any value you want to keep on the category's edit page, then run it
+again with `$fix = true` to remove the misplaced copies.
+
 ### Reissue API credentials
 
 Every integration now belongs to a robot user. Open each one in the admin panel,

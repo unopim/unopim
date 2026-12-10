@@ -158,3 +158,16 @@ it('rejects an input validation on update for a non-text category field', functi
         'validation' => 'url',
     ])->assertStatus(422)->assertJsonValidationErrors('validation');
 });
+
+it('stores wysiwyg off for a category field that is not a textarea created from the admin', function (): void {
+    $this->loginWithPermissions('all', ['dashboard']);
+
+    postJson(route('admin.catalog.category_fields.store'), [
+        'code'           => 'admin_wysiwyg_text',
+        'type'           => 'text',
+        'section'        => 'left',
+        'enable_wysiwyg' => 1,
+    ])->assertStatus(302);
+
+    expect((bool) CategoryField::where('code', 'admin_wysiwyg_text')->value('enable_wysiwyg'))->toBeFalse();
+});

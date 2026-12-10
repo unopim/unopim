@@ -192,8 +192,8 @@ class ProductRepository extends Repository
             $query = $query->where('type', $type);
         }
 
-        $query = $query->where(function ($subQuery) use ($configAttributes, $sku) {
-            $subQuery->where(function ($attrQuery) use ($configAttributes) {
+        $query = $query->where(function ($subQuery) use ($configAttributes, $sku): void {
+            $subQuery->where(function ($attrQuery) use ($configAttributes): void {
                 foreach ($configAttributes as $variantAttribute => $value) {
                     $attrQuery->where('values->common->'.$variantAttribute, $value);
                 }

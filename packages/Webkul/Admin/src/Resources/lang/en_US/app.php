@@ -982,21 +982,23 @@ return [
                 'left-section'           => 'General Section',
             ],
 
-            'category'             => 'Category',
-            'create-success'       => 'category created successfully.',
-            'delete-category-root' => 'You cannot delete the root category that is associated with a channel.',
-            'delete-failed'        => 'Error encountered while deleting category',
-            'delete-success'       => 'The category has been successfully deleted.',
-            'update-success'       => 'Category updated successfully.',
-            'can-not-update'       => 'This root category is related to a channel and can not have parent category.',
-            'invalid-parent'       => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
-            'unique-validation'    => 'This value is already taken.',
-            'not-found'            => 'Category with code ":code" could not be found',
-            'unknown-fields'       => 'Category Field with code ":fields" could not be found',
-            'upload-success'       => 'Category file uploaded successfully.',
-            'upload-failure'       => 'Category file could not be uploaded.',
-            'create-failure'       => 'Category could not be created.',
-            'update-failure'       => 'Category could not be updated.',
+            'category'               => 'Category',
+            'create-success'         => 'category created successfully.',
+            'delete-category-root'   => 'You cannot delete the root category that is associated with a channel.',
+            'delete-failed'          => 'Error encountered while deleting category',
+            'delete-success'         => 'The category has been successfully deleted.',
+            'update-success'         => 'Category updated successfully.',
+            'can-not-update'         => 'This root category is related to a channel and can not have parent category.',
+            'invalid-parent'         => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
+            'unique-validation'      => 'This value is already taken.',
+            'not-found'              => 'Category with code ":code" could not be found',
+            'unknown-fields'         => 'Category Field with code ":fields" could not be found',
+            'locale-specific-fields' => 'Category field ":fields" is locale specific and must be sent under "locale_specific".',
+            'common-fields'          => 'Category field ":fields" is not locale specific and must be sent under "common".',
+            'upload-success'         => 'Category file uploaded successfully.',
+            'upload-failure'         => 'Category file could not be uploaded.',
+            'create-failure'         => 'Category could not be created.',
+            'update-failure'         => 'Category could not be updated.',
         ],
 
         'category_fields' => [
@@ -2827,6 +2829,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Skip to main content',
+
             'side-rail' => [
                 'collapse' => 'Collapse panel',
                 'expand'   => 'Expand panel',
@@ -3017,6 +3021,8 @@ return [
         ],
 
         'modal' => [
+            'close' => 'Close',
+
             'confirm' => [
                 'agree-btn'    => 'Agree',
                 'disagree-btn' => 'Disagree',

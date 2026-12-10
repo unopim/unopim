@@ -62,7 +62,7 @@ class Storage
     {
         $skusToLoad = array_values(array_unique(array_filter(
             $skus,
-            fn ($sku) => is_string($sku) && $sku !== '' && ! $this->hasProduct($sku)
+            fn ($sku): bool => is_string($sku) && $sku !== '' && ! $this->hasProduct($sku)
         )));
 
         if (empty($skusToLoad)) {
