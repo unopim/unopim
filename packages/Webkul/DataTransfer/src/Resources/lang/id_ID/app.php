@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Atribut yang dapat dikonfigurasi diperlukan untuk membuat model produk',
                     'configurable-attributes-wrong-type'       => 'Hanya atribut jenis tertentu yang bukan berbasis lokal atau saluran yang diizinkan menjadi atribut yang dapat dikonfigurasi untuk produk yang dapat dikonfigurasi',
                     'variant-configurable-attribute-not-found' => 'Atribut varian yang dapat dikonfigurasi :code diperlukan untuk pembuatan',
+                    'value-skipped-for-level'                  => ':sku: nilai :code dilewati karena milik tingkat varian lain.',
                     'not-unique-variant-product'               => 'Produk dengan atribut yang dapat dikonfigurasi sama sudah ada.',
                     'channel-not-exist'                        => 'Saluran ini tidak ada.',
                     'locale-not-in-channel'                    => 'Lokal ini tidak dipilih di saluran.',

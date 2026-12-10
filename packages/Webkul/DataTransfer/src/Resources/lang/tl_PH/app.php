@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Kailangan ang mga konfigurableng attribute para lumikha ng modelo ng produkto',
                     'configurable-attributes-wrong-type'       => 'Ang mga atributong uri na hindi kanais-nais o batay sa lokasyon ay hindi maaaring maging mga konfigurableng atribut para sa isang konfigurableng produkto',
                     'variant-configurable-attribute-not-found' => 'Ang variant ng konfigurableng attribute: :code ay kinakailangan para lumikha',
+                    'value-skipped-for-level'                  => ':sku: nilaktawan ang value ng :code dahil kabilang ito sa ibang antas ng variant.',
                     'not-unique-variant-product'               => 'May produkto na may parehong mga konfigurableng attribute.',
                     'channel-not-exist'                        => 'Walang ganitong channel.',
                     'locale-not-in-channel'                    => 'Ang lokasyon na ito ay hindi napili sa channel.',

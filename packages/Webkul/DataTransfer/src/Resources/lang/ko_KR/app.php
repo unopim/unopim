@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => '구성 가능한 속성이 제품 모델을 생성하기 위해 필요함',
                     'configurable-attributes-wrong-type'       => '구성 가능한 제품을 위한 구성 가능한 속성으로 지역이나 채널 기반이 아닌 속성만 선택할 수 있음',
                     'variant-configurable-attribute-not-found' => '생성하려는 변형 구성 가능한 속성: :code이 필요함',
+                    'value-skipped-for-level'                  => ':sku: :code 값은 다른 변형 수준에 속하므로 건너뛰었습니다.',
                     'not-unique-variant-product'               => '같은 구성 가능한 속성이 있는 제품이 이미 존재함.',
                     'channel-not-exist'                        => '이 채널이 존재하지 않음.',
                     'locale-not-in-channel'                    => '이 로컬은 채널에서 선택되지 않음.',

@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => '製品モデルを作成するにはコンフィギュラブル属性が必要です',
                     'configurable-attributes-wrong-type'       => 'ロケールまたはチャネルベースでない選択タイプの属性のみが、コンフィギュラブル製品のコンフィギュラブル属性として許可されます',
                     'variant-configurable-attribute-not-found' => 'バリアントコンフィギュラブル属性 :code は作成に必要です',
+                    'value-skipped-for-level'                  => ':sku: :code の値は別のバリアントレベルに属するためスキップされました。',
                     'not-unique-variant-product'               => '同じコンフィギュラブル属性を持つ製品が既に存在します。',
                     'channel-not-exist'                        => 'このチャネルは存在しません。',
                     'locale-not-in-channel'                    => 'このロケールはチャネルで選択されていません。',

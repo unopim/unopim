@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigürasyonel attributlar, ürün modeli oluşturmak için gereklidir',
                     'configurable-attributes-wrong-type'       => 'Seçenekli attribut türleri, sadece yer veya kanal bazlı olmayanlar, konfigürasyonel attributlar için seçilebilir',
                     'variant-configurable-attribute-not-found' => 'Seçenekli konfigürasyonel attribut: :code gereklidir',
+                    'value-skipped-for-level'                  => ':sku: :code değeri başka bir varyant düzeyine ait olduğu için atlandı.',
                     'not-unique-variant-product'               => 'Aynı konfigürasyonel attributlara sahip bir ürün zaten mevcut.',
                     'channel-not-exist'                        => 'Bu kanal mevcut değil.',
                     'locale-not-in-channel'                    => 'Bu dil kanalda seçilmemiş.',

@@ -39,6 +39,7 @@ use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
 use Webkul\ElasticSearch\Observers\Product as ElasticProductObserver;
 use Webkul\Measurement\Helpers\MeasurementHelper;
 use Webkul\Product\Contracts\VariantStructurePlanner as VariantStructurePlannerContract;
+use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
@@ -352,6 +353,20 @@ class Importer extends AbstractImporter
     protected ?MeasurementHelper $measurementHelper = null;
 
     protected ?ProductTemplatesValidator $templatesValidator = null;
+
+    /**
+     * Warnings of the batch being imported, keyed by sku, scope and attribute code.
+     *
+     * @var array<string, array{sku: string, channel: string, locale: string, message: string}>
+     */
+    protected array $levelWarnings = [];
+
+    /**
+     * Models read for hierarchy lookups, keyed by sku.
+     *
+     * @var array<string, Product>
+     */
+    protected array $productModels = [];
 
     /**
      * Create a new helper instance.
@@ -1412,6 +1427,8 @@ class Importer extends AbstractImporter
 
         $this->isUniqueVariation($rowData, $rowNumber);
 
+        $this->validateVariantGroupAxes($rowData, $rowNumber);
+
         return ! $this->errorHelper->isRowInvalid($rowNumber);
     }
 
@@ -1607,7 +1624,7 @@ class Importer extends AbstractImporter
                 return $this->getVariantStructure($code, $familyId);
             }
 
-            $parentProduct = $this->getExistingProduct($parentSku);
+            $parentProduct = $this->getProductModel($parentSku);
 
             if ($parentProduct?->variant_structure_id) {
                 return $this->getVariantStructureById((int) $parentProduct->variant_structure_id);
@@ -1876,6 +1893,9 @@ class Importer extends AbstractImporter
 
         CompletenessProductObserver::disable();
 
+        $this->levelWarnings = [];
+        $this->productModels = [];
+
         try {
             if ($batch->jobTrack->action == Import::ACTION_DELETE) {
                 $this->deleteProducts($batch);
@@ -1898,7 +1918,9 @@ class Importer extends AbstractImporter
                 'created' => $this->getCreatedItemsCount(),
                 'updated' => $this->getUpdatedItemsCount(),
                 'deleted' => $this->getDeletedItemsCount(),
-            ],
+            ] + ($this->levelWarnings === [] ? [] : [
+                'warnings' => array_values($this->levelWarnings),
+            ]),
         ], $batch->id);
 
         Event::dispatch('data_transfer.imports.batch.import.after', $batch);
@@ -2056,11 +2078,11 @@ class Importer extends AbstractImporter
 
         $product = $isExisting ? $this->getExistingProduct($rowData['sku']) : null;
 
-        $productValues = $products['update'][$rowData['sku']]['values'] ?? [];
-
-        if (empty($productValues) && $isExisting) {
-            $productValues = $product?->values ?? [];
-        }
+        /**
+         * Later rows of a SKU build on the earlier ones. An emptied result must
+         * not be reloaded from the database, or cleared values would return.
+         */
+        $productValues = $products['update'][$rowData['sku']]['values'] ?? $product?->values ?? [];
 
         $data = [
             'type'                => $rowData['type'],
@@ -2076,6 +2098,8 @@ class Importer extends AbstractImporter
             $data['variant_structure_id'] = $this->getVariantStructure($rowData[self::VARIANT_STRUCTURE_CODE], $attributeFamilyId)?->id;
         }
 
+        $this->collectLevelWarnings($rowData, $products);
+
         /**
          * prepare and add attribute values to product data
          */
@@ -2087,8 +2111,6 @@ class Importer extends AbstractImporter
         $this->prepareOtherSections($rowData, $data);
 
         if ($isExisting) {
-            $data['values'] = $this->mergeAttributeValues($data['values'], $products['update'][$rowData['sku']]['values'] ?? []);
-
             $products['update'][$rowData['sku']] = array_merge($products['update'][$rowData['sku']] ?? [], $data);
         } else {
             $data['created_at'] = $rowData['created_at'] ?? now();
@@ -2752,11 +2774,11 @@ class Importer extends AbstractImporter
         foreach ($measurementAttributes as $attributeCode => $attribute) {
             $value = $rowData[$attributeCode] ?? $rowData[$attributeCode.'_value'] ?? null;
 
-            if ($value === null) {
-                continue;
-            }
+            if ($value === null || $value === '') {
+                if (array_key_exists($attributeCode, $rowData) || array_key_exists($attributeCode.'_value', $rowData)) {
+                    $this->clearAttributeValue($rowData, $attributeCode, $attributeValues);
+                }
 
-            if ($value === '') {
                 continue;
             }
 
@@ -2841,15 +2863,23 @@ class Importer extends AbstractImporter
         }
 
         foreach ($rowData as $attributeCode => $value) {
-            if (is_null($value)) {
-                continue;
-            }
-
             [$attributeCode, $currencyCode] = $this->getAttributeCodeAndCurrency($attributeCode);
 
             $attribute = $attributesByCode[$attributeCode] ?? null;
 
             if (! $attribute) {
+                continue;
+            }
+
+            /**
+             * A column the file carries with a blank cell clears the value;
+             * a column the file does not carry never reaches this loop.
+             */
+            if (is_null($value)) {
+                if (! in_array($attributeCode, ['sku', 'status'], true) && ! $this->isVariantAxis($rowData, $attributeCode)) {
+                    $this->clearAttributeValue($rowData, $attributeCode, $attributeValues, $currencyCode);
+                }
+
                 continue;
             }
 
@@ -2889,6 +2919,165 @@ class Importer extends AbstractImporter
                 default:
                     $attributeValues['common'][$attributeCode] = $value;
             }
+        }
+    }
+
+    /**
+     * A variant is identified by its axis values, so a blank cell never clears one.
+     */
+    protected function isVariantAxis(array $rowData, string $attributeCode): bool
+    {
+        if (empty($rowData['parent']) && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
+            return false;
+        }
+
+        return (bool) $this->getRowVariantStructure($rowData)?->axes->contains(
+            fn ($axis): bool => $axis->attribute?->code === $attributeCode
+        );
+    }
+
+    /**
+     * Record a warning for each cell that tries to change a value another variant
+     * level owns. The value itself is discarded when the batch is saved. A cell
+     * repeating the inherited value is what an exported file holds, so it is quiet.
+     *
+     * @param  array<string, array<string, array<string, mixed>>>  $products
+     */
+    protected function collectLevelWarnings(array $rowData, array $products): void
+    {
+        if (empty($rowData['parent']) && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
+            return;
+        }
+
+        if (! $this->getRowVariantStructure($rowData) instanceof VariantStructure) {
+            return;
+        }
+
+        $unowned = array_flip(array_diff($this->attributesOutsideRowLevel($rowData), ['sku', 'status']));
+
+        if ($unowned === []) {
+            return;
+        }
+
+        $inherited = $this->inheritedValues($rowData, $products);
+
+        $attributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData[self::ATTRIBUTE_FAMILY_CODE])->keyBy('code');
+
+        foreach ($rowData as $column => $value) {
+            [$code, $currency] = $this->getAttributeCodeAndCurrency((string) $column);
+
+            if (! isset($unowned[$code]) || $currency === 'unit' || ! ($attribute = $attributes[$code] ?? null)) {
+                continue;
+            }
+
+            $current = match (true) {
+                $attribute->value_per_locale && $attribute->value_per_channel => $inherited['channel_locale_specific'][$rowData['channel']][$rowData['locale']][$code] ?? null,
+                (bool) $attribute->value_per_channel                          => $inherited['channel_specific'][$rowData['channel']][$code] ?? null,
+                (bool) $attribute->value_per_locale                           => $inherited['locale_specific'][$rowData['locale']][$code] ?? null,
+                default                                                       => $inherited['common'][$code] ?? null,
+            };
+
+            if ($attribute->type === 'price') {
+                $current = $current[$currency] ?? null;
+            } elseif ($attribute->type === 'measurement') {
+                $current = $current['amount'] ?? null;
+            }
+
+            if ($this->isSameCellValue($value, $current)) {
+                continue;
+            }
+
+            $this->levelWarnings[implode('|', [$rowData['sku'], $rowData['channel'], $rowData['locale'], $code])] = [
+                'sku'     => $rowData['sku'],
+                'channel' => $rowData['channel'],
+                'locale'  => $rowData['locale'],
+                'message' => trans('data_transfer::app.importers.products.validation.errors.value-skipped-for-level', [
+                    'sku'  => $rowData['sku'],
+                    'code' => $code,
+                ]),
+            ];
+        }
+    }
+
+    /**
+     * Values the row's ancestors supply, preferring those this batch is about to save.
+     *
+     * @param  array<string, array<string, array<string, mixed>>>  $products
+     * @return array<string, mixed>
+     */
+    protected function inheritedValues(array $rowData, array $products): array
+    {
+        $chain = [];
+        $parentSku = $rowData['parent'] ?? $this->getProductModel($rowData['sku'])?->parent?->sku;
+        $guard = 0;
+
+        while ($parentSku && $guard++ < 3) {
+            $pending = $products['update'][$parentSku] ?? $products['insert'][$parentSku] ?? null;
+            $parent = $this->getProductModel($parentSku);
+
+            array_unshift($chain, $pending['values'] ?? $parent?->values ?? []);
+
+            $parentSku = $pending['parent'] ?? $parent?->parent?->sku;
+        }
+
+        return $chain === [] ? [] : resolve(VariantValueResolver::class)->mergeChain($chain);
+    }
+
+    /**
+     * The product as a model, with its relations. The rows preloaded while a batch
+     * is saved carry only a few columns, so they cannot answer for the hierarchy.
+     */
+    protected function getProductModel(string $sku): ?Product
+    {
+        return $this->productModels[$sku] ??= Product::query()->where('sku', $sku)->first();
+    }
+
+    /**
+     * Compare a cell with a stored value, ignoring spacing in lists and number formatting.
+     */
+    protected function isSameCellValue(mixed $cell, mixed $stored): bool
+    {
+        $normalize = fn (mixed $value): string => implode(',', array_map(
+            trim(...),
+            explode(',', (string) EscapeFormulaOperators::unescapeValue(is_array($value) ? implode(',', $value) : $value)),
+        ));
+
+        $cell = $normalize($cell);
+        $stored = $normalize($stored);
+
+        return $cell === $stored || (is_numeric($cell) && is_numeric($stored) && (float) $cell === (float) $stored);
+    }
+
+    /**
+     * Remove an attribute value from the scope the row addresses, or only one
+     * currency of a price, dropping any container left empty.
+     */
+    protected function clearAttributeValue(array $rowData, string $attributeCode, array &$attributeValues, ?string $currencyCode = null): void
+    {
+        $channel = $rowData['channel'] ?? null;
+        $locale = $rowData['locale'] ?? null;
+
+        $segments = match ($this->attributeScopeCache[$rowData['type'].'|'.$rowData[self::ATTRIBUTE_FAMILY_CODE].'|'.$attributeCode] ?? 'common') {
+            'channel_locale' => ['channel_locale_specific', $channel, $locale],
+            'channel'        => ['channel_specific', $channel],
+            'locale'         => ['locale_specific', $locale],
+            default          => ['common'],
+        };
+
+        $segments[] = $attributeCode;
+
+        if ($currencyCode !== null) {
+            $segments[] = $currencyCode;
+        }
+
+        Arr::forget($attributeValues, implode('.', $segments));
+
+        while (array_pop($segments) !== null && $segments !== []) {
+            if (Arr::get($attributeValues, implode('.', $segments)) !== []) {
+                break;
+            }
+
+            Arr::forget($attributeValues, implode('.', $segments));
         }
     }
 
@@ -3360,6 +3549,27 @@ class Importer extends AbstractImporter
         }
 
         return true;
+    }
+
+    /**
+     * A variant group row carrying its axis column must fill it. A file without
+     * the column keeps the stored value, and lower level axes stay blank here.
+     */
+    protected function validateVariantGroupAxes(array $rowData, int $rowNumber): void
+    {
+        if ($rowData['type'] !== ProductType::VariantGroup->value) {
+            return;
+        }
+
+        foreach ($this->getRowVariantStructure($rowData)?->axes ?? [] as $axis) {
+            $code = $axis->attribute?->code;
+
+            if ($axis->level !== 'level_1' || ! array_key_exists($code, $rowData) || is_filled_value($rowData[$code])) {
+                continue;
+            }
+
+            $this->skipRow($rowNumber, self::ERROR_NOT_FOUND_VARIANT_CONFIGURABLE_ATTRIBUTE, $code, trans($this->messages[self::ERROR_NOT_FOUND_VARIANT_CONFIGURABLE_ATTRIBUTE], ['code' => $code]));
+        }
     }
 
     /**

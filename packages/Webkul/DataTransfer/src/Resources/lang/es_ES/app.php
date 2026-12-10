@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Se requieren atributos configurables para crear el modelo de producto',
                     'configurable-attributes-wrong-type'       => 'Sólo los atributos de tipo seleccionado que no están basados ​​en la configuración regional o en el canal pueden ser atributos configurables para un producto configurable.',
                     'variant-configurable-attribute-not-found' => 'Atributo configurable variante se requiere :code para crear',
+                    'value-skipped-for-level'                  => ':sku: se omitió el valor de :code porque pertenece a otro nivel de variante.',
                     'not-unique-variant-product'               => 'Ya existe un producto con los mismos atributos configurables.',
                     'channel-not-exist'                        => 'Este canal no existe.',
                     'locale-not-in-channel'                    => 'Esta configuración regional no está seleccionada en el canal.',

@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurabilni atributi su potrebni za kreiranje modela proizvoda',
                     'configurable-attributes-wrong-type'       => 'Samo atributi tipa \'select\' koji nisu vezani uz lokalizaciju ili kanal mogu biti konfigurabilni atributi za konfigurabilni proizvod',
                     'variant-configurable-attribute-not-found' => 'Variant configurable attribute: :code is required for creating',
+                    'value-skipped-for-level'                  => ':sku: vrijednost za :code je preskočena jer pripada drugoj razini varijante.',
                     'not-unique-variant-product'               => 'Proizvod sa istim konfigurabilnim atributima već postoji.',
                     'channel-not-exist'                        => 'Ovaj kanal ne postoji.',
                     'locale-not-in-channel'                    => 'Ova lokalizacija nije odabrana u kanalu.',

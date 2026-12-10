@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurerbare attributter kræves for at oprette produktmodel',
                     'configurable-attributes-wrong-type'       => 'Kun valg af typen attributter, som ikke er lokation eller kanalbaserede, er tilladt som konfigurerbare attributter for en konfigurerbar produkt',
                     'variant-configurable-attribute-not-found' => 'Variant konfigurerbart attribut: :code er nødvendigt for at oprette',
+                    'value-skipped-for-level'                  => ':sku: værdien for :code blev sprunget over, fordi den tilhører et andet variantniveau.',
                     'not-unique-variant-product'               => 'Produkt med samme konfigurerbare attributter eksisterer allerede.',
                     'channel-not-exist'                        => 'Dette kanal eksisterer ikke.',
                     'locale-not-in-channel'                    => 'Denne lokation er ikke valgt i kanalen.',

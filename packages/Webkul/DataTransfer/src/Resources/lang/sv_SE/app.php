@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurerbara attribut krävs för att skapa produktmodell',
                     'configurable-attributes-wrong-type'       => 'Endast attribut av typ som inte är baserade på plats eller kanal får vara konfigurerbara attribut för en konfigurerbar produkt',
                     'variant-configurable-attribute-not-found' => 'Variantkonfigurerbart attribut: :code krävs för att skapa',
+                    'value-skipped-for-level'                  => ':sku: värdet för :code hoppades över eftersom det tillhör en annan variantnivå.',
                     'not-unique-variant-product'               => 'En produkt med samma konfigurerbara attribut finns redan.',
                     'channel-not-exist'                        => 'Denna kanal finns inte.',
                     'locale-not-in-channel'                    => 'Denna plats är inte vald i kanalen.',

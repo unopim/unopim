@@ -24,6 +24,7 @@ return [
                     'configurable-attributes-not-found'        => '配置屬性需要用於建立產品模型',
                     'configurable-attributes-wrong-type'       => '僅支持類型選擇屬性，不基於位置或渠道，可以作為配置屬性',
                     'variant-configurable-attribute-not-found' => '變量配置屬性: :code 需要建立',
+                    'value-skipped-for-level'                  => ':sku:已略過 :code 的值,因為它屬於其他變體層級。',
                     'not-unique-variant-product'               => '已存在具有相同配置屬性的產品。',
                     'channel-not-exist'                        => '此頻道不存在。',
                     'locale-not-in-channel'                    => '此位置未在頻道中選擇。',
