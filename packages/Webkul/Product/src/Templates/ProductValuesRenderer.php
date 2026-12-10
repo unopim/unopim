@@ -46,7 +46,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
     /**
      * Render the template sources visible in the channel and locale, defaulting to the default channel and its default locale.
      */
-    public function renderScope(array $values, ?string $channel = null, ?string $locale = null): array
+    public function renderScope(array $values, ?string $channel = null, ?string $locale = null, int &$remainingBytes = PHP_INT_MAX): array
     {
         if (! $this->holdsTemplate($values)) {
             return $values;
@@ -56,24 +56,24 @@ class ProductValuesRenderer implements ProductValuesRendererContract
 
         $locale ??= $this->channelLocale($channel);
 
-        return $this->renderSlices($values, [
+        return $this->renderReadSlices($values, [
             [[AbstractType::COMMON_VALUES_KEY], $channel, $locale],
             [[AbstractType::LOCALE_VALUES_KEY, $locale], $channel, $locale],
             [[AbstractType::CHANNEL_VALUES_KEY, $channel], $channel, $locale],
             [[AbstractType::CHANNEL_LOCALE_VALUES_KEY, $channel, $locale], $channel, $locale],
-        ]);
+        ], $remainingBytes);
     }
 
     /**
      * Render the template sources of every scope, filling the channel or locale a scope does not carry from the given ones.
      */
-    public function renderAllScopes(array $values, ?string $channel = null, ?string $locale = null): array
+    public function renderAllScopes(array $values, ?string $channel = null, ?string $locale = null, int &$remainingBytes = PHP_INT_MAX): array
     {
         if (! $this->holdsTemplate($values)) {
             return $values;
         }
 
-        return $this->renderSlices($values, $this->allScopeSlices($values, $channel, $locale));
+        return $this->renderReadSlices($values, $this->allScopeSlices($values, $channel, $locale), $remainingBytes);
     }
 
     /**
@@ -248,6 +248,22 @@ class ProductValuesRenderer implements ProductValuesRendererContract
         }
 
         return $slices;
+    }
+
+    /**
+     * Render the slices on a read path, logging once when this call spends the caller's rendered byte budget.
+     */
+    private function renderReadSlices(array $values, array $slices, int &$remainingBytes): array
+    {
+        $hadBudget = $remainingBytes > 0;
+
+        $rendered = $this->renderSlices($values, $slices, $remainingBytes);
+
+        if ($hadBudget && $remainingBytes <= 0) {
+            Log::warning('Product template rendering reached its read byte budget; the templates left on this page keep their stored source.');
+        }
+
+        return $rendered;
     }
 
     /**

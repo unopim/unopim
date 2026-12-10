@@ -248,6 +248,24 @@ it('logs one warning naming the product where a batch spent its rendered byte bu
         && $context === ['product_id' => 2, 'max_bytes' => 12]);
 });
 
+it('keeps the stored sources left once a page has spent its read byte budget and logs once', function (): void {
+    $values = fn (string $color): array => ['common' => ['rv_color' => $color, 'rv_description' => '{{ rv_color }} lamp']];
+
+    $remainingBytes = 12;
+
+    Log::spy();
+
+    $red = $this->valuesRenderer->renderScope($values('Red'), remainingBytes: $remainingBytes);
+    $blue = $this->valuesRenderer->renderAllScopes($values('Blue'), remainingBytes: $remainingBytes);
+    $green = $this->valuesRenderer->renderScope($values('Green'), remainingBytes: $remainingBytes);
+
+    expect([$red['common']['rv_description'], $blue['common']['rv_description'], $green['common']['rv_description']])
+        ->toBe(['Red lamp', 'Blue lamp', '{{ rv_color }} lamp'])
+        ->and($this->valuesRenderer->renderScope($values('Green'))['common']['rv_description'])->toBe('Green lamp');
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $message): bool => str_contains($message, 'read byte budget'));
+});
+
 it('renders a mixed batch of parents, variants and JSON string values with a query count that stays flat as rows grow', function (): void {
     $createFamily = function (int $number): array {
         $parent = Product::factory()->configurable()->create([

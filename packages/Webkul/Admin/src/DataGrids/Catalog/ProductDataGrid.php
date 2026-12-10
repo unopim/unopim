@@ -80,6 +80,8 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
     protected ?ProductValuesRenderer $productValuesRenderer = null;
 
+    protected int $remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
     protected $productQueryBuilder;
 
     protected $defaultColumns = [
@@ -1341,6 +1343,8 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $mergedValuesByProductId = $this->resolveMergedValuesForPage($paginator['data']);
 
+        $this->remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
         $valuesByProductId = collect($paginator['data'])
             ->mapWithKeys(fn (object $record): array => [
                 $record->product_id => $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record),
@@ -1476,7 +1480,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         $rawValues = $mergedValues ?? json_decode($record->raw_values ?? '', true);
 
         if (is_array($rawValues)) {
-            $rawValues = $this->productValuesRenderer()->renderScope($rawValues, $channel, $locale);
+            $rawValues = $this->productValuesRenderer()->renderScope($rawValues, $channel, $locale, $this->remainingRenderedBytes);
         }
 
         $values = $this->attributeValueNormalizer->normalize($rawValues, [

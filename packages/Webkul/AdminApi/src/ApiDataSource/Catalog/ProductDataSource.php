@@ -30,6 +30,8 @@ class ProductDataSource extends ApiDataSource
 
     protected ?ProductValuesRenderer $productValuesRenderer = null;
 
+    protected int $remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
     /**
      * @var array{render: bool, channel: ?string, locale: ?string}|null
      */
@@ -108,7 +110,7 @@ class ProductDataSource extends ApiDataSource
         $scope = $this->templateRenderScope();
 
         return $values !== null && $scope['render']
-            ? $this->productValuesRenderer()->renderAllScopes($values, $scope['channel'], $scope['locale'])
+            ? $this->productValuesRenderer()->renderAllScopes($values, $scope['channel'], $scope['locale'], $this->remainingRenderedBytes)
             : $values;
     }
 
@@ -154,6 +156,8 @@ class ProductDataSource extends ApiDataSource
     {
         $this->templateRenderScope();
 
+        $this->remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
         $paginator = $this->paginator->toArray();
 
         $withCompleteness = filter_var(request()->input('with_completeness', false), FILTER_VALIDATE_BOOLEAN);
@@ -193,6 +197,8 @@ class ProductDataSource extends ApiDataSource
     public function getByCode(string $code)
     {
         $this->templateRenderScope();
+
+        $this->remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
 
         $this->prepareForSingleData();
 
