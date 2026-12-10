@@ -73,6 +73,7 @@ class RunChecker
         protected RecipeEngine $engine,
         protected FieldNormaliser $normaliser,
         protected VariantGrouper $grouper,
+        protected StructureCreator $structures,
         protected Catalog $catalog,
         protected Gtin $gtin,
         protected SkuImages $images,
@@ -120,6 +121,7 @@ class RunChecker
 
             $this->images->attach($run, $recipe);
             $this->grouper->group($run, $recipe);
+            $this->structures->ensure($run, $recipe);
 
             $after = 0;
 

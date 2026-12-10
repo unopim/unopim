@@ -1,12 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Storage;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Models\VariantStructure;
+use Webkul\Product\Services\VariantStructureWriter;
+use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\RunChecker;
 
-function smartImportCheckedRun(string $csv, array $targets): SmartImportRun
+function smartImportCheckedRun(string $csv, array $targets, array $axes = []): SmartImportRun
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', $csv);
 
@@ -19,6 +23,7 @@ function smartImportCheckedRun(string $csv, array $targets): SmartImportRun
             'targets'  => array_map(fn (string $to, string $from): array => ['from' => $from, 'to' => $to], $targets, array_keys($targets)),
             'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US'],
             'source'   => ['sheet' => 'csv', 'header_row' => 1],
+            'variants' => ['axes' => $axes],
         ],
     ]);
 
@@ -62,4 +67,29 @@ it('names the parent apart when a simple product already has the group value as 
 
     expect($run->rows()->where('generated', true)->sole()->sku)->toBe("{$uid}-parent")
         ->and($run->rows()->where('parent_sku', "{$uid}-parent")->count())->toBe(2);
+});
+
+it('gives the family a variant structure for the axes when it has none', function () {
+    $uid = strtolower(uniqid('zq'));
+    $family = AttributeFamily::query()->where('code', 'default')->firstOrFail();
+
+    VariantStructure::query()->where('attribute_family_id', $family->id)->get()
+        ->filter(fn (VariantStructure $structure): bool => $structure->axes()->with('attribute:id,code')->get()->pluck('attribute.code')->all() === ['color'])
+        ->each(fn (VariantStructure $structure) => app(VariantStructureWriter::class)->delete($structure));
+
+    $csv = "sku,name,color,handle\n{$uid}-r,Tee red,Red,{$uid}\n{$uid}-b,Tee blue,Blue,{$uid}\n";
+    $targets = ['sku' => 'sku', 'name' => 'name', 'color' => 'color', 'handle' => 'group'];
+
+    smartImportCheckedRun($csv, $targets, ['color']);
+
+    $structure = app(Catalog::class)->structure('default', ['color']);
+
+    expect($structure)->not->toBeNull()
+        ->and($structure->levels)->toBe(1)
+        ->and($structure->placements->where('level', 'variant')->pluck('attribute.code')->all())->toContain('name')
+        ->and($structure->placements->pluck('attribute.code')->all())->not->toContain('color');
+
+    smartImportCheckedRun($csv, $targets, ['color']);
+
+    expect(VariantStructure::query()->where('attribute_family_id', $family->id)->where('code', 'like', 'by_color%')->count())->toBe(1);
 });

@@ -160,7 +160,7 @@ class Catalog
      */
     public function forget(): void
     {
-        $this->families = $this->attributes = $this->traits = $this->options = [];
+        $this->families = $this->attributes = $this->traits = $this->options = $this->structures = [];
         $this->media = $this->channels = null;
     }
 
