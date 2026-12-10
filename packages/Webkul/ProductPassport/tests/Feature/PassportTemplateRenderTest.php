@@ -1,8 +1,14 @@
 <?php
 
 use Webkul\Attribute\Models\AttributeFamilyProxy;
+use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Models\Locale;
+use Webkul\Product\Contracts\ProductValuesRenderer as ProductValuesRendererContract;
+use Webkul\Product\Contracts\TemplateRenderer;
+use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Templates\ProductValuesRenderer;
+use Webkul\Product\Templates\TemplateParser;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 use Webkul\ProductPassport\Services\PassportPayloadBuilder;
 use Webkul\Publication\Services\Publisher;
@@ -116,6 +122,46 @@ it('renders a template only with the attributes the passport publishes at or bel
         ->and(collect($payload['tiers']['operator']['fields'])->firstWhere('code', 'dpp_audit')['value'])->toBe('Lumo/Acme/')
         ->and(json_encode($payload['tiers']['consumer']))->not->toContain('Acme')
         ->and(json_encode($payload))->not->toContain('EUR 4.20');
+});
+
+it('spends one read byte budget across every tier of a passport build', function (): void {
+    $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create();
+
+    $this->passportTemplateFor($family, [
+        'dpp_brand'   => ['attribute' => $this->variableAttribute('tpl_dpp_brand')],
+        'dpp_summary' => ['attribute' => $this->templateAttribute('tpl_dpp_summary')],
+        'dpp_audit'   => ['attribute' => $this->templateAttribute('tpl_dpp_audit'), 'tier' => 'operator'],
+    ]);
+
+    $product = ProductProxy::factory()->create([
+        'attribute_family_id' => $family->id,
+        'values'              => ['common' => [
+            'tpl_dpp_brand'   => 'Lumo',
+            'tpl_dpp_summary' => '{{ tpl_dpp_brand }} lamp',
+            'tpl_dpp_audit'   => '{{ tpl_dpp_brand }} audit',
+        ]],
+    ]);
+
+    $recorder = new class(app(TemplateRenderer::class), app(TemplateParser::class), app(AttributeService::class), app(VariantValueResolver::class)) extends ProductValuesRenderer
+    {
+        public array $budgets = [];
+
+        public function renderScope(array $values, ?string $channel = null, ?string $locale = null, int &$remainingBytes = PHP_INT_MAX): array
+        {
+            $this->budgets[] = $remainingBytes;
+
+            return parent::renderScope($values, $channel, $locale, $remainingBytes);
+        }
+    };
+
+    $this->app->instance(ProductValuesRendererContract::class, $recorder);
+
+    $payload = resolve(PassportPayloadBuilder::class)->build($product, $this->publicationContextFor($product));
+
+    expect(collect($payload['tiers']['operator']['fields'])->firstWhere('code', 'dpp_audit')['value'])->toBe('Lumo audit')
+        ->and($recorder->budgets)->toHaveCount(2)
+        ->and($recorder->budgets[0])->toBe(ProductValuesRendererContract::MAX_READ_RENDERED_BYTES)
+        ->and($recorder->budgets[1])->toBeLessThan($recorder->budgets[0]);
 });
 
 it('mints no new version when a passport with a template is published again', function (): void {

@@ -72,6 +72,8 @@ class PassportPayloadBuilder implements PayloadBuilder
 
         $renderedValues = [];
 
+        $remainingBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
         foreach ($fields as $field) {
             $tier = $this->tierOf($field, $order, $default);
 
@@ -79,6 +81,7 @@ class PassportPayloadBuilder implements PayloadBuilder
                 $this->publishedValues($values, $publishedCodes[$tier], $channelCode, $localeCode),
                 $channelCode,
                 $localeCode,
+                $remainingBytes,
             );
 
             $raw = $this->rawValue($field, $renderedValues[$tier], $channelCode, $localeCode);
