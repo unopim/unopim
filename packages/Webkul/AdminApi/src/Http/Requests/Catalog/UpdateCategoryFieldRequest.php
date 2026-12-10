@@ -33,6 +33,8 @@ class UpdateCategoryFieldRequest extends ApiFormRequest
             unset($rules['regex_pattern']);
         }
 
+        $rules['enable_wysiwyg'] = ['sometimes', 'boolean'];
+
         return $rules;
     }
 }
