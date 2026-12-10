@@ -10,8 +10,9 @@ final readonly class ColumnProfile
      * @param  int  $numbers  Filled cells the file stored as numbers
      * @param  string|null  $decimal  Decimal mark of the numbers typed as text, when the values that show it agree
      * @param  int  $plainNumbers  Filled cells holding a plain number, stored as one or typed as "12" or "12.5"
-     * @param  int  $lists  Filled cells holding several values separated by commas
+     * @param  int  $lists  Filled cells holding several values with a separator between them
      * @param  int  $entries  Distinct values once such cells are split, counted up to the tracking limit
+     * @param  string|null  $separator  Mark between the values of such cells, null when no cell holds several
      */
     public function __construct(
         public string $column,
@@ -23,6 +24,7 @@ final readonly class ColumnProfile
         public int $plainNumbers = 0,
         public int $lists = 0,
         public int $entries = 0,
+        public ?string $separator = null,
     ) {}
 
     public function isEmpty(): bool

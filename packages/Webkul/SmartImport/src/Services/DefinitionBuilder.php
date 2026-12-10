@@ -182,10 +182,11 @@ class DefinitionBuilder
 
         $decimals = array_column($run->analysis['columns'] ?? [], 'decimal', 'column');
         $samples = array_column($run->analysis['columns'] ?? [], 'samples', 'column');
+        $separators = array_column($run->analysis['columns'] ?? [], 'separator', 'column');
 
         $targets = array_map(fn (array $target): array => [
             ...$target,
-            'transforms' => $known[$target['from']."\n".$target['to']] ?? $this->targets->transforms($input['defaults']['family'], $target['to'], $decimals[$target['from']] ?? null, $samples[$target['from']] ?? []),
+            'transforms' => $known[$target['from']."\n".$target['to']] ?? $this->targets->transforms($input['defaults']['family'], $target['to'], $decimals[$target['from']] ?? null, $samples[$target['from']] ?? [], $separators[$target['from']] ?? null),
             ...$this->targets->isGallery($input['defaults']['family'], $target['to']) ? ['join' => true] : [],
         ], $input['targets']);
 

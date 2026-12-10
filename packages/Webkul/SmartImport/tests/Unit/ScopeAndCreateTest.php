@@ -159,5 +159,23 @@ it('makes a multiselect of a column whose cells list choices from a short list',
     'one choice per cell'      => [['filled' => 30, 'distinct' => 4, 'lists' => 0, 'entries' => 4, 'samples' => ['Cotton', 'Silk', 'Wool']], 'select'],
     'free text with commas'    => [['filled' => 30, 'distinct' => 30, 'lists' => 30, 'entries' => 60, 'samples' => ['Soft, warm and light', 'Thick, heavy weave']], 'text'],
     'too few rows to tell'     => [['filled' => 6, 'distinct' => 3, 'lists' => 3, 'entries' => 3, 'samples' => ['57% cotton, 43% polyester', '100% cotton']], 'text'],
+    'lists split by pipes'     => [['filled' => 30, 'distinct' => 9, 'lists' => 12, 'entries' => 4, 'separator' => '|', 'samples' => ['Cotton|Wool', 'Silk', 'Wool|Silk']], 'multiselect'],
     'a file read before lists' => [['filled' => 30, 'distinct' => 30, 'samples' => ['Cotton, Wool', 'Silk']], 'text'],
 ]);
+
+it('splits a multiselect column by the separator its cells show', function () {
+    $attribute = Attribute::factory()->create(['code' => 'zq_blend', 'type' => 'multiselect']);
+    $catalog = Mockery::mock(Catalog::class);
+    $catalog->shouldReceive('attributes')->andReturn(['zq_blend' => $attribute]);
+    $catalog->shouldReceive('mediaTypes')->andReturn([]);
+    $targets = new Targets($catalog);
+
+    expect($targets->transforms('default', 'zq_blend', null, ['Cotton|Wool'], '|'))->toBe([['name' => 'list', 'separator' => '|']])
+        ->and($targets->transforms('default', 'zq_blend', null, ['Cotton, Wool'], ','))->toBe([['name' => 'strip_link']]);
+});
+
+it('reads how a list of SKUs is written from whole entries only', function () {
+    $cut = mb_substr('AJ-NEW-04-Rob~False~~False~0~|FO-TAB-01-Rob_024_Bo~False~~False~0~|FO-CHA-05-Pas~False~~False~0~|FO-CHA-06-Tor~False~~False~0~|FO-CHA', 0, 120);
+
+    expect(app(Targets::class)->transforms('default', 'related_products', null, [$cut]))->toBe([['name' => 'list', 'separator' => '|', 'before' => '~']]);
+});

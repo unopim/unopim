@@ -13,7 +13,12 @@ class ColumnProfiler
 
     protected const int SAMPLES = 5;
 
-    protected const int SAMPLE_LENGTH = 120;
+    public const int SAMPLE_LENGTH = 120;
+
+    /**
+     * Marks that separate the values of one cell, the least likely to be part of a value first.
+     */
+    public const array SEPARATORS = ['|', ';', ','];
 
     /**
      * Summarise every column over all rows.
@@ -30,8 +35,8 @@ class ColumnProfiler
         $numbers = array_fill_keys($columns, 0);
         $plain = array_fill_keys($columns, 0);
         $marks = array_fill_keys($columns, ['.' => 0, ',' => 0]);
-        $lists = array_fill_keys($columns, 0);
-        $entries = array_fill_keys($columns, []);
+        $lists = array_fill_keys($columns, array_fill_keys(self::SEPARATORS, 0));
+        $entries = array_fill_keys($columns, array_fill_keys(self::SEPARATORS, []));
 
         foreach ($rows as $row) {
             foreach ($row->values as $column => $value) {
@@ -53,18 +58,20 @@ class ColumnProfiler
                     $marks[$column][$mark]++;
                 }
 
-                $parts = str_contains($value, ',') ? array_filter(array_map(trim(...), explode(',', $value)), fn (string $part): bool => $part !== '') : [$value];
+                foreach (self::SEPARATORS as $separator) {
+                    $parts = str_contains($value, $separator) ? array_filter(array_map(trim(...), explode($separator, $value)), fn (string $part): bool => $part !== '') : [$value];
 
-                if (count($parts) > 1) {
-                    $lists[$column]++;
-                }
-
-                foreach ($parts as $part) {
-                    if (count($entries[$column]) >= self::TRACKED_VALUES) {
-                        break;
+                    if (count($parts) > 1) {
+                        $lists[$column][$separator]++;
                     }
 
-                    $entries[$column][hash('xxh3', mb_strtolower($part))] = true;
+                    foreach ($parts as $part) {
+                        if (count($entries[$column][$separator]) >= self::TRACKED_VALUES) {
+                            break;
+                        }
+
+                        $entries[$column][$separator][hash('xxh3', mb_strtolower($part))] = true;
+                    }
                 }
 
                 $key = hash('xxh3', $value);
@@ -81,21 +88,26 @@ class ColumnProfiler
             }
         }
 
-        return array_map(fn (string $column): ColumnProfile => new ColumnProfile(
-            $column,
-            $filled[$column],
-            count($values[$column]),
-            $samples[$column],
-            $numbers[$column],
-            match (true) {
-                $marks[$column]['.'] > 0 && $marks[$column][','] === 0 => '.',
-                $marks[$column][','] > 0 && $marks[$column]['.'] === 0 => ',',
-                default                                                => null,
-            },
-            $plain[$column],
-            $lists[$column],
-            count($entries[$column]),
-        ), $columns);
+        return array_map(function (string $column) use ($filled, $values, $samples, $numbers, $marks, $plain, $lists, $entries): ColumnProfile {
+            $separator = array_find(self::SEPARATORS, fn (string $separator): bool => $lists[$column][$separator] > 0);
+
+            return new ColumnProfile(
+                $column,
+                $filled[$column],
+                count($values[$column]),
+                $samples[$column],
+                $numbers[$column],
+                match (true) {
+                    $marks[$column]['.'] > 0 && $marks[$column][','] === 0 => '.',
+                    $marks[$column][','] > 0 && $marks[$column]['.'] === 0 => ',',
+                    default                                                => null,
+                },
+                $plain[$column],
+                $lists[$column][$separator ?? ','],
+                count($entries[$column][$separator ?? ',']),
+                $separator,
+            );
+        }, $columns);
     }
 
     /**

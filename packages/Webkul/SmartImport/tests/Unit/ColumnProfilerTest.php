@@ -21,13 +21,17 @@ it('settles the decimal mark of a column from the values that show it', function
     'both marks shown'           => [['0.125', '0,125'], null],
 ]);
 
-it('counts the cells that list several values and the distinct values they hold', function (): void {
-    $values = ['Cotton, Wool', 'wool', 'Cotton,Silk', 'Silk'];
+it('finds the separator between the values of a cell and counts the values it gives', function (array $values, ?string $separator, int $lists, int $entries): void {
     $rows = array_map(fn (string $value, int $index): SourceRow => new SourceRow($index + 2, ['Material' => $value]), $values, array_keys($values));
 
     $profile = (new ColumnProfiler)->profile(['Material'], $rows)[0];
 
-    expect($profile->lists)->toBe(2)
-        ->and($profile->entries)->toBe(3)
-        ->and($profile->distinct)->toBe(4);
-});
+    expect([$profile->separator, $profile->lists, $profile->entries])->toBe([$separator, $lists, $entries]);
+})->with([
+    'commas'                   => [['Cotton, Wool', 'wool', 'Cotton,Silk', 'Silk'], ',', 2, 3],
+    'pipes'                    => [['Cotton|Wool', 'Wool', 'Silk|Cotton'], '|', 2, 3],
+    'semicolons'               => [['Cotton; Wool', 'Wool'], ';', 1, 2],
+    'pipes beside commas'      => [['Cotton, soft|Wool', 'Wool'], '|', 1, 2],
+    'empty entries at the end' => [['Cotton|||', 'Wool||'], null, 0, 2],
+    'one value per cell'       => [['Cotton', 'Wool'], null, 0, 2],
+]);

@@ -271,9 +271,9 @@ class AttributeCreator
     }
 
     /**
-     * Whether cells hold several choices from a short list, such as "Cotton, Wool".
+     * Whether cells hold several choices from a short list, such as "Cotton, Wool" or "Cotton|Wool".
      *
-     * @param  array{filled: int, samples: list<string>, lists?: int, entries?: int}  $column
+     * @param  array{filled: int, samples: list<string>, lists?: int, entries?: int, separator?: string|null}  $column
      */
     protected function isList(array $column): bool
     {
@@ -283,7 +283,7 @@ class AttributeCreator
             && $column['filled'] >= 20
             && $entries <= self::MAX_OPTIONS
             && $column['filled'] >= $entries * 5
-            && array_all($column['samples'], fn (string $sample): bool => array_all(explode(',', $sample), fn (string $entry): bool => mb_strlen(trim($entry)) <= 60));
+            && array_all($column['samples'], fn (string $sample): bool => array_all(explode($column['separator'] ?? ',', $sample), fn (string $entry): bool => mb_strlen(trim($entry)) <= 60));
     }
 
     /**

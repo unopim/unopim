@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Catalog;
 
 use Webkul\Attribute\Contracts\Attribute;
+use Webkul\SmartImport\Analysis\ColumnProfiler;
 
 /**
  * What a column may be mapped to.
@@ -91,20 +92,22 @@ class Targets
      * Clean-up a target needs whatever the file; numbers follow the decimal mark their column shows, if any.
      *
      * @param  list<string>  $samples
+     * @param  string|null  $separator  Mark between the values of a cell, when the column shows one
      * @return list<array<string, mixed>>
      */
-    public function transforms(string $family, string $target, ?string $decimal = null, array $samples = []): array
+    public function transforms(string $family, string $target, ?string $decimal = null, array $samples = [], ?string $separator = null): array
     {
         $attribute = $this->catalog->attributes($family)[$target] ?? null;
         $number = ['name' => 'number', ...$decimal === null ? [] : ['decimal' => $decimal]];
 
         return match (true) {
-            in_array($target, self::SKU_LISTS, true)                                                          => [$this->listOf($samples)],
-            $target === 'status', $attribute?->type === 'boolean'                                             => [['name' => 'boolean', 'true' => config('smart_import.booleans.true', []), 'false' => config('smart_import.booleans.false', [])]],
-            in_array($attribute?->type, ['price', 'measurement'], true)                                       => [$number],
-            in_array($attribute?->validation, ['number', 'decimal', 'numeric'], true)                         => [$number],
-            $attribute?->type === 'textarea', in_array($attribute?->type, $this->catalog->mediaTypes(), true) => [],
-            default                                                                                           => [['name' => 'strip_link']],
+            in_array($target, self::SKU_LISTS, true)                                                                 => [$this->listOf($samples)],
+            in_array($attribute?->type, ['multiselect', 'checkbox'], true) && in_array($separator, ['|', ';'], true) => [['name' => 'list', 'separator' => $separator]],
+            $target === 'status', $attribute?->type === 'boolean'                                                    => [['name' => 'boolean', 'true' => config('smart_import.booleans.true', []), 'false' => config('smart_import.booleans.false', [])]],
+            in_array($attribute?->type, ['price', 'measurement'], true)                                              => [$number],
+            in_array($attribute?->validation, ['number', 'decimal', 'numeric'], true)                                => [$number],
+            $attribute?->type === 'textarea', in_array($attribute?->type, $this->catalog->mediaTypes(), true)        => [],
+            default                                                                                                  => [['name' => 'strip_link']],
         };
     }
 
@@ -118,9 +121,19 @@ class Targets
     {
         $samples = array_values(array_filter(array_map(trim(...), $samples), fn (string $sample): bool => $sample !== ''));
         $separator = array_find(['|', ';'], fn (string $mark): bool => array_any($samples, fn (string $sample): bool => str_contains($sample, $mark))) ?? ',';
-        $entries = array_filter(array_map(trim(...), explode($separator, implode($separator, $samples))), fn (string $entry): bool => $entry !== '');
+        $entries = array_filter(array_map(trim(...), explode($separator, implode($separator, array_map($this->whole(...), $samples, array_fill(0, count($samples), $separator))))), fn (string $entry): bool => $entry !== '');
         $before = array_find(['~', ':', '='], fn (string $mark): bool => $entries !== [] && array_all($entries, fn (string $entry): bool => str_contains($entry, $mark)));
 
         return ['name' => 'list', 'separator' => $separator, ...$before === null ? [] : ['before' => $before]];
+    }
+
+    /**
+     * A sample cut at the sample length ends in half an entry, which says nothing about how entries look.
+     */
+    protected function whole(string $sample, string $separator): string
+    {
+        $cut = mb_strlen($sample) >= ColumnProfiler::SAMPLE_LENGTH ? mb_strrpos($sample, $separator) : false;
+
+        return $cut === false ? $sample : mb_substr($sample, 0, $cut);
     }
 }

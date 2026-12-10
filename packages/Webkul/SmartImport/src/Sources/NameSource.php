@@ -33,6 +33,7 @@ class NameSource implements RecipeSource
         $mapped = array_values($matches);
         $decimals = array_column($filled, 'decimal', 'column');
         $samples = array_column($filled, 'samples', 'column');
+        $separators = array_column($filled, 'separator', 'column');
 
         return [
             'version' => Recipe::VERSION,
@@ -40,7 +41,7 @@ class NameSource implements RecipeSource
                 'from'       => $column,
                 'to'         => $target,
                 ...$this->scoped->of($column, $defaults['family'], $target),
-                'transforms' => $this->targets->transforms($defaults['family'], $target, $decimals[$column] ?? null, $samples[$column] ?? []),
+                'transforms' => $this->targets->transforms($defaults['family'], $target, $decimals[$column] ?? null, $samples[$column] ?? [], $separators[$column] ?? null),
                 ...$this->targets->isGallery($defaults['family'], $target) ? ['join' => true] : [],
             ], array_map(strval(...), array_keys($matches)), $mapped),
             'defaults' => $defaults,
