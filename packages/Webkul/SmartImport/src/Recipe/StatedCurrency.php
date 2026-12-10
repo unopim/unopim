@@ -33,7 +33,7 @@ class StatedCurrency
      */
     public static function differs(string $value, string $currency): bool
     {
-        if (preg_match('/^[A-Z]{3}(?=[\s\d])|(?<=[\s\d])[A-Z]{3}$/', $value, $match)) {
+        if (preg_match('/(?:^[A-Z]{3}(?=[\s\d]))|(?:(?<=[\s\d])[A-Z]{3}$)/', $value, $match)) {
             return $match[0] !== $currency;
         }
 

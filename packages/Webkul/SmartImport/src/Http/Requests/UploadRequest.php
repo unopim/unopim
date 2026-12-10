@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\File;
 
 class UploadRequest extends FormRequest
 {
@@ -19,9 +20,8 @@ class UploadRequest extends FormRequest
         return [
             'file' => [
                 'required',
-                'file',
                 'extensions:'.implode(',', config('smart_import.extensions', [])),
-                'max:'.self::maxKilobytes((string) $this->file('file')?->getClientOriginalExtension()),
+                File::default()->max(self::maxKilobytes((string) $this->file('file')?->getClientOriginalExtension())),
             ],
         ];
     }

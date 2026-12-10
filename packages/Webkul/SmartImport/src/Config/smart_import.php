@@ -9,7 +9,6 @@ use Webkul\SmartImport\Checks\SkuCheck;
 use Webkul\SmartImport\Checks\UniqueCheck;
 use Webkul\SmartImport\Checks\ValueCheck;
 use Webkul\SmartImport\Checks\VariantCheck;
-use Webkul\SmartImport\Media\Stores\AssetStore;
 use Webkul\SmartImport\Readers\CsvReader;
 use Webkul\SmartImport\Readers\OdsReader;
 use Webkul\SmartImport\Readers\XlsReader;
@@ -113,13 +112,7 @@ return [
 
     'media_types' => ['image', 'gallery', 'file'],
 
-    'media_stores' => [
-        AssetStore::class,
-    ],
-
-    'assets' => [
-        'directory' => 'Smart Import',
-    ],
+    'media_stores' => [],
 
     'price_words' => ['price', 'cost', 'msrp', 'rrp', 'preis', 'prijs', 'prix', 'precio', 'prezzo', 'preço', 'cena', 'pris', 'цена'],
 
