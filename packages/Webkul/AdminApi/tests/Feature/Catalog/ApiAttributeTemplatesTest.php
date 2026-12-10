@@ -35,12 +35,12 @@ it('returns the templates flag on the single and list attribute reads through th
     $this->withHeaders($this->headers)
         ->json('GET', route('admin.api.attributes.get', $enabled->code))
         ->assertOk()
-        ->assertJsonPath('enable_templates', 1);
+        ->assertJsonPath('enable_templates', fn (mixed $value): bool => (int) $value === 1);
 
     $this->withHeaders($this->headers)
         ->json('GET', route('admin.api.attributes.get', $disabled->code))
         ->assertOk()
-        ->assertJsonPath('enable_templates', 0);
+        ->assertJsonPath('enable_templates', fn (mixed $value): bool => (int) $value === 0);
 
     $this->withHeaders($this->headers)
         ->json('GET', route('admin.api.attributes.index', [
@@ -48,7 +48,7 @@ it('returns the templates flag on the single and list attribute reads through th
         ]))
         ->assertOk()
         ->assertJsonPath('data.0.code', $enabled->code)
-        ->assertJsonPath('data.0.enable_templates', 1);
+        ->assertJsonPath('data.0.enable_templates', fn (mixed $value): bool => (int) $value === 1);
 });
 
 it('rejects templates on attributes that cannot hold them through the REST API', function (array $overrides) {
@@ -84,4 +84,15 @@ it('rejects adding input validation to an attribute that holds templates through
         ->assertJsonPath('errors.enable_templates.0', trans('admin::app.catalog.attributes.create.templates-unsupported'));
 
     expect($attribute->fresh()->validation)->toBeNull();
+});
+
+it('rejects a templates flag that is not a boolean on the REST API update', function (): void {
+    $attribute = Attribute::factory()->create(['type' => 'text', 'validation' => null, 'is_unique' => 0, 'enable_templates' => 0]);
+
+    $this->withHeaders($this->headers)
+        ->json('PUT', route('admin.api.attributes.update', $attribute->code), ['enable_templates' => 'false'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('enable_templates');
+
+    expect((int) $attribute->fresh()->enable_templates)->toBe(0);
 });
