@@ -94,6 +94,65 @@ describe('delete_products server-side confirmation', function (): void {
             ->and(remainingProducts($skus))->toBe(2);
     });
 
+    it('refuses a reply that only starts with an approval word', function (string $reply): void {
+        $context = deleteProductsAdminContext();
+        $skus = deletableProductSkus();
+
+        runDeleteProductsTurn(aiAgentToolTurn($context, 'Delete these two products', (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        $result = runDeleteProductsTurn(aiAgentToolTurn($context, $reply, (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        expect($result)->toHaveKey('awaiting_confirmation')
+            ->and(remainingProducts($skus))->toBe(2);
+    })->with([
+        'ok followed by another request'  => 'ok now set the price to 10',
+        'sure followed by a question'     => 'sure, what about the images?',
+        'yes followed by a different ask' => 'yes but first show me their prices',
+    ]);
+
+    it('deletes on a short approval reply', function (string $reply): void {
+        $context = deleteProductsAdminContext();
+        $skus = deletableProductSkus();
+
+        runDeleteProductsTurn(aiAgentToolTurn($context, 'Delete these two products', (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        $result = runDeleteProductsTurn(aiAgentToolTurn($context, $reply, (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        expect($result['result']['deleted'] ?? null)->toBe(2)
+            ->and(remainingProducts($skus))->toBe(0);
+    })->with([
+        'chat widget confirm button' => 'Yes, proceed',
+        'bare yes'                   => 'yes',
+        'yes please'                 => 'Yes please!',
+        'ok go ahead'                => 'ok, go ahead',
+        'yes delete them'            => 'yes, delete them',
+    ]);
+
+    it('drops the pending deletion when the admin declines it', function (): void {
+        $context = deleteProductsAdminContext();
+        $skus = deletableProductSkus();
+
+        runDeleteProductsTurn(aiAgentToolTurn($context, 'Delete these two products', (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+        runDeleteProductsTurn(aiAgentToolTurn($context, 'No, cancel', (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        $result = runDeleteProductsTurn(aiAgentToolTurn($context, 'Yes, proceed', (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        expect($result)->toHaveKey('awaiting_confirmation')
+            ->and(remainingProducts($skus))->toBe(2);
+    });
+
+    it('still proposes a deletion whose first message starts with a negative word', function (): void {
+        $context = deleteProductsAdminContext();
+        $skus = deletableProductSkus();
+
+        runDeleteProductsTurn(aiAgentToolTurn($context, "Don't keep these two products, delete them", (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        $result = runDeleteProductsTurn(aiAgentToolTurn($context, 'Yes, proceed', (string) Str::uuid()), ['skus' => implode(',', $skus)]);
+
+        expect($result['result']['deleted'] ?? null)->toBe(2)
+            ->and(remainingProducts($skus))->toBe(0);
+    });
+
     it('refuses a yes that answers a different set of skus', function (): void {
         $context = deleteProductsAdminContext();
         $skus = deletableProductSkus();

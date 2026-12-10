@@ -20,7 +20,9 @@ class ToolConfirmation
     /**
      * Admin replies that approve the proposed action, including the chat widget's confirm button.
      */
-    protected const string AFFIRMATIVE = '/^\s*(yes|y|yeah|yep|ok|okay|sure|confirm|confirmed|proceed|go ahead|do it)\b/i';
+    protected const string AFFIRMATIVE = '/^\s*(?:yes|y|yeah|yep|ok|okay|sure|confirm|confirmed|proceed|go ahead|do it)(?:[\s,.!]+(?:please|proceed|go ahead|do it|confirm|confirmed|delete(?:\s+(?:it|them|all))?))*[\s,.!]*$/i';
+
+    protected const string NEGATIVE = '/^\s*(?:no|n|nope|nah|cancel|stop|abort|don\'?t|do not)\b/i';
 
     /**
      * Whether the admin approved this exact action after it was proposed; an approval is used once.
@@ -51,7 +53,24 @@ class ToolConfirmation
      */
     public function propose(ChatContext $context, string $action, array $subjects): void
     {
-        Cache::put($this->key($context, $action, $subjects), $this->turn($context), now()->addMinutes(self::TTL_MINUTES));
+        $key = $this->key($context, $action, $subjects);
+
+        if ($this->declinesPendingProposal($context, $key)) {
+            Cache::forget($key);
+
+            return;
+        }
+
+        Cache::put($key, $this->turn($context), now()->addMinutes(self::TTL_MINUTES));
+    }
+
+    protected function declinesPendingProposal(ChatContext $context, string $key): bool
+    {
+        $proposedInTurn = Cache::get($key);
+
+        return is_string($proposedInTurn)
+            && $proposedInTurn !== $this->turn($context)
+            && preg_match(self::NEGATIVE, $context->message) === 1;
     }
 
     /**
