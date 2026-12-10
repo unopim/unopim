@@ -1,8 +1,12 @@
 <?php
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
+use Webkul\Webhook\Models\Webhook;
 use Webkul\Webhook\Services\WebhookService;
 
 uses(InteractsWithTemplates::class);
@@ -172,4 +176,30 @@ it('does not report a template the variant only inherits', function (): void {
     $changes = app(WebhookService::class)->getProductChangesForWebhook($variant);
 
     expect($changes['changed']['common'])->toBe(['tpl_wh_color' => ['old' => 'Graphite', 'new' => 'Silver']]);
+});
+
+it('spends one rendered byte budget across the products of a webhook batch', function (): void {
+    Http::fake(['*' => Http::response(['ok' => true], 200)]);
+
+    app()->instance(ProductValuesRenderer::class, app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 9]));
+
+    $ids = collect(['WH-BUDGET-1', 'WH-BUDGET-2'])
+        ->map(fn (string $sku): int => Product::factory()->simple()->create(['sku' => $sku, 'values' => ['common' => [
+            'tpl_wh_name'  => 'Lamp',
+            'tpl_wh_title' => '{{ tpl_wh_name }} deal',
+        ]]])->id)
+        ->all();
+
+    Webhook::create([
+        'name'      => 'Hook',
+        'url'       => 'https://8.8.8.8/hook',
+        'is_active' => true,
+        'events'    => [WebhookService::EVENT_PRODUCT_UPDATED],
+    ]);
+
+    app(WebhookService::class)->sendBatchByIds($ids);
+
+    Http::assertSent(fn (Request $request): bool => collect($request->data()['data'] ?? [])
+        ->pluck('changes.added.common.tpl_wh_title')
+        ->all() === ['Lamp deal', '{{ tpl_wh_name }} deal']);
 });

@@ -91,7 +91,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
     /**
      * Render every scope of each row (id, parent_id, values) with its inherited values, filling the channel or locale a scope does not carry from the given ones, keyed by row id.
      */
-    public function renderRows(iterable $rows, ?string $channel = null, ?string $locale = null): array
+    public function renderRows(iterable $rows, ?string $channel = null, ?string $locale = null, ?int &$remainingBytes = null): array
     {
         $decodedRows = [];
 
@@ -107,7 +107,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
             array_filter($decodedRows, fn (array $row): bool => ! empty($row['parent_id'])),
         );
 
-        $remainingBytes = $this->maxBatchRenderedBytes;
+        $remainingBytes ??= $this->maxBatchRenderedBytes;
 
         $renderedRows = [];
 
@@ -136,7 +136,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
     /**
      * Render the template sources of each row (id, parent_id, values) with its inherited values in the given channel and locale, keeping only the row's own keys, keyed by row id.
      */
-    public function renderOwnRows(iterable $rows, ?string $channel = null, ?string $locale = null): array
+    public function renderOwnRows(iterable $rows, ?string $channel = null, ?string $locale = null, ?int &$remainingBytes = null): array
     {
         $ownValues = [];
 
@@ -156,7 +156,7 @@ class ProductValuesRenderer implements ProductValuesRendererContract
             return $ownValues;
         }
 
-        foreach ($this->renderRows($templateRows, $channel, $locale) as $id => $renderedValues) {
+        foreach ($this->renderRows($templateRows, $channel, $locale, $remainingBytes) as $id => $renderedValues) {
             $ownValues[$id] = $this->replaceTemplateSources($ownValues[$id], $renderedValues);
         }
 

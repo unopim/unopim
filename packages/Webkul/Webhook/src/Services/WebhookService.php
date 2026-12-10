@@ -202,9 +202,11 @@ class WebhookService
 
         $normalized = [];
 
+        $remainingBytes = null;
+
         foreach ($products as $product) {
             $productChanges = $computeChanges
-                ? $this->getProductChangesForWebhook($product)
+                ? $this->getProductChangesForWebhook($product, $remainingBytes)
                 : [];
 
             if ($skipIfNoChanges && $productChanges === []) {
@@ -423,7 +425,7 @@ class WebhookService
      * one, so a slow write cannot lose its payload. Queued batches have no such record
      * and fall back to the newest audit by id, still bounded by product freshness.
      */
-    public function getProductChangesForWebhook(Product $product): array
+    public function getProductChangesForWebhook(Product $product, ?int &$remainingBytes = null): array
     {
         $latestChanges = $this->recentProductAudits->for($product->getKey())
             ?? $product->audits()->orderByDesc('id')->first();
@@ -439,7 +441,7 @@ class WebhookService
         $oldRaw = $latestChanges->old_values ?? [];
         $newRaw = $latestChanges->new_values ?? [];
 
-        [$oldRendered, $newRendered] = $this->renderAuditValues($product, [$oldRaw, $newRaw]);
+        [$oldRendered, $newRendered] = $this->renderAuditValues($product, [$oldRaw, $newRaw], $remainingBytes);
 
         $diff = ProductComparer::compare($oldRendered, $newRendered);
 
@@ -480,7 +482,7 @@ class WebhookService
     /**
      * Render the template sources in the audited product values, keeping only the keys the product owns.
      */
-    protected function renderAuditValues(Product $product, array $audits): array
+    protected function renderAuditValues(Product $product, array $audits, ?int &$remainingBytes = null): array
     {
         $rows = [];
 
@@ -498,7 +500,7 @@ class WebhookService
             return $audits;
         }
 
-        foreach ($this->productValuesRenderer()->renderOwnRows($rows) as $index => $rendered) {
+        foreach ($this->productValuesRenderer()->renderOwnRows($rows, remainingBytes: $remainingBytes) as $index => $rendered) {
             $audits[$index]['values'] = json_encode($rendered);
         }
 

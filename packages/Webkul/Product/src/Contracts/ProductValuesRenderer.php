@@ -25,17 +25,19 @@ interface ProductValuesRenderer
      * Render every scope of each row (id, parent_id, values) with its inherited values, filling the channel or locale a scope does not carry from the given ones, keyed by row id.
      *
      * @param  iterable<array{id: int, parent_id: ?int, values: array|string}|object>  $rows
+     * @param  int|null  $remainingBytes  Null starts a new batch budget; pass the same variable to later calls to spend one budget across them.
      * @return array<int, array<string, mixed>>
      */
-    public function renderRows(iterable $rows, ?string $channel = null, ?string $locale = null): array;
+    public function renderRows(iterable $rows, ?string $channel = null, ?string $locale = null, ?int &$remainingBytes = null): array;
 
     /**
      * Render the template sources of each row (id, parent_id, values) with its inherited values in the given channel and locale, keeping only the row's own keys, keyed by row id.
      *
      * @param  iterable<array{id: int, parent_id: ?int, values: array|string}|object>  $rows
+     * @param  int|null  $remainingBytes  Null starts a new batch budget; pass the same variable to later calls to spend one budget across them.
      * @return array<int, array<string, mixed>>
      */
-    public function renderOwnRows(iterable $rows, ?string $channel = null, ?string $locale = null): array;
+    public function renderOwnRows(iterable $rows, ?string $channel = null, ?string $locale = null, ?int &$remainingBytes = null): array;
 
     /**
      * Load the option labels the templates in each values array print, one query per attribute, so rendering them one by one runs no query per row.
