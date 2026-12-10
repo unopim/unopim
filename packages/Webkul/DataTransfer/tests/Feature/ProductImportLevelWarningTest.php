@@ -19,8 +19,7 @@ use Webkul\Product\Models\VariantStructureAttribute;
 use Webkul\Product\Models\VariantStructureAxis;
 
 /**
- * Import one simple row under a variant group that supplies `color` and `material`,
- * and return the warnings the row raised.
+ * Import a variant row and return its warnings.
  *
  * @param  Closure(string, string, string): array<string, ?string>  $cells
  * @return array{0: list<string>, 1: string, 2: string}
@@ -128,7 +127,7 @@ it('stays quiet when a row changes a value its own level owns', function (): voi
 });
 
 /**
- * Complete a job whose batch raised one warning and return its report's rows.
+ * Complete a job with a warning and return the report rows.
  *
  * @return list<list<string>>
  */
@@ -166,24 +165,24 @@ function completedReportRows(string $type, ?string $existingReport): array
     return array_map(fn (string $line): array => str_getcsv($line, ',', '"', ''), file($path, FILE_IGNORE_NEW_LINES));
 }
 
-it('writes warnings to a column of a new report when there were no errors', function (): void {
+it('writes warnings to the error column of a new report', function (): void {
     $rows = completedReportRows('csv', null);
 
-    expect(end($rows[0]))->toBe('warning')
+    expect(end($rows[0]))->toBe('error')
         ->and(end($rows[1]))->toBe('')
         ->and(end($rows[2]))->toBe('color skipped')
         ->and($rows[2][3])->toBe('401234500000001');
 });
 
-it('adds the warning column beside the errors of an existing report', function (): void {
-    $rows = completedReportRows('csv', "sku,channel,locale,ean,error\nsku-1,default,en_US,0401234500000001,bad ean\nsku-2,default,en_US,401234500000001,\n");
+it('adds warnings to the error column of an existing report', function (): void {
+    $rows = completedReportRows('csv', "sku,channel,locale,ean,error\nsku-1,default,en_US,0401234500000001,bad ean\nsku-2,default,en_US,401234500000001,bad name\n");
 
-    expect($rows[0])->toBe(['sku', 'channel', 'locale', 'ean', 'error', 'warning'])
-        ->and($rows[1])->toBe(['sku-1', 'default', 'en_US', '0401234500000001', 'bad ean', ''])
-        ->and($rows[2])->toBe(['sku-2', 'default', 'en_US', '401234500000001', '', 'color skipped']);
+    expect($rows[0])->toBe(['sku', 'channel', 'locale', 'ean', 'error'])
+        ->and($rows[1])->toBe(['sku-1', 'default', 'en_US', '0401234500000001', 'bad ean'])
+        ->and($rows[2])->toBe(['sku-2', 'default', 'en_US', '401234500000001', 'bad name|color skipped']);
 });
 
-it('writes the warning column into an xlsx report', function (): void {
+it('writes warnings into an xlsx report', function (): void {
     Event::fake(['data_transfer.imports.completed']);
     Storage::fake('private');
     Storage::disk('private')->makeDirectory('imports');
@@ -210,13 +209,13 @@ it('writes the warning column into an xlsx report', function (): void {
 
     $rows = IOFactory::load(Storage::disk('private')->path($path))->getActiveSheet()->toArray(null, false, false);
 
-    expect($rows[0])->toBe(['sku', 'ean', 'error', 'warning'])
+    expect($rows[0])->toBe(['sku', 'ean', 'error'])
         ->and((string) $rows[1][1])->toBe('401234500000001')
-        ->and($rows[1][3])->toBe('color skipped');
+        ->and($rows[1][2])->toBe('color skipped');
 });
 
 it('matches rows whatever order the file puts its key columns in', function (): void {
     $rows = completedReportRows('csv', "channel,locale,sku,ean,error\ndefault,de_DE,sku-2,1,\ndefault,en_US,sku-2,1,\n");
 
-    expect(array_column(array_slice($rows, 1), 5))->toBe(['', 'color skipped']);
+    expect(array_column(array_slice($rows, 1), 4))->toBe(['', 'color skipped']);
 });

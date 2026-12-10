@@ -11,8 +11,7 @@ use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
 
 /**
- * A blank cell in a column the file carries clears the stored value; a column
- * the file does not carry leaves it alone.
+ * Blank cell handling in the product import.
  */
 function blankImportAttribute(string $type, bool $perLocale = false, bool $perChannel = false): Attribute
 {
@@ -243,8 +242,7 @@ it('keeps the variant axis of a variant group whose axis cell is blank', functio
 });
 
 /**
- * Validate one variant group row under a structure whose first level axis is
- * `color` and second level axis is `size`.
+ * Validate a variant group row.
  *
  * @param  Closure(string, string): array<string, ?string>  $cells
  * @return array{0: bool, 1: list<string>, 2: string}

@@ -2078,10 +2078,6 @@ class Importer extends AbstractImporter
 
         $product = $isExisting ? $this->getExistingProduct($rowData['sku']) : null;
 
-        /**
-         * Later rows of a SKU build on the earlier ones. An emptied result must
-         * not be reloaded from the database, or cleared values would return.
-         */
         $productValues = $products['update'][$rowData['sku']]['values'] ?? $product?->values ?? [];
 
         $data = [
@@ -2871,10 +2867,6 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            /**
-             * A column the file carries with a blank cell clears the value;
-             * a column the file does not carry never reaches this loop.
-             */
             if (is_null($value)) {
                 if (! in_array($attributeCode, ['sku', 'status'], true) && ! $this->isVariantAxis($rowData, $attributeCode)) {
                     $this->clearAttributeValue($rowData, $attributeCode, $attributeValues, $currencyCode);
@@ -2923,7 +2915,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * A variant is identified by its axis values, so a blank cell never clears one.
+     * Whether the attribute is a variant axis for the row.
      */
     protected function isVariantAxis(array $rowData, string $attributeCode): bool
     {
@@ -2937,9 +2929,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Record a warning for each cell that tries to change a value another variant
-     * level owns. The value itself is discarded when the batch is saved. A cell
-     * repeating the inherited value is what an exported file holds, so it is quiet.
+     * Record warnings for values owned by another variant level.
      *
      * @param  array<string, array<string, array<string, mixed>>>  $products
      */
@@ -3000,7 +2990,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Values the row's ancestors supply, preferring those this batch is about to save.
+     * Values inherited from the parent products.
      *
      * @param  array<string, array<string, array<string, mixed>>>  $products
      * @return array<string, mixed>
@@ -3024,8 +3014,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * The product as a model, with its relations. The rows preloaded while a batch
-     * is saved carry only a few columns, so they cannot answer for the hierarchy.
+     * Find a product model by its sku.
      */
     protected function getProductModel(string $sku): ?Product
     {
@@ -3033,7 +3022,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Compare a cell with a stored value, ignoring spacing in lists and number formatting.
+     * Whether a cell matches the stored value.
      */
     protected function isSameCellValue(mixed $cell, mixed $stored): bool
     {
@@ -3049,8 +3038,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Remove an attribute value from the scope the row addresses, or only one
-     * currency of a price, dropping any container left empty.
+     * Remove an attribute value from the row scope.
      */
     protected function clearAttributeValue(array $rowData, string $attributeCode, array &$attributeValues, ?string $currencyCode = null): void
     {
@@ -3552,8 +3540,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * A variant group row carrying its axis column must fill it. A file without
-     * the column keeps the stored value, and lower level axes stay blank here.
+     * Require the axis values of a variant group row.
      */
     protected function validateVariantGroupAxes(array $rowData, int $rowNumber): void
     {

@@ -583,9 +583,7 @@ class Import
     }
 
     /**
-     * Add a warning column to the downloadable report, creating the report when
-     * validation found no errors. A row is matched on whichever of the sku,
-     * channel and locale columns the file carries.
+     * Add warnings to the error column of the report.
      *
      * @param  array<int, array{sku: string, channel: string, locale: string, message: string}>  $warnings
      */
@@ -615,9 +613,7 @@ class Import
             }
         }
 
-        $column = count($header) + 1;
-
-        $sheet->setCellValue([$column, 1], 'warning');
+        $column = count($header);
 
         $messages = [];
 
@@ -631,7 +627,10 @@ class Import
             $key = implode('|', array_map(fn (int $position): string => (string) $row[$position], $positions));
 
             if (isset($messages[$key])) {
-                $sheet->setCellValue([$column, $index + 2], implode('|', $messages[$key]));
+                $sheet->setCellValue([$column, $index + 2], implode('|', array_filter(
+                    [(string) $row[$column - 1], ...array_values($messages[$key])],
+                    is_filled_value(...)
+                )));
             }
         }
 
@@ -641,8 +640,7 @@ class Import
     }
 
     /**
-     * Load a saved report, keeping every cell as text so long numbers and
-     * leading zeros survive being written again.
+     * Load a saved report with every cell as text.
      */
     protected function readReport(string $path): Spreadsheet
     {
