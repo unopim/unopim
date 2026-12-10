@@ -2673,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Үндсэн агуулга руу шилжих',
+
             'side-rail' => [
                 'collapse' => 'Самбарыг хумих',
                 'expand'   => 'Самбарыг дэлгэх',
@@ -2847,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Хаах',
+
             'confirm' => [
                 'agree-btn'    => 'Зөвшөөрөх',
                 'disagree-btn' => 'Маргалдах',

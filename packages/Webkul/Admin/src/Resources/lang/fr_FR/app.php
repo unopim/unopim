@@ -2669,6 +2669,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Aller au contenu principal',
+
             'side-rail' => [
                 'collapse' => 'Réduire le panneau',
                 'expand'   => 'Développer le panneau',
@@ -2843,6 +2845,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Fermer',
+
             'confirm' => [
                 'agree-btn'    => 'Accepter',
                 'disagree-btn' => 'Refuser',

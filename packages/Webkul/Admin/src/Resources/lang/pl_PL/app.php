@@ -2673,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Przejdź do treści głównej',
+
             'side-rail' => [
                 'collapse' => 'Zwiń panel',
                 'expand'   => 'Rozwiń panel',
@@ -2847,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zamknij',
+
             'confirm' => [
                 'agree-btn'    => 'Zgadzam się',
                 'disagree-btn' => 'Nie zgadzam się',

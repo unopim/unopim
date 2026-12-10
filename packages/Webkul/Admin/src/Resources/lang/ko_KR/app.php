@@ -2673,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '본문으로 건너뛰기',
+
             'side-rail' => [
                 'collapse' => '패널 접기',
                 'expand'   => '패널 펼치기',
@@ -2847,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '닫기',
+
             'confirm' => [
                 'agree-btn'    => '동의',
                 'disagree-btn' => '취소',

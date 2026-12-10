@@ -2673,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '跳到主要内容',
+
             'side-rail' => [
                 'collapse' => '收起面板',
                 'expand'   => '展开面板',
@@ -2847,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '关闭',
+
             'confirm' => [
                 'agree-btn'    => '同意',
                 'disagree-btn' => '不同意',

@@ -2673,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Ana içeriğe geç',
+
             'side-rail' => [
                 'collapse' => 'Paneli daralt',
                 'expand'   => 'Paneli genişlet',
@@ -2847,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Kapat',
+
             'confirm' => [
                 'agree-btn'    => 'Onayla',
                 'disagree-btn' => 'Reddet',

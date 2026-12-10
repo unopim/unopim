@@ -2670,6 +2670,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'انتقل إلى المحتوى الرئيسي',
+
             'side-rail' => [
                 'collapse' => 'طي اللوحة',
                 'expand'   => 'توسيع اللوحة',
@@ -2844,6 +2846,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'إغلاق',
+
             'confirm' => [
                 'agree-btn'    => 'يوافق',
                 'disagree-btn' => 'تعارض',

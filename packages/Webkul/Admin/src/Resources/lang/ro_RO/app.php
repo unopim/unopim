@@ -2673,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Salt la conținutul principal',
+
             'side-rail' => [
                 'collapse' => 'Restrânge panoul',
                 'expand'   => 'Extinde panoul',
@@ -2847,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Închide',
+
             'confirm' => [
                 'agree-btn'    => 'Sunt de acord',
                 'disagree-btn' => 'Nu sunt de acord',

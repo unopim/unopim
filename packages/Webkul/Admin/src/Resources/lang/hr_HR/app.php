@@ -2670,6 +2670,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Prijeđi na glavni sadržaj',
+
             'side-rail' => [
                 'collapse' => 'Sažmi ploču',
                 'expand'   => 'Proširi ploču',
@@ -2844,6 +2846,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zatvori',
+
             'confirm' => [
                 'agree-btn'    => 'Prihvati',
                 'disagree-btn' => 'Odustani',

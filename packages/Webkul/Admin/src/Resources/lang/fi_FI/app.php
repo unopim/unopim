@@ -2670,6 +2670,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Siirry pääsisältöön',
+
             'side-rail' => [
                 'collapse' => 'Kutista paneeli',
                 'expand'   => 'Laajenna paneeli',
@@ -2844,6 +2846,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sulje',
+
             'confirm' => [
                 'agree-btn'    => 'Hyväksy',
                 'disagree-btn' => 'Epäile',
