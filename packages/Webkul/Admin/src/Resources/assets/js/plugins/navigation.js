@@ -37,7 +37,7 @@ export default function initAjaxNavigation() {
             return;
         }
 
-        visit(window.location.href, false);
+        visit(window.location.href, false).catch(() => window.location.reload());
     }
 
     function withoutHash(url) {
