@@ -1,0 +1,153 @@
+<?php
+
+use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Core\Models\Channel;
+use Webkul\Core\Models\Currency;
+use Webkul\Core\Models\Locale;
+use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Core\Repositories\CurrencyRepository;
+use Webkul\Core\Repositories\LocaleRepository;
+use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
+use Webkul\SmartImport\Analysis\ColumnProfile;
+use Webkul\SmartImport\Analysis\ScopeDetector;
+use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Catalog\Targets;
+use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Publishing\Outcome;
+use Webkul\SmartImport\Services\AttributeCreator;
+use Webkul\SmartImport\Services\ChannelScope;
+use Webkul\SmartImport\Services\OptionCreator;
+use Webkul\SmartImport\Sources\NameSource;
+
+it('finds the currency of price headers and the language of the text', function () {
+    $profiles = [
+        new ColumnProfile('Name', 2, 2, ['Λουκέτο συμπαγές μπρούτζινο', 'Ψαλίδι γενικής χρήσης']),
+        new ColumnProfile('Retail Price (EUR)', 2, 2, ['13.5', '10.4']),
+        new ColumnProfile('Cost [€]', 2, 2, ['9', '7']),
+        new ColumnProfile('Image', 1, 1, ['https://example.test/a.jpg']),
+    ];
+
+    expect(app(ScopeDetector::class)->detect($profiles))->toBe(['currency' => 'EUR', 'locale' => 'el_GR']);
+});
+
+it('guesses nothing from Latin text and headers without a currency', function () {
+    $profiles = [new ColumnProfile('Name', 1, 1, ['Brass padlock']), new ColumnProfile('Price', 1, 1, ['3'])];
+
+    expect(app(ScopeDetector::class)->detect($profiles))->toBe([]);
+});
+
+it('leaves dates out of the name of a column', function (string $column, string $expected) {
+    expect(NameSource::withoutDates($column))->toBe($expected);
+})->with([
+    'iso date'     => ['SUPPLIER Stock (2026-12-01)', 'SUPPLIER Stock'],
+    'day first'    => ['Stock 01/12/2026', 'Stock'],
+    'no date'      => ['Gross Weight per Item (kg)', 'Gross Weight per Item (kg)'],
+    'plain number' => ['Category Level 2', 'Category Level 2'],
+]);
+
+it('makes a yes or no attribute of words in any configured language, never of digits', function () {
+    $creator = app(AttributeCreator::class);
+
+    expect($creator->type(['column' => 'Discontinued', 'filled' => 2, 'distinct' => 2, 'samples' => ['Ναι', 'Όχι']], null))->toBe('boolean')
+        ->and($creator->type(['column' => 'Flag', 'filled' => 2, 'distinct' => 2, 'samples' => ['1', '0']], null))->not->toBe('boolean');
+});
+
+it('names the attributes it would create without creating them', function () {
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'feed.xlsx',
+        'state'      => RunState::NeedsReview,
+        'definition' => ['targets' => [], 'defaults' => ['family' => 'default', 'locale' => 'en_US']],
+        'analysis'   => ['columns' => [['column' => 'Stock (2026-12-01)', 'filled' => 2, 'distinct' => 2, 'samples' => ['6', '13'], 'numbers' => 2]]],
+    ]);
+
+    $plan = app(AttributeCreator::class)->preview($run, 'default', null, 'en_US');
+
+    expect($plan[0] ?? null)->toMatchArray(['name' => 'Stock', 'type' => 'number', 'exists' => false])
+        ->and(Attribute::query()->where('code', $plan[0]['code'] ?? '')->exists())->toBeFalse();
+});
+
+it('adds a missing locale and replaces the currency of an empty catalog', function () {
+    $channel = Channel::query()->where('code', 'default')->firstOrFail();
+    $scope = Mockery::mock(ChannelScope::class, [
+        resolve(ChannelRepository::class),
+        resolve(LocaleRepository::class),
+        resolve(CurrencyRepository::class),
+        resolve(ProductRepository::class),
+        resolve(Catalog::class),
+    ])->makePartial();
+    $scope->shouldReceive('replacesCurrency')->andReturnTrue();
+    $currency = Currency::query()->whereNotIn('code', $channel->currencies->pluck('code'))->value('code');
+    $locale = Locale::query()->whereNotIn('code', $channel->locales->pluck('code'))->value('code');
+    $detected = ['currency' => $currency, 'locale' => $locale];
+
+    expect($scope->missing($detected, 'default'))->toHaveKeys(['currency', 'locale']);
+
+    $scope->add('default', 'locale', $locale);
+    $scope->add('default', 'currency', $currency);
+
+    expect($channel->fresh()->locales->pluck('code')->all())->toContain($locale)
+        ->and($channel->fresh()->currencies->pluck('code')->all())->toBe([$currency])
+        ->and($scope->missing($detected, 'default'))->toBe([]);
+});
+
+it('keeps the currencies a catalog with products already prices in', function () {
+    Product::factory()->simple()->create();
+
+    $channel = Channel::query()->where('code', 'default')->firstOrFail();
+    $before = $channel->currencies->pluck('code')->all();
+    $code = Currency::query()->whereNotIn('code', $before)->value('code');
+
+    app(ChannelScope::class)->add('default', 'currency', $code);
+
+    expect($channel->fresh()->currencies->pluck('code')->all())->toEqualCanonicalizing([...$before, $code]);
+});
+
+it('counts rows imported without their images', function () {
+    $totals = ['problems' => [
+        ['code' => 'media_failed', 'rows' => 3],
+        ['code' => 'media_missing', 'rows' => 2],
+        ['code' => 'unknown_option', 'rows' => 9],
+    ]];
+
+    expect(Outcome::mediaMissing($totals))->toBe(5)
+        ->and(Outcome::mediaMissing([]))->toBe(0)
+        ->and(RunState::CompletedWithWarnings->isEditable())->toBeFalse();
+});
+
+it('creates options only for attributes made from the file unless all are wanted', function () {
+    $this->loginAsAdmin();
+
+    $made = Attribute::factory()->create(['type' => 'select']);
+    $other = Attribute::factory()->create(['type' => 'select']);
+
+    $target = fn (Attribute $attribute): array => [
+        'id'     => $attribute->code, 'label' => $attribute->code, 'kind' => 'attribute', 'type' => 'select', 'key' => $attribute->id,
+        'unique' => false, 'required' => false, 'per_locale' => false, 'per_channel' => false,
+    ];
+
+    $this->mock(Targets::class)->shouldReceive('all')->andReturn([$target($made), $target($other)]);
+
+    $options = fn (Attribute $attribute): int => AttributeOption::query()->where('attribute_id', $attribute->id)->count();
+    $before = [$options($made), $options($other)];
+
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'feed.xlsx',
+        'state'      => RunState::Checking,
+        'definition' => ['defaults' => ['family' => 'default', 'locale' => 'en_US'], 'options' => ['created_attributes' => [$made->code]]],
+    ]);
+
+    $problem = fn (Attribute $attribute): array => ['code' => 'unknown_option', 'column' => $attribute->code, 'value' => 'Τεμάχιο'];
+
+    $run->rows()->create(['number' => 2, 'sku' => 'A-1', 'status' => 'held', 'fields' => [], 'problems' => [$problem($made), $problem($other)]]);
+
+    expect(app(OptionCreator::class)->createMissing($run))->toBeTrue()
+        ->and($options($made))->toBe($before[0] + 1)
+        ->and($options($other))->toBe($before[1]);
+});
+
+it('offers no locale or currency the catalog does not know', function () {
+    expect(app(ChannelScope::class)->missing(['currency' => 'XQZ', 'locale' => 'xx_QZ'], 'default'))->toBe([]);
+});

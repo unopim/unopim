@@ -1,0 +1,38 @@
+<?php
+
+namespace Webkul\SmartImport\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
+use Illuminate\Database\Eloquent\Model;
+use Webkul\SmartImport\Enums\RowStatus;
+
+/**
+ * @property list<array{to: string, locale: string|null, channel: string|null, currency: string|null, value: string}> $fields
+ * @property list<array{code: string, column: string|null, level?: string, value?: string}> $problems
+ */
+#[Unguarded]
+#[Table(name: 'smart_import_rows')]
+class SmartImportRow extends Model
+{
+    public $timestamps = false;
+
+    /**
+     * Value of an unscoped field.
+     */
+    public function value(string $to): ?string
+    {
+        return array_find($this->fields, fn (array $field): bool => $field['to'] === $to)['value'] ?? null;
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'status'    => RowStatus::class,
+            'fields'    => 'array',
+            'problems'  => 'array',
+            'generated' => 'boolean',
+            'is_update' => 'boolean',
+        ];
+    }
+}

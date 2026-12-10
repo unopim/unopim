@@ -1,0 +1,28 @@
+<?php
+
+namespace Webkul\SmartImport\Analysis;
+
+final readonly class ColumnProfile
+{
+    /**
+     * @param  int  $distinct  Distinct values, counted up to the tracking limit
+     * @param  list<string>  $samples
+     * @param  int  $numbers  Filled cells the file stored as numbers
+     * @param  string|null  $decimal  Decimal mark of the numbers typed as text, when the values that show it agree
+     * @param  int  $plainNumbers  Filled cells holding a plain number, stored as one or typed as "12" or "12.5"
+     */
+    public function __construct(
+        public string $column,
+        public int $filled,
+        public int $distinct,
+        public array $samples,
+        public int $numbers = 0,
+        public ?string $decimal = null,
+        public int $plainNumbers = 0,
+    ) {}
+
+    public function isEmpty(): bool
+    {
+        return $this->filled === 0;
+    }
+}

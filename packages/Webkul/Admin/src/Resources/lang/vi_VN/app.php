@@ -2604,6 +2604,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Mặc định',
+        ],
+
         'accordion' => [
             'expand'   => 'Mở rộng',
             'collapse' => 'Thu gọn',

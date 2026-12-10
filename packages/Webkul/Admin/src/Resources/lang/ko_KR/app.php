@@ -2604,6 +2604,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => '기본값',
+        ],
+
         'accordion' => [
             'expand'   => '펼치기',
             'collapse' => '접기',

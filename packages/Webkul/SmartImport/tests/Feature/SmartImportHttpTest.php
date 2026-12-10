@@ -1,0 +1,318 @@
+<?php
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Storage;
+use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\Attribute\Models\AttributeGroup;
+use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Models\Product;
+use Webkul\SmartImport\Enums\RowStatus;
+use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Jobs\AnalyseRun;
+use Webkul\SmartImport\Jobs\PublishRun;
+use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\User\Contracts\Admin;
+
+const SMART_IMPORT_VIEW = ['dashboard', 'data_transfer', 'data_transfer.smart_imports'];
+
+function smartImportRun(Admin $owner, array $attributes = []): SmartImportRun
+{
+    Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku,name\nA-1,Shirt\n");
+
+    return SmartImportRun::query()->create([
+        'admin_id'    => $owner->id,
+        'file_name'   => 'products.csv',
+        'fingerprint' => sha1('sku'),
+        'file_path'   => $path,
+        'state'       => RunState::Ready,
+        'definition'  => ['targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US']],
+        'analysis'    => ['columns' => [['column' => 'sku', 'filled' => 1, 'distinct' => 1, 'samples' => ['A-1']]], 'sheets' => ['csv']],
+        'totals'      => ['rows' => 1, 'ready' => 1, 'problems' => []],
+        ...$attributes,
+    ]);
+}
+
+beforeEach(function (): void {
+    Storage::fake('private');
+});
+
+it('sends a guest to the login page', function () {
+    $this->get(route('admin.smart_imports.index'))->assertRedirect(route('admin.session.create'));
+});
+
+it('lists runs only for an admin allowed to see them', function () {
+    $this->loginWithPermissions(permissions: ['dashboard']);
+    $this->get(route('admin.smart_imports.index'))->assertForbidden();
+
+    $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $this->get(route('admin.smart_imports.index'))->assertOk();
+});
+
+it('refuses an upload without the create permission', function () {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+
+    $this->post(route('admin.smart_imports.store'), ['file' => UploadedFile::fake()->createWithContent('a.csv', "sku\nA-1\n")])
+        ->assertForbidden();
+
+    Bus::assertNotDispatched(AnalyseRun::class);
+    expect(SmartImportRun::query()->where('admin_id', $admin->id)->count())->toBe(0);
+});
+
+it('stores an upload privately under a generated name and reads it in the background', function () {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+
+    $response = $this->postJson(route('admin.smart_imports.store'), [
+        'file' => UploadedFile::fake()->createWithContent('../../evil name.csv', "sku,name\nA-1,Shirt\n"),
+    ])->assertOk();
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
+
+    expect($response->json('redirect_url'))->toBe(route('admin.smart_imports.show', $run->id))
+        ->and($run->admin_id)->toBe($admin->id)
+        ->and($run->state)->toBe(RunState::Uploaded)
+        ->and($run->file_path)->toMatch('#^smart-imports/[0-9a-f-]{36}\.csv$#');
+
+    Storage::disk('private')->assertExists($run->file_path);
+    Bus::assertDispatched(AnalyseRun::class);
+});
+
+it('refuses files that are not spreadsheets or archives', function (string $name) {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+
+    $this->postJson(route('admin.smart_imports.store'), ['file' => UploadedFile::fake()->createWithContent($name, '<?php echo 1;')])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('file');
+
+    expect(SmartImportRun::query()->where('admin_id', $admin->id)->count())->toBe(0);
+})->with(['shell.php', 'page.html', 'logo.svg', 'data.csv.php', 'macro.xlsm', 'no-extension']);
+
+it('refuses a file over the size limit', function () {
+    config(['smart_import.limits.file_kilobytes' => 1]);
+    $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+
+    $this->postJson(route('admin.smart_imports.store'), ['file' => UploadedFile::fake()->create('big.csv', 5)])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('file');
+});
+
+it('hides a run from another admin on every route', function (string $method, string $route, array $data) {
+    Bus::fake();
+    $owner = $this->createAdminWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+    $run = smartImportRun($owner);
+
+    $this->loginWithPermissions(permissions: [
+        ...SMART_IMPORT_VIEW,
+        'data_transfer.smart_imports.create',
+        'data_transfer.smart_imports.execute',
+        'data_transfer.smart_imports.delete',
+    ]);
+
+    $this->json($method, route($route, $run->id), $data)->assertNotFound();
+
+    expect($run->fresh()->state)->toBe(RunState::Ready);
+    Bus::assertNothingDispatched();
+})->with([
+    'show'    => ['GET', 'admin.smart_imports.show', []],
+    'status'  => ['GET', 'admin.smart_imports.status', []],
+    'rows'    => ['GET', 'admin.smart_imports.rows', []],
+    'report'  => ['GET', 'admin.smart_imports.report', []],
+    'fixes'   => ['PUT', 'admin.smart_imports.fixes', []],
+    'import'  => ['POST', 'admin.smart_imports.import', []],
+    'delete'  => ['DELETE', 'admin.smart_imports.delete', []],
+]);
+
+it('lets an admin with full access open any run', function () {
+    $owner = $this->createAdminWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $run = smartImportRun($owner);
+
+    $this->loginWithPermissions('all', []);
+
+    $this->getJson(route('admin.smart_imports.status', $run->id))->assertOk()->assertJsonPath('busy', false);
+});
+
+it('needs the matching permission for each change', function (string $method, string $route, array $data, array $granted) {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, ...$granted]);
+    $run = smartImportRun($admin);
+
+    $this->json($method, route($route, $run->id), $data)->assertForbidden();
+
+    expect($run->fresh()->state)->toBe(RunState::Ready);
+    Bus::assertNothingDispatched();
+})->with([
+    'import without execute'          => ['POST', 'admin.smart_imports.import', [], ['data_transfer.smart_imports.create']],
+    'delete without delete'           => ['DELETE', 'admin.smart_imports.delete', [], ['data_transfer.smart_imports.create']],
+    'fixes without create'            => ['PUT', 'admin.smart_imports.fixes', [], []],
+    'options without attribute edit'  => ['PUT', 'admin.smart_imports.fixes', ['create_options' => true], ['data_transfer.smart_imports.create']],
+    'categories without create'       => ['PUT', 'admin.smart_imports.fixes', ['create_categories' => true], ['data_transfer.smart_imports.create']],
+    'channel scope without settings'  => ['PUT', 'admin.smart_imports.scope', ['kind' => 'locale', 'code' => 'el_GR'], ['data_transfer.smart_imports.create']],
+    'new attribute without attribute' => ['PUT', 'admin.smart_imports.mapping', ['columns' => ['+'], 'create_attributes' => true], ['data_transfer.smart_imports.create']],
+]);
+
+it('starts one import however often it is asked', function () {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
+    $run = smartImportRun($admin);
+
+    $this->postJson(route('admin.smart_imports.import', $run->id))->assertOk();
+    $this->postJson(route('admin.smart_imports.import', $run->id))->assertStatus(409);
+
+    expect($run->fresh()->state)->toBe(RunState::Importing);
+    Bus::assertDispatchedTimes(PublishRun::class, 1);
+});
+
+it('refuses to import a run with nothing ready', function () {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
+    $run = smartImportRun($admin, ['totals' => ['rows' => 1, 'ready' => 0, 'problems' => []]]);
+
+    $this->postJson(route('admin.smart_imports.import', $run->id))->assertUnprocessable();
+
+    Bus::assertNotDispatched(PublishRun::class);
+});
+
+it('deletes a run with its file, but not while it imports', function () {
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.delete']);
+    $busy = smartImportRun($admin, ['state' => RunState::Importing]);
+    $done = smartImportRun($admin, ['state' => RunState::Completed]);
+
+    $this->deleteJson(route('admin.smart_imports.delete', $busy->id))->assertStatus(409);
+    $this->deleteJson(route('admin.smart_imports.delete', $done->id))->assertOk();
+
+    expect(SmartImportRun::query()->whereKey([$busy->id, $done->id])->pluck('id')->all())->toBe([$busy->id]);
+    Storage::disk('private')->assertExists($busy->file_path);
+    Storage::disk('private')->assertMissing($done->file_path);
+});
+
+it('reports rows left out with spreadsheet formulas made harmless', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $run = smartImportRun($admin, ['state' => RunState::Completed]);
+
+    $run->rows()->create(['number' => 2, 'sku' => '=HYPERLINK("http://evil.test","x")', 'status' => RowStatus::Held->value, 'fields' => [], 'problems' => [['code' => 'sku_missing', 'column' => null]]]);
+    $run->rows()->create(['number' => 3, 'sku' => 'OK-1', 'status' => RowStatus::Ready->value, 'fields' => [], 'problems' => []]);
+
+    $csv = $this->get(route('admin.smart_imports.report', $run->id))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/csv; charset=utf-8')
+        ->streamedContent();
+
+    expect($csv)->toContain("'=HYPERLINK")
+        ->not->toContain('OK-1')
+        ->not->toMatch('/^=/m');
+});
+
+it('imports a csv from upload to catalog', function () {
+    $admin = $this->loginWithPermissions('all', []);
+    $currencies = core()->getDefaultChannel()->currencies->pluck('code')->all();
+    $header = ['SKU', 'Name', 'Short Description', 'Description', ...array_map(fn (string $code): string => "Price ({$code})", $currencies)];
+    $line = fn (string $sku, string $name, string $price): string => implode(',', [$sku, $name, "{$name} short", "{$name} long", ...array_fill(0, count($currencies), $price)]);
+
+    $this->postJson(route('admin.smart_imports.store'), [
+        'file' => UploadedFile::fake()->createWithContent('shirts.csv', implode("\n", [implode(',', $header), $line('SI-FT-1', 'Linen Shirt', '19.90'), $line('SI-FT-2', 'Cotton Shirt', '24.50')])."\n"),
+    ])->assertOk();
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
+    $targets = array_column($run->definition['targets'], 'to', 'from');
+
+    expect($run->state)->toBe(RunState::NeedsReview)
+        ->and($targets)->toMatchArray(['SKU' => 'sku', 'Name' => 'name', 'Short Description' => 'short_description', 'Description' => 'description']);
+
+    $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns'  => array_map(fn (string $column): string => $targets[$column] ?? '-', $header),
+        'matched'  => ['family' => 'default'],
+        'family'   => 'default',
+        'channel'  => $run->definition['defaults']['channel'],
+        'locale'   => $run->definition['defaults']['locale'],
+        'currency' => $run->definition['defaults']['currency'] ?? null,
+        'complete' => 1,
+    ])->assertOk();
+
+    expect($run->fresh()->state)->toBe(RunState::Ready)
+        ->and($run->fresh()->totals['ready'])->toBe(2);
+
+    $this->postJson(route('admin.smart_imports.import', $run->id))->assertOk();
+
+    $product = Product::query()->where('sku', 'SI-FT-1')->first();
+    [$channel, $locale] = [$run->definition['defaults']['channel'], $run->definition['defaults']['locale']];
+
+    expect($run->fresh()->state)->toBeIn([RunState::Completed, RunState::CompletedWithWarnings])
+        ->and(Product::query()->whereIn('sku', ['SI-FT-1', 'SI-FT-2'])->count())->toBe(2)
+        ->and(data_get($product->values, 'common.price') ?? data_get($product->values, "channel_locale_specific.{$channel}.{$locale}.price") ?? data_get($product->values, "locale_specific.{$locale}.price") ?? data_get($product->values, "channel_specific.{$channel}.price"))
+        ->toEqualCanonicalizing(array_fill_keys($currencies, '19.90'))
+        ->and($run->fresh()->admin_id)->toBe($admin->id);
+});
+
+it('keeps the images imported products use when their run is deleted', function () {
+    Storage::fake('public');
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.delete']);
+
+    $imported = smartImportRun($admin, ['state' => RunState::Completed, 'media_path' => 'import-images/smart-import-a']);
+    $imported->rows()->create(['number' => 2, 'sku' => 'A-1', 'status' => RowStatus::Imported->value, 'fields' => [], 'problems' => []]);
+    $abandoned = smartImportRun($admin, ['state' => RunState::NeedsReview, 'media_path' => 'import-images/smart-import-b']);
+
+    Storage::disk('public')->put('import-images/smart-import-a/1/shirt.jpg', 'a');
+    Storage::disk('public')->put('import-images/smart-import-b/1/hat.jpg', 'b');
+
+    $this->deleteJson(route('admin.smart_imports.delete', $imported->id))->assertOk();
+    $this->deleteJson(route('admin.smart_imports.delete', $abandoned->id))->assertOk();
+
+    Storage::disk('public')->assertExists('import-images/smart-import-a/1/shirt.jpg');
+    Storage::disk('public')->assertMissing('import-images/smart-import-b/1/hat.jpg');
+});
+
+it('reports imported rows whose images could not be fetched', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $run = smartImportRun($admin, ['state' => RunState::CompletedWithWarnings]);
+
+    $run->rows()->create(['number' => 2, 'sku' => 'IMG-1', 'status' => RowStatus::Imported->value, 'fields' => [], 'problems' => [['code' => 'media_failed', 'column' => 'image', 'value' => 'https://example.test/a.jpg']]]);
+    $run->rows()->create(['number' => 3, 'sku' => 'IMG-2', 'status' => RowStatus::Imported->value, 'fields' => [], 'problems' => []]);
+
+    $csv = $this->get(route('admin.smart_imports.report', $run->id))->assertOk()->streamedContent();
+
+    expect($csv)->toContain('IMG-1')->not->toContain('IMG-2');
+});
+
+it('offers the import on the problems tab to admins who may import', function (bool $mayImport) {
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, ...($mayImport ? ['data_transfer.smart_imports.execute'] : [])]);
+    $run = smartImportRun($admin);
+
+    $response = $this->get(route('admin.smart_imports.show', $run->id).'?problems')->assertOk();
+
+    $note = trans('smart-import::app.review.ready-note', ['count' => 1, 'total' => 1]);
+
+    $mayImport
+        ? $response->assertSee($note)->assertSee('v-smart-import-actions', false)
+        : $response->assertDontSee($note);
+})->with(['may import' => true, 'may not import' => false]);
+
+it('lists the rows of a run with option labels and only to its owner', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $brand = Attribute::factory()->create(['type' => 'select']);
+
+    AttributeOption::query()->create(['attribute_id' => $brand->id, 'code' => 'zq_acme', 'en_US' => ['label' => 'Acme Tools']]);
+
+    $family = AttributeFamily::factory()->create();
+    $family->familyGroups()->attach(AttributeGroup::factory()->create());
+    $family->attributeFamilyGroupMappings()->first()->customAttributes()->attach($brand, ['position' => 1]);
+
+    $run = smartImportRun($admin, ['definition' => [
+        'targets'  => [['from' => 'sku', 'to' => 'sku'], ['from' => 'brand', 'to' => $brand->code]],
+        'defaults' => ['family' => $family->code, 'channel' => 'default', 'locale' => 'en_US'],
+    ]]);
+    $run->rows()->create(['number' => 2, 'sku' => 'ROW-1', 'status' => RowStatus::Ready->value, 'problems' => [], 'fields' => [['to' => 'sku', 'value' => 'ROW-1'], ['to' => $brand->code, 'value' => 'zq_acme']]]);
+    $run->rows()->create(['number' => 3, 'sku' => 'ROW-2', 'status' => RowStatus::Held->value, 'problems' => [['code' => 'gtin_invalid', 'column' => 'EAN', 'value' => '123']], 'fields' => [['to' => 'sku', 'value' => 'ROW-2']]]);
+
+    $records = collect($this->getJson(route('admin.smart_imports.rows', $run->id))->assertOk()->json('records'));
+
+    expect($records->pluck('sku')->all())->toBe(['ROW-1', 'ROW-2'])
+        ->and(json_encode($records->first()))->toContain('Acme Tools')->not->toContain('zq_acme');
+
+    $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+
+    $this->getJson(route('admin.smart_imports.rows', $run->id))->assertNotFound();
+});

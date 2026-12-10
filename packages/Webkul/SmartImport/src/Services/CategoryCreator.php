@@ -1,0 +1,129 @@
+<?php
+
+namespace Webkul\SmartImport\Services;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
+use Webkul\Category\Repositories\CategoryRepository;
+use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Models\SmartImportRun;
+
+/**
+ * Builds the category paths a file names but the catalog lacks, one level at a time.
+ */
+class CategoryCreator
+{
+    /**
+     * More paths than this means the column does not hold categories.
+     */
+    protected const int MAX_PATHS = 2000;
+
+    /**
+     * Ids of the paths made or found so far, by lower-case path.
+     *
+     * @var array<string, int>
+     */
+    protected array $known = [];
+
+    public function __construct(
+        protected CategoryRepository $categories,
+        protected Catalog $catalog,
+    ) {}
+
+    /**
+     * Create every missing category the rows of the run name; how many were made.
+     */
+    public function create(SmartImportRun $run): int
+    {
+        $paths = [];
+
+        foreach ($run->rows()->whereJsonLength('problems', '>', 0)->select(['id', 'problems'])->lazyById(500) as $row) {
+            foreach ($row->problems as $problem) {
+                if ($problem['code'] === 'unknown_category' && trim((string) ($problem['value'] ?? '')) !== '') {
+                    $paths[mb_strtolower($problem['value'])] = $problem['value'];
+                }
+            }
+        }
+
+        $this->known = [];
+        $root = $this->rootOf((string) $run->definition['defaults']['channel']);
+        $made = 0;
+
+        foreach (array_slice($paths, 0, self::MAX_PATHS) as $path) {
+            $made += $this->path($path, $root, $run->definition['defaults']['locale']);
+        }
+
+        $this->catalog->forgetCategories();
+
+        return $made;
+    }
+
+    /**
+     * Walk the path from its top, making each level that does not exist under the one above it.
+     */
+    protected function path(string $path, ?int $root, string $locale): int
+    {
+        $names = array_values(array_filter(array_map(trim(...), preg_split('/\s*(?:>|›|»|\/)\s*/u', $path) ?: []), fn (string $name): bool => $name !== ''));
+        $parent = $root;
+        $walked = [];
+        $made = 0;
+
+        foreach ($names as $name) {
+            $walked[] = $name;
+            $key = mb_strtolower(implode('>', $walked));
+
+            if (! isset($this->known[$key])) {
+                $code = $this->catalog->categoryCode(implode(' > ', $walked));
+                $id = $code !== null ? DB::table('categories')->where('code', $code)->value('id') : null;
+
+                if ($id === null) {
+                    $id = $this->add($name, $parent, $locale);
+                    $made++;
+                }
+
+                $this->known[$key] = (int) $id;
+            }
+
+            $parent = $this->known[$key];
+        }
+
+        return $made;
+    }
+
+    protected function add(string $name, ?int $parent, string $locale): int
+    {
+        $data = [
+            'code'            => $this->code($name),
+            'parent_id'       => $parent,
+            'additional_data' => ['locale_specific' => [$locale => ['name' => mb_substr($name, 0, 255)]]],
+        ];
+
+        Event::dispatch('catalog.category.create.before');
+
+        $category = $this->categories->create($data, withoutFormattingValues: true);
+
+        Event::dispatch('catalog.category.create.after', $category);
+
+        return (int) $category->id;
+    }
+
+    protected function code(string $name): string
+    {
+        $base = substr(trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(Str::ascii($name))), '_'), 0, 180) ?: 'category_'.substr(md5($name), 0, 8);
+        $code = $base;
+
+        for ($number = 2; DB::table('categories')->where('code', $code)->exists(); $number++) {
+            $code = "{$base}_{$number}";
+        }
+
+        return $code;
+    }
+
+    protected function rootOf(string $channel): ?int
+    {
+        $id = DB::table('channels')->where('code', $channel)->value('root_category_id');
+
+        return $id === null ? null : (int) $id;
+    }
+}

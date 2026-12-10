@@ -4,6 +4,7 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Webkul\Admin\Traits\GatesJobTypes;
 use Webkul\DataGrid\DataGrid;
 
@@ -39,6 +40,8 @@ class ImportDataGrid extends DataGrid
 
             )->where('type', 'import')
             ->whereNotIn('entity_type', $this->hiddenJobTypes('importers'));
+
+        Event::dispatch('data_transfer.imports.grid.query.after', $queryBuilder);
 
         return $queryBuilder;
     }

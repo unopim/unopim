@@ -2601,6 +2601,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Zadano',
+        ],
+
         'accordion' => [
             'expand'   => 'Proširi',
             'collapse' => 'Sažmi',

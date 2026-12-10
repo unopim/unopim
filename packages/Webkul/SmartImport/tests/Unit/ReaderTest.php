@@ -1,0 +1,250 @@
+<?php
+
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use Webkul\SmartImport\Analysis\TableDetector;
+use Webkul\SmartImport\Analysis\TableRows;
+use Webkul\SmartImport\Exceptions\UnreadableFileException;
+use Webkul\SmartImport\Readers\ReaderFactory;
+
+function smartImportTable(string $path): array
+{
+    $reader = resolve(ReaderFactory::class)->make($path);
+    $table = resolve(TableDetector::class)->detect($reader);
+
+    return [$table, iterator_to_array(resolve(TableRows::class)->stream($reader, $table), false)];
+}
+
+function smartImportValues(string $path): array
+{
+    return array_map(fn ($row): array => $row->values, smartImportTable($path)[1]);
+}
+
+/**
+ * The Ods writer drops date formats, so write date cells the way LibreOffice saves them.
+ */
+function smartImportOdsDates(string $path): void
+{
+    $zip = new ZipArchive;
+    $zip->open($path);
+
+    $content = preg_replace(
+        '/office:value-type="float" office:value="46000"/',
+        'office:value-type="date" office:date-value="2025-12-09"',
+        (string) $zip->getFromName('content.xml'),
+    );
+
+    $zip->addFromString('content.xml', (string) $content);
+    $zip->close();
+}
+
+beforeEach(function (): void {
+    $this->directory = sys_get_temp_dir().'/smart-import-'.uniqid();
+
+    mkdir($this->directory);
+
+    $this->csv = function (string $content): string {
+        file_put_contents($path = $this->directory.'/file.csv', $content);
+
+        return $path;
+    };
+
+    $this->workbook = function (string $type, Closure $fill): string {
+        $fill($workbook = new Spreadsheet);
+
+        IOFactory::createWriter($workbook, $type)->save($path = $this->directory.'/file.'.strtolower($type));
+
+        if ($type === 'Ods') {
+            smartImportOdsDates($path);
+        }
+
+        return $path;
+    };
+});
+
+afterEach(function (): void {
+    array_map(unlink(...), glob($this->directory.'/*'));
+
+    rmdir($this->directory);
+});
+
+it('reads csv files whatever their encoding, delimiter or line endings', function (string $content): void {
+    expect(smartImportValues(($this->csv)($content)))->toBe([['sku' => 'A1', 'name' => 'Größe']]);
+})->with([
+    'utf-8'         => ["sku;name\nA1;Größe\n"],
+    'utf-8 bom'     => ["\xEF\xBB\xBFsku;name\nA1;Größe\n"],
+    'utf-16 le'     => ["\xFF\xFE".mb_convert_encoding("sku;name\nA1;Größe\n", 'UTF-16LE', 'UTF-8')],
+    'utf-16 be'     => ["\xFE\xFF".mb_convert_encoding("sku;name\nA1;Größe\n", 'UTF-16BE', 'UTF-8')],
+    'windows-1252'  => [mb_convert_encoding("sku;name\nA1;Größe\n", 'Windows-1252', 'UTF-8')],
+    'comma'         => ["sku,name\nA1,Größe\n"],
+    'tab'           => ["sku\tname\nA1\tGröße\n"],
+    'pipe'          => ["sku|name\nA1|Größe\n"],
+    'sep line'      => ["sep=;\nsku;name\nA1;Größe\n"],
+    'cr endings'    => ["sku;name\rA1;Größe\r"],
+    'crlf endings'  => ["sku;name\r\nA1;Größe\r\n"],
+    'title on top'  => ["ACME price list\n\nsku;name\nA1;Größe\n"],
+    'header spaces' => [" sku ; name \nA1;Größe\n"],
+]);
+
+it('is not misled by decimal commas when choosing the delimiter', function (): void {
+    expect(smartImportValues(($this->csv)("sku;price;cost\nA1;12,50;1,2\nA2;3,00;1,1\n")))
+        ->toBe([
+            ['sku' => 'A1', 'price' => '12,50', 'cost' => '1,2'],
+            ['sku' => 'A2', 'price' => '3,00', 'cost' => '1,1'],
+        ]);
+});
+
+it('keeps reading after a blank row and keeps the original row numbers', function (string $type): void {
+    $path = $type === 'Csv'
+        ? ($this->csv)("sku;name\nA1;Shirt\n\nA2;Hat\n")
+        : ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], [null, null], ['A2', 'Hat']]));
+
+    [, $rows] = smartImportTable($path);
+
+    expect(array_map(fn ($row): array => [$row->number, $row->values['sku']], $rows))->toBe([[2, 'A1'], [4, 'A2']]);
+})->with(['Csv', 'Xlsx', 'Xls']);
+
+it('keeps every column when headers repeat', function (): void {
+    expect(smartImportValues(($this->csv)("sku;image;image\nA1;one.jpg;two.jpg\n")))
+        ->toBe([['sku' => 'A1', 'image' => 'one.jpg', 'image (2)' => 'two.jpg']]);
+});
+
+it('pads short rows and flags values beyond the last column', function (): void {
+    [, $rows] = smartImportTable(($this->csv)("sku;name\nA1\nA2;Hat;oops\nA3;Sock\n"));
+
+    expect($rows[0]->values)->toBe(['sku' => 'A1', 'name' => null])
+        ->and($rows[0]->problems)->toBe([])
+        ->and($rows[1]->problems)->toBe([['code' => 'extra_cells', 'column' => null]]);
+});
+
+it('reads dates, formulas and long numbers as the user sees them', function (string $type): void {
+    $path = ($this->workbook)($type, function (Spreadsheet $book): void {
+        $sheet = $book->getActiveSheet();
+        $sheet->fromArray(['sku', 'ean', 'long', 'date', 'total', 'error']);
+        $sheet->setCellValue('A2', 'A1');
+        $sheet->setCellValueExplicit('B2', 8712345678901, DataType::TYPE_NUMERIC);
+        $sheet->setCellValueExplicit('C2', 12345678901234567, DataType::TYPE_NUMERIC);
+        $sheet->setCellValue('D2', 46000);
+        $sheet->getStyle('D2')->getNumberFormat()->setFormatCode('dd/mm/yyyy');
+        $sheet->setCellValue('E2', '=10*1.21');
+        $sheet->setCellValueExplicit('F2', '#N/A', DataType::TYPE_ERROR);
+    });
+
+    [, [$row]] = smartImportTable($path);
+
+    expect($row->values)->toMatchArray(['ean' => '8712345678901', 'date' => '2025-12-09', 'total' => '12.1', 'error' => null])
+        ->and($row->problems)->toBe([
+            ['code' => 'lost_digits', 'column' => 'long'],
+            ['code' => 'cell_error', 'column' => 'error'],
+        ]);
+})->with(['Xlsx', 'Xls', 'Ods']);
+
+it('repeats vertically merged values on every row they cover', function (string $type): void {
+    $path = ($this->workbook)($type, function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['style', 'size'], ['Shirt', 'S'], [null, 'M'], [null, 'L'], ['Hat', 'S']]);
+        $book->getActiveSheet()->mergeCells('A2:A4');
+    });
+
+    expect(array_column(smartImportValues($path), 'style'))->toBe(['Shirt', 'Shirt', 'Shirt', 'Hat']);
+})->with(['Xlsx', 'Xls', 'Ods']);
+
+it('finds the table behind a cover sheet', function (string $type): void {
+    $path = ($this->workbook)($type, function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['Read me'], ['Contact us']]);
+        $book->createSheet()->setTitle('Data')->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+    });
+
+    expect(smartImportTable($path)[0]->sheet)->toBe('Data');
+})->with(['Xlsx', 'Xls', 'Ods']);
+
+it('refuses files it cannot read', function (string $name, string $content): void {
+    file_put_contents($path = $this->directory.'/'.$name, $content);
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class);
+})->with([
+    'not a workbook'    => ['fake.xlsx', 'hello'],
+    'not an old one'    => ['fake.xls', 'hello'],
+    'empty'             => ['empty.csv', ''],
+    'header only'       => ['header.csv', "sku;name\n"],
+    'unknown extension' => ['file.pdf', '%PDF'],
+]);
+
+it('gives the same fingerprint to files with the same columns', function (): void {
+    [$first] = smartImportTable(($this->csv)("sku;name\nA1;Shirt\n"));
+    [$second] = smartImportTable(($this->csv)("Name,SKU\nHat,A2\n"));
+    [$third] = smartImportTable(($this->csv)("sku;title\nA1;Shirt\n"));
+
+    expect($second->fingerprint())->toBe($first->fingerprint())
+        ->and($third->fingerprint())->not->toBe($first->fingerprint());
+});
+
+it('reads Cyrillic and Japanese files saved before utf-8', function (string $encoding, string $name): void {
+    $content = mb_convert_encoding("sku;name\nA1;{$name}\nA2;{$name}\n", $encoding, 'UTF-8');
+
+    expect(array_column(smartImportValues(($this->csv)($content)), 'name'))->toBe([$name, $name]);
+})->with([
+    'cyrillic' => ['Windows-1251', 'Хлопковая рубашка'],
+    'japanese' => ['SJIS-win', '綿のシャツ'],
+    'greek'    => ['ISO-8859-7', 'Ψαλίδι γενικής χρήσης'],
+]);
+
+it('reads Greek saved by Windows, whose code page mbstring lacks', function (): void {
+    $content = "sku;name\nA1;\xD8\xC1\xCB\xC9\xC4\xC9 \xC3\xC5\xCD\xC9\xCA\xC7\xD3 \x96 21CM\nA2;\xD4\xE5\xec\xdc\xf7\xe9\xef\n";
+
+    expect(array_column(smartImportValues(($this->csv)($content)), 'name'))->toBe(['ΨΑΛΙΔΙ ΓΕΝΙΚΗΣ – 21CM', 'Τεμάχιο']);
+})->skip(fn (): bool => ! function_exists('iconv'), 'needs iconv');
+
+it('refuses text whose characters it cannot tell', function (): void {
+    smartImportTable(($this->csv)("sku;name\nA1;Pi\xB3ka no\xBFna\n"));
+})->throws(UnreadableFileException::class);
+
+it('reads a workbook saved under a csv name', function (): void {
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $workbook) => $workbook->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    rename($path, $this->directory.'/file.csv');
+
+    expect(smartImportValues($this->directory.'/file.csv'))->toBe([['sku' => 'A1', 'name' => 'Shirt']]);
+});
+
+it('keeps the leading zeros and percentages a workbook shows', function (): void {
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $workbook): void {
+        $sheet = $workbook->getActiveSheet()->fromArray([['sku', 'recycled'], [123, 0.5]]);
+
+        $sheet->getStyle('A2')->getNumberFormat()->setFormatCode('00000');
+        $sheet->getStyle('B2')->getNumberFormat()->setFormatCode('0%');
+    });
+
+    expect(smartImportValues($path))->toBe([['sku' => '00123', 'recycled' => '50']]);
+});
+
+it('tells numbers a workbook stored as numbers from numbers typed as text', function (string $type): void {
+    $path = ($this->workbook)($type, function (Spreadsheet $workbook): void {
+        $sheet = $workbook->getActiveSheet()->fromArray([['sku', 'cost', 'typed', 'date']]);
+
+        $sheet->setCellValue('A2', 'A1');
+        $sheet->setCellValue('B2', 23.306);
+        $sheet->setCellValueExplicit('C2', '23.306', DataType::TYPE_STRING);
+        $sheet->setCellValue('D2', 46000);
+        $sheet->getStyle('D2')->getNumberFormat()->setFormatCode('dd/mm/yyyy');
+    });
+
+    [, [$row]] = smartImportTable($path);
+
+    expect($row->values)->toMatchArray(['cost' => '23.306', 'typed' => '23.306'])
+        ->and($row->numbers)->toBe(['cost' => true]);
+})->with(['Xlsx', 'Xls', 'Ods']);
+
+it('finds the header when some columns have no name', function (): void {
+    [$table] = smartImportTable(($this->csv)("sku,,name,\nA1,x,Shirt 1,y\nA2,x,Shirt 2,y\nA3,x,Shirt 3,y\n"));
+
+    expect($table->headerRow)->toBe(1);
+});
+
+it('refuses an old workbook wider than the mapping can take before loading it', function (string $type): void {
+    config(['smart_import.limits.xls_columns' => 3]);
+
+    $path = ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
+
+    smartImportTable($path);
+})->with(['Xls', 'Ods'])->throws(UnreadableFileException::class);

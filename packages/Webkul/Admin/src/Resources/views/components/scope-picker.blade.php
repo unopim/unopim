@@ -1,0 +1,109 @@
+@props([
+    'name',
+    'options' => [],
+    'value' => '',
+    'fallback' => '',
+    'fallbackLabel' => null,
+    'icon' => null,
+])
+
+<v-scope-picker
+    name="{{ $name }}"
+    value="{{ $value }}"
+    fallback="{{ $fallback }}"
+    fallback-label="{{ $fallbackLabel ?? trans('admin::app.components.scope-picker.default') }}"
+    icon="{{ $icon }}"
+    :options="{{ json_encode(array_values($options)) }}"
+>
+    <span class="h-6 w-16 rounded-full bg-gray-100 dark:bg-cherry-800"></span>
+</v-scope-picker>
+
+@pushOnce('scripts')
+    <script
+        type="text/x-template"
+        id="v-scope-picker-template"
+    >
+        <input
+            type="hidden"
+            :name="name"
+            :value="selected"
+        />
+
+        <x-admin::dropdown position="bottom-left">
+            <x-slot:toggle>
+                <button
+                    type="button"
+                    class="flex items-center gap-1 rounded-full border border-gray-200 bg-gray-100 px-1 py-0.5 text-xs font-semibold uppercase text-gray-600 transition-all hover:border-primary-400 dark:border-cherry-700 dark:bg-cherry-800 dark:text-gray-300"
+                    :class="{ 'opacity-60': ! selected }"
+                    :title="title"
+                    :aria-label="title"
+                >
+                    <span
+                        class="text-base"
+                        :class="icon"
+                        v-if="icon"
+                    ></span>
+
+                    <span v-text="'(' + (selected || fallback) + ')'"></span>
+
+                    <span class="icon-chevron-down text-base"></span>
+                </button>
+            </x-slot>
+
+            <x-slot:menu class="!py-2 max-h-64 overflow-y-auto">
+                <li
+                    class="flex cursor-pointer gap-2 px-4 py-1.5 text-sm hover:bg-primary-50 dark:text-white dark:hover:bg-cherry-800"
+                    :class="{ 'bg-gray-100 dark:bg-cherry-800': ! selected }"
+                    v-if="fallback"
+                    @click="selected = ''"
+                >
+                    <span v-text="fallbackLabel"></span>
+
+                    <span
+                        class="uppercase text-gray-500"
+                        v-text="'(' + fallback + ')'"
+                    ></span>
+                </li>
+
+                <li
+                    class="flex cursor-pointer gap-2 px-4 py-1.5 text-sm hover:bg-primary-50 dark:text-white dark:hover:bg-cherry-800"
+                    :class="{ 'bg-gray-100 dark:bg-cherry-800': selected === option.id }"
+                    v-for="option in options"
+                    :key="option.id"
+                    @click="selected = option.id"
+                >
+                    <span v-text="option.name ?? option.label"></span>
+
+                    <span
+                        class="uppercase text-gray-500"
+                        v-text="'(' + option.id + ')'"
+                    ></span>
+                </li>
+            </x-slot>
+        </x-admin::dropdown>
+    </script>
+
+    <script type="module">
+        app.component('v-scope-picker', {
+            template: '#v-scope-picker-template',
+
+            props: ['name', 'value', 'fallback', 'fallbackLabel', 'icon', 'options'],
+
+            data() {
+                return {
+                    selected: this.value,
+                };
+            },
+
+            computed: {
+                title() {
+                    const code = this.selected || this.fallback;
+                    const option = this.options.find(option => option.id === code);
+                    const name = option?.name ?? option?.label ?? code;
+
+                    return this.selected ? name : this.fallbackLabel + ': ' + name;
+                },
+            },
+        });
+    </script>
+@endPushOnce

@@ -1,0 +1,48 @@
+<?php
+
+namespace Webkul\SmartImport\Readers;
+
+trait NormalisesCells
+{
+    /**
+     * Turn a spreadsheet value into text, flagging values that cannot be trusted.
+     *
+     * Excel keeps 15 significant digits, so a longer number has already lost digits.
+     *
+     * @return array{0: string|null, 1: string|null} The text and a problem code
+     */
+    protected function normaliseValue(mixed $value, bool $isError = false, bool $isFormula = false): array
+    {
+        if ($isError || (is_string($value) && preg_match('/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)$/', $value))) {
+            return [null, 'cell_error'];
+        }
+
+        if ($value === null || $value === '') {
+            return [null, $isFormula ? 'formula_without_value' : null];
+        }
+
+        return match (true) {
+            is_bool($value)                      => [$value ? 'true' : 'false', null],
+            $value instanceof \DateTimeInterface => [$value->format($value->format('His') === '000000' ? 'Y-m-d' : 'Y-m-d H:i:s'), null],
+            $value instanceof \DateInterval      => [$value->format('%H:%I:%S'), null],
+            is_int($value), is_float($value)     => $this->normaliseNumber($value),
+            default                              => [(string) $value, null],
+        };
+    }
+
+    /**
+     * @return array{0: string, 1: string|null}
+     */
+    protected function normaliseNumber(int|float $value): array
+    {
+        $isWhole = floor($value) === (float) $value;
+
+        $text = $isWhole ? number_format((float) $value, 0, '.', '') : rtrim(rtrim(sprintf('%.15G', $value), '0'), '.');
+
+        if (! $isWhole && str_contains($text, 'E')) {
+            $text = rtrim(number_format((float) $value, 15, '.', ''), '0');
+        }
+
+        return [$text, $isWhole && abs($value) >= 1e15 ? 'lost_digits' : null];
+    }
+}

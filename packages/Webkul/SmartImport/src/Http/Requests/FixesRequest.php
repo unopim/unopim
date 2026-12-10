@@ -1,0 +1,32 @@
+<?php
+
+namespace Webkul\SmartImport\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class FixesRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return bouncer()->hasPermission('data_transfer.smart_imports.create');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'fixes'             => ['sometimes', 'array', 'max:2000'],
+            'fixes.*.column'    => ['required', 'string'],
+            'fixes.*.value'     => ['nullable', 'string'],
+            'fixes.*.option'    => ['nullable', 'string'],
+            'fixes.*.from'      => ['nullable', 'string'],
+            'fixes.*.text'      => ['nullable', 'string'],
+            'create_options'    => ['sometimes', 'boolean'],
+            'create_categories' => ['sometimes', 'boolean'],
+            'leave_empty'       => ['sometimes', 'boolean'],
+            'include_warnings'  => ['sometimes', 'boolean'],
+        ];
+    }
+}

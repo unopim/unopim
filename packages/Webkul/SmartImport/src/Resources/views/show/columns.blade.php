@@ -1,0 +1,368 @@
+<x-admin::form
+    id="smart-import-form"
+    ajax
+    :hide-save-when-tracked="false"
+    method="PUT"
+    :action="route('admin.smart_imports.mapping', $run->id)"
+>
+    <input
+        type="hidden"
+        name="matched[family]"
+        value="{{ $run->definition['defaults']['family'] }}"
+    />
+
+    <input
+        type="hidden"
+        name="matched[sheet]"
+        value="{{ $run->definition['source']['sheet'] ?? '' }}"
+    />
+
+    <div class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
+        <div class="flex flex-col gap-2 flex-1 min-w-0 max-xl:flex-auto">
+            <div class="p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
+                <p class="mb-4 text-base text-gray-800 dark:text-white font-semibold">
+                    @lang('smart-import::app.mapping.title')
+                </p>
+
+                @if ($missing->isNotEmpty())
+                    <x-admin::form.control-group.help
+                        class="mb-4"
+                        v-pre
+                    >
+                        @lang('smart-import::app.mapping.required', ['fields' => e($missing->implode(', '))])
+                    </x-admin::form.control-group.help>
+                @endif
+
+                @foreach ($channelNotices as $notice)
+                    <v-smart-import-scope
+                        url="{{ route('admin.smart_imports.scope', $run->id) }}"
+                        kind="{{ $notice['kind'] }}"
+                        code="{{ $notice['code'] }}"
+                        message="{{ $notice['message'] }}"
+                        action="{{ $notice['action'] }}"
+                    ></v-smart-import-scope>
+                @endforeach
+
+                @if ($imageCount)
+                    <x-admin::form.control-group.help class="mb-4">
+                        @lang('smart-import::app.mapping.'.($hasImageField ? 'images' : 'images-no-field'), ['count' => $imageCount])
+                    </x-admin::form.control-group.help>
+                @endif
+
+                <x-admin::mapping
+                    class="-mx-4"
+                    :headings="[trans('smart-import::app.mapping.from'), trans('smart-import::app.mapping.to')]"
+                    has-actions
+                >
+                    @if ($columns->contains(fn (array $column): bool => $column['createOption'] !== null))
+                        <x-slot:toolbar>
+                            <v-smart-import-new-bar></v-smart-import-new-bar>
+                        </x-slot>
+                    @endif
+
+                    @php
+                        [$constant, $varied] = $columns->partition(fn (array $column): bool => $column['target'] === null && $column['distinct'] === 1);
+                    @endphp
+
+                    @foreach ($varied as $index => $column)
+                        @include('smart-import::show.column')
+                    @endforeach
+
+                    @if ($constant->isNotEmpty())
+                        <v-smart-import-fold :count="{{ $constant->count() }}">
+                            @foreach ($constant as $index => $column)
+                                @include('smart-import::show.column', ['inBulk' => false])
+                            @endforeach
+                        </v-smart-import-fold>
+                    @endif
+                </x-admin::mapping>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2 w-[360px] max-w-full max-xl:w-full xl:sticky xl:top-4 xl:self-start">
+            <x-admin::accordion :title="trans('smart-import::app.settings.title')">
+                <x-slot:content>
+                    @if (count($sheetOptions) > 1)
+                        <x-admin::form.control-group>
+                            <x-admin::form.control-group.label>
+                                @lang('smart-import::app.settings.sheet')
+                            </x-admin::form.control-group.label>
+
+                            <x-admin::form.control-group.control
+                                type="select"
+                                name="sheet"
+                                :value="$run->definition['source']['sheet'] ?? ''"
+                                :options="json_encode($sheetOptions)"
+                                track-by="id"
+                                label-by="label"
+                            />
+
+                            <x-admin::form.control-group.error control-name="sheet" />
+                        </x-admin::form.control-group>
+                    @endif
+
+                    @foreach ([
+                        'family'   => 'targets.attribute_family',
+                        'channel'  => 'targets.channel',
+                        'locale'   => 'targets.locale',
+                        'currency' => 'settings.currency',
+                    ] as $setting => $label)
+                        <x-admin::form.control-group>
+                            <x-admin::form.control-group.label class="{{ $setting === 'currency' ? '' : 'required' }}">
+                                @lang("smart-import::app.{$label}")
+                            </x-admin::form.control-group.label>
+
+                            <x-admin::form.control-group.control
+                                type="select"
+                                name="{{ $setting }}"
+                                rules="{{ $setting === 'currency' ? '' : 'required' }}"
+                                :value="$run->definition['defaults'][$setting] ?? ''"
+                                :label="trans('smart-import::app.'.$label)"
+                                :options="json_encode($settings[$setting])"
+                                track-by="id"
+                                label-by="label"
+                            />
+
+                            <x-admin::form.control-group.error control-name="{{ $setting }}" />
+                        </x-admin::form.control-group>
+                    @endforeach
+
+                    <x-admin::form.control-group>
+                        <x-admin::form.control-group.label>
+                            @lang('smart-import::app.settings.only-existing')
+                        </x-admin::form.control-group.label>
+
+                        <input type="hidden" name="only_existing" value="0" />
+
+                        <x-admin::form.control-group.control
+                            type="switch"
+                            name="only_existing"
+                            value="1"
+                            :label="trans('smart-import::app.settings.only-existing')"
+                            :checked="($run->definition['options']['only'] ?? null) === 'existing'"
+                        />
+                    </x-admin::form.control-group>
+                </x-slot>
+            </x-admin::accordion>
+
+            @if ($isGrouped)
+                <x-admin::accordion :title="trans('smart-import::app.settings.variants')">
+                    <x-slot:content>
+                        <x-admin::form.control-group>
+                            <x-admin::form.control-group.label>
+                                @lang('smart-import::app.settings.axes')
+                            </x-admin::form.control-group.label>
+
+                            <x-admin::form.control-group.control
+                                type="multiselect"
+                                name="axes"
+                                :value="json_encode($run->definition['variants']['axes'] ?? [])"
+                                :options="json_encode($axisOptions)"
+                                track-by="id"
+                                label-by="label"
+                            />
+                        </x-admin::form.control-group>
+
+                        <x-admin::form.control-group>
+                            <x-admin::form.control-group.label>
+                                @lang('smart-import::app.settings.fill-group')
+                            </x-admin::form.control-group.label>
+
+                            <input type="hidden" name="fill_group" value="0" />
+
+                            <x-admin::form.control-group.control
+                                type="switch"
+                                name="fill_group"
+                                value="1"
+                                :label="trans('smart-import::app.settings.fill-group')"
+                                :checked="(bool) ($run->definition['options']['fill_group'] ?? false)"
+                            />
+                        </x-admin::form.control-group>
+                    </x-slot>
+                </x-admin::accordion>
+            @endif
+        </div>
+    </div>
+
+    <input type="hidden" name="complete" value="1" />
+</x-admin::form>
+
+@if ($channelNotices)
+    @pushOnce('scripts')
+        <script
+            type="text/x-template"
+            id="v-smart-import-scope-template"
+        >
+            <div class="mb-4 flex items-center justify-between gap-4 rounded border border-gray-200 p-3 dark:border-cherry-700">
+                <p
+                    class="text-sm text-gray-600 dark:text-gray-300"
+                    v-text="message"
+                ></p>
+
+                <button
+                    v-if="action"
+                    type="button"
+                    class="secondary-button shrink-0"
+                    :disabled="isSending"
+                    @click="add"
+                    v-text="action"
+                ></button>
+            </div>
+        </script>
+
+        <script type="module">
+            app.component('v-smart-import-scope', {
+                template: '#v-smart-import-scope-template',
+
+                props: ['url', 'kind', 'code', 'message', 'action'],
+
+                data() {
+                    return {
+                        isSending: false,
+                    };
+                },
+
+                methods: {
+                    add() {
+                        this.isSending = true;
+
+                        this.$axios.put(this.url, { kind: this.kind, code: this.code })
+                            .then(({ data }) => {
+                                this.$emitter.emit('add-flash', { type: 'success', message: data.message });
+
+                                window.location.href = data.redirect_url;
+                            })
+                            .catch(({ response }) => {
+                                this.$emitter.emit('add-flash', { type: 'error', message: response?.data?.message });
+
+                                this.isSending = false;
+                            });
+                    },
+                },
+            });
+        </script>
+    @endPushOnce
+@endif
+
+@pushOnce('scripts')
+    <script
+        type="text/x-template"
+        id="v-smart-import-new-bar-template"
+    >
+        <x-admin::form.control-group.help class="!mt-0">
+            <span
+                v-if="count"
+                v-text="'{{ trans('smart-import::app.mapping.new-on-save') }}'.replace(':count', count)"
+            ></span>
+
+            <span v-else>@lang('smart-import::app.mapping.empty-not-imported')</span>
+        </x-admin::form.control-group.help>
+
+        <div class="flex items-center gap-1">
+            <button
+                type="button"
+                class="flex h-8 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
+                title="@lang('smart-import::app.mapping.new-all')"
+                aria-label="@lang('smart-import::app.mapping.new-all')"
+                v-if="remaining"
+                @click="$emitter.emit('smart-import:new-attributes', true)"
+            >
+                <span class="text-lg leading-none">+</span>
+
+                @lang('smart-import::app.mapping.all')
+            </button>
+
+            <button
+                type="button"
+                class="flex h-8 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
+                title="@lang('smart-import::app.mapping.undo-all')"
+                aria-label="@lang('smart-import::app.mapping.undo-all')"
+                v-if="count"
+                @click="$emitter.emit('smart-import:new-attributes', false)"
+            >
+                <span class="icon-refresh text-lg"></span>
+
+                @lang('smart-import::app.mapping.reset')
+            </button>
+        </div>
+    </script>
+
+    <script type="module">
+        app.component('v-smart-import-new-bar', {
+            template: '#v-smart-import-new-bar-template',
+
+            data() {
+                return {
+                    chosen: {},
+                    bulk: {},
+                };
+            },
+
+            computed: {
+                count() {
+                    return Object.values(this.chosen).filter(Boolean).length;
+                },
+
+                remaining() {
+                    return Object.keys(this.bulk).filter((name) => this.bulk[name] && ! this.chosen[name]).length;
+                },
+            },
+
+            created() {
+                this.$emitter.on('smart-import:new-changed', this.track);
+            },
+
+            beforeUnmount() {
+                this.$emitter.off('smart-import:new-changed', this.track);
+            },
+
+            methods: {
+                track({ name, isNew, inBulk }) {
+                    this.chosen[name] = isNew;
+                    this.bulk[name] = inBulk;
+                },
+            },
+        });
+    </script>
+@endPushOnce
+
+@pushOnce('scripts')
+    <script
+        type="text/x-template"
+        id="v-smart-import-fold-template"
+    >
+        <div>
+            <div class="flex items-center justify-between gap-2 border-b px-4 py-3 dark:border-cherry-800">
+                <p class="text-sm text-gray-600 dark:text-gray-300">
+                    @{{ "@lang('smart-import::app.mapping.constant')".replace(':count', count) }}
+                </p>
+
+                <button
+                    type="button"
+                    class="secondary-button"
+                    @click="isOpen = ! isOpen"
+                >
+                    @{{ isOpen ? "@lang('smart-import::app.mapping.hide')" : "@lang('smart-import::app.mapping.show')" }}
+                </button>
+            </div>
+
+            <div v-show="isOpen">
+                <slot></slot>
+            </div>
+        </div>
+    </script>
+
+    <script type="module">
+        app.component('v-smart-import-fold', {
+            template: '#v-smart-import-fold-template',
+
+            props: ['count'],
+
+            data() {
+                return {
+                    isOpen: false,
+                };
+            },
+        });
+    </script>
+@endPushOnce

@@ -1,0 +1,442 @@
+<?php
+
+namespace Webkul\SmartImport\Services;
+
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Webkul\Product\Enums\ProductType;
+use Webkul\SmartImport\Analysis\TableDetector;
+use Webkul\SmartImport\Analysis\TableRows;
+use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Catalog\FieldNormaliser;
+use Webkul\SmartImport\Catalog\Gtin;
+use Webkul\SmartImport\Checks\CheckContext;
+use Webkul\SmartImport\Contracts\RowCheck;
+use Webkul\SmartImport\Enums\RowStatus;
+use Webkul\SmartImport\Media\SkuImages;
+use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Readers\ReaderFactory;
+use Webkul\SmartImport\Recipe\ConvertedRow;
+use Webkul\SmartImport\Recipe\Recipe;
+use Webkul\SmartImport\Recipe\RecipeEngine;
+use Webkul\SmartImport\Recipe\RecipeFactory;
+use Webkul\SmartImport\Recipe\SourceRow;
+
+/**
+ * Converts a file into staged rows and decides which of them may be imported.
+ */
+class RunChecker
+{
+    protected const int CHUNK = 500;
+
+    protected const string STAGING = 'stage';
+
+    protected const string CHECKING = 'check';
+
+    /**
+     * Products named with each problem.
+     */
+    protected const int EXAMPLES = 3;
+
+    /**
+     * Problems of one row that make its whole product group unsafe to import.
+     */
+    protected const array GROUP_PROBLEMS = ['axis_empty', 'axis_missing', 'axis_unusable', 'variants_alike', 'parent_missing'];
+
+    /**
+     * Problems solved once for each value rather than once for the column.
+     */
+    protected const array PROBLEMS_PER_VALUE = ['unknown_option', 'unknown_category'];
+
+    /**
+     * Problems that go away once the product they belong to is fixed.
+     */
+    protected const array DERIVED_PROBLEMS = ['group_held', 'parent_held'];
+
+    public function __construct(
+        protected ReaderFactory $readers,
+        protected TableDetector $detector,
+        protected TableRows $tableRows,
+        protected RecipeFactory $recipes,
+        protected RecipeEngine $engine,
+        protected FieldNormaliser $normaliser,
+        protected VariantGrouper $grouper,
+        protected Catalog $catalog,
+        protected Gtin $gtin,
+        protected SkuImages $images,
+    ) {}
+
+    /**
+     * Stage and check every row, returning the totals.
+     *
+     * @return array<string, mixed>
+     */
+    public function check(SmartImportRun $run): array
+    {
+        $from = null;
+
+        do {
+            $from = $this->checkSlice($run, $from, PHP_INT_MAX);
+        } while ($from !== null);
+
+        return $this->totals($run);
+    }
+
+    /**
+     * Stage and check rows for some seconds, starting where the last slice stopped; where to go on, or null when all are done.
+     * A queue gives a job that runs past its retry time to another worker, so a large file is checked in slices.
+     *
+     * @param  array{0: string, 1: int}|null  $from  Phase, "stage" or "check", and the last file line or row id done
+     * @return array{0: string, 1: int}|null
+     */
+    public function checkSlice(SmartImportRun $run, ?array $from, int $seconds): ?array
+    {
+        $recipe = $this->recipes->make($run->definition ?? []);
+        $deadline = microtime(true) + $seconds;
+        [$phase, $after] = $from ?? [self::STAGING, 0];
+
+        if ($phase === self::STAGING) {
+            if ($from === null) {
+                $run->rows()->delete();
+            }
+
+            $reached = $this->stage($run, $recipe, $after, $deadline);
+
+            if ($reached !== null) {
+                return [self::STAGING, $reached];
+            }
+
+            $this->images->attach($run, $recipe);
+            $this->grouper->group($run, $recipe);
+
+            $after = 0;
+
+            if (microtime(true) >= $deadline) {
+                return [self::CHECKING, 0];
+            }
+        }
+
+        $reached = null;
+
+        $this->chunks($run, function (Collection $rows, CheckContext $context) use ($recipe, $deadline, &$reached): bool {
+            $this->checkChunk($rows, $context, $recipe);
+
+            if (microtime(true) < $deadline) {
+                return true;
+            }
+
+            $reached = (int) $rows->last()->id;
+
+            return false;
+        }, fn ($query) => $query->where('id', '>', $after));
+
+        if ($reached !== null) {
+            return [self::CHECKING, $reached];
+        }
+
+        $this->holdGroups($run);
+
+        return null;
+    }
+
+    /**
+     * Walk the run's rows in chunks with the catalog data they need.
+     *
+     * @param  callable(Collection<int, SmartImportRow>, CheckContext): (bool|void)  $callback  Returning false stops the walk
+     */
+    public function chunks(SmartImportRun $run, callable $callback, ?callable $scope = null): void
+    {
+        $recipe = $this->recipes->make($run->definition ?? []);
+
+        $run->rows()->when($scope !== null, $scope)->chunkById(self::CHUNK, function (Collection $rows) use ($run, $recipe, $callback): bool {
+            $parentSkus = $rows->pluck('parent_sku')->filter()->unique();
+
+            return $callback($rows, new CheckContext(
+                $run,
+                $recipe,
+                $this->catalog->products([...$rows->pluck('sku'), ...$parentSkus]),
+                $run->rows()->whereIn('sku', $parentSkus->values())->get()->keyBy('sku')->all(),
+            )) !== false;
+        });
+    }
+
+    /**
+     * Rows of the file after the given line until the deadline; the last line staged, or null when the file is done.
+     * Lines already staged are skipped before conversion unless the recipe has steps, which may read across rows.
+     */
+    protected function stage(SmartImportRun $run, Recipe $recipe, int $after = 0, float $deadline = PHP_FLOAT_MAX): ?int
+    {
+        $reader = $this->readers->make(Storage::disk('private')->path($run->file_path));
+
+        $table = isset($recipe->source['sheet'], $recipe->source['header_row'])
+            ? $this->detector->at($reader, $recipe->source['sheet'], (int) $recipe->source['header_row'])
+            : $this->detector->detect($reader);
+
+        $buffer = [];
+        $rows = $this->tableRows->stream($reader, $table);
+
+        if ($after > 0 && $recipe->steps === []) {
+            $rows = $this->linesAfter($rows, $after);
+        }
+
+        foreach ($this->engine->convert($recipe, $rows) as $converted) {
+            if ($converted->number <= $after) {
+                continue;
+            }
+
+            $buffer[] = $this->toRecord($run, $recipe, $this->normaliser->normalise($recipe, $converted));
+
+            if (count($buffer) === self::CHUNK) {
+                SmartImportRow::query()->insert($buffer);
+
+                $buffer = [];
+
+                if (microtime(true) >= $deadline) {
+                    return $converted->number;
+                }
+            }
+        }
+
+        if ($buffer !== []) {
+            SmartImportRow::query()->insert($buffer);
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  iterable<SourceRow>  $rows
+     * @return \Generator<SourceRow>
+     */
+    protected function linesAfter(iterable $rows, int $after): \Generator
+    {
+        foreach ($rows as $row) {
+            if ($row->number > $after) {
+                yield $row;
+            }
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function toRecord(SmartImportRun $run, Recipe $recipe, ConvertedRow $row): array
+    {
+        $gtin = array_find($row->fields, fn (array $field): bool => $this->gtin->isGtinAttribute($field['to']));
+        $hasChildren = (string) $row->value('children') !== '';
+
+        return [
+            'run_id'     => $run->id,
+            'number'     => $row->number,
+            'sku'        => $this->key($row->value('sku')),
+            'parent_sku' => $this->key($row->value('parent')),
+            'group_key'  => $this->key($row->value('group')),
+            'gtin'       => $gtin ? mb_substr($this->gtin->comparable($gtin['value']), 0, 20) : null,
+            'type'       => $hasChildren ? ProductType::Configurable->value : $this->type($row),
+            'scope'      => mb_substr($row->value('channel').'|'.$row->value('locale'), 0, 100),
+            'status'     => RowStatus::Held->value,
+            'fields'     => json_encode($row->fields, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+            'problems'   => json_encode($row->problems, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+        ];
+    }
+
+    protected function type(ConvertedRow $row): string
+    {
+        return ProductType::tryFrom(mb_strtolower((string) $row->value('type')))->value ?? ProductType::Simple->value;
+    }
+
+    /**
+     * Over-long keys are kept recognisably invalid rather than cut to a different valid one.
+     */
+    protected function key(?string $value): ?string
+    {
+        return $value === null || mb_strlen($value) <= 255 ? $value : mb_substr($value, 0, 254).';';
+    }
+
+    /**
+     * @param  Collection<int, SmartImportRow>  $rows
+     */
+    protected function checkChunk(Collection $rows, CheckContext $context, Recipe $recipe): void
+    {
+        foreach ($rows as $row) {
+            $product = $context->product($row->sku);
+
+            $row->is_update = $product !== null;
+
+            if ($product && $row->value('type') === null && $row->type === ProductType::Simple->value) {
+                $row->type = $product->type;
+            }
+        }
+
+        [$checked, $skipped] = $rows->partition(fn (SmartImportRow $row): bool => $this->isWanted($row, $recipe));
+
+        foreach (config('smart_import.checks', []) as $check) {
+            $check = resolve($check);
+
+            if ($check instanceof RowCheck) {
+                $check->check($context, $checked);
+            }
+        }
+
+        foreach ($checked as $row) {
+            $row->problems = array_values(array_unique([...$row->problems, ...$context->problemsOf($row)], SORT_REGULAR));
+            $row->status = $this->status($row, $recipe);
+        }
+
+        foreach ($skipped as $row) {
+            $row->problems = [];
+            $row->status = RowStatus::Skipped;
+        }
+
+        $this->save($rows);
+    }
+
+    /**
+     * Rows changing the same way are saved with one query.
+     *
+     * @param  Collection<int, SmartImportRow>  $rows
+     */
+    protected function save(Collection $rows): void
+    {
+        $changed = $rows->filter(fn (SmartImportRow $row): bool => $row->isDirty());
+
+        DB::transaction(function () use ($changed): void {
+            foreach ($changed->groupBy(fn (SmartImportRow $row): string => serialize($row->getDirty())) as $alike) {
+                SmartImportRow::query()->whereKey($alike->modelKeys())->update($alike->first()->getDirty());
+            }
+        });
+    }
+
+    /**
+     * A run may import only the products the catalog has, or only new ones; the rest are left out unchecked.
+     */
+    protected function isWanted(SmartImportRow $row, Recipe $recipe): bool
+    {
+        return match ($recipe->options['only'] ?? null) {
+            'existing' => $row->is_update,
+            'new'      => ! $row->is_update,
+            default    => true,
+        };
+    }
+
+    protected function status(SmartImportRow $row, Recipe $recipe): RowStatus
+    {
+        $levels = array_map(fn (array $problem): string => $problem['level'] ?? CheckContext::HOLD, $row->problems);
+
+        return match (true) {
+            in_array(CheckContext::HOLD, $levels, true)                                                             => RowStatus::Held,
+            in_array(CheckContext::WARN, $levels, true) && ! ($recipe->options['include_warnings'] ?? false)        => RowStatus::Warning,
+            default                                                                                                 => RowStatus::Ready,
+        };
+    }
+
+    /**
+     * Hold a product and all its variants together when the group is unsafe, and variants of a held parent.
+     */
+    protected function holdGroups(SmartImportRun $run): void
+    {
+        $unsafe = [];
+
+        foreach ($run->rows()->where('status', RowStatus::Held)->lazyById(self::CHUNK) as $row) {
+            if (array_intersect(array_column($row->problems, 'code'), self::GROUP_PROBLEMS) !== []) {
+                $unsafe[$row->parent_sku ?? $row->sku] = true;
+            }
+        }
+
+        foreach (array_chunk(array_map(strval(...), array_keys($unsafe)), self::CHUNK) as $skus) {
+            $this->holdRows($run->rows()->whereIn('sku', $skus)->get(), 'group_held');
+            $this->holdRows($run->rows()->whereIn('parent_sku', $skus)->get(), 'group_held');
+        }
+
+        $run->rows()
+            ->where('type', ProductType::Configurable->value)
+            ->where('status', '!=', RowStatus::Ready)
+            ->select(['id', 'sku'])
+            ->chunkById(self::CHUNK, function (Collection $parents) use ($run): void {
+                $this->holdRows($run->rows()->whereIn('parent_sku', $parents->pluck('sku')->filter())->get(), 'parent_held');
+            });
+
+        $this->holdEmptyParents($run);
+    }
+
+    /**
+     * A parent made up for the group is pointless once none of its variants import.
+     */
+    protected function holdEmptyParents(SmartImportRun $run): void
+    {
+        $run->rows()
+            ->where('generated', true)
+            ->where('status', RowStatus::Ready)
+            ->select(['id', 'sku'])
+            ->chunkById(self::CHUNK, function (Collection $parents) use ($run): void {
+                $used = $run->rows()
+                    ->whereIn('parent_sku', $parents->pluck('sku'))
+                    ->where('status', RowStatus::Ready)
+                    ->distinct()
+                    ->pluck('parent_sku');
+
+                $run->rows()->whereKey($parents->whereNotIn('sku', $used)->modelKeys())->update(['status' => RowStatus::Held->value]);
+            });
+    }
+
+    /**
+     * @param  Collection<int, SmartImportRow>  $rows
+     */
+    protected function holdRows(Collection $rows, string $code): void
+    {
+        foreach ($rows as $row) {
+            if ($row->status === RowStatus::Held) {
+                continue;
+            }
+
+            $row->problems = [...$row->problems, ['code' => $code, 'column' => null, 'level' => CheckContext::HOLD, 'value' => $row->parent_sku ?? $row->sku]];
+            $row->status = RowStatus::Held;
+
+            $row->save();
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function totals(SmartImportRun $run): array
+    {
+        $problems = [];
+        $examples = [];
+
+        foreach ($run->rows()->whereJsonLength('problems', '>', 0)->select(['id', 'number', 'sku', 'problems'])->lazyById(self::CHUNK) as $row) {
+            foreach (array_unique(array_map(fn (array $problem): string => json_encode([$problem['code'], $problem['column'] ?? null, $problem['level'] ?? CheckContext::HOLD, in_array($problem['code'], self::PROBLEMS_PER_VALUE, true) ? $problem['value'] ?? null : null]), $row->problems)) as $key) {
+                $problems[$key] = ($problems[$key] ?? 0) + 1;
+
+                if ($problems[$key] <= self::EXAMPLES) {
+                    $examples[$key][] = (string) $row->sku === '' ? trans('smart-import::app.review.row', ['number' => $row->number]) : $row->sku;
+                }
+            }
+        }
+
+        arsort($problems);
+
+        $count = fn (array $where): int => $run->rows()->where($where)->count();
+        $real = ['generated' => false];
+
+        return [
+            'rows'      => $count($real),
+            'ready'     => $count([...$real, 'status' => RowStatus::Ready->value]),
+            'warning'   => $count([...$real, 'status' => RowStatus::Warning->value]),
+            'held'      => $count([...$real, 'status' => RowStatus::Held->value]),
+            'imported'  => $count([...$real, 'status' => RowStatus::Imported->value]),
+            'failed'    => $count([...$real, 'status' => RowStatus::Failed->value]),
+            'skipped'   => $count([...$real, 'status' => RowStatus::Skipped->value]),
+            'new'       => $count([...$real, 'status' => RowStatus::Ready->value, 'is_update' => false]),
+            'update'    => $count([...$real, 'status' => RowStatus::Ready->value, 'is_update' => true]),
+            'generated' => $count(['generated' => true, 'status' => RowStatus::Ready->value]),
+            'problems'  => collect($problems)->reject(fn (int $rows, string $key): bool => in_array(json_decode($key, true)[0], self::DERIVED_PROBLEMS, true))->take(100)->map(function (int $rows, string $key) use ($examples): array {
+                [$code, $column, $level, $value] = json_decode($key, true);
+
+                return [...compact('code', 'column', 'level', 'value', 'rows'), 'examples' => array_values(array_unique($examples[$key]))];
+            })->values()->all(),
+        ];
+    }
+}

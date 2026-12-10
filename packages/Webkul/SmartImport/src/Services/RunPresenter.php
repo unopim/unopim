@@ -1,0 +1,271 @@
+<?php
+
+namespace Webkul\SmartImport\Services;
+
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Webkul\SmartImport\Catalog\Targets;
+use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRun;
+
+/**
+ * Puts a run into words for the screens and the report.
+ */
+class RunPresenter
+{
+    protected const int PREVIEW_FIELDS = 4;
+
+    protected const array MAPPING_PROBLEMS = ['axis_missing', 'axis_unusable', 'children_unknown', 'column_missing', 'contradiction', 'family_unknown', 'not_in_family', 'no_variants', 'type_differs', 'wrong_level'];
+
+    protected const array CATALOG_PROBLEMS = ['parent_missing', 'related_unknown', 'unknown_category', 'unknown_option'];
+
+    public function __construct(protected Targets $targets) {}
+
+    /**
+     * Fields a run can fill, with their names.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function targets(SmartImportRun $run): array
+    {
+        return $this->targets->all($run->definition['defaults']['family'] ?? '');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function labels(SmartImportRun $run): array
+    {
+        return array_column($this->targets($run), 'label', 'id');
+    }
+
+    /**
+     * @param  array<string, mixed>  $problem
+     * @param  array<string, string>  $labels
+     */
+    public function describe(array $problem, array $labels): string
+    {
+        [$code, $currency] = array_pad(explode(' (', (string) ($problem['column'] ?? ''), 2), 2, null);
+
+        $text = trans('smart-import::app.problems.'.$problem['code'], [
+            'column' => isset($labels[$code]) ? $labels[$code].($currency === null ? '' : " ({$currency}") : $problem['column'] ?? '',
+            'value'  => $problem['value'] ?? '',
+        ]);
+
+        return isset($problem['value']) ? $text : (string) preg_replace('/[\s:：]+[.。]?$/u', '.', $text);
+    }
+
+    /**
+     * Problems of a run, each with how it can be solved on the screen: option, text or null.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function problems(SmartImportRun $run): array
+    {
+        $targets = array_column($this->targets($run), null, 'id');
+        $labels = array_column($targets, 'label', 'id');
+
+        return array_map(function (array $problem) use ($run, $targets, $labels): array {
+            $target = $targets[explode(' (', (string) ($problem['column'] ?? ''), 2)[0]] ?? null;
+
+            return [
+                ...$problem,
+                'label'        => $this->describe($problem, $labels),
+                'attribute_id' => $target['key'] ?? null,
+                'solution'     => $this->solution($problem, $target),
+                'mappable'     => $problem['code'] === 'required_missing' && ! $this->isMapped($run, (string) $problem['column']),
+                'advice'       => $this->advice($problem),
+            ];
+        }, $run->totals['problems'] ?? []);
+    }
+
+    /**
+     * Columns of the file a missing field can be taken from.
+     *
+     * @return list<array{id: string, label: string}>
+     */
+    public function sources(SmartImportRun $run): array
+    {
+        $columns = array_filter($run->analysis['columns'] ?? [], fn (array $column): bool => $column['filled'] > 0);
+
+        return array_values(array_map(fn (array $column): array => [
+            'id'    => $column['column'],
+            'label' => $column['column'].' ('.mb_strimwidth((string) ($column['samples'][0] ?? ''), 0, 40, '…').')',
+        ], $columns));
+    }
+
+    /**
+     * Answers given earlier, in the shape of the problems they solve.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function answers(SmartImportRun $run): array
+    {
+        $targets = array_column($this->targets($run), null, 'id');
+        $labels = array_column($targets, 'label', 'id');
+        $answers = [];
+
+        foreach ($run->definition['defaults']['values'] ?? [] as $column => $answer) {
+            $answers[] = ['column' => (string) $column, 'code' => 'required_missing', 'solution' => 'text', 'answer' => $answer];
+        }
+
+        foreach ($run->definition['values'] ?? [] as $column => $choices) {
+            foreach (isset($targets[$column]['key']) ? $choices : [] as $value => $answer) {
+                $answers[] = [
+                    'column'       => (string) $column,
+                    'value'        => (string) $value,
+                    'code'         => 'unknown_option',
+                    'solution'     => 'option',
+                    'answer'       => $answer,
+                    'attribute_id' => $targets[$column]['key'],
+                ];
+            }
+        }
+
+        return array_map(fn (array $answer): array => [...$answer, 'label' => $this->describe($answer, $labels)], $answers);
+    }
+
+    /**
+     * Attributes shown beside the SKU of each row, by code.
+     *
+     * @return array<string, string>
+     */
+    public function previewFields(SmartImportRun $run): array
+    {
+        $codes = fn (array $columns): array => array_map(fn (int|string $column): string => explode(' (', (string) $column, 2)[0], $columns);
+
+        $used = [
+            ...array_column($run->definition['targets'] ?? [], 'to'),
+            ...$codes(array_keys(array_filter($run->definition['defaults']['values'] ?? []))),
+        ];
+
+        $fields = array_column(
+            array_filter($this->targets($run), fn (array $target): bool => $target['kind'] === 'attribute' && in_array($target['id'], $used, true)),
+            'label',
+            'id',
+        );
+
+        $usual = array_flip(array_filter(config('smart_import.preview', []), fn (string $code): bool => isset($fields[$code])));
+
+        return array_slice([...array_intersect_key([...$usual, ...$fields], $usual), ...$fields], 0, self::PREVIEW_FIELDS);
+    }
+
+    /**
+     * Labels, in the run's locale, of the options the given rows choose, by attribute and option code.
+     *
+     * @param  Collection<int, SmartImportRow>  $rows
+     * @return array<string, array<string, string>>
+     */
+    public function optionLabels(SmartImportRun $run, Collection $rows): array
+    {
+        $fields = $rows->flatMap(fn (SmartImportRow $row): array => $row->fields ?? []);
+        $codes = $fields->flatMap(fn (array $field): array => explode(',', (string) $field['value']))->map(fn (string $code): string => trim($code))->filter()->unique()->values();
+
+        if ($codes->isEmpty()) {
+            return [];
+        }
+
+        $locale = (string) ($run->definition['defaults']['locale'] ?? app()->getLocale());
+        $labels = [];
+
+        $options = DB::table('attribute_options')
+            ->join('attributes', 'attributes.id', '=', 'attribute_options.attribute_id')
+            ->leftJoin('attribute_option_translations', function (JoinClause $join) use ($locale): void {
+                $join->on('attribute_option_translations.attribute_option_id', '=', 'attribute_options.id')
+                    ->where('attribute_option_translations.locale', $locale);
+            })
+            ->whereIn('attributes.type', ['select', 'multiselect'])
+            ->whereIn('attributes.code', $fields->pluck('to')->unique()->values())
+            ->whereIn('attribute_options.code', $codes)
+            ->get(['attributes.code as attribute', 'attribute_options.code', 'attribute_option_translations.label']);
+
+        foreach ($options as $option) {
+            $labels[$option->attribute][$option->code] = (string) ($option->label ?: $option->code);
+        }
+
+        return $labels;
+    }
+
+    /**
+     * Values a row will be imported with; a variant takes what it lacks from its parent. Chosen options show by label when known.
+     *
+     * @param  array<string, array<string, string>>  $optionLabels
+     * @return array<string, string>
+     */
+    public function values(SmartImportRun $run, SmartImportRow $row, ?SmartImportRow $parent, array $optionLabels = []): array
+    {
+        $values = [];
+
+        foreach ([$parent?->fields ?? [], $row->fields] as $fields) {
+            $own = [];
+
+            foreach ($fields as $field) {
+                $value = isset($optionLabels[$field['to']])
+                    ? implode(', ', array_map(fn (string $code): string => $optionLabels[$field['to']][trim($code)] ?? trim($code), explode(',', (string) $field['value'])))
+                    : $field['value'];
+
+                $own[$field['to']][] = trim($value.' '.($field['currency'] ?? ''));
+            }
+
+            $values = [...$values, ...$own];
+        }
+
+        foreach ($row->is_update ? [] : $run->definition['defaults']['values'] ?? [] as $column => $value) {
+            [$code, $currency] = array_pad(explode(' (', (string) $column, 2), 2, null);
+
+            $text = trim($value.' '.rtrim((string) $currency, ')'));
+
+            $isFilled = $currency === null
+                ? isset($values[$code])
+                : array_any($values[$code] ?? [], fn (string $known): bool => str_ends_with($known, ' '.rtrim($currency, ')')));
+
+            if ((string) $value !== '' && ! $isFilled) {
+                $values[$code][] = $text;
+            }
+        }
+
+        return array_map(fn (array $texts): string => mb_substr(implode(', ', $texts), 0, 120), $values);
+    }
+
+    protected function isMapped(SmartImportRun $run, string $field): bool
+    {
+        [$code, $currency] = array_pad(explode(' (', $field, 2), 2, null);
+        $currency = $currency === null ? null : rtrim($currency, ')');
+
+        return array_any(
+            $run->definition['targets'],
+            fn (array $target): bool => $target['to'] === $code && ($currency === null || ($target['currency'] ?? $run->definition['defaults']['currency'] ?? null) === $currency),
+        );
+    }
+
+    /**
+     * Where a problem is solved: the mapping, the catalog or the file.
+     *
+     * @param  array<string, mixed>  $problem
+     */
+    protected function advice(array $problem): string
+    {
+        return match (true) {
+            in_array($problem['code'], self::MAPPING_PROBLEMS, true)              => 'mapping',
+            in_array($problem['code'], ['may_not_create', 'may_not_edit'], true)  => 'permission',
+            in_array($problem['code'], self::CATALOG_PROBLEMS, true)              => 'catalog',
+            default                                                               => 'file',
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $problem
+     * @param  array<string, mixed>|null  $target
+     */
+    protected function solution(array $problem, ?array $target): ?string
+    {
+        $isText = $target && ! $target['unique'] && in_array($target['type'], ['text', 'textarea', 'price', 'measurement'], true);
+
+        return match (true) {
+            $problem['code'] === 'unknown_option' && isset($target['key'])          => 'option',
+            $problem['code'] === 'required_missing' && $isText                      => 'text',
+            default                                                                 => null,
+        };
+    }
+}

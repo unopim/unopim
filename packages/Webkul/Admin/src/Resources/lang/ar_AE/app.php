@@ -2601,6 +2601,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'افتراضي',
+        ],
+
         'accordion' => [
             'expand'   => 'توسيع',
             'collapse' => 'طي',
