@@ -27,6 +27,12 @@ class CategoryRequestValidator extends CategoryValidator
             $errorMessages = [];
 
             foreach ($validator->errors()->messages() as $key => $message) {
+                if ($key === CategoryRepository::ADDITIONAL_VALUES_KEY) {
+                    $errorMessages[$key] = $message;
+
+                    continue;
+                }
+
                 $messageKey = str_replace(['.', CategoryRepository::ADDITIONAL_VALUES_KEY.']'], ['][', ''], $key);
 
                 $messageKey = CategoryRepository::ADDITIONAL_VALUES_KEY.$messageKey.']';

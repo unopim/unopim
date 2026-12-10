@@ -17,8 +17,10 @@ use Webkul\AdminApi\Http\Requests\Catalog\StoreCategoryMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreProductMediaRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\StoreSwatchMediaRequest;
 use Webkul\Attribute\Contracts\AttributeOption;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Category\Validator\Catalog\CategoryMediaValidator;
 use Webkul\Core\Filesystem\FileStorer;
@@ -231,6 +233,9 @@ class MediaFileController extends ApiController
 
     /**
      * Delete a product attribute's media file(s) from storage and clear the value.
+     *
+     * Only file-like attributes own files on disk, and only inside this product's own upload folder;
+     * any other stored string (e.g. a path typed into a text attribute) is cleared but never deleted.
      */
     public function deleteProductMedia(): JsonResponse
     {
@@ -239,7 +244,9 @@ class MediaFileController extends ApiController
             return $this->modelNotFoundResponse(trans('admin::app.catalog.products.product-not-found', ['sku' => request('sku')]));
         }
 
-        [, $values, $path] = $this->resolveProductMediaSlot($product, (string) request('attribute'));
+        $attributeCode = (string) request('attribute');
+
+        [$attribute, $values, $path] = $this->resolveProductMediaSlot($product, $attributeCode);
 
         $stored = $this->splitPaths(Arr::get($values, $path));
         if ($stored === []) {
@@ -247,7 +254,10 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored);
+            if (in_array($attribute?->type, [Attribute::FILE_ATTRIBUTE_TYPE, Attribute::IMAGE_ATTRIBUTE_TYPE, Attribute::GALLERY_ATTRIBUTE_TYPE], true)) {
+                $this->deleteFiles($stored, 'product/'.$product->id.'/'.$attributeCode.'/');
+            }
+
             Arr::forget($values, $path);
             $product->values = $values;
             $product->save();
@@ -297,7 +307,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored);
+            $this->deleteFiles($stored, 'category/'.$category->id.'/'.$field.'/');
             Arr::forget($values, $key);
             $category->additional_data = $values;
             $category->save();
@@ -337,7 +347,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored);
+            $this->deleteFiles($stored, ConfinedSwatchPath::DIRECTORY.'/');
             $this->attributeOptionRepository->update(['swatch_value' => null], $option->id);
 
             return $this->successResponse(trans('admin::app.catalog.attribute-options.delete-success'));
@@ -409,11 +419,18 @@ class MediaFileController extends ApiController
     }
 
     /**
+     * Delete the stored files, skipping any path outside the given directory prefix.
+     * The prefix is required so no caller can fall back to deleting anywhere on the disk.
+     *
      * @param  array<int, string>  $paths
      */
-    private function deleteFiles(array $paths): void
+    private function deleteFiles(array $paths, string $directory): void
     {
         foreach ($paths as $path) {
+            if (! str_starts_with($path, $directory) || str_contains($path, '..') || str_contains($path, '\\')) {
+                continue;
+            }
+
             if (Storage::exists($path)) {
                 Storage::delete($path);
             }
