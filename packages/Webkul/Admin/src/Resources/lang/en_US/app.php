@@ -743,7 +743,8 @@ return [
                 'usable-in-grid'         => 'Usable in grid',
                 'is-filterable'          => 'Is Filterable',
                 'ai-translate'           => 'AI Translate',
-                'enable-templates'       => 'Enable Templates',
+                'dynamic-references'     => 'Allow Dynamic Attribute References',
+                'references-hint'        => 'Allows you to insert dynamic references to other product attributes using @ in the template. Referenced values are automatically updated when the source attribute values change.',
                 'templates-unsupported'  => 'Templates can only be enabled on text and textarea attributes that have no input validation and are not unique.',
                 'invalid-swatch-type'    => 'The :attribute is not allowed for attribute type :type with swatch type :swatch_type.',
 

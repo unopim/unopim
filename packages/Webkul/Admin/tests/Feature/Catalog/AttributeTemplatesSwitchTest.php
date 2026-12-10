@@ -21,8 +21,9 @@ it('renders the enable templates checkbox in the configuration card of the attri
             'value="0"',
             'v-if="templatesSupported"',
             'id="enable_templates"',
-            trans('admin::app.catalog.attributes.create.enable-templates'),
+            trans('admin::app.catalog.attributes.create.dynamic-references'),
         ], false)
+        ->assertSee(trans('admin::app.catalog.attributes.create.references-hint'))
         ->assertDontSee(trans('admin::app.catalog.attributes.create.templates-unsupported'));
 });
 
@@ -39,8 +40,9 @@ it('renders the enable templates checkbox in the configuration card of text and 
             'value="0"',
             'v-if="templatesSupported"',
             'id="enable_templates"',
-            trans('admin::app.catalog.attributes.create.enable-templates'),
+            trans('admin::app.catalog.attributes.create.dynamic-references'),
         ], false)
+        ->assertSee(trans('admin::app.catalog.attributes.create.references-hint'))
         ->assertDontSee(trans('admin::app.catalog.attributes.create.templates-unsupported'));
 })->with(['text', 'textarea']);
 

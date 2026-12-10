@@ -385,7 +385,14 @@
                                         class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer"
                                         for="enable_templates"
                                     >
-                                        @lang('admin::app.catalog.attributes.create.enable-templates')
+                                        @lang('admin::app.catalog.attributes.create.dynamic-references')
+
+                                        <span
+                                            class="icon tooltip-icon text-base leading-none cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
+                                            title="{{ trans('admin::app.catalog.attributes.create.references-hint') }}"
+                                        >
+                                            &#9432;
+                                        </span>
                                     </label>
                                 </x-admin::form.control-group>
                             </x-slot>

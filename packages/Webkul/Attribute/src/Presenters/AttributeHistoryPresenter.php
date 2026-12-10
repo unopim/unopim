@@ -18,7 +18,7 @@ class AttributeHistoryPresenter implements HistoryPresenterInterface
         'value_per_channel' => 'admin::app.catalog.attributes.create.value-per-channel',
         'is_filterable'     => 'admin::app.catalog.attributes.create.is-filterable',
         'ai_translate'      => 'admin::app.catalog.attributes.create.ai-translate',
-        'enable_templates'  => 'admin::app.catalog.attributes.create.enable-templates',
+        'enable_templates'  => 'admin::app.catalog.attributes.create.dynamic-references',
         'position'          => 'admin::app.catalog.attributes.create.position',
     ];
 
