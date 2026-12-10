@@ -27,6 +27,7 @@ return [
         'import'       => 'Importă :count produse',
         'tracker'      => 'Deschide Job Tracker',
         'products'     => 'Vezi produsele',
+        'file'         => 'Descarcă fișierul',
     ],
     'tabs' => [
         'columns'  => 'Coloane',

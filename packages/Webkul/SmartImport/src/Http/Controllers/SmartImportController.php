@@ -154,6 +154,20 @@ class SmartImportController extends Controller
         }, "smart-import-{$run->id}.csv", ['Content-Type' => 'text/csv']);
     }
 
+    /**
+     * The file as it was uploaded, for as long as the run keeps it.
+     */
+    public function file(int $id): StreamedResponse
+    {
+        $this->allow('data_transfer.smart_imports');
+
+        $run = $this->find($id);
+
+        abort_unless($run->file_path && Storage::disk('private')->exists($run->file_path), 404);
+
+        return Storage::disk('private')->download($run->file_path, $run->file_name);
+    }
+
     public function mapping(MappingRequest $request, int $id, DefinitionBuilder $builder, AttributeCreator $attributes): JsonResponse
     {
         $run = $this->find($id);

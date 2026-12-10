@@ -27,6 +27,7 @@ return [
         'import'       => 'Импортировать товары: :count',
         'tracker'      => 'Открыть Job Tracker',
         'products'     => 'Посмотреть товары',
+        'file'         => 'Скачать файл',
     ],
     'tabs' => [
         'columns'  => 'Столбцы',

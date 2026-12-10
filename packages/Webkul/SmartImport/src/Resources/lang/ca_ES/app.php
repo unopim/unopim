@@ -27,6 +27,7 @@ return [
         'import'       => 'Importa :count productes',
         'tracker'      => 'Obre el seguiment de tasques',
         'products'     => 'Mostra els productes',
+        'file'         => 'Baixa el fitxer',
     ],
     'tabs' => [
         'columns'  => 'Columnes',

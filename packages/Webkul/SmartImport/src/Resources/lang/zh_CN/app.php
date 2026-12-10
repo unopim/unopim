@@ -27,6 +27,7 @@ return [
         'import'       => '导入 :count 个产品',
         'tracker'      => '打开任务跟踪器',
         'products'     => '查看产品',
+        'file'         => '下载文件',
     ],
     'tabs' => [
         'columns'  => '列',

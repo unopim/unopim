@@ -36,7 +36,16 @@
             </x-slot>
 
             <x-slot:actions>
-                @if ($tab !== '' && $tab !== 'columns' && $skipped > 0)
+                @if ($run->file_path)
+                    <a
+                        href="{{ route('admin.smart_imports.file', $run->id) }}"
+                        class="transparent-button"
+                    >
+                        @lang('smart-import::app.actions.file')
+                    </a>
+                @endif
+
+                @if ($tab !== '' && $tab !== 'columns' && ($skipped > 0 || ! empty($run->totals['problems'])))
                     <a
                         href="{{ route('admin.smart_imports.report', $run->id) }}"
                         class="transparent-button"

@@ -27,6 +27,7 @@ return [
         'import'       => 'Nhập :count sản phẩm',
         'tracker'      => 'Mở trình theo dõi tác vụ',
         'products'     => 'Xem sản phẩm',
+        'file'         => 'Tải tệp xuống',
     ],
     'tabs' => [
         'columns'  => 'Cột',

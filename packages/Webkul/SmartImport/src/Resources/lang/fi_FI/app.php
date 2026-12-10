@@ -27,6 +27,7 @@ return [
         'import'       => 'Tuo :count tuotetta',
         'tracker'      => 'Avaa tehtäväseuranta',
         'products'     => 'Näytä tuotteet',
+        'file'         => 'Lataa tiedosto',
     ],
     'tabs' => [
         'columns'  => 'Sarakkeet',

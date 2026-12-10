@@ -27,6 +27,7 @@ return [
         'import'       => 'Importer :count produits',
         'tracker'      => 'Ouvrir le suivi des tâches',
         'products'     => 'Voir les produits',
+        'file'         => 'Télécharger le fichier',
     ],
     'tabs' => [
         'columns'  => 'Colonnes',

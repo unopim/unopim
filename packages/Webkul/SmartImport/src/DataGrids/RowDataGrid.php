@@ -184,6 +184,6 @@ class RowDataGrid extends DataGrid
 
         $reasons = array_map(fn (array $problem): string => $this->presenter->describe($problem, $labels), $this->rows->get($id)->problems ?? []);
 
-        return '<span title="'.e(implode("\n", $reasons)).'">'.e(implode(' ', $reasons)).'</span>';
+        return '<span class="block whitespace-normal break-words">'.implode('<br>', array_map(e(...), $reasons)).'</span>';
     }
 }

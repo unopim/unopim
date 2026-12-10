@@ -27,6 +27,7 @@ return [
         'import'       => 'Impor :count produk',
         'tracker'      => 'Buka Job Tracker',
         'products'     => 'Lihat produk',
+        'file'         => 'Unduh berkas',
     ],
     'tabs' => [
         'columns'  => 'Kolom',

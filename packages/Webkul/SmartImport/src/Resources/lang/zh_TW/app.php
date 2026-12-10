@@ -27,6 +27,7 @@ return [
         'import'       => '匯入 :count 個產品',
         'tracker'      => '開啟工作追蹤器',
         'products'     => '檢視產品',
+        'file'         => '下載檔案',
     ],
     'tabs' => [
         'columns'  => '欄位',

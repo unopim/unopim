@@ -27,6 +27,7 @@ return [
         'import'       => ':count 件の商品をインポート',
         'tracker'      => 'ジョブトラッカーを開く',
         'products'     => '商品を表示',
+        'file'         => 'ファイルをダウンロード',
     ],
     'tabs' => [
         'columns'  => '列',

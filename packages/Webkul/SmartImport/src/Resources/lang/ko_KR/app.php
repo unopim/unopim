@@ -27,6 +27,7 @@ return [
         'import'       => '상품 :count개 가져오기',
         'tracker'      => '작업 추적기 열기',
         'products'     => '상품 보기',
+        'file'         => '파일 다운로드',
     ],
     'tabs' => [
         'columns'  => '열',

@@ -27,6 +27,7 @@ return [
         'import'       => 'Uvezi proizvode: :count',
         'tracker'      => 'Otvori praćenje poslova',
         'products'     => 'Prikaži proizvode',
+        'file'         => 'Preuzmi datoteku',
     ],
     'tabs' => [
         'columns'  => 'Stupci',

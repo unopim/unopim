@@ -11,6 +11,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::get('{id}/status', 'status')->name('status')->whereNumber('id');
         Route::get('{id}/rows', 'rows')->name('rows')->whereNumber('id');
         Route::get('{id}/report', 'report')->name('report')->whereNumber('id');
+        Route::get('{id}/file', 'file')->name('file')->whereNumber('id');
         Route::put('{id}/mapping', 'mapping')->name('mapping')->whereNumber('id');
         Route::put('{id}/fixes', 'fixes')->name('fixes')->whereNumber('id');
         Route::put('{id}/scope', 'scope')->name('scope')->whereNumber('id');

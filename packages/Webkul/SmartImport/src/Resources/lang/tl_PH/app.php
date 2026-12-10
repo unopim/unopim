@@ -27,6 +27,7 @@ return [
         'import'       => 'I-import ang :count produkto',
         'tracker'      => 'Buksan ang Job Tracker',
         'products'     => 'Tingnan ang mga produkto',
+        'file'         => 'I-download ang file',
     ],
     'tabs' => [
         'columns'  => 'Mga column',

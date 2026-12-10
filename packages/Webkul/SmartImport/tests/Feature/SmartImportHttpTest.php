@@ -121,6 +121,7 @@ it('hides a run from another admin on every route', function (string $method, st
     'status'  => ['GET', 'admin.smart_imports.status', []],
     'rows'    => ['GET', 'admin.smart_imports.rows', []],
     'report'  => ['GET', 'admin.smart_imports.report', []],
+    'file'    => ['GET', 'admin.smart_imports.file', []],
     'fixes'   => ['PUT', 'admin.smart_imports.fixes', []],
     'import'  => ['POST', 'admin.smart_imports.import', []],
     'delete'  => ['DELETE', 'admin.smart_imports.delete', []],
@@ -281,6 +282,30 @@ it('creates the family a file names and then imports its rows', function () {
     $this->postJson(route('admin.smart_imports.import', $run->id))->assertOk();
 
     expect(Product::query()->whereIn('sku', ['SI-FM-1', 'SI-FM-2'])->get()->map(fn (Product $product): string => $product->attribute_family->code)->all())->toBe(['zq_gear', 'zq_gear']);
+});
+
+it('gives the owner the uploaded file back under its own name', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $run = smartImportRun($admin);
+
+    $response = $this->get(route('admin.smart_imports.file', $run->id))->assertOk();
+
+    expect($response->streamedContent())->toBe("sku,name\nA-1,Shirt\n")
+        ->and($response->headers->get('content-disposition'))->toContain('products.csv');
+
+    Storage::disk('private')->delete($run->file_path);
+
+    $this->get(route('admin.smart_imports.file', $run->id))->assertNotFound();
+});
+
+it('offers the problems download for imported rows that carry warnings', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $problems = [['code' => 'price_zero', 'rows' => 1, 'level' => 'warn', 'column' => 'price']];
+    $run = smartImportRun($admin, ['state' => RunState::Completed, 'totals' => ['rows' => 1, 'ready' => 0, 'imported' => 1, 'problems' => $problems]]);
+
+    $this->get(route('admin.smart_imports.show', $run->id))->assertOk()
+        ->assertSee(route('admin.smart_imports.report', $run->id))
+        ->assertSee(route('admin.smart_imports.file', $run->id));
 });
 
 it('keeps the images imported products use when their run is deleted', function () {

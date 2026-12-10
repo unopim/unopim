@@ -27,6 +27,7 @@ return [
         'import'       => 'Importer :count produkter',
         'tracker'      => 'Åpne jobbsporing',
         'products'     => 'Vis produkter',
+        'file'         => 'Last ned filen',
     ],
     'tabs' => [
         'columns'  => 'Kolonner',

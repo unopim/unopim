@@ -27,6 +27,7 @@ return [
         'import'       => 'Import :count products',
         'tracker'      => 'Open Job Tracker',
         'products'     => 'View products',
+        'file'         => 'Download file',
     ],
     'tabs' => [
         'columns'  => 'Columns',

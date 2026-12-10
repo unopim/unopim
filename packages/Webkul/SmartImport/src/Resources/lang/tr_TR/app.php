@@ -27,6 +27,7 @@ return [
         'import'       => ':count ürünü içe aktar',
         'tracker'      => 'Job Tracker\'ı aç',
         'products'     => 'Ürünleri görüntüle',
+        'file'         => 'Dosyayı indir',
     ],
     'tabs' => [
         'columns'  => 'Sütunlar',
