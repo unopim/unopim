@@ -12,6 +12,11 @@ use Webkul\Product\Contracts\ProductAssociation;
 class ProductAssociationRepository extends Repository
 {
     /**
+     * SKUs resolved to products in one query.
+     */
+    protected const SKU_LOOKUP_CHUNK = 1000;
+
+    /**
      * Create a new product association repository instance
      */
     public function __construct(
@@ -184,24 +189,22 @@ class ProductAssociationRepository extends Repository
             fn ($sku): bool => is_string($sku) && $sku !== ''
         )));
 
-        $resolvedProducts = empty($skus)
-            ? collect()
-            : $this->productRepository->findWhereIn('sku', $skus, ['id', 'sku']);
-
         $links = [];
 
-        foreach ($resolvedProducts as $resolvedProduct) {
-            $relatedProductId = (int) $resolvedProduct->id;
+        foreach (array_chunk($skus, self::SKU_LOOKUP_CHUNK) as $chunk) {
+            foreach ($this->productRepository->findWhereIn('sku', $chunk, ['id', 'sku']) as $resolvedProduct) {
+                $relatedProductId = (int) $resolvedProduct->id;
 
-            if ($relatedProductId === $productId) {
-                continue;
+                if ($relatedProductId === $productId) {
+                    continue;
+                }
+
+                $links[] = [
+                    'related_product_id'  => $relatedProductId,
+                    'position'            => null,
+                    'additional_data'     => null,
+                ];
             }
-
-            $links[] = [
-                'related_product_id'  => $relatedProductId,
-                'position'            => null,
-                'additional_data'     => null,
-            ];
         }
 
         $this->syncLinks($productId, $associationType->id, $links, preserveAdditionalData: true);

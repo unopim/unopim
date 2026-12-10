@@ -43,11 +43,15 @@ class CellFormats
     }
 
     /**
+     * Every row is yielded, with or without such a cell, so the walk keeps pace with the rows being read instead
+     * of running through the whole sheet for the first one. It ends once the sheet holds more cells than a file may.
+     *
      * @param  array<int, string>  $styles
      * @return \Generator<int, array<int, string>>
      */
     protected function stream(\XMLReader $xml, array $styles): \Generator
     {
+        $budget = (int) config('smart_import.limits.stream_cells');
         $row = 0;
         $formats = [];
 
@@ -57,18 +61,24 @@ class CellFormats
             }
 
             if ($xml->localName === 'row') {
-                if ($formats !== []) {
+                if ($row > 0) {
                     yield $row => $formats;
                 }
 
                 $row = (int) ($xml->getAttribute('r') ?? $row + 1);
                 $formats = [];
-            } elseif ($xml->localName === 'c' && isset($styles[(int) $xml->getAttribute('s')])) {
-                $formats[$this->column((string) $xml->getAttribute('r'))] = $styles[(int) $xml->getAttribute('s')];
+            } elseif ($xml->localName === 'c') {
+                if (--$budget < 0) {
+                    return;
+                }
+
+                if (isset($styles[(int) $xml->getAttribute('s')])) {
+                    $formats[$this->column((string) $xml->getAttribute('r'))] = $styles[(int) $xml->getAttribute('s')];
+                }
             }
         }
 
-        if ($formats !== []) {
+        if ($row > 0) {
             yield $row => $formats;
         }
     }

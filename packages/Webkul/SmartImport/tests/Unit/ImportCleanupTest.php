@@ -9,6 +9,8 @@ use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Exceptions\CannotTransformException;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Publishing\Publisher;
+use Webkul\SmartImport\Readers\CellFormats;
 use Webkul\SmartImport\Recipe\SourceRow;
 use Webkul\SmartImport\Recipe\Text;
 use Webkul\SmartImport\Services\AttributeCreator;
@@ -199,4 +201,47 @@ it('creates the families a file names as copies of the chosen family', function 
         ->and(app(Catalog::class)->family('zq_clothing'))->not->toBeNull()
         ->and(DB::table('attribute_families')->where('code', 'like', 'Zq Shoes%')->exists())->toBeFalse()
         ->and(app(FamilyCreator::class)->create($run))->toBe(0);
+});
+
+it('writes a value the importer reads back whole and a spreadsheet keeps in one field', function (string $value) {
+    $cell = (new ReflectionMethod(Publisher::class, 'cell'))->invoke(app(Publisher::class), $value);
+    $file = tmpfile();
+
+    fputcsv($file, [$cell, 'next'], ';', '"', '');
+    rewind($file);
+
+    $line = (string) stream_get_contents($file);
+
+    rewind($file);
+
+    expect(fgetcsv($file, 0, ';', '"', '\\'))->toBe([$cell, 'next'])
+        ->and(str_getcsv(trim($line), ';', '"', ''))->toBe([$cell, 'next'])
+        ->and(str_replace(' ', '', $cell))->toBe(str_replace(' ', '', $value));
+})->with([
+    'quote after a backslash' => ['X\\";1+1;Z'],
+    'backslash at the end'    => ['C:\\dir;\\'],
+    'only the two'            => ['\\"'],
+    'quoted speech'           => ['he said "hi\\" ok'],
+    'plain text'              => ['Brass padlock; 50mm'],
+]);
+
+it('answers for every row of a sheet, styled or not, and stops past the cell limit', function () {
+    $formats = new class extends CellFormats
+    {
+        public function walk(string $xml, array $styles): array
+        {
+            $reader = new XMLReader;
+            $reader->XML($xml);
+
+            return iterator_to_array($this->stream($reader, $styles));
+        }
+    };
+
+    $sheet = '<sheetData><row r="1"><c r="A1" s="0"/></row><row r="2"><c r="B2" s="3"/></row><row r="3"><c r="A3"/><c r="B3"/></row></sheetData>';
+
+    expect($formats->walk($sheet, [3 => '000']))->toBe([1 => [], 2 => [1 => '000'], 3 => []]);
+
+    config(['smart_import.limits.stream_cells' => 2]);
+
+    expect(array_keys($formats->walk($sheet, [3 => '000'])))->toBe([1, 2]);
 });

@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Console\Commands\CleanRuns;
 use Webkul\SmartImport\Console\Commands\RunFeed;
+use Webkul\SmartImport\Listeners\GuardOwnImports;
 use Webkul\SmartImport\Listeners\HideOwnImports;
 use Webkul\SmartImport\Listeners\RecordOutcome;
 use Webkul\SmartImport\Media\MediaLibrary;
@@ -32,6 +33,8 @@ class SmartImportServiceProvider extends ServiceProvider
         }
 
         Event::listen('data_transfer.imports.grid.query.after', HideOwnImports::class);
+        Event::listen('data_transfer.job_instance.visible', [GuardOwnImports::class, 'visible']);
+        Event::listen('data_transfer.tracker.grid.query.after', [GuardOwnImports::class, 'tracker']);
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'smart-import');
 

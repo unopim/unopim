@@ -2,6 +2,7 @@
 
 namespace Webkul\SmartImport\Services;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -352,25 +353,28 @@ class RunChecker
      */
     protected function holdGroups(SmartImportRun $run): void
     {
-        $unsafe = [];
+        $run->rows()
+            ->where('status', RowStatus::Held)
+            ->chunkById(self::CHUNK, function (Collection $held) use ($run): void {
+                $skus = $held
+                    ->filter(fn (SmartImportRow $row): bool => array_intersect(array_column($row->problems, 'code'), self::GROUP_PROBLEMS) !== [])
+                    ->map(fn (SmartImportRow $row): string => (string) ($row->parent_sku ?? $row->sku))
+                    ->unique()
+                    ->values()
+                    ->all();
 
-        foreach ($run->rows()->where('status', RowStatus::Held)->lazyById(self::CHUNK) as $row) {
-            if (array_intersect(array_column($row->problems, 'code'), self::GROUP_PROBLEMS) !== []) {
-                $unsafe[$row->parent_sku ?? $row->sku] = true;
-            }
-        }
-
-        foreach (array_chunk(array_map(strval(...), array_keys($unsafe)), self::CHUNK) as $skus) {
-            $this->holdRows($run->rows()->whereIn('sku', $skus)->get(), 'group_held');
-            $this->holdRows($run->rows()->whereIn('parent_sku', $skus)->get(), 'group_held');
-        }
+                if ($skus !== []) {
+                    $this->holdRows($run->rows()->whereIn('sku', $skus), 'group_held');
+                    $this->holdRows($run->rows()->whereIn('parent_sku', $skus), 'group_held');
+                }
+            });
 
         $run->rows()
             ->where('type', ProductType::Configurable->value)
             ->where('status', '!=', RowStatus::Ready)
             ->select(['id', 'sku'])
             ->chunkById(self::CHUNK, function (Collection $parents) use ($run): void {
-                $this->holdRows($run->rows()->whereIn('parent_sku', $parents->pluck('sku')->filter())->get(), 'parent_held');
+                $this->holdRows($run->rows()->whereIn('parent_sku', $parents->pluck('sku')->filter()), 'parent_held');
             });
 
         $this->holdEmptyParents($run);
@@ -397,14 +401,13 @@ class RunChecker
     }
 
     /**
-     * @param  Collection<int, SmartImportRow>  $rows
+     * Hold the rows of a query that are not held yet, a chunk at a time: a file decides how many rows share a group.
+     *
+     * @param  HasMany<SmartImportRow, SmartImportRun>  $rows
      */
-    protected function holdRows(Collection $rows, string $code): void
+    protected function holdRows(HasMany $rows, string $code): void
     {
-        foreach ($rows as $row) {
-            if ($row->status === RowStatus::Held) {
-                continue;
-            }
+        foreach ($rows->where('status', '!=', RowStatus::Held)->lazyById(self::CHUNK) as $row) {
 
             $row->problems = [...$row->problems, ['code' => $code, 'column' => null, 'level' => CheckContext::HOLD, 'value' => $row->parent_sku ?? $row->sku]];
             $row->status = RowStatus::Held;

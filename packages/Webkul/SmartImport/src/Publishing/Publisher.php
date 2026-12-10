@@ -92,14 +92,14 @@ class Publisher
         $path = self::FILE_PREFIX.$run->id.'-'.Str::random(16).'.csv';
         $target = tmpfile();
 
-        fputcsv($target, array_keys($columns), self::DELIMITER, '"', '\\');
+        fputcsv($target, array_map($this->cell(...), array_map(strval(...), array_keys($columns))), self::DELIMITER, '"', '');
 
         rewind($spool);
 
         while (($json = fgets($spool)) !== false) {
             $line = json_decode($json, true);
 
-            fputcsv($target, array_map(fn (string $column): string => $this->cell($line[$column] ?? ''), array_map(strval(...), array_keys($columns))), self::DELIMITER, '"', '\\');
+            fputcsv($target, array_map(fn (string $column): string => $this->cell($line[$column] ?? ''), array_map(strval(...), array_keys($columns))), self::DELIMITER, '"', '');
         }
 
         rewind($target);
@@ -147,11 +147,13 @@ class Publisher
     }
 
     /**
-     * A value ending in a backslash would escape its closing quote, so it gets a trailing space.
+     * The file is written with doubled quotes, as spreadsheets read it, and read back by an importer that takes a
+     * backslash for an escape. A backslash right before a quote or at the end of a value would hide that quote from
+     * the importer, so a space is put after it.
      */
     protected function cell(string $value): string
     {
-        $value = (string) EscapeFormulaOperators::escapeValue($value);
+        $value = (string) preg_replace('/\\\\(?=")/', '\\\\ ', (string) EscapeFormulaOperators::escapeValue($value));
 
         return str_ends_with($value, '\\') ? $value.' ' : $value;
     }

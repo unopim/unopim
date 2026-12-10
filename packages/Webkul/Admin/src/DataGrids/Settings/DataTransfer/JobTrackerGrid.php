@@ -4,6 +4,7 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Webkul\Admin\Traits\GatesJobTypes;
 use Webkul\DataGrid\DataGrid;
 use Webkul\DataTransfer\Helpers\Import;
@@ -54,6 +55,8 @@ class JobTrackerGrid extends DataGrid
         if ($hidden !== []) {
             $queryBuilder->where(fn (Builder $query): Builder => $query->whereNull('job.entity_type')->orWhereNotIn('job.entity_type', $hidden));
         }
+
+        Event::dispatch('data_transfer.tracker.grid.query.after', $queryBuilder);
 
         $this->addFilter('id', 'job_track.id');
         $this->addFilter('job_code', 'job.code');

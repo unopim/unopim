@@ -7,12 +7,15 @@ use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeGroup;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\DataTransfer\Models\JobInstances;
+use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\Product\Models\Product;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Jobs\AnalyseRun;
 use Webkul\SmartImport\Jobs\PublishRun;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Publishing\Publisher;
 use Webkul\User\Contracts\Admin;
 
 const SMART_IMPORT_VIEW = ['dashboard', 'data_transfer', 'data_transfer.smart_imports'];
@@ -345,6 +348,36 @@ it('leaves images out when importing images is switched off', function () {
     expect(array_column($run->rows()->sole()->fields, 'to'))->not->toContain('image')
         ->and($run->fresh()->definition['options']['media'])->toBeFalse();
 });
+
+it('keeps the import a run publishes from other admins in data transfer', function (string $method, string $route) {
+    $permissions = ['dashboard', 'data_transfer', 'data_transfer.imports', 'data_transfer.imports.edit', 'data_transfer.imports.execute', 'data_transfer.imports.delete', 'data_transfer.job_tracker'];
+    $owner = $this->loginWithPermissions(permissions: $permissions);
+
+    Storage::disk('private')->put($path = Publisher::FILE_PREFIX.'7-'.uniqid().'.csv', "sku\nA-1\n");
+
+    $profile = JobInstances::query()->create(['code' => 'smart-import-'.uniqid(), 'entity_type' => 'products', 'type' => 'import', 'action' => 'append', 'validation_strategy' => 'skip-errors', 'allowed_errors' => 0, 'field_separator' => ';', 'file_path' => $path]);
+    $profile->forceFill(['file_uploaded_by' => $owner->id])->saveQuietly();
+
+    $track = JobTrack::query()->create(['state' => 'completed', 'type' => 'import', 'action' => 'append', 'validation_strategy' => 'skip-errors', 'allowed_errors' => 0, 'meta' => $profile->toArray(), 'job_instances_id' => $profile->id, 'user_id' => $owner->id]);
+
+    $id = str_contains($route, 'tracker') ? $track->id : $profile->id;
+
+    $this->loginWithPermissions(permissions: $permissions);
+
+    $this->json($method, route($route, $id))->assertNotFound();
+
+    expect(JobInstances::query()->whereKey($profile->id)->exists())->toBeTrue();
+
+    $this->actingAs($owner, 'admin');
+
+    expect($this->json($method, route($route, $id))->getStatusCode())->not->toBe(404);
+})->with([
+    'download' => ['GET', 'admin.settings.data_transfer.imports.download'],
+    'edit'     => ['GET', 'admin.settings.data_transfer.imports.edit'],
+    'update'   => ['PUT', 'admin.settings.data_transfer.imports.update'],
+    'tracker'  => ['GET', 'admin.settings.data_transfer.tracker.view'],
+    'delete'   => ['DELETE', 'admin.settings.data_transfer.imports.delete'],
+]);
 
 it('gives the owner the uploaded file back under its own name', function () {
     $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
