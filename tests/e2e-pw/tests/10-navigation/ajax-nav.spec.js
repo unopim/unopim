@@ -84,7 +84,12 @@ test.describe('admin ajax navigation', () => {
         await page.waitForLoadState('networkidle');
 
         // Edit the seeded family: the newest row may belong to a parallel spec that deletes it.
-        const editAction = page.locator('#app .row').filter({ hasText: /\bdefault\b/ }).locator('[class*="icon-edit"]').first();
+        await page.getByRole('textbox', { name: 'Search', exact: true }).fill('default');
+        await page.keyboard.press('Enter');
+
+        await expect(page.locator('#app').getByText('Default', { exact: true })).toBeVisible({ timeout: 15000 });
+
+        const editAction = page.locator('#app [class*="icon-edit"]').first();
         await expect(editAction).toBeVisible({ timeout: 15000 });
 
         await page.evaluate(() => { window.__navSentinel = 'KEEP'; });
