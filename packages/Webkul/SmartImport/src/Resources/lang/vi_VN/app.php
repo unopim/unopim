@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Ô nhóm trống thuộc về nhóm phía trên',
         'currency'               => 'Tiền tệ',
         'only-existing'          => 'Chỉ cập nhật sản phẩm hiện có',
+        'import-media'           => 'Nhập hình ảnh và tệp',
         'axes'                   => 'Biến thể khác nhau theo',
         'include-warnings'       => 'Nhập các hàng có cảnh báo',
     ],

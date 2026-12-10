@@ -50,6 +50,7 @@ class DefinitionBuilder
                 'skipped'            => $input['skipped'],
                 'create_attributes'  => $input['create_attributes'],
                 'only'               => $input['only'] ?? null,
+                'media'              => $input['media'] ?? true,
                 'created_attributes' => array_values(array_unique([...$run->definition['options']['created_attributes'] ?? [], ...$input['created'] ?? []])),
             ],
         ]);

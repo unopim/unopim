@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'As células de grupo vazias pertencem ao grupo acima',
         'currency'               => 'Moeda',
         'only-existing'          => 'Atualizar apenas produtos existentes',
+        'import-media'           => 'Importar imagens e ficheiros',
         'axes'                   => 'As variantes diferem por',
         'include-warnings'       => 'Importar linhas com avisos',
     ],

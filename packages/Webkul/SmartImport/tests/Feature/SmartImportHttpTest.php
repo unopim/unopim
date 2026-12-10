@@ -316,6 +316,36 @@ it('links a related product that is already in the catalog', function () {
     expect(data_get(Product::query()->where('sku', 'SI-RL-2')->first()->values, 'associations.related_products'))->toBe(['SI-RL-1']);
 });
 
+it('leaves images out when importing images is switched off', function () {
+    $admin = $this->loginWithPermissions('all', []);
+
+    $this->postJson(route('admin.smart_imports.store'), [
+        'file' => UploadedFile::fake()->createWithContent('pictures.csv', "SKU,Name,Image\nSI-MD-1,Lamp,https://93.184.216.34/lamp.jpg\n"),
+    ])->assertOk();
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
+
+    $save = fn (int $media) => $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns'      => ['sku', 'name', 'image'],
+        'matched'      => ['family' => 'default'],
+        'family'       => 'default',
+        'channel'      => $run->definition['defaults']['channel'],
+        'locale'       => $run->definition['defaults']['locale'],
+        'currency'     => $run->definition['defaults']['currency'] ?? null,
+        'import_media' => $media,
+        'complete'     => 1,
+    ])->assertOk();
+
+    $save(1);
+
+    expect(array_column($run->rows()->sole()->fields, 'to'))->toContain('image');
+
+    $save(0);
+
+    expect(array_column($run->rows()->sole()->fields, 'to'))->not->toContain('image')
+        ->and($run->fresh()->definition['options']['media'])->toBeFalse();
+});
+
 it('gives the owner the uploaded file back under its own name', function () {
     $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
     $run = smartImportRun($admin);

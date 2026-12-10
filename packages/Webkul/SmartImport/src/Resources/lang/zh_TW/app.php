@@ -77,6 +77,7 @@ return [
         'fill-group'             => '空白的群組儲存格歸屬於上方的群組',
         'currency'               => '幣別',
         'only-existing'          => '僅更新現有產品',
+        'import-media'           => '匯入圖片和檔案',
         'axes'                   => '變體區別於',
         'include-warnings'       => '匯入含警告的列',
     ],

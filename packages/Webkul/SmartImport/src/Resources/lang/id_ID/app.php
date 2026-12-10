@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Sel grup kosong termasuk dalam grup di atasnya',
         'currency'               => 'Mata uang',
         'only-existing'          => 'Hanya perbarui produk yang ada',
+        'import-media'           => 'Impor gambar dan berkas',
         'axes'                   => 'Varian dibedakan oleh',
         'include-warnings'       => 'Impor baris yang memiliki peringatan',
     ],

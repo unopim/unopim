@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Tomma gruppceller tillhör gruppen ovanför',
         'currency'               => 'Valuta',
         'only-existing'          => 'Uppdatera bara befintliga produkter',
+        'import-media'           => 'Importera bilder och filer',
         'axes'                   => 'Varianterna skiljer sig åt i',
         'include-warnings'       => 'Importera rader med varningar',
     ],

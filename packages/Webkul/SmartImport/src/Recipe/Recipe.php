@@ -15,7 +15,7 @@ final readonly class Recipe
      * @param  array<string, mixed>  $defaults
      * @param  array{sheet?: string|null, header_row?: int|null}  $source
      * @param  array{axes?: list<string>}  $variants  Attributes telling variants of one product apart
-     * @param  array{include_warnings?: bool, fill_group?: bool, only?: string|null}  $options
+     * @param  array{include_warnings?: bool, fill_group?: bool, only?: string|null, media?: bool}  $options  "media" false leaves images and files out
      */
     public function __construct(
         public array $targets,

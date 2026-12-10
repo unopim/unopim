@@ -77,6 +77,7 @@ return [
         'fill-group'             => '空的分组单元格归属于上方的分组',
         'currency'               => '币种',
         'only-existing'          => '仅更新现有产品',
+        'import-media'           => '导入图片和文件',
         'axes'                   => '变体区别于',
         'include-warnings'       => '导入带警告的行',
     ],

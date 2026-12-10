@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Celulele de grup goale aparțin grupului de deasupra',
         'currency'               => 'Monedă',
         'only-existing'          => 'Actualizează doar produsele existente',
+        'import-media'           => 'Importă imaginile și fișierele',
         'axes'                   => 'Variantele diferă prin',
         'include-warnings'       => 'Importă rândurile cu avertismente',
     ],

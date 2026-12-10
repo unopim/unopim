@@ -119,7 +119,10 @@ class RunChecker
                 return [self::STAGING, $reached];
             }
 
-            $this->images->attach($run, $recipe);
+            if ($recipe->options['media'] ?? true) {
+                $this->images->attach($run, $recipe);
+            }
+
             $this->grouper->group($run, $recipe);
             $this->structures->ensure($run, $recipe);
 

@@ -77,6 +77,7 @@ return [
         'fill-group'             => '비어 있는 그룹 셀은 위쪽 그룹에 속합니다',
         'currency'               => '통화',
         'only-existing'          => '기존 상품만 업데이트',
+        'import-media'           => '이미지와 파일 가져오기',
         'axes'                   => '변형 구분 기준',
         'include-warnings'       => '경고가 있는 행도 가져오기',
     ],

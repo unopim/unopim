@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Les cellules de groupe vides appartiennent au groupe du dessus',
         'currency'               => 'Devise',
         'only-existing'          => 'Mettre à jour uniquement les produits existants',
+        'import-media'           => 'Importer les images et les fichiers',
         'axes'                   => 'Les variantes diffèrent par',
         'include-warnings'       => 'Importer les lignes avec avertissements',
     ],

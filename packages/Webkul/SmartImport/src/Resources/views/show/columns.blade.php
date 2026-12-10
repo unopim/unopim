@@ -144,6 +144,22 @@
                             :checked="($run->definition['options']['only'] ?? null) === 'existing'"
                         />
                     </x-admin::form.control-group>
+
+                    <x-admin::form.control-group>
+                        <x-admin::form.control-group.label>
+                            @lang('smart-import::app.settings.import-media')
+                        </x-admin::form.control-group.label>
+
+                        <input type="hidden" name="import_media" value="0" />
+
+                        <x-admin::form.control-group.control
+                            type="switch"
+                            name="import_media"
+                            value="1"
+                            :label="trans('smart-import::app.settings.import-media')"
+                            :checked="(bool) ($run->definition['options']['media'] ?? true)"
+                        />
+                    </x-admin::form.control-group>
                 </x-slot>
             </x-admin::accordion>
 

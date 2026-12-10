@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Lege groepscellen horen bij de groep erboven',
         'currency'               => 'Valuta',
         'only-existing'          => 'Alleen bestaande producten bijwerken',
+        'import-media'           => 'Afbeeldingen en bestanden importeren',
         'axes'                   => 'Varianten verschillen in',
         'include-warnings'       => 'Rijen met waarschuwingen importeren',
     ],

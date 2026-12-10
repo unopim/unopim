@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Tyhjät ryhmäsolut kuuluvat yllä olevaan ryhmään',
         'currency'               => 'Valuutta',
         'only-existing'          => 'Päivitä vain olemassa olevat tuotteet',
+        'import-media'           => 'Tuo kuvat ja tiedostot',
         'axes'                   => 'Variantit eroavat toisistaan',
         'include-warnings'       => 'Tuo varoituksia sisältävät rivit',
     ],

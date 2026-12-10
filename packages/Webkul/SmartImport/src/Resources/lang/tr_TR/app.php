@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Boş grup hücreleri üstteki gruba aittir',
         'currency'               => 'Para birimi',
         'only-existing'          => 'Yalnızca mevcut ürünleri güncelle',
+        'import-media'           => 'Görselleri ve dosyaları içe aktar',
         'axes'                   => 'Varyantların farkı',
         'include-warnings'       => 'Uyarılı satırları içe aktar',
     ],

@@ -86,6 +86,7 @@ return [
         'fill-group'             => 'Empty group cells belong to the group above',
         'currency'               => 'Currency',
         'only-existing'          => 'Only update existing products',
+        'import-media'           => 'Import images and files',
         'axes'                   => 'Variants differ by',
         'include-warnings'       => 'Import rows with warnings',
     ],

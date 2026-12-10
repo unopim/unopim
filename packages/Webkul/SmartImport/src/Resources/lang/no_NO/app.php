@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Tomme gruppeceller tilhører gruppen over',
         'currency'               => 'Valuta',
         'only-existing'          => 'Oppdater bare eksisterende produkter',
+        'import-media'           => 'Importer bilder og filer',
         'axes'                   => 'Variantene skiller seg på',
         'include-warnings'       => 'Importer rader med advarsler',
     ],

@@ -44,6 +44,10 @@ class FieldNormaliser
                 continue;
             }
 
+            if (! ($recipe->options['media'] ?? true) && in_array($trait['type'], $this->catalog->mediaTypes(), true)) {
+                continue;
+            }
+
             $field = $this->scope($recipe, $row, $trait, $field);
 
             $fields[] = match (true) {

@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Ang mga walang laman na cell ng grupo ay kabilang sa grupo sa itaas',
         'currency'               => 'Currency',
         'only-existing'          => 'I-update lang ang mga kasalukuyang produkto',
+        'import-media'           => 'I-import ang mga larawan at file',
         'axes'                   => 'Magkaiba ang mga variant sa',
         'include-warnings'       => 'I-import ang mga row na may babala',
     ],

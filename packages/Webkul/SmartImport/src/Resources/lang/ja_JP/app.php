@@ -77,6 +77,7 @@ return [
         'fill-group'             => '空のグループセルは上のグループに属します',
         'currency'               => '通貨',
         'only-existing'          => '既存の商品のみ更新',
+        'import-media'           => '画像とファイルをインポート',
         'axes'                   => 'バリエーションの違い',
         'include-warnings'       => '警告のある行もインポート',
     ],

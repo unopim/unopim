@@ -55,6 +55,7 @@ class RecipeFactory
             'options'                      => ['sometimes', 'array'],
             'options.include_warnings'     => ['sometimes', 'boolean'],
             'options.fill_group'           => ['sometimes', 'boolean'],
+            'options.media'                => ['sometimes', 'boolean'],
             'options.create_attributes'    => ['sometimes', 'boolean'],
             'options.created_attributes'   => ['sometimes', 'list'],
             'options.created_attributes.*' => ['string'],

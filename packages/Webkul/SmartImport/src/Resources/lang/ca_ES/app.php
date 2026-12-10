@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Les cel·les de grup buides pertanyen al grup de dalt',
         'currency'               => 'Moneda',
         'only-existing'          => 'Actualitza només els productes existents',
+        'import-media'           => 'Importa imatges i fitxers',
         'axes'                   => 'Les variants difereixen per',
         'include-warnings'       => 'Importa les files amb advertiments',
     ],

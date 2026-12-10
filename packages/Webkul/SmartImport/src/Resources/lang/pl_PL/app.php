@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Puste komórki grupy należą do grupy powyżej',
         'currency'               => 'Waluta',
         'only-existing'          => 'Aktualizuj tylko istniejące produkty',
+        'import-media'           => 'Importuj obrazy i pliki',
         'axes'                   => 'Warianty różnią się',
         'include-warnings'       => 'Importuj wiersze z ostrzeżeniami',
     ],

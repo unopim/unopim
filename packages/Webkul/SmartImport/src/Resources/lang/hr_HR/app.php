@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Prazne ćelije grupe pripadaju grupi iznad',
         'currency'               => 'Valuta',
         'only-existing'          => 'Ažuriraj samo postojeće proizvode',
+        'import-media'           => 'Uvezi slike i datoteke',
         'axes'                   => 'Varijante se razlikuju prema',
         'include-warnings'       => 'Uvezi retke s upozorenjima',
     ],

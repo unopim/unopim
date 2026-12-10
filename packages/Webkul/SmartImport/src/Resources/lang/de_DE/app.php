@@ -77,6 +77,7 @@ return [
         'fill-group'             => 'Leere Gruppenzellen gehören zur Gruppe darüber',
         'currency'               => 'Währung',
         'only-existing'          => 'Nur vorhandene Produkte aktualisieren',
+        'import-media'           => 'Bilder und Dateien importieren',
         'axes'                   => 'Varianten unterscheiden sich durch',
         'include-warnings'       => 'Zeilen mit Warnungen importieren',
     ],
