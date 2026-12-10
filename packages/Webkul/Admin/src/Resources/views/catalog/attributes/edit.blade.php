@@ -144,37 +144,6 @@
                                         :checked="(bool) $selectedOption"
                                     />
                                 </x-admin::form.control-group>
-
-                                @if (in_array($attribute->type, ['text', 'textarea']))
-                                    <x-admin::form.control-group>
-                                        <x-admin::form.control-group.label>
-                                            @lang('admin::app.catalog.attributes.create.enable-templates')
-                                        </x-admin::form.control-group.label>
-
-                                        <input
-                                            type="hidden"
-                                            name="enable_templates"
-                                            value="0"
-                                        />
-
-                                        <x-admin::form.control-group.control
-                                            type="switch"
-                                            id="enable_templates"
-                                            name="enable_templates"
-                                            :value="1"
-                                            v-model="enableTemplates"
-                                            ::checked="enableTemplates"
-                                            ::disabled="! templatesSupported"
-                                            :label="trans('admin::app.catalog.attributes.create.enable-templates')"
-                                        />
-
-                                        <x-admin::form.control-group.help v-if="! templatesSupported">
-                                            @lang('admin::app.catalog.attributes.create.templates-unsupported')
-                                        </x-admin::form.control-group.help>
-
-                                        <x-admin::form.control-group.error control-name="enable_templates" />
-                                    </x-admin::form.control-group>
-                                @endif
                         </div>
 
                         {!! view_render_event('unopim.admin.catalog.attributes.edit.card.label.after', ['attribute' => $attribute]) !!}
@@ -617,6 +586,36 @@
                                         @lang('admin::app.catalog.attributes.edit.is-filterable')
                                     </label>
                                 </x-admin::form.control-group>
+
+                                @if (in_array($attribute->type, ['text', 'textarea']))
+                                    <input
+                                        type="hidden"
+                                        name="enable_templates"
+                                        value="0"
+                                    />
+
+                                    <x-admin::form.control-group
+                                        class="flex gap-2.5 items-center !mb-2 select-none"
+                                        v-if="templatesSupported"
+                                    >
+                                        <x-admin::form.control-group.control
+                                            type="checkbox"
+                                            id="enable_templates"
+                                            name="enable_templates"
+                                            value="1"
+                                            for="enable_templates"
+                                            ::checked="enableTemplates"
+                                            @change="enableTemplates = $event.target.checked"
+                                        />
+
+                                        <label
+                                            class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer"
+                                            for="enable_templates"
+                                        >
+                                            @lang('admin::app.catalog.attributes.create.enable-templates')
+                                        </label>
+                                    </x-admin::form.control-group>
+                                @endif
                             </x-slot>
                         </x-admin::accordion>
 

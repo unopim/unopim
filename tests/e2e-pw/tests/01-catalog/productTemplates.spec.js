@@ -71,7 +71,7 @@ async function setTemplates(page, attributeId, enabled) {
   const wasEnabled = await toggle.isChecked();
 
   if (wasEnabled !== enabled) {
-    await page.locator('label[for="enable_templates"]').click();
+    await page.locator('label[for="enable_templates"]').first().click();
     await clickSaveAndExpect(page, 'Save Attribute', /Attribute Updated Successfully/i);
   }
 
