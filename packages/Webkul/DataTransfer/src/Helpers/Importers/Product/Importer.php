@@ -1987,6 +1987,8 @@ class Importer extends AbstractImporter
              */
             $this->preloadCategoryCodes();
 
+            $this->loadUnloadedSKUs($this->associatedSkus($batch->data));
+
             $products = [];
 
             foreach ($batch->data as $rowData) {
@@ -3106,6 +3108,30 @@ class Importer extends AbstractImporter
         $optionLabels = array_unique(Arr::flatten($variants));
 
         return $this->attributeOptionRepository->findWhereIn('code', $optionLabels);
+    }
+
+    /**
+     * SKUs the rows of a batch link to. A linked product is often in another batch or already
+     * in the catalog, and a link to a SKU the storage has not loaded is dropped.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return list<string>
+     */
+    protected function associatedSkus(array $rows): array
+    {
+        $skus = [];
+
+        foreach ($rows as $row) {
+            foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
+                foreach (explode(',', (string) ($row[$section] ?? '')) as $sku) {
+                    if (($sku = trim($sku)) !== '') {
+                        $skus[$sku] = true;
+                    }
+                }
+            }
+        }
+
+        return array_map(strval(...), array_keys($skus));
     }
 
     /**

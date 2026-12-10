@@ -178,12 +178,28 @@ class RowDataGrid extends DataGrid
         return $status ? '<p class="'.$status->labelClass().'">'.e($status->label()).'</p>' : '';
     }
 
+    /**
+     * Reasons of a row on two lines at most, the same reason said once with all its values; the full text is the tooltip.
+     */
     protected function reasons(int $id): string
     {
         $labels = $this->labels ??= $this->presenter->labels($this->run);
+        $merged = [];
 
-        $reasons = array_map(fn (array $problem): string => $this->presenter->describe($problem, $labels), $this->rows->get($id)->problems ?? []);
+        foreach ($this->rows->get($id)->problems ?? [] as $problem) {
+            $key = $problem['code']."\n".($problem['column'] ?? '');
 
-        return '<span class="block whitespace-normal break-words">'.implode('<br>', array_map(e(...), $reasons)).'</span>';
+            if (isset($merged[$key]['value'], $problem['value'])) {
+                $merged[$key]['value'] .= ', '.$problem['value'];
+
+                continue;
+            }
+
+            $merged[$key] ??= $problem;
+        }
+
+        $reasons = array_map(fn (array $problem): string => $this->presenter->describe($problem, $labels), array_values($merged));
+
+        return '<span class="block whitespace-normal break-words line-clamp-2" title="'.e(implode("\n", $reasons)).'">'.e(implode(' ', $reasons)).'</span>';
     }
 }

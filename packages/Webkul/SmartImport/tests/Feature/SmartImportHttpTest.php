@@ -284,6 +284,38 @@ it('creates the family a file names and then imports its rows', function () {
     expect(Product::query()->whereIn('sku', ['SI-FM-1', 'SI-FM-2'])->get()->map(fn (Product $product): string => $product->attribute_family->code)->all())->toBe(['zq_gear', 'zq_gear']);
 });
 
+it('links a related product that is already in the catalog', function () {
+    $admin = $this->loginWithPermissions('all', []);
+    $currencies = core()->getDefaultChannel()->currencies->pluck('code')->all();
+    $header = ['SKU', 'Name', 'Short Description', 'Description', ...array_map(fn (string $code): string => "Price ({$code})", $currencies), 'Related'];
+    $line = fn (string $sku, string $related): string => implode(',', [$sku, "{$sku} name", "{$sku} short", "{$sku} long", ...array_fill(0, count($currencies), '19.90'), $related]);
+
+    $import = function (string $file, string $content) use ($admin, $header): void {
+        $this->postJson(route('admin.smart_imports.store'), ['file' => UploadedFile::fake()->createWithContent($file, implode(',', $header)."\n{$content}\n")])->assertOk();
+
+        $run = SmartImportRun::query()->where('admin_id', $admin->id)->latest('id')->first();
+        $targets = [...array_column($run->definition['targets'], 'to', 'from'), 'Related' => 'related_products'];
+
+        $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+            'columns'  => array_map(fn (string $column): string => $targets[$column] ?? '-', $header),
+            'matched'  => ['family' => 'default'],
+            'family'   => 'default',
+            'channel'  => $run->definition['defaults']['channel'],
+            'locale'   => $run->definition['defaults']['locale'],
+            'currency' => $run->definition['defaults']['currency'] ?? null,
+            'complete' => 1,
+        ])->assertOk();
+
+        $this->putJson(route('admin.smart_imports.fixes', $run->id), ['include_warnings' => true])->assertOk();
+        $this->postJson(route('admin.smart_imports.import', $run->id))->assertOk();
+    };
+
+    $import('first.csv', $line('SI-RL-1', 'SI-RL-GONE~False~0|SI-RL-NONE~False~0'));
+    $import('second.csv', $line('SI-RL-2', 'SI-RL-1~False~0|SI-RL-GONE~False~0'));
+
+    expect(data_get(Product::query()->where('sku', 'SI-RL-2')->first()->values, 'associations.related_products'))->toBe(['SI-RL-1']);
+});
+
 it('gives the owner the uploaded file back under its own name', function () {
     $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
     $run = smartImportRun($admin);
