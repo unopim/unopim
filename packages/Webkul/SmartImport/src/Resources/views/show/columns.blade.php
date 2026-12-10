@@ -71,7 +71,10 @@
                     @endforeach
 
                     @if ($constant->isNotEmpty())
-                        <v-smart-import-fold :count="{{ $constant->count() }}">
+                        <v-smart-import-fold
+                            :count="{{ $constant->count() }}"
+                            :can-create="{{ $constant->contains(fn (array $column): bool => $column['createOption'] !== null) ? 'true' : 'false' }}"
+                        >
                             @foreach ($constant as $index => $column)
                                 @include('smart-import::show.column', ['inBulk' => false])
                             @endforeach
@@ -374,13 +377,28 @@
                     @{{ "@lang('smart-import::app.mapping.constant')".replace(':count', count) }}
                 </p>
 
-                <button
-                    type="button"
-                    class="secondary-button"
-                    @click="isOpen = ! isOpen"
-                >
-                    @{{ isOpen ? "@lang('smart-import::app.mapping.hide')" : "@lang('smart-import::app.mapping.show')" }}
-                </button>
+                <div class="flex shrink-0 items-center gap-2">
+                    <button
+                        type="button"
+                        class="flex h-8 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
+                        title="@lang('smart-import::app.mapping.new-constant')"
+                        aria-label="@lang('smart-import::app.mapping.new-constant')"
+                        v-if="canCreate"
+                        @click="createAll"
+                    >
+                        <span class="text-lg leading-none">+</span>
+
+                        @lang('smart-import::app.mapping.all')
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        @click="isOpen = ! isOpen"
+                    >
+                        @{{ isOpen ? "@lang('smart-import::app.mapping.hide')" : "@lang('smart-import::app.mapping.show')" }}
+                    </button>
+                </div>
             </div>
 
             <div v-show="isOpen">
@@ -393,12 +411,20 @@
         app.component('v-smart-import-fold', {
             template: '#v-smart-import-fold-template',
 
-            props: ['count'],
+            props: ['count', 'canCreate'],
 
             data() {
                 return {
                     isOpen: false,
                 };
+            },
+
+            methods: {
+                createAll() {
+                    this.isOpen = true;
+
+                    this.$emitter.emit('smart-import:new-constant-attributes');
+                },
             },
         });
     </script>

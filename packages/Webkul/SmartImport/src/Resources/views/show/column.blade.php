@@ -120,6 +120,7 @@
 
             mounted() {
                 this.$emitter.on('smart-import:new-attributes', this.chooseAll);
+                this.$emitter.on('smart-import:new-constant-attributes', this.chooseConstant);
 
                 if (this.canCreate) {
                     this.$emitter.emit('smart-import:new-changed', { name: this.name, isNew: this.isChosen, inBulk: this.inBulk });
@@ -128,6 +129,7 @@
 
             beforeUnmount() {
                 this.$emitter.off('smart-import:new-attributes', this.chooseAll);
+                this.$emitter.off('smart-import:new-constant-attributes', this.chooseConstant);
             },
 
             methods: {
@@ -145,6 +147,12 @@
                     }
 
                     this.isChosen = isChosen;
+                },
+
+                chooseConstant() {
+                    if (this.canCreate && ! this.inBulk && ! this.isChosen && this.mappedValue() === '') {
+                        this.isChosen = true;
+                    }
                 },
 
                 mappedValue() {

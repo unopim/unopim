@@ -79,6 +79,22 @@ test.describe('Smart Import', () => {
     await expect(undo).toBeHidden();
   });
 
+  test('creates attributes for the columns holding one value from their own + All', async ({ adminPage }) => {
+    const uid = generateUid();
+
+    await upload(adminPage, productFile(uid));
+    await waitForText(adminPage, 'Match your columns');
+
+    await adminPage.getByRole('button', { name: 'New attribute for every empty column' }).click();
+
+    await expect(adminPage.getByText(`New attribute: Batch ${uid}`, { exact: false })).toBeHidden();
+
+    await adminPage.getByRole('button', { name: 'New attribute for each of these columns' }).click();
+
+    await expect(adminPage.getByText(`New attribute: Batch ${uid}`, { exact: false })).toBeVisible();
+    await expect(adminPage.getByText('New attributes on save: 2')).toBeVisible();
+  });
+
   test('refuses a file that is not a spreadsheet', async ({ adminPage }) => {
     await adminPage.goto(LIST);
     await adminPage.getByRole('button', { name: 'Upload file' }).click();
