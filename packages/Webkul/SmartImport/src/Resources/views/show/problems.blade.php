@@ -8,6 +8,7 @@
     $switches = array_filter([
         'create_options'   => $hasOptions && bouncer()->hasPermission('catalog.attributes.edit') ? 'review.create-options' : null,
         'create_categories' => array_any($problems, fn ($problem) => $problem['code'] === 'unknown_category') && bouncer()->hasPermission('catalog.categories.create') ? 'review.create-categories' : null,
+        'create_families'  => array_any($problems, fn ($problem) => $problem['code'] === 'family_unknown') && bouncer()->hasPermission('catalog.families.create') ? 'review.create-families' : null,
         'leave_empty'      => $hasOptions ? 'review.leave-empty' : null,
         'include_warnings' => ($run->totals['warning'] ?? 0) || ($run->definition['options']['include_warnings'] ?? false) ? 'settings.include-warnings' : null,
     ]);

@@ -151,3 +151,13 @@ it('creates options only for attributes made from the file unless all are wanted
 it('offers no locale or currency the catalog does not know', function () {
     expect(app(ChannelScope::class)->missing(['currency' => 'XQZ', 'locale' => 'xx_QZ'], 'default'))->toBe([]);
 });
+
+it('makes a multiselect of a column whose cells list choices from a short list', function (array $column, string $type) {
+    expect(app(AttributeCreator::class)->type(['column' => 'Zq Fabric', ...$column], null))->toBe($type);
+})->with([
+    'lists of a few choices'   => [['filled' => 30, 'distinct' => 9, 'lists' => 12, 'entries' => 4, 'samples' => ['Cotton, Wool', 'Silk', 'Wool, Silk']], 'multiselect'],
+    'one choice per cell'      => [['filled' => 30, 'distinct' => 4, 'lists' => 0, 'entries' => 4, 'samples' => ['Cotton', 'Silk', 'Wool']], 'select'],
+    'free text with commas'    => [['filled' => 30, 'distinct' => 30, 'lists' => 30, 'entries' => 60, 'samples' => ['Soft, warm and light', 'Thick, heavy weave']], 'text'],
+    'too few rows to tell'     => [['filled' => 6, 'distinct' => 3, 'lists' => 3, 'entries' => 3, 'samples' => ['57% cotton, 43% polyester', '100% cotton']], 'text'],
+    'a file read before lists' => [['filled' => 30, 'distinct' => 30, 'samples' => ['Cotton, Wool', 'Silk']], 'text'],
+]);

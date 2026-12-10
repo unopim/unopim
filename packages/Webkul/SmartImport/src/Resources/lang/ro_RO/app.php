@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Alegeți o opțiune',
         'create-options'    => 'Creează opțiunile lipsă',
         'create-categories' => 'Creează categoriile lipsă',
+        'create-families'   => 'Creează familiile de atribute lipsă',
         'leave-empty'       => 'Lasă goale opțiunile necunoscute',
         'download'          => 'Descarcă problemele',
     ],

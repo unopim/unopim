@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Pilih opsi',
         'create-options'    => 'Buat opsi yang belum ada',
         'create-categories' => 'Buat kategori yang belum ada',
+        'create-families'   => 'Buat keluarga atribut yang belum ada',
         'leave-empty'       => 'Biarkan opsi yang tidak dikenal kosong',
         'download'          => 'Unduh daftar masalah',
     ],

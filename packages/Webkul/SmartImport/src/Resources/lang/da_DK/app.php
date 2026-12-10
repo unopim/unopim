@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Vælg en mulighed',
         'create-options'    => 'Opret manglende muligheder',
         'create-categories' => 'Opret manglende kategorier',
+        'create-families'   => 'Opret manglende attributfamilier',
         'leave-empty'       => 'Lad ukendte muligheder stå tomme',
         'download'          => 'Download problemer',
     ],

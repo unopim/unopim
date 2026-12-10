@@ -108,6 +108,7 @@ return [
         'use-option'        => '옵션 선택',
         'create-options'    => '없는 옵션 생성',
         'create-categories' => '누락된 카테고리 만들기',
+        'create-families'   => '누락된 속성 패밀리 만들기',
         'leave-empty'       => '알 수 없는 옵션은 비워 두기',
         'download'          => '문제 다운로드',
     ],

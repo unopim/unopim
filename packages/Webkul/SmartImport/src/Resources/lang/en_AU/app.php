@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Choose an option',
         'create-options'    => 'Create missing options',
         'create-categories' => 'Create missing categories',
+        'create-families'   => 'Create missing attribute families',
         'leave-empty'       => 'Leave unknown options empty',
         'download'          => 'Download problems',
     ],

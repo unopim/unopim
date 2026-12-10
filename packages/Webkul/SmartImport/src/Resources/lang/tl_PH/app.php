@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Pumili ng opsyon',
         'create-options'    => 'Gawin ang mga nawawalang opsyon',
         'create-categories' => 'Gumawa ng mga kulang na kategorya',
+        'create-families'   => 'Gumawa ng mga kulang na attribute family',
         'leave-empty'       => 'Iwanang walang laman ang mga hindi kilalang opsyon',
         'download'          => 'I-download ang mga problema',
     ],

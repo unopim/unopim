@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Odaberite opciju',
         'create-options'    => 'Stvori opcije koje nedostaju',
         'create-categories' => 'Stvori kategorije koje nedostaju',
+        'create-families'   => 'Stvori obitelji svojstava koje nedostaju',
         'leave-empty'       => 'Ostavi nepoznate opcije praznima',
         'download'          => 'Preuzmi probleme',
     ],

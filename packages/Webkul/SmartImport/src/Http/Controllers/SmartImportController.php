@@ -33,6 +33,7 @@ use Webkul\SmartImport\Services\AttributeCreator;
 use Webkul\SmartImport\Services\CategoryCreator;
 use Webkul\SmartImport\Services\ChannelScope;
 use Webkul\SmartImport\Services\DefinitionBuilder;
+use Webkul\SmartImport\Services\FamilyCreator;
 use Webkul\SmartImport\Services\OptionCreator;
 use Webkul\SmartImport\Services\RecipeKeeper;
 use Webkul\SmartImport\Services\RunPresenter;
@@ -198,7 +199,7 @@ class SmartImportController extends Controller
         return $this->readSheet($run, (string) ($run->definition['source']['sheet'] ?? ''), trans("smart-import::app.messages.{$kind}-added", ['code' => $code, 'channel' => $channel]));
     }
 
-    public function fixes(FixesRequest $request, int $id, DefinitionBuilder $builder, OptionCreator $options, CategoryCreator $categories): JsonResponse
+    public function fixes(FixesRequest $request, int $id, DefinitionBuilder $builder, OptionCreator $options, CategoryCreator $categories, FamilyCreator $families): JsonResponse
     {
         $run = $this->find($id);
 
@@ -214,6 +215,12 @@ class SmartImportController extends Controller
             $this->allow('catalog.categories.create');
 
             $categories->create($run);
+        }
+
+        if ($request->boolean('create_families')) {
+            $this->allow('catalog.families.create');
+
+            $families->create($run);
         }
 
         return $this->check($run, $builder->withFixes(

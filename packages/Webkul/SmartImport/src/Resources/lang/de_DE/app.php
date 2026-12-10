@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Option auswählen',
         'create-options'    => 'Fehlende Optionen erstellen',
         'create-categories' => 'Fehlende Kategorien anlegen',
+        'create-families'   => 'Fehlende Attributfamilien anlegen',
         'leave-empty'       => 'Unbekannte Optionen leer lassen',
         'download'          => 'Probleme herunterladen',
     ],

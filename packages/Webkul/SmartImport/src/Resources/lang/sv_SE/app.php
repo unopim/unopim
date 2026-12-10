@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Välj ett alternativ',
         'create-options'    => 'Skapa saknade alternativ',
         'create-categories' => 'Skapa saknade kategorier',
+        'create-families'   => 'Skapa saknade attributfamiljer',
         'leave-empty'       => 'Lämna okända alternativ tomma',
         'download'          => 'Ladda ned problem',
     ],

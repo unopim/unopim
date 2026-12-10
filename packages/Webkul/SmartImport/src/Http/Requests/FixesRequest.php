@@ -25,6 +25,7 @@ class FixesRequest extends FormRequest
             'fixes.*.text'      => ['nullable', 'string'],
             'create_options'    => ['sometimes', 'boolean'],
             'create_categories' => ['sometimes', 'boolean'],
+            'create_families'   => ['sometimes', 'boolean'],
             'leave_empty'       => ['sometimes', 'boolean'],
             'include_warnings'  => ['sometimes', 'boolean'],
         ];

@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Kies een optie',
         'create-options'    => 'Ontbrekende opties aanmaken',
         'create-categories' => 'Ontbrekende categorieën aanmaken',
+        'create-families'   => 'Ontbrekende attribuutfamilies aanmaken',
         'leave-empty'       => 'Onbekende opties leeg laten',
         'download'          => 'Problemen downloaden',
     ],

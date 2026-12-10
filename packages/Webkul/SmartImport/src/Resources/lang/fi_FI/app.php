@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Valitse vaihtoehto',
         'create-options'    => 'Luo puuttuvat vaihtoehdot',
         'create-categories' => 'Luo puuttuvat kategoriat',
+        'create-families'   => 'Luo puuttuvat ominaisuusperheet',
         'leave-empty'       => 'Jätä tuntemattomat vaihtoehdot tyhjiksi',
         'download'          => 'Lataa ongelmat',
     ],

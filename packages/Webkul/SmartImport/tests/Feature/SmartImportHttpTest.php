@@ -150,6 +150,7 @@ it('needs the matching permission for each change', function (string $method, st
     'fixes without create'            => ['PUT', 'admin.smart_imports.fixes', [], []],
     'options without attribute edit'  => ['PUT', 'admin.smart_imports.fixes', ['create_options' => true], ['data_transfer.smart_imports.create']],
     'categories without create'       => ['PUT', 'admin.smart_imports.fixes', ['create_categories' => true], ['data_transfer.smart_imports.create']],
+    'families without create'         => ['PUT', 'admin.smart_imports.fixes', ['create_families' => true], ['data_transfer.smart_imports.create']],
     'channel scope without settings'  => ['PUT', 'admin.smart_imports.scope', ['kind' => 'locale', 'code' => 'el_GR'], ['data_transfer.smart_imports.create']],
     'new attribute without attribute' => ['PUT', 'admin.smart_imports.mapping', ['columns' => ['+'], 'create_attributes' => true], ['data_transfer.smart_imports.create']],
 ]);
@@ -245,6 +246,41 @@ it('imports a csv from upload to catalog', function () {
         ->and(data_get($product->values, 'common.price') ?? data_get($product->values, "channel_locale_specific.{$channel}.{$locale}.price") ?? data_get($product->values, "locale_specific.{$locale}.price") ?? data_get($product->values, "channel_specific.{$channel}.price"))
         ->toEqualCanonicalizing(array_fill_keys($currencies, '19.90'))
         ->and($run->fresh()->admin_id)->toBe($admin->id);
+});
+
+it('creates the family a file names and then imports its rows', function () {
+    $admin = $this->loginWithPermissions('all', []);
+    $currencies = core()->getDefaultChannel()->currencies->pluck('code')->all();
+    $header = ['SKU', 'Name', 'Short Description', 'Description', ...array_map(fn (string $code): string => "Price ({$code})", $currencies), 'Family'];
+    $line = fn (string $sku, string $name): string => implode(',', [$sku, $name, "{$name} short", "{$name} long", ...array_fill(0, count($currencies), '19.90'), 'zq_gear']);
+
+    $this->postJson(route('admin.smart_imports.store'), [
+        'file' => UploadedFile::fake()->createWithContent('gear.csv', implode("\n", [implode(',', $header), $line('SI-FM-1', 'Trail Pack'), $line('SI-FM-2', 'Day Pack')])."\n"),
+    ])->assertOk();
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
+    $targets = [...array_column($run->definition['targets'], 'to', 'from'), 'Family' => 'attribute_family'];
+
+    $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns'  => array_map(fn (string $column): string => $targets[$column] ?? '-', $header),
+        'matched'  => ['family' => 'default'],
+        'family'   => 'default',
+        'channel'  => $run->definition['defaults']['channel'],
+        'locale'   => $run->definition['defaults']['locale'],
+        'currency' => $run->definition['defaults']['currency'] ?? null,
+        'complete' => 1,
+    ])->assertOk();
+
+    expect($run->fresh()->totals['ready'])->toBe(0)
+        ->and(array_column($run->rows()->first()->problems, 'value', 'code'))->toMatchArray(['family_unknown' => 'zq_gear']);
+
+    $this->putJson(route('admin.smart_imports.fixes', $run->id), ['create_families' => true])->assertOk();
+
+    expect($run->fresh()->totals['ready'])->toBe(2);
+
+    $this->postJson(route('admin.smart_imports.import', $run->id))->assertOk();
+
+    expect(Product::query()->whereIn('sku', ['SI-FM-1', 'SI-FM-2'])->get()->map(fn (Product $product): string => $product->attribute_family->code)->all())->toBe(['zq_gear', 'zq_gear']);
 });
 
 it('keeps the images imported products use when their run is deleted', function () {

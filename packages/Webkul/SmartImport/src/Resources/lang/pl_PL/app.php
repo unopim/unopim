@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Wybierz opcję',
         'create-options'    => 'Utwórz brakujące opcje',
         'create-categories' => 'Utwórz brakujące kategorie',
+        'create-families'   => 'Utwórz brakujące rodziny atrybutów',
         'leave-empty'       => 'Pozostaw nieznane opcje puste',
         'download'          => 'Pobierz problemy',
     ],

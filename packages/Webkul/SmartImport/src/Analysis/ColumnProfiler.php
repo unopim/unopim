@@ -30,6 +30,8 @@ class ColumnProfiler
         $numbers = array_fill_keys($columns, 0);
         $plain = array_fill_keys($columns, 0);
         $marks = array_fill_keys($columns, ['.' => 0, ',' => 0]);
+        $lists = array_fill_keys($columns, 0);
+        $entries = array_fill_keys($columns, []);
 
         foreach ($rows as $row) {
             foreach ($row->values as $column => $value) {
@@ -49,6 +51,20 @@ class ColumnProfiler
                     $numbers[$column]++;
                 } elseif (($mark = $this->decimalMark($value)) !== null) {
                     $marks[$column][$mark]++;
+                }
+
+                $parts = str_contains($value, ',') ? array_filter(array_map(trim(...), explode(',', $value)), fn (string $part): bool => $part !== '') : [$value];
+
+                if (count($parts) > 1) {
+                    $lists[$column]++;
+                }
+
+                foreach ($parts as $part) {
+                    if (count($entries[$column]) >= self::TRACKED_VALUES) {
+                        break;
+                    }
+
+                    $entries[$column][hash('xxh3', mb_strtolower($part))] = true;
                 }
 
                 $key = hash('xxh3', $value);
@@ -77,6 +93,8 @@ class ColumnProfiler
                 default                                                => null,
             },
             $plain[$column],
+            $lists[$column],
+            count($entries[$column]),
         ), $columns);
     }
 

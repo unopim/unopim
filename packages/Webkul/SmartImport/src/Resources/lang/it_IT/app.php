@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Scegli un\'opzione',
         'create-options'    => 'Crea le opzioni mancanti',
         'create-categories' => 'Crea le categorie mancanti',
+        'create-families'   => 'Crea le famiglie di attributi mancanti',
         'leave-empty'       => 'Lascia vuote le opzioni sconosciute',
         'download'          => 'Scarica i problemi',
     ],

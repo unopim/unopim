@@ -108,6 +108,7 @@ return [
         'use-option'        => 'オプションを選択',
         'create-options'    => '不足しているオプションを作成',
         'create-categories' => '不足しているカテゴリを作成',
+        'create-families'   => '不足している属性ファミリーを作成',
         'leave-empty'       => '不明なオプションは空のままにする',
         'download'          => '問題をダウンロード',
     ],

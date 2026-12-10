@@ -108,6 +108,7 @@ return [
         'use-option'        => '選擇一個選項',
         'create-options'    => '建立缺少的選項',
         'create-categories' => '建立缺少的類別',
+        'create-families'   => '建立缺少的屬性族',
         'leave-empty'       => '將未知選項留空',
         'download'          => '下載問題清單',
     ],

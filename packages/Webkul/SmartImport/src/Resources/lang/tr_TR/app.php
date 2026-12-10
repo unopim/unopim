@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Bir seçenek seçin',
         'create-options'    => 'Eksik seçenekleri oluştur',
         'create-categories' => 'Eksik kategorileri oluştur',
+        'create-families'   => 'Eksik öznitelik ailelerini oluştur',
         'leave-empty'       => 'Bilinmeyen seçenekleri boş bırak',
         'download'          => 'Sorunları indir',
     ],

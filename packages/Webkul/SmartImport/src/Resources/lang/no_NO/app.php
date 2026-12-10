@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Velg et alternativ',
         'create-options'    => 'Opprett manglende alternativer',
         'create-categories' => 'Opprett manglende kategorier',
+        'create-families'   => 'Opprett manglende egenskapsfamilier',
         'leave-empty'       => 'La ukjente alternativer stå tomme',
         'download'          => 'Last ned problemer',
     ],

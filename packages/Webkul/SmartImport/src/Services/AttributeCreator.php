@@ -205,7 +205,10 @@ class AttributeCreator
             $column['distinct'] <= 2 && $this->isYesNo($samples)                                                                         => 'boolean',
             $isAll('/^\d{4}-\d{2}-\d{2}$/')                                                                                              => 'date',
             (string) $currency !== '' && $isNumber && $this->hasWord($column['column'], config('smart_import.price_words', []))          => 'price',
-            ! $isAll('~^https?://~i') && $this->isChoice($column, $isNumber)                                                             => 'select',
+            $isAll('~^https?://~i')                                                                                                      => 'text',
+            $this->isAxis($column)                                                                                                       => 'select',
+            ! $isNumber && $this->isList($column)                                                                                        => 'multiselect',
+            ! $isNumber && $this->isChoice($column)                                                                                      => 'select',
             default                                                                                                                      => 'text',
         };
     }
@@ -249,17 +252,38 @@ class AttributeCreator
     /**
      * @param  array{column: string, filled: int, distinct: int, samples: list<string>}  $column
      */
-    protected function isChoice(array $column, bool $isNumber): bool
+    protected function isChoice(array $column): bool
     {
-        if (in_array($this->names->known($column['column']), config('smart_import.axes', []), true)) {
-            return true;
-        }
-
-        return ! $isNumber
-            && $column['filled'] >= 20
+        return $column['filled'] >= 20
             && $column['distinct'] <= self::MAX_OPTIONS
             && $column['filled'] >= $column['distinct'] * 5
             && array_all($column['samples'], fn (string $sample): bool => mb_strlen($sample) <= 60);
+    }
+
+    /**
+     * Whether the column is one the variants of a product usually differ by.
+     *
+     * @param  array{column: string}  $column
+     */
+    protected function isAxis(array $column): bool
+    {
+        return in_array($this->names->known($column['column']), config('smart_import.axes', []), true);
+    }
+
+    /**
+     * Whether cells hold several choices from a short list, such as "Cotton, Wool".
+     *
+     * @param  array{filled: int, samples: list<string>, lists?: int, entries?: int}  $column
+     */
+    protected function isList(array $column): bool
+    {
+        $entries = $column['entries'] ?? 0;
+
+        return ($column['lists'] ?? 0) > 0
+            && $column['filled'] >= 20
+            && $entries <= self::MAX_OPTIONS
+            && $column['filled'] >= $entries * 5
+            && array_all($column['samples'], fn (string $sample): bool => array_all(explode(',', $sample), fn (string $entry): bool => mb_strlen(trim($entry)) <= 60));
     }
 
     /**

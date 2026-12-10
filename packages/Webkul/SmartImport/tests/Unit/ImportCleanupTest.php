@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Targets;
@@ -12,6 +13,7 @@ use Webkul\SmartImport\Recipe\SourceRow;
 use Webkul\SmartImport\Recipe\Text;
 use Webkul\SmartImport\Services\AttributeCreator;
 use Webkul\SmartImport\Services\CategoryCreator;
+use Webkul\SmartImport\Services\FamilyCreator;
 use Webkul\SmartImport\Sources\NameSource;
 use Webkul\SmartImport\Transforms\ListTransform;
 use Webkul\SmartImport\Transforms\NumberTransform;
@@ -174,4 +176,27 @@ it('names the shared gallery without the number of the first image column', func
 
     expect(array_unique(array_column($plan, 'code')))->toHaveCount(1)
         ->and($plan[0]['name'])->not->toContain('2');
+});
+
+it('creates the families a file names as copies of the chosen family', function () {
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'export.xlsx',
+        'state'      => RunState::NeedsReview,
+        'definition' => ['targets' => [], 'defaults' => ['family' => 'default', 'locale' => 'en_US', 'channel' => 'default']],
+    ]);
+
+    $problem = fn (string $family): array => ['code' => 'family_unknown', 'column' => 'attribute_family', 'value' => $family];
+
+    $run->rows()->create(['number' => 2, 'sku' => 'F-1', 'status' => 'held', 'fields' => [], 'problems' => [$problem('zq_clothing')]]);
+    $run->rows()->create(['number' => 3, 'sku' => 'F-2', 'status' => 'held', 'fields' => [], 'problems' => [$problem('zq_clothing')]]);
+    $run->rows()->create(['number' => 4, 'sku' => 'F-3', 'status' => 'held', 'fields' => [], 'problems' => [$problem('Zq Shoes & Bags')]]);
+
+    expect(app(FamilyCreator::class)->create($run))->toBe(1);
+
+    $attributes = fn (string $code): array => app(AttributeFamilyRepository::class)->findOneByField('code', $code)->customAttributes()->pluck('attributes.code')->sort()->values()->all();
+
+    expect($attributes('zq_clothing'))->toBe($attributes('default'))->not->toBeEmpty()
+        ->and(app(Catalog::class)->family('zq_clothing'))->not->toBeNull()
+        ->and(DB::table('attribute_families')->where('code', 'like', 'Zq Shoes%')->exists())->toBeFalse()
+        ->and(app(FamilyCreator::class)->create($run))->toBe(0);
 });

@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Chọn một tùy chọn',
         'create-options'    => 'Tạo các tùy chọn còn thiếu',
         'create-categories' => 'Tạo các danh mục còn thiếu',
+        'create-families'   => 'Tạo các nhóm thuộc tính còn thiếu',
         'leave-empty'       => 'Để trống các tùy chọn không xác định',
         'download'          => 'Tải xuống các vấn đề',
     ],

@@ -108,6 +108,7 @@ return [
         'use-option'        => 'Trieu una opció',
         'create-options'    => 'Crea les opcions que falten',
         'create-categories' => 'Crea les categories que falten',
+        'create-families'   => 'Crea les famílies d\'atributs que falten',
         'leave-empty'       => 'Deixa buides les opcions desconegudes',
         'download'          => 'Baixa els problemes',
     ],
