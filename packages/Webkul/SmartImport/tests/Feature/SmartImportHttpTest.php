@@ -472,3 +472,18 @@ it('lists the rows of a run with option labels and only to its owner', function 
 
     $this->getJson(route('admin.smart_imports.rows', $run->id))->assertNotFound();
 });
+
+it('shows a sheet name from the file as text, never as markup or an attribute of its own', function () {
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+    $sheet = 'a" :value="alert(1)" <b>';
+
+    $run = smartImportRun($admin, [
+        'state'      => RunState::NeedsReview,
+        'definition' => ['source' => ['sheet' => $sheet], 'targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US']],
+        'analysis'   => ['columns' => [['column' => 'sku', 'filled' => 1, 'distinct' => 1, 'samples' => ['A-1']]], 'sheets' => [$sheet, 'Prices']],
+    ]);
+
+    $this->get(route('admin.smart_imports.show', $run->id).'?columns')->assertOk()
+        ->assertSee('value="a&quot; :value=&quot;alert(1)&quot; &lt;b&gt;"', false)
+        ->assertDontSee($sheet, false);
+});

@@ -43,6 +43,9 @@ class SheetPictures
     protected function read(SmartImportRun $run, ZipArchive $zip, string $sheet): void
     {
         $workbook = $this->xml($zip, 'xl/workbook.xml');
+        $bytes = 0;
+        $left = (int) config('image_import.max_entries');
+        $read = [];
 
         foreach ($workbook->sheets->sheet ?? [] as $entry) {
             if ((string) $entry['name'] !== $sheet) {
@@ -52,19 +55,23 @@ class SheetPictures
             $part = $this->relations($zip, 'xl/workbook.xml')[(string) $entry->attributes(self::RELATIONS)['id']]['part'] ?? '';
 
             foreach ($this->relations($zip, $part) as $relation) {
-                if (str_ends_with($relation['type'], '/drawing')) {
-                    $this->readDrawing($run, $zip, $relation['part']);
+                if (str_ends_with($relation['type'], '/drawing') && ! isset($read[$relation['part']])) {
+                    $read[$relation['part']] = true;
+
+                    $this->readDrawing($run, $zip, $relation['part'], $bytes, $left);
                 }
             }
         }
     }
 
-    protected function readDrawing(SmartImportRun $run, ZipArchive $zip, string $part): void
+    /**
+     * A sheet may name the same drawing, and a drawing the same picture, any number of times, so each drawing is
+     * read once and all of them share the bytes and pictures one sheet may bring.
+     */
+    protected function readDrawing(SmartImportRun $run, ZipArchive $zip, string $part, int &$bytes, int &$left): void
     {
         $drawing = $this->xml($zip, $part);
         $pictures = $this->relations($zip, $part);
-        $bytes = 0;
-        $left = (int) config('image_import.max_entries');
 
         $drawing?->registerXPathNamespace('d', self::DRAWING);
 

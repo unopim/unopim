@@ -13,26 +13,44 @@ use Webkul\SmartImport\Models\SmartImportRow;
  */
 class AssociationCheck implements RowCheck
 {
+    /**
+     * Rows looked up together, and SKUs in one query, so neither grows with the text of a file.
+     */
+    protected const int ROWS = 25;
+
+    protected const int LOOKUP = 1000;
+
     public function __construct(protected Catalog $catalog) {}
 
     public function check(CheckContext $context, Collection $rows): void
     {
-        $wanted = $rows->flatMap(fn (SmartImportRow $row): array => array_merge(...array_values($this->related($row)) ?: [[]]))->unique();
+        foreach ($rows->chunk(self::ROWS) as $group) {
+            $this->checkGroup($context, $group);
+        }
+    }
+
+    /**
+     * @param  Collection<int, SmartImportRow>  $rows
+     */
+    protected function checkGroup(CheckContext $context, Collection $rows): void
+    {
+        $related = $rows->map(fn (SmartImportRow $row): array => $this->related($row));
+
+        $wanted = $related->flatten()->unique()->values();
 
         if ($wanted->isEmpty()) {
             return;
         }
 
-        $known = $this->catalog->products($wanted->all());
+        $known = array_fill_keys(array_map(mb_strtolower(...), $this->catalog->skus($wanted->all())), true);
+        $inFile = [];
 
-        $inFile = SmartImportRow::query()
-            ->where('run_id', $context->run->id)
-            ->whereIn('sku', $wanted->values())
-            ->pluck('sku')
-            ->flip();
+        foreach ($wanted->chunk(self::LOOKUP) as $skus) {
+            $inFile += SmartImportRow::query()->where('run_id', $context->run->id)->whereIn('sku', $skus)->pluck('sku')->flip()->all();
+        }
 
-        foreach ($rows as $row) {
-            foreach ($this->related($row) as $section => $skus) {
+        foreach ($rows as $key => $row) {
+            foreach ($related[$key] as $section => $skus) {
                 foreach ($skus as $sku) {
                     if (! isset($known[mb_strtolower($sku)]) && ! isset($inFile[$sku])) {
                         $context->warn($row, 'related_unknown', $section, $sku);
@@ -43,14 +61,17 @@ class AssociationCheck implements RowCheck
     }
 
     /**
+     * The products a row links, as many of each cell as the importer reads.
+     *
      * @return array<string, list<string>>
      */
     protected function related(SmartImportRow $row): array
     {
+        $most = (int) config('smart_import.limits.related_skus');
         $related = [];
 
         foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
-            $skus = array_map(trim(...), explode(',', (string) $row->value($section)));
+            $skus = array_map(trim(...), array_slice(explode(',', (string) $row->value($section), $most + 1), 0, $most));
 
             $related[$section] = array_values(array_filter($skus, fn (string $sku): bool => $sku !== ''));
         }

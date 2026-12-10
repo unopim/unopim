@@ -313,3 +313,67 @@ it('ends a merged range on its last row and starts the next one below it', funct
 
     expect(array_column(smartImportValues($path), 'style'))->toBe(['Shirt', 'Shirt', 'Hat', 'Hat', null]);
 });
+
+it('refuses a streamed workbook declaring more rows than a workbook can hold', function (): void {
+    config(['smart_import.limits.stream_rows' => 3]);
+
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+        $book->getActiveSheet()->setCellValue('A500', 'A2');
+    });
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-many-rows', ['max' => 3]));
+});
+
+it('refuses a streamed workbook with more merged ranges than a reader may keep', function (): void {
+    config(['smart_import.limits.merged_ranges' => 2]);
+
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['style', 'size'], ['Shirt', 'S'], [null, 'M'], ['Hat', 'S'], [null, 'M'], ['Sock', 'S'], [null, 'M']]);
+
+        array_map($book->getActiveSheet()->mergeCells(...), ['A2:A3', 'A4:A5', 'A6:A7']);
+    });
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('counts the style records of an old workbook before the library keeps an object for each', function (): void {
+    config(['smart_import.limits.xls_styles' => 60]);
+
+    $path = ($this->workbook)('Xls', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+
+        foreach (range(1, 80) as $row) {
+            $book->getActiveSheet()->getStyle("D{$row}")->getFont()->setSize(8 + $row);
+        }
+    });
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('counts the cells of an OpenDocument sheet as the library makes them, whatever the file calls them', function (): void {
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $rows = '<t:table-row xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0" t:number-rows-repeated="1000">'
+        .'<t:table-cell office:value-type="string" t:number-columns-repeated="1000"><text:p>x</text:p></t:table-cell></t:table-row>';
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('content.xml', str_replace('</table:table>', $rows.'</table:table>', (string) $zip->getFromName('content.xml')));
+    $zip->close();
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('measures the part that tells an OpenDocument file apart before the library inflates it', function (): void {
+    config(['smart_import.limits.xml_tags' => 2000]);
+
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('META-INF/manifest.xml', str_replace('</manifest:manifest>', str_repeat('<manifest:file-entry/>', 5000).'</manifest:manifest>', (string) $zip->getFromName('META-INF/manifest.xml')));
+    $zip->close();
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});

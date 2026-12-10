@@ -103,17 +103,11 @@ class Archive
             return;
         }
 
-        $written = stream_copy_to_stream($stream, $copy, $limit + 1);
+        $written = @stream_copy_to_stream($stream, $copy, $limit + 1);
 
         fclose($stream);
 
-        if ($written === false || $written > $limit) {
-            return;
-        }
-
-        $this->bytes += max(0, $written - (int) $stat['size']);
-
-        throw_if($this->bytes > (int) config('image_import.max_total_size'), UnreadableFileException::unsafeArchive());
+        throw_if($written !== (int) $stat['size'], UnreadableFileException::unsafeArchive());
 
         if ($isZip) {
             $this->read($run, stream_get_meta_data($copy)['uri'], $depth + 1);
@@ -147,6 +141,9 @@ class Archive
     }
 
     /**
+     * Charge an entry the size the archive states for it, before anything is inflated. The entry must then inflate
+     * to exactly that size, so the limits hold for an archive that understates its entries as well.
+     *
      * @throws UnreadableFileException
      */
     protected function count(int $size, int $compressed): void

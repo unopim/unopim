@@ -79,7 +79,7 @@ class MediaCollector
 
             $paths = [];
 
-            $references = $this->library->references($run, $field['value'], $this->hints($row));
+            $references = array_slice($this->library->references($run, $field['value'], $this->hints($row)), 0, (int) config('media.gallery.max_files', 50));
 
             foreach ($references as $index => $reference) {
                 if ($paths !== [] && ! $this->isMultiple($attribute)) {
@@ -100,7 +100,7 @@ class MediaCollector
             }
 
             if ($paths !== []) {
-                $fields[] = [...$field, 'value' => implode(',', array_unique(array_slice($paths, 0, (int) config('media.gallery.max_files', 50))))];
+                $fields[] = [...$field, 'value' => implode(',', array_unique($paths))];
             }
         }
 

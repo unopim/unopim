@@ -256,6 +256,23 @@ class Catalog
     }
 
     /**
+     * Those of the given SKUs the catalog holds, without loading the products.
+     *
+     * @param  list<string>  $skus
+     * @return list<string>
+     */
+    public function skus(array $skus): array
+    {
+        $found = [];
+
+        foreach (array_chunk(array_values(array_unique($skus)), 1000) as $chunk) {
+            array_push($found, ...(ProductProxy::modelClass())::query()->whereIn('sku', $chunk)->pluck('sku')->all());
+        }
+
+        return $found;
+    }
+
+    /**
      * One-level variant structure of the family with exactly these axes.
      *
      * @param  list<string>  $axes

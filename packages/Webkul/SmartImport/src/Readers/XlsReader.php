@@ -7,6 +7,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Reader\Xls;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Shared\OLERead;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Webkul\SmartImport\Contracts\TableReader;
@@ -19,6 +20,11 @@ class XlsReader implements TableReader
 {
     use NormalisesCells;
 
+    /**
+     * Font, cell format and number format records of a binary workbook.
+     */
+    protected const array STYLE_RECORDS = [Xls::XLS_TYPE_FONT, Xls::XLS_TYPE_XF, Xls::XLS_TYPE_FORMAT];
+
     protected ?Spreadsheet $workbook = null;
 
     public static function supports(string $extension): bool
@@ -28,11 +34,13 @@ class XlsReader implements TableReader
 
     public function open(string $path): static
     {
-        $reader = $this->reader();
-
-        throw_unless(is_file($path) && $reader->canRead($path), UnreadableFileException::corrupt());
+        throw_unless(is_file($path), UnreadableFileException::corrupt());
 
         $this->guard($path);
+
+        $reader = $this->reader();
+
+        throw_unless($reader->canRead($path), UnreadableFileException::corrupt());
 
         $maxRows = (int) config('smart_import.limits.xls_rows');
         $maxColumns = (int) config('smart_import.limits.columns');
@@ -53,11 +61,32 @@ class XlsReader implements TableReader
     }
 
     /**
-     * Refuse a file before the library opens it, for formats whose sheet list cannot be read cheaply.
+     * Refuse a file before the library opens it. The library keeps a style object for every font, number format
+     * and cell format record, whatever the cells, so those records are counted first.
      *
      * @throws UnreadableFileException
      */
-    protected function guard(string $path): void {}
+    protected function guard(string $path): void
+    {
+        try {
+            $file = new OLERead;
+
+            $file->read($path);
+
+            $records = (string) $file->getStream($file->wrkbook);
+        } catch (\Throwable) {
+            throw UnreadableFileException::corrupt();
+        }
+
+        $left = (int) config('smart_import.limits.xls_styles');
+        $length = strlen($records);
+
+        for ($position = 0; $position + 4 <= $length; $position += 4 + $size) {
+            ['code' => $code, 'size' => $size] = unpack('vcode/vsize', $records, $position);
+
+            throw_if(in_array($code, self::STYLE_RECORDS, true) && --$left < 0, UnreadableFileException::tooMuchData());
+        }
+    }
 
     protected function reader(): BaseReader
     {

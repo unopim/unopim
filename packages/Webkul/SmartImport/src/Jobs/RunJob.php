@@ -23,11 +23,14 @@ abstract class RunJob implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 0;
+    public int $timeout;
 
     public bool $deleteWhenMissingModels = true;
 
-    public function __construct(public SmartImportRun $run) {}
+    public function __construct(public SmartImportRun $run)
+    {
+        $this->timeout = (int) config('smart_import.limits.job_seconds');
+    }
 
     /**
      * A worker keeps its guard between jobs, so the owner is set before and forgotten after.

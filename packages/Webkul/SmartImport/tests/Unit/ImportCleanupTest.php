@@ -241,7 +241,7 @@ it('answers for every row of a sheet, styled or not, and stops past the cell lim
 
     expect($formats->walk($sheet, [3 => '000']))->toBe([1 => [], 2 => [1 => '000'], 3 => []]);
 
-    config(['smart_import.limits.stream_cells' => 2]);
+    config(['smart_import.limits.stream_cells' => 4]);
 
     expect(array_keys($formats->walk($sheet, [3 => '000'])))->toBe([1, 2]);
 });

@@ -44,7 +44,7 @@ class CellFormats
 
     /**
      * Every row is yielded, with or without such a cell, so the walk keeps pace with the rows being read instead
-     * of running through the whole sheet for the first one. It ends once the sheet holds more cells than a file may.
+     * of running through the whole sheet for the first one. It ends once the sheet holds more rows and cells than a file may.
      *
      * @param  array<int, string>  $styles
      * @return \Generator<int, array<int, string>>
@@ -63,6 +63,10 @@ class CellFormats
             if ($xml->localName === 'row') {
                 if ($row > 0) {
                     yield $row => $formats;
+                }
+
+                if (--$budget < 0) {
+                    return;
                 }
 
                 $row = (int) ($xml->getAttribute('r') ?? $row + 1);

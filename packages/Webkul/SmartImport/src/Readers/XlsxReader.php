@@ -33,6 +33,8 @@ class XlsxReader implements TableReader
     {
         throw_unless(is_file($path) && $this->guard->isSafe($path), UnreadableFileException::corrupt());
 
+        throw_unless($this->guard->fitsMergedRanges($path), UnreadableFileException::tooMuchData());
+
         $this->path = $path;
 
         return $this;
@@ -50,7 +52,8 @@ class XlsxReader implements TableReader
     }
 
     /**
-     * Values of vertically merged cells repeat on every row they cover.
+     * Values of vertically merged cells repeat on every row they cover. A row is charged to the budget before any
+     * work is done on it, and a sheet declaring more rows than a workbook can hold is refused.
      */
     public function rows(string $sheet): iterable
     {
@@ -59,6 +62,7 @@ class XlsxReader implements TableReader
                 continue;
             }
 
+            $maxRows = (int) config('smart_import.limits.stream_rows');
             $maxColumns = (int) config('smart_import.limits.columns');
             $budget = (int) config('smart_import.limits.stream_cells');
             $merges = $this->verticalMerges($candidate->getMergeCells(), $maxColumns);
@@ -69,15 +73,16 @@ class XlsxReader implements TableReader
             foreach ($candidate->getRowIterator() as $row) {
                 $number++;
 
+                throw_if($number > $maxRows, UnreadableFileException::tooLarge('rows', $maxRows));
                 throw_if(count($row->getCells()) > $maxColumns, UnreadableFileException::tooLarge('file-columns', $maxColumns));
+
+                $budget -= max(1, count($row->getCells()));
+
+                throw_if($budget < 0, UnreadableFileException::tooMuchData());
 
                 [$cells, $problems, $numbers] = $this->normaliseRow(array_values($row->getCells()), $merges[$number] ?? [], $open, $number, $this->formatsOf($formats, $number));
 
                 unset($merges[$number]);
-
-                $budget -= max(1, count($cells));
-
-                throw_if($budget < 0, UnreadableFileException::tooMuchData());
 
                 $raw = new RawRow($number, $cells, $problems, $numbers);
 
