@@ -607,7 +607,7 @@ class Exporter extends AbstractExporter
         $productsByIds = $this->getItemsFromIds($flatIds);
 
         $mergedValuesById = $this->variantValueResolver()->resolveBatch(
-            $productsByIds->map(fn ($product) => [
+            $productsByIds->map(fn ($product): array => [
                 'id'        => $product->id,
                 'parent_id' => $product->parent_id,
                 'values'    => $product->values,

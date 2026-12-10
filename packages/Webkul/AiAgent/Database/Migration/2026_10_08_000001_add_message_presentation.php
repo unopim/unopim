@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('ai_agent_messages', function (Blueprint $table) {
+        Schema::table('ai_agent_messages', function (Blueprint $table): void {
             $table->string('message_id', 64)->nullable();
             $table->json('presentation')->nullable();
         });

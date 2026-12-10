@@ -98,7 +98,7 @@ class ProductAssociationRepository extends Repository
     {
         Event::dispatch('product_association.sync.before', [$productId, $associationTypeId, $links]);
 
-        DB::transaction(function () use ($productId, $associationTypeId, $links, $preserveAdditionalData) {
+        DB::transaction(function () use ($productId, $associationTypeId, $links, $preserveAdditionalData): void {
             $existingLinks = $this->model
                 ->where('product_id', $productId)
                 ->where('association_type_id', $associationTypeId)
@@ -181,7 +181,7 @@ class ProductAssociationRepository extends Repository
 
         $skus = array_values(array_unique(array_filter(
             $skus,
-            fn ($sku) => is_string($sku) && $sku !== ''
+            fn ($sku): bool => is_string($sku) && $sku !== ''
         )));
 
         $resolvedProducts = empty($skus)
