@@ -1144,6 +1144,8 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $templateContexts = $this->resolveTemplateContexts($gridData, $inheritedValues);
 
+        $remainingBytes = null;
+
         foreach ($gridData as $product) {
             $productArray = (array) $product;
             if (! empty($productArray['values']) && is_string($productArray['values'])) {
@@ -1161,7 +1163,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
                 $scopedValues = $templateContext === null
                     ? $productValues
-                    : $this->productValuesRenderer()->renderOwnScope($productValues, $templateContext, $channelCode, $localeCode);
+                    : $this->productValuesRenderer()->renderOwnScope($productValues, $templateContext, $channelCode, $localeCode, $remainingBytes);
 
                 $data += $this->formatProductColumnsData($productArray);
                 $data += $this->formatProductValues($scopedValues, $localeCode, $channelCode);

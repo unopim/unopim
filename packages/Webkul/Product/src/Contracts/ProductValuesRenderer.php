@@ -18,8 +18,10 @@ interface ProductValuesRenderer
 
     /**
      * Render the own template sources visible in the channel and locale against the resolved values, keeping only the own keys.
+     *
+     * @param  int|null  $remainingBytes  Null starts a new batch budget; pass the same variable to later calls to spend one budget across them.
      */
-    public function renderOwnScope(array $ownValues, array $resolvedValues, ?string $channel = null, ?string $locale = null): array;
+    public function renderOwnScope(array $ownValues, array $resolvedValues, ?string $channel = null, ?string $locale = null, ?int &$remainingBytes = null): array;
 
     /**
      * Render every scope of each row (id, parent_id, values) with its inherited values, filling the channel or locale a scope does not carry from the given ones, keyed by row id.

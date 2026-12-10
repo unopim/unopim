@@ -79,13 +79,15 @@ class ProductValuesRenderer implements ProductValuesRendererContract
     /**
      * Render the own template sources visible in the channel and locale against the resolved values, keeping only the own keys.
      */
-    public function renderOwnScope(array $ownValues, array $resolvedValues, ?string $channel = null, ?string $locale = null): array
+    public function renderOwnScope(array $ownValues, array $resolvedValues, ?string $channel = null, ?string $locale = null, ?int &$remainingBytes = null): array
     {
         if (! $this->holdsTemplate($ownValues)) {
             return $ownValues;
         }
 
-        return $this->replaceTemplateSources($ownValues, $this->renderScope($resolvedValues, $channel, $locale));
+        $remainingBytes ??= $this->maxBatchRenderedBytes;
+
+        return $this->replaceTemplateSources($ownValues, $this->renderScope($resolvedValues, $channel, $locale, $remainingBytes));
     }
 
     /**
