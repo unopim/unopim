@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publicatie staat in de wachtrij. :count ingetrokken paspoorten zijn overgeslagen.',
         'publish-none-publishable'    => 'Er is niets in de wachtrij gezet: :count ingetrokken paspoorten moeten eerst worden hersteld.',
         'publish-withdrawn'           => 'Dit paspoort is ingetrokken. Herstel het voordat u een taal publiceert.',
+        'publish-redacted'            => 'Dit paspoort is geredigeerd en kan niet opnieuw worden gepubliceerd.',
         'public-access-disabled'      => 'Publieke publicatie staat uit voor dit kanaal, dus een gepubliceerd paspoort zou een 404 teruggeven. Zet het aan bij Configuratie → Publicatie → Instellingen en publiceer daarna.',
         'mass-withdraw-queued'        => 'Intrekken staat in de wachtrij voor :count paspoorten.',
         'mass-reinstate-queued'       => 'Herstellen staat in de wachtrij voor :count paspoorten.',

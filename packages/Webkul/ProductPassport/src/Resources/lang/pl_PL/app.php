@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publikacja została dodana do kolejki. Pominięto :count wycofanych paszportów.',
         'publish-none-publishable'    => 'Nic nie dodano do kolejki: :count wycofanych paszportów trzeba przywrócić przed publikacją.',
         'publish-withdrawn'           => 'Ten paszport jest wycofany. Przywróć go przed opublikowaniem języka.',
+        'publish-redacted'            => 'Ten paszport został utajniony i nie można go ponownie opublikować.',
         'public-access-disabled'      => 'Publikacja publiczna jest wyłączona dla tego kanału, więc opublikowany paszport zwróciłby błąd 404. Włącz ją w Konfiguracja → Publikacja → Ustawienia, a następnie opublikuj.',
         'mass-withdraw-queued'        => 'Wycofanie dodane do kolejki dla :count paszportów.',
         'mass-reinstate-queued'       => 'Przywrócenie dodane do kolejki dla :count paszportów.',

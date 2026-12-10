@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'パスポートの公開をキューに追加しました。撤回済みの :count 件はスキップされました。',
         'publish-none-publishable'    => 'キューに追加された項目はありません。撤回済みの :count 件を公開前に復元してください。',
         'publish-withdrawn'           => 'このパスポートは撤回されています。ロケールを公開する前に復元してください。',
+        'publish-redacted'            => 'このパスポートは墨消しされているため、再度公開することはできません。',
         'public-access-disabled'      => 'このチャネルでは公開が無効なため、公開したパスポートは 404 を返します。設定 → 公開 → 設定 で有効にしてから公開してください。',
         'mass-withdraw-queued'        => ':count 件のパスポートの撤回をキューに追加しました。',
         'mass-reinstate-queued'       => ':count 件のパスポートの復元をキューに追加しました。',

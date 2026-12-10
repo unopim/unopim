@@ -11,6 +11,7 @@
 - AI agent tools and Magic AI endpoints that write data now require the matching create or edit permission instead of the view permission of the area: creating attributes and families, adding attribute options, rolling back an AI changeset, saving Magic AI translations, the Magic AI settings, export links and memories stored for every user.
 - Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, and role and user imports require role and user rights.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
+- Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. The upgrade gives Redact to integrations that have Withdraw; untick it for the ones that should only withdraw.
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
 
@@ -42,6 +43,7 @@
 
 ## Bug fixes
 
+- Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - Fixed the category field API returning a 500 when `enable_wysiwyg` was left out of a textarea update. `enable_wysiwyg` must now be a boolean, and only textarea fields can enable it. Each category value must be sent under the section that matches the field's `value_per_locale` setting (`common` or `locale_specific`); a misplaced value now returns a 422 instead of being saved unsanitized. Values saved under the wrong section earlier need a one-time cleanup, see [UPGRADE.md](UPGRADE.md#clean-up-misplaced-category-values).
 - Fixed new or changed currencies, channels and locales missing from cached lists (such as the Create Channel currency picker) for up to 7 days under concurrent requests.
 - Fixed the AI agent's generate and edit image tools sending shut down image models (such as `dall-e-3` or `gpt-image-1`) or, for Gemini and xAI, the chat's text model. No model name is hardcoded any more: the tools use only models the provider still lists, read through model discovery and cached per platform for `AI_AGENT_MODEL_CATALOG_CACHE_TTL` seconds (6 hours by default), and pick the configured image generation model, an image chat model, the newest image model saved on the platform, then the newest image model the provider serves. A managed platform stays on its saved models. A failed call refreshes the list, so a model the provider has just shut down is dropped on the next request, and a platform with no image model left reports that instead of calling the provider. The edit image tool now uses the configured image generation platform and model, as the generate image tool does. Both tools now pass the platform's extra provider settings with each call and name the image model they used in their result. Gemini "nano banana" models now count as image models, so the Magic AI platform form no longer pre-selects one as a text model.
@@ -93,6 +95,12 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\ProductPassport\Http\Controllers\PublicationController` now takes `PassportPublishGuard` instead of `PassportReadinessService` in its constructor (`PassportFeature $feature, PublicAccessGate $publicAccess, PassportPublishGuard $publishGuard`). Subclasses calling `parent::__construct()` must pass the new arguments.
 
 # 3.1.3 — September 29th, 2026
 
