@@ -83,8 +83,8 @@ test.describe('admin ajax navigation', () => {
         await page.goto('/admin/catalog/attribute-families');
         await page.waitForLoadState('networkidle');
 
-        // Wait for the datagrid rows and their edit action to render.
-        const editAction = page.locator('#app [class*="icon-edit"]').first();
+        // Edit the seeded family: the newest row may belong to a parallel spec that deletes it.
+        const editAction = page.locator('#app .row').filter({ hasText: /\bdefault\b/ }).locator('[class*="icon-edit"]').first();
         await expect(editAction).toBeVisible({ timeout: 15000 });
 
         await page.evaluate(() => { window.__navSentinel = 'KEEP'; });
