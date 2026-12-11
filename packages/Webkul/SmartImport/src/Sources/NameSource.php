@@ -32,22 +32,30 @@ class NameSource implements RecipeSource
         $columns = array_column($filled, 'samples', 'column');
         $matches = $this->match($columns, $defaults['family']);
         $mapped = array_values($matches);
-        $decimals = array_column($filled, 'decimal', 'column');
-        $samples = array_column($filled, 'samples', 'column');
-        $separators = array_column($filled, 'separator', 'column');
+        $byColumn = array_column($filled, null, 'column');
 
         return [
-            'version' => Recipe::VERSION,
-            'targets' => array_map(fn (string $column, string $target): array => [
-                'from'       => $column,
-                'to'         => $target,
-                ...$this->scoped->of($column, $defaults['family'], $target),
-                'transforms' => $this->targets->transforms($defaults['family'], $target, $decimals[$column] ?? null, $samples[$column] ?? [], $separators[$column] ?? null),
-                ...$this->targets->isGallery($defaults['family'], $target) ? ['join' => true] : [],
-            ], array_map(strval(...), array_keys($matches)), $mapped),
+            'version'  => Recipe::VERSION,
+            'targets'  => array_map(fn (string $column, string $target): array => $this->entry($defaults['family'], $column, $target, $byColumn[$column]), array_map(strval(...), array_keys($matches)), $mapped),
             'defaults' => $defaults,
             'reasons'  => $this->classify($matches, $columns, $defaults['family']),
             'variants' => ['axes' => array_intersect(['group', 'parent', 'children'], $mapped) === [] ? [] : array_values(array_intersect(config('smart_import.axes', []), $mapped))],
+        ];
+    }
+
+    /**
+     * Recipe target for a column mapped to a field: its scope, clean-up and, for a gallery, the join.
+     *
+     * @return array<string, mixed>
+     */
+    public function entry(string $family, string $column, string $target, ColumnProfile $profile): array
+    {
+        return [
+            'from'       => $column,
+            'to'         => $target,
+            ...$this->scoped->of($column, $family, $target),
+            'transforms' => $this->targets->transforms($family, $target, $profile->decimal, $profile->samples, $profile->separator),
+            ...$this->targets->isGallery($family, $target) ? ['join' => true] : [],
         ];
     }
 

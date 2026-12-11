@@ -10,6 +10,7 @@ use Webkul\SmartImport\Checks\SkuCheck;
 use Webkul\SmartImport\Checks\UniqueCheck;
 use Webkul\SmartImport\Checks\ValueCheck;
 use Webkul\SmartImport\Checks\VariantCheck;
+use Webkul\SmartImport\Completers\AiCompleter;
 use Webkul\SmartImport\Readers\CsvReader;
 use Webkul\SmartImport\Readers\OdsReader;
 use Webkul\SmartImport\Readers\XlsReader;
@@ -73,6 +74,16 @@ return [
         'saved'   => SavedRecipeSource::class,
         'similar' => SimilarRecipeSource::class,
         'name'    => NameSource::class,
+    ],
+
+    'completers' => [
+        'ai' => AiCompleter::class,
+    ],
+
+    'ai' => [
+        'enabled'     => env('SMART_IMPORT_AI', false),
+        'samples'     => 3,
+        'max_columns' => 100,
     ],
 
     'guesses' => ['ending', 'media', 'ai'],
