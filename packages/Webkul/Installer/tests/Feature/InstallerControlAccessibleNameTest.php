@@ -52,18 +52,25 @@ it('renders a caller id once, on the control and not on its checkbox label', fun
 it('renders a translated show/hide toggle on a revealable password control', function (): void {
     $html = Blade::render('<x-installer::form.control-group.control type="password" name="password" label="Password" reveal />');
 
-    expect($html)->toContain(':type="showPassword ? \'text\' : \'password\'"')
+    expect($html)->toContain(':type="revealed[\'password\'] ? \'text\' : \'password\'"')
         ->and($html)->toMatch('/<button[^>]*type="button"/')
         ->and($html)->toContain(e(trans('installer::app.installer.index.create-administrator.show-password')))
         ->and($html)->toContain(e(trans('installer::app.installer.index.create-administrator.hide-password')))
-        ->and($html)->toContain('@click="showPassword = ! showPassword"');
+        ->and($html)->toContain('@click="revealed[\'password\'] = ! revealed[\'password\']"');
+});
+
+it('reveals each password field on its own', function (): void {
+    $html = Blade::render('<x-installer::form.control-group.control type="password" name="password" label="Password" reveal /><x-installer::form.control-group.control type="password" name="confirm_password" label="Confirm" reveal />');
+
+    expect($html)->toContain('@click="revealed[\'password\'] = ! revealed[\'password\']"')
+        ->and($html)->toContain('@click="revealed[\'confirm_password\'] = ! revealed[\'confirm_password\']"');
 });
 
 it('ignores reveal on a non-password control', function (): void {
     $html = Blade::render('<x-installer::form.control-group.control type="text" name="field" label="Field" reveal />');
 
     expect($html)->not->toContain('<button')
-        ->and($html)->not->toContain('showPassword')
+        ->and($html)->not->toContain('revealed')
         ->and($html)->toContain('type="text"');
 });
 

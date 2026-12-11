@@ -1129,7 +1129,7 @@
 
                             installStage: '',
 
-                            showPassword: false,
+                            revealed: {},
 
                             seedSampleData: false,
 

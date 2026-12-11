@@ -336,6 +336,8 @@ it('should reject an invalid admin name, email and password in unopim:install co
         ->and($command->credentialError('email', 'not-an-email', AdminCredentialsRequest::emailRules()))->not->toBeNull()
         ->and($command->credentialError('email', 'admin@example.com', AdminCredentialsRequest::emailRules()))->toBeNull()
         ->and($command->credentialError('password', 'short', AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', '1234567', AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', '12345678', AdminCredentialsRequest::passwordRules()))->toBeNull()
         ->and($command->credentialError('password', str_repeat('é', 40), AdminCredentialsRequest::passwordRules()))->not->toBeNull()
         ->and($command->credentialError('password', 'securepassword', AdminCredentialsRequest::passwordRules()))->toBeNull();
 });

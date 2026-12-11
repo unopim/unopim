@@ -40,7 +40,7 @@
         >
             <input
                 @if ('' !== $controlId) id="{{ $controlId }}" @endif
-                @if ($revealable) :type="showPassword ? 'text' : 'password'" @else type="{{ $type }}" @endif
+                @if ($revealable) :type="revealed['{{ $name }}'] ? 'text' : 'password'" @else type="{{ $type }}" @endif
                 name="{{ $name }}"
                 v-bind="field"
                 :class="[errors['{{ $name }}'] ? 'border border-red-600 hover:border-red-600' : '']"
@@ -52,11 +52,11 @@
                 <button
                     type="button"
                     class="group absolute inset-y-0 end-0 flex items-center px-3 bg-transparent border-0 cursor-pointer"
-                    :aria-label="showPassword ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
-                    :title="showPassword ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
-                    @click="showPassword = ! showPassword"
+                    :aria-label="revealed['{{ $name }}'] ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
+                    :title="revealed['{{ $name }}'] ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
+                    @click="revealed['{{ $name }}'] = ! revealed['{{ $name }}']"
                 >
-                    <span :class="showPassword ? 'icon-view-close' : 'icon-view'" class="text-[24px] text-gray-500 group-hover:text-gray-700" aria-hidden="true"></span>
+                    <span :class="revealed['{{ $name }}'] ? 'icon-view-close' : 'icon-view'" class="text-[24px] text-gray-500 group-hover:text-gray-700" aria-hidden="true"></span>
                 </button>
             </div>
         @endif

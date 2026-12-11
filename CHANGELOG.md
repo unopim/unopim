@@ -41,6 +41,7 @@
 - Admin AJAX navigation replays page scripts through a `<script>` element instead of `new Function()`, so a nonce-based Content Security Policy can apply without `unsafe-eval`.
 - The Docker Elasticsearch readiness probe authenticates with the configured credentials, passes them on stdin rather than in the process arguments, and is time-boxed.
 - Compatible with `laravel/framework` 13.37 and `laravel/ai` 1.2.
+- The password and confirm password fields of the web installer each have a button to show or hide what was typed.
 
 ## Bug fixes
 
@@ -97,7 +98,7 @@
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
-- The web and command line installers validate the administrator name, email and password with the same rules. The command line installer now requires a password of at least `admin.auth.password_min` characters (default 8, previously 6), and both reject passwords longer than 72 bytes.
+- The web installer and `unopim:install` validate the administrator name, email and password with shared rules, and `unopim:user:create` applies the same name rule. A name needs 2 to 60 letters, digits, spaces or apostrophes, so some names accepted before are now rejected, as are invalid email addresses in the installers. `unopim:install` now requires a password of at least `admin.auth.password_min` characters (default 8, previously 6), both installers reject passwords longer than 72 bytes, and `unopim:user:create` with `--no-interaction` fails on an invalid `--name` instead of using a default.
 
 # 3.1.3 — September 29th, 2026
 
