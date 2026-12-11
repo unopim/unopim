@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Onbekende opties leeg laten',
         'download'          => 'Problemen downloaden',
     ],
+    'changes' => [
+        'title' => 'Wijzigingen in bestaande producten',
+        'count' => ':count producten',
+        'none'  => 'Geen wijzigingen in bestaande producten',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Bestandsrij',
         'reasons' => 'Redenen',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column bevat een onduidelijke waarde.',
         'unknown_category'       => 'De categorie bestaat niet: :value.',
         'unknown_option'         => ':column heeft geen optie met de naam :value.',
+        'value_changes'          => ':column verandert van :value',
         'value_in_catalog'       => 'De waarde van :column hoort al bij een ander product: :value.',
         'value_invalid'          => ':column bevat een waarde die niet is toegestaan: :value',
         'variants_alike'         => 'Twee varianten hebben dezelfde :column.',

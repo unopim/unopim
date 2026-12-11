@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Bilinmeyen seçenekleri boş bırak',
         'download'          => 'Sorunları indir',
     ],
+    'changes' => [
+        'title' => 'Mevcut ürünlerdeki değişiklikler',
+        'count' => ':count ürün',
+        'none'  => 'Mevcut ürünlerde değişiklik yok',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Dosya satırı',
         'reasons' => 'Nedenler',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column belirsiz bir değer içeriyor.',
         'unknown_category'       => 'Kategori mevcut değil: :value.',
         'unknown_option'         => ':column içinde :value adlı bir seçenek yok.',
+        'value_changes'          => ':column, :value değerinden değişiyor',
         'value_in_catalog'       => ':column değeri zaten başka bir ürüne ait: :value.',
         'value_invalid'          => ':column izin verilmeyen bir değer içeriyor: :value',
         'variants_alike'         => 'İki varyantın :column değeri aynı.',

@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Jätä tuntemattomat vaihtoehdot tyhjiksi',
         'download'          => 'Lataa ongelmat',
     ],
+    'changes' => [
+        'title' => 'Muutokset olemassa oleviin tuotteisiin',
+        'count' => ':count tuotetta',
+        'none'  => 'Ei muutoksia olemassa oleviin tuotteisiin',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Tiedoston rivi',
         'reasons' => 'Syyt',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column sisältää epäselvän arvon.',
         'unknown_category'       => 'Kategoriaa ei ole: :value.',
         'unknown_option'         => 'Kohteessa :column ei ole vaihtoehtoa nimeltä :value.',
+        'value_changes'          => ':column muuttuu arvosta :value',
         'value_in_catalog'       => 'Sarakkeen :column arvo kuuluu jo toiselle tuotteelle: :value.',
         'value_invalid'          => ':column sisältää arvon, jota ei sallita: :value',
         'variants_alike'         => 'Kahdella variantilla on sama :column.',

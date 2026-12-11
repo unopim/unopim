@@ -52,9 +52,12 @@ class CheckContext
         $this->report($row, self::WARN, $code, $column, $value);
     }
 
-    public function note(SmartImportRow $row, string $code, ?string $column = null, ?string $value = null): void
+    /**
+     * A note may name the value the row brings in place of the one it reports.
+     */
+    public function note(SmartImportRow $row, string $code, ?string $column = null, ?string $value = null, ?string $new = null): void
     {
-        $this->report($row, self::NOTE, $code, $column, $value);
+        $this->report($row, self::NOTE, $code, $column, $value, $new);
     }
 
     /**
@@ -75,10 +78,10 @@ class CheckContext
             ?? '';
     }
 
-    protected function report(SmartImportRow $row, string $level, string $code, ?string $column, ?string $value): void
+    protected function report(SmartImportRow $row, string $level, string $code, ?string $column, ?string $value, ?string $new = null): void
     {
         $this->problems[$row->id][] = array_filter(
-            ['code' => $code, 'column' => $column, 'level' => $level, 'value' => $value],
+            ['code' => $code, 'column' => $column, 'level' => $level, 'value' => $value, 'new' => $new],
             fn (mixed $entry): bool => $entry !== null,
         );
     }

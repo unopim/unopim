@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Үл мэдэгдэх сонголтыг хоосон үлдээх',
         'download'          => 'Асуудлуудыг татах',
     ],
+    'changes' => [
+        'title' => 'Одоо байгаа бүтээгдэхүүний өөрчлөлт',
+        'count' => ':count бүтээгдэхүүн',
+        'none'  => 'Одоо байгаа бүтээгдэхүүнд өөрчлөлт алга',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Файлын мөр',
         'reasons' => 'Шалтгаанууд',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column тодорхойгүй утга агуулж байна.',
         'unknown_category'       => 'Ангилал байхгүй: :value.',
         'unknown_option'         => ':column-д :value нэртэй сонголт алга.',
+        'value_changes'          => ':column :value-аас өөрчлөгдөнө',
         'value_in_catalog'       => ':column-ийн утга өөр бүтээгдэхүүнд аль хэдийн хамаарч байна: :value.',
         'value_invalid'          => ':column зөвшөөрөгдөөгүй утга агуулж байна: :value',
         'variants_alike'         => 'Хоёр хувилбарын :column ижил байна.',

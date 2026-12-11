@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'अज्ञात विकल्प खाली छोड़ें',
         'download'          => 'समस्याएँ डाउनलोड करें',
     ],
+    'changes' => [
+        'title' => 'मौजूदा उत्पादों में बदलाव',
+        'count' => ':count उत्पाद',
+        'none'  => 'मौजूदा उत्पादों में कोई बदलाव नहीं',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'फ़ाइल की पंक्ति',
         'reasons' => 'कारण',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column में अस्पष्ट मान है।',
         'unknown_category'       => 'श्रेणी मौजूद नहीं है: :value।',
         'unknown_option'         => ':column में :value नाम का कोई विकल्प नहीं है।',
+        'value_changes'          => ':column :value से बदलेगा',
         'value_in_catalog'       => ':column का मान पहले से किसी दूसरे उत्पाद का है: :value.',
         'value_invalid'          => ':column में ऐसा मान है जो अनुमत नहीं है: :value',
         'variants_alike'         => 'दो वेरिएंट का :column एक जैसा है।',

@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Ostavi nepoznate opcije praznima',
         'download'          => 'Preuzmi probleme',
     ],
+    'changes' => [
+        'title' => 'Promjene postojećih proizvoda',
+        'count' => 'Proizvoda: :count',
+        'none'  => 'Nema promjena postojećih proizvoda',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Redak datoteke',
         'reasons' => 'Razlozi',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column sadrži nejasnu vrijednost.',
         'unknown_category'       => 'Kategorija ne postoji: :value.',
         'unknown_option'         => ':column nema opciju naziva :value.',
+        'value_changes'          => ':column se mijenja s :value',
         'value_in_catalog'       => 'Vrijednost u :column već pripada drugom proizvodu: :value.',
         'value_invalid'          => ':column sadrži vrijednost koja nije dopuštena: :value',
         'variants_alike'         => 'Dvije varijante imaju isti :column.',

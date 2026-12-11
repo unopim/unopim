@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'La ukjente alternativer stå tomme',
         'download'          => 'Last ned problemer',
     ],
+    'changes' => [
+        'title' => 'Endringer i eksisterende produkter',
+        'count' => ':count produkter',
+        'none'  => 'Ingen endringer i eksisterende produkter',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Filrad',
         'reasons' => 'Årsaker',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column inneholder en uklar verdi.',
         'unknown_category'       => 'Kategorien finnes ikke: :value.',
         'unknown_option'         => ':column har ikke noe alternativ som heter :value.',
+        'value_changes'          => ':column endres fra :value',
         'value_in_catalog'       => 'Verdien i :column tilhører allerede et annet produkt: :value.',
         'value_invalid'          => ':column inneholder en verdi som ikke er tillatt: :value',
         'variants_alike'         => 'To varianter har samme :column.',

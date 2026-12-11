@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Оставлять неизвестные варианты пустыми',
         'download'          => 'Скачать список проблем',
     ],
+    'changes' => [
+        'title' => 'Изменения существующих товаров',
+        'count' => 'Товаров: :count',
+        'none'  => 'Нет изменений существующих товаров',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Строка файла',
         'reasons' => 'Причины',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => 'В столбце :column неясное значение.',
         'unknown_category'       => 'Категория не существует: :value.',
         'unknown_option'         => 'В столбце :column нет варианта с названием :value.',
+        'value_changes'          => ':column меняется с :value',
         'value_in_catalog'       => 'Значение :column уже принадлежит другому товару: :value.',
         'value_invalid'          => 'В столбце :column недопустимое значение: :value',
         'variants_alike'         => 'У двух вариантов совпадает :column.',

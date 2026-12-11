@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Catalog\Targets;
+use Webkul\SmartImport\Checks\ChangeCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 
@@ -20,6 +21,11 @@ class RunPresenter
     protected const array MAPPING_PROBLEMS = ['axis_missing', 'axis_unusable', 'children_unknown', 'column_missing', 'contradiction', 'not_in_family', 'no_variants', 'type_differs', 'wrong_level'];
 
     protected const array CATALOG_PROBLEMS = ['currency_differs', 'family_unknown', 'parent_missing', 'related_unknown', 'several_options', 'unknown_category', 'unknown_option'];
+
+    /**
+     * Notes of values an import writes over, shown apart from the problems.
+     */
+    public const array CHANGE_PROBLEMS = [ChangeCheck::CODE];
 
     public function __construct(protected Targets $targets) {}
 
@@ -71,9 +77,12 @@ class RunPresenter
     {
         [$code, $currency] = array_pad(explode(' (', (string) ($problem['column'] ?? ''), 2), 2, null);
 
-        $text = trans('smart-import::app.problems.'.$problem['code'], [
+        $isChange = $problem['code'] === ChangeCheck::CODE && isset($problem['new']);
+
+        $text = trans($isChange ? 'smart-import::app.changes.row' : 'smart-import::app.problems.'.$problem['code'], [
             'column' => isset($labels[$code]) ? $labels[$code].($currency === null ? '' : " ({$currency}") : $problem['column'] ?? '',
             'value'  => $problem['value'] ?? '',
+            'new'    => $problem['new'] ?? '',
         ]);
 
         return isset($problem['value']) ? $text : (string) preg_replace('/[\s:：]+[.。]?$/u', '.', $text);
@@ -100,7 +109,39 @@ class RunPresenter
                 'mappable'     => $problem['code'] === 'required_missing' && ! $this->isMapped($run, (string) $problem['column']),
                 'advice'       => $this->advice($problem),
             ];
-        }, $run->totals['problems'] ?? []);
+        }, array_values(array_filter($run->totals['problems'] ?? [], fn (array $problem): bool => ! in_array($problem['code'], self::CHANGE_PROBLEMS, true))));
+    }
+
+    /**
+     * Fields the run changes on existing products, with how many products each, most changed first.
+     *
+     * @return list<array{column: string, label: string, count: int}>
+     */
+    public function changes(SmartImportRun $run): array
+    {
+        $counts = [];
+
+        foreach ($run->totals['problems'] ?? [] as $problem) {
+            if (in_array($problem['code'], self::CHANGE_PROBLEMS, true)) {
+                $code = explode(' (', (string) ($problem['column'] ?? ''), 2)[0];
+
+                $counts[$code] = ($counts[$code] ?? 0) + (int) $problem['rows'];
+            }
+        }
+
+        if ($counts === []) {
+            return [];
+        }
+
+        arsort($counts);
+
+        $labels = $this->labels($run);
+
+        return array_map(fn (int|string $code, int $count): array => [
+            'column' => (string) $code,
+            'label'  => $labels[$code] ?? (string) $code,
+            'count'  => $count,
+        ], array_keys($counts), $counts);
     }
 
     /**

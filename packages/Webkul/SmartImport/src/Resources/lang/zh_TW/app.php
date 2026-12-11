@@ -127,6 +127,12 @@ return [
         'leave-empty'       => '將未知選項留空',
         'download'          => '下載問題清單',
     ],
+    'changes' => [
+        'title' => '對現有產品的變更',
+        'count' => ':count 個產品',
+        'none'  => '現有產品沒有變更',
+        'row'   => ':column：:value → :new',
+    ],
     'report' => [
         'row'     => '檔案列',
         'reasons' => '原因',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column 包含不明確的值。',
         'unknown_category'       => '分類不存在：:value。',
         'unknown_option'         => ':column 沒有名為 :value 的選項。',
+        'value_changes'          => ':column 將從 :value 變更',
         'value_in_catalog'       => ':column 的值已屬於另一個產品：:value。',
         'value_invalid'          => ':column 包含不允許的值：:value',
         'variants_alike'         => '兩個變體的 :column 相同。',

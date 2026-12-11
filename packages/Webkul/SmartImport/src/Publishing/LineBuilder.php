@@ -337,9 +337,33 @@ class LineBuilder
     }
 
     /**
+     * Values the row's product holds now in one channel and locale, in the columns of an import line.
+     *
      * @return array<string, string>
      */
-    protected function currentColumns(string $type, string $code, mixed $value): array
+    public function currentLine(CheckContext $context, SmartImportRow $row, string $channel, string $locale): array
+    {
+        $product = $context->product($row->sku);
+
+        if (! $product) {
+            return [];
+        }
+
+        $line = [];
+
+        foreach ($this->catalog->traits($context->family($row)) as $code => ['type' => $type, 'attribute' => $attribute]) {
+            $line += $this->currentColumns($type, $code, $attribute->getValueFromProductValues($product->values ?? [], $channel, $locale));
+        }
+
+        return $line;
+    }
+
+    /**
+     * A stored value in the columns of an import line.
+     *
+     * @return array<string, string>
+     */
+    public function currentColumns(string $type, string $code, mixed $value): array
     {
         if ($value === null || $value === '' || $value === []) {
             return [];

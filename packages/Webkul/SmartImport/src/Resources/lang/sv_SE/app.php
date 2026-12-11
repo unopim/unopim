@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Lämna okända alternativ tomma',
         'download'          => 'Ladda ned problem',
     ],
+    'changes' => [
+        'title' => 'Ändringar av befintliga produkter',
+        'count' => ':count produkter',
+        'none'  => 'Inga ändringar av befintliga produkter',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Filrad',
         'reasons' => 'Orsaker',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column innehåller ett värde som inte är tydligt.',
         'unknown_category'       => 'Kategorin finns inte: :value.',
         'unknown_option'         => ':column har inget alternativ som heter :value.',
+        'value_changes'          => ':column ändras från :value',
         'value_in_catalog'       => 'Värdet i :column tillhör redan en annan produkt: :value.',
         'value_invalid'          => ':column innehåller ett värde som inte är tillåtet: :value',
         'variants_alike'         => 'Två varianter har samma :column.',

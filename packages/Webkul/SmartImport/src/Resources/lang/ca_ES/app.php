@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Deixa buides les opcions desconegudes',
         'download'          => 'Baixa els problemes',
     ],
+    'changes' => [
+        'title' => 'Canvis en productes existents',
+        'count' => ':count productes',
+        'none'  => 'Cap canvi en productes existents',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Fila del fitxer',
         'reasons' => 'Motius',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column conté un valor que no és clar.',
         'unknown_category'       => 'La categoria no existeix: :value.',
         'unknown_option'         => ':column no té cap opció anomenada :value.',
+        'value_changes'          => ':column canvia de :value',
         'value_in_catalog'       => 'El valor de :column ja pertany a un altre producte: :value.',
         'value_invalid'          => ':column conté un valor que no és permès: :value',
         'variants_alike'         => 'Dues variants tenen el mateix :column.',

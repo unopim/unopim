@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'ترك الخيارات غير المعروفة فارغة',
         'download'          => 'تنزيل المشكلات',
     ],
+    'changes' => [
+        'title' => 'تغييرات على المنتجات الحالية',
+        'count' => ':count منتجات',
+        'none'  => 'لا توجد تغييرات على المنتجات الحالية',
+        'row'   => ':column: :value ← :new',
+    ],
     'report' => [
         'row'     => 'صف الملف',
         'reasons' => 'الأسباب',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column يحتوي على قيمة غير واضحة.',
         'unknown_category'       => 'الفئة غير موجودة: :value.',
         'unknown_option'         => ':column لا يحتوي على خيار باسم :value.',
+        'value_changes'          => ':column سيتغير من :value',
         'value_in_catalog'       => 'قيمة :column مستخدمة بالفعل لمنتج آخر: :value.',
         'value_invalid'          => ':column يحتوي على قيمة غير مسموح بها: :value',
         'variants_alike'         => 'لدى متغيرين نفس :column.',

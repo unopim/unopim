@@ -12,6 +12,7 @@ use Webkul\SmartImport\Analysis\TableRows;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\FieldNormaliser;
 use Webkul\SmartImport\Catalog\Gtin;
+use Webkul\SmartImport\Checks\ChangeCheck;
 use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Enums\RowStatus;
@@ -446,6 +447,8 @@ class RunChecker
     }
 
     /**
+     * Changes to existing products are kept apart from the cap on listed problems, so they never crowd problems out.
+     *
      * @return array<string, mixed>
      */
     public function totals(SmartImportRun $run): array
@@ -482,6 +485,10 @@ class RunChecker
         $count = fn (array $where): int => $run->rows()->where($where)->count();
         $real = ['generated' => false];
 
+        [$changes, $listed] = collect($problems)
+            ->reject(fn (int $rows, string $key): bool => in_array(json_decode($key, true)[0], self::DERIVED_PROBLEMS, true))
+            ->partition(fn (int $rows, string $key): bool => json_decode($key, true)[0] === ChangeCheck::CODE);
+
         return [
             'rows'      => $count($real),
             'ready'     => $count([...$real, 'status' => RowStatus::Ready->value]),
@@ -493,7 +500,7 @@ class RunChecker
             'new'       => $count([...$real, 'status' => RowStatus::Ready->value, 'is_update' => false]),
             'update'    => $count([...$real, 'status' => RowStatus::Ready->value, 'is_update' => true]),
             'generated' => $count(['generated' => true, 'status' => RowStatus::Ready->value]),
-            'problems'  => collect($problems)->reject(fn (int $rows, string $key): bool => in_array(json_decode($key, true)[0], self::DERIVED_PROBLEMS, true))->take(100)->map(function (int $rows, string $key) use ($examples): array {
+            'problems'  => $listed->take(100)->union($changes)->map(function (int $rows, string $key) use ($examples): array {
                 [$code, $column, $level, $value] = json_decode($key, true);
 
                 return [...compact('code', 'column', 'level', 'value', 'rows'), 'examples' => array_values(array_unique($examples[$key]))];

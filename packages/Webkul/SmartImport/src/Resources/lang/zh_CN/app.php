@@ -127,6 +127,12 @@ return [
         'leave-empty'       => '将未知选项留空',
         'download'          => '下载问题列表',
     ],
+    'changes' => [
+        'title' => '对现有产品的更改',
+        'count' => ':count 个产品',
+        'none'  => '现有产品没有更改',
+        'row'   => ':column：:value → :new',
+    ],
     'report' => [
         'row'     => '文件行',
         'reasons' => '原因',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column 包含不明确的值。',
         'unknown_category'       => '分类不存在：:value。',
         'unknown_option'         => ':column 没有名为 :value 的选项。',
+        'value_changes'          => ':column 将从 :value 更改',
         'value_in_catalog'       => ':column 的值已属于另一个产品：:value。',
         'value_invalid'          => ':column 包含不允许的值：:value',
         'variants_alike'         => '两个变体的 :column 相同。',

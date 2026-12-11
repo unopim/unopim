@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Pozostaw nieznane opcje puste',
         'download'          => 'Pobierz problemy',
     ],
+    'changes' => [
+        'title' => 'Zmiany w istniejących produktach',
+        'count' => 'Produkty: :count',
+        'none'  => 'Brak zmian w istniejących produktach',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Wiersz pliku',
         'reasons' => 'Przyczyny',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => 'Kolumna :column zawiera niejasną wartość.',
         'unknown_category'       => 'Kategoria nie istnieje: :value.',
         'unknown_option'         => 'Kolumna :column nie ma opcji o nazwie :value.',
+        'value_changes'          => ':column zmienia się z :value',
         'value_in_catalog'       => 'Wartość :column należy już do innego produktu: :value.',
         'value_invalid'          => 'Kolumna :column zawiera niedozwoloną wartość: :value',
         'variants_alike'         => 'Dwa warianty mają taką samą wartość w kolumnie :column.',

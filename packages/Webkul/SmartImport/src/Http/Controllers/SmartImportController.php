@@ -76,13 +76,14 @@ class SmartImportController extends Controller
         $this->allow('data_transfer.smart_imports');
 
         $run = $this->find($id);
-        $tabs = $this->tabs($run);
         $problems = $presenter->problems($run);
+        $changes = $presenter->changes($run);
+        $tabs = $this->tabs($run, count($problems));
 
         $start = match (true) {
-            $run->state !== RunState::Ready => 'columns',
-            $problems !== []                => 'problems',
-            default                         => 'products',
+            $run->state !== RunState::Ready      => 'columns',
+            $problems !== [] || $changes !== []  => 'problems',
+            default                              => 'products',
         };
 
         $tab = array_find(array_keys($tabs), fn (string $tab): bool => request()->has($tab))
@@ -93,6 +94,7 @@ class SmartImportController extends Controller
             'tab'      => $tab,
             'tabs'     => array_map(fn (string $key, string $label): array => ['key' => $key, 'label' => $label, 'url' => "?{$key}"], array_keys($tabs), $tabs),
             'problems' => $problems,
+            'changes'  => $changes,
             'sources'  => $tab === 'problems' ? $presenter->sources($run) : [],
             'answers'  => $tab === 'problems' ? $presenter->answers($run) : [],
             ...$tab === 'columns' ? $this->mappingData($run, $presenter) : [],
@@ -402,7 +404,7 @@ class SmartImportController extends Controller
      *
      * @return array<string, string>
      */
-    protected function tabs(SmartImportRun $run): array
+    protected function tabs(SmartImportRun $run, int $problems): array
     {
         $isChecked = isset($run->totals['rows']) && ! $run->state->isBusy() && $run->state !== RunState::NeedsReview;
 
@@ -411,7 +413,7 @@ class SmartImportController extends Controller
                 ? trans('smart-import::app.tabs.columns')
                 : null,
             'problems' => $isChecked && $run->isEditable()
-                ? trans('smart-import::app.tabs.problems', ['count' => count($run->totals['problems'] ?? [])])
+                ? trans('smart-import::app.tabs.problems', ['count' => $problems])
                 : null,
             'products' => $isChecked
                 ? trans('smart-import::app.tabs.products', ['count' => $run->rows()->count()])

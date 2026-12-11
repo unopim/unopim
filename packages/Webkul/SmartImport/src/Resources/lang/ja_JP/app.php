@@ -127,6 +127,12 @@ return [
         'leave-empty'       => '不明なオプションは空のままにする',
         'download'          => '問題をダウンロード',
     ],
+    'changes' => [
+        'title' => '既存商品の変更',
+        'count' => ':count 件の商品',
+        'none'  => '既存商品の変更はありません',
+        'row'   => ':column：:value → :new',
+    ],
     'report' => [
         'row'     => 'ファイルの行',
         'reasons' => '理由',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column に不明確な値があります。',
         'unknown_category'       => 'カテゴリが存在しません: :value。',
         'unknown_option'         => ':column に :value というオプションはありません。',
+        'value_changes'          => ':column が :value から変わります',
         'value_in_catalog'       => ':column の値はすでに別の商品で使われています: :value',
         'value_invalid'          => ':column に許可されていない値があります: :value',
         'variants_alike'         => '2つのバリエーションの :column が同じです。',

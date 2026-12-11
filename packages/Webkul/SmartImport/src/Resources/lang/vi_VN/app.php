@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Để trống các tùy chọn không xác định',
         'download'          => 'Tải xuống các vấn đề',
     ],
+    'changes' => [
+        'title' => 'Thay đổi trên sản phẩm hiện có',
+        'count' => ':count sản phẩm',
+        'none'  => 'Không có thay đổi trên sản phẩm hiện có',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Hàng trong tệp',
         'reasons' => 'Lý do',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column chứa giá trị không rõ ràng.',
         'unknown_category'       => 'Danh mục không tồn tại: :value.',
         'unknown_option'         => ':column không có tùy chọn nào tên :value.',
+        'value_changes'          => ':column thay đổi từ :value',
         'value_in_catalog'       => 'Giá trị của :column đã thuộc về một sản phẩm khác: :value.',
         'value_invalid'          => ':column chứa giá trị không được phép: :value',
         'variants_alike'         => 'Hai biến thể có cùng :column.',

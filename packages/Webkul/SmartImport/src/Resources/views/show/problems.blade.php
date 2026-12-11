@@ -113,6 +113,34 @@
                 </div>
             @endforeach
 
+            @if ($changes !== [] || ($run->totals['update'] ?? 0))
+                <div class="p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
+                    <p class="text-base text-gray-800 dark:text-white font-semibold mb-4">
+                        @lang('smart-import::app.changes.title')
+                    </p>
+
+                    @if ($changes === [])
+                        <p class="text-sm text-gray-600 dark:text-gray-300">
+                            @lang('smart-import::app.changes.none')
+                        </p>
+                    @else
+                        <div class="overflow-x-auto">
+                            <x-admin::table>
+                                <x-admin::table.tbody>
+                                    @foreach ($changes as $change)
+                                        <x-admin::table.tbody.tr>
+                                            <x-admin::table.td v-pre>{{ $change['label'] }}</x-admin::table.td>
+
+                                            <x-admin::table.td>@lang('smart-import::app.changes.count', ['count' => $change['count']])</x-admin::table.td>
+                                        </x-admin::table.tbody.tr>
+                                    @endforeach
+                                </x-admin::table.tbody>
+                            </x-admin::table>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             @if ($answered !== [])
                 <x-admin::accordion
                     :title="trans('smart-import::app.review.answers')"

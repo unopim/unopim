@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Leave unknown options empty',
         'download'          => 'Download problems',
     ],
+    'changes' => [
+        'title' => 'Changes to existing products',
+        'count' => ':count products',
+        'none'  => 'No existing product changes',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'File row',
         'reasons' => 'Reasons',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column holds a value that is not clear.',
         'unknown_category'       => 'The category does not exist: :value.',
         'unknown_option'         => ':column has no option named :value.',
+        'value_changes'          => ':column changes from :value',
         'value_in_catalog'       => 'The :column value already belongs to another product: :value.',
         'value_invalid'          => ':column holds a value that is not allowed: :value',
         'variants_alike'         => 'Two variants have the same :column.',

@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Lasă goale opțiunile necunoscute',
         'download'          => 'Descarcă problemele',
     ],
+    'changes' => [
+        'title' => 'Modificări la produsele existente',
+        'count' => ':count produse',
+        'none'  => 'Nicio modificare la produsele existente',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Rând în fișier',
         'reasons' => 'Motive',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => ':column conține o valoare neclară.',
         'unknown_category'       => 'Categoria nu există: :value.',
         'unknown_option'         => ':column nu are nicio opțiune numită :value.',
+        'value_changes'          => ':column se schimbă din :value',
         'value_in_catalog'       => 'Valoarea din :column aparține deja altui produs: :value.',
         'value_invalid'          => ':column conține o valoare nepermisă: :value',
         'variants_alike'         => 'Două variante au același :column.',

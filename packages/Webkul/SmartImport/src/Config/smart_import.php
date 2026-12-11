@@ -1,6 +1,7 @@
 <?php
 
 use Webkul\SmartImport\Checks\AssociationCheck;
+use Webkul\SmartImport\Checks\ChangeCheck;
 use Webkul\SmartImport\Checks\GtinCheck;
 use Webkul\SmartImport\Checks\MediaCheck;
 use Webkul\SmartImport\Checks\PriceCheck;
@@ -65,6 +66,7 @@ return [
         'price'        => PriceCheck::class,
         'associations' => AssociationCheck::class,
         'media'        => MediaCheck::class,
+        'changes'      => ChangeCheck::class,
     ],
 
     'sources' => [

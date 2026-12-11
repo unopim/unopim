@@ -127,6 +127,12 @@ return [
         'leave-empty'       => 'Iwanang walang laman ang mga hindi kilalang opsyon',
         'download'          => 'I-download ang mga problema',
     ],
+    'changes' => [
+        'title' => 'Mga pagbabago sa mga kasalukuyang produkto',
+        'count' => ':count na produkto',
+        'none'  => 'Walang pagbabago sa mga kasalukuyang produkto',
+        'row'   => ':column: :value → :new',
+    ],
     'report' => [
         'row'     => 'Row sa file',
         'reasons' => 'Mga dahilan',
@@ -220,6 +226,7 @@ return [
         'unclear_value'          => 'May halaga ang :column na hindi malinaw.',
         'unknown_category'       => 'Hindi umiiral ang kategorya: :value.',
         'unknown_option'         => 'Walang opsyon na pinangalanang :value ang :column.',
+        'value_changes'          => 'Magbabago ang :column mula sa :value',
         'value_in_catalog'       => 'Ang value ng :column ay pag-aari na ng ibang produkto: :value.',
         'value_invalid'          => 'May halaga ang :column na hindi pinapayagan: :value',
         'variants_alike'         => 'Magkapareho ang :column ng dalawang variant.',

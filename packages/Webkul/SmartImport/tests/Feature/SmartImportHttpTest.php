@@ -553,3 +553,21 @@ it('drops the match reason of a column the user remapped', function () {
 
     expect($run->fresh()->analysis['matches'])->toBe(['Item Code' => 'synonym', 'Description' => 'name']);
 });
+
+it('shows what a run changes on existing products apart from its problems', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $change = ['code' => 'value_changes', 'column' => 'name', 'level' => 'note'];
+
+    $run = smartImportRun($admin, ['totals' => ['rows' => 2, 'ready' => 2, 'update' => 2, 'problems' => [[...$change, 'value' => null, 'rows' => 2, 'examples' => ['A-1', 'A-2']]]]]);
+    $run->rows()->create(['number' => 2, 'sku' => 'A-1', 'is_update' => true, 'status' => RowStatus::Ready->value, 'fields' => [['to' => 'name', 'value' => 'Fresh shirt']], 'problems' => [[...$change, 'value' => 'Curated shirt', 'new' => 'Fresh shirt']]]);
+
+    $this->get(route('admin.smart_imports.show', $run->id))->assertOk()
+        ->assertSee(trans('smart-import::app.changes.title'))
+        ->assertSee(trans('smart-import::app.changes.count', ['count' => 2]))
+        ->assertDontSee(trans('smart-import::app.review.warn-title'))
+        ->assertSee(trans('smart-import::app.tabs.problems', ['count' => 0]));
+
+    expect(json_encode($this->getJson(route('admin.smart_imports.rows', $run->id))->assertOk()->json('records.0.reasons')))
+        ->toContain('Curated shirt')
+        ->toContain('Fresh shirt');
+});
