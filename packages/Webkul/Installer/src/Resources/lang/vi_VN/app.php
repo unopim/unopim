@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count bản ghi đã nhận phiên bản lịch sử đầu tiên.',
+        'demo-data' => 'Đang ghi phiên bản lịch sử đầu tiên của dữ liệu demo...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Nâng cấp UnoPim',
         'complete'              => 'Nâng cấp hoàn tất. Ứng dụng đã hoạt động trở lại.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Quá trình nâng cấp chưa hoàn tất. Ứng dụng đang ở chế độ bảo trì.',
             'body'    => 'Để quay lui: khôi phục bản sao lưu cơ sở dữ liệu, trỏ máy chủ web về thư mục phiên bản trước, rồi chạy «php artisan up» tại đó.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Chưa ghi được phiên bản lịch sử đầu tiên của các bản ghi hiện có (:error). Tab Lịch sử sẽ trống cho đến khi bạn chạy lệnh này sau khi trang hoạt động trở lại:',
         ],
 
         'reindex'               => [

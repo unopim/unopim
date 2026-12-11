@@ -14,11 +14,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
+use Webkul\User\Models\AdminProxy;
 
 class InstallerController extends Controller
 {
@@ -129,9 +131,7 @@ class InstallerController extends Controller
             abort(403);
         }
 
-        if ($existing === null) {
-            return;
-        }
+        abort_if($existing === null, 403);
 
         $createdAt = isset($existing->created_at)
             ? strtotime((string) $existing->created_at)
@@ -427,6 +427,8 @@ class InstallerController extends Controller
                     'status'       => 1,
                 ]
             );
+
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
         } catch (\Throwable $th) {
             report($th);
 
@@ -447,11 +449,17 @@ class InstallerController extends Controller
      *
      * Invoked from the UI installer when the operator opts into sample
      * data on the create-admin step. Returns 200 with `success: true`
-     * on success, 500 with the seeder error message otherwise.
+     * on success, 500 with the seeder error message otherwise. Requires the
+     * same proof of an unfinished install as the admin step, because the demo
+     * seeders create admins with a published password.
      */
     public function seedSampleData(DemoDataInstaller $installer): JsonResponse
     {
         $this->abortIfInstalled();
+
+        abort_unless($this->databaseManager->canConfirmNotInstalled(), 403);
+
+        $this->abortUnlessAdminIsFreshlySeeded();
 
         $this->reloadDatabaseConfigFromEnv();
 
@@ -760,6 +768,8 @@ class InstallerController extends Controller
                 'status'       => 1,
             ]
         );
+
+        resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
     }
 
     /**

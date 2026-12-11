@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count înregistrare/înregistrări au primit prima versiune din istoric.',
+        'demo-data' => 'Se înregistrează prima versiune din istoric a datelor demo...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Actualizare UnoPim',
         'complete'              => 'Actualizare finalizată. Aplicația este din nou online.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Actualizarea nu s-a finalizat. Aplicația este în modul de mentenanță.',
             'body'    => 'Pentru a reveni: restaurați copia de siguranță a bazei de date, îndreptați serverul web înapoi spre directorul versiunii anterioare și rulați acolo «php artisan up».',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Prima versiune din istoric a înregistrărilor existente nu a fost înregistrată (:error). Fila Istoric rămâne goală până când rulați această comandă după ce site-ul revine online:',
         ],
 
         'reindex'               => [
