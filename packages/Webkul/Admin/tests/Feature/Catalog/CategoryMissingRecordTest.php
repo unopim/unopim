@@ -10,6 +10,9 @@ beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
+/**
+ * Create a category, delete it and return its id.
+ */
 function deletedCategoryId(): int
 {
     $category = Category::factory()->create();
