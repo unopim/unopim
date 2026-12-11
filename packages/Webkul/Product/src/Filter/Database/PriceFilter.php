@@ -44,12 +44,9 @@ class PriceFilter extends AbstractDatabaseAttributeFilter
 
         $attributePath = $this->getScopedAttributePath($attribute, $locale, $channel);
 
-        // Add currency to the attribute path to access the filtered price value like USD, EUR
-        $attributePath[] = $value[0];
-
         $grammar = DB::rawQueryGrammar();
 
-        $searchPath = $this->attributeValueExpression($attributePath, $options);
+        $searchPath = $this->attributeValueKeyExpression($attributePath, $value[0], $options);
 
         match ($operator) {
             FilterOperators::IN => $this->queryBuilder->whereRaw(

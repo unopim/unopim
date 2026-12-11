@@ -18,6 +18,8 @@ abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
         'gte' => '>=',
     ];
 
+    private const PRODUCT_CHAIN_TABLES = ['products', 'parent_products', 'grandparent_products'];
+
     /**
      * A database filter always works against a database query builder; the
      * inherited guard would instead demand an ElasticSearchQuery whenever the
@@ -58,7 +60,7 @@ abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
 
         $expressions = array_map(
             fn (string $table): string => $grammar->jsonExtract(DB::getTablePrefix().$table.'.values', ...$attributePath),
-            ['products', 'parent_products', 'grandparent_products'],
+            self::PRODUCT_CHAIN_TABLES,
         );
 
         if ($attribute?->canHoldTemplate() && $this->joinRenderedTemplateValues($this->queryBuilder, $options['channel'] ?? null, $options['locale'] ?? null)) {
@@ -66,6 +68,31 @@ abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
         }
 
         return $grammar->coalesce($expressions);
+    }
+
+    /**
+     * Build the SQL expression of one key of an attribute's value object, read from the nearest product in the chain that holds the attribute, as VariantValueResolver merges it.
+     */
+    protected function attributeValueKeyExpression(array $attributePath, string $key, array $options = []): string
+    {
+        $grammar = DB::rawQueryGrammar();
+
+        if (isset($options['search_table_path'])) {
+            return $grammar->jsonExtract($options['search_table_path'], ...[...$attributePath, $key]);
+        }
+
+        $this->joinProductAncestors();
+
+        $branches = array_map(
+            fn (string $table): string => sprintf(
+                'WHEN %s IS NOT NULL THEN %s',
+                $grammar->jsonExtract(DB::getTablePrefix().$table.'.values', ...$attributePath),
+                $grammar->jsonExtract(DB::getTablePrefix().$table.'.values', ...[...$attributePath, $key]),
+            ),
+            self::PRODUCT_CHAIN_TABLES,
+        );
+
+        return 'CASE '.implode(' ', $branches).' END';
     }
 
     /**

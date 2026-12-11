@@ -50,7 +50,7 @@ class MeasurementFilter extends AbstractDatabaseAttributeFilter
 
         $scopedPath = $this->getScopedAttributePath($attribute, $locale, $channel);
 
-        $basePath = $this->attributeValueExpression([...$scopedPath, 'base_data'], $options);
+        $basePath = $this->attributeValueKeyExpression($scopedPath, 'base_data', $options);
 
         if ($operator === FilterOperators::IS_EMPTY) {
             $this->queryBuilder->whereRaw("$basePath IS NULL");
@@ -70,7 +70,7 @@ class MeasurementFilter extends AbstractDatabaseAttributeFilter
             return $this;
         }
 
-        $unitPath = $this->attributeValueExpression([...$scopedPath, 'unit'], $options);
+        $unitPath = $this->attributeValueKeyExpression($scopedPath, 'unit', $options);
 
         $baseColumn = "CAST($basePath AS DECIMAL(20,6))";
 
