@@ -7,8 +7,11 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Webkul\SmartImport\Analysis\TableDetector;
 use Webkul\SmartImport\Analysis\TableRows;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
+use Webkul\SmartImport\Readers\CellFormats;
 use Webkul\SmartImport\Readers\ReaderFactory;
+use Webkul\SmartImport\Readers\WorkbookGuard;
 use Webkul\SmartImport\Readers\XlsReader;
+use Webkul\SmartImport\Readers\XlsxReader;
 
 function smartImportTable(string $path): array
 {
@@ -489,4 +492,41 @@ it('counts the columns an OpenDocument sheet declares, which the library keeps o
     config(['smart_import.limits.memory_cells' => 5000]);
 
     expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('measures a workbook once however often its slices open it', function () {
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $guard = Mockery::mock(WorkbookGuard::class)->makePartial();
+    $guard->shouldReceive('fits')->once()->andReturnTrue();
+
+    app()->instance(WorkbookGuard::class, $guard);
+
+    resolve(XlsxReader::class)->open($path);
+    resolve(XlsxReader::class)->open($path);
+});
+
+it('reads the styles and sheet list of a workbook once for all its sheets', function () {
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku'], ['007']]);
+        $book->getActiveSheet()->getStyle('A2')->getNumberFormat()->setFormatCode('000');
+        $book->createSheet()->setTitle('Second')->fromArray([['sku'], ['008']]);
+    });
+
+    $formats = new class extends CellFormats
+    {
+        public int $reads = 0;
+
+        protected function parts(string $path): array
+        {
+            $this->reads++;
+
+            return parent::parts($path);
+        }
+    };
+
+    iterator_to_array($formats->rows($path, 'Worksheet'));
+    iterator_to_array($formats->rows($path, 'Second'));
+
+    expect($formats->reads)->toBe(1);
 });

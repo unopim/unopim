@@ -10,22 +10,19 @@ class CellFormats
     public const string PERCENT = '%';
 
     /**
+     * @var array<string, array{styles: array<int, string>, entries: array<string, string>}>
+     */
+    protected array $parts = [];
+
+    /**
      * Stream the rows holding such cells: by row number, the format of each cell by column index.
      *
      * @return \Generator<int, array<int, string>>
      */
     public function rows(string $path, string $sheet): \Generator
     {
-        $zip = new \ZipArchive;
-
-        if ($zip->open($path, \ZipArchive::RDONLY) !== true) {
-            return;
-        }
-
-        $styles = $this->styles($zip);
-        $entry = $styles === [] ? null : $this->entry($zip, $sheet);
-
-        $zip->close();
+        ['styles' => $styles, 'entries' => $entries] = $this->parts[$path] ??= $this->parts($path);
+        $entry = $styles === [] ? null : $entries[$sheet] ?? null;
 
         $xml = new \XMLReader;
 
@@ -119,11 +116,25 @@ class CellFormats
         return $styles;
     }
 
-    protected function entry(\ZipArchive $zip, string $sheet): ?string
+    /**
+     * The styles and the part of every sheet, read once per file however many sheets are walked.
+     *
+     * @return array{styles: array<int, string>, entries: array<string, string>}
+     */
+    protected function parts(string $path): array
     {
-        $part = array_column(XmlPart::sheets($zip) ?? [], 'part', 'name')[$sheet] ?? '';
+        $zip = new \ZipArchive;
 
-        return $part === '' ? null : $part;
+        if ($zip->open($path, \ZipArchive::RDONLY) !== true) {
+            return ['styles' => [], 'entries' => []];
+        }
+
+        $styles = $this->styles($zip);
+        $entries = $styles === [] ? [] : array_filter(array_column(XmlPart::sheets($zip) ?? [], 'part', 'name'), fn (string $part): bool => $part !== '');
+
+        $zip->close();
+
+        return ['styles' => $styles, 'entries' => $entries];
     }
 
     protected function parse(\ZipArchive $zip, string $entry): ?\SimpleXMLElement

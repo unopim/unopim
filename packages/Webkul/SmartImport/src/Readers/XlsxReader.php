@@ -2,6 +2,7 @@
 
 namespace Webkul\SmartImport\Readers;
 
+use Illuminate\Support\Facades\Cache;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\ErrorCell;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
@@ -16,6 +17,12 @@ use Webkul\SmartImport\Exceptions\UnreadableFileException;
 class XlsxReader implements TableReader
 {
     use NormalisesCells;
+
+    protected const string FITS = 'fits';
+
+    protected const string TOO_LARGE = 'too_large';
+
+    protected const string CORRUPT = 'corrupt';
 
     protected string $path = '';
 
@@ -48,11 +55,13 @@ class XlsxReader implements TableReader
 
     public function open(string $path): static
     {
-        throw_unless(is_file($path) && $this->guard->isArchive($path), UnreadableFileException::corrupt());
+        throw_unless(is_file($path), UnreadableFileException::corrupt());
 
-        throw_unless($this->guard->fits($path), UnreadableFileException::tooMuchData());
+        $verdict = $this->verdict($path);
 
-        throw_unless($this->guard->isSafe($path), UnreadableFileException::corrupt());
+        throw_if($verdict === self::TOO_LARGE, UnreadableFileException::tooMuchData());
+
+        throw_if($verdict === self::CORRUPT, UnreadableFileException::corrupt());
 
         $this->reader?->close();
 
@@ -62,6 +71,28 @@ class XlsxReader implements TableReader
         $this->budget = (int) config('smart_import.limits.stream_cells');
 
         return $this;
+    }
+
+    /**
+     * What the guards make of a file, measured once: the slices of one run open the same unchanged file again and again.
+     */
+    protected function verdict(string $path): string
+    {
+        $key = 'smart_import.workbook.'.sha1(implode('|', [
+            $path,
+            filesize($path),
+            filemtime($path),
+            config('smart_import.limits.workbook_kilobytes'),
+            config('smart_import.limits.merged_ranges'),
+            config('smart_import.limits.sheets'),
+        ]));
+
+        return Cache::remember($key, now()->addDay(), fn (): string => match (true) {
+            ! $this->guard->isArchive($path) => self::CORRUPT,
+            ! $this->guard->fits($path)      => self::TOO_LARGE,
+            ! $this->guard->isSafe($path)    => self::CORRUPT,
+            default                          => self::FITS,
+        });
     }
 
     public function sheets(): array
