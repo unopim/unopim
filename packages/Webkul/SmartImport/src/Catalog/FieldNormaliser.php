@@ -24,9 +24,14 @@ class FieldNormaliser
         protected Gtin $gtin,
     ) {}
 
+    /**
+     * Fields of a family that does not exist are not reported one by one: the missing family is the problem of the row.
+     */
     public function normalise(Recipe $recipe, ConvertedRow $row): ConvertedRow
     {
-        $traits = $this->catalog->traits($this->family($recipe, $row));
+        $family = $this->family($recipe, $row);
+        $isKnownFamily = $this->catalog->family($family) !== null;
+        $traits = $this->catalog->traits($family);
         $fields = [];
         $problems = $row->problems;
 
@@ -40,7 +45,9 @@ class FieldNormaliser
             $trait = $traits[$field['to']] ?? null;
 
             if ($trait === null) {
-                $problems[] = ['code' => 'not_in_family', 'column' => $field['to']];
+                if ($isKnownFamily) {
+                    $problems[] = ['code' => 'not_in_family', 'column' => $field['to']];
+                }
 
                 continue;
             }

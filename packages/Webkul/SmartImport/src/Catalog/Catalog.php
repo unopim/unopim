@@ -90,7 +90,11 @@ class Catalog
 
     public function family(string $code): ?AttributeFamily
     {
-        return $this->families[$code] ??= $this->familyRepository->findOneByField('code', $code);
+        if (! array_key_exists($code, $this->families)) {
+            $this->families[$code] = $this->familyRepository->findOneByField('code', $code);
+        }
+
+        return $this->families[$code];
     }
 
     /**

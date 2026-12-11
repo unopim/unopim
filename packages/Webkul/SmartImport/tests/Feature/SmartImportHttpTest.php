@@ -275,8 +275,18 @@ it('creates the family a file names and then imports its rows', function () {
         'complete' => 1,
     ])->assertOk();
 
+    $problems = $run->fresh()->totals['problems'];
+
     expect($run->fresh()->totals['ready'])->toBe(0)
-        ->and(array_column($run->rows()->first()->problems, 'value', 'code'))->toMatchArray(['family_unknown' => 'zq_gear']);
+        ->and(array_column($run->rows()->first()->problems, 'value', 'code'))->toMatchArray(['family_unknown' => 'zq_gear'])
+        ->and(array_column($problems, 'code'))->toBe(['family_unknown'])
+        ->and($problems[0]['value'])->toBe('zq_gear');
+
+    $this->get(route('admin.smart_imports.show', $run->id).'?problems')
+        ->assertOk()
+        ->assertSee(trans('smart-import::app.problems.family_unknown', ['value' => 'zq_gear']))
+        ->assertSee(trans('smart-import::app.review.advice.catalog'))
+        ->assertDontSee(trans('smart-import::app.review.advice.mapping'));
 
     $this->putJson(route('admin.smart_imports.fixes', $run->id), ['create_families' => true])->assertOk();
 
