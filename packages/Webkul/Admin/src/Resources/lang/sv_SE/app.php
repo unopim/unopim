@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopia-:value',
                     'delete'                  => 'Radera',
                     'edit'                    => 'Redigera',
-                    'copy'                    => 'Kopiera',
+                    'copy'                    => 'Duplicera',
                     'disable'                 => 'Inaktivera',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Ta bort',
                 'save-btn'   => 'Spara produkt',
                 'title'      => 'Redigera produkt',
+
+                'product-level' => [
+                    'simple'    => 'Enkel produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Undermodell',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Kategorier',
                     'root-not-allowed' => 'Rotkategorin kan inte tilldelas en produkt.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Produkten skapades framgångsrikt',
             'delete-failed'                   => 'Fel vid radering av produkt',
             'delete-success'                  => 'Produkten raderades framgångsrikt',
-            'product-copied'                  => 'Produkten kopierades framgångsrikt',
+            'product-copied'                  => 'Produkten har duplicerats',
             'saved-inventory-message'         => 'Produkten sparades framgångsrikt',
             'update-success'                  => 'Produkten uppdaterades framgångsrikt',
             'unique-validation'               => 'Detta värde används redan.',
@@ -916,21 +923,23 @@ return [
                 'right-section'          => 'Inställningar',
                 'left-section'           => 'Allmänt',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori skapad',
-            'delete-category-root' => 'Du kan inte ta bort rotkategorin som är kopplad till en kanal.',
-            'delete-failed'        => 'Misslyckades med att ta bort kategori',
-            'delete-success'       => 'Kategori raderad',
-            'update-success'       => 'Kategori uppdaterad',
-            'can-not-update'       => 'Denna rotkategori är kopplad till en kanal och kan inte ha en föräldrakategori.',
-            'invalid-parent'       => 'Den valda överordnade kategorin är ogiltig. En kategori kan inte vara sin egen förälder eller en ättling till sig själv.',
-            'unique-validation'    => 'Detta värde är redan i användning.',
-            'not-found'            => 'Kategori med kod ":code" hittades inte',
-            'unknown-fields'       => 'Okänt fält för kategori med kod ":fields"',
-            'upload-success'       => 'Kategori fil uppladdad',
-            'upload-failure'       => 'Kategorifilen kunde inte laddas upp.',
-            'create-failure'       => 'Kategorin kunde inte skapas.',
-            'update-failure'       => 'Kategorin kunde inte uppdateras.',
+            'category'               => 'Kategori',
+            'create-success'         => 'Kategori skapad',
+            'delete-category-root'   => 'Du kan inte ta bort rotkategorin som är kopplad till en kanal.',
+            'delete-failed'          => 'Misslyckades med att ta bort kategori',
+            'delete-success'         => 'Kategori raderad',
+            'update-success'         => 'Kategori uppdaterad',
+            'can-not-update'         => 'Denna rotkategori är kopplad till en kanal och kan inte ha en föräldrakategori.',
+            'invalid-parent'         => 'Den valda överordnade kategorin är ogiltig. En kategori kan inte vara sin egen förälder eller en ättling till sig själv.',
+            'unique-validation'      => 'Detta värde är redan i användning.',
+            'not-found'              => 'Kategori med kod ":code" hittades inte',
+            'unknown-fields'         => 'Okänt fält för kategori med kod ":fields"',
+            'locale-specific-fields' => 'Kategorifältet ":fields" är språkspecifikt och måste skickas under "locale_specific".',
+            'common-fields'          => 'Kategorifältet ":fields" är inte språkspecifikt och måste skickas under "common".',
+            'upload-success'         => 'Kategori fil uppladdad',
+            'upload-failure'         => 'Kategorifilen kunde inte laddas upp.',
+            'create-failure'         => 'Kategorin kunde inte skapas.',
+            'update-failure'         => 'Kategorin kunde inte uppdateras.',
         ],
         'category_fields' => [
             'index' => [
@@ -1274,6 +1283,15 @@ return [
                 'variant-levels'                   => 'Variantnivåer',
                 'variants'                         => 'Varianter',
                 'variant-structure'                => 'Variantstruktur',
+                'product-display'                  => [
+                    'title'                => 'Produktvisning',
+                    'title-attribute'      => 'Titelattribut',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Visas som produkttitel på redigeringssidan. Tomt visar SKU.',
+                    'image-attribute'      => 'Huvudbildsattribut',
+                    'first-image'          => 'Första bilden i formuläret',
+                    'image-attribute-info' => 'Visas bredvid produkttiteln. Tomt använder den första bilden i formuläret.',
+                ],
                 'assign-group-btn'                 => 'Tilldela attributgrupp',
                 'assign-group-title'               => 'Tilldela attributgrupp',
                 'back-btn'                         => 'Tillbaka',
@@ -2352,6 +2370,7 @@ return [
             're-generate-secret-key-success' => 'API-sekret-nyckel genererades om framgångsrikt',
             'client-not-found'               => 'Klient hittades inte',
             'oauth-keys-missing'             => 'API-signeringsnycklarna saknas eller måste bytas ut. Kör "php artisan unopim:passport:keys" för att skapa nya.',
+            'secret-shown-once'              => 'Klienthemligheten visas inte igen, så spara den på ett säkert ställe nu.',
         ],
         'prompt' => [
             'index' => [
@@ -2656,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hoppa till huvudinnehåll',
+
             'side-rail' => [
                 'collapse' => 'Fäll ihop panelen',
                 'expand'   => 'Expandera panelen',
@@ -2727,6 +2748,9 @@ return [
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Språk',
+                'scope'               => 'Kanal och språk',
                 'length-of'           => ':length av',
                 'of'                  => 'av',
                 'per-page'            => 'Per Sida',
@@ -2827,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Stäng',
+
             'confirm' => [
                 'agree-btn'    => 'Håller med',
                 'disagree-btn' => 'Oenig',

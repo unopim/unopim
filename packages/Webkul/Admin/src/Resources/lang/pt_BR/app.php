@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => 'copia-:value',
                     'delete'                  => 'Excluir',
                     'edit'                    => 'Editar',
-                    'copy'                    => 'Copiar',
+                    'copy'                    => 'Duplicar',
                     'disable'                 => 'Desativar',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Remover',
                 'save-btn'   => 'Salvar produto',
                 'title'      => 'Editar produto',
+
+                'product-level' => [
+                    'simple'    => 'Produto simples',
+                    'model'     => 'Modelo de produto',
+                    'sub-model' => 'Submodelo',
+                    'variant'   => 'Variante',
+                ],
                 'categories' => [
                     'title'            => 'Categorias',
                     'root-not-allowed' => 'A categoria raiz não pode ser atribuída a um produto.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => 'Produto criado com sucesso',
             'delete-failed'                   => 'Falha ao excluir o produto',
             'delete-success'                  => 'Produto excluído com sucesso',
-            'product-copied'                  => 'Produto copiado com sucesso',
+            'product-copied'                  => 'Produto duplicado com sucesso',
             'saved-inventory-message'         => 'Produto salvo com sucesso',
             'update-success'                  => 'Produto atualizado com sucesso',
             'unique-validation'               => 'Este valor já está em uso.',
@@ -917,21 +924,23 @@ return [
                 'right-section'          => 'Seção de configuração',
                 'left-section'           => 'Seção geral',
             ],
-            'category'             => 'Categoria',
-            'create-success'       => 'Categoria criada com sucesso.',
-            'delete-category-root' => 'Não é possível excluir a categoria raiz associada a um canal.',
-            'delete-failed'        => 'Falha ao excluir a categoria',
-            'delete-success'       => 'Categoria excluída com sucesso.',
-            'update-success'       => 'Categoria atualizada com sucesso.',
-            'can-not-update'       => 'Esta categoria raiz está associada a um canal e não pode ter uma categoria pai.',
-            'invalid-parent'       => 'A categoria pai selecionada é inválida. Uma categoria não pode ser seu próprio pai ou um descendente de si mesma.',
-            'unique-validation'    => 'Este valor já está em uso.',
-            'not-found'            => 'Categoria com código ":code" não encontrada',
-            'unknown-fields'       => 'Campo de categoria com código ":fields" não encontrado',
-            'upload-success'       => 'Arquivo de categoria enviado com sucesso.',
-            'upload-failure'       => 'Não foi possível enviar o arquivo da categoria.',
-            'create-failure'       => 'Categoria não pôde ser criada.',
-            'update-failure'       => 'Categoria não pôde ser atualizada.',
+            'category'               => 'Categoria',
+            'create-success'         => 'Categoria criada com sucesso.',
+            'delete-category-root'   => 'Não é possível excluir a categoria raiz associada a um canal.',
+            'delete-failed'          => 'Falha ao excluir a categoria',
+            'delete-success'         => 'Categoria excluída com sucesso.',
+            'update-success'         => 'Categoria atualizada com sucesso.',
+            'can-not-update'         => 'Esta categoria raiz está associada a um canal e não pode ter uma categoria pai.',
+            'invalid-parent'         => 'A categoria pai selecionada é inválida. Uma categoria não pode ser seu próprio pai ou um descendente de si mesma.',
+            'unique-validation'      => 'Este valor já está em uso.',
+            'not-found'              => 'Categoria com código ":code" não encontrada',
+            'unknown-fields'         => 'Campo de categoria com código ":fields" não encontrado',
+            'locale-specific-fields' => 'O campo de categoria ":fields" é específico do idioma e deve ser enviado em "locale_specific".',
+            'common-fields'          => 'O campo de categoria ":fields" não é específico do idioma e deve ser enviado em "common".',
+            'upload-success'         => 'Arquivo de categoria enviado com sucesso.',
+            'upload-failure'         => 'Não foi possível enviar o arquivo da categoria.',
+            'create-failure'         => 'Categoria não pôde ser criada.',
+            'update-failure'         => 'Categoria não pôde ser atualizada.',
         ],
         'category_fields' => [
             'index' => [
@@ -1275,6 +1284,15 @@ return [
                 'variant-levels'                   => 'Níveis de variante',
                 'variants'                         => 'Variantes',
                 'variant-structure'                => 'Estrutura de variantes',
+                'product-display'                  => [
+                    'title'                => 'Exibição do produto',
+                    'title-attribute'      => 'Atributo de título',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Exibido como título do produto na página de edição. Vazio mostra o SKU.',
+                    'image-attribute'      => 'Atributo de imagem principal',
+                    'first-image'          => 'Primeira imagem do formulário',
+                    'image-attribute-info' => 'Exibido ao lado do título do produto. Vazio usa a primeira imagem do formulário.',
+                ],
                 'assign-group-btn'                 => 'Atribuir grupo de atributos',
                 'assign-group-title'               => 'Atribuir grupo de atributos',
                 'back-btn'                         => 'Voltar',
@@ -2352,6 +2370,7 @@ return [
             're-generate-secret-key-success' => 'Chave secreta da API regenerada com sucesso',
             'client-not-found'               => 'Cliente não encontrado',
             'oauth-keys-missing'             => 'As chaves de assinatura da API estão ausentes ou precisam ser substituídas. Execute "php artisan unopim:passport:keys" para criar novas.',
+            'secret-shown-once'              => 'O segredo do cliente não será exibido novamente, então guarde-o agora em local seguro.',
         ],
         'prompt' => [
             'index' => [
@@ -2656,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Pular para o conteúdo principal',
+
             'side-rail' => [
                 'collapse' => 'Recolher painel',
                 'expand'   => 'Expandir painel',
@@ -2727,6 +2748,9 @@ return [
                 'copy-failed'                      => 'Falha ao copiar. Por favor, copie o link manualmente.',
             ],
             'toolbar' => [
+                'channel'             => 'Canal',
+                'locale'              => 'Idioma',
+                'scope'               => 'Canal e idioma',
                 'length-of'           => ':length de',
                 'of'                  => 'de',
                 'per-page'            => 'Por Página',
@@ -2827,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Fechar',
+
             'confirm' => [
                 'agree-btn'    => 'Concordo',
                 'disagree-btn' => 'Discordo',

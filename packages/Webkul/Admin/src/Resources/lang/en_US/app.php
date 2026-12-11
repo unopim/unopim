@@ -238,7 +238,7 @@ return [
                     'copy-of-slug'           => 'copy-of-:value',
                     'delete'                 => 'Delete',
                     'edit'                   => 'Edit',
-                    'copy'                   => 'Copy',
+                    'copy'                   => 'Duplicate',
                     'disable'                => 'Disable',
                     'id'                     => 'ID',
                     'id-value'               => 'ID - :id',
@@ -292,6 +292,13 @@ return [
                 'remove'     => 'Remove',
                 'save-btn'   => 'Save Product',
                 'title'      => 'Edit Product',
+
+                'product-level' => [
+                    'simple'    => 'Simple product',
+                    'model'     => 'Product model',
+                    'sub-model' => 'Sub-model',
+                    'variant'   => 'Variant',
+                ],
 
                 'categories' => [
                     'title'            => 'Categories',
@@ -634,7 +641,7 @@ return [
             'create-success'          => 'Product created successfully',
             'delete-failed'           => 'Product deleted Failed',
             'delete-success'          => 'Product deleted successfully',
-            'product-copied'          => 'Product copied successfully',
+            'product-copied'          => 'Product duplicated successfully',
             'saved-inventory-message' => 'Product saved successfully',
             'update-success'          => 'Product updated successfully',
             'unique-validation'       => 'This value is already taken.',
@@ -975,21 +982,23 @@ return [
                 'left-section'           => 'General Section',
             ],
 
-            'category'             => 'Category',
-            'create-success'       => 'category created successfully.',
-            'delete-category-root' => 'You cannot delete the root category that is associated with a channel.',
-            'delete-failed'        => 'Error encountered while deleting category',
-            'delete-success'       => 'The category has been successfully deleted.',
-            'update-success'       => 'Category updated successfully.',
-            'can-not-update'       => 'This root category is related to a channel and can not have parent category.',
-            'invalid-parent'       => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
-            'unique-validation'    => 'This value is already taken.',
-            'not-found'            => 'Category with code ":code" could not be found',
-            'unknown-fields'       => 'Category Field with code ":fields" could not be found',
-            'upload-success'       => 'Category file uploaded successfully.',
-            'upload-failure'       => 'Category file could not be uploaded.',
-            'create-failure'       => 'Category could not be created.',
-            'update-failure'       => 'Category could not be updated.',
+            'category'               => 'Category',
+            'create-success'         => 'category created successfully.',
+            'delete-category-root'   => 'You cannot delete the root category that is associated with a channel.',
+            'delete-failed'          => 'Error encountered while deleting category',
+            'delete-success'         => 'The category has been successfully deleted.',
+            'update-success'         => 'Category updated successfully.',
+            'can-not-update'         => 'This root category is related to a channel and can not have parent category.',
+            'invalid-parent'         => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
+            'unique-validation'      => 'This value is already taken.',
+            'not-found'              => 'Category with code ":code" could not be found',
+            'unknown-fields'         => 'Category Field with code ":fields" could not be found',
+            'locale-specific-fields' => 'Category field ":fields" is locale specific and must be sent under "locale_specific".',
+            'common-fields'          => 'Category field ":fields" is not locale specific and must be sent under "common".',
+            'upload-success'         => 'Category file uploaded successfully.',
+            'upload-failure'         => 'Category file could not be uploaded.',
+            'create-failure'         => 'Category could not be created.',
+            'update-failure'         => 'Category could not be updated.',
         ],
 
         'category_fields' => [
@@ -1267,6 +1276,15 @@ return [
 
             'edit' => [
                 'locale'                           => 'Locale',
+                'product-display'                  => [
+                    'title'                => 'Product Display',
+                    'title-attribute'      => 'Title attribute',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Shown as the product title on the edit page. Empty shows the SKU.',
+                    'image-attribute'      => 'Main image attribute',
+                    'first-image'          => 'First image on the form',
+                    'image-attribute-info' => 'Shown beside the product title. Empty uses the first image on the form.',
+                ],
                 'assign-group-btn'                 => 'Assign Attribute Group',
                 'assign-group-title'               => 'Assign Attribute Group',
                 'back-btn'                         => 'Back',
@@ -2493,6 +2511,7 @@ return [
             're-generate-secret-key-success' => 'API secret key is regenerated successfully',
             'client-not-found'               => 'Client Not Found',
             'oauth-keys-missing'             => 'The API signing keys are missing or must be replaced. Run "php artisan unopim:passport:keys" to create new ones.',
+            'secret-shown-once'              => 'The client secret will not be shown again, so store it securely now.',
         ],
 
         'prompt' => [
@@ -2810,6 +2829,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Skip to main content',
+
             'side-rail' => [
                 'collapse' => 'Collapse panel',
                 'expand'   => 'Expand panel',
@@ -2884,6 +2905,9 @@ return [
             ],
 
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Locale',
+                'scope'               => 'Channel and locale',
                 'length-of'           => ':length of',
                 'of'                  => 'of',
                 'per-page'            => 'Per Page',
@@ -2997,6 +3021,8 @@ return [
         ],
 
         'modal' => [
+            'close' => 'Close',
+
             'confirm' => [
                 'agree-btn'    => 'Agree',
                 'disagree-btn' => 'Disagree',

@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopija-:value',
                     'delete'                  => 'Izbriši',
                     'edit'                    => 'Uredi',
-                    'copy'                    => 'Kopiraj',
+                    'copy'                    => 'Dupliciraj',
                     'disable'                 => 'Onemogući',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Ukloni',
                 'save-btn'   => 'Spremi proizvod',
                 'title'      => 'Uredi proizvod',
+
+                'product-level' => [
+                    'simple'    => 'Jednostavan proizvod',
+                    'model'     => 'Model proizvoda',
+                    'sub-model' => 'Podmodel',
+                    'variant'   => 'Varijanta',
+                ],
                 'categories' => [
                     'title'            => 'Kategorije',
                     'root-not-allowed' => 'Korijensku kategoriju nije moguće dodijeliti proizvodu.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Proizvod uspješno stvoren',
             'delete-failed'                   => 'Brisanje proizvoda nije uspjelo',
             'delete-success'                  => 'Proizvod uspješno obrisan',
-            'product-copied'                  => 'Proizvod uspješno kopiran',
+            'product-copied'                  => 'Proizvod je uspješno dupliciran',
             'saved-inventory-message'         => 'Proizvod uspješno spremljen',
             'update-success'                  => 'Proizvod uspješno ažuriran',
             'unique-validation'               => 'Ova vrijednost je već zauzeta.',
@@ -916,21 +923,23 @@ return [
                 'right-section'          => 'Sekcija s konfiguracijama',
                 'left-section'           => 'Opći odjeljak',
             ],
-            'category'             => 'Kategorija',
-            'create-success'       => 'Kategorija uspješno stvorena.',
-            'delete-category-root' => 'Ne možete izbrisati glavnu kategoriju koja je povezana s kanalom.',
-            'delete-failed'        => 'Došlo je do pogreške prilikom brisanja kategorije',
-            'delete-success'       => 'Kategorija uspješno izbrisana.',
-            'update-success'       => 'Kategorija uspješno ažurirana.',
-            'can-not-update'       => 'Ova glavna kategorija je povezana s kanalom i ne može imati roditeljsku kategoriju.',
-            'invalid-parent'       => 'Odabrana nadređena kategorija nije valjana. Kategorija ne može biti vlastiti roditelj niti potomak samog sebe.',
-            'unique-validation'    => 'Ova vrijednost je već zauzeta.',
-            'not-found'            => 'Kategorija s kodom ":code" nije pronađena',
-            'unknown-fields'       => 'Polje kategorije s kodom ":fields" nije pronađeno',
-            'upload-success'       => 'Datoteka kategorije uspješno prenesena.',
-            'upload-failure'       => 'Datoteku kategorije nije moguće učitati.',
-            'create-failure'       => 'Kategorija nije mogla biti stvorena.',
-            'update-failure'       => 'Kategorija nije mogla biti ažurirana.',
+            'category'               => 'Kategorija',
+            'create-success'         => 'Kategorija uspješno stvorena.',
+            'delete-category-root'   => 'Ne možete izbrisati glavnu kategoriju koja je povezana s kanalom.',
+            'delete-failed'          => 'Došlo je do pogreške prilikom brisanja kategorije',
+            'delete-success'         => 'Kategorija uspješno izbrisana.',
+            'update-success'         => 'Kategorija uspješno ažurirana.',
+            'can-not-update'         => 'Ova glavna kategorija je povezana s kanalom i ne može imati roditeljsku kategoriju.',
+            'invalid-parent'         => 'Odabrana nadređena kategorija nije valjana. Kategorija ne može biti vlastiti roditelj niti potomak samog sebe.',
+            'unique-validation'      => 'Ova vrijednost je već zauzeta.',
+            'not-found'              => 'Kategorija s kodom ":code" nije pronađena',
+            'unknown-fields'         => 'Polje kategorije s kodom ":fields" nije pronađeno',
+            'locale-specific-fields' => 'Polje kategorije ":fields" ovisi o jeziku i mora se poslati unutar "locale_specific".',
+            'common-fields'          => 'Polje kategorije ":fields" ne ovisi o jeziku i mora se poslati unutar "common".',
+            'upload-success'         => 'Datoteka kategorije uspješno prenesena.',
+            'upload-failure'         => 'Datoteku kategorije nije moguće učitati.',
+            'create-failure'         => 'Kategorija nije mogla biti stvorena.',
+            'update-failure'         => 'Kategorija nije mogla biti ažurirana.',
         ],
         'category_fields' => [
             'index' => [
@@ -1274,6 +1283,15 @@ return [
                 'variant-levels'                   => 'Razine varijante',
                 'variants'                         => 'Varijante',
                 'variant-structure'                => 'Struktura varijante',
+                'product-display'                  => [
+                    'title'                => 'Prikaz proizvoda',
+                    'title-attribute'      => 'Atribut naslova',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Prikazuje se kao naslov proizvoda na stranici za uređivanje. Ako je prazno, prikazuje se SKU.',
+                    'image-attribute'      => 'Atribut glavne slike',
+                    'first-image'          => 'Prva slika u obrascu',
+                    'image-attribute-info' => 'Prikazuje se pokraj naslova proizvoda. Ako je prazno, koristi se prva slika u obrascu.',
+                ],
                 'assign-group-btn'                 => 'Dodijeli atributnu grupu',
                 'assign-group-title'               => 'Dodijeli atributnu grupu',
                 'back-btn'                         => 'Povratak',
@@ -2350,6 +2368,7 @@ return [
             're-generate-secret-key-success' => 'API tajni ključ je uspješno ponovno generiran',
             'client-not-found'               => 'Klijent nije pronađen',
             'oauth-keys-missing'             => 'Ključevi za potpisivanje API-ja nedostaju ili ih treba zamijeniti. Pokrenite "php artisan unopim:passport:keys" da biste stvorili nove.',
+            'secret-shown-once'              => 'Tajna klijenta neće se ponovno prikazati, stoga je sada spremite na sigurno mjesto.',
         ],
         'prompt' => [
             'index' => [
@@ -2653,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Prijeđi na glavni sadržaj',
+
             'side-rail' => [
                 'collapse' => 'Sažmi ploču',
                 'expand'   => 'Proširi ploču',
@@ -2724,6 +2745,9 @@ return [
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Jezik',
+                'scope'               => 'Kanal i jezik',
                 'length-of'           => ':length od',
                 'of'                  => 'od',
                 'per-page'            => 'Po stranici',
@@ -2824,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zatvori',
+
             'confirm' => [
                 'agree-btn'    => 'Prihvati',
                 'disagree-btn' => 'Odustani',

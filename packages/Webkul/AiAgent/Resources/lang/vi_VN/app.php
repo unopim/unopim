@@ -4,7 +4,7 @@ return [
 
     'acl' => [
         'ai-agent'              => 'AI Kỳ Diệu',
-        'general'               => 'Chung',
+        'general'               => 'Cài đặt',
         'prompt'                => 'Lệnh nhắc',
         'system-prompt'         => 'Lệnh nhắc hệ thống',
         'execute'               => 'Thực thi',
@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Đã đạt giới hạn yêu cầu của nhà cung cấp AI. Vui lòng thử lại sau :seconds giây.',
         'error-overloaded'              => 'Nhà cung cấp AI hiện đang quá tải. Vui lòng thử lại sau giây lát.',
         'error-request-too-large'       => 'Yêu cầu của bạn quá lớn đối với nhà cung cấp AI. Vui lòng rút ngắn tin nhắn hoặc xóa một số tệp đính kèm và thử lại.',
+        'no-image-model'                => 'Nền tảng AI ":platform" không có mô hình hình ảnh nào mà nhà cung cấp hiện đang phục vụ. Hãy thêm một mô hình hình ảnh vào danh sách mô hình của nền tảng.',
         'error-image-input-unsupported' => 'Mô hình đã chọn không đọc được hình ảnh. Hãy chọn mô hình hỗ trợ hình ảnh hoặc gửi tin nhắn không kèm hình ảnh.',
         'upload-exceeds-server-limit'   => 'Tệp lớn hơn mức máy chủ cho phép (:size mỗi tệp). Hãy tải lên tệp nhỏ hơn hoặc nhờ quản trị viên tăng giới hạn.',
         'unknown-api-error'             => 'Lỗi API không xác định',

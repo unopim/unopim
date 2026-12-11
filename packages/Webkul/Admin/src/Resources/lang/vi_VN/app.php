@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'sao-chep-tu-:value',
                     'delete'                  => 'Xóa',
                     'edit'                    => 'Chỉnh sửa',
-                    'copy'                    => 'Sao chép',
+                    'copy'                    => 'Nhân bản',
                     'disable'                 => 'Tắt',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Xóa',
                 'save-btn'   => 'Lưu sản phẩm',
                 'title'      => 'Chỉnh sửa sản phẩm',
+
+                'product-level' => [
+                    'simple'    => 'Sản phẩm đơn giản',
+                    'model'     => 'Mẫu sản phẩm',
+                    'sub-model' => 'Mẫu con',
+                    'variant'   => 'Biến thể',
+                ],
                 'categories' => [
                     'title'            => 'Danh mục',
                     'root-not-allowed' => 'Danh mục gốc không thể được gán cho sản phẩm.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Sản phẩm đã được tạo thành công',
             'delete-failed'                   => 'Đã có lỗi khi xóa sản phẩm',
             'delete-success'                  => 'Sản phẩm đã được xóa thành công',
-            'product-copied'                  => 'Sản phẩm đã được sao chép thành công',
+            'product-copied'                  => 'Đã nhân bản sản phẩm thành công',
             'saved-inventory-message'         => 'Sản phẩm đã được lưu thành công',
             'update-success'                  => 'Sản phẩm đã được cập nhật thành công',
             'unique-validation'               => 'Giá trị này đã được sử dụng.',
@@ -916,21 +923,23 @@ return [
                 'right-section'          => 'Cài đặt',
                 'left-section'           => 'Chung',
             ],
-            'category'             => 'Danh mục',
-            'create-success'       => 'Danh mục đã được tạo thành công.',
-            'delete-category-root' => 'Không thể xóa danh mục gốc đã liên kết với kênh.',
-            'delete-failed'        => 'Xóa danh mục không thành công',
-            'delete-success'       => 'Danh mục đã được xóa thành công.',
-            'update-success'       => 'Danh mục đã được cập nhật thành công.',
-            'can-not-update'       => 'Danh mục gốc này đã liên kết với một kênh và không thể có danh mục cha.',
-            'invalid-parent'       => 'Danh mục cha được chọn không hợp lệ. Một danh mục không thể là cha hoặc con cháu của chính nó.',
-            'unique-validation'    => 'Giá trị này đã được sử dụng.',
-            'not-found'            => 'Không tìm thấy danh mục với mã ":code"',
-            'unknown-fields'       => 'Không tìm thấy trường trong danh mục với mã ":fields"',
-            'upload-success'       => 'Tệp danh mục đã được tải lên thành công.',
-            'upload-failure'       => 'Không thể tải lên tệp danh mục.',
-            'create-failure'       => 'Không thể tạo danh mục.',
-            'update-failure'       => 'Không thể cập nhật danh mục.',
+            'category'               => 'Danh mục',
+            'create-success'         => 'Danh mục đã được tạo thành công.',
+            'delete-category-root'   => 'Không thể xóa danh mục gốc đã liên kết với kênh.',
+            'delete-failed'          => 'Xóa danh mục không thành công',
+            'delete-success'         => 'Danh mục đã được xóa thành công.',
+            'update-success'         => 'Danh mục đã được cập nhật thành công.',
+            'can-not-update'         => 'Danh mục gốc này đã liên kết với một kênh và không thể có danh mục cha.',
+            'invalid-parent'         => 'Danh mục cha được chọn không hợp lệ. Một danh mục không thể là cha hoặc con cháu của chính nó.',
+            'unique-validation'      => 'Giá trị này đã được sử dụng.',
+            'not-found'              => 'Không tìm thấy danh mục với mã ":code"',
+            'unknown-fields'         => 'Không tìm thấy trường trong danh mục với mã ":fields"',
+            'locale-specific-fields' => 'Trường danh mục ":fields" phụ thuộc ngôn ngữ và phải được gửi trong "locale_specific".',
+            'common-fields'          => 'Trường danh mục ":fields" không phụ thuộc ngôn ngữ và phải được gửi trong "common".',
+            'upload-success'         => 'Tệp danh mục đã được tải lên thành công.',
+            'upload-failure'         => 'Không thể tải lên tệp danh mục.',
+            'create-failure'         => 'Không thể tạo danh mục.',
+            'update-failure'         => 'Không thể cập nhật danh mục.',
         ],
         'category_fields' => [
             'index' => [
@@ -1274,6 +1283,15 @@ return [
                 'variant-levels'                   => 'Cấp biến thể',
                 'variants'                         => 'Biến thể',
                 'variant-structure'                => 'Cấu trúc biến thể',
+                'product-display'                  => [
+                    'title'                => 'Hiển thị sản phẩm',
+                    'title-attribute'      => 'Thuộc tính tiêu đề',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Hiển thị làm tiêu đề sản phẩm trên trang chỉnh sửa. Để trống sẽ hiển thị SKU.',
+                    'image-attribute'      => 'Thuộc tính ảnh chính',
+                    'first-image'          => 'Ảnh đầu tiên trong biểu mẫu',
+                    'image-attribute-info' => 'Hiển thị cạnh tiêu đề sản phẩm. Để trống sẽ dùng ảnh đầu tiên trong biểu mẫu.',
+                ],
                 'assign-group-btn'                 => 'Gán nhóm thuộc tính',
                 'assign-group-title'               => 'Gán nhóm thuộc tính',
                 'back-btn'                         => 'Quay lại',
@@ -2352,6 +2370,7 @@ return [
             're-generate-secret-key-success' => 'Khóa bí mật API đã được tạo lại thành công',
             'client-not-found'               => 'Không tìm thấy khách hàng',
             'oauth-keys-missing'             => 'Khóa ký của API bị thiếu hoặc cần được thay thế. Hãy chạy "php artisan unopim:passport:keys" để tạo khóa mới.',
+            'secret-shown-once'              => 'Mã bí mật của client sẽ không được hiển thị lại, vì vậy hãy lưu trữ an toàn ngay bây giờ.',
         ],
         'prompt' => [
             'index' => [
@@ -2656,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Chuyển đến nội dung chính',
+
             'side-rail' => [
                 'collapse' => 'Thu gọn bảng',
                 'expand'   => 'Mở rộng bảng',
@@ -2727,6 +2748,9 @@ return [
                 'copy-failed'                      => 'Sao chép thất bại. Vui lòng sao chép liên kết theo cách thủ công.',
             ],
             'toolbar' => [
+                'channel'             => 'Kênh',
+                'locale'              => 'Ngôn ngữ',
+                'scope'               => 'Kênh và ngôn ngữ',
                 'length-of'           => ':length của',
                 'of'                  => 'của',
                 'per-page'            => 'Mỗi trang',
@@ -2827,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Đóng',
+
             'confirm' => [
                 'agree-btn'    => 'Đồng ý',
                 'disagree-btn' => 'Không đồng ý',

@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopya-:value',
                     'delete'                  => 'Tanggalin',
                     'edit'                    => 'I-edit',
-                    'copy'                    => 'Kopyahin',
+                    'copy'                    => 'I-duplicate',
                     'disable'                 => 'I-disable',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Alisin',
                 'save-btn'   => 'I-save ang produkto',
                 'title'      => 'I-edit ang produkto',
+
+                'product-level' => [
+                    'simple'    => 'Simpleng produkto',
+                    'model'     => 'Modelo ng produkto',
+                    'sub-model' => 'Sub-modelo',
+                    'variant'   => 'Variant',
+                ],
                 'categories' => [
                     'title'            => 'Mga Kategorya',
                     'root-not-allowed' => 'Ang kategoryang ugat ay hindi maaaring italaga sa isang produkto.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Matagumpay na nalikha ang produkto',
             'delete-failed'                   => 'Nabigong tanggalin ang produkto',
             'delete-success'                  => 'Matagumpay na tinanggal ang produkto',
-            'product-copied'                  => 'Matagumpay na kinopya ang produkto',
+            'product-copied'                  => 'Matagumpay na na-duplicate ang produkto',
             'saved-inventory-message'         => 'Matagumpay na na-save ang produkto',
             'update-success'                  => 'Matagumpay na na-update ang produkto',
             'unique-validation'               => 'Ang halagang ito ay ginagamit na.',
@@ -916,21 +923,23 @@ return [
                 'right-section'          => 'Seksyon ng setting',
                 'left-section'           => 'Seksyon ng pangkalahatan',
             ],
-            'category'             => 'Kategorya',
-            'create-success'       => 'Matagumpay na nalikha ang kategorya.',
-            'delete-category-root' => 'Hindi mo maaaring tanggalin ang root category na naka-link sa isang channel.',
-            'delete-failed'        => 'Nabigong tanggalin ang kategorya',
-            'delete-success'       => 'Matagumpay na natanggal ang kategorya.',
-            'update-success'       => 'Matagumpay na na-update ang kategorya.',
-            'can-not-update'       => 'Ang root category na ito ay naka-link sa isang channel at hindi maaaring magkaroon ng parent category.',
-            'invalid-parent'       => 'Ang napiling parent category ay hindi wasto. Ang isang category ay hindi maaaring maging sariling parent o inapo ng sarili nito.',
-            'unique-validation'    => 'Ang halaga na ito ay ginagamit na.',
-            'not-found'            => 'Ang kategorya na may kode ":code" ay hindi natagpuan',
-            'unknown-fields'       => 'Hindi natagpuang field sa kategorya na may kode ":fields"',
-            'upload-success'       => 'Matagumpay na na-upload ang file ng kategorya.',
-            'upload-failure'       => 'Hindi ma-upload ang file ng kategorya.',
-            'create-failure'       => 'Hindi nagawa ang kategorya.',
-            'update-failure'       => 'Hindi na-update ang kategorya.',
+            'category'               => 'Kategorya',
+            'create-success'         => 'Matagumpay na nalikha ang kategorya.',
+            'delete-category-root'   => 'Hindi mo maaaring tanggalin ang root category na naka-link sa isang channel.',
+            'delete-failed'          => 'Nabigong tanggalin ang kategorya',
+            'delete-success'         => 'Matagumpay na natanggal ang kategorya.',
+            'update-success'         => 'Matagumpay na na-update ang kategorya.',
+            'can-not-update'         => 'Ang root category na ito ay naka-link sa isang channel at hindi maaaring magkaroon ng parent category.',
+            'invalid-parent'         => 'Ang napiling parent category ay hindi wasto. Ang isang category ay hindi maaaring maging sariling parent o inapo ng sarili nito.',
+            'unique-validation'      => 'Ang halaga na ito ay ginagamit na.',
+            'not-found'              => 'Ang kategorya na may kode ":code" ay hindi natagpuan',
+            'unknown-fields'         => 'Hindi natagpuang field sa kategorya na may kode ":fields"',
+            'locale-specific-fields' => 'Ang field ng kategorya na ":fields" ay para sa partikular na wika at dapat ipadala sa ilalim ng "locale_specific".',
+            'common-fields'          => 'Ang field ng kategorya na ":fields" ay hindi para sa partikular na wika at dapat ipadala sa ilalim ng "common".',
+            'upload-success'         => 'Matagumpay na na-upload ang file ng kategorya.',
+            'upload-failure'         => 'Hindi ma-upload ang file ng kategorya.',
+            'create-failure'         => 'Hindi nagawa ang kategorya.',
+            'update-failure'         => 'Hindi na-update ang kategorya.',
         ],
         'category_fields' => [
             'index' => [
@@ -1274,6 +1283,15 @@ return [
                 'variant-levels'                   => 'Mga Antas ng Variant',
                 'variants'                         => 'Mga Variant',
                 'variant-structure'                => 'Istruktura ng Variant',
+                'product-display'                  => [
+                    'title'                => 'Pagpapakita ng Produkto',
+                    'title-attribute'      => 'Attribute ng pamagat',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Ipinapakita bilang pamagat ng produkto sa pahina ng pag-edit. Kapag walang laman, ang SKU ang ipinapakita.',
+                    'image-attribute'      => 'Attribute ng pangunahing larawan',
+                    'first-image'          => 'Unang larawan sa form',
+                    'image-attribute-info' => 'Ipinapakita sa tabi ng pamagat ng produkto. Kapag walang laman, ginagamit ang unang larawan sa form.',
+                ],
                 'assign-group-btn'                 => 'Mag-assign ng grupo ng mga katangian',
                 'assign-group-title'               => 'Mag-assign ng grupo ng mga katangian',
                 'back-btn'                         => 'Bumalik',
@@ -2352,6 +2370,7 @@ return [
             're-generate-secret-key-success' => 'Ang API secret key ay matagumpay na na-regenerate',
             'client-not-found'               => 'Ang client ay hindi natagpuan',
             'oauth-keys-missing'             => 'Nawawala o kailangang palitan ang mga signing key ng API. Patakbuhin ang "php artisan unopim:passport:keys" para gumawa ng mga bago.',
+            'secret-shown-once'              => 'Hindi na muling ipapakita ang client secret, kaya itago ito nang ligtas ngayon.',
         ],
         'prompt' => [
             'index' => [
@@ -2656,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Lumaktaw sa pangunahing nilalaman',
+
             'side-rail' => [
                 'collapse' => 'Itago ang panel',
                 'expand'   => 'Ipakita ang panel',
@@ -2727,6 +2748,9 @@ return [
                 'copy-failed'                      => 'Nabigo ang pagkopya. Mangyaring kopyahin ang link nang manu-mano.',
             ],
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Wika',
+                'scope'               => 'Channel at wika',
                 'length-of'           => ':length ng',
                 'of'                  => 'of',
                 'per-page'            => 'Bawat Pahina',
@@ -2827,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Isara',
+
             'confirm' => [
                 'agree-btn'    => 'Sang-ayon',
                 'disagree-btn' => 'Hindi Sang-ayon',

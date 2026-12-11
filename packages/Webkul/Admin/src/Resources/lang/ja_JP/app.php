@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => ':value のコピー',
                     'delete'                  => '削除',
                     'edit'                    => '編集',
-                    'copy'                    => 'コピー',
+                    'copy'                    => '複製',
                     'disable'                 => '無効',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => '削除',
                 'save-btn'   => '商品を保存',
                 'title'      => '商品を編集',
+
+                'product-level' => [
+                    'simple'    => 'シンプル商品',
+                    'model'     => '商品モデル',
+                    'sub-model' => 'サブモデル',
+                    'variant'   => 'バリアント',
+                ],
                 'categories' => [
                     'title'            => 'カテゴリー',
                     'root-not-allowed' => 'ルートカテゴリを製品に割り当てることはできません。',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => '製品が正常に作成されました',
             'delete-failed'                   => '製品の削除に失敗しました',
             'delete-success'                  => '製品の削除に成功しました',
-            'product-copied'                  => '製品のコピーに成功しました',
+            'product-copied'                  => '製品を複製しました',
             'saved-inventory-message'         => '製品の保存に成功しました',
             'update-success'                  => '製品の更新に成功しました',
             'unique-validation'               => 'この値は既に使用されています。',
@@ -916,21 +923,23 @@ return [
                 'right-section'          => '設定セクション',
                 'left-section'           => '一般セクション',
             ],
-            'category'             => 'カテゴリ',
-            'create-success'       => 'カテゴリが正常に作成されました。',
-            'delete-category-root' => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
-            'delete-failed'        => 'カテゴリの削除中にエラーが発生しました',
-            'delete-success'       => 'カテゴリが正常に削除されました。',
-            'update-success'       => 'カテゴリが正常に更新されました。',
-            'can-not-update'       => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
-            'invalid-parent'       => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
-            'unique-validation'    => 'この値は既に使用されています。',
-            'not-found'            => 'コード ":code" のカテゴリが見つかりませんでした',
-            'unknown-fields'       => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
-            'upload-success'       => 'カテゴリ ファイルが正常にアップロードされました。',
-            'upload-failure'       => 'カテゴリファイルをアップロードできませんでした。',
-            'create-failure'       => 'カテゴリーを作成できませんでした。',
-            'update-failure'       => 'カテゴリーは更新できませんでした。',
+            'category'               => 'カテゴリ',
+            'create-success'         => 'カテゴリが正常に作成されました。',
+            'delete-category-root'   => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
+            'delete-failed'          => 'カテゴリの削除中にエラーが発生しました',
+            'delete-success'         => 'カテゴリが正常に削除されました。',
+            'update-success'         => 'カテゴリが正常に更新されました。',
+            'can-not-update'         => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
+            'invalid-parent'         => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
+            'unique-validation'      => 'この値は既に使用されています。',
+            'not-found'              => 'コード ":code" のカテゴリが見つかりませんでした',
+            'unknown-fields'         => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
+            'locale-specific-fields' => 'カテゴリフィールド ":fields" はロケール固有のため、"locale_specific" で送信する必要があります。',
+            'common-fields'          => 'カテゴリフィールド ":fields" はロケール固有ではないため、"common" で送信する必要があります。',
+            'upload-success'         => 'カテゴリ ファイルが正常にアップロードされました。',
+            'upload-failure'         => 'カテゴリファイルをアップロードできませんでした。',
+            'create-failure'         => 'カテゴリーを作成できませんでした。',
+            'update-failure'         => 'カテゴリーは更新できませんでした。',
         ],
         'category_fields' => [
             'index' => [
@@ -1274,6 +1283,15 @@ return [
                 'variant-levels'                   => 'バリエーションレベル',
                 'variants'                         => 'バリエーション',
                 'variant-structure'                => 'バリエーション構造',
+                'product-display'                  => [
+                    'title'                => '商品の表示',
+                    'title-attribute'      => 'タイトル属性',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => '編集ページで商品タイトルとして表示されます。空の場合は SKU を表示します。',
+                    'image-attribute'      => 'メイン画像属性',
+                    'first-image'          => 'フォームの最初の画像',
+                    'image-attribute-info' => '商品タイトルの横に表示されます。空の場合はフォームの最初の画像を使用します。',
+                ],
                 'assign-group-btn'                 => '属性グループの割り当て',
                 'assign-group-title'               => '属性グループの割り当て',
                 'back-btn'                         => '戻る',
@@ -2350,6 +2368,7 @@ return [
             're-generate-secret-key-success' => 'API シークレット キーが正常に再生成されました',
             'client-not-found'               => 'クライアントが見つかりません',
             'oauth-keys-missing'             => 'API の署名キーがないか、置き換える必要があります。「php artisan unopim:passport:keys」を実行して新しいキーを作成してください。',
+            'secret-shown-once'              => 'クライアントシークレットは再表示されません。今すぐ安全な場所に保管してください。',
         ],
         'prompt' => [
             'index' => [
@@ -2653,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'メインコンテンツへ移動',
+
             'side-rail' => [
                 'collapse' => 'パネルを折りたたむ',
                 'expand'   => 'パネルを展開する',
@@ -2724,6 +2745,9 @@ return [
                 'copy-failed'                      => 'コピーに失敗しました。手動でリンクをコピーしてください。',
             ],
             'toolbar' => [
+                'channel'             => 'チャネル',
+                'locale'              => 'ロケール',
+                'scope'               => 'チャネルとロケール',
                 'length-of'           => ':length の',
                 'of'                  => 'の',
                 'per-page'            => '/ページ',
@@ -2824,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '閉じる',
+
             'confirm' => [
                 'agree-btn'    => '同意する',
                 'disagree-btn' => '同意しない',

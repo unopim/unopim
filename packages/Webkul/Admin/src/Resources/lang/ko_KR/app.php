@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => '복사본-:value',
                     'delete'                  => '삭제',
                     'edit'                    => '편집',
-                    'copy'                    => '복사',
+                    'copy'                    => '복제',
                     'disable'                 => '비활성화',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => '제거',
                 'save-btn'   => '제품 저장',
                 'title'      => '제품 편집',
+
+                'product-level' => [
+                    'simple'    => '단순 제품',
+                    'model'     => '제품 모델',
+                    'sub-model' => '하위 모델',
+                    'variant'   => '변형',
+                ],
                 'categories' => [
                     'title'            => '카테고리',
                     'root-not-allowed' => '루트 카테고리는 제품에 할당할 수 없습니다.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => '제품이 성공적으로 생성되었습니다',
             'delete-failed'                   => '제품 삭제 실패',
             'delete-success'                  => '제품이 성공적으로 삭제되었습니다',
-            'product-copied'                  => '제품이 성공적으로 복사되었습니다',
+            'product-copied'                  => '제품이 복제되었습니다',
             'saved-inventory-message'         => '제품이 성공적으로 저장되었습니다',
             'update-success'                  => '제품이 성공적으로 업데이트되었습니다',
             'unique-validation'               => '이 값은 이미 사용 중입니다.',
@@ -917,21 +924,23 @@ return [
                 'right-section'          => '구성 섹션',
                 'left-section'           => '일반 섹션',
             ],
-            'category'             => '카테고리',
-            'create-success'       => '카테고리가 성공적으로 생성되었습니다.',
-            'delete-category-root' => '채널과 연결된 루트 카테고리는 삭제할 수 없습니다.',
-            'delete-failed'        => '카테고리 삭제 중 오류가 발생했습니다.',
-            'delete-success'       => '카테고리가 성공적으로 삭제되었습니다.',
-            'update-success'       => '카테고리가 성공적으로 업데이트되었습니다.',
-            'can-not-update'       => '이 루트 카테고리는 채널과 연결되어 있어 부모 카테고리를 가질 수 없습니다.',
-            'invalid-parent'       => '선택한 상위 카테고리가 유효하지 않습니다. 카테고리는 자기 자신의 상위 카테고리이거나 자신의 하위 항목일 수 없습니다.',
-            'unique-validation'    => '이 값은 이미 사용 중입니다.',
-            'not-found'            => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
-            'unknown-fields'       => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
-            'upload-success'       => '카테고리 파일이 성공적으로 업로드되었습니다.',
-            'upload-failure'       => '카테고리 파일을 업로드할 수 없습니다.',
-            'create-failure'       => '카테고리를 만들 수 없습니다.',
-            'update-failure'       => '카테고리를 업데이트할 수 없습니다.',
+            'category'               => '카테고리',
+            'create-success'         => '카테고리가 성공적으로 생성되었습니다.',
+            'delete-category-root'   => '채널과 연결된 루트 카테고리는 삭제할 수 없습니다.',
+            'delete-failed'          => '카테고리 삭제 중 오류가 발생했습니다.',
+            'delete-success'         => '카테고리가 성공적으로 삭제되었습니다.',
+            'update-success'         => '카테고리가 성공적으로 업데이트되었습니다.',
+            'can-not-update'         => '이 루트 카테고리는 채널과 연결되어 있어 부모 카테고리를 가질 수 없습니다.',
+            'invalid-parent'         => '선택한 상위 카테고리가 유효하지 않습니다. 카테고리는 자기 자신의 상위 카테고리이거나 자신의 하위 항목일 수 없습니다.',
+            'unique-validation'      => '이 값은 이미 사용 중입니다.',
+            'not-found'              => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
+            'unknown-fields'         => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
+            'locale-specific-fields' => '카테고리 필드 ":fields"은(는) 로케일별 필드이므로 "locale_specific" 아래에 보내야 합니다.',
+            'common-fields'          => '카테고리 필드 ":fields"은(는) 로케일별 필드가 아니므로 "common" 아래에 보내야 합니다.',
+            'upload-success'         => '카테고리 파일이 성공적으로 업로드되었습니다.',
+            'upload-failure'         => '카테고리 파일을 업로드할 수 없습니다.',
+            'create-failure'         => '카테고리를 만들 수 없습니다.',
+            'update-failure'         => '카테고리를 업데이트할 수 없습니다.',
         ],
         'category_fields' => [
             'index' => [
@@ -1275,6 +1284,15 @@ return [
                 'variant-levels'                   => '변형 수준',
                 'variants'                         => '변형',
                 'variant-structure'                => '변형 구조',
+                'product-display'                  => [
+                    'title'                => '상품 표시',
+                    'title-attribute'      => '제목 속성',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => '편집 페이지에서 상품 제목으로 표시됩니다. 비어 있으면 SKU를 표시합니다.',
+                    'image-attribute'      => '대표 이미지 속성',
+                    'first-image'          => '양식의 첫 번째 이미지',
+                    'image-attribute-info' => '상품 제목 옆에 표시됩니다. 비어 있으면 양식의 첫 번째 이미지를 사용합니다.',
+                ],
                 'assign-group-btn'                 => '속성 그룹 지정',
                 'assign-group-title'               => '속성 그룹 지정',
                 'back-btn'                         => '뒤로',
@@ -2352,6 +2370,7 @@ return [
             're-generate-secret-key-success' => 'API 비밀 키가 성공적으로 재생성되었습니다',
             'client-not-found'               => '클라이언트를 찾을 수 없습니다',
             'oauth-keys-missing'             => 'API 서명 키가 없거나 교체해야 합니다. "php artisan unopim:passport:keys" 명령을 실행하여 새 키를 생성하세요.',
+            'secret-shown-once'              => '클라이언트 시크릿은 다시 표시되지 않으므로 지금 안전하게 보관하세요.',
         ],
         'prompt' => [
             'index' => [
@@ -2656,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '본문으로 건너뛰기',
+
             'side-rail' => [
                 'collapse' => '패널 접기',
                 'expand'   => '패널 펼치기',
@@ -2727,6 +2748,9 @@ return [
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
             ],
             'toolbar' => [
+                'channel'             => '채널',
+                'locale'              => '로케일',
+                'scope'               => '채널 및 로케일',
                 'length-of'           => ':length',
                 'of'                  => '중',
                 'per-page'            => '페이지 당',
@@ -2827,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '닫기',
+
             'confirm' => [
                 'agree-btn'    => '동의',
                 'disagree-btn' => '취소',

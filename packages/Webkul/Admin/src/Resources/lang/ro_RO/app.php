@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => 'copie-:value',
                     'delete'                  => 'Șterge',
                     'edit'                    => 'Editează',
-                    'copy'                    => 'Copiază',
+                    'copy'                    => 'Duplică',
                     'disable'                 => 'Dezactivează',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,6 +281,13 @@ return [
                 'remove'     => 'Elimină',
                 'save-btn'   => 'Salvează produs',
                 'title'      => 'Editează produs',
+
+                'product-level' => [
+                    'simple'    => 'Produs simplu',
+                    'model'     => 'Model de produs',
+                    'sub-model' => 'Submodel',
+                    'variant'   => 'Variantă',
+                ],
                 'categories' => [
                     'title'            => 'Categorii',
                     'root-not-allowed' => 'Categoria rădăcină nu poate fi atribuită unui produs.',
@@ -596,7 +603,7 @@ return [
             'create-success'                  => 'Produs creat cu succes',
             'delete-failed'                   => 'Ștergerea produsului a eșuat',
             'delete-success'                  => 'Produsul a fost șters cu succes',
-            'product-copied'                  => 'Produsul a fost copiat cu succes',
+            'product-copied'                  => 'Produsul a fost duplicat cu succes',
             'saved-inventory-message'         => 'Produsul a fost salvat cu succes',
             'update-success'                  => 'Produsul a fost actualizat cu succes',
             'unique-validation'               => 'Această valoare este deja utilizată.',
@@ -917,21 +924,23 @@ return [
                 'right-section'          => 'Secțiune de configurare',
                 'left-section'           => 'Secțiune generală',
             ],
-            'category'             => 'Categorie',
-            'create-success'       => 'Categorie creată cu succes.',
-            'delete-category-root' => 'Nu poți șterge categoria rădăcină asociată unui canal.',
-            'delete-failed'        => 'Ștergerea categoriei a eșuat',
-            'delete-success'       => 'Categorie ștearsă cu succes.',
-            'update-success'       => 'Categorie actualizată cu succes.',
-            'can-not-update'       => 'Această categorie rădăcină este asociată unui canal și nu poate avea o categorie părinte.',
-            'invalid-parent'       => 'Categoria părinte selectată este invalidă. O categorie nu poate fi propriul său părinte sau un descendent al său.',
-            'unique-validation'    => 'Această valoare este deja utilizată.',
-            'not-found'            => 'Categorie cu codul ":code" nu a fost găsită',
-            'unknown-fields'       => 'Câmp necunoscut pentru categoria cu codul ":fields"',
-            'upload-success'       => 'Fișierul categoriei a fost încărcat cu succes.',
-            'upload-failure'       => 'Fișierul categoriei nu a putut fi încărcat.',
-            'create-failure'       => 'Categoria nu a putut fi creată.',
-            'update-failure'       => 'Categoria nu a putut fi actualizată.',
+            'category'               => 'Categorie',
+            'create-success'         => 'Categorie creată cu succes.',
+            'delete-category-root'   => 'Nu poți șterge categoria rădăcină asociată unui canal.',
+            'delete-failed'          => 'Ștergerea categoriei a eșuat',
+            'delete-success'         => 'Categorie ștearsă cu succes.',
+            'update-success'         => 'Categorie actualizată cu succes.',
+            'can-not-update'         => 'Această categorie rădăcină este asociată unui canal și nu poate avea o categorie părinte.',
+            'invalid-parent'         => 'Categoria părinte selectată este invalidă. O categorie nu poate fi propriul său părinte sau un descendent al său.',
+            'unique-validation'      => 'Această valoare este deja utilizată.',
+            'not-found'              => 'Categorie cu codul ":code" nu a fost găsită',
+            'unknown-fields'         => 'Câmp necunoscut pentru categoria cu codul ":fields"',
+            'locale-specific-fields' => 'Câmpul de categorie ":fields" este specific limbii și trebuie trimis în "locale_specific".',
+            'common-fields'          => 'Câmpul de categorie ":fields" nu este specific limbii și trebuie trimis în "common".',
+            'upload-success'         => 'Fișierul categoriei a fost încărcat cu succes.',
+            'upload-failure'         => 'Fișierul categoriei nu a putut fi încărcat.',
+            'create-failure'         => 'Categoria nu a putut fi creată.',
+            'update-failure'         => 'Categoria nu a putut fi actualizată.',
         ],
         'category_fields' => [
             'index' => [
@@ -1275,6 +1284,15 @@ return [
                 'variant-levels'                   => 'Niveluri de variantă',
                 'variants'                         => 'Variante',
                 'variant-structure'                => 'Structura variantelor',
+                'product-display'                  => [
+                    'title'                => 'Afișarea produsului',
+                    'title-attribute'      => 'Atribut titlu',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Afișat ca titlu al produsului pe pagina de editare. Dacă este gol, se afișează SKU-ul.',
+                    'image-attribute'      => 'Atribut imagine principală',
+                    'first-image'          => 'Prima imagine din formular',
+                    'image-attribute-info' => 'Afișat lângă titlul produsului. Dacă este gol, se folosește prima imagine din formular.',
+                ],
                 'assign-group-btn'                 => 'Atribuie grup de atribute',
                 'assign-group-title'               => 'Atribuie grup de atribute',
                 'back-btn'                         => 'Înapoi',
@@ -2352,6 +2370,7 @@ return [
             're-generate-secret-key-success' => 'Cheia API secretă a fost regenerată cu succes',
             'client-not-found'               => 'Clientul nu a fost găsit',
             'oauth-keys-missing'             => 'Cheile de semnare ale API-ului lipsesc sau trebuie înlocuite. Rulați "php artisan unopim:passport:keys" pentru a crea altele noi.',
+            'secret-shown-once'              => 'Secretul clientului nu va mai fi afișat, așa că păstrează-l acum într-un loc sigur.',
         ],
         'prompt' => [
             'index' => [
@@ -2656,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Salt la conținutul principal',
+
             'side-rail' => [
                 'collapse' => 'Restrânge panoul',
                 'expand'   => 'Extinde panoul',
@@ -2727,6 +2748,9 @@ return [
                 'copy-failed'                      => 'Copierea a eșuat. Vă rugăm să copiați linkul manual.',
             ],
             'toolbar' => [
+                'channel'             => 'Canal',
+                'locale'              => 'Limbă',
+                'scope'               => 'Canal și limbă',
                 'length-of'           => ':length de',
                 'of'                  => 'din',
                 'per-page'            => 'Pe Pagina',
@@ -2827,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Închide',
+
             'confirm' => [
                 'agree-btn'    => 'Sunt de acord',
                 'disagree-btn' => 'Nu sunt de acord',

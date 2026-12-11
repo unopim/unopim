@@ -37,7 +37,14 @@
                     v-if="isOpen"
                 >
                     <div class="flex min-h-full items-end justify-center p-5 sm:items-center sm:p-0">
-                        <div class="w-full max-w-[400px] z-[999] absolute left-1/2 top-1/2 rounded-lg bg-white dark:bg-cherry-800 box-shadow max-md:w-[90%] -translate-x-1/2 -translate-y-1/2">
+                        <div
+                            ref="panel"
+                            role="alertdialog"
+                            aria-modal="true"
+                            tabindex="-1"
+                            @keydown.tab="keepFocusInside"
+                            class="outline-none w-full max-w-[400px] z-[999] absolute left-1/2 top-1/2 rounded-lg bg-white dark:bg-cherry-800 box-shadow max-md:w-[90%] -translate-x-1/2 -translate-y-1/2"
+                        >
                             <div class="flex justify-between items-center gap-2.5 px-4 py-3 border-b dark:border-cherry-700 text-lg text-gray-800 dark:text-white font-bold">
                                 @{{ title }}
                             </div>
@@ -47,7 +54,7 @@
                             </div>
 
                             <div class="flex gap-2.5 justify-end px-4 py-2.5">
-                                <button type="button" :class="options.btnDisagreeClass" @click="disagree">
+                                <button type="button" ref="disagreeButton" :class="options.btnDisagreeClass" @click="disagree">
                                     @{{ options.btnDisagree }}
                                 </button>
 
@@ -84,6 +91,8 @@
                     agreeCallback: null,
 
                     disagreeCallback: null,
+
+                    returnFocusTo: null,
                 };
             },
 
@@ -112,6 +121,8 @@
                 }) {
                     if (! this.isOpen) {
                         window.lockBodyScroll();
+
+                        this.returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
                     }
 
                     window.dispatchEvent(new CustomEvent('overlay:opened'));
@@ -127,6 +138,8 @@
                     this.agreeCallback = agree;
 
                     this.disagreeCallback = disagree;
+
+                    this.$nextTick(() => this.$refs.disagreeButton?.focus({ preventScroll: true }));
                 },
 
                 openDelete({
@@ -151,6 +164,8 @@
 
                     this.isOpen = false;
 
+                    this.restoreFocus();
+
                     this.disagreeCallback();
                 },
 
@@ -161,7 +176,41 @@
 
                     this.isOpen = false;
 
+                    this.restoreFocus();
+
                     this.agreeCallback();
+                },
+
+                restoreFocus() {
+                    const target = this.returnFocusTo;
+
+                    this.returnFocusTo = null;
+
+                    if (target && document.contains(target)) {
+                        target.focus({ preventScroll: true });
+                    }
+                },
+
+                keepFocusInside(event) {
+                    const buttons = [...this.$refs.panel.querySelectorAll('button')];
+
+                    if (! buttons.length) {
+                        return;
+                    }
+
+                    const first = buttons[0];
+                    const last = buttons[buttons.length - 1];
+
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (! event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+                        first.focus();
+                    } else if (document.activeElement === this.$refs.panel) {
+                        event.preventDefault();
+                        first.focus();
+                    }
                 },
 
                 registerGlobalEvents() {

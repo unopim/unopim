@@ -202,6 +202,7 @@ abstract class DataGrid
             filter_label: isset($column['filter_label']) && is_string($column['filter_label']) ? $column['filter_label'] : null,
             default_filter: (bool) ($column['default_filter'] ?? true),
             removable_filter: (bool) ($column['removable_filter'] ?? false),
+            scope: isset($column['scope']) && is_string($column['scope']) ? $column['scope'] : null,
         );
     }
 

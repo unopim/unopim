@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\AdminApi\ApiDataSource\Catalog\ConfigurableProductDataSource;
@@ -15,6 +16,7 @@ use Webkul\AdminApi\Http\Requests\Catalog\StoreConfigurableProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateConfigurableProductRequest;
 use Webkul\Core\Rules\Sku;
 use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\VariantStructureRepository;
 use Webkul\Product\Services\VariantStructurePlanner;
 use Webkul\Product\Type\AbstractType;
@@ -97,6 +99,12 @@ class ConfigurableProductController extends ProductController
     public function store(StoreConfigurableProductRequest $request): JsonResponse
     {
         if ($request->input('type') === ProductType::VariantGroup->value) {
+            $denied = $this->deniedChildProductWrite();
+
+            if ($denied) {
+                return $denied;
+            }
+
             try {
                 return $this->storeVariantGroup($request);
             } catch (\Exception $e) {
@@ -146,7 +154,7 @@ class ConfigurableProductController extends ProductController
 
             if (! empty($data['variants']) && is_array($data['variants'])) {
                 try {
-                    $data['variants'] = $this->normalizeVariantsPayload($data['variants']);
+                    $data['variants'] = $this->normalizeVariantsPayload($data['variants'], $data['sku']);
                 } catch (ValidationException $e) {
                     return $this->validateErrorResponse($e->validator->errors()->messages());
                 }
@@ -154,11 +162,7 @@ class ConfigurableProductController extends ProductController
 
             $this->validateRichAssociationsBeforeCreate($data);
 
-            Event::dispatch('catalog.product.create.before');
-            $product = $this->productRepository->create($data);
-            Event::dispatch('catalog.product.create.after', $product);
-
-            $product = $this->updateProduct($data, $product);
+            $this->persistProductAsOneUnit(fn (): Product => $this->persistNewConfigurableProduct($data));
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.create-success'),
@@ -167,6 +171,20 @@ class ConfigurableProductController extends ProductController
         } catch (\Exception $e) {
             return $this->storeExceptionLog($e);
         }
+    }
+
+    /**
+     * Create the configurable product with its variants and save its values.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function persistNewConfigurableProduct(array $data): Product
+    {
+        Event::dispatch('catalog.product.create.before');
+        $product = $this->productRepository->create($data);
+        Event::dispatch('catalog.product.create.after', $product);
+
+        return $this->updateProduct($data, $product);
     }
 
     /**
@@ -279,9 +297,11 @@ class ConfigurableProductController extends ProductController
                 $data['variants'] = $this->setVaraints($product, $data, $data['sku']);
             }
 
-            Event::dispatch('catalog.product.update.before', $id);
+            $this->persistProductAsOneUnit(function () use ($data, $product, $id): Product {
+                Event::dispatch('catalog.product.update.before', $id);
 
-            $this->updateProduct($data, $product);
+                return $this->updateProduct($data, $product);
+            });
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.update-success'),
@@ -311,9 +331,11 @@ class ConfigurableProductController extends ProductController
                 $this->valuesValidator->validateOnlyExistingSectionData(data: $data[AbstractType::PRODUCT_VALUES_KEY], productId: $product->id);
             }
 
-            Event::dispatch('catalog.product.update.before', $product->id);
+            $this->persistProductAsOneUnit(function () use ($data, $product): Product {
+                Event::dispatch('catalog.product.update.before', $product->id);
 
-            $this->patchProduct($product, $data);
+                return $this->patchProduct($product, $data);
+            });
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.update-success'),
@@ -387,14 +409,14 @@ class ConfigurableProductController extends ProductController
      *
      * @throws ValidationException
      */
-    protected function normalizeVariantsPayload(array $variants): array
+    protected function normalizeVariantsPayload(array $variants, string $parentSku = ''): array
     {
         $validator = Validator::make(
             ['variants' => $variants],
             [
                 'variants'              => ['array'],
                 'variants.*'            => ['required', 'array'],
-                'variants.*.sku'        => ['required', 'string', new Sku],
+                'variants.*.sku'        => ['required', 'string', new Sku, 'distinct', 'unique:products,sku', Rule::notIn([$parentSku])],
                 'variants.*.attributes' => ['required', 'array'],
             ]
         );

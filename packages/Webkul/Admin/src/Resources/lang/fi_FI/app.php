@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'kopio-:value',
                     'delete'                  => 'Poista',
                     'edit'                    => 'Muokkaa',
-                    'copy'                    => 'Kopioi',
+                    'copy'                    => 'Monista',
                     'disable'                 => 'Poista käytöstä',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,6 +280,13 @@ return [
                 'remove'     => 'Poista',
                 'save-btn'   => 'Tallenna tuote',
                 'title'      => 'Muokkaa tuotetta',
+
+                'product-level' => [
+                    'simple'    => 'Yksinkertainen tuote',
+                    'model'     => 'Tuotemalli',
+                    'sub-model' => 'Alamalli',
+                    'variant'   => 'Variantti',
+                ],
                 'categories' => [
                     'title'            => 'Kategoriat',
                     'root-not-allowed' => 'Juuriluokkaa ei voi liittää tuotteeseen.',
@@ -595,7 +602,7 @@ return [
             'create-success'                  => 'Tuote luotiin onnistuneesti',
             'delete-failed'                   => 'Tuotteen poistaminen epäonnistui',
             'delete-success'                  => 'Tuote poistettiin onnistuneesti',
-            'product-copied'                  => 'Tuote kopioitiin onnistuneesti',
+            'product-copied'                  => 'Tuote monistettiin onnistuneesti',
             'saved-inventory-message'         => 'Tuote tallennettiin onnistuneesti',
             'update-success'                  => 'Tuote päivitettiin onnistuneesti',
             'unique-validation'               => 'Tämä arvo on jo käytössä.',
@@ -916,21 +923,23 @@ return [
                 'right-section'          => 'Määritysosio',
                 'left-section'           => 'Yleinen osio',
             ],
-            'category'             => 'Kategoria',
-            'create-success'       => 'Kategoria luotu onnistuneesti.',
-            'delete-category-root' => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
-            'delete-failed'        => 'Kategorian poisto epäonnistui',
-            'delete-success'       => 'Kategoria poistettiin onnistuneesti.',
-            'update-success'       => 'Kategoria päivitettiin onnistuneesti.',
-            'can-not-update'       => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
-            'invalid-parent'       => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
-            'unique-validation'    => 'Tämä arvo on jo käytössä.',
-            'not-found'            => 'Kategoria koodilla ":code" ei löytynyt',
-            'unknown-fields'       => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
-            'upload-success'       => 'Kategoriatiedosto ladattu onnistuneesti.',
-            'upload-failure'       => 'Luokan tiedostoa ei voitu ladata.',
-            'create-failure'       => 'Kategoriaa ei voitu luoda.',
-            'update-failure'       => 'Kategoriaa ei voitu päivittää.',
+            'category'               => 'Kategoria',
+            'create-success'         => 'Kategoria luotu onnistuneesti.',
+            'delete-category-root'   => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
+            'delete-failed'          => 'Kategorian poisto epäonnistui',
+            'delete-success'         => 'Kategoria poistettiin onnistuneesti.',
+            'update-success'         => 'Kategoria päivitettiin onnistuneesti.',
+            'can-not-update'         => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
+            'invalid-parent'         => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
+            'unique-validation'      => 'Tämä arvo on jo käytössä.',
+            'not-found'              => 'Kategoria koodilla ":code" ei löytynyt',
+            'unknown-fields'         => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
+            'locale-specific-fields' => 'Kategoriakenttä ":fields" on kielikohtainen, ja se on lähetettävä kohdassa "locale_specific".',
+            'common-fields'          => 'Kategoriakenttä ":fields" ei ole kielikohtainen, ja se on lähetettävä kohdassa "common".',
+            'upload-success'         => 'Kategoriatiedosto ladattu onnistuneesti.',
+            'upload-failure'         => 'Luokan tiedostoa ei voitu ladata.',
+            'create-failure'         => 'Kategoriaa ei voitu luoda.',
+            'update-failure'         => 'Kategoriaa ei voitu päivittää.',
         ],
         'category_fields' => [
             'index' => [
@@ -1274,6 +1283,15 @@ return [
                 'variant-levels'                   => 'Varianttitasot',
                 'variants'                         => 'Variantit',
                 'variant-structure'                => 'Varianttirakenne',
+                'product-display'                  => [
+                    'title'                => 'Tuotteen näyttö',
+                    'title-attribute'      => 'Otsikkoattribuutti',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Näytetään tuotteen otsikkona muokkaussivulla. Tyhjänä näytetään SKU.',
+                    'image-attribute'      => 'Pääkuva-attribuutti',
+                    'first-image'          => 'Lomakkeen ensimmäinen kuva',
+                    'image-attribute-info' => 'Näytetään tuotteen otsikon vieressä. Tyhjänä käytetään lomakkeen ensimmäistä kuvaa.',
+                ],
                 'assign-group-btn'                 => 'Määritä Attribuuttiryhmä',
                 'assign-group-title'               => 'Määritä Attribuuttiryhmä',
                 'back-btn'                         => 'Takaisin',
@@ -2350,6 +2368,7 @@ return [
             're-generate-secret-key-success' => 'API-salainen avain luotiin uudelleen onnistuneesti',
             'client-not-found'               => 'Asiakasta ei löytynyt',
             'oauth-keys-missing'             => 'API:n allekirjoitusavaimet puuttuvat tai ne on vaihdettava. Luo uudet suorittamalla "php artisan unopim:passport:keys".',
+            'secret-shown-once'              => 'Asiakassalaisuutta ei näytetä uudelleen, joten tallenna se nyt turvalliseen paikkaan.',
         ],
         'prompt' => [
             'index' => [
@@ -2653,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Siirry pääsisältöön',
+
             'side-rail' => [
                 'collapse' => 'Kutista paneeli',
                 'expand'   => 'Laajenna paneeli',
@@ -2724,6 +2745,9 @@ return [
                 'copy-failed'                      => 'Kopiointi epäonnistui. Kopioi linkki manuaalisesti.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanava',
+                'locale'              => 'Kieli',
+                'scope'               => 'Kanava ja kieli',
                 'length-of'           => ':length of',
                 'of'                  => '/',
                 'per-page'            => 'Per sivu',
@@ -2824,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sulje',
+
             'confirm' => [
                 'agree-btn'    => 'Hyväksy',
                 'disagree-btn' => 'Epäile',
