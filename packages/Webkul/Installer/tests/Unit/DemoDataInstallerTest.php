@@ -14,9 +14,6 @@ use Webkul\Installer\Database\Seeders\Demo\DemoPassportSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoProductSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoWorkspaceSeeder;
 use Webkul\Installer\Helpers\DemoDataInstaller;
-use Webkul\Product\Models\ProductProxy;
-use Webkul\Publication\Models\PublicationProxy;
-use Webkul\User\Models\AdminProxy;
 
 /**
  * The seeders in the order DemoDataInstaller must run them: configuration
@@ -128,7 +125,7 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
 
         expect($result)->toBe(['success' => true])
             ->and($calls)->toBe(demoInstallOrder())
-            ->and(app(BaselineHistory::class)->recordedModels)->toContain(ProductProxy::class, PublicationProxy::class, AdminProxy::class)
+            ->and(app(BaselineHistory::class)->recordedModels)->toBeNull()
             ->and($messages)->toContain(trans('installer::app.history-baseline.demo-data'))
             ->and($messages)->toContain('Seeding demo attributes...')
             ->and($messages)->toContain('Seeding demo categories...')

@@ -241,7 +241,18 @@ it('dates the baseline version from the last update of the record', function ():
 
 it('lets every package append its models to a plain configuration list', function (): void {
     expect(config('history.baseline_models'))->toBeList()
-        ->toContain(AttributeGroupProxy::class, MeasurementFamilyProxy::class, AdminProxy::class, Webhook::class);
+        ->toContain(AttributeGroupProxy::class, MeasurementFamilyProxy::class, AdminProxy::class, Webhook::class, ProductProxy::class, PublicationProxy::class);
+});
+
+it('backfills products and publications on an existing install through the console command', function (): void {
+    $publication = Publication::factory()->create();
+
+    DB::table('audits')->whereIn('tags', ['product', 'publication'])->delete();
+
+    $this->artisan('unopim:history:baseline')->assertSuccessful();
+
+    expect(DB::table('audits')->where('tags', 'product')->where('history_id', $publication->product_id)->value('version_id'))->toBe(1)
+        ->and(DB::table('audits')->where('tags', 'publication')->where('history_id', $publication->id)->value('version_id'))->toBe(1);
 });
 
 it('still knows every package model when the configuration was cached without them', function (): void {
