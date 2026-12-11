@@ -10,6 +10,11 @@ class CellFormats
     public const string PERCENT = '%';
 
     /**
+     * The most leading zeros a format may pad a number to; longer codes are ignored.
+     */
+    public const int MAX_ZEROS = 32;
+
+    /**
      * @var array<string, array{styles: array<int, string>, entries: array<string, string>}>
      */
     protected array $parts = [];
@@ -106,7 +111,7 @@ class CellFormats
         foreach ($xml->xpath('//*[local-name()="cellXfs"]/*[local-name()="xf"]') ?: [] as $index => $style) {
             $code = $codes[(int) $style['numFmtId']] ?? '';
 
-            if (preg_match('/^0{2,}$/', $code)) {
+            if (preg_match('/^0{2,'.self::MAX_ZEROS.'}$/', $code)) {
                 $styles[$index] = $code;
             } elseif (preg_match('/^[#0.,]+%$/', $code)) {
                 $styles[$index] = self::PERCENT;

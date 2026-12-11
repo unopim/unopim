@@ -223,6 +223,16 @@ it('keeps the leading zeros and percentages a workbook shows', function (): void
     expect(smartImportValues($path))->toBe([['sku' => '00123', 'recycled' => '50']]);
 });
 
+it('ignores a leading zero format longer than a number may be padded to', function (): void {
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $workbook): void {
+        $sheet = $workbook->getActiveSheet()->fromArray([['sku'], [123]]);
+
+        $sheet->getStyle('A2')->getNumberFormat()->setFormatCode(str_repeat('0', 5000));
+    });
+
+    expect(smartImportValues($path))->toBe([['sku' => '123']]);
+});
+
 it('tells numbers a workbook stored as numbers from numbers typed as text', function (string $type): void {
     $path = ($this->workbook)($type, function (Spreadsheet $workbook): void {
         $sheet = $workbook->getActiveSheet()->fromArray([['sku', 'cost', 'typed', 'date']]);

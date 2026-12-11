@@ -254,7 +254,7 @@ class XlsxReader implements TableReader
             if (isset($formats[$index]) && (is_int($value) || is_float($value))) {
                 $values[$index] = $formats[$index] === CellFormats::PERCENT
                     ? $this->normaliseNumber(round($value * 100, 8))[0]
-                    : str_pad((string) $values[$index], strlen($formats[$index]), '0', STR_PAD_LEFT);
+                    : str_pad((string) $values[$index], min(strlen($formats[$index]), CellFormats::MAX_ZEROS), '0', STR_PAD_LEFT);
             }
 
             if ($problem !== null) {
