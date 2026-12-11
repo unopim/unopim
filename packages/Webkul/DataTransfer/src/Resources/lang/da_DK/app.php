@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
         'trailing-rows-ignored' => 'Rækker fra række :row og frem har ingen værdi i kolonnerne :columns og blev ignoreret.',
         'module-disabled'       => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'buffer-requeued'       => 'Eksportbufferen blev ikke fundet ved genoptagelse, så :count allerede behandlede batches eksporteres igen.',
     ],
 ];

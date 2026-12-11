@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Import zatrzymano po walidacji z liczbą błędów: :count. Nie zaimportowano żadnych wierszy.',
         'trailing-rows-ignored' => 'Wiersze od wiersza :row nie mają wartości w żadnej z kolumn :columns i zostały pominięte.',
         'module-disabled'       => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
+        'buffer-requeued'       => 'Nie znaleziono bufora eksportu podczas wznawiania, dlatego :count już przetworzonych partii jest eksportowanych ponownie.',
     ],
 ];

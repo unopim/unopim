@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
         'trailing-rows-ignored' => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
         'module-disabled'       => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
+        'buffer-requeued'       => 'Hindi nakita ang export buffer sa pagpapatuloy, kaya muling ine-export ang :count batch na naproseso na.',
     ],
 ];

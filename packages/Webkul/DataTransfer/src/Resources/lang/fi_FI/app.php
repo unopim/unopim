@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
         'trailing-rows-ignored' => 'Rivit rivistä :row alkaen eivät sisällä arvoa yhdessäkään sarakkeista :columns, joten ne ohitettiin.',
         'module-disabled'       => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'buffer-requeued'       => 'Vientipuskuria ei löytynyt jatkettaessa, joten :count jo käsiteltyä erää viedään uudelleen.',
     ],
 ];

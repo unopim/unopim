@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
         'trailing-rows-ignored' => 'Zeilen ab Zeile :row haben in keiner der Spalten :columns einen Wert und wurden ignoriert.',
         'module-disabled'       => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
+        'buffer-requeued'       => 'Der Exportpuffer wurde beim Fortsetzen nicht gefunden, daher werden :count bereits verarbeitete Stapel erneut exportiert.',
     ],
 ];

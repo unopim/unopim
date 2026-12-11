@@ -324,5 +324,6 @@ return [
         'stopped'               => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
         'trailing-rows-ignored' => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
         'module-disabled'       => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
+        'buffer-requeued'       => 'No s\'ha trobat la memòria intermèdia de l\'exportació en reprendre-la, per això es tornen a exportar :count lots ja processats.',
     ],
 ];

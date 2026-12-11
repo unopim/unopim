@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Đã dừng nhập sau khi xác thực có :count lỗi. Không có dòng nào được nhập.',
         'trailing-rows-ignored' => 'Các dòng từ dòng :row trở đi không có giá trị ở bất kỳ cột nào trong :columns nên đã bị bỏ qua.',
         'module-disabled'       => 'Loại tác vụ :type thuộc về một mô-đun nền tảng đang bị tắt nên không thể chạy.',
+        'buffer-requeued'       => 'Không tìm thấy bộ đệm xuất khi tiếp tục, vì vậy :count lô đã xử lý đang được xuất lại.',
     ],
 ];

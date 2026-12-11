@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Importen stoppades efter validering med :count fel. Inga rader importerades.',
         'trailing-rows-ignored' => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
         'module-disabled'       => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
+        'buffer-requeued'       => 'Exportbufferten hittades inte vid återupptagning, så :count redan bearbetade batcher exporteras igen.',
     ],
 ];

@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Import gestopt na validatie met :count fouten. Er zijn geen rijen geïmporteerd.',
         'trailing-rows-ignored' => 'Rijen vanaf rij :row hebben geen waarde in de kolommen :columns en zijn genegeerd.',
         'module-disabled'       => 'Het taaktype :type hoort bij een platformmodule die is uitgeschakeld en kan daarom niet worden uitgevoerd.',
+        'buffer-requeued'       => 'De exportbuffer is bij het hervatten niet gevonden, dus :count al verwerkte batches worden opnieuw geëxporteerd.',
     ],
 ];

@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Importation arrêtée après la validation avec :count erreurs. Aucune ligne n\'a été importée.',
         'trailing-rows-ignored' => 'Les lignes à partir de la ligne :row n\'ont aucune valeur dans les colonnes :columns et ont été ignorées.',
         'module-disabled'       => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
+        'buffer-requeued'       => 'Le tampon d\'exportation est introuvable à la reprise : :count lots déjà traités sont donc exportés à nouveau.',
     ],
 ];

@@ -324,5 +324,6 @@ return [
         'stopped'               => '검증 결과 오류 :count건으로 가져오기를 중단했습니다. 가져온 행이 없습니다.',
         'trailing-rows-ignored' => ':row행부터의 행은 :column 열에 값이 없어 무시되었습니다.',
         'module-disabled'       => '작업 유형 :type은(는) 꺼져 있는 플랫폼 모듈에 속해 있어 실행할 수 없습니다.',
+        'buffer-requeued'       => '재개 시 내보내기 버퍼를 찾을 수 없어 이미 처리된 :count개의 배치를 다시 내보냅니다.',
     ],
 ];

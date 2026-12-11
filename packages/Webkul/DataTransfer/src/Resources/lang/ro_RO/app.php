@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Importul a fost oprit după validare cu :count erori. Niciun rând nu a fost importat.',
         'trailing-rows-ignored' => 'Rândurile începând cu rândul :row nu au nicio valoare în coloanele :columns și au fost ignorate.',
         'module-disabled'       => 'Tipul de job :type aparține unui modul al platformei care este dezactivat, așa că nu poate rula.',
+        'buffer-requeued'       => 'Bufferul de export nu a fost găsit la reluare, așa că :count loturi deja procesate sunt exportate din nou.',
     ],
 ];

@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
         'trailing-rows-ignored' => 'Le righe a partire dalla riga :row non hanno alcun valore nelle colonne :columns e sono state ignorate.',
         'module-disabled'       => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
+        'buffer-requeued'       => 'Il buffer di esportazione non è stato trovato alla ripresa, quindi :count lotti già elaborati vengono esportati di nuovo.',
     ],
 ];

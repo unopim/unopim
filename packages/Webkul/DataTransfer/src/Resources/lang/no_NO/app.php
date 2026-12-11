@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Importen ble stoppet etter validering med :count feil. Ingen rader ble importert.',
         'trailing-rows-ignored' => 'Rader fra rad :row og utover har ingen verdi i kolonnene :columns og ble ignorert.',
         'module-disabled'       => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
+        'buffer-requeued'       => 'Eksportbufferen ble ikke funnet ved gjenopptakelse, så :count allerede behandlede satser eksporteres på nytt.',
     ],
 ];

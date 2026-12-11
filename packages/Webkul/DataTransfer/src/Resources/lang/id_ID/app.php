@@ -324,5 +324,6 @@ return [
         'stopped'               => 'Impor dihentikan setelah validasi dengan :count kesalahan. Tidak ada baris yang diimpor.',
         'trailing-rows-ignored' => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
         'module-disabled'       => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
+        'buffer-requeued'       => 'Buffer ekspor tidak ditemukan saat dilanjutkan, sehingga :count batch yang sudah diproses diekspor ulang.',
     ],
 ];

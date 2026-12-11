@@ -324,5 +324,6 @@ return [
         'stopped'               => 'İçe aktarma, doğrulamada :count hata bulunduğu için durduruldu. Hiçbir satır içe aktarılmadı.',
         'trailing-rows-ignored' => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
         'module-disabled'       => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
+        'buffer-requeued'       => 'Devam ettirilirken dışa aktarma arabelleği bulunamadı, bu nedenle zaten işlenmiş :count toplu iş yeniden dışa aktarılıyor.',
     ],
 ];
