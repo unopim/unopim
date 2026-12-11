@@ -666,7 +666,7 @@ class DemoProductSeeder extends Seeder
      */
     protected function prices(array $prices): array
     {
-        return array_map(static fn ($amount): string => (string) $amount, $prices);
+        return array_map(static fn (int|string $amount): string => (string) $amount, $prices);
     }
 
     protected function keywords(string $name): string

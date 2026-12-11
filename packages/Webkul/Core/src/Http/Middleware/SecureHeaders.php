@@ -10,6 +10,8 @@ class SecureHeaders
 {
     /**
      * Unwanted header list.
+     *
+     * @var string[]
      */
     private array $unwantedHeaderList = [
         'X-Powered-By',

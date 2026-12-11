@@ -343,6 +343,9 @@ class WebhookService
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $payload
+     */
     protected function storeBatchLogs(Webhook $webhook, $products, int $status, ?int $httpCode, string $event, $response = null, array $payload = []): void
     {
         $adminName = $this->actingName();

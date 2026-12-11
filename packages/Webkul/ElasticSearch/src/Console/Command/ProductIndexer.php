@@ -394,7 +394,7 @@ class ProductIndexer extends Command
 
                 $searchAfter = $hits[array_key_last($hits)]['sort'];
 
-                $ids = array_map(fn ($hit): int => (int) $hit['_id'], $hits);
+                $ids = array_map(fn (array $hit): int => (int) $hit['_id'], $hits);
 
                 $alive = [];
 

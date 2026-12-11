@@ -30,13 +30,13 @@ class ResultRendererRegistry
     /** @return array<string, string> */
     public function components(): array
     {
-        return array_map(fn ($r) => $r['component'], $this->renderers);
+        return array_map(fn (array $r) => $r['component'], $this->renderers);
     }
 
     /** @return array<string, string> */
     public function contextConsumers(): array
     {
-        return array_filter(array_map(fn ($r) => $r['consumesContext'], $this->renderers));
+        return array_filter(array_map(fn (array $r) => $r['consumesContext'], $this->renderers));
     }
 
     /** @return array<int, string> */
