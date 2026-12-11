@@ -3,6 +3,8 @@
 namespace Webkul\SmartImport\Services;
 
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
@@ -407,27 +409,58 @@ class AttributeCreator
         return ! isset($this->taken[$code]) && ! in_array($code, Targets::STRUCTURAL, true);
     }
 
+    /**
+     * Index every attribute by code and name. Matching compares normalised names, which SQL cannot, so the index
+     * is built in pieces and kept until an attribute is added or changed.
+     */
     protected function load(): void
     {
-        $this->types = $this->labels = [];
-        $this->known = ['codes' => [], 'names' => []];
+        $version = DB::table('attributes')->selectRaw('count(*) as total, max(updated_at) as changed')->first();
+        $translations = DB::table('attribute_translations')->selectRaw('count(*) as total, max(id) as last')->first();
 
-        $rows = DB::table('attributes')
-            ->leftJoin('attribute_translations', 'attribute_translations.attribute_id', '=', 'attributes.id')
-            ->get(['attributes.code', 'attributes.type', 'attribute_translations.name', 'attribute_translations.locale']);
+        $key = 'smart_import.attribute_index.'.hash('sha256', implode('|', [
+            app()->getLocale(), $version?->total, $version?->changed, $translations?->total, $translations?->last,
+        ]));
 
-        foreach ($rows as $row) {
-            $this->types[$row->code] = $row->type;
-            $this->known['codes'][NameSource::key($row->code)] = $row->code;
+        [$this->types, $this->labels, $this->known] = Cache::remember($key, now()->addMinutes(10), fn (): array => $this->index());
+    }
 
-            if ((string) $row->name !== '' && (! isset($this->labels[$row->code]) || $row->locale === app()->getLocale())) {
-                $this->labels[$row->code] = (string) $row->name;
+    /**
+     * @return array{0: array<string, string>, 1: array<string, string>, 2: array{codes: array<string, string>, names: array<string, array<string, true>>}}
+     */
+    protected function index(): array
+    {
+        $types = $labels = [];
+        $known = ['codes' => [], 'names' => []];
+        $locale = app()->getLocale();
+
+        DB::table('attributes')->select(['id', 'code', 'type'])->chunkById(1000, function (Collection $attributes) use (&$types, &$labels, &$known, $locale): void {
+            $codes = $attributes->pluck('code', 'id');
+
+            foreach ($attributes as $attribute) {
+                $types[$attribute->code] = $attribute->type;
+                $known['codes'][NameSource::key($attribute->code)] = $attribute->code;
             }
 
-            if ((string) $row->name !== '') {
-                $this->known['names'][NameSource::key($row->name)][$row->code] = true;
+            $names = DB::table('attribute_translations')
+                ->whereIn('attribute_id', $codes->keys())
+                ->whereNotNull('name')
+                ->where('name', '!=', '')
+                ->orderBy('id')
+                ->get(['attribute_id', 'locale', 'name']);
+
+            foreach ($names as $name) {
+                $code = $codes[$name->attribute_id];
+
+                if (! isset($labels[$code]) || $name->locale === $locale) {
+                    $labels[$code] = (string) $name->name;
+                }
+
+                $known['names'][NameSource::key($name->name)][$code] = true;
             }
-        }
+        });
+
+        return [$types, $labels, $known];
     }
 
     /**
