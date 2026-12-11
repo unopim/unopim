@@ -131,9 +131,7 @@ class InstallerController extends Controller
             abort(403);
         }
 
-        if ($existing === null) {
-            return;
-        }
+        abort_if($existing === null, 403);
 
         $createdAt = isset($existing->created_at)
             ? strtotime((string) $existing->created_at)
