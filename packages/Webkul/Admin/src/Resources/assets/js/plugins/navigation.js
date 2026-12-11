@@ -13,6 +13,8 @@ export default function initAjaxNavigation() {
 
     let navToken = 0;
 
+    let shownUrl = withoutHash(window.location.href);
+
     window.unopim = window.unopim || {};
     window.unopim.visit = (url) => visit(url, true);
 
@@ -24,7 +26,23 @@ export default function initAjaxNavigation() {
 
     document.addEventListener('click', onDocumentClick, true);
 
-    window.addEventListener('popstate', () => visit(window.location.href, false));
+    window.addEventListener('popstate', onPopState);
+
+    /**
+     * Following an in-page anchor such as the skip link also fires popstate;
+     * only a change of page is a visit, or focus would be lost to a reload.
+     */
+    function onPopState() {
+        if (withoutHash(window.location.href) === shownUrl) {
+            return;
+        }
+
+        visit(window.location.href, false).catch(() => window.location.reload());
+    }
+
+    function withoutHash(url) {
+        return url.split('#')[0];
+    }
 
     function onDocumentClick(event) {
         if (
@@ -170,6 +188,8 @@ export default function initAjaxNavigation() {
             if (push) {
                 window.history.pushState({ ajaxNav: true }, '', finalUrl);
             }
+
+            shownUrl = withoutHash(window.location.href);
 
             removePageScripts();
 

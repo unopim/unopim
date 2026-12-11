@@ -26,8 +26,13 @@
                 {{ $header }}
 
                 <span
-                    class="icon-cancel text-3xl  cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
+                    class="icon-cancel text-3xl cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
+                    role="button"
+                    tabindex="0"
+                    aria-label="@lang('admin::app.components.modal.close')"
                     @click="toggle"
+                    @keydown.enter.prevent="toggle"
+                    @keydown.space.prevent="toggle"
                 >
                 </span>
             </div>
@@ -93,6 +98,10 @@
                     <div :class="noClass ? '' : 'flex min-h-full items-end justify-center p-4 sm:items-center sm:p-0'">
                         <div
                             ref="modalContent"
+                            role="dialog"
+                            aria-modal="true"
+                            tabindex="-1"
+                            class="outline-none"
                             :class="noClass
                                 ? 'w-full h-full'
                                 : ['w-full max-h-[96%] z-[999] absolute ltr:left-1/2 rtl:right-1/2 top-1/2 rounded-lg bg-white dark:bg-gray-900 box-shadow max-md:w-[90%] ltr:-translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2', modalSize, { 'overflow-y-auto': isOverflowing, 'overflow-hidden': clip }]"
@@ -134,6 +143,7 @@
                     modalType: this.type,
                     resizeObserver: null,
                     mutationObserver: null,
+                    returnFocusTo: null,
                     sizeMap: {
                         small: "max-w-[400px]",
                         medium: "max-w-[568px]",
@@ -197,18 +207,24 @@
                     this.$emit('toggle', { isActive: this.isOpen });
 
                     if (this.isOpen) {
+                        this.rememberFocus();
+
                         this.$nextTick(() => {
                             this.checkOverflow();
                             this.observeContentChanges();
+                            this.focusDialog();
                         });
                     } else {
                         this.cleanupObservers();
+                        this.restoreFocus();
                     }
                 },
 
                 open() {
                     if (! this.isOpen) {
                         window.lockBodyScroll();
+
+                        this.rememberFocus();
                     }
 
                     this.isOpen = true;
@@ -218,11 +234,14 @@
                     this.$nextTick(() => {
                         this.checkOverflow();
                         this.observeContentChanges();
+                        this.focusDialog();
                     });
                 },
 
                 close() {
-                    if (this.isOpen) {
+                    const wasOpen = this.isOpen;
+
+                    if (wasOpen) {
                         window.unlockBodyScroll();
                     }
 
@@ -230,7 +249,81 @@
 
                     this.cleanupObservers();
 
+                    if (wasOpen) {
+                        this.restoreFocus();
+                    }
+
                     this.$emit('close', { isActive: this.isOpen });
+                },
+
+                rememberFocus() {
+                    this.returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                },
+
+                restoreFocus() {
+                    const target = this.returnFocusTo;
+
+                    this.returnFocusTo = null;
+
+                    if (target && document.contains(target)) {
+                        this.$nextTick(() => target.focus({ preventScroll: true }));
+                    }
+                },
+
+                focusDialog() {
+                    const dialog = this.$refs.modalContent;
+
+                    if (dialog && ! dialog.contains(document.activeElement)) {
+                        dialog.focus({ preventScroll: true });
+                    }
+                },
+
+                focusableElements() {
+                    const dialog = this.$refs.modalContent;
+
+                    if (! dialog) {
+                        return [];
+                    }
+
+                    return [...dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]')]
+                        .filter((element) => ! element.disabled && element.getAttribute('type') !== 'hidden' && element.getClientRects().length > 0);
+                },
+
+                trapFocus(event) {
+                    const dialog = this.$refs.modalContent;
+                    const active = document.activeElement;
+                    const owner = active?.closest('[aria-modal="true"]');
+
+                    if (! dialog || (owner && owner !== dialog) || (! owner && dialog.querySelector('[aria-modal="true"]'))) {
+                        return;
+                    }
+
+                    if (! dialog.contains(active) && active !== document.body) {
+                        return;
+                    }
+
+                    const focusable = this.focusableElements();
+
+                    if (! focusable.length) {
+                        event.preventDefault();
+                        dialog.focus({ preventScroll: true });
+
+                        return;
+                    }
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (! dialog.contains(active) || active === dialog) {
+                        event.preventDefault();
+                        (event.shiftKey ? last : first).focus();
+                    } else if (event.shiftKey && active === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (! event.shiftKey && active === last) {
+                        event.preventDefault();
+                        first.focus();
+                    }
                 },
 
                 checkOverflow() {
@@ -285,6 +378,12 @@
                     if (event.key === 'Escape' && this.isOpen) {
                         event.preventDefault();
                         this.close();
+
+                        return;
+                    }
+
+                    if (event.key === 'Tab' && this.isOpen) {
+                        this.trapFocus(event);
 
                         return;
                     }

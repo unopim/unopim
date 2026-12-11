@@ -29,9 +29,9 @@
         </span>
     </div>
 
-    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+    <x-admin::form.control-group.help>
         @lang('admin::app.configuration.index.general.microsoft-sso.settings.redirect-uri-info')
-    </p>
+    </x-admin::form.control-group.help>
 </x-admin::form.control-group>
 
 @pushOnce('scripts')

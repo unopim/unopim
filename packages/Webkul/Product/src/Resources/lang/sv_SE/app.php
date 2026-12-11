@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => 'Produkter av typ :type kan inte kopieras',
     ],
 
+    'identifier' => [
+        'code' => 'Kod',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => 'Konfigurerbar',
         'simple'        => 'Enkel',
