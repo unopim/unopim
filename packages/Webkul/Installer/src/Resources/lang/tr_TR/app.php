@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex yok sayılıyor: :count ürün, anında yeniden oluşturma için :limit ürün sınırının üzerinde.',
-            'deferred'  => 'Elasticsearch yeniden dizinlenmedi. :count ürünle bu işlem yükseltmenin kendisinden uzun sürer ve tamamlanana kadar arama veritabanına geri düşer. Site yeniden açıldığında şunları çalıştırın:',
+            'too-large'       => '--with-reindex yok sayılıyor: :count ürün, anında yeniden oluşturma için :limit ürün sınırının üzerinde.',
+            'deferred'        => 'Elasticsearch yeniden dizinlenmedi. :count ürünle bu işlem yükseltmenin kendisinden uzun sürer ve tamamlanana kadar arama veritabanına geri düşer. Site yeniden açıldığında şunları çalıştırın:',
+            'render-deferred' => 'Şablon değerleri veritabanı araması için oluşturulmadı. Şablon içeren :count ürünle bu işlem yükseltmenin kendisinden uzun sürer ve bitene kadar arama şablon metniyle eşleşir. Site yeniden çevrimiçi olduğunda bunu çalıştırın:',
+            'render-failed'   => 'Veritabanı araması için şablon değerleri oluşturulamadı: :error. Siz şunu çalıştırana kadar arama şablon metniyle eşleşir:',
         ],
     ],
 
