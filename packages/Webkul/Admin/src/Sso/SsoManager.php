@@ -5,6 +5,7 @@ namespace Webkul\Admin\Sso;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use Webkul\Admin\Contracts\DisablesPasswordSignIn;
 use Webkul\Admin\Contracts\SsoProvider;
 
 class SsoManager
@@ -42,6 +43,19 @@ class SsoManager
         return $this->all()->filter(fn (SsoProvider $provider): bool => $provider->isEnabled());
     }
 
+    /**
+     * Whether an enabled driver closes password sign-in for the admin UI.
+     */
+    public function passwordSignInDisabled(): bool
+    {
+        return $this->enabled()->contains(
+            fn (SsoProvider $provider): bool => $provider instanceof DisablesPasswordSignIn && $provider->disablesPasswordSignIn()
+        );
+    }
+
+    /**
+     * Whether a driver is registered under the code.
+     */
     public function has(string $code): bool
     {
         return isset(config('sso.providers', [])[$code]);
