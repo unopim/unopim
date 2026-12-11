@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column нь 0 байна.',
         'related_unknown'        => 'Холбоотой бүтээгдэхүүн байхгүй: :value.',
         'required_missing'       => ':column шаардлагатай.',
+        'several_options'        => ':column нэг л сонголт авна, гэвч энэ нүдэнд хэд хэдэн сонголт байна: :value.',
         'sku_invalid'            => 'SKU буруу байна: :value.',
         'sku_letter_case'        => 'Үсгийн хэмжээ өөр ч ижил SKU-тай бүтээгдэхүүн байна: :value.',
         'sku_missing'            => 'SKU байхгүй байна.',

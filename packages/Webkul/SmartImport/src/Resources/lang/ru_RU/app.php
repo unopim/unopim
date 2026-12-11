@@ -199,6 +199,7 @@ return [
         'price_zero'             => 'Значение в столбце :column равно 0.',
         'related_unknown'        => 'Связанный товар не существует: :value.',
         'required_missing'       => 'Столбец :column обязателен.',
+        'several_options'        => 'В столбце :column допускается только один вариант, но в этой ячейке их несколько: :value.',
         'sku_invalid'            => 'Недопустимый SKU: :value.',
         'sku_letter_case'        => 'Существует товар с таким же SKU в другом регистре: :value.',
         'sku_missing'            => 'SKU отсутствует.',

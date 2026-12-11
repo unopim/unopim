@@ -273,17 +273,20 @@ class AttributeCreator
 
     /**
      * Whether cells hold several choices from a short list, such as "Cotton, Wool" or "Cotton|Wool".
+     * A short file shows it when most cells are lists and each choice comes back in other cells.
      *
-     * @param  array{filled: int, samples: list<string>, lists?: int, entries?: int, separator?: string|null}  $column
+     * @param  array{filled: int, samples: list<string>, lists?: int, entries?: int, separator?: string|null, listed?: int}  $column
      */
     protected function isList(array $column): bool
     {
+        $lists = $column['lists'] ?? 0;
         $entries = $column['entries'] ?? 0;
+        $isFrequent = $column['filled'] >= 20 && $column['filled'] >= $entries * 5;
+        $isRepeated = $lists * 2 >= $column['filled'] && ($column['listed'] ?? 0) >= $entries * 2;
 
-        return ($column['lists'] ?? 0) > 0
-            && $column['filled'] >= 20
+        return $lists > 0
             && $entries <= self::MAX_OPTIONS
-            && $column['filled'] >= $entries * 5
+            && ($isFrequent || $isRepeated)
             && array_all($column['samples'], fn (string $sample): bool => array_all(explode($column['separator'] ?? ',', $sample), fn (string $entry): bool => mb_strlen(trim($entry)) <= 60));
     }
 

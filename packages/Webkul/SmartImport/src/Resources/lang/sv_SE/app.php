@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column är 0.',
         'related_unknown'        => 'Den relaterade produkten finns inte: :value.',
         'required_missing'       => ':column är obligatoriskt.',
+        'several_options'        => ':column tar bara ett alternativ, men den här cellen innehåller flera: :value.',
         'sku_invalid'            => 'SKU:n är inte giltig: :value.',
         'sku_letter_case'        => 'En produkt med samma SKU men annan skiftläge finns: :value.',
         'sku_missing'            => 'SKU saknas.',

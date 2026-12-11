@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column が 0 です。',
         'related_unknown'        => '関連商品が存在しません: :value。',
         'required_missing'       => ':column は必須です。',
+        'several_options'        => ':column に指定できるオプションは 1 つだけですが、このセルには複数あります: :value。',
         'sku_invalid'            => 'SKU が正しくありません: :value。',
         'sku_letter_case'        => '大文字小文字の違いだけの同じ SKU を持つ商品が存在します: :value。',
         'sku_missing'            => 'SKU がありません。',

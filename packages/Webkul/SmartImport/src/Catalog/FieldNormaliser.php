@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Catalog;
 
 use Webkul\Attribute\Contracts\Attribute;
+use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Recipe\ConvertedRow;
 use Webkul\SmartImport\Recipe\Recipe;
 
@@ -142,7 +143,7 @@ class FieldNormaliser
 
             if ($code === null) {
                 if ($unknown++ < self::PROBLEMS) {
-                    $problems[] = ['code' => 'unknown_option', 'column' => $field['to'], 'value' => $entry];
+                    $problems[] = ['code' => $this->isSeveral($attribute, $entry) ? 'several_options' : 'unknown_option', 'column' => $field['to'], 'value' => $entry];
                 }
 
                 continue;
@@ -152,6 +153,22 @@ class FieldNormaliser
         }
 
         return [...$field, 'value' => implode(',', array_unique($codes))];
+    }
+
+    /**
+     * Whether a value a single choice cannot hold lists options the attribute has, as in "Red, Black".
+     */
+    protected function isSeveral(Attribute $attribute, string $value): bool
+    {
+        $separator = array_find(ColumnProfiler::SEPARATORS, fn (string $separator): bool => str_contains($value, $separator));
+
+        if ($separator === null) {
+            return false;
+        }
+
+        $entries = array_filter(array_map(trim(...), explode($separator, $value)), fn (string $entry): bool => $entry !== '');
+
+        return count($entries) > 1 && array_all($entries, fn (string $entry): bool => $this->catalog->optionCode($attribute, $entry) !== null);
     }
 
     /**

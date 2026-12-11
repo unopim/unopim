@@ -215,6 +215,7 @@ return [
         'price_zero'            => ':column is 0.',
         'related_unknown'       => 'The related product does not exist: :value.',
         'required_missing'      => ':column is required.',
+        'several_options'       => ':column takes one option, but this cell lists several: :value.',
         'sku_invalid'           => 'The SKU is not valid: :value.',
         'sku_letter_case'       => 'A product with the same SKU in different letter case exists: :value.',
         'sku_missing'           => 'The SKU is missing.',

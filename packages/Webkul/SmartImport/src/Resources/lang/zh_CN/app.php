@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column 为 0。',
         'related_unknown'        => '相关产品不存在：:value。',
         'required_missing'       => ':column 为必填项。',
+        'several_options'        => ':column 只能有一个选项，但此单元格列出了多个：:value。',
         'sku_invalid'            => 'SKU 无效：:value。',
         'sku_letter_case'        => '已存在 SKU 相同但大小写不同的产品：:value。',
         'sku_missing'            => '缺少 SKU。',

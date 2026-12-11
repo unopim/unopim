@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column is 0.',
         'related_unknown'        => 'Het gerelateerde product bestaat niet: :value.',
         'required_missing'       => ':column is verplicht.',
+        'several_options'        => ':column accepteert één optie, maar deze cel bevat er meerdere: :value.',
         'sku_invalid'            => 'De SKU is ongeldig: :value.',
         'sku_letter_case'        => 'Er bestaat een product met dezelfde SKU in een andere hoofdlettergebruik: :value.',
         'sku_missing'            => 'De SKU ontbreekt.',

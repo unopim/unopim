@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Services;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -115,7 +116,7 @@ class RunPresenter
                 $answers[] = [
                     'column'       => (string) $column,
                     'value'        => (string) $value,
-                    'code'         => 'unknown_option',
+                    'code'         => $this->isList((string) $value) ? 'several_options' : 'unknown_option',
                     'solution'     => 'option',
                     'answer'       => $answer,
                     'attribute_id' => $targets[$column]['key'],
@@ -254,6 +255,13 @@ class RunPresenter
         };
     }
 
+    protected function isList(string $value): bool
+    {
+        $separator = array_find(ColumnProfiler::SEPARATORS, fn (string $separator): bool => str_contains($value, $separator));
+
+        return $separator !== null && count(array_filter(array_map(trim(...), explode($separator, $value)), fn (string $entry): bool => $entry !== '')) > 1;
+    }
+
     /**
      * @param  array<string, mixed>  $problem
      * @param  array<string, mixed>|null  $target
@@ -263,9 +271,9 @@ class RunPresenter
         $isText = $target && ! $target['unique'] && in_array($target['type'], ['text', 'textarea', 'price', 'measurement'], true);
 
         return match (true) {
-            $problem['code'] === 'unknown_option' && isset($target['key'])          => 'option',
-            $problem['code'] === 'required_missing' && $isText                      => 'text',
-            default                                                                 => null,
+            in_array($problem['code'], ['unknown_option', 'several_options'], true) && isset($target['key']) => 'option',
+            $problem['code'] === 'required_missing' && $isText                                               => 'text',
+            default                                                                                          => null,
         };
     }
 }

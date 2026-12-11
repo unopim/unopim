@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column 0.',
         'related_unknown'        => 'İlgili ürün mevcut değil: :value.',
         'required_missing'       => ':column zorunludur.',
+        'several_options'        => ':column yalnızca bir seçenek alır, ancak bu hücrede birden fazla seçenek var: :value.',
         'sku_invalid'            => 'SKU geçerli değil: :value.',
         'sku_letter_case'        => 'Aynı SKU\'ya sahip, harf büyüklüğü farklı bir ürün var: :value.',
         'sku_missing'            => 'SKU eksik.',

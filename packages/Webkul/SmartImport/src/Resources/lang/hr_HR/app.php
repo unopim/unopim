@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column iznosi 0.',
         'related_unknown'        => 'Povezani proizvod ne postoji: :value.',
         'required_missing'       => ':column je obavezan.',
+        'several_options'        => ':column prima samo jednu opciju, ali ova ćelija sadrži više njih: :value.',
         'sku_invalid'            => 'SKU nije valjan: :value.',
         'sku_letter_case'        => 'Postoji proizvod s istim SKU-om u drugačijoj veličini slova: :value.',
         'sku_missing'            => 'SKU nedostaje.',

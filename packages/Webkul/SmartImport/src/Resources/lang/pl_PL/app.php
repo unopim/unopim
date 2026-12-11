@@ -199,6 +199,7 @@ return [
         'price_zero'             => 'Kolumna :column ma wartość 0.',
         'related_unknown'        => 'Produkt powiązany nie istnieje: :value.',
         'required_missing'       => 'Kolumna :column jest wymagana.',
+        'several_options'        => 'Kolumna :column przyjmuje tylko jedną opcję, ale ta komórka zawiera kilka: :value.',
         'sku_invalid'            => 'SKU jest nieprawidłowy: :value.',
         'sku_letter_case'        => 'Istnieje produkt z tym samym SKU zapisanym inną wielkością liter: :value.',
         'sku_missing'            => 'Brakuje SKU.',

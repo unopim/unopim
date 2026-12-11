@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column 為 0。',
         'related_unknown'        => '相關產品不存在：:value。',
         'required_missing'       => ':column 為必填。',
+        'several_options'        => ':column 只能有一個選項，但此儲存格列出了多個：:value。',
         'sku_invalid'            => 'SKU 無效：:value。',
         'sku_letter_case'        => '已存在 SKU 相同但大小寫不同的產品：:value。',
         'sku_missing'            => '缺少 SKU。',

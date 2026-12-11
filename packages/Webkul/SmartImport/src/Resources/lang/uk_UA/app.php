@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column дорівнює 0.',
         'related_unknown'        => 'Супутнього товару не існує: :value.',
         'required_missing'       => ':column є обов\'язковим.',
+        'several_options'        => ':column приймає лише один варіант, але ця клітинка містить кілька: :value.',
         'sku_invalid'            => 'SKU недійсний: :value.',
         'sku_letter_case'        => 'Існує товар із таким самим SKU в іншому регістрі: :value.',
         'sku_missing'            => 'SKU відсутній.',

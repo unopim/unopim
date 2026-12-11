@@ -24,6 +24,8 @@ class OptionCreator
     ) {}
 
     /**
+     * A cell listing several known options of a single choice gets no option made of them all.
+     *
      * @param  list<array{column: string, value?: string|null, option?: string|null}>  $fixes  Answers given; a value answered with an option needs no new one
      */
     public function create(SmartImportRun $run, array $fixes): void
@@ -37,7 +39,7 @@ class OptionCreator
         }
 
         foreach ($this->presenter->problems($run) as $problem) {
-            if ($problem['solution'] === 'option' && (string) $problem['value'] !== '' && ! isset($answered[$problem['column']][$problem['value']])) {
+            if ($problem['code'] === 'unknown_option' && $problem['solution'] === 'option' && (string) $problem['value'] !== '' && ! isset($answered[$problem['column']][$problem['value']])) {
                 $this->add((int) $problem['attribute_id'], (string) $problem['value'], $run->definition['defaults']['locale']);
             }
         }

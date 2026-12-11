@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column és 0.',
         'related_unknown'        => 'El producte relacionat no existeix: :value.',
         'required_missing'       => ':column és obligatori.',
+        'several_options'        => ':column només admet una opció, però aquesta cel·la en conté diverses: :value.',
         'sku_invalid'            => 'L\'SKU no és vàlid: :value.',
         'sku_letter_case'        => 'Existeix un producte amb el mateix SKU en majúscules o minúscules diferents: :value.',
         'sku_missing'            => 'Falta l\'SKU.',

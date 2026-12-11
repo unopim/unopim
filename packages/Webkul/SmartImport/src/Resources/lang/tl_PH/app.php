@@ -199,6 +199,7 @@ return [
         'price_zero'             => '0 ang :column.',
         'related_unknown'        => 'Hindi umiiral ang kaugnay na produkto: :value.',
         'required_missing'       => 'Kinakailangan ang :column.',
+        'several_options'        => 'Isang opsyon lang ang tinatanggap ng :column, pero marami ang nasa cell na ito: :value.',
         'sku_invalid'            => 'Hindi wasto ang SKU: :value.',
         'sku_letter_case'        => 'May umiiral na produkto na may parehong SKU pero magkaibang laki ng titik: :value.',
         'sku_missing'            => 'Nawawala ang SKU.',

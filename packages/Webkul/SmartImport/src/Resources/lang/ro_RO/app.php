@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column este 0.',
         'related_unknown'        => 'Produsul conex nu există: :value.',
         'required_missing'       => ':column este obligatorie.',
+        'several_options'        => ':column acceptă o singură opțiune, dar această celulă conține mai multe: :value.',
         'sku_invalid'            => 'SKU-ul nu este valid: :value.',
         'sku_letter_case'        => 'Există un produs cu același SKU, cu litere mari/mici diferite: :value.',
         'sku_missing'            => 'SKU-ul lipsește.',

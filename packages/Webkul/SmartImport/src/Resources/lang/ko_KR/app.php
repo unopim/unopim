@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column이(가) 0입니다.',
         'related_unknown'        => '관련 상품이 없습니다: :value.',
         'required_missing'       => ':column은(는) 필수입니다.',
+        'several_options'        => ':column에는 옵션을 하나만 지정할 수 있지만 이 셀에는 여러 개가 있습니다: :value.',
         'sku_invalid'            => 'SKU가 올바르지 않습니다: :value.',
         'sku_letter_case'        => '대소문자만 다른 동일한 SKU의 상품이 있습니다: :value.',
         'sku_missing'            => 'SKU가 없습니다.',

@@ -174,6 +174,32 @@ it('creates options only for attributes made from the file unless all are wanted
         ->and($options($other))->toBe($before[1]);
 });
 
+it('never makes one option of a cell that lists several known options', function () {
+    $this->loginAsAdmin();
+
+    $attribute = Attribute::factory()->create(['type' => 'select']);
+
+    $this->mock(Targets::class)->shouldReceive('all')->andReturn([[
+        'id'     => $attribute->code, 'label' => $attribute->code, 'kind' => 'attribute', 'type' => 'select', 'key' => $attribute->id,
+        'unique' => false, 'required' => false, 'per_locale' => false, 'per_channel' => false,
+    ]]);
+
+    $problem = fn (string $code, string $value): array => ['code' => $code, 'column' => $attribute->code, 'level' => 'hold', 'value' => $value, 'rows' => 1, 'examples' => ['A-1']];
+
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'feed.csv',
+        'state'      => RunState::Checking,
+        'definition' => ['defaults' => ['family' => 'default', 'locale' => 'en_US']],
+        'totals'     => ['problems' => [$problem('several_options', 'Red, Black'), $problem('unknown_option', 'Purple')]],
+    ]);
+
+    $before = AttributeOption::query()->where('attribute_id', $attribute->id)->pluck('code')->all();
+
+    app(OptionCreator::class)->create($run, []);
+
+    expect(array_values(array_diff(AttributeOption::query()->where('attribute_id', $attribute->id)->pluck('code')->all(), $before)))->toBe(['purple']);
+});
+
 it('offers no locale or currency the catalog does not know', function () {
     expect(app(ChannelScope::class)->missing(['currency' => 'XQZ', 'locale' => 'xx_QZ'], 'default'))->toBe([]);
 });
@@ -187,7 +213,19 @@ it('makes a multiselect of a column whose cells list choices from a short list',
     'too few rows to tell'     => [['filled' => 6, 'distinct' => 3, 'lists' => 3, 'entries' => 3, 'samples' => ['57% cotton, 43% polyester', '100% cotton']], 'text'],
     'lists split by pipes'     => [['filled' => 30, 'distinct' => 9, 'lists' => 12, 'entries' => 4, 'separator' => '|', 'samples' => ['Cotton|Wool', 'Silk', 'Wool|Silk']], 'multiselect'],
     'a file read before lists' => [['filled' => 30, 'distinct' => 30, 'samples' => ['Cotton, Wool', 'Silk']], 'text'],
+    'a short file of lists'    => [['filled' => 4, 'distinct' => 4, 'lists' => 4, 'entries' => 3, 'listed' => 9, 'samples' => ['Wifi, GPS', 'Bluetooth, GPS', 'Wifi, Bluetooth, GPS', 'Wifi, Bluetooth']], 'multiselect'],
+    'a short file of phrases'  => [['filled' => 4, 'distinct' => 4, 'lists' => 4, 'entries' => 8, 'listed' => 8, 'samples' => ['Soft, warm', 'Thick, heavy', 'Light, airy', 'Cool, dry']], 'text'],
 ]);
+
+it('counts the values of list cells with their repeats', function () {
+    $rows = array_map(fn (string $features): SourceRow => new SourceRow(1, ['Features' => $features]), ['Wifi, GPS', 'Bluetooth, GPS', 'Wifi, Bluetooth, GPS', 'Wifi, Bluetooth']);
+
+    $profile = app(ColumnProfiler::class)->profile(['Features'], $rows)[0];
+
+    expect($profile->lists)->toBe(4)
+        ->and($profile->entries)->toBe(3)
+        ->and($profile->listed)->toBe(9);
+});
 
 it('splits a multiselect column by the separator its cells show', function () {
     $attribute = Attribute::factory()->create(['code' => 'zq_blend', 'type' => 'multiselect']);

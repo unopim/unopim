@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column on 0.',
         'related_unknown'        => 'Liittyvää tuotetta ei ole: :value.',
         'required_missing'       => ':column on pakollinen.',
+        'several_options'        => 'Kohteeseen :column voi valita vain yhden vaihtoehdon, mutta solussa on useita: :value.',
         'sku_invalid'            => 'SKU ei kelpaa: :value.',
         'sku_letter_case'        => 'Tuote, jolla on sama SKU eri kirjainkoolla, on jo olemassa: :value.',
         'sku_missing'            => 'SKU puuttuu.',

@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column يساوي 0.',
         'related_unknown'        => 'المنتج ذو الصلة غير موجود: :value.',
         'required_missing'       => ':column مطلوب.',
+        'several_options'        => ':column يقبل خيارًا واحدًا فقط، لكن هذه الخلية تحتوي على عدة خيارات: :value.',
         'sku_invalid'            => 'SKU غير صالح: :value.',
         'sku_letter_case'        => 'يوجد منتج بنفس SKU بحالة أحرف مختلفة: :value.',
         'sku_missing'            => 'SKU مفقود.',

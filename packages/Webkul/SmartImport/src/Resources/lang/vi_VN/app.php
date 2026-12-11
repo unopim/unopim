@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column bằng 0.',
         'related_unknown'        => 'Sản phẩm liên quan không tồn tại: :value.',
         'required_missing'       => ':column là bắt buộc.',
+        'several_options'        => ':column chỉ nhận một tùy chọn, nhưng ô này có nhiều tùy chọn: :value.',
         'sku_invalid'            => 'SKU không hợp lệ: :value.',
         'sku_letter_case'        => 'Đã có sản phẩm với cùng SKU nhưng khác chữ hoa/thường: :value.',
         'sku_missing'            => 'Thiếu SKU.',

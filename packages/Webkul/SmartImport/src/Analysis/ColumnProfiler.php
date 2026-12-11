@@ -77,6 +77,8 @@ class ColumnProfiler
                         $lists[$column][$separator]++;
                     }
 
+                    $listed[$column][$separator] += count($parts);
+
                     foreach ($parts as $part) {
                         if (count($entries[$column][$separator]) >= self::TRACKED_VALUES) {
                             break;

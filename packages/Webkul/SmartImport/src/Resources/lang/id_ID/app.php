@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column bernilai 0.',
         'related_unknown'        => 'Produk terkait tidak ada: :value.',
         'required_missing'       => ':column wajib diisi.',
+        'several_options'        => ':column hanya menerima satu opsi, tetapi sel ini berisi beberapa: :value.',
         'sku_invalid'            => 'SKU tidak valid: :value.',
         'sku_letter_case'        => 'Ada produk dengan SKU yang sama dengan huruf besar/kecil berbeda: :value.',
         'sku_missing'            => 'SKU tidak ada.',

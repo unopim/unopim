@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column er 0.',
         'related_unknown'        => 'Det relaterte produktet finnes ikke: :value.',
         'required_missing'       => ':column er obligatorisk.',
+        'several_options'        => ':column tar bare ett alternativ, men denne cellen inneholder flere: :value.',
         'sku_invalid'            => 'SKU-en er ugyldig: :value.',
         'sku_letter_case'        => 'Det finnes et produkt med samme SKU i en annen skrivemåte (store/små bokstaver): :value.',
         'sku_missing'            => 'SKU-en mangler.',

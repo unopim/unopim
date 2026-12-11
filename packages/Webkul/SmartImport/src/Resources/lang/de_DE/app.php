@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column ist 0.',
         'related_unknown'        => 'Das verwandte Produkt existiert nicht: :value.',
         'required_missing'       => ':column ist erforderlich.',
+        'several_options'        => ':column erlaubt nur eine Option, aber diese Zelle enthält mehrere: :value.',
         'sku_invalid'            => 'Die SKU ist ungültig: :value.',
         'sku_letter_case'        => 'Es existiert ein Produkt mit derselben SKU in anderer Groß-/Kleinschreibung: :value.',
         'sku_missing'            => 'Die SKU fehlt.',

@@ -199,6 +199,7 @@ return [
         'price_zero'             => ':column 0 है।',
         'related_unknown'        => 'संबंधित उत्पाद मौजूद नहीं है: :value।',
         'required_missing'       => ':column आवश्यक है।',
+        'several_options'        => ':column में केवल एक विकल्प चुना जा सकता है, लेकिन इस सेल में कई हैं: :value।',
         'sku_invalid'            => 'SKU मान्य नहीं है: :value।',
         'sku_letter_case'        => 'अलग अक्षर-रूप (अपरकेस/लोअरकेस) में वही SKU वाला उत्पाद मौजूद है: :value।',
         'sku_missing'            => 'SKU नहीं है।',
