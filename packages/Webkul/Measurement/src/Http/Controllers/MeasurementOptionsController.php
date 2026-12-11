@@ -66,7 +66,7 @@ class MeasurementOptionsController extends AbstractOptionsController
 
         $units = collect(
             $this->measurementFamilyRepository->getUnitsByFamilyCode($familyCode)
-        )->map(function ($unit) use ($currentLocale, $currentLang, $defaultUnit, $measurementHelper, $displayUnitSymbol) {
+        )->map(function ($unit) use ($currentLocale, $currentLang, $defaultUnit, $measurementHelper, $displayUnitSymbol): object {
 
             $labels = $unit['labels'] ?? [];
 
