@@ -745,9 +745,17 @@
                                         this.currentStep += 1;
                                     })
                                     .catch((error) => {
+                                        this.isLoading = false;
                                         console.error("Error in translation request:", error);
                                         if (setErrors) {
                                             setErrors(error.response?.data?.errors || {});
+                                        }
+
+                                        if (error.response?.data?.message) {
+                                            this.$emitter.emit('add-flash', {
+                                                type: 'error',
+                                                message: error.response.data.message,
+                                            });
                                         }
                                     });
                             } else {
@@ -760,6 +768,7 @@
                             }
                         })
                         .catch((error) => {
+                            this.isLoading = false;
                             console.error("Error in translation check request:", error);
                         });
                 },
