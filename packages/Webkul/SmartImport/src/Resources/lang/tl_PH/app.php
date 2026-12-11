@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'May umiiral na produkto na may parehong SKU pero magkaibang laki ng titik: :value.',
         'sku_missing'            => 'Nawawala ang SKU.',
         'sku_repeated'           => 'Nasa higit sa isang row ang parehong SKU: :value.',
+        'too_many_variants'      => 'Mas marami ang variant ng produktong ito kaysa sa pinapayagan para sa isang produkto (:value).',
         'type_differs'           => 'Umiiral na ang produkto bilang ibang uri ng produkto: :value.',
         'unclear_value'          => 'May halaga ang :column na hindi malinaw.',
         'unknown_category'       => 'Hindi umiiral ang kategorya: :value.',

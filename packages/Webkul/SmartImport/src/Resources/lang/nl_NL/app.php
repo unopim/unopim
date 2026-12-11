@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Er bestaat een product met dezelfde SKU in een andere hoofdlettergebruik: :value.',
         'sku_missing'            => 'De SKU ontbreekt.',
         'sku_repeated'           => 'Dezelfde SKU staat op meer dan één rij: :value.',
+        'too_many_variants'      => 'Dit product heeft meer varianten dan één product mag hebben (:value).',
         'type_differs'           => 'Het product bestaat al als een ander producttype: :value.',
         'unclear_value'          => ':column bevat een onduidelijke waarde.',
         'unknown_category'       => 'De categorie bestaat niet: :value.',

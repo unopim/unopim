@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Der findes et produkt med samme SKU med anden brug af store og små bogstaver: :value.',
         'sku_missing'            => 'SKU\'en mangler.',
         'sku_repeated'           => 'Den samme SKU står på mere end én række: :value.',
+        'too_many_variants'      => 'Dette produkt har flere varianter, end et produkt må have (:value).',
         'type_differs'           => 'Produktet findes allerede som en anden produkttype: :value.',
         'unclear_value'          => ':column indeholder en værdi, der ikke er tydelig.',
         'unknown_category'       => 'Kategorien findes ikke: :value.',

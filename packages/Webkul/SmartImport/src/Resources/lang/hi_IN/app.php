@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'अलग अक्षर-रूप (अपरकेस/लोअरकेस) में वही SKU वाला उत्पाद मौजूद है: :value।',
         'sku_missing'            => 'SKU नहीं है।',
         'sku_repeated'           => 'वही SKU एक से ज़्यादा पंक्तियों में है: :value।',
+        'too_many_variants'      => 'इस उत्पाद में एक उत्पाद के लिए अनुमत से अधिक वैरिएंट हैं (:value)।',
         'type_differs'           => 'उत्पाद पहले से किसी अन्य उत्पाद प्रकार के रूप में मौजूद है: :value।',
         'unclear_value'          => ':column में अस्पष्ट मान है।',
         'unknown_category'       => 'श्रेणी मौजूद नहीं है: :value।',

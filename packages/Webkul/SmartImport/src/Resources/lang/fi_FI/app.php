@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Tuote, jolla on sama SKU eri kirjainkoolla, on jo olemassa: :value.',
         'sku_missing'            => 'SKU puuttuu.',
         'sku_repeated'           => 'Sama SKU on useammalla kuin yhdellä rivillä: :value.',
+        'too_many_variants'      => 'Tällä tuotteella on enemmän variantteja kuin yhdellä tuotteella saa olla (:value).',
         'type_differs'           => 'Tuote on jo olemassa toisena tuotetyyppinä: :value.',
         'unclear_value'          => ':column sisältää epäselvän arvon.',
         'unknown_category'       => 'Kategoriaa ei ole: :value.',

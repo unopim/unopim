@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Існує товар із таким самим SKU в іншому регістрі: :value.',
         'sku_missing'            => 'SKU відсутній.',
         'sku_repeated'           => 'Один і той самий SKU є в кількох рядках: :value.',
+        'too_many_variants'      => 'Цей товар має більше варіантів, ніж дозволено для одного товару (:value).',
         'type_differs'           => 'Товар уже існує як інший тип товару: :value.',
         'unclear_value'          => ':column містить незрозуміле значення.',
         'unknown_category'       => 'Категорії не існує: :value.',

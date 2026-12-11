@@ -46,6 +46,21 @@ class VariantCheck implements RowCheck
 
     protected function checkParent(CheckContext $context, SmartImportRow $row): void
     {
+        $most = (int) config('smart_import.limits.variants');
+
+        $variants = SmartImportRow::query()
+            ->where('run_id', $context->run->id)
+            ->where('parent_sku', $row->sku)
+            ->limit($most + 1)
+            ->get(['id', 'run_id', 'sku', 'fields'])
+            ->unique('sku');
+
+        if ($variants->count() > $most) {
+            $context->hold($row, 'too_many_variants', null, (string) $most);
+
+            return;
+        }
+
         $axes = $this->lines->axes($context, $row);
 
         if ($axes === []) {
@@ -63,12 +78,6 @@ class VariantCheck implements RowCheck
                 $context->hold($row, 'axis_unusable', $axis);
             }
         }
-
-        $variants = SmartImportRow::query()
-            ->where('run_id', $context->run->id)
-            ->where('parent_sku', $row->sku)
-            ->get(['id', 'run_id', 'sku', 'fields'])
-            ->unique('sku');
 
         if ($variants->isEmpty() && ! $context->product($row->sku)) {
             $context->hold($row, 'no_variants');

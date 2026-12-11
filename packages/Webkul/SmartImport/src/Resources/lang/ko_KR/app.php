@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => '대소문자만 다른 동일한 SKU의 상품이 있습니다: :value.',
         'sku_missing'            => 'SKU가 없습니다.',
         'sku_repeated'           => '같은 SKU가 여러 행에 있습니다: :value.',
+        'too_many_variants'      => '이 상품에는 한 상품이 가질 수 있는 것보다 많은 변형이 있습니다(:value).',
         'type_differs'           => '이 상품은 이미 다른 상품 유형으로 존재합니다: :value.',
         'unclear_value'          => ':column에 불분명한 값이 있습니다.',
         'unknown_category'       => '카테고리가 없습니다: :value.',

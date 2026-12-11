@@ -55,7 +55,7 @@ class RunChecker
     /**
      * Problems of one row that make its whole product group unsafe to import.
      */
-    protected const array GROUP_PROBLEMS = ['axis_empty', 'axis_missing', 'axis_unusable', 'variants_alike', 'parent_missing'];
+    protected const array GROUP_PROBLEMS = ['axis_empty', 'axis_missing', 'axis_unusable', 'variants_alike', 'parent_missing', 'too_many_variants'];
 
     /**
      * Problems solved once for each value rather than once for the column.

@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Đã có sản phẩm với cùng SKU nhưng khác chữ hoa/thường: :value.',
         'sku_missing'            => 'Thiếu SKU.',
         'sku_repeated'           => 'Cùng một SKU xuất hiện ở nhiều hàng: :value.',
+        'too_many_variants'      => 'Sản phẩm này có nhiều biến thể hơn mức cho phép của một sản phẩm (:value).',
         'type_differs'           => 'Sản phẩm đã tồn tại với loại sản phẩm khác: :value.',
         'unclear_value'          => ':column chứa giá trị không rõ ràng.',
         'unknown_category'       => 'Danh mục không tồn tại: :value.',

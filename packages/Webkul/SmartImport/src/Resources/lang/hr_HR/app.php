@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Postoji proizvod s istim SKU-om u drugačijoj veličini slova: :value.',
         'sku_missing'            => 'SKU nedostaje.',
         'sku_repeated'           => 'Isti SKU nalazi se u više redaka: :value.',
+        'too_many_variants'      => 'Ovaj proizvod ima više varijanti nego što jedan proizvod smije imati (:value).',
         'type_differs'           => 'Proizvod već postoji kao druga vrsta proizvoda: :value.',
         'unclear_value'          => ':column sadrži nejasnu vrijednost.',
         'unknown_category'       => 'Kategorija ne postoji: :value.',

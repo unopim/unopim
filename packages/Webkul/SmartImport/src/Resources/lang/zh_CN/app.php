@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => '已存在 SKU 相同但大小写不同的产品：:value。',
         'sku_missing'            => '缺少 SKU。',
         'sku_repeated'           => '同一个 SKU 出现在多行中：:value。',
+        'too_many_variants'      => '此产品的变体数量超过了单个产品允许的数量（:value）。',
         'type_differs'           => '该产品已存在，但属于其他产品类型：:value。',
         'unclear_value'          => ':column 包含不明确的值。',
         'unknown_category'       => '分类不存在：:value。',

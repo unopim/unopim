@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => '大文字小文字の違いだけの同じ SKU を持つ商品が存在します: :value。',
         'sku_missing'            => 'SKU がありません。',
         'sku_repeated'           => '同じ SKU が複数の行にあります: :value。',
+        'too_many_variants'      => 'この商品には、1つの商品が持てる数を超えるバリエーションがあります（:value）。',
         'type_differs'           => 'この商品はすでに別の商品タイプとして存在します: :value。',
         'unclear_value'          => ':column に不明確な値があります。',
         'unknown_category'       => 'カテゴリが存在しません: :value。',

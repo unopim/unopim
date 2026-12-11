@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Existe un producto con el mismo SKU en mayúsculas o minúsculas distintas: :value.',
         'sku_missing'            => 'Falta el SKU.',
         'sku_repeated'           => 'El mismo SKU aparece en más de una fila: :value.',
+        'too_many_variants'      => 'Este producto tiene más variantes de las que puede tener un producto (:value).',
         'type_differs'           => 'El producto ya existe como otro tipo de producto: :value.',
         'unclear_value'          => ':column contiene un valor poco claro.',
         'unknown_category'       => 'La categoría no existe: :value.',

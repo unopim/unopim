@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'يوجد منتج بنفس SKU بحالة أحرف مختلفة: :value.',
         'sku_missing'            => 'SKU مفقود.',
         'sku_repeated'           => 'نفس SKU موجود في أكثر من صف: :value.',
+        'too_many_variants'      => 'لدى هذا المنتج متغيرات أكثر مما يُسمح به لمنتج واحد (:value).',
         'type_differs'           => 'المنتج موجود بالفعل كنوع منتج آخر: :value.',
         'unclear_value'          => ':column يحتوي على قيمة غير واضحة.',
         'unknown_category'       => 'الفئة غير موجودة: :value.',

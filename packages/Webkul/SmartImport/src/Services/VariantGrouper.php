@@ -42,8 +42,10 @@ class VariantGrouper
      */
     protected function linkChildren(SmartImportRun $run): void
     {
+        $most = (int) config('smart_import.limits.variants') + 1;
+
         foreach ($run->rows()->where('type', ProductType::Configurable->value)->lazyById(self::CHUNK) as $row) {
-            $children = array_map(trim(...), explode(',', (string) $row->value('children')));
+            $children = array_map(trim(...), array_slice(explode(',', (string) $row->value('children'), $most + 1), 0, $most));
 
             $children = array_filter($children, fn (string $sku): bool => $sku !== '' && $sku !== $row->sku);
             $isKnown = $children === [];
@@ -68,16 +70,21 @@ class VariantGrouper
      */
     protected function buildGroups(SmartImportRun $run, Recipe $recipe): void
     {
-        $keys = $run->rows()
+        $most = (int) config('smart_import.limits.variants');
+
+        $sizes = $run->rows()
             ->whereNotNull('group_key')
             ->whereNull('parent_sku')
             ->where('type', ProductType::Simple->value)
+            ->select('group_key')
+            ->selectRaw('count(*) as total')
             ->groupBy('group_key')
             ->havingRaw('count(distinct sku) > 1')
             ->orderBy('group_key')
-            ->pluck('group_key');
+            ->pluck('total', 'group_key')
+            ->map(fn (mixed $total): int => (int) $total);
 
-        foreach ($keys->chunk(100) as $chunk) {
+        foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
             $products = $this->catalog->products([...$chunk, ...$chunk->map(fn (string $key): string => "{$key}-parent")]);
 
             $rows = $run->rows()->whereIn('group_key', $chunk->values())->whereNotNull('sku')->whereNull('parent_sku')->orderBy('number')->get()->groupBy('group_key');
@@ -86,6 +93,62 @@ class VariantGrouper
                 $this->buildGroup($run, $recipe, (string) $key, $rows[$key] ?? collect(), $products);
             }
         }
+
+        foreach ($sizes->filter(fn (int $total): bool => $total > $most)->keys() as $key) {
+            $this->linkGroup($run, (string) $key);
+        }
+    }
+
+    /**
+     * Keys in pieces holding at most a chunk of rows, so one piece never loads more than a few thousand rows.
+     *
+     * @param  Collection<string, int>  $sizes
+     * @return list<Collection<int, string>>
+     */
+    protected function pieces(Collection $sizes): array
+    {
+        $pieces = [];
+        $piece = [];
+        $rows = 0;
+
+        foreach ($sizes as $key => $total) {
+            if ($piece !== [] && $rows + $total > self::CHUNK * 10) {
+                $pieces[] = collect($piece);
+                $piece = [];
+                $rows = 0;
+            }
+
+            $piece[] = (string) $key;
+            $rows += $total;
+        }
+
+        return $piece === [] ? $pieces : [...$pieces, collect($piece)];
+    }
+
+    /**
+     * A group with more rows than a product may have variants gets an empty parent the check holds, without loading its rows.
+     */
+    protected function linkGroup(SmartImportRun $run, string $key): void
+    {
+        $product = $this->catalog->products([$key])[mb_strtolower($key)] ?? null;
+        $isTaken = ($product && $product->type !== ProductType::Configurable->value) || $run->rows()->where('sku', $key)->exists();
+        $sku = $isTaken ? "{$key}-parent" : $key;
+        $rows = $run->rows()->where('group_key', $key)->whereNotNull('sku')->whereNull('parent_sku');
+
+        $number = (int) (clone $rows)->min('number');
+
+        $rows->update(['parent_sku' => $sku]);
+
+        $run->rows()->create([
+            'number'    => $number,
+            'generated' => true,
+            'sku'       => $sku,
+            'type'      => ProductType::Configurable->value,
+            'scope'     => '',
+            'status'    => RowStatus::Held,
+            'problems'  => [],
+            'fields'    => [],
+        ]);
     }
 
     /**
@@ -244,10 +307,21 @@ class VariantGrouper
     {
         $axes = $recipe->variants['axes'] ?? [];
 
-        $parents = $run->rows()->whereNotNull('parent_sku')->distinct()->orderBy('parent_sku')->pluck('parent_sku');
+        $most = (int) config('smart_import.limits.variants');
 
-        foreach ($parents->chunk(100) as $chunk) {
-            $variants = $run->rows()->whereIn('parent_sku', $chunk->values())->get()->groupBy('parent_sku');
+        $sizes = $run->rows()
+            ->whereNotNull('parent_sku')
+            ->select('parent_sku')
+            ->selectRaw('count(*) as total')
+            ->groupBy('parent_sku')
+            ->orderBy('parent_sku')
+            ->pluck('total', 'parent_sku')
+            ->map(fn (mixed $total): int => (int) $total);
+
+        $run->rows()->whereIn('sku', $sizes->filter(fn (int $total): bool => $total > $most)->keys())->update(['type' => ProductType::Configurable->value]);
+
+        foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
+            $variants = $run->rows()->whereIn('parent_sku', $chunk->values())->select(['id', 'parent_sku', 'fields'])->get()->groupBy('parent_sku');
 
             foreach ($run->rows()->whereIn('sku', $chunk->values())->get() as $parent) {
                 $used = array_filter($axes, fn (string $axis): bool => ($variants[$parent->sku] ?? collect())

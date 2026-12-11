@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Ada produk dengan SKU yang sama dengan huruf besar/kecil berbeda: :value.',
         'sku_missing'            => 'SKU tidak ada.',
         'sku_repeated'           => 'SKU yang sama ada di lebih dari satu baris: :value.',
+        'too_many_variants'      => 'Produk ini memiliki lebih banyak varian daripada yang boleh dimiliki satu produk (:value).',
         'type_differs'           => 'Produk sudah ada sebagai tipe produk lain: :value.',
         'unclear_value'          => ':column berisi nilai yang tidak jelas.',
         'unknown_category'       => 'Kategori tidak ada: :value.',

@@ -158,6 +158,7 @@ return [
         'staging_passes'     => 10,
         'merged_ranges'      => 100000,
         'related_skus'       => 1000,
+        'variants'           => 1000,
         'job_seconds'        => 3600,
         'columns'            => 2000,
         'memory_cells'       => 300000,

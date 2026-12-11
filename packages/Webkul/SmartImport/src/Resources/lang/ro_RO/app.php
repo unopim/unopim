@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Există un produs cu același SKU, cu litere mari/mici diferite: :value.',
         'sku_missing'            => 'SKU-ul lipsește.',
         'sku_repeated'           => 'Același SKU apare pe mai multe rânduri: :value.',
+        'too_many_variants'      => 'Acest produs are mai multe variante decât poate avea un produs (:value).',
         'type_differs'           => 'Produsul există deja ca alt tip de produs: :value.',
         'unclear_value'          => ':column conține o valoare neclară.',
         'unknown_category'       => 'Categoria nu există: :value.',

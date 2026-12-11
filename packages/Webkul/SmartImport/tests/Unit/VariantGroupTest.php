@@ -138,3 +138,18 @@ it('charges the blank lines a reader walks past to the read budget', function ()
 
     app(RunChecker::class)->checkSlice($run, null, 60);
 })->throws(UnreadableFileException::class);
+
+it('holds a group with more rows than a product may have variants', function () {
+    config(['smart_import.limits.variants' => 2]);
+
+    $uid = strtolower(uniqid('zq'));
+
+    $run = smartImportCheckedRun("sku,name,handle\n{$uid}-s,Tee,{$uid}\n{$uid}-m,Tee,{$uid}\n{$uid}-l,Tee,{$uid}\n", ['sku' => 'sku', 'name' => 'name', 'handle' => 'group']);
+
+    $parent = $run->rows()->where('generated', true)->sole();
+
+    expect($parent->sku)->toBe($uid)
+        ->and(array_column($parent->problems, 'code'))->toContain('too_many_variants')
+        ->and($run->rows()->where('parent_sku', $uid)->count())->toBe(3)
+        ->and($run->rows()->where('parent_sku', $uid)->where('status', '!=', 'held')->count())->toBe(0);
+});

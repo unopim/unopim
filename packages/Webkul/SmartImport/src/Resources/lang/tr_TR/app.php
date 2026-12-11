@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Aynı SKU\'ya sahip, harf büyüklüğü farklı bir ürün var: :value.',
         'sku_missing'            => 'SKU eksik.',
         'sku_repeated'           => 'Aynı SKU birden fazla satırda var: :value.',
+        'too_many_variants'      => 'Bu ürünün bir ürünün sahip olabileceğinden daha fazla varyantı var (:value).',
         'type_differs'           => 'Ürün zaten başka bir ürün türü olarak mevcut: :value.',
         'unclear_value'          => ':column belirsiz bir değer içeriyor.',
         'unknown_category'       => 'Kategori mevcut değil: :value.',

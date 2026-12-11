@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'En produkt med samma SKU men annan skiftläge finns: :value.',
         'sku_missing'            => 'SKU saknas.',
         'sku_repeated'           => 'Samma SKU finns på mer än en rad: :value.',
+        'too_many_variants'      => 'Den här produkten har fler varianter än en produkt får ha (:value).',
         'type_differs'           => 'Produkten finns redan som en annan produkttyp: :value.',
         'unclear_value'          => ':column innehåller ett värde som inte är tydligt.',
         'unknown_category'       => 'Kategorin finns inte: :value.',

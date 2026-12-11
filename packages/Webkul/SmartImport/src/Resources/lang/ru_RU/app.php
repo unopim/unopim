@@ -204,6 +204,7 @@ return [
         'sku_letter_case'        => 'Существует товар с таким же SKU в другом регистре: :value.',
         'sku_missing'            => 'SKU отсутствует.',
         'sku_repeated'           => 'Один и тот же SKU указан в нескольких строках: :value.',
+        'too_many_variants'      => 'У этого товара больше вариантов, чем допускается для одного товара (:value).',
         'type_differs'           => 'Товар уже существует с другим типом: :value.',
         'unclear_value'          => 'В столбце :column неясное значение.',
         'unknown_category'       => 'Категория не существует: :value.',
