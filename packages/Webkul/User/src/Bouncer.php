@@ -22,18 +22,17 @@ class Bouncer
     }
 
     /**
-     * Whether the admin holds the ACL permission mapped to the route, or one of its
-     * `also_authorizes` alternates. A route with no ACL entry is open to any admin.
-     *
-     * Shared by the Bouncer middleware and the sidebar menu so both enforce one rule.
+     * Determine whether the user may open a named route. A route that neither
+     * an ACL entry nor the `route_access` config names is open to full access
+     * roles only. The middleware and the menu share this rule.
      */
     public function canAccessRoute(?string $routeName): bool
     {
-        $acl = resolve('acl');
-
-        if (! $acl || ! $routeName || ! isset($acl->roles[$routeName])) {
+        if ($this->hasFullAccess()) {
             return true;
         }
+
+        $acl = resolve('acl');
 
         $gate = resolve(ModuleGate::class);
 
@@ -43,7 +42,28 @@ class Bouncer
             }
         }
 
-        return $this->hasPermission($acl->roles[$routeName]);
+        if (isset($acl->roles[$routeName])) {
+            return $this->hasPermission($acl->roles[$routeName]);
+        }
+
+        $access = config('route_access')[$routeName] ?? [];
+
+        if ($access === '*') {
+            return auth()->guard('admin')->check();
+        }
+
+        return array_any(
+            $access,
+            fn (string $permission): bool => $gate->allowsKey($permission) && $this->hasPermission($permission),
+        );
+    }
+
+    /**
+     * Determine whether the signed-in admin's role grants every permission.
+     */
+    protected function hasFullAccess(): bool
+    {
+        return auth()->guard('admin')->user()?->role?->permission_type === 'all';
     }
 
     /**

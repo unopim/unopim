@@ -273,7 +273,7 @@ class AdminServiceProvider extends ServiceProvider
             return false;
         }
 
-        return ! bouncer()->canAccessRoute($item['route'] ?? null);
+        return isset($item['route']) && ! bouncer()->canAccessRoute($item['route']);
     }
 
     /**
