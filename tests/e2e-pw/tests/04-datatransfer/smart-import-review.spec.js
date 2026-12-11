@@ -43,9 +43,12 @@ test.describe('Smart Import review', () => {
 
       await waitForText(adminPage, 'Changes to existing products');
 
-      const name = adminPage.locator('tr').filter({ hasText: 'Name' }).filter({ hasText: '1 products' }).first();
+      await expect(adminPage.getByRole('cell', { name: 'Name', exact: true }).first()).toBeVisible();
 
-      await expect(name).toBeVisible();
+      await adminPage.getByText(/^Products \(\d+\)$/).first().click();
+
+      await expect(adminPage.getByText(sku, { exact: true })).toBeVisible();
+      await expect(adminPage.getByText(`Name: Old Bottle ${uid} → Steel Bottle`).first()).toBeVisible();
     } finally {
       await deleteProductBySku(adminPage, sku);
     }
