@@ -37,4 +37,12 @@ class AnalyseRun extends RunJob
 
         $this->run->update(['state' => RunState::NeedsReview]);
     }
+
+    /**
+     * @return list<RunState>
+     */
+    protected function states(): array
+    {
+        return [RunState::Uploaded, RunState::Analysing];
+    }
 }

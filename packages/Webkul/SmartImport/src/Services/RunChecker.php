@@ -36,7 +36,11 @@ class RunChecker
 
     protected const string STAGING = 'stage';
 
+    protected const string GROUPING = 'group';
+
     protected const string CHECKING = 'check';
+
+    protected const string HOLDING = 'hold';
 
     /**
      * Products named with each problem.
@@ -102,8 +106,9 @@ class RunChecker
      * Stage and check rows for some seconds, starting where the last slice stopped; where to go on, or null when all are done.
      * A queue gives a job that runs past its retry time to another worker, so a large file is checked in slices.
      * Each staging slice reads the file again from its start, so the lines read by all of them are charged to one budget.
+     * Grouping variants and holding unsafe groups cannot stop part way, so each starts a slice of its own once half of one is spent.
      *
-     * @param  array{0: string, 1: int, 2?: int}|null  $from  Phase, "stage" or "check", the last file line or row id done, and the lines staging has read
+     * @param  array{0: string, 1: int, 2?: int}|null  $from  Phase, "stage", "group", "check" or "hold", the last file line or row id done, and the lines staging has read
      * @return array{0: string, 1: int, 2?: int}|null
      *
      * @throws UnreadableFileException
@@ -112,6 +117,7 @@ class RunChecker
     {
         $recipe = $this->recipes->make($run->definition ?? []);
         $deadline = microtime(true) + $seconds;
+        $halfway = $deadline - $seconds / 2;
         [$phase, $after] = $from ?? [self::STAGING, 0];
         $read = (int) ($from[2] ?? 0);
 
@@ -126,6 +132,14 @@ class RunChecker
                 return [self::STAGING, $reached, $read];
             }
 
+            if (microtime(true) >= $halfway) {
+                return [self::GROUPING, 0];
+            }
+
+            $phase = self::GROUPING;
+        }
+
+        if ($phase === self::GROUPING) {
             if ($recipe->options['media'] ?? true) {
                 $this->images->attach($run, $recipe);
             }
@@ -138,24 +152,32 @@ class RunChecker
             if (microtime(true) >= $deadline) {
                 return [self::CHECKING, 0];
             }
+
+            $phase = self::CHECKING;
         }
 
-        $reached = null;
+        if ($phase === self::CHECKING) {
+            $reached = null;
 
-        $this->chunks($run, function (Collection $rows, CheckContext $context) use ($recipe, $deadline, &$reached): bool {
-            $this->checkChunk($rows, $context, $recipe);
+            $this->chunks($run, function (Collection $rows, CheckContext $context) use ($recipe, $deadline, &$reached): bool {
+                $this->checkChunk($rows, $context, $recipe);
 
-            if (microtime(true) < $deadline) {
-                return true;
+                if (microtime(true) < $deadline) {
+                    return true;
+                }
+
+                $reached = (int) $rows->last()->id;
+
+                return false;
+            }, fn (mixed $query): mixed => $query->where('id', '>', $after));
+
+            if ($reached !== null) {
+                return [self::CHECKING, $reached];
             }
 
-            $reached = (int) $rows->last()->id;
-
-            return false;
-        }, fn ($query) => $query->where('id', '>', $after));
-
-        if ($reached !== null) {
-            return [self::CHECKING, $reached];
+            if (microtime(true) >= $halfway) {
+                return [self::HOLDING, 0];
+            }
         }
 
         $this->holdGroups($run);
@@ -273,10 +295,13 @@ class RunChecker
         $gtin = array_find($row->fields, fn (array $field): bool => $this->gtin->isGtinAttribute($field['to']));
         $hasChildren = (string) $row->value('children') !== '';
 
+        $sku = $this->key($row->value('sku'));
+
         return [
             'run_id'     => $run->id,
             'number'     => $row->number,
-            'sku'        => $this->key($row->value('sku')),
+            'sku'        => $sku,
+            'sku_key'    => SmartImportRow::skuKey($sku),
             'parent_sku' => $this->key($row->value('parent')),
             'group_key'  => $this->key($row->value('group')),
             'gtin'       => $gtin ? mb_substr($this->gtin->comparable($gtin['value']), 0, 20) : null,
@@ -438,14 +463,18 @@ class RunChecker
      */
     protected function holdRows(HasMany $rows, string $code): void
     {
-        foreach ($rows->where('status', '!=', RowStatus::Held)->lazyById(self::CHUNK) as $row) {
-            $kept = array_filter($row->problems, fn (array $problem): bool => ! in_array($problem['code'], ChangeCheck::CODES, true));
+        $rows->where('status', '!=', RowStatus::Held)
+            ->select(['id', 'sku', 'parent_sku', 'status', 'problems'])
+            ->chunkById(self::CHUNK, function (Collection $chunk) use ($code): void {
+                foreach ($chunk as $row) {
+                    $kept = array_filter($row->problems, fn (array $problem): bool => ! in_array($problem['code'], ChangeCheck::CODES, true));
 
-            $row->problems = [...$kept, ['code' => $code, 'column' => null, 'level' => CheckContext::HOLD, 'value' => $row->parent_sku ?? $row->sku]];
-            $row->status = RowStatus::Held;
+                    $row->problems = [...$kept, ['code' => $code, 'column' => null, 'level' => CheckContext::HOLD, 'value' => $row->parent_sku ?? $row->sku]];
+                    $row->status = RowStatus::Held;
+                }
 
-            $row->save();
-        }
+                $this->save($chunk);
+            });
     }
 
     /**

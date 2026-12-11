@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('file_name');
             $table->string('file_path')->nullable();
             $table->string('media_path')->nullable();
-            $table->string('state', 30)->index();
+            $table->string('state', 30);
             $table->char('fingerprint', 64)->nullable();
             $table->json('analysis')->nullable();
             $table->json('definition')->nullable();
@@ -47,6 +47,7 @@ return new class extends Migration
             $table->unsignedInteger('number');
             $table->boolean('generated')->default(false);
             $table->string('sku')->nullable();
+            $table->string('sku_key')->nullable();
             $table->string('parent_sku')->nullable();
             $table->string('group_key')->nullable();
             $table->string('gtin', 20)->nullable();
@@ -61,6 +62,7 @@ return new class extends Migration
 
             $table->index(['run_id', 'status']);
             $table->index(['run_id', 'sku']);
+            $table->index(['run_id', 'sku_key']);
             $table->index(['run_id', 'parent_sku']);
             $table->index(['run_id', 'group_key']);
             $table->index(['run_id', 'gtin']);

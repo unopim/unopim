@@ -318,7 +318,9 @@ class VariantGrouper
             ->pluck('total', 'parent_sku')
             ->map(fn (mixed $total): int => (int) $total);
 
-        $run->rows()->whereIn('sku', $sizes->filter(fn (int $total): bool => $total > $most)->keys())->update(['type' => ProductType::Configurable->value]);
+        foreach ($sizes->filter(fn (int $total): bool => $total > $most)->keys()->chunk(self::CHUNK) as $skus) {
+            $run->rows()->whereIn('sku', $skus->values())->update(['type' => ProductType::Configurable->value]);
+        }
 
         foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
             $variants = $run->rows()->whereIn('parent_sku', $chunk->values())->select(['id', 'parent_sku', 'fields'])->get()->groupBy('parent_sku');

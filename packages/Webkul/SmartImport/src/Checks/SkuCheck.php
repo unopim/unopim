@@ -3,7 +3,6 @@
 namespace Webkul\SmartImport\Checks;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Webkul\Core\Rules\Sku;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
@@ -14,12 +13,11 @@ class SkuCheck implements RowCheck
     {
         $repeated = SmartImportRow::query()
             ->where('run_id', $context->run->id)
-            ->whereIn(DB::raw('lower(sku)'), $rows->pluck('sku')->filter()->map(fn (string $sku): string => mb_strtolower($sku))->unique()->values())
-            ->groupBy(DB::raw('lower(sku)'), 'scope')
+            ->whereIn('sku_key', $rows->pluck('sku')->filter()->map(fn (string $sku): ?string => SmartImportRow::skuKey($sku))->unique()->values())
+            ->groupBy('sku_key', 'scope')
             ->havingRaw('count(*) > 1')
-            ->selectRaw('min(sku) as sku')
-            ->pluck('sku')
-            ->mapWithKeys(fn (string $sku): array => [mb_strtolower($sku) => true]);
+            ->pluck('sku_key')
+            ->flip();
 
         foreach ($rows as $row) {
             if ((string) $row->sku === '') {
@@ -32,7 +30,7 @@ class SkuCheck implements RowCheck
                 $context->hold($row, 'sku_invalid', 'sku', $row->sku);
             }
 
-            if (isset($repeated[mb_strtolower($row->sku)])) {
+            if (isset($repeated[SmartImportRow::skuKey($row->sku)])) {
                 $context->hold($row, 'sku_repeated', 'sku', $row->sku);
             }
 

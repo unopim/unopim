@@ -53,4 +53,12 @@ class CheckRun extends RunJob
             PublishRun::dispatch($this->run);
         }
     }
+
+    /**
+     * @return list<RunState>
+     */
+    protected function states(): array
+    {
+        return [RunState::Checking];
+    }
 }

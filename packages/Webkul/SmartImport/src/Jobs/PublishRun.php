@@ -93,4 +93,12 @@ class PublishRun extends RunJob
 
         return config("queue.connections.{$connection}.driver") !== 'sync';
     }
+
+    /**
+     * @return list<RunState>
+     */
+    protected function states(): array
+    {
+        return [RunState::Importing];
+    }
 }

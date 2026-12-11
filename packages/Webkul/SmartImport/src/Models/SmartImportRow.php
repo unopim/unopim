@@ -18,6 +18,26 @@ class SmartImportRow extends Model
     public $timestamps = false;
 
     /**
+     * The form of a SKU rows are compared by, since SKUs differing only in letter case name one product.
+     */
+    public static function skuKey(?string $sku): ?string
+    {
+        return $sku === null ? null : mb_substr(mb_strtolower($sku), 0, 255);
+    }
+
+    /**
+     * Bulk inserts set the key themselves; rows saved one at a time get it here.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $row): void {
+            if ($row->isDirty('sku') || ! $row->exists) {
+                $row->sku_key = self::skuKey($row->sku);
+            }
+        });
+    }
+
+    /**
      * Value of an unscoped field.
      */
     public function value(string $to): ?string

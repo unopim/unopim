@@ -29,6 +29,16 @@ class Publisher
 
     protected const string DELIMITER = ';';
 
+    /**
+     * Where the parts of an import file wait until all are written.
+     */
+    protected const string PARTS_FOLDER = 'smart-imports/publishing/';
+
+    /**
+     * Products with variants are written first, then the rest.
+     */
+    protected const array PASSES = ['=', '!='];
+
     public function __construct(
         protected RunChecker $checker,
         protected LineBuilder $lines,
@@ -41,9 +51,87 @@ class Publisher
      */
     public function publish(SmartImportRun $run): ?JobTrack
     {
-        Event::dispatch('smart_import.publish.before', $run);
+        $from = null;
 
+        do {
+            $from = $this->writeSlice($run, $from, PHP_INT_MAX);
+        } while ($from !== null);
+
+        return $this->handOver($run);
+    }
+
+    /**
+     * Write lines of the import file for some seconds, starting where the last slice stopped; where to go on, or null
+     * when all are written. A queue gives a job that runs past its retry time to another worker, so each slice keeps
+     * its lines in a part of its own. Parents go first, so variants never precede the product they belong to.
+     *
+     * @param  array{0: int, 1: int, 2: int, 3: int}|null  $from  Pass, last row id written, lines written and parts kept
+     * @return array{0: int, 1: int, 2: int, 3: int}|null
+     */
+    public function writeSlice(SmartImportRun $run, ?array $from, int $seconds): ?array
+    {
+        if ($from === null) {
+            Event::dispatch('smart_import.publish.before', $run);
+
+            $this->discard($run);
+        }
+
+        [$pass, $after, $number, $part] = $from ?? [0, 0, 0, 0];
+        $deadline = microtime(true) + $seconds;
+        $spool = tmpfile();
+        $reached = null;
+
+        for (; $pass < count(self::PASSES); $pass++) {
+            $this->checker->chunks($run, function (Collection $rows, CheckContext $context) use ($spool, $deadline, &$number, &$reached): bool {
+                $first = [];
+                $last = [];
+
+                foreach ($rows as $row) {
+                    $first[$row->id] = $number + 1;
+                    $number = $this->spool($context, $row, $spool, $number);
+                    $last[$row->id] = $number;
+                }
+
+                SmartImportRow::query()->whereKey($rows->modelKeys())->update([
+                    'first_line' => $this->byId($first),
+                    'last_line'  => $this->byId($last),
+                ]);
+
+                if (microtime(true) < $deadline) {
+                    return true;
+                }
+
+                $reached = (int) $rows->last()->id;
+
+                return false;
+            }, fn (mixed $query): mixed => $this->importable($query, $run)->where('type', self::PASSES[$pass], 'configurable')->where('id', '>', $after));
+
+            if ($reached !== null) {
+                break;
+            }
+
+            $after = 0;
+        }
+
+        if (ftell($spool) > 0) {
+            rewind($spool);
+
+            Storage::disk('private')->put($this->partPath($run, $part++), $spool);
+        }
+
+        fclose($spool);
+
+        return $reached === null ? null : [$pass, $reached, $number, $part];
+    }
+
+    /**
+     * Turn the written lines into the import file and queue its import, or return null when nothing is ready.
+     */
+    public function handOver(SmartImportRun $run): ?JobTrack
+    {
         $path = $this->writeFile($run);
+
+        $this->discard($run);
 
         if ($path === null) {
             return null;
@@ -59,54 +147,74 @@ class Publisher
     }
 
     /**
-     * Parents go first, so variants never precede the product they belong to.
+     * Remove the parts of the import file written so far.
+     */
+    public function discard(SmartImportRun $run): void
+    {
+        $disk = Storage::disk('private');
+
+        for ($part = 0; $disk->exists($path = $this->partPath($run, $part)); $part++) {
+            $disk->delete($path);
+        }
+    }
+
+    /**
+     * The header holds every column any line uses, so the parts are read twice: for the columns, then for the lines.
      */
     protected function writeFile(SmartImportRun $run): ?string
     {
-        $spool = tmpfile();
         $columns = [];
-        $number = 0;
 
-        foreach (['=', '!='] as $operator) {
-            $this->checker->chunks($run, function (Collection $rows, CheckContext $context) use ($spool, &$columns, &$number): void {
-                $first = [];
-                $last = [];
-
-                foreach ($rows as $row) {
-                    $first[$row->id] = $number + 1;
-                    $number = $this->spool($context, $row, $spool, $columns, $number);
-                    $last[$row->id] = $number;
-                }
-
-                SmartImportRow::query()->whereKey($rows->modelKeys())->update([
-                    'first_line' => $this->byId($first),
-                    'last_line'  => $this->byId($last),
-                ]);
-            }, fn ($query) => $this->importable($query, $run)->where('type', $operator, 'configurable'));
+        foreach ($this->writtenLines($run) as $line) {
+            $columns += array_fill_keys(array_keys($line), true);
         }
 
-        if ($number === 0) {
+        if ($columns === []) {
             return null;
         }
 
+        $columns = array_map(strval(...), array_keys($columns));
         $path = self::FILE_PREFIX.$run->id.'-'.Str::random(16).'.csv';
         $target = tmpfile();
 
-        fputcsv($target, array_map($this->cell(...), array_map(strval(...), array_keys($columns))), self::DELIMITER, '"', '');
+        fputcsv($target, array_map($this->cell(...), $columns), self::DELIMITER, '"', '');
 
-        rewind($spool);
-
-        while (($json = fgets($spool)) !== false) {
-            $line = json_decode($json, true);
-
-            fputcsv($target, array_map(fn (string $column): string => $this->cell($line[$column] ?? ''), array_map(strval(...), array_keys($columns))), self::DELIMITER, '"', '');
+        foreach ($this->writtenLines($run) as $line) {
+            fputcsv($target, array_map(fn (string $column): string => $this->cell((string) ($line[$column] ?? '')), $columns), self::DELIMITER, '"', '');
         }
 
         rewind($target);
 
         Storage::disk('private')->put($path, $target);
 
+        fclose($target);
+
         return $path;
+    }
+
+    /**
+     * Lines of the import file written so far, in order.
+     *
+     * @return \Generator<array<string, mixed>>
+     */
+    protected function writtenLines(SmartImportRun $run): \Generator
+    {
+        $disk = Storage::disk('private');
+
+        for ($part = 0; $disk->exists($path = $this->partPath($run, $part)); $part++) {
+            $stream = $disk->readStream($path);
+
+            while (($json = fgets($stream)) !== false) {
+                yield json_decode($json, true);
+            }
+
+            fclose($stream);
+        }
+    }
+
+    protected function partPath(SmartImportRun $run, int $part): string
+    {
+        return self::PARTS_FOLDER.$run->id.'-'.$part.'.jsonl';
     }
 
     protected function importable(mixed $query, SmartImportRun $run): mixed
@@ -119,15 +227,12 @@ class Publisher
 
     /**
      * @param  resource  $spool
-     * @param  array<string, true>  $columns
      */
-    protected function spool(CheckContext $context, SmartImportRow $row, mixed $spool, array &$columns, int $number): int
+    protected function spool(CheckContext $context, SmartImportRow $row, mixed $spool, int $number): int
     {
         $lines = $this->lines->build($context, $row);
 
         foreach ($lines as $line) {
-            $columns += array_fill_keys(array_keys($line), true);
-
             fwrite($spool, json_encode($line, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)."\n");
         }
 
