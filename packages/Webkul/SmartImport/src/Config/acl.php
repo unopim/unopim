@@ -27,6 +27,11 @@ return [
         'route' => 'admin.smart_imports.report',
         'sort'  => 4,
     ], [
+        'key'   => 'data_transfer.smart_imports',
+        'name'  => 'smart-import::app.title',
+        'route' => 'admin.smart_imports.file',
+        'sort'  => 4,
+    ], [
         'key'   => 'data_transfer.smart_imports.create',
         'name'  => 'smart-import::app.acl.create',
         'route' => 'admin.smart_imports.store',
