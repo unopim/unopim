@@ -111,6 +111,7 @@ it('keeps the stored key when an update sends the masked placeholder', function 
 
     $this->putJson(route('ai-agent.credentials.update', $credential->id), aiAgentCredentialPayload([
         'label'  => 'Renamed credential',
+        'apiUrl' => 'https://api.openai.com/v1',
         'apiKey' => '********',
     ]))
         ->assertOk()
@@ -120,6 +121,45 @@ it('keeps the stored key when an update sends the masked placeholder', function 
 
     expect($credential->label)->toBe('Renamed credential')
         ->and($credential->apiKey)->toBe('sk-test');
+});
+
+it('refuses to keep the stored key when an update changes the endpoint or provider', function (array $changes): void {
+    $this->loginWithPermissions(permissions: ['ai-agent', 'ai-agent.credentials']);
+
+    $credential = makeAiAgentCredential();
+
+    $this->putJson(route('ai-agent.credentials.update', $credential->id), aiAgentCredentialPayload([
+        'apiUrl' => 'https://api.openai.com/v1',
+        'apiKey' => '********',
+        ...$changes,
+    ]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['apiKey' => trans('ai-agent::app.credentials.api-key-required')]);
+
+    $credential->refresh();
+
+    expect($credential->apiUrl)->toBe('https://api.openai.com/v1')
+        ->and($credential->provider)->toBe('openai')
+        ->and($credential->apiKey)->toBe('sk-test');
+})->with([
+    'endpoint' => [['apiUrl' => 'https://1.1.1.1/v1']],
+    'provider' => [['provider' => 'custom']],
+]);
+
+it('saves a changed endpoint when the update re-enters the key', function (): void {
+    $this->loginWithPermissions(permissions: ['ai-agent', 'ai-agent.credentials']);
+
+    $credential = makeAiAgentCredential();
+
+    $this->putJson(route('ai-agent.credentials.update', $credential->id), aiAgentCredentialPayload([
+        'apiUrl' => 'https://1.1.1.1/v1',
+        'apiKey' => 'sk-replacement',
+    ]))->assertOk();
+
+    $credential->refresh();
+
+    expect($credential->apiUrl)->toBe('https://1.1.1.1/v1')
+        ->and($credential->apiKey)->toBe('sk-replacement');
 });
 
 it('redirects to the credentials listing after deleting a credential', function (): void {

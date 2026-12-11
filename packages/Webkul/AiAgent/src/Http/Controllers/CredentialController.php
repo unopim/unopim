@@ -5,6 +5,7 @@ namespace Webkul\AiAgent\Http\Controllers;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Webkul\AiAgent\DataGrids\Credential\CredentialDataGrid;
 use Webkul\AiAgent\DTOs\CredentialConfig;
@@ -92,23 +93,37 @@ class CredentialController extends Controller
     /**
      * Keep the stored key when the submitted value is the masked placeholder, so
      * editing a credential without retyping the key never overwrites or clears it.
+     * The stored key only follows the credential's saved endpoint and provider, so
+     * it cannot be sent to a host the editor chose without them knowing the key.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
+     *
+     * @throws ValidationException
      */
     protected function resolveApiKey(array $data, ?int $id): array
     {
         $apiKey = $data['apiKey'] ?? null;
 
-        if ($apiKey && preg_match('/^\*+$/', $apiKey)) {
-            $original = $id ? $this->credentialRepository->find($id)?->apiKey : null;
-
-            if ($original) {
-                $data['apiKey'] = $original;
-            } else {
-                unset($data['apiKey']);
-            }
+        if (! $apiKey || ! preg_match('/^\*+$/', $apiKey)) {
+            return $data;
         }
+
+        $credential = $id ? $this->credentialRepository->find($id) : null;
+
+        if (! $credential?->apiKey) {
+            unset($data['apiKey']);
+
+            return $data;
+        }
+
+        if ($credential->apiUrl !== $data['apiUrl'] || $credential->provider !== $data['provider']) {
+            throw ValidationException::withMessages([
+                'apiKey' => trans('ai-agent::app.credentials.api-key-required'),
+            ]);
+        }
+
+        $data['apiKey'] = $credential->apiKey;
 
         return $data;
     }
