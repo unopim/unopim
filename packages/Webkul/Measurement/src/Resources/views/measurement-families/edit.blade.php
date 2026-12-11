@@ -454,19 +454,29 @@
                         .catch((error) => {
                             if (error.response?.status === 422) {
                                 setErrors(this.toFieldNameKeys(error.response.data.errors));
+                            } else if (error.response?.status === 404) {
+                                this.$refs.localeUpdateOrCreateModal.close();
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response.data?.message
+                                        || @json(trans('measurement::app.messages.family.error')),
+                                });
+
+                                this.refreshUnits();
                             } else if (error.response?.status === 403) {
                                 this.$refs.localeUpdateOrCreateModal.close();
 
                                 this.$emitter.emit('add-flash', {
                                     type: 'error',
                                     message: error.response.data?.message
-                                        || "@lang('measurement::app.acl.unauthorized')",
+                                        || @json(trans('measurement::app.acl.unauthorized')),
                                 });
                             } else {
                                 this.$emitter.emit('add-flash', {
                                     type: 'error',
                                     message: error.response?.data?.message
-                                        || "@lang('measurement::app.acl.unauthorized')",
+                                        || @json(trans('measurement::app.acl.unauthorized')),
                                 });
                             }
                         });
@@ -508,7 +518,36 @@
                             this.selectedLocales = 1;
 
                             this.$refs.localeUpdateOrCreateModal.toggle();
+                        })
+                        .catch((error) => {
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('measurement::app.messages.family.error')),
+                            });
+
+                            if (error.response?.status === 404) {
+                                this.refreshUnits();
+                            }
                         });
+                    },
+
+                    /**
+                     * Reload the units grid, or reload the page when the family itself is gone so the
+                     * server can redirect to the families list with its not-found message.
+                     */
+                    refreshUnits() {
+                        this.$axios.get(@json(route('admin.measurement.families.units', $family->id)))
+                            .then(() => this.$refs.datagrid.get())
+                            .catch((error) => {
+                                if (error.response?.status === 404) {
+                                    window.location.reload();
+
+                                    return;
+                                }
+
+                                this.$refs.datagrid.get();
+                            });
                     },
 
                     addConversion() {

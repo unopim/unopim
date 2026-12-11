@@ -685,6 +685,23 @@
                             });
 
                             this.isLoading = false;
+                        })
+                        .catch((error) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
+                            this.isLoading = false;
+
+                            if (error.code === 'ECONNABORTED') {
+                                return;
+                            }
+
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('admin::app.export.error')),
+                            });
                         });
                 },
 

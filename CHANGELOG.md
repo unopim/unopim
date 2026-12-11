@@ -70,6 +70,10 @@
 - Fixed lazily loaded attribute groups on the product edit page rendering and saving under the default channel and locale instead of the selected one.
 - Fixed negative measurement values being rejected, and a comma decimal separator being dropped so `20,5` was saved as `205`.
 - Fixed measurement unit imports matching case-insensitively first, so `MW` became milliwatt and `B` became bit.
+- Fixed opening a measurement family deleted in another tab returning 500. The family edit and units pages now return to the families list with "Measurement family not found."
+- Fixed deleting a measurement family or unit, mass deleting families, or saving a unit that no longer existed reporting success. These actions now report the missing family or unit as an error, and the unit edit window shows that error instead of doing nothing. A mass delete still succeeds when at least one selected family is deleted.
+- Fixed the family edit page staying open with an empty units grid after saving or opening a unit of a family deleted in another tab. The page now returns to the families list with "Measurement family not found."
+- Fixed grids staying on the loading placeholder when their data failed to load. The current rows stay visible and an error message is shown.
 - Fixed catalog grids dropping values that contain a less-than sign, such as `Washer <5mm thick`.
 - Fixed "Select all matching" being lost when a row was unticked or the page changed.
 - Fixed the applied date-range filter pill spanning only half the filter panel.
@@ -96,6 +100,13 @@
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\Measurement\Http\Controllers\MeasurementFamilyController::destroy()` and `massDelete()`, and `MeasurementUnitsController::units()`, `storeUnit()`, `updateUnit()` and `deleteUnit()`, now declare a return type. Upgrade note: a class that overrides one of them without a return type fails with a fatal error. Add `JsonResponse|RedirectResponse` (`View|JsonResponse|RedirectResponse|BinaryFileResponse` for `units()`), or a narrower type.
+- `MeasurementFamilyController::edit()` and `update()`, and `MeasurementUnitsController::editUnit()`, can now also return `JsonResponse` or `RedirectResponse` when the record no longer exists. Upgrade note: an override that returns the parent's result needs its return type widened to match.
 
 # 3.1.3 — September 29th, 2026
 
