@@ -86,7 +86,7 @@ Full guides: [requirements](https://devdocs.unopim.com/3.1/introduction/requirem
 </p>
 
 - **Audited openly.** Meets the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/16085) criteria and is scored weekly by [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/unopim/unopim).
-- **Verifiable releases.** Every published release ships a source archive with SLSA build provenance.
+- **Verifiable releases.** Releases from the next tag onward ship a source archive with SLSA build provenance.
 - **Continuously tested.** CI runs Pest suites on MySQL, MariaDB and PostgreSQL, Playwright end-to-end tests, and Larastan static analysis.
 - **Patched dependencies.** Dependabot keeps Composer, npm, Docker and GitHub Actions dependencies current.
 - **Responsible disclosure.** Report vulnerabilities privately through the [security policy](SECURITY.md), never in a public issue.
