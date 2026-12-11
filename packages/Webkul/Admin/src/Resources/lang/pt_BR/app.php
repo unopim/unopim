@@ -294,14 +294,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de modelos',
-                    'title'    => 'Modelos dinâmicos',
-                    'info'     => 'Digite @ para inserir outro atributo deste produto. As variáveis são substituídas pelos valores do produto na exportação.',
-                    'example'  => 'Exemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Preço em uma única moeda',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Pré-visualizar modelo',
                         'title'        => 'Pré-visualização do modelo',
                         'refresh'      => 'Atualizar',

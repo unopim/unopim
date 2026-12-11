@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Template help',
-                    'title'    => 'Dynamic templates',
-                    'info'     => 'Type @ to insert another attribute of this product. Variables are replaced with the product values on export.',
-                    'example'  => 'Example',
-                    'filters'  => 'Filters',
-                    'currency' => 'Price in one currency',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Preview template',
                         'title'        => 'Template preview',
                         'refresh'      => 'Refresh',

@@ -294,14 +294,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Pomoc dotycząca szablonów',
-                    'title'    => 'Szablony dynamiczne',
-                    'info'     => 'Wpisz @, aby wstawić inny atrybut tego produktu. Zmienne są zastępowane wartościami produktu podczas eksportu.',
-                    'example'  => 'Przykład',
-                    'filters'  => 'Filtry',
-                    'currency' => 'Cena w jednej walucie',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Podgląd szablonu',
                         'title'        => 'Podgląd szablonu',
                         'refresh'      => 'Odśwież',

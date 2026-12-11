@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Mallipohjien ohje',
-                    'title'    => 'Dynaamiset mallipohjat',
-                    'info'     => 'Kirjoita @ lisätäksesi toisen tämän tuotteen attribuutin. Muuttujat korvataan tuotteen arvoilla viennissä.',
-                    'example'  => 'Esimerkki',
-                    'filters'  => 'Suodattimet',
-                    'currency' => 'Hinta yhdessä valuutassa',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Esikatsele mallipohjaa',
                         'title'        => 'Mallipohjan esikatselu',
                         'refresh'      => 'Päivitä',

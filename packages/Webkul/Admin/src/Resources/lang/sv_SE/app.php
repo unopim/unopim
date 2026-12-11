@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjälp för mallar',
-                    'title'    => 'Dynamiska mallar',
-                    'info'     => 'Skriv @ för att infoga ett annat attribut från den här produkten. Variabler ersätts med produktens värden vid export.',
-                    'example'  => 'Exempel',
-                    'filters'  => 'Filter',
-                    'currency' => 'Pris i en valuta',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Förhandsgranska mall',
                         'title'        => 'Förhandsgranskning av mall',
                         'refresh'      => 'Uppdatera',

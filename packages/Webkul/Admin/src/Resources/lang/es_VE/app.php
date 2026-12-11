@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ayuda de plantillas',
-                    'title'    => 'Plantillas dinámicas',
-                    'info'     => 'Escribe @ para insertar otro atributo de este producto. Las variables se sustituyen por los valores del producto al exportar.',
-                    'example'  => 'Ejemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Precio en una sola moneda',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Previsualizar plantilla',
                         'title'        => 'Vista previa de la plantilla',
                         'refresh'      => 'Actualizar',

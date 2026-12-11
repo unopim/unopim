@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '範本說明',
-                    'title'    => '動態範本',
-                    'info'     => '輸入 @ 可插入此產品的其他屬性。匯出時變數會被替換為產品的值。',
-                    'example'  => '範例',
-                    'filters'  => '篩選器',
-                    'currency' => '單一貨幣價格',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => '預覽範本',
                         'title'        => '範本預覽',
                         'refresh'      => '重新整理',

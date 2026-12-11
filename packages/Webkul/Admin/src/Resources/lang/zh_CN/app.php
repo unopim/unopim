@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '模板帮助',
-                    'title'    => '动态模板',
-                    'info'     => '输入 @ 可插入此产品的其他属性。导出时变量会被替换为产品的值。',
-                    'example'  => '示例',
-                    'filters'  => '过滤器',
-                    'currency' => '单一货币价格',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => '预览模板',
                         'title'        => '模板预览',
                         'refresh'      => '刷新',

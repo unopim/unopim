@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Şablon yardımı',
-                    'title'    => 'Dinamik şablonlar',
-                    'info'     => 'Bu ürünün başka bir niteliğini eklemek için @ yazın. Değişkenler dışa aktarma sırasında ürün değerleriyle değiştirilir.',
-                    'example'  => 'Örnek',
-                    'filters'  => 'Filtreler',
-                    'currency' => 'Tek para biriminde fiyat',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Şablonu önizle',
                         'title'        => 'Şablon önizlemesi',
                         'refresh'      => 'Yenile',

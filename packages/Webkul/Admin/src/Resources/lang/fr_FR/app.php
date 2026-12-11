@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Aide sur les modèles',
-                    'title'    => 'Modèles dynamiques',
-                    'info'     => 'Saisissez @ pour insérer un autre attribut de ce produit. Les variables sont remplacées par les valeurs du produit lors de l\'export.',
-                    'example'  => 'Exemple',
-                    'filters'  => 'Filtres',
-                    'currency' => 'Prix dans une seule devise',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Prévisualiser le modèle',
                         'title'        => 'Aperçu du modèle',
                         'refresh'      => 'Actualiser',

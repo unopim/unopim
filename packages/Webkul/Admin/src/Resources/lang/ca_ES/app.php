@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de plantilles',
-                    'title'    => 'Plantilles dinàmiques',
-                    'info'     => 'Escriu @ per inserir un altre atribut d\'aquest producte. Les variables se substitueixen pels valors del producte en exportar.',
-                    'example'  => 'Exemple',
-                    'filters'  => 'Filtres',
-                    'currency' => 'Preu en una sola moneda',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Previsualitza la plantilla',
                         'title'        => 'Previsualització de la plantilla',
                         'refresh'      => 'Actualitza',

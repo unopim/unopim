@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hilfe zu Vorlagen',
-                    'title'    => 'Dynamische Vorlagen',
-                    'info'     => 'Geben Sie @ ein, um ein anderes Attribut dieses Produkts einzufügen. Variablen werden beim Export durch die Produktwerte ersetzt.',
-                    'example'  => 'Beispiel',
-                    'filters'  => 'Filter',
-                    'currency' => 'Preis in einer Währung',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Vorlagenvorschau anzeigen',
                         'title'        => 'Vorlagenvorschau',
                         'refresh'      => 'Aktualisieren',

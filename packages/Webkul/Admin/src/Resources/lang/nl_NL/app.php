@@ -294,14 +294,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hulp bij sjablonen',
-                    'title'    => 'Dynamische sjablonen',
-                    'info'     => 'Typ @ om een ander attribuut van dit product in te voegen. Variabelen worden bij export vervangen door de productwaarden.',
-                    'example'  => 'Voorbeeld',
-                    'filters'  => 'Filters',
-                    'currency' => 'Prijs in één valuta',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Sjabloon bekijken',
                         'title'        => 'Sjabloonvoorbeeld',
                         'refresh'      => 'Vernieuwen',

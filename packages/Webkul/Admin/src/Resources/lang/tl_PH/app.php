@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Tulong sa template',
-                    'title'    => 'Mga dynamic na template',
-                    'info'     => 'I-type ang @ para maglagay ng ibang attribute ng produktong ito. Papalitan ang mga variable ng mga value ng produkto sa pag-export.',
-                    'example'  => 'Halimbawa',
-                    'filters'  => 'Mga filter',
-                    'currency' => 'Presyo sa iisang currency',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'I-preview ang template',
                         'title'        => 'Preview ng template',
                         'refresh'      => 'I-refresh',

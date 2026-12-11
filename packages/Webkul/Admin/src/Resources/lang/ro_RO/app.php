@@ -294,14 +294,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajutor pentru șabloane',
-                    'title'    => 'Șabloane dinamice',
-                    'info'     => 'Tastați @ pentru a insera un alt atribut al acestui produs. Variabilele sunt înlocuite cu valorile produsului la export.',
-                    'example'  => 'Exemplu',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Preț într-o singură monedă',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Previzualizează șablonul',
                         'title'        => 'Previzualizare șablon',
                         'refresh'      => 'Reîmprospătează',

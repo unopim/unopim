@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjælp til skabeloner',
-                    'title'    => 'Dynamiske skabeloner',
-                    'info'     => 'Skriv @ for at indsætte en anden egenskab fra dette produkt. Variabler erstattes med produktets værdier ved eksport.',
-                    'example'  => 'Eksempel',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Pris i én valuta',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Forhåndsvis skabelon',
                         'title'        => 'Forhåndsvisning af skabelon',
                         'refresh'      => 'Opdater',

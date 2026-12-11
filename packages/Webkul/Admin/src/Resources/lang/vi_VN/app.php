@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Trợ giúp mẫu',
-                    'title'    => 'Mẫu động',
-                    'info'     => 'Nhập @ để chèn một thuộc tính khác của sản phẩm này. Các biến được thay bằng giá trị của sản phẩm khi xuất.',
-                    'example'  => 'Ví dụ',
-                    'filters'  => 'Bộ lọc',
-                    'currency' => 'Giá theo một loại tiền tệ',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Xem trước mẫu',
                         'title'        => 'Xem trước mẫu',
                         'refresh'      => 'Làm mới',

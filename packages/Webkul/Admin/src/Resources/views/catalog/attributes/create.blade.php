@@ -388,7 +388,7 @@
                                         @lang('admin::app.catalog.attributes.create.dynamic-references')
 
                                         <span
-                                            class="icon tooltip-icon text-base leading-none cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
+                                            class="icon tooltip-icon cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
                                             title="{{ trans('admin::app.catalog.attributes.create.references-hint') }}"
                                         >
                                             &#9432;

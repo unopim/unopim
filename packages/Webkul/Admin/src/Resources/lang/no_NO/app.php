@@ -294,14 +294,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjelp for maler',
-                    'title'    => 'Dynamiske maler',
-                    'info'     => 'Skriv @ for å sette inn et annet attributt fra dette produktet. Variabler erstattes med produktverdiene ved eksport.',
-                    'example'  => 'Eksempel',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Pris i én valuta',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Forhåndsvis mal',
                         'title'        => 'Forhåndsvisning av mal',
                         'refresh'      => 'Oppdater',

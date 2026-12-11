@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Pomoć za predloške',
-                    'title'    => 'Dinamički predlošci',
-                    'info'     => 'Upišite @ za umetanje drugog atributa ovog proizvoda. Varijable se pri izvozu zamjenjuju vrijednostima proizvoda.',
-                    'example'  => 'Primjer',
-                    'filters'  => 'Filtri',
-                    'currency' => 'Cijena u jednoj valuti',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Pregledaj predložak',
                         'title'        => 'Pregled predloška',
                         'refresh'      => 'Osvježi',

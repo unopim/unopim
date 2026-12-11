@@ -181,23 +181,16 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
     });
   });
 
-  test('shows the template help and preview only on fields that hold templates', async ({ adminPage }) => {
+  test('shows the template preview only on fields that hold templates', async ({ adminPage }) => {
     const errors = trackPageErrors(adminPage);
 
     await openProduct(adminPage);
 
     for (const code of [PLAIN, RICH]) {
-      await expect(fieldGroup(adminPage, code).getByRole('button', { name: 'Template help' })).toBeVisible();
       await expect(fieldGroup(adminPage, code).getByRole('button', { name: 'Preview template' })).toBeVisible();
     }
 
-    await expect(fieldGroup(adminPage, WITHOUT_TEMPLATES).getByRole('button', { name: 'Template help' })).toHaveCount(0);
     await expect(fieldGroup(adminPage, WITHOUT_TEMPLATES).getByRole('button', { name: 'Preview template' })).toHaveCount(0);
-
-    await fieldGroup(adminPage, PLAIN).getByRole('button', { name: 'Template help' }).click();
-
-    await expect(adminPage.locator('p:visible').filter({ hasText: /^\s*Dynamic templates\s*$/ })).toHaveCount(1);
-    await expect(adminPage.locator('code:visible').filter({ hasText: 'price.EUR' })).toHaveCount(1);
 
     await typeInPlain(adminPage, WITHOUT_TEMPLATES, 'Contact @');
     await adminPage.waitForTimeout(800);

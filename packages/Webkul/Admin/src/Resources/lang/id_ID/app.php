@@ -293,14 +293,7 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Bantuan templat',
-                    'title'    => 'Templat dinamis',
-                    'info'     => 'Ketik @ untuk menyisipkan atribut lain dari produk ini. Variabel diganti dengan nilai produk saat ekspor.',
-                    'example'  => 'Contoh',
-                    'filters'  => 'Filter',
-                    'currency' => 'Harga dalam satu mata uang',
-
-                    'preview'  => [
+                    'preview' => [
                         'button'       => 'Pratinjau templat',
                         'title'        => 'Pratinjau templat',
                         'refresh'      => 'Muat ulang',
