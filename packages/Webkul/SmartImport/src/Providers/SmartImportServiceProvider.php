@@ -35,6 +35,7 @@ class SmartImportServiceProvider extends ServiceProvider
         Event::listen('data_transfer.imports.grid.query.after', HideOwnImports::class);
         Event::listen('data_transfer.job_instance.visible', [GuardOwnImports::class, 'visible']);
         Event::listen('data_transfer.tracker.grid.query.after', [GuardOwnImports::class, 'tracker']);
+        Event::listen('admin.dashboard.data_transfer.query.after', [GuardOwnImports::class, 'dashboard']);
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'smart-import');
 

@@ -334,12 +334,11 @@ class Publisher
     }
 
     /**
-     * Named after the file, so it can be recognised in the job tracker.
+     * Named after the run, not the uploaded file, since job codes are listed to every admin.
      */
     protected function code(SmartImportRun $run): string
     {
-        $name = Str::limit(Str::slug(pathinfo($run->file_name, PATHINFO_FILENAME)), 60, '');
-        $code = implode('-', array_filter([$name, 'smart-import', $run->id]));
+        $code = 'smart-import-'.$run->id;
 
         return $this->jobInstances->findOneByField('code', $code) ? $code.'-'.Str::lower(Str::random(6)) : $code;
     }

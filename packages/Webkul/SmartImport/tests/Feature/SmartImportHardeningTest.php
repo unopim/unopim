@@ -3,8 +3,11 @@
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
+use Webkul\DataTransfer\Models\JobInstances;
+use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Publishing\Publisher;
 use Webkul\User\Contracts\Admin;
 
 beforeEach(function (): void {
@@ -68,3 +71,18 @@ it('refuses a csv whose content is not text', function (string $content) {
     'png' => [base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')],
     'zip' => ["PK\x03\x04\x14\x00\x00\x00\x00\x00".str_repeat("\x00", 40)],
 ]);
+
+it('keeps a published run of another admin out of the dashboard data transfers', function (bool $isOwner) {
+    $owner = $this->loginWithPermissions(permissions: ['dashboard']);
+
+    $profile = JobInstances::query()->create(['code' => 'smart-import-'.uniqid(), 'entity_type' => 'products', 'type' => 'import', 'action' => 'append', 'validation_strategy' => 'skip-errors', 'allowed_errors' => 0, 'field_separator' => ';', 'file_path' => Publisher::FILE_PREFIX.uniqid().'.csv']);
+    $track = JobTrack::query()->create(['state' => 'completed', 'type' => 'import', 'action' => 'append', 'validation_strategy' => 'skip-errors', 'allowed_errors' => 0, 'meta' => $profile->toArray(), 'job_instances_id' => $profile->id, 'user_id' => $owner->id]);
+
+    if (! $isOwner) {
+        $this->loginWithPermissions(permissions: ['dashboard']);
+    }
+
+    $ids = array_column($this->getJson(route('admin.dashboard.stats', ['type' => 'data-transfer-status']))->assertOk()->json('statistics.recentJobs'), 'id');
+
+    $isOwner ? expect($ids)->toContain($track->id) : expect($ids)->not->toContain($track->id);
+})->with(['owner' => [true], 'other admin' => [false]]);

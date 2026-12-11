@@ -31,6 +31,22 @@ class GuardOwnImports
      */
     public function tracker(Builder $query): void
     {
+        $this->ownJobsOnly($query, 'job.file_path');
+    }
+
+    /**
+     * Leave the jobs of other admins' runs out of the dashboard's recent data transfers.
+     */
+    public function dashboard(Builder $query): void
+    {
+        $this->ownJobsOnly($query, 'job_instances.file_path');
+    }
+
+    /**
+     * Keep only job tracks that are not a published run, or that the signed-in admin started.
+     */
+    protected function ownJobsOnly(Builder $query, string $filePath): void
+    {
         $admin = $this->restricted();
 
         if ($admin === null) {
@@ -38,8 +54,8 @@ class GuardOwnImports
         }
 
         $query->where(fn (Builder $query): Builder => $query
-            ->whereNull('job.file_path')
-            ->orWhereNotLike('job.file_path', Publisher::FILE_PREFIX.'%')
+            ->whereNull($filePath)
+            ->orWhereNotLike($filePath, Publisher::FILE_PREFIX.'%')
             ->orWhere('job_track.user_id', $admin->id));
     }
 
