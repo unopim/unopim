@@ -27,6 +27,28 @@ Object.keys(AllRules).forEach(rule => {
 
 defineRule("", () => true);
 
+/**
+ * Passphrases may contain spaces, but not at either end.
+ */
+defineRule("no_surrounding_space", (value) => {
+    if (typeof value !== "string" || value === "") {
+        return true;
+    }
+
+    return value.trim() === value;
+});
+
+/**
+ * bcrypt cuts its input at 72 bytes, so the limit counts bytes, not characters.
+ */
+defineRule("max_bytes", (value, [max]) => {
+    if (typeof value !== "string" || value === "") {
+        return true;
+    }
+
+    return new TextEncoder().encode(value).length <= Number(max);
+});
+
 configure({
     /**
      * Built-in error messages and custom error messages are available. Multiple
@@ -38,6 +60,7 @@ configure({
             messages: {
                 ...en.messages,
                 phone: "This {field} must be a valid phone number",
+                ...window.installerValidationMessages,
             },
         },
     }),

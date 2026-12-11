@@ -15,6 +15,19 @@
 
         @stack('meta')
 
+        @php
+            $validationPlaceholders = ['attribute' => '{field}', 'max' => '{0}'];
+
+            $validationMessages = [
+                'no_surrounding_space' => trans('core::validation.password-surrounding-whitespace', $validationPlaceholders),
+                'max_bytes'            => trans('installer::app.installer.index.create-administrator.password-max-bytes', $validationPlaceholders),
+            ];
+        @endphp
+
+        <script>
+            window.installerValidationMessages = {!! json_encode($validationMessages, JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        </script>
+
         @unoPimVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'installer')
 
         <link
@@ -666,7 +679,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="admin"
-                                                        rules="required"
+                                                        rules="required|min:2|max:60|regex:^[a-zA-Z0-9\s'\u0600-\u06FF\u0750-\u077F]+$"
                                                         value="Admin"
                                                         :label="trans('installer::app.installer.index.create-administrator.admin')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.unopim')"
@@ -684,7 +697,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="email"
-                                                        rules="required"
+                                                        rules="required|email|max:191"
                                                         value="admin@example.com"
                                                         :label="trans('installer::app.installer.index.create-administrator.email')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.email-address')"
@@ -702,9 +715,10 @@
                                                     <x-installer::form.control-group.control
                                                         type="password"
                                                         name="password"
-                                                        rules="required|min:{{ config('admin.auth.password_min') }}"
-                                                        :value="old('password')"
+                                                        rules="required|min:{{ config('admin.auth.password_min', 8) }}|max_bytes:72|no_surrounding_space"
                                                         :label="trans('installer::app.installer.index.create-administrator.password')"
+                                                        autocomplete="new-password"
+                                                        reveal
                                                     />
 
                                                     <x-installer::form.control-group.error control-name="password" />
@@ -720,8 +734,9 @@
                                                         type="password"
                                                         name="confirm_password"
                                                         rules="required|confirmed:@password"
-                                                        :value="old('confirm_password')"
                                                         :label="trans('installer::app.installer.index.create-administrator.confirm-password')"
+                                                        autocomplete="new-password"
+                                                        reveal
                                                     />
 
                                                     <x-installer::form.control-group.error control-name="confirm_password" />
@@ -1113,6 +1128,8 @@
                             envConfigData: {},
 
                             installStage: '',
+
+                            revealed: {},
 
                             seedSampleData: false,
 
