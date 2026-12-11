@@ -181,6 +181,12 @@ it('renders the template values of every product through the console command', f
     expect(($this->renderedRow)($product->id, 'en_US')['common']['ri_title'])->toBe('Red edition');
 });
 
+it('schedules the template render command', function (): void {
+    $this->artisan('schedule:list')
+        ->expectsOutputToContain('php artisan unopim:product:render-templates')
+        ->assertSuccessful();
+});
+
 it('rejects a chunk that is not a whole number from 1 to 10000', function (string $chunk): void {
     $this->artisan('unopim:product:render-templates', ['--chunk' => $chunk])
         ->expectsOutputToContain('The --chunk option must be a whole number from 1 to 10000.')
