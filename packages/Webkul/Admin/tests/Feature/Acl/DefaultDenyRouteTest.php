@@ -1,15 +1,16 @@
 <?php
 
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use Webkul\User\Http\Middleware\Bouncer as BouncerMiddleware;
 
 it('classifies every admin route so none is denied by oversight', function (): void {
     $unclassified = collect(app('router')->getRoutes())
-        ->filter(fn ($route): bool => in_array(BouncerMiddleware::class, app('router')->gatherRouteMiddleware($route), true))
-        ->reject(fn ($route): bool => isset(app('acl')->roles[$route->getName()])
+        ->filter(fn (RoutingRoute $route): bool => in_array(BouncerMiddleware::class, app('router')->gatherRouteMiddleware($route), true))
+        ->reject(fn (RoutingRoute $route): bool => isset(app('acl')->roles[$route->getName()])
             || isset(app('acl')->alternateRoles[$route->getName()])
             || isset(config('route_access')[$route->getName()]))
-        ->map(fn ($route): string => $route->uri())
+        ->map(fn (RoutingRoute $route): string => $route->uri())
         ->values()
         ->all();
 
