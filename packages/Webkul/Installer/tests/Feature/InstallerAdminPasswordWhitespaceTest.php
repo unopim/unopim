@@ -157,3 +157,16 @@ it('hands the client-side password messages to the wizard in the current locale'
             'max_bytes'            => trans('installer::app.installer.index.create-administrator.password-max-bytes', $replace),
         ]);
 });
+
+it('does not trim surrounding spaces off the nested password before validating it', function (string $password): void {
+    $this->withMiddleware();
+
+    [$response] = postAdminCredentials('prepare', ['password' => $password]);
+
+    $response->assertUnprocessable()->assertJsonValidationErrors(['admin.password']);
+
+    expect(file_exists(storage_path('app/installer-state.json')))->toBeFalse();
+})->with([
+    'leading space'  => [' secret-pass-123'],
+    'trailing space' => ['secret-pass-123 '],
+]);
