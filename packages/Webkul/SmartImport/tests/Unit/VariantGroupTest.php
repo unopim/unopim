@@ -110,11 +110,31 @@ it('charges the lines every staging slice reads to one budget for the file', fun
         ],
     ]);
 
-    config(['smart_import.limits.stream_rows' => 3, 'smart_import.limits.staging_passes' => 1]);
+    config(['smart_import.limits.stream_rows' => 4, 'smart_import.limits.staging_passes' => 1]);
 
     $checker = app(RunChecker::class);
 
     expect($checker->checkSlice($run, null, 60))->toBeNull();
 
     $checker->checkSlice($run, ['stage', 1, 1], 60);
+})->throws(UnreadableFileException::class);
+
+it('charges the blank lines a reader walks past to the read budget', function () {
+    Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku,name\n".str_repeat("\n", 50)."A-1,One\n");
+
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'blank.csv',
+        'file_path'  => $path,
+        'state'      => RunState::Checking,
+        'definition' => [
+            'version'  => 1,
+            'targets'  => [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']],
+            'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US'],
+            'source'   => ['sheet' => 'csv', 'header_row' => 1],
+        ],
+    ]);
+
+    config(['smart_import.limits.stream_rows' => 10, 'smart_import.limits.staging_passes' => 1]);
+
+    app(RunChecker::class)->checkSlice($run, null, 60);
 })->throws(UnreadableFileException::class);

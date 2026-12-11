@@ -228,6 +228,8 @@ class RunChecker
     }
 
     /**
+     * Blank lines a reader walks past are charged too: the gap between the numbers of the rows it gives.
+     *
      * @param  iterable<SourceRow>  $rows
      * @return \Generator<SourceRow>
      *
@@ -237,8 +239,13 @@ class RunChecker
     {
         $most = (int) config('smart_import.limits.stream_rows') * (int) config('smart_import.limits.staging_passes');
 
+        $last = 0;
+
         foreach ($rows as $row) {
-            throw_if(++$read > $most, UnreadableFileException::tooMuchData());
+            $read += max(1, $row->number - $last);
+            $last = $row->number;
+
+            throw_if($read > $most, UnreadableFileException::tooMuchData());
 
             yield $row;
         }

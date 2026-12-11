@@ -78,7 +78,7 @@ class XlsxReader implements TableReader
      */
     protected function verdict(string $path): string
     {
-        $key = 'smart_import.workbook.'.sha1(implode('|', [
+        $key = 'smart_import.workbook.'.hash('sha256', implode('|', [
             $path,
             filesize($path),
             filemtime($path),
