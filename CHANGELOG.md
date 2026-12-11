@@ -43,6 +43,10 @@
 
 ## Bug fixes
 
+- Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
+- Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
+- The REST API media endpoints now return 422 for an upload that would take a gallery past `media.gallery.max_files` or `max_total_size_kilobytes`, a `channel` or `locale` that does not exist or a locale the channel does not hold for an attribute stored per channel and locale, an `attribute` that is not an existing image, file or gallery attribute, a category field that is not an image or file field, a product or category upload whose file name contains a comma, a product media request without a `sku`, and a swatch media request without an existing `attribute_code` and option `code` (previously 404).
+- REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
 - Fixed the category field API returning a 500 when `enable_wysiwyg` was left out of a textarea update. `enable_wysiwyg` must now be a boolean, and only textarea fields can enable it. Each category value must be sent under the section that matches the field's `value_per_locale` setting (`common` or `locale_specific`); a misplaced value now returns a 422 instead of being saved unsanitized. Values saved under the wrong section earlier need a one-time cleanup, see [UPGRADE.md](UPGRADE.md#clean-up-misplaced-category-values).
 - Fixed new or changed currencies, channels and locales missing from cached lists (such as the Create Channel currency picker) for up to 7 days under concurrent requests.
 - Fixed the AI agent's generate and edit image tools sending shut down image models (such as `dall-e-3` or `gpt-image-1`) or, for Gemini and xAI, the chat's text model. No model name is hardcoded any more: the tools use only models the provider still lists, read through model discovery and cached per platform for `AI_AGENT_MODEL_CATALOG_CACHE_TTL` seconds (6 hours by default), and pick the configured image generation model, an image chat model, the newest image model saved on the platform, then the newest image model the provider serves. A managed platform stays on its saved models. A failed call refreshes the list, so a model the provider has just shut down is dropped on the next request, and a platform with no image model left reports that instead of calling the provider. The edit image tool now uses the configured image generation platform and model, as the generate image tool does. Both tools now pass the platform's extra provider settings with each call and name the image model they used in their result. Gemini "nano banana" models now count as image models, so the Magic AI platform form no longer pre-selects one as a text model.
@@ -96,6 +100,13 @@
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::assignMediaToProductAttribute()` now takes `Product $product` and `array $filePaths` instead of an untyped product and a comma-joined `string $filePath`, and throws `ValidationException` when a gallery would exceed its limits. Update overrides and callers.
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::getProductMedia()` and `deleteProductMedia()` now take a `ProductMediaRequest`, `getCategoryMedia()` and `deleteCategoryMedia()` a `CategoryMediaRequest`, and `getSwatchMedia()` and `deleteSwatchMedia()` a `SwatchMediaRequest`, instead of no parameters. Update overrides to the new signatures.
 
 # 3.1.3 — September 29th, 2026
 
