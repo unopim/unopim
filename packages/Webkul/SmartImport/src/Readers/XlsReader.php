@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Readers;
 
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Reader\Xls;
@@ -24,6 +25,11 @@ class XlsReader implements TableReader
      * Font, cell format and number format records of a binary workbook.
      */
     protected const array STYLE_RECORDS = [Xls::XLS_TYPE_FONT, Xls::XLS_TYPE_XF, Xls::XLS_TYPE_FORMAT];
+
+    /**
+     * Shared strings the library keeps for the memory of one cell.
+     */
+    protected const int STRINGS_PER_CELL = 4;
 
     protected ?Spreadsheet $workbook = null;
 
@@ -55,14 +61,48 @@ class XlsReader implements TableReader
 
         throw_if($cells > (int) config('smart_import.limits.memory_cells'), UnreadableFileException::tooMuchData());
 
-        $this->workbook = $reader->load($path);
+        $workbook = $reader->load($path);
+
+        if (! $this->fits($workbook)) {
+            $workbook->disconnectWorksheets();
+
+            throw UnreadableFileException::tooMuchData();
+        }
+
+        $this->workbook = $workbook;
 
         return $this;
     }
 
     /**
-     * Refuse a file before the library opens it. The library keeps a style object for every font, number format
-     * and cell format record, whatever the cells, so those records are counted first.
+     * Whether the loaded sheets span no more rows, columns and cells than may be walked. Walking a sheet makes
+     * a cell of every position up to its last row and column, which row and column settings move as well as
+     * cells do, so the span is taken from the sheets themselves and not from what the file reports.
+     */
+    protected function fits(Spreadsheet $workbook): bool
+    {
+        $maxRows = (int) config('smart_import.limits.xls_rows');
+        $maxColumns = (int) config('smart_import.limits.columns');
+        $cells = 0;
+
+        foreach ($workbook->getAllSheets() as $sheet) {
+            $rows = $sheet->getHighestRow();
+            $columns = Coordinate::columnIndexFromString($sheet->getHighestColumn());
+
+            if ($rows > $maxRows || $columns > $maxColumns) {
+                return false;
+            }
+
+            $cells += $rows * $columns;
+        }
+
+        return $cells <= (int) config('smart_import.limits.memory_cells');
+    }
+
+    /**
+     * Refuse a file before the library opens it, by the records it will make something of. It keeps a style
+     * object for every font, number format and cell format record, a sheet for every sheet record and a string
+     * for every shared string, so those are counted first, then the records of each sheet where it says they start.
      *
      * @throws UnreadableFileException
      */
@@ -78,14 +118,61 @@ class XlsReader implements TableReader
             throw UnreadableFileException::corrupt();
         }
 
-        $left = (int) config('smart_import.limits.xls_styles');
+        $styles = (int) config('smart_import.limits.xls_styles');
+        $left = (int) config('smart_import.limits.memory_cells');
         $length = strlen($records);
+        $sheets = [];
 
         for ($position = 0; $position + 4 <= $length; $position += 4 + $size) {
             ['code' => $code, 'size' => $size] = unpack('vcode/vsize', $records, $position);
 
-            throw_if(in_array($code, self::STYLE_RECORDS, true) && --$left < 0, UnreadableFileException::tooMuchData());
+            throw_if($code === Xls::XLS_TYPE_FILEPASS, UnreadableFileException::corrupt());
+            throw_if(in_array($code, self::STYLE_RECORDS, true) && --$styles < 0, UnreadableFileException::tooMuchData());
+
+            if ($code === Xls::XLS_TYPE_SHEET && $position + 8 <= $length) {
+                $sheets[] = unpack('V', $records, $position + 4)[1];
+            } elseif ($code === Xls::XLS_TYPE_SST && $position + 12 <= $length) {
+                $left -= intdiv(min(unpack('V', $records, $position + 8)[1], $length), self::STRINGS_PER_CELL);
+            }
         }
+
+        throw_if(count($sheets) > (int) config('smart_import.limits.sheets'), UnreadableFileException::tooMuchData());
+
+        foreach ($sheets as $position) {
+            for ($depth = 0; $left >= 0 && $position + 4 <= $length; $position += 4 + $size) {
+                ['code' => $code, 'size' => $size] = unpack('vcode/vsize', $records, $position);
+
+                $left -= $this->cellsOf($code, $size, substr($records, $position + 4, min($size, 4)).substr($records, $position + 2 + $size, 2));
+
+                $depth += $code === Xls::XLS_TYPE_BOF ? 1 : 0;
+
+                if ($code === Xls::XLS_TYPE_EOF && --$depth <= 0) {
+                    break;
+                }
+            }
+        }
+
+        throw_if($left < 0, UnreadableFileException::tooMuchData());
+    }
+
+    /**
+     * What a record of a sheet costs in cells. Every record costs one, so a file cannot have its records
+     * read without end; a record packing a run of cells, columns or merged ranges costs as many as it packs,
+     * by its length or by the columns it names, whichever is more.
+     *
+     * @param  string  $ends  The first four bytes of the record and its last two
+     */
+    protected function cellsOf(int $code, int $size, string $ends): int
+    {
+        $ends = str_pad($ends, 6, "\0");
+
+        return max(1, match ($code) {
+            Xls::XLS_TYPE_MULRK       => max(intdiv($size - 6, 6), unpack('v', $ends, 4)[1] - unpack('v', $ends, 2)[1] + 1),
+            Xls::XLS_TYPE_MULBLANK    => intdiv($size - 6, 2),
+            Xls::XLS_TYPE_MERGEDCELLS => intdiv($size - 2, 8),
+            Xls::XLS_TYPE_COLINFO     => unpack('v', $ends, 2)[1] - unpack('v', $ends)[1] + 1,
+            default                   => 1,
+        });
     }
 
     protected function reader(): BaseReader
@@ -110,14 +197,22 @@ class XlsReader implements TableReader
     public function rows(string $sheet): iterable
     {
         $worksheet = $this->workbook->getSheetByName($sheet);
+        $merges = $worksheet === null ? [] : $this->verticalMerges($worksheet);
+        $open = [];
 
         foreach ($worksheet?->getRowIterator() ?? [] as $number => $row) {
             $cells = [];
             $problems = [];
             $numbers = [];
 
+            foreach ($merges[$number] ?? [] as $column => $to) {
+                $open[$column] = [$number, $to];
+            }
+
             foreach ($row->getCellIterator() as $cell) {
-                $origin = $this->mergeOrigin($cell, $worksheet);
+                [$from, $to] = $open[$cell->getColumn()] ?? [$number, $number];
+
+                $origin = $from < $number && $number <= $to ? $worksheet->getCell($cell->getColumn().$from) : $cell;
 
                 [$cells[], $problem] = $this->readCell($origin);
 
@@ -139,19 +234,25 @@ class XlsReader implements TableReader
     }
 
     /**
-     * The cell supplying the value: the top of a merged range when in its first column.
+     * Last row of every merged range spanning several rows, by its first row and the letter of its first
+     * column, whose top cell supplies the value. A row then only meets the ranges covering it, instead of
+     * every cell being held against every range.
+     *
+     * @return array<int, array<string, int>>
      */
-    protected function mergeOrigin(Cell $cell, Worksheet $worksheet): Cell
+    protected function verticalMerges(Worksheet $worksheet): array
     {
-        $range = $cell->getMergeRange();
+        $merges = [];
 
-        if (! $range) {
-            return $cell;
+        foreach ($worksheet->getMergeCells() as $range) {
+            [[$column, $from], [, $to]] = Coordinate::rangeBoundaries($range);
+
+            if ($to > $from) {
+                $merges[(int) $from][Coordinate::stringFromColumnIndex($column)] = (int) $to;
+            }
         }
 
-        $start = explode(':', $range)[0];
-
-        return rtrim($start, '0123456789') === $cell->getColumn() ? $worksheet->getCell($start) : $cell;
+        return $merges;
     }
 
     protected function isNumber(Cell $cell): bool

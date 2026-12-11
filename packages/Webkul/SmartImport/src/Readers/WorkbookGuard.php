@@ -28,12 +28,24 @@ class WorkbookGuard extends Excel
     }
 
     /**
-     * Whether the workbook holds no more merged ranges than a reader may keep in memory. Every XML part is
-     * counted, since a workbook names the parts of its sheets itself.
+     * Whether the file opens as an archive at all.
      */
-    public function fitsMergedRanges(string $path): bool
+    public function isArchive(string $path): bool
     {
-        $left = (int) config('smart_import.limits.merged_ranges');
+        $zip = new ZipArchive;
+
+        return $zip->open($path, ZipArchive::RDONLY) === true && $zip->close();
+    }
+
+    /**
+     * Whether the workbook inflates to no more bytes than a file may ask a reader to go through, and holds
+     * no more merged ranges than a reader may keep in memory. Every entry is measured as it inflates, since
+     * a workbook names the parts of its sheets itself and an archive may understate their size.
+     */
+    public function fits(string $path): bool
+    {
+        $ranges = (int) config('smart_import.limits.merged_ranges');
+        $bytes = (int) config('smart_import.limits.workbook_kilobytes') * 1024;
         $zip = new ZipArchive;
 
         if ($zip->open($path, ZipArchive::RDONLY) !== true) {
@@ -42,52 +54,64 @@ class WorkbookGuard extends Excel
 
         try {
             for ($index = 0; $index < $zip->numFiles; $index++) {
-                $name = (string) $zip->getNameIndex($index);
-                $stream = str_ends_with(strtolower($name), '.xml') ? $zip->getStream($name) : null;
-
-                if ($stream === null) {
+                if (str_ends_with((string) $zip->getNameIndex($index), '/')) {
                     continue;
                 }
+
+                $stream = $zip->getStreamIndex($index);
 
                 if ($stream === false) {
                     return false;
                 }
 
                 try {
-                    $left -= $this->countMergedRanges($stream, $left);
+                    $this->measure($stream, $ranges, $bytes);
                 } finally {
                     fclose($stream);
                 }
 
-                if ($left < 0) {
+                if ($ranges < 0 || $bytes < 0) {
                     return false;
                 }
             }
+
+            return $this->hasOwnParts($zip);
         } finally {
             $zip->close();
         }
-
-        return true;
     }
 
     /**
-     * Merged ranges in a part, read in pieces; counting ends once there are more than the given number.
+     * Whether the workbook lists no more sheets than a reader may open, each kept in a part of its own. A
+     * reader goes through the part of every sheet it lists, so sheets sharing one would multiply that work.
+     */
+    protected function hasOwnParts(ZipArchive $zip): bool
+    {
+        $sheets = XmlPart::sheets($zip);
+
+        return $sheets !== null
+            && count($sheets) <= (int) config('smart_import.limits.sheets')
+            && count(array_unique(array_column($sheets, 'part'))) === count($sheets);
+    }
+
+    /**
+     * Take the bytes and merged ranges of an entry off what is left of both, read in pieces; reading ends
+     * once either is spent.
      *
      * @param  resource  $stream
      */
-    protected function countMergedRanges($stream, int $most): int
+    protected function measure($stream, int &$ranges, int &$bytes): void
     {
-        $found = 0;
         $carry = '';
 
-        while (! feof($stream) && $found <= $most) {
-            $text = $carry.fread($stream, static::GEOMETRY_SCAN_CHUNK);
+        while (! feof($stream) && $ranges >= 0 && $bytes >= 0) {
+            $chunk = (string) fread($stream, static::GEOMETRY_SCAN_CHUNK);
+            $text = $carry.$chunk;
 
-            $found += (int) preg_match_all(self::MERGED_RANGE, $text);
+            $bytes -= strlen($chunk);
+            $ranges -= (int) preg_match_all(self::MERGED_RANGE, $text);
 
             $carry = substr($text, -self::MERGED_RANGE_CARRY);
         }
-
-        return $found;
     }
 }

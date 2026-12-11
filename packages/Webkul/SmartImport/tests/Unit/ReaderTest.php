@@ -2,11 +2,13 @@
 
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Xls;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Webkul\SmartImport\Analysis\TableDetector;
 use Webkul\SmartImport\Analysis\TableRows;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Readers\ReaderFactory;
+use Webkul\SmartImport\Readers\XlsReader;
 
 function smartImportTable(string $path): array
 {
@@ -374,6 +376,117 @@ it('measures the part that tells an OpenDocument file apart before the library i
     $zip->open($path);
     $zip->addFromString('META-INF/manifest.xml', str_replace('</manifest:manifest>', str_repeat('<manifest:file-entry/>', 5000).'</manifest:manifest>', (string) $zip->getFromName('META-INF/manifest.xml')));
     $zip->close();
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('refuses a workbook listing more sheets than a reader may open', function (string $type): void {
+    config(['smart_import.limits.sheets' => 2]);
+
+    $path = ($this->workbook)($type, function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+        $book->createSheet()->setTitle('Two');
+        $book->createSheet()->setTitle('Three');
+    });
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+})->with(['Xlsx', 'Xls', 'Ods']);
+
+it('charges every read of a streamed workbook to the one budget of the file', function (): void {
+    config(['smart_import.limits.stream_cells' => 12]);
+
+    $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']])));
+
+    expect(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(4)
+        ->and(fn () => iterator_to_array($reader->rows('Worksheet'), false))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('reads a streamed workbook again within its budget', function (): void {
+    $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']])));
+
+    expect(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(2)
+        ->and(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(2)
+        ->and($reader->sheets())->toBe(['Worksheet']);
+});
+
+it('refuses a streamed workbook that inflates to more than a reader may go through, whatever its parts hold', function (): void {
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('xl/media/padding.bin', str_repeat('a', 3 * 1024 * 1024));
+    $zip->close();
+
+    config(['smart_import.limits.workbook_kilobytes' => 2048]);
+
+    expect(filesize($path))->toBeLessThan(100 * 1024)
+        ->and(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('refuses a streamed workbook whose sheets share one part', function (): void {
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+        $book->createSheet()->setTitle('Two')->fromArray([['sku', 'name'], ['A2', 'Hat']]);
+    });
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('xl/_rels/workbook.xml.rels', str_replace('worksheets/sheet2.xml', '/xl/worksheets/sheet1.xml', (string) $zip->getFromName('xl/_rels/workbook.xml.rels')));
+    $zip->close();
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('still reads a streamed workbook whose archive lists its folders', function (): void {
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addEmptyDir('xl/media');
+    $zip->close();
+
+    expect(smartImportValues($path))->toBe([['sku' => 'A1', 'name' => 'Shirt']]);
+});
+
+it('measures an old workbook by the rows its settings reach, not only by its cells', function (): void {
+    config(['smart_import.limits.xls_rows' => 500]);
+
+    $path = ($this->workbook)('Xls', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
+        $book->getActiveSheet()->getRowDimension(900)->setRowHeight(30);
+    });
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
+it('counts the cells an old workbook packs into one record', function (int $code, string $record, int $cells): void {
+    $reader = new class extends XlsReader
+    {
+        public function cost(int $code, string $record): int
+        {
+            return $this->cellsOf($code, strlen($record), substr($record, 0, 4).substr($record, -2));
+        }
+    };
+
+    expect($reader->cost($code, $record))->toBe($cells);
+})->with([
+    'a run of numbers'               => [Xls::XLS_TYPE_MULRK, pack('vv', 0, 0).str_repeat("\0", 18).pack('v', 2), 3],
+    'a run naming more than it has'  => [Xls::XLS_TYPE_MULRK, pack('vv', 0, 0).str_repeat("\0", 6).pack('v', 999), 1000],
+    'a run of empty cells'           => [Xls::XLS_TYPE_MULBLANK, pack('vv', 0, 0).str_repeat("\0", 10).pack('v', 4), 5],
+    'a run of columns'               => [Xls::XLS_TYPE_COLINFO, pack('vv', 0, 9).str_repeat("\0", 8), 10],
+    'a list of merged ranges'        => [Xls::XLS_TYPE_MERGEDCELLS, pack('v', 3).str_repeat("\0", 24), 3],
+    'a single cell'                  => [Xls::XLS_TYPE_NUMBER, str_repeat("\0", 14), 1],
+]);
+
+it('counts the columns an OpenDocument sheet declares, which the library keeps one by one', function (): void {
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('content.xml', (string) preg_replace('~(<table:table [^>]*>)~', '$1<table:table-column table:number-columns-repeated="16000"/>', (string) $zip->getFromName('content.xml'), 1));
+    $zip->close();
+
+    config(['smart_import.limits.memory_cells' => 5000]);
 
     expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });

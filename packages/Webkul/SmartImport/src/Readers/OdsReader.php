@@ -29,6 +29,11 @@ class OdsReader extends XlsReader
 
     protected const int PART_BYTES = 20971520;
 
+    /**
+     * Elements the library keeps an object for, besides cells and columns.
+     */
+    protected const array NAMED = ['named-range', 'named-expression', 'database-range'];
+
     public static function supports(string $extension): bool
     {
         return $extension === 'ods';
@@ -68,20 +73,23 @@ class OdsReader extends XlsReader
             $zip->close();
         }
 
-        throw_if($this->valuedCells($path, $cells) > $cells, UnreadableFileException::tooMuchData());
+        throw_if($this->cellsMade($path, $cells) > $cells, UnreadableFileException::tooMuchData());
     }
 
     /**
-     * Cells the library would create: every child of a row stating a value type, as often as it and its row
-     * repeat, whatever the child is called. Counting ends once there are more than the given number.
+     * What the library would keep in memory, in cells: every child of a row stating a value type, as often as
+     * it and its row repeat, whatever the child is called; every column a sheet declares, as often as it
+     * repeats; and every merged cell and named range. More sheets than a file may hold count as too many
+     * cells. Counting ends once there are more than the given number.
      */
-    protected function valuedCells(string $path, int $most): int
+    protected function cellsMade(string $path, int $most): int
     {
         $xml = new XMLReader;
 
         throw_unless(@$xml->open("zip://{$path}#".self::CONTENT, null, LIBXML_NONET | LIBXML_COMPACT), UnreadableFileException::corrupt());
 
         $cells = 0;
+        $sheets = (int) config('smart_import.limits.sheets');
         $rowDepth = null;
         $rowRepeats = 1;
 
@@ -91,13 +99,21 @@ class OdsReader extends XlsReader
                     continue;
                 }
 
+                if ($rowDepth !== null && $xml->depth <= $rowDepth) {
+                    $rowDepth = null;
+                }
+
                 if ($xml->localName === 'table-row') {
                     $rowDepth = $xml->depth;
                     $rowRepeats = max(1, (int) $this->attribute($xml, 'number-rows-repeated'));
-                } elseif ($rowDepth !== null && $xml->depth <= $rowDepth) {
-                    $rowDepth = null;
-                } elseif ($xml->depth === $rowDepth + 1 && $rowDepth !== null && $this->attribute($xml, 'value-type') !== null) {
+                } elseif ($xml->localName === 'table') {
+                    $cells += --$sheets < 0 ? $most + 1 : 0;
+                } elseif ($xml->localName === 'table-column') {
+                    $cells += max(1, (int) $this->attribute($xml, 'number-columns-repeated'));
+                } elseif ($rowDepth !== null && $xml->depth === $rowDepth + 1 && $this->attribute($xml, 'value-type') !== null) {
                     $cells += $rowRepeats * max(1, (int) $this->attribute($xml, 'number-columns-repeated'));
+                } elseif (in_array($xml->localName, self::NAMED, true) || $this->attribute($xml, 'number-rows-spanned') !== null || $this->attribute($xml, 'number-columns-spanned') !== null) {
+                    $cells++;
                 }
             }
         } finally {

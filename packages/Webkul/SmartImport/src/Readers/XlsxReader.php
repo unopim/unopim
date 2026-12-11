@@ -19,10 +19,27 @@ class XlsxReader implements TableReader
 
     protected string $path = '';
 
+    protected ?Reader $reader = null;
+
+    /**
+     * @var list<Sheet>|null
+     */
+    protected ?array $sheets = null;
+
+    /**
+     * Cells the opened file may still have read, however often and from whichever sheets.
+     */
+    protected int $budget = 0;
+
     public function __construct(
         protected WorkbookGuard $guard,
         protected CellFormats $formats,
     ) {}
+
+    public function __destruct()
+    {
+        $this->reader?->close();
+    }
 
     public static function supports(string $extension): bool
     {
@@ -31,11 +48,18 @@ class XlsxReader implements TableReader
 
     public function open(string $path): static
     {
-        throw_unless(is_file($path) && $this->guard->isSafe($path), UnreadableFileException::corrupt());
+        throw_unless(is_file($path) && $this->guard->isArchive($path), UnreadableFileException::corrupt());
 
-        throw_unless($this->guard->fitsMergedRanges($path), UnreadableFileException::tooMuchData());
+        throw_unless($this->guard->fits($path), UnreadableFileException::tooMuchData());
+
+        throw_unless($this->guard->isSafe($path), UnreadableFileException::corrupt());
+
+        $this->reader?->close();
 
         $this->path = $path;
+        $this->reader = null;
+        $this->sheets = null;
+        $this->budget = (int) config('smart_import.limits.stream_cells');
 
         return $this;
     }
@@ -52,8 +76,8 @@ class XlsxReader implements TableReader
     }
 
     /**
-     * Values of vertically merged cells repeat on every row they cover. A row is charged to the budget before any
-     * work is done on it, and a sheet declaring more rows than a workbook can hold is refused.
+     * Values of vertically merged cells repeat on every row they cover. A row is charged to the budget of the
+     * file before any work is done on it, and a sheet declaring more rows than a workbook can hold is refused.
      */
     public function rows(string $sheet): iterable
     {
@@ -64,7 +88,6 @@ class XlsxReader implements TableReader
 
             $maxRows = (int) config('smart_import.limits.stream_rows');
             $maxColumns = (int) config('smart_import.limits.columns');
-            $budget = (int) config('smart_import.limits.stream_cells');
             $merges = $this->verticalMerges($candidate->getMergeCells(), $maxColumns);
             $open = [];
             $formats = $this->formats->rows($this->path, $sheet);
@@ -76,9 +99,9 @@ class XlsxReader implements TableReader
                 throw_if($number > $maxRows, UnreadableFileException::tooLarge('rows', $maxRows));
                 throw_if(count($row->getCells()) > $maxColumns, UnreadableFileException::tooLarge('file-columns', $maxColumns));
 
-                $budget -= max(1, count($row->getCells()));
+                $this->budget -= max(1, count($row->getCells()));
 
-                throw_if($budget < 0, UnreadableFileException::tooMuchData());
+                throw_if($this->budget < 0, UnreadableFileException::tooMuchData());
 
                 [$cells, $problems, $numbers] = $this->normaliseRow(array_values($row->getCells()), $merges[$number] ?? [], $open, $number, $this->formatsOf($formats, $number));
 
@@ -109,29 +132,40 @@ class XlsxReader implements TableReader
     }
 
     /**
-     * @return iterable<Sheet>
+     * The workbook is opened and its sheets listed once for the file, since listing them goes through every sheet.
+     *
+     * @return list<Sheet>
      */
-    protected function visibleSheets(): iterable
+    protected function visibleSheets(): array
     {
+        if ($this->sheets !== null) {
+            return $this->sheets;
+        }
+
         $options = new Options;
         $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
         $options->SHOULD_LOAD_MERGE_CELLS = true;
 
         $reader = new Reader($options);
+        $sheets = [];
 
         try {
             $reader->open($this->path);
 
             foreach ($reader->getSheetIterator() as $sheet) {
                 if ($sheet->isVisible()) {
-                    yield $sheet;
+                    $sheets[] = $sheet;
                 }
             }
         } catch (OpenSpoutException) {
-            throw UnreadableFileException::corrupt();
-        } finally {
             $reader->close();
+
+            throw UnreadableFileException::corrupt();
         }
+
+        $this->reader = $reader;
+
+        return $this->sheets = $sheets;
     }
 
     /**

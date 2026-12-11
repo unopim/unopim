@@ -10,6 +10,8 @@ use ZipArchive;
  */
 class XmlPart
 {
+    protected const string RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
     protected const int BYTES = 20971520;
 
     protected const int CHUNK = 1048576;
@@ -26,6 +28,45 @@ class XmlPart
         $xml = simplexml_load_string((string) $zip->getFromName($entry), options: LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
 
         return $xml === false ? null : $xml;
+    }
+
+    /**
+     * The name and the part of every sheet a workbook lists, or null when the workbook does not say or
+     * names a relationship twice, which readers settle differently.
+     *
+     * @return list<array{name: string, part: string}>|null
+     */
+    public static function sheets(ZipArchive $zip): ?array
+    {
+        $workbook = self::parse($zip, 'xl/workbook.xml');
+        $relations = self::parse($zip, 'xl/_rels/workbook.xml.rels');
+
+        if (! $workbook instanceof SimpleXMLElement || ! $relations instanceof SimpleXMLElement) {
+            return null;
+        }
+
+        $targets = [];
+
+        foreach ($relations->xpath('//*[local-name()="Relationship"]') ?: [] as $relation) {
+            $target = (string) $relation['Target'];
+
+            if (isset($targets[(string) $relation['Id']])) {
+                return null;
+            }
+
+            $targets[(string) $relation['Id']] = str_starts_with($target, '/') ? ltrim($target, '/') : "xl/{$target}";
+        }
+
+        $parts = [];
+
+        foreach ($workbook->xpath('//*[local-name()="sheet"]') ?: [] as $sheet) {
+            $parts[] = [
+                'name' => (string) $sheet['name'],
+                'part' => $targets[(string) $sheet->attributes(self::RELATIONSHIPS)['id']] ?? '',
+            ];
+        }
+
+        return $parts;
     }
 
     /**

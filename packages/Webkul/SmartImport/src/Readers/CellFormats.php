@@ -9,8 +9,6 @@ class CellFormats
 {
     public const string PERCENT = '%';
 
-    protected const string RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-
     /**
      * Stream the rows holding such cells: by row number, the format of each cell by column index.
      *
@@ -123,26 +121,9 @@ class CellFormats
 
     protected function entry(\ZipArchive $zip, string $sheet): ?string
     {
-        $workbook = $this->parse($zip, 'xl/workbook.xml');
-        $relations = $this->parse($zip, 'xl/_rels/workbook.xml.rels');
+        $part = array_column(XmlPart::sheets($zip) ?? [], 'part', 'name')[$sheet] ?? '';
 
-        foreach ($workbook ? $workbook->xpath('//*[local-name()="sheet"]') ?: [] : [] as $candidate) {
-            if ((string) $candidate['name'] !== $sheet) {
-                continue;
-            }
-
-            $id = (string) $candidate->attributes(self::RELATIONSHIPS)['id'];
-
-            foreach ($relations ? $relations->xpath('//*[local-name()="Relationship"]') ?: [] : [] as $relation) {
-                if ((string) $relation['Id'] === $id) {
-                    $target = (string) $relation['Target'];
-
-                    return str_starts_with($target, '/') ? ltrim($target, '/') : "xl/{$target}";
-                }
-            }
-        }
-
-        return null;
+        return $part === '' ? null : $part;
     }
 
     protected function parse(\ZipArchive $zip, string $entry): ?\SimpleXMLElement
