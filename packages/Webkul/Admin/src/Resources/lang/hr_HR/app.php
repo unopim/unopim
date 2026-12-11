@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Onemogućeno',
                     'update-status'       => 'Ažuriraj Status',
                     'mass-update-success' => 'Ažurirano Uspješno',
+                    'mass-update-failed'  => 'Odabrana polja kategorije nije moguće ažurirati.',
                     'status'              => 'Status',
                     'position'            => 'Pozicija',
                     'delete-failed'       => 'Ovo polje kategorije ne može biti izbrisano.',
                     'mass-delete-failed'  => 'Odabrana polja kategorije ne mogu biti izbrisana.',
+                    'mass-delete-partial' => 'Odabrana polja kategorije su izbrisana. Preskočeno: :count (zaštićeno ili već izbrisano).',
+                    'mass-update-partial' => 'Odabrana polja kategorije su ažurirana. Preskočeno: :count (već izbrisano).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Polje Kategorije Ažurirano Uspješno',
             'user-define-error' => 'Ne možete obrisati sistemsko Polje Kategorije',
             'not-found'         => 'Polje Kategorije s kodom ":code" nije pronađeno',
+            'record-not-found'  => 'Polje kategorije nije pronađeno. Možda je izbrisano, ponovno učitajte stranicu.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
         ],
         'association_types' => [
@@ -2743,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'Morate odabrati masovnu akciju.',
                 'link-copied'                      => 'Veza je kopirana u međuspremnik.',
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
+                'action-failed'                    => 'Radnju nije moguće dovršiti. Pokušajte ponovno.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

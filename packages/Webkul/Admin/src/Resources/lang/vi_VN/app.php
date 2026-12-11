@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Đã Vô Hiệu Hóa',
                     'update-status'       => 'Cập Nhật Trạng Thái',
                     'mass-update-success' => 'Cập Nhật Thành Công',
+                    'mass-update-failed'  => 'Không thể cập nhật các trường danh mục đã chọn.',
                     'status'              => 'Trạng Thái',
                     'position'            => 'Vị Trí',
                     'delete-failed'       => 'Không thể xóa trường danh mục này.',
                     'mass-delete-failed'  => 'Không thể xóa các trường danh mục đã chọn.',
+                    'mass-delete-partial' => 'Đã xóa các trường danh mục đã chọn. Đã bỏ qua: :count (được bảo vệ hoặc đã bị xóa).',
+                    'mass-update-partial' => 'Đã cập nhật các trường danh mục đã chọn. Đã bỏ qua: :count (đã bị xóa).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Cập Nhật Trường Danh Mục Thành Công',
             'user-define-error' => 'Không thể xóa Trường Danh Mục hệ thống',
             'not-found'         => 'Không tìm thấy Trường Danh Mục với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy trường danh mục. Có thể trường đã bị xóa, vui lòng tải lại trang.',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Bạn phải chọn một hành động hàng loạt.',
                 'link-copied'                      => 'Đã sao chép liên kết vào bộ nhớ tạm.',
                 'copy-failed'                      => 'Sao chép thất bại. Vui lòng sao chép liên kết theo cách thủ công.',
+                'action-failed'                    => 'Không thể hoàn tất thao tác. Vui lòng thử lại.',
             ],
             'toolbar' => [
                 'channel'             => 'Kênh',

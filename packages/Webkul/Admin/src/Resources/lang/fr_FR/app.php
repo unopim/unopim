@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Désactivé',
                     'update-status'       => 'Statut',
                     'mass-update-success' => 'Mis à jour avec succés',
+                    'mass-update-failed'  => 'Les champs de catégorie sélectionnés n\'ont pas pu être mis à jour.',
                     'status'              => 'Statut',
                     'position'            => 'Position',
                     'delete-failed'       => 'Erreur lors de la suppression de la catégorie.',
                     'mass-delete-failed'  => 'Les champs de catégorie sélectionnés ne peuvent pas être supprimés.',
+                    'mass-delete-partial' => 'Les champs de catégorie sélectionnés ont été supprimés. Ignorés : :count (protégés ou déjà supprimés).',
+                    'mass-update-partial' => 'Les champs de catégorie sélectionnés ont été mis à jour. Ignorés : :count (déjà supprimés).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Le champ de catégorie a été mis à jour avec succès',
             'user-define-error' => 'Impossible de supprimer un champ de catégorie système',
             'not-found'         => 'Le champ de catégorie avec le code ":code" est introuvable',
+            'record-not-found'  => 'Champ de catégorie introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
         ],
         'association_types' => [
@@ -2742,6 +2746,7 @@ return [
                 'must-select-a-mass-action'        => 'Vous devez sélectionner une action de masse.',
                 'link-copied'                      => 'Lien copié dans le presse-papiers.',
                 'copy-failed'                      => 'Échec de la copie. Veuillez copier le lien manuellement.',
+                'action-failed'                    => 'L\'action n\'a pas pu être effectuée. Veuillez réessayer.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

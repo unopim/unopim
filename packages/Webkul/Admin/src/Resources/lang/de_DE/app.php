@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Deaktiviert',
                     'update-status'       => 'Aktualisierungsstatus',
                     'mass-update-success' => 'Erfolgreich aktualisiert',
+                    'mass-update-failed'  => 'Die ausgewählten Kategoriefelder konnten nicht aktualisiert werden.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Dieses Kategoriefeld kann nicht gelöscht werden.',
                     'mass-delete-failed'  => 'Ausgewählte Kategoriefelder können nicht gelöscht werden.',
+                    'mass-delete-partial' => 'Die ausgewählten Kategoriefelder wurden gelöscht. Übersprungen: :count (geschützt oder bereits gelöscht).',
+                    'mass-update-partial' => 'Die ausgewählten Kategoriefelder wurden aktualisiert. Übersprungen: :count (bereits gelöscht).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Kategoriefeld erfolgreich aktualisiert',
             'user-define-error' => 'Systemkategoriefeld kann nicht gelöscht werden',
             'not-found'         => 'Kategoriefeld mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'  => 'Kategoriefeld nicht gefunden. Es wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
             'immutable-fields'  => 'Die folgenden Felder können nicht geändert werden: :fields.',
         ],
         'association_types' => [
@@ -2743,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'Sie müssen eine Massenaktion auswählen.',
                 'link-copied'                      => 'Link in die Zwischenablage kopiert.',
                 'copy-failed'                      => 'Kopieren fehlgeschlagen. Bitte kopieren Sie den Link manuell.',
+                'action-failed'                    => 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

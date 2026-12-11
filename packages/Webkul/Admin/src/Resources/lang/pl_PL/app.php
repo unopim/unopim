@@ -966,10 +966,13 @@ return [
                     'disabled'            => 'Wyłączone',
                     'update-status'       => 'Aktualizuj status',
                     'mass-update-success' => 'Zaktualizowano pomyślnie',
+                    'mass-update-failed'  => 'Nie można zaktualizować wybranych pól kategorii.',
                     'status'              => 'Status',
                     'position'            => 'Pozycja',
                     'delete-failed'       => 'Nie można usunąć tego pola kategorii.',
                     'mass-delete-failed'  => 'Nie można usunąć wybranych pól kategorii.',
+                    'mass-delete-partial' => 'Wybrane pola kategorii zostały usunięte. Pominięto: :count (chronione lub już usunięte).',
+                    'mass-update-partial' => 'Wybrane pola kategorii zostały zaktualizowane. Pominięto: :count (już usunięte).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => 'Pole kategorii zostało zaktualizowane',
             'user-define-error' => 'Nie można usunąć systemowego pola kategorii',
             'not-found'         => 'Nie znaleziono pola kategorii o kodzie ":code"',
+            'record-not-found'  => 'Nie znaleziono pola kategorii. Mogło zostać usunięte, odśwież stronę.',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Musisz wybrać akcję masową.',
                 'link-copied'                      => 'Link skopiowany do schowka.',
                 'copy-failed'                      => 'Kopiowanie nie powiodło się. Skopiuj link ręcznie.',
+                'action-failed'                    => 'Nie można ukończyć akcji. Spróbuj ponownie.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanał',

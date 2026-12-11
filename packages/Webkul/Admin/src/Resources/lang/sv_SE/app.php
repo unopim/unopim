@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Inaktiverad',
                     'update-status'       => 'Uppdatera status',
                     'mass-update-success' => 'Uppdaterad framgångsrikt',
+                    'mass-update-failed'  => 'De valda kategorifälten kunde inte uppdateras.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Detta kategori fält kan inte raderas.',
                     'mass-delete-failed'  => 'De valda kategori fälten kan inte raderas.',
+                    'mass-delete-partial' => 'De valda kategorifälten har tagits bort. Överhoppade: :count (skyddade eller redan borttagna).',
+                    'mass-update-partial' => 'De valda kategorifälten har uppdaterats. Överhoppade: :count (redan borttagna).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Kategori fält uppdaterades framgångsrikt',
             'user-define-error' => 'Det går inte att radera systemdefinierade fält',
             'not-found'         => 'Kategori fält med kod ":code" kunde inte hittas',
+            'record-not-found'  => 'Kategorifältet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Du måste välja en massaktion.',
                 'link-copied'                      => 'Länken har kopierats till urklipp.',
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
+                'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

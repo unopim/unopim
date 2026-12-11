@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Deaktiveret',
                     'update-status'       => 'Opdater Status',
                     'mass-update-success' => 'Opdateret Med Succes',
+                    'mass-update-failed'  => 'De valgte kategorifelter kunne ikke opdateres.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Dette kategori felt kan ikke slettes.',
                     'mass-delete-failed'  => 'Valgte kategori felter kan ikke slettes.',
+                    'mass-delete-partial' => 'De valgte kategorifelter blev slettet. Sprunget over: :count (beskyttet eller allerede slettet).',
+                    'mass-update-partial' => 'De valgte kategorifelter blev opdateret. Sprunget over: :count (allerede slettet).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Kategori Felt Opdateret Med Succes',
             'user-define-error' => 'Kan ikke slette system Kategori Felt',
             'not-found'         => 'Kategori Felt med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Kategorifeltet blev ikke fundet. Det kan være slettet, genindlæs venligst siden.',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
         ],
         'association_types' => [
@@ -2743,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'Du skal vælge en massehandling.',
                 'link-copied'                      => 'Linket er kopieret til udklipsholderen.',
                 'copy-failed'                      => 'Kopiering mislykkedes. Kopier venligst linket manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke gennemføres. Prøv igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

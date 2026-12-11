@@ -966,10 +966,13 @@ return [
                     'disabled'            => 'Desativado',
                     'update-status'       => 'Atualizar Status',
                     'mass-update-success' => 'Atualizado com Sucesso',
+                    'mass-update-failed'  => 'Não foi possível atualizar os campos de categoria selecionados.',
                     'status'              => 'Estado',
                     'position'            => 'Posição',
                     'delete-failed'       => 'Este campo de categoria não pode ser excluído.',
                     'mass-delete-failed'  => 'Os campos de categoria selecionados não podem ser excluídos.',
+                    'mass-delete-partial' => 'Os campos de categoria selecionados foram eliminados. Ignorados: :count (protegidos ou já eliminados).',
+                    'mass-update-partial' => 'Os campos de categoria selecionados foram atualizados. Ignorados: :count (já eliminados).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => 'Campo de Categoria Atualizado com Sucesso',
             'user-define-error' => 'Não é possível excluir um Campo de Categoria do sistema',
             'not-found'         => 'Campo de Categoria com código ":code" não encontrado',
+            'record-not-found'  => 'Campo de categoria não encontrado. Pode ter sido eliminado, recarregue a página.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Você deve selecionar uma ação em massa.',
                 'link-copied'                      => 'Link copiado para a área de transferência.',
                 'copy-failed'                      => 'Falha na cópia. Por favor, copie o link manualmente.',
+                'action-failed'                    => 'Não foi possível concluir a ação. Tente novamente.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

@@ -965,10 +965,13 @@ return [
                     'disabled'            => '禁用',
                     'update-status'       => '更新状态',
                     'mass-update-success' => '更新成功',
+                    'mass-update-failed'  => '无法更新所选的类别字段。',
                     'status'              => '地位',
                     'position'            => '位置',
                     'delete-failed'       => '该类别字段无法删除。',
                     'mass-delete-failed'  => '所选类别字段无法删除。',
+                    'mass-delete-partial' => '所选类别字段已删除。已跳过：:count 个（受保护或已被删除）。',
+                    'mass-update-partial' => '所选类别字段已更新。已跳过：:count 个（已被删除）。',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => '类别字段成功更新',
             'user-define-error' => '无法删除系统类别字段',
             'not-found'         => '无法找到代码为“:code”的类别字段',
+            'record-not-found'  => '未找到类别字段。它可能已被删除，请重新加载页面。',
             'immutable-fields'  => '以下字段无法修改：:fields。',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => '您必须选择质量行动。',
                 'link-copied'                      => '链接已复制到剪贴板。',
                 'copy-failed'                      => '复制失败。请手动复制链接。',
+                'action-failed'                    => '无法完成该操作。请重试。',
             ],
             'toolbar' => [
                 'channel'             => '渠道',

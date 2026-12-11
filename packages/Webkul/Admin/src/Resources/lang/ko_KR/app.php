@@ -966,10 +966,13 @@ return [
                     'disabled'            => '비활성화됨',
                     'update-status'       => '상태 업데이트',
                     'mass-update-success' => '성공적으로 업데이트되었습니다.',
+                    'mass-update-failed'  => '선택한 카테고리 필드를 업데이트할 수 없습니다.',
                     'status'              => '상태',
                     'position'            => '위치',
                     'delete-failed'       => '이 카테고리 필드는 삭제할 수 없습니다.',
                     'mass-delete-failed'  => '선택한 카테고리 필드를 삭제할 수 없습니다.',
+                    'mass-delete-partial' => '선택한 카테고리 필드를 삭제했습니다. 건너뜀: :count개 (보호되었거나 이미 삭제됨).',
+                    'mass-update-partial' => '선택한 카테고리 필드를 업데이트했습니다. 건너뜀: :count개 (이미 삭제됨).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => '카테고리 필드 업데이트 성공',
             'user-define-error' => '시스템 카테고리 필드는 삭제할 수 없습니다.',
             'not-found'         => '코드 ":code"의 카테고리 필드를 찾을 수 없습니다.',
+            'record-not-found'  => '카테고리 필드를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => '대량 작업을 선택해야 합니다.',
                 'link-copied'                      => '링크가 클립보드에 복사되었습니다.',
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
+                'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도하세요.',
             ],
             'toolbar' => [
                 'channel'             => '채널',

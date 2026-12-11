@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Dengan disabilitas',
                     'update-status'       => 'Memperbaharui status',
                     'mass-update-success' => 'Diperbarui dengan sukses',
+                    'mass-update-failed'  => 'Bidang kategori yang dipilih tidak dapat diperbarui.',
                     'status'              => 'Status',
                     'position'            => 'Posisi',
                     'delete-failed'       => 'Bidang kategori ini tidak dapat dihapus.',
                     'mass-delete-failed'  => 'Bidang kategori yang dipilih tidak dapat dihapus.',
+                    'mass-delete-partial' => 'Bidang kategori yang dipilih telah dihapus. Dilewati: :count (dilindungi atau sudah dihapus).',
+                    'mass-update-partial' => 'Bidang kategori yang dipilih telah diperbarui. Dilewati: :count (sudah dihapus).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Bidang kategori berhasil diperbarui',
             'user-define-error' => 'Tidak dapat menghapus bidang kategori sistem',
             'not-found'         => 'Bidang kategori dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Bidang kategori tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
         ],
         'association_types' => [
@@ -2743,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'Anda harus memilih tindakan massa.',
                 'link-copied'                      => 'Tautan disalin ke papan klip.',
                 'copy-failed'                      => 'Penyalinan gagal. Silakan salin tautan secara manual.',
+                'action-failed'                    => 'Tindakan tidak dapat diselesaikan. Silakan coba lagi.',
             ],
             'toolbar' => [
                 'channel'             => 'Saluran',

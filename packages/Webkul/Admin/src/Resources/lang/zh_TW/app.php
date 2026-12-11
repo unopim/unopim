@@ -965,10 +965,13 @@ return [
                     'disabled'            => '已禁用',
                     'update-status'       => '更新狀態',
                     'mass-update-success' => '更新成功',
+                    'mass-update-failed'  => '無法更新所選的類別欄位。',
                     'status'              => '狀態',
                     'position'            => '位置',
                     'delete-failed'       => '此類別欄位無法刪除。',
                     'mass-delete-failed'  => '選定的類別欄位無法刪除。',
+                    'mass-delete-partial' => '所選的類別欄位已刪除。已略過：:count 個（受保護或已被刪除）。',
+                    'mass-update-partial' => '所選的類別欄位已更新。已略過：:count 個（已被刪除）。',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => '類別欄位更新成功',
             'user-define-error' => '無法刪除系統預設類別欄位',
             'not-found'         => '找不到代碼為 ":code" 的類別欄位',
+            'record-not-found'  => '找不到類別欄位。它可能已被刪除，請重新載入頁面。',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
         ],
         'association_types' => [
@@ -2746,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => '必須選擇一個批量操作。',
                 'link-copied'                      => '連結已複製到剪貼簿。',
                 'copy-failed'                      => '複製失敗。請手動複製連結。',
+                'action-failed'                    => '無法完成該操作。請再試一次。',
             ],
             'toolbar' => [
                 'channel'             => '頻道',

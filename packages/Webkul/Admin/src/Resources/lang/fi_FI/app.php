@@ -965,10 +965,13 @@ return [
                     'disabled'            => 'Poistettu käytöstä',
                     'update-status'       => 'Päivitä tila',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
+                    'mass-update-failed'  => 'Valittuja kategoriakenttiä ei voitu päivittää.',
                     'status'              => 'Tila',
                     'position'            => 'Sijainti',
                     'delete-failed'       => 'Tätä kenttää ei voida poistaa',
                     'mass-delete-failed'  => 'Valittuja kenttiä ei voida poistaa',
+                    'mass-delete-partial' => 'Valitut kategoriakentät poistettiin. Ohitettu: :count (suojattu tai jo poistettu).',
+                    'mass-update-partial' => 'Valitut kategoriakentät päivitettiin. Ohitettu: :count (jo poistettu).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1105,7 @@ return [
             'update-success'    => 'Kategoriakenttä päivitettiin onnistuneesti',
             'user-define-error' => 'Ei voida poistaa järjestelmän kategoria kenttää',
             'not-found'         => 'Kategoria kenttää koodilla ":code" ei löydy',
+            'record-not-found'  => 'Kategoriakenttää ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
         ],
         'association_types' => [
@@ -2743,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'Sinun täytyy valita massatoiminto.',
                 'link-copied'                      => 'Linkki kopioitu leikepöydälle.',
                 'copy-failed'                      => 'Kopiointi epäonnistui. Kopioi linkki manuaalisesti.',
+                'action-failed'                    => 'Toimintoa ei voitu suorittaa. Yritä uudelleen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanava',
