@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Http\Controllers\InstallerController;
 
 beforeEach(function () {
@@ -190,6 +191,33 @@ describe('Installer endpoints sealed once installed', function () {
         $this->withoutMiddleware()
             ->postJson('/install/api/seed-sample-data')
             ->assertForbidden();
+    });
+
+    it('forbids seed-sample-data on a live instance whose install seals were lost', function () {
+        unlink($this->marker);
+
+        DB::table('admins')->where('id', 1)->update(['created_at' => now()->subDays(30)]);
+
+        $installer = new class extends DemoDataInstaller
+        {
+            public bool $seeded = false;
+
+            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
+            {
+                $this->seeded = true;
+
+                return ['success' => true];
+            }
+        };
+
+        app()->instance(DemoDataInstaller::class, $installer);
+
+        $this->withoutMiddleware()
+            ->postJson('/install/api/seed-sample-data')
+            ->assertForbidden();
+
+        expect($installer->seeded)->toBeFalse()
+            ->and(file_exists($this->marker))->toBeFalse();
     });
 });
 

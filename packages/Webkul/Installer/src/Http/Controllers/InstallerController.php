@@ -451,11 +451,17 @@ class InstallerController extends Controller
      *
      * Invoked from the UI installer when the operator opts into sample
      * data on the create-admin step. Returns 200 with `success: true`
-     * on success, 500 with the seeder error message otherwise.
+     * on success, 500 with the seeder error message otherwise. Requires the
+     * same proof of an unfinished install as the admin step, because the demo
+     * seeders create admins with a published password.
      */
     public function seedSampleData(DemoDataInstaller $installer): JsonResponse
     {
         $this->abortIfInstalled();
+
+        abort_unless($this->databaseManager->canConfirmNotInstalled(), 403);
+
+        $this->abortUnlessAdminIsFreshlySeeded();
 
         $this->reloadDatabaseConfigFromEnv();
 
