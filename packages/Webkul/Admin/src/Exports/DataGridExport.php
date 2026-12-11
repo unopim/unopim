@@ -56,7 +56,7 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
     }
 
     /**
-     * Format record data in sort order of columns; text a spreadsheet would run as a formula is escaped.
+     * Format record data in sort order of columns, escaping formula text.
      */
     protected function getRecordData(mixed $record, array $columns): array
     {
@@ -65,12 +65,18 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
         $recordData = [];
 
         foreach ($columns as $column) {
-            $value = $record[$column] ?? '';
-
-            $recordData[$column] = is_numeric($value) ? $value : EscapeFormulaOperators::escapeValue($value);
+            $recordData[$column] = static::escape($record[$column] ?? '');
         }
 
         return $recordData;
+    }
+
+    /**
+     * Text a spreadsheet would run as a formula, escaped; numbers, negative ones included, are kept as they are.
+     */
+    public static function escape(mixed $value): mixed
+    {
+        return is_numeric($value) ? $value : EscapeFormulaOperators::escapeValue($value);
     }
 
     /**

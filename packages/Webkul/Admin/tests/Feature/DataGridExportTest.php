@@ -1,6 +1,7 @@
 <?php
 
 use Webkul\Admin\Exports\DataGridExport;
+use Webkul\Admin\Jobs\ExportDataGridSelection;
 
 it('escapes exported text a spreadsheet would run as a formula', function () {
     $export = new DataGridExport([
@@ -16,4 +17,20 @@ it('escapes exported text a spreadsheet would run as a formula', function () {
         'qty'   => 3,
         'note'  => 'plain',
     ]);
+});
+
+it('escapes formula text in the csv a queued selection export writes', function () {
+    $job = new class extends ExportDataGridSelection
+    {
+        public function __construct() {}
+
+        public function csvCell(mixed $value): string
+        {
+            return $this->cell($value);
+        }
+    };
+
+    expect($job->csvCell('=1+1'))->toBe("'=1+1'")
+        ->and($job->csvCell('-5.00'))->toBe('-5.00')
+        ->and($job->csvCell(['a' => 1]))->toBe('{"a":1}');
 });
