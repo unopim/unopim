@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Neue Attribute zurücksetzen',
         'all'                => 'Alle',
         'reset'              => 'Zurücksetzen',
-        'constant'           => 'Gleicher Wert in jeder Zeile: :count Spalten',
+        'constant'           => 'Gleicher Wert in jeder Zeile: :count Spalte|Gleicher Wert in jeder Zeile: :count Spalten',
         'show'               => 'Anzeigen',
         'hide'               => 'Ausblenden',
         'new-on-save'        => 'Neue Attribute beim Speichern: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Wie in den Einstellungen',
     ],
     'media' => [
-        'missing' => 'Die Bilder von :count Zeilen konnten nicht heruntergeladen werden, oft weil die Website es nicht erlaubt. Laden Sie eine ZIP-Datei mit der Datei und ihren Bildern hoch, um sie hinzuzufügen.',
+        'missing' => 'Die Bilder von :count Zeile konnten nicht heruntergeladen werden, oft weil die Website es nicht erlaubt. Laden Sie eine ZIP-Datei mit der Datei und ihren Bildern hoch, um sie hinzuzufügen.|Die Bilder von :count Zeilen konnten nicht heruntergeladen werden, oft weil die Website es nicht erlaubt. Laden Sie eine ZIP-Datei mit der Datei und ihren Bildern hoch, um sie hinzuzufügen.',
     ],
     'scope' => [
         'locale'            => 'Der Text in dieser Datei sieht nach :language aus, was der Kanal :channel noch nicht hat.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Diese Zeilen werden nicht importiert',
         'warn-title'  => 'Warnungen',
         'no-problems' => 'Keine Probleme gefunden',
-        'ready-note'  => ':count von :total Produkten sind bereit für den Import.',
+        'ready-note'  => ':count von :total Produkten ist bereit für den Import.|:count von :total Produkten sind bereit für den Import.',
         'rows'        => 'Zeilen',
         'problem'     => 'Problem',
         'row'         => 'Zeile :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Aktion',
         'none-ready'        => 'Es können noch keine Produkte importiert werden',
         'confirm'           => ':new neue Produkte werden erstellt und :update vorhandene Produkte aktualisiert.',
-        'left-out'          => ':count Zeilen werden nicht importiert.',
+        'left-out'          => ':count Zeile wird nicht importiert.|:count Zeilen werden nicht importiert.',
         'slow'              => 'Das dauert länger als üblich. Fragen Sie Ihren Administrator, ob die Warteschlange läuft.',
         'use-value'         => 'Wert, wenn leer',
         'use-column'        => 'Spalte Ihrer Datei auswählen',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Die hochgeladenen Dateien von :count alten Importen wurden entfernt.',
+        'done' => 'Die hochgeladenen Dateien von :count altem Import wurden entfernt.|Die hochgeladenen Dateien von :count alten Importen wurden entfernt.',
     ],
 
     'feeds' => [

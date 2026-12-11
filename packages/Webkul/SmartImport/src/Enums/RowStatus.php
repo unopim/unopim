@@ -31,6 +31,9 @@ enum RowStatus: string
         };
     }
 
+    /**
+     * Translated name of the status.
+     */
     public function label(): string
     {
         return trans('smart-import::app.rows.'.$this->value);

@@ -1,5 +1,6 @@
 @php
     $canCreate = bouncer()->hasPermission('data_transfer.smart_imports.create');
+    $canExecute = bouncer()->hasPermission('data_transfer.smart_imports.execute');
     $ready = $run->state === \Webkul\SmartImport\Enums\RunState::Ready ? ($run->totals['ready'] ?? 0) : 0;
     $isStuck = $run->state === \Webkul\SmartImport\Enums\RunState::Ready && ! $ready;
     $confirm = trans('smart-import::app.review.confirm', ['new' => $run->totals['new'] ?? 0, 'update' => $run->totals['update'] ?? 0]);
@@ -7,7 +8,7 @@
 
     $import = [
         'title'   => trans_choice('smart-import::app.actions.import', $ready),
-        'message' => $skipped > 0 ? $confirm.' '.trans('smart-import::app.review.left-out', ['count' => $skipped]) : $confirm,
+        'message' => $skipped > 0 ? $confirm.' '.trans_choice('smart-import::app.review.left-out', $skipped) : $confirm,
     ];
 @endphp
 
@@ -36,7 +37,7 @@
             </x-slot>
 
             <x-slot:actions>
-                @if ($run->file_path)
+                @if ($run->file_path && $canExecute)
                     <a
                         href="{{ route('admin.smart_imports.file', $run->id) }}"
                         class="transparent-button"
@@ -46,7 +47,7 @@
                     </a>
                 @endif
 
-                @if ($tab !== '' && $tab !== 'columns' && ($skipped > 0 || $problems !== []))
+                @if ($canExecute && $tab !== '' && $tab !== 'columns' && ($skipped > 0 || $problems !== []))
                     <a
                         href="{{ route('admin.smart_imports.report', $run->id) }}"
                         class="transparent-button"
@@ -56,7 +57,7 @@
                     </a>
                 @endif
 
-                @if ($tab === 'products' && $ready && bouncer()->hasPermission('data_transfer.smart_imports.execute'))
+                @if ($tab === 'products' && $ready && $canExecute)
                     <button
                         type="button"
                         class="primary-button"
@@ -108,7 +109,7 @@
         @if ($missingMedia = \Webkul\SmartImport\Publishing\Outcome::mediaMissing($run->totals ?? []))
             @if (in_array($run->state, [\Webkul\SmartImport\Enums\RunState::Completed, \Webkul\SmartImport\Enums\RunState::CompletedWithErrors, \Webkul\SmartImport\Enums\RunState::CompletedWithWarnings], true))
                 <div class="mb-3 rounded border border-gray-200 bg-white p-3 text-sm text-gray-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300">
-                    @lang('smart-import::app.media.missing', ['count' => $missingMedia])
+                    {{ trans_choice('smart-import::app.media.missing', $missingMedia) }}
                 </div>
             @endif
         @endif

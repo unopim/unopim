@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Poništi nove atribute',
         'all'                => 'Sve',
         'reset'              => 'Poništi',
-        'constant'           => 'Ista vrijednost u svakom retku: :count stupaca',
+        'constant'           => 'Ista vrijednost u svakom retku: :count stupac|Ista vrijednost u svakom retku: :count stupca|Ista vrijednost u svakom retku: :count stupaca',
         'show'               => 'Prikaži',
         'hide'               => 'Sakrij',
         'new-on-save'        => 'Novi atributi pri spremanju: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Kao u postavkama',
     ],
     'media' => [
-        'missing' => 'Slike iz :count redaka nisu se mogle preuzeti, često zato što web-stranica to ne dopušta. Prenesite ZIP s datotekom i njezinim slikama kako biste ih dodali.',
+        'missing' => 'Slike iz :count retka nisu se mogle preuzeti, često zato što web-stranica to ne dopušta. Prenesite ZIP s datotekom i njezinim slikama kako biste ih dodali.|Slike iz :count retka nisu se mogle preuzeti, često zato što web-stranica to ne dopušta. Prenesite ZIP s datotekom i njezinim slikama kako biste ih dodali.|Slike iz :count redaka nisu se mogle preuzeti, često zato što web-stranica to ne dopušta. Prenesite ZIP s datotekom i njezinim slikama kako biste ih dodali.',
     ],
     'scope' => [
         'locale'            => 'Tekst u ovoj datoteci izgleda kao :language, kojeg kanal :channel još nema.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Ovi reci neće biti uvezeni',
         'warn-title'  => 'Upozorenja',
         'no-problems' => 'Nema pronađenih problema',
-        'ready-note'  => ':count od :total proizvoda spremno je za uvoz.',
+        'ready-note'  => ':count od :total proizvoda spreman je za uvoz.|:count od :total proizvoda spremna su za uvoz.|:count od :total proizvoda spremno je za uvoz.',
         'rows'        => 'Reci',
         'problem'     => 'Problem',
         'row'         => 'Redak :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Radnja',
         'none-ready'        => 'Još se nijedan proizvod ne može uvesti',
         'confirm'           => 'Bit će stvoreno novih proizvoda: :new, a ažurirano postojećih proizvoda: :update.',
-        'left-out'          => 'Broj redaka koji neće biti uvezeni: :count.',
+        'left-out'          => 'Neće se uvesti :count redak.|Neće se uvesti :count retka.|Neće se uvesti :count redaka.',
         'slow'              => 'Ovo traje dulje nego inače. Pitajte administratora radi li red čekanja.',
         'use-value'         => 'Vrijednost ako je prazno',
         'use-column'        => 'Odaberite stupac iz datoteke',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Uklonjene su prenesene datoteke :count starih uvoza.',
+        'done' => 'Uklonjene su prenesene datoteke :count starog uvoza.|Uklonjene su prenesene datoteke :count starih uvoza.|Uklonjene su prenesene datoteke :count starih uvoza.',
     ],
 
     'feeds' => [

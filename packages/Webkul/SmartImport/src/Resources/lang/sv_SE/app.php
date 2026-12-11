@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Ångra nya attribut',
         'all'                => 'Alla',
         'reset'              => 'Återställ',
-        'constant'           => 'Samma värde på varje rad: :count kolumner',
+        'constant'           => 'Samma värde på varje rad: :count kolumn|Samma värde på varje rad: :count kolumner',
         'show'               => 'Visa',
         'hide'               => 'Dölj',
         'new-on-save'        => 'Nya attribut vid sparande: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Som i inställningarna',
     ],
     'media' => [
-        'missing' => 'Bilderna från :count rader kunde inte laddas ned, ofta för att webbplatsen inte tillåter det. Ladda upp en ZIP-fil med filen och dess bilder för att lägga till dem.',
+        'missing' => 'Bilderna från :count rad kunde inte laddas ned, ofta för att webbplatsen inte tillåter det. Ladda upp en ZIP-fil med filen och dess bilder för att lägga till dem.|Bilderna från :count rader kunde inte laddas ned, ofta för att webbplatsen inte tillåter det. Ladda upp en ZIP-fil med filen och dess bilder för att lägga till dem.',
     ],
     'scope' => [
         'locale'            => 'Texten i den här filen ser ut att vara :language, som kanalen :channel inte har ännu.',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Åtgärd',
         'none-ready'        => 'Inga produkter kan importeras ännu',
         'confirm'           => ':new nya produkter skapas och :update befintliga produkter uppdateras.',
-        'left-out'          => ':count rader importeras inte.',
+        'left-out'          => ':count rad importeras inte.|:count rader importeras inte.',
         'slow'              => 'Det här tar längre tid än vanligt. Fråga din administratör om kön körs.',
         'use-value'         => 'Värde där det är tomt',
         'use-column'        => 'Välj en kolumn i din fil',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'De uppladdade filerna från :count gamla importer har tagits bort.',
+        'done' => 'De uppladdade filerna från :count gammal import har tagits bort.|De uppladdade filerna från :count gamla importer har tagits bort.',
     ],
 
     'feeds' => [

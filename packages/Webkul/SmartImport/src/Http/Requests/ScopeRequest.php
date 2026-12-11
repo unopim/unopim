@@ -8,6 +8,9 @@ use Webkul\SmartImport\Services\ChannelScope;
 
 class ScopeRequest extends FormRequest
 {
+    /**
+     * Determine whether the admin may make this request.
+     */
     public function authorize(): bool
     {
         return bouncer()->hasPermission('data_transfer.smart_imports.create') && ChannelScope::isAllowed();

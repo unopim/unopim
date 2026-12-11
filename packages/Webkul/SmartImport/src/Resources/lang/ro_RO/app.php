@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Anulează atributele noi',
         'all'                => 'Toate',
         'reset'              => 'Resetează',
-        'constant'           => 'Aceeași valoare pe fiecare rând: :count coloane',
+        'constant'           => 'Aceeași valoare pe fiecare rând: :count coloană|Aceeași valoare pe fiecare rând: :count coloane|Aceeași valoare pe fiecare rând: :count de coloane',
         'show'               => 'Afișează',
         'hide'               => 'Ascunde',
         'new-on-save'        => 'Atribute noi la salvare: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Ca în setări',
     ],
     'media' => [
-        'missing' => 'Imaginile din :count rânduri nu au putut fi descărcate, adesea pentru că site-ul nu permite. Încărcați un ZIP cu fișierul și imaginile sale pentru a le adăuga.',
+        'missing' => 'Imaginile din :count rând nu au putut fi descărcate, adesea pentru că site-ul nu permite. Încărcați un ZIP cu fișierul și imaginile sale pentru a le adăuga.|Imaginile din :count rânduri nu au putut fi descărcate, adesea pentru că site-ul nu permite. Încărcați un ZIP cu fișierul și imaginile sale pentru a le adăuga.|Imaginile din :count de rânduri nu au putut fi descărcate, adesea pentru că site-ul nu permite. Încărcați un ZIP cu fișierul și imaginile sale pentru a le adăuga.',
     ],
     'scope' => [
         'locale'            => 'Textul din acest fișier pare să fie în :language, pe care canalul :channel nu îl are încă.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Aceste rânduri nu vor fi importate',
         'warn-title'  => 'Avertismente',
         'no-problems' => 'Nu s-au găsit probleme',
-        'ready-note'  => ':count din :total produse sunt gata de import.',
+        'ready-note'  => ':count din :total produse este gata de import.|:count din :total produse sunt gata de import.|:count din :total produse sunt gata de import.',
         'rows'        => 'Rânduri',
         'problem'     => 'Problemă',
         'row'         => 'Rândul :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Acțiune',
         'none-ready'        => 'Încă nu se poate importa niciun produs',
         'confirm'           => 'Se vor crea :new produse noi și se vor actualiza :update produse existente.',
-        'left-out'          => ':count rânduri nu vor fi importate.',
+        'left-out'          => ':count rând nu va fi importat.|:count rânduri nu vor fi importate.|:count de rânduri nu vor fi importate.',
         'slow'              => 'Durează mai mult decât de obicei. Întrebați administratorul dacă coada rulează.',
         'use-value'         => 'Valoare unde este gol',
         'use-column'        => 'Alegeți o coloană din fișier',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Au fost eliminate fișierele încărcate pentru :count importuri vechi.',
+        'done' => 'Au fost eliminate fișierele încărcate pentru :count import vechi.|Au fost eliminate fișierele încărcate pentru :count importuri vechi.|Au fost eliminate fișierele încărcate pentru :count de importuri vechi.',
     ],
 
     'feeds' => [

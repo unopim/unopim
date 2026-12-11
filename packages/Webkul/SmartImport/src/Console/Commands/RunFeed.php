@@ -16,6 +16,9 @@ use Webkul\User\Models\AdminProxy;
 #[Signature('unopim:smart-import:feed {feed? : Name of a feed in smart_import.feeds}')]
 class RunFeed extends Command
 {
+    /**
+     * Start a run for the newest new file of each feed.
+     */
     public function handle(FeedFetcher $fetcher, SmartImportRunRepository $runs): int
     {
         $feeds = config('smart_import.feeds', []);

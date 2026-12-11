@@ -14,6 +14,9 @@ use Webkul\SmartImport\Models\SmartImportRun;
 #[Signature('unopim:smart-import:clean')]
 class CleanRuns extends Command
 {
+    /**
+     * Remove the files of runs past their keep time.
+     */
     public function handle(MediaLibrary $library): int
     {
         $busy = array_filter(RunState::cases(), fn (RunState $state): bool => $state->isBusy());
@@ -34,7 +37,7 @@ class CleanRuns extends Command
             $count++;
         }
 
-        $this->info(trans('smart-import::app.clean.done', ['count' => $count]));
+        $this->info(trans_choice('smart-import::app.clean.done', $count));
 
         return self::SUCCESS;
     }

@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Angre nye attributter',
         'all'                => 'Alle',
         'reset'              => 'Tilbakestill',
-        'constant'           => 'Samme verdi i hver rad: :count kolonner',
+        'constant'           => '{1} Samme verdi i hver rad: :count kolonne|[0,*] Samme verdi i hver rad: :count kolonner',
         'show'               => 'Vis',
         'hide'               => 'Skjul',
         'new-on-save'        => 'Nye attributter ved lagring: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Som i innstillingene',
     ],
     'media' => [
-        'missing' => 'Bildene fra :count rader kunne ikke lastes ned, ofte fordi nettstedet ikke tillater det. Last opp en ZIP-fil med filen og bildene for å legge dem til.',
+        'missing' => '{1} Bildene fra :count rad kunne ikke lastes ned, ofte fordi nettstedet ikke tillater det. Last opp en ZIP-fil med filen og bildene for å legge dem til.|[0,*] Bildene fra :count rader kunne ikke lastes ned, ofte fordi nettstedet ikke tillater det. Last opp en ZIP-fil med filen og bildene for å legge dem til.',
     ],
     'scope' => [
         'locale'            => 'Teksten i denne filen ser ut til å være :language, som kanalen :channel ikke har ennå.',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Handling',
         'none-ready'        => 'Ingen produkter kan importeres ennå',
         'confirm'           => ':new nye produkter blir opprettet og :update eksisterende produkter oppdatert.',
-        'left-out'          => ':count rader blir ikke importert.',
+        'left-out'          => '{1} :count rad blir ikke importert.|[0,*] :count rader blir ikke importert.',
         'slow'              => 'Dette tar lengre tid enn vanlig. Spør administratoren din om køen kjører.',
         'use-value'         => 'Verdi når tom',
         'use-column'        => 'Velg en kolonne i filen din',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'De opplastede filene fra :count gamle importer er fjernet.',
+        'done' => '{1} De opplastede filene fra :count gammel import er fjernet.|[0,*] De opplastede filene fra :count gamle importer er fjernet.',
     ],
 
     'feeds' => [

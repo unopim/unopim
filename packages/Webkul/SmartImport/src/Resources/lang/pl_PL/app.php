@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Cofnij nowe atrybuty',
         'all'                => 'Wszystkie',
         'reset'              => 'Resetuj',
-        'constant'           => 'Ta sama wartość w każdym wierszu: kolumny: :count',
+        'constant'           => 'Ta sama wartość w każdym wierszu: :count kolumna|Ta sama wartość w każdym wierszu: :count kolumny|Ta sama wartość w każdym wierszu: :count kolumn',
         'show'               => 'Pokaż',
         'hide'               => 'Ukryj',
         'new-on-save'        => 'Nowe atrybuty przy zapisie: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Jak w ustawieniach',
     ],
     'media' => [
-        'missing' => 'Nie udało się pobrać obrazów z :count wierszy, często dlatego, że strona internetowa na to nie pozwala. Prześlij plik ZIP z plikiem i jego obrazami, aby je dodać.',
+        'missing' => 'Nie udało się pobrać obrazów z :count wiersza, często dlatego, że strona internetowa na to nie pozwala. Prześlij plik ZIP z plikiem i jego obrazami, aby je dodać.|Nie udało się pobrać obrazów z :count wierszy, często dlatego, że strona internetowa na to nie pozwala. Prześlij plik ZIP z plikiem i jego obrazami, aby je dodać.|Nie udało się pobrać obrazów z :count wierszy, często dlatego, że strona internetowa na to nie pozwala. Prześlij plik ZIP z plikiem i jego obrazami, aby je dodać.',
     ],
     'scope' => [
         'locale'            => 'Tekst w tym pliku wygląda na :language, którego kanał :channel jeszcze nie ma.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Te wiersze nie zostaną zaimportowane',
         'warn-title'  => 'Ostrzeżenia',
         'no-problems' => 'Nie znaleziono problemów',
-        'ready-note'  => ':count z :total produktów jest gotowych do importu.',
+        'ready-note'  => ':count z :total produktów jest gotowy do importu.|:count z :total produktów jest gotowe do importu.|:count z :total produktów jest gotowych do importu.',
         'rows'        => 'Wiersze',
         'problem'     => 'Problem',
         'row'         => 'Wiersz :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Akcja',
         'none-ready'        => 'Nie można jeszcze zaimportować żadnych produktów',
         'confirm'           => 'Zostanie utworzonych nowych produktów: :new, a zaktualizowanych istniejących: :update.',
-        'left-out'          => 'Liczba wierszy, które nie zostaną zaimportowane: :count.',
+        'left-out'          => 'Nie zostanie zaimportowany :count wiersz.|Nie zostaną zaimportowane :count wiersze.|Nie zostanie zaimportowanych :count wierszy.',
         'slow'              => 'Trwa to dłużej niż zwykle. Zapytaj administratora, czy kolejka działa.',
         'use-value'         => 'Wartość, gdy puste',
         'use-column'        => 'Wybierz kolumnę z pliku',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Usunięto przesłane pliki :count starych importów.',
+        'done' => 'Usunięto przesłane pliki :count starego importu.|Usunięto przesłane pliki :count starych importów.|Usunięto przesłane pliki :count starych importów.',
     ],
 
     'feeds' => [

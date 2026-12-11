@@ -7,6 +7,9 @@ use Illuminate\Validation\Rules\File;
 
 class UploadRequest extends FormRequest
 {
+    /**
+     * Determine whether the admin may make this request.
+     */
     public function authorize(): bool
     {
         return bouncer()->hasPermission('data_transfer.smart_imports.create');
@@ -21,6 +24,7 @@ class UploadRequest extends FormRequest
             'file' => [
                 'required',
                 'extensions:'.implode(',', config('smart_import.extensions', [])),
+                'mimetypes:'.implode(',', config('smart_import.mime_types', [])),
                 File::default()->max(self::maxKilobytes((string) $this->file('file')?->getClientOriginalExtension())),
             ],
         ];

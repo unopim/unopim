@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Fortryd nye attributter',
         'all'                => 'Alle',
         'reset'              => 'Nulstil',
-        'constant'           => 'Samme værdi i hver række: :count kolonner',
+        'constant'           => 'Samme værdi i hver række: :count kolonne|Samme værdi i hver række: :count kolonner',
         'show'               => 'Vis',
         'hide'               => 'Skjul',
         'new-on-save'        => 'Nye attributter ved gem: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Som i indstillinger',
     ],
     'media' => [
-        'missing' => 'Billeder fra :count rækker kunne ikke downloades, ofte fordi hjemmesiden ikke tillader det. Upload en ZIP-fil med filen og dens billeder for at tilføje dem.',
+        'missing' => 'Billeder fra :count række kunne ikke downloades, ofte fordi hjemmesiden ikke tillader det. Upload en ZIP-fil med filen og dens billeder for at tilføje dem.|Billeder fra :count rækker kunne ikke downloades, ofte fordi hjemmesiden ikke tillader det. Upload en ZIP-fil med filen og dens billeder for at tilføje dem.',
     ],
     'scope' => [
         'locale'            => 'Teksten i denne fil ligner :language, som kanalen :channel endnu ikke har.',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Handling',
         'none-ready'        => 'Ingen produkter kan importeres endnu',
         'confirm'           => ':new nye produkter oprettes, og :update eksisterende produkter opdateres.',
-        'left-out'          => ':count rækker importeres ikke.',
+        'left-out'          => ':count række importeres ikke.|:count rækker importeres ikke.',
         'slow'              => 'Det tager længere tid end normalt. Spørg din administrator, om køen kører.',
         'use-value'         => 'Værdi, hvor tom',
         'use-column'        => 'Vælg en kolonne i din fil',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'De uploadede filer fra :count gamle importer er fjernet.',
+        'done' => 'De uploadede filer fra :count gammel import er fjernet.|De uploadede filer fra :count gamle importer er fjernet.',
     ],
 
     'feeds' => [

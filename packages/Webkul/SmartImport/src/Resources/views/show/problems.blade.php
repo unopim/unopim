@@ -31,7 +31,7 @@
             @if ($ready && bouncer()->hasPermission('data_transfer.smart_imports.execute'))
                 <div class="flex flex-wrap items-center justify-between gap-4 rounded bg-white p-4 box-shadow dark:bg-cherry-900">
                     <p class="text-sm text-gray-600 dark:text-gray-300">
-                        @lang('smart-import::app.review.ready-note', ['count' => $ready, 'total' => $run->totals['rows'] ?? $ready])
+                        {{ trans_choice('smart-import::app.review.ready-note', $ready, ['total' => $run->totals['rows'] ?? $ready]) }}
                     </p>
 
                     <button

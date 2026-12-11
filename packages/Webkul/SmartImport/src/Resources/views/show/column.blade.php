@@ -93,7 +93,7 @@
             @if ($column['createOption'])
                 <button
                     type="button"
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-gray-200 text-xl text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:text-gray-300"
+                    class="{{ $iconButton }} text-xl"
                     title="{{ $column['createOption']['label'] }}"
                     aria-label="{{ $column['createOption']['label'] }}"
                     @click="choose(true)"
@@ -104,7 +104,7 @@
 
                 <button
                     type="button"
-                    class="icon-cancel flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-gray-200 text-2xl text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:text-gray-300"
+                    class="icon-cancel {{ $iconButton }} text-2xl"
                     title="@lang('smart-import::app.mapping.choose')"
                     aria-label="@lang('smart-import::app.mapping.choose')"
                     @click="choose(false)"

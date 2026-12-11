@@ -23,6 +23,9 @@ class MappingRequest extends FormRequest
      */
     public const string CREATE = '+';
 
+    /**
+     * Determine whether the admin may make this request.
+     */
     public function authorize(): bool
     {
         return bouncer()->hasPermission('data_transfer.smart_imports.create')
@@ -107,11 +110,17 @@ class MappingRequest extends FormRequest
         }];
     }
 
+    /**
+     * Whether another sheet of the workbook was chosen.
+     */
     public function changesSheet(): bool
     {
         return $this->filled('sheet') && $this->input('sheet') !== $this->input('matched.sheet');
     }
 
+    /**
+     * Whether another family was chosen.
+     */
     public function changesFamily(): bool
     {
         return $this->input('family') !== $this->input('matched.family');
@@ -165,6 +174,9 @@ class MappingRequest extends FormRequest
         );
     }
 
+    /**
+     * Check the chosen targets exist and the SKU is mapped.
+     */
     protected function checkColumns(Validator $validator): void
     {
         $targets = resolve(Targets::class);
@@ -192,6 +204,9 @@ class MappingRequest extends FormRequest
         }
     }
 
+    /**
+     * Check the locale and scopes belong to the channel.
+     */
     protected function checkScope(Validator $validator): void
     {
         $channels = resolve(Catalog::class)->channels();

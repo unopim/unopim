@@ -1,3 +1,8 @@
+@php
+    $iconButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:text-gray-300';
+    $textButton = 'flex h-8 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300';
+@endphp
+
 <x-admin::form
     id="smart-import-form"
     ajax
@@ -72,7 +77,7 @@
 
                     @if ($constant->isNotEmpty())
                         <v-smart-import-fold
-                            :count="{{ $constant->count() }}"
+                            label="{{ trans_choice('smart-import::app.mapping.constant', $constant->count()) }}"
                             :can-create="{{ $constant->contains(fn (array $column): bool => $column['createOption'] !== null) ? 'true' : 'false' }}"
                         >
                             @foreach ($constant as $index => $column)
@@ -292,7 +297,7 @@
         <x-admin::form.control-group.help class="!mt-0">
             <span
                 v-if="count"
-                v-text="'{{ trans('smart-import::app.mapping.new-on-save') }}'.replace(':count', count)"
+                v-text="newOnSave.replace(':count', count)"
             ></span>
 
             <span v-else>@lang('smart-import::app.mapping.empty-not-imported')</span>
@@ -301,7 +306,7 @@
         <div class="flex items-center gap-1">
             <button
                 type="button"
-                class="flex h-8 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
+                class="{{ $textButton }}"
                 title="@lang('smart-import::app.mapping.new-all')"
                 aria-label="@lang('smart-import::app.mapping.new-all')"
                 v-if="remaining"
@@ -314,7 +319,7 @@
 
             <button
                 type="button"
-                class="flex h-8 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
+                class="{{ $textButton }}"
                 title="@lang('smart-import::app.mapping.undo-all')"
                 aria-label="@lang('smart-import::app.mapping.undo-all')"
                 v-if="count"
@@ -333,6 +338,7 @@
 
             data() {
                 return {
+                    newOnSave: {{ \Illuminate\Support\Js::from(trans('smart-import::app.mapping.new-on-save')) }},
                     chosen: {},
                     bulk: {},
                 };
@@ -374,13 +380,13 @@
         <div>
             <div class="flex items-center justify-between gap-2 border-b px-4 py-3 dark:border-cherry-800">
                 <p class="text-sm text-gray-600 dark:text-gray-300">
-                    @{{ "@lang('smart-import::app.mapping.constant')".replace(':count', count) }}
+                    @{{ label }}
                 </p>
 
                 <div class="flex shrink-0 items-center gap-2">
                     <button
                         type="button"
-                        class="flex h-8 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
+                        class="{{ $textButton }}"
                         title="@lang('smart-import::app.mapping.new-constant')"
                         aria-label="@lang('smart-import::app.mapping.new-constant')"
                         v-if="canCreate"
@@ -396,7 +402,7 @@
                         class="secondary-button"
                         @click="isOpen = ! isOpen"
                     >
-                        @{{ isOpen ? "@lang('smart-import::app.mapping.hide')" : "@lang('smart-import::app.mapping.show')" }}
+                        @{{ isOpen ? labels.hide : labels.show }}
                     </button>
                 </div>
             </div>
@@ -411,10 +417,11 @@
         app.component('v-smart-import-fold', {
             template: '#v-smart-import-fold-template',
 
-            props: ['count', 'canCreate'],
+            props: ['label', 'canCreate'],
 
             data() {
                 return {
+                    labels: {{ \Illuminate\Support\Js::from(['show' => trans('smart-import::app.mapping.show'), 'hide' => trans('smart-import::app.mapping.hide')]) }},
                     isOpen: false,
                 };
             },

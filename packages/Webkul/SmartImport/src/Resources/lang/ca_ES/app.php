@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Desfés els atributs nous',
         'all'                => 'Tots',
         'reset'              => 'Restableix',
-        'constant'           => 'El mateix valor a cada fila: :count columnes',
+        'constant'           => 'El mateix valor a cada fila: :count columna|El mateix valor a cada fila: :count columnes',
         'show'               => 'Mostra',
         'hide'               => 'Amaga',
         'new-on-save'        => 'Atributs nous en desar: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Com a la configuració',
     ],
     'media' => [
-        'missing' => 'No s\'han pogut baixar les imatges de :count files, sovint perquè el lloc web no ho permet. Pugeu un ZIP amb el fitxer i les seves imatges per afegir-les.',
+        'missing' => 'No s\'han pogut baixar les imatges de :count fila, sovint perquè el lloc web no ho permet. Pugeu un ZIP amb el fitxer i les seves imatges per afegir-les.|No s\'han pogut baixar les imatges de :count files, sovint perquè el lloc web no ho permet. Pugeu un ZIP amb el fitxer i les seves imatges per afegir-les.',
     ],
     'scope' => [
         'locale'            => 'El text d\'aquest fitxer sembla :language, que el canal :channel encara no té.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Aquestes files no s\'importaran',
         'warn-title'  => 'Advertiments',
         'no-problems' => 'No s\'ha trobat cap problema',
-        'ready-note'  => ':count de :total productes estan a punt per importar.',
+        'ready-note'  => ':count de :total productes està a punt per importar.|:count de :total productes estan a punt per importar.',
         'rows'        => 'Files',
         'problem'     => 'Problema',
         'row'         => 'Fila :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Acció',
         'none-ready'        => 'Encara no es pot importar cap producte',
         'confirm'           => 'Es crearan :new productes nous i s\'actualitzaran :update productes existents.',
-        'left-out'          => 'No s\'importaran :count files.',
+        'left-out'          => 'No s\'importarà :count fila.|No s\'importaran :count files.',
         'slow'              => 'Està trigant més del normal. Pregunteu a l\'administrador si la cua s\'està executant.',
         'use-value'         => 'Valor quan estigui buit',
         'use-column'        => 'Trieu una columna del fitxer',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'S\'han eliminat els fitxers pujats de :count importacions antigues.',
+        'done' => 'S\'han eliminat els fitxers pujats de :count importació antiga.|S\'han eliminat els fitxers pujats de :count importacions antigues.',
     ],
 
     'feeds' => [

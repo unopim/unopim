@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Undo new attributes',
         'all'                => 'All',
         'reset'              => 'Reset',
-        'constant'           => 'Same value in every row: :count columns',
+        'constant'           => 'Same value in every row: :count column|Same value in every row: :count columns',
         'show'               => 'Show',
         'hide'               => 'Hide',
         'new-on-save'        => 'New attributes on save: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'As in settings',
     ],
     'media' => [
-        'missing' => 'Images of :count rows could not be downloaded, often because the website does not allow it. Upload a ZIP with the file and its images to add them.',
+        'missing' => 'Images of :count row could not be downloaded, often because the website does not allow it. Upload a ZIP with the file and its images to add them.|Images of :count rows could not be downloaded, often because the website does not allow it. Upload a ZIP with the file and its images to add them.',
     ],
     'scope' => [
         'locale'            => 'The text in this file looks like :language, which channel :channel does not have yet.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'These rows will not be imported',
         'warn-title'  => 'Warnings',
         'no-problems' => 'No problems found',
-        'ready-note'  => ':count of :total products are ready to import.',
+        'ready-note'  => ':count of :total products is ready to import.|:count of :total products are ready to import.',
         'rows'        => 'Rows',
         'problem'     => 'Problem',
         'row'         => 'Row :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Action',
         'none-ready'        => 'No products can be imported yet',
         'confirm'           => ':new new products will be created and :update existing products updated.',
-        'left-out'          => ':count rows will not be imported.',
+        'left-out'          => ':count row will not be imported.|:count rows will not be imported.',
         'slow'              => 'This is taking longer than usual. Ask your administrator whether the queue is running.',
         'use-value'         => 'Value where empty',
         'use-column'        => 'Choose a column of your file',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Removed the uploaded files of :count old imports.',
+        'done' => 'Removed the uploaded files of :count old import.|Removed the uploaded files of :count old imports.',
     ],
 
     'feeds' => [

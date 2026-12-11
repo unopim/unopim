@@ -40,6 +40,19 @@ return [
 
     'extensions' => ['csv', 'txt', 'tsv', 'xlsx', 'xls', 'ods', 'zip'],
 
+    'mime_types' => [
+        'text/plain',
+        'text/csv',
+        'application/csv',
+        'application/zip',
+        'application/x-zip-compressed',
+        'application/vnd.ms-excel',
+        'application/CDFV2',
+        'application/x-ole-storage',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.oasis.opendocument.spreadsheet',
+    ],
+
     'transforms' => [
         'number'         => NumberTransform::class,
         'boolean'        => BooleanTransform::class,

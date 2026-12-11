@@ -3,6 +3,7 @@
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Js;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeGroup;
@@ -229,7 +230,7 @@ it('deletes a run with its file, but not while it imports', function () {
 });
 
 it('reports rows left out with spreadsheet formulas made harmless', function () {
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['state' => RunState::Completed]);
 
     $run->rows()->create(['number' => 2, 'sku' => '=HYPERLINK("http://evil.test","x")', 'status' => RowStatus::Held->value, 'fields' => [], 'problems' => [['code' => 'sku_missing', 'column' => null]]]);
@@ -424,7 +425,7 @@ it('keeps the import a run publishes from other admins in data transfer', functi
 ]);
 
 it('gives the owner the uploaded file back under its own name', function () {
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin);
 
     $response = $this->get(route('admin.smart_imports.file', $run->id))->assertOk();
@@ -438,7 +439,7 @@ it('gives the owner the uploaded file back under its own name', function () {
 });
 
 it('offers the problems download for imported rows that carry warnings', function () {
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $problems = [['code' => 'price_zero', 'rows' => 1, 'level' => 'warn', 'column' => 'price']];
     $run = smartImportRun($admin, ['state' => RunState::Completed, 'totals' => ['rows' => 1, 'ready' => 0, 'imported' => 1, 'problems' => $problems]]);
 
@@ -466,7 +467,7 @@ it('keeps the images imported products use when their run is deleted', function 
 });
 
 it('reports imported rows whose images could not be fetched', function () {
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['state' => RunState::CompletedWithWarnings]);
 
     $run->rows()->create(['number' => 2, 'sku' => 'IMG-1', 'status' => RowStatus::Imported->value, 'fields' => [], 'problems' => [['code' => 'media_failed', 'column' => 'image', 'value' => 'https://example.test/a.jpg']]]);
@@ -478,7 +479,7 @@ it('reports imported rows whose images could not be fetched', function () {
 });
 
 it('leaves changes to existing products out of the problems report', function () {
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['state' => RunState::Completed]);
     $change = ['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Curated shirt', 'new' => 'Fresh shirt'];
     $more = ['code' => 'value_changes_more', 'level' => 'note', 'count' => '3'];
@@ -595,7 +596,7 @@ it('drops the match reason of a column the user remapped', function () {
 });
 
 it('shows what a run changes on existing products apart from its problems', function () {
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $change = ['code' => 'value_changes', 'column' => 'name', 'level' => 'note'];
 
     $run = smartImportRun($admin, ['totals' => ['rows' => 2, 'ready' => 2, 'update' => 2, 'problems' => [[...$change, 'value' => null, 'rows' => 2, 'examples' => ['A-1', 'A-2']]]]]);
@@ -611,4 +612,45 @@ it('shows what a run changes on existing products apart from its problems', func
     expect(json_encode($this->getJson(route('admin.smart_imports.rows', $run->id))->assertOk()->json('records.0.reasons')))
         ->toContain('Curated shirt')
         ->toContain('Fresh shirt');
+});
+
+it('passes translations with apostrophes to the mapping scripts as encoded values', function () {
+    config(['app.locale' => 'fr_FR']);
+
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin->forceFill(['ui_locale_id' => null])->save();
+
+    $run = smartImportRun($admin, ['analysis' => ['columns' => [
+        ['column' => 'sku', 'filled' => 1, 'distinct' => 1, 'samples' => ['A-1']],
+        ['column' => 'Brand', 'filled' => 1, 'distinct' => 1, 'samples' => ['Acme']],
+    ], 'sheets' => ['csv']]]);
+
+    $newOnSave = trans('smart-import::app.mapping.new-on-save', [], 'fr_FR');
+
+    expect($newOnSave)->toContain("'");
+
+    $response = $this->get(route('admin.smart_imports.show', ['id' => $run->id, 'columns' => 1]))->assertOk();
+
+    $response->assertSee('newOnSave: '.Js::from($newOnSave)->toHtml(), false)
+        ->assertDontSee("'".$newOnSave."'", false)
+        ->assertDontSee($newOnSave."'.replace", false);
+});
+
+it('renders the singular form of a counted message for a single item', function () {
+    config(['app.locale' => 'fr_FR']);
+
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin->forceFill(['ui_locale_id' => null])->save();
+
+    $run = smartImportRun($admin, ['analysis' => ['columns' => [
+        ['column' => 'sku', 'filled' => 1, 'distinct' => 1, 'samples' => ['A-1']],
+        ['column' => 'Brand', 'filled' => 1, 'distinct' => 1, 'samples' => ['Acme']],
+    ], 'sheets' => ['csv']]]);
+
+    $one = trans_choice('smart-import::app.mapping.constant', 1, [], 'fr_FR');
+
+    expect($one)->toEndWith('1 colonne');
+
+    $this->get(route('admin.smart_imports.show', ['id' => $run->id, 'columns' => 1]))->assertOk()
+        ->assertSee($one);
 });

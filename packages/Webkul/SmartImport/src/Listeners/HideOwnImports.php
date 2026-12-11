@@ -10,6 +10,9 @@ use Webkul\SmartImport\Publishing\Publisher;
  */
 class HideOwnImports
 {
+    /**
+     * Leave Smart Import jobs out of the imports query.
+     */
     public function handle(Builder $query): void
     {
         $query->where(fn (Builder $query): Builder => $query

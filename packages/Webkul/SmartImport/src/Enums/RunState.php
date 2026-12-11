@@ -24,6 +24,9 @@ enum RunState: string
 
     case Failed = 'failed';
 
+    /**
+     * Whether the run is being worked on in the background.
+     */
     public function isBusy(): bool
     {
         return in_array($this, [self::Uploaded, self::Analysing, self::Checking, self::Importing], true);
@@ -65,6 +68,9 @@ enum RunState: string
         };
     }
 
+    /**
+     * Translated name of the state.
+     */
     public function label(): string
     {
         return trans('smart-import::app.states.'.$this->value);

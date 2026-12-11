@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Deshacer atributos nuevos',
         'all'                => 'Todos',
         'reset'              => 'Restablecer',
-        'constant'           => 'Mismo valor en cada fila: :count columnas',
+        'constant'           => 'Mismo valor en cada fila: :count columna|Mismo valor en cada fila: :count columnas',
         'show'               => 'Mostrar',
         'hide'               => 'Ocultar',
         'new-on-save'        => 'Atributos nuevos al guardar: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Como en la configuración',
     ],
     'media' => [
-        'missing' => 'No se pudieron descargar las imágenes de :count filas, a menudo porque el sitio web no lo permite. Suba un ZIP con el archivo y sus imágenes para añadirlas.',
+        'missing' => 'No se pudieron descargar las imágenes de :count fila, a menudo porque el sitio web no lo permite. Suba un ZIP con el archivo y sus imágenes para añadirlas.|No se pudieron descargar las imágenes de :count filas, a menudo porque el sitio web no lo permite. Suba un ZIP con el archivo y sus imágenes para añadirlas.',
     ],
     'scope' => [
         'locale'            => 'El texto de este archivo parece estar en :language, que el canal :channel todavía no tiene.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Estas filas no se importarán',
         'warn-title'  => 'Advertencias',
         'no-problems' => 'No se han encontrado problemas',
-        'ready-note'  => ':count de :total productos están listos para importar.',
+        'ready-note'  => ':count de :total productos está listo para importar.|:count de :total productos están listos para importar.',
         'rows'        => 'Filas',
         'problem'     => 'Problema',
         'row'         => 'Fila :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Acción',
         'none-ready'        => 'Todavía no se puede importar ningún producto',
         'confirm'           => 'Se crearán :new productos nuevos y se actualizarán :update productos existentes.',
-        'left-out'          => 'No se importarán :count filas.',
+        'left-out'          => 'No se importará :count fila.|No se importarán :count filas.',
         'slow'              => 'Esto está tardando más de lo habitual. Pregunte a su administrador si la cola está en ejecución.',
         'use-value'         => 'Valor si está vacío',
         'use-column'        => 'Elija una columna de su archivo',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Se han eliminado los archivos subidos de :count importaciones antiguas.',
+        'done' => 'Se han eliminado los archivos subidos de :count importación antigua.|Se han eliminado los archivos subidos de :count importaciones antiguas.',
     ],
 
     'feeds' => [

@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Annulla i nuovi attributi',
         'all'                => 'Tutti',
         'reset'              => 'Ripristina',
-        'constant'           => 'Stesso valore in ogni riga: :count colonne',
+        'constant'           => 'Stesso valore in ogni riga: :count colonna|Stesso valore in ogni riga: :count colonne',
         'show'               => 'Mostra',
         'hide'               => 'Nascondi',
         'new-on-save'        => 'Nuovi attributi al salvataggio: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Come nelle impostazioni',
     ],
     'media' => [
-        'missing' => 'Non è stato possibile scaricare le immagini di :count righe, spesso perché il sito web non lo consente. Carica un file ZIP con il file e le sue immagini per aggiungerle.',
+        'missing' => 'Non è stato possibile scaricare le immagini di :count riga, spesso perché il sito web non lo consente. Carica un file ZIP con il file e le sue immagini per aggiungerle.|Non è stato possibile scaricare le immagini di :count righe, spesso perché il sito web non lo consente. Carica un file ZIP con il file e le sue immagini per aggiungerle.',
     ],
     'scope' => [
         'locale'            => 'Il testo di questo file sembra essere in :language, che il canale :channel non ha ancora.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Queste righe non verranno importate',
         'warn-title'  => 'Avvisi',
         'no-problems' => 'Nessun problema trovato',
-        'ready-note'  => ':count prodotti su :total sono pronti per l\'importazione.',
+        'ready-note'  => ':count prodotto su :total è pronto per l\'importazione.|:count prodotti su :total sono pronti per l\'importazione.',
         'rows'        => 'Righe',
         'problem'     => 'Problema',
         'row'         => 'Riga :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Azione',
         'none-ready'        => 'Non ci sono ancora prodotti da importare',
         'confirm'           => 'Verranno creati :new nuovi prodotti e aggiornati :update prodotti esistenti.',
-        'left-out'          => ':count righe non verranno importate.',
+        'left-out'          => ':count riga non verrà importata.|:count righe non verranno importate.',
         'slow'              => 'L\'operazione richiede più tempo del solito. Chiedi all\'amministratore se la coda è in esecuzione.',
         'use-value'         => 'Valore se vuoto',
         'use-column'        => 'Scegli una colonna del tuo file',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'Sono stati rimossi i file caricati di :count vecchie importazioni.',
+        'done' => 'Sono stati rimossi i file caricati di :count vecchia importazione.|Sono stati rimossi i file caricati di :count vecchie importazioni.',
     ],
 
     'feeds' => [

@@ -41,7 +41,9 @@ class SmartImportServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([RunFeed::class, CleanRuns::class]);
 
-            $this->app->booted(fn () => $this->scheduleFeeds($this->app->make(Schedule::class)));
+            $this->app->booted(function (): void {
+                $this->scheduleFeeds($this->app->make(Schedule::class));
+            });
         }
     }
 

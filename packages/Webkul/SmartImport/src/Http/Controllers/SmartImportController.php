@@ -2,6 +2,7 @@
 
 namespace Webkul\SmartImport\Http\Controllers;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
@@ -9,7 +10,11 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Attribute\Contracts\AttributeFamily;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
+use Webkul\Core\Contracts\Channel;
+use Webkul\Core\Contracts\Currency;
+use Webkul\Core\Contracts\Locale;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\SmartImport\Catalog\Catalog;
@@ -44,6 +49,9 @@ class SmartImportController extends Controller
         protected SmartImportRunRepository $runs,
     ) {}
 
+    /**
+     * List the runs the admin may see.
+     */
     public function index(): View|JsonResponse
     {
         $this->allow('data_transfer.smart_imports');
@@ -55,6 +63,9 @@ class SmartImportController extends Controller
         return view('smart-import::index');
     }
 
+    /**
+     * Keep the uploaded file and read it in the background.
+     */
     public function store(UploadRequest $request): JsonResponse
     {
         $file = $request->file('file');
@@ -71,6 +82,9 @@ class SmartImportController extends Controller
         return new JsonResponse(['redirect_url' => route('admin.smart_imports.show', $run->id)]);
     }
 
+    /**
+     * Show a run with the tab it is ready for.
+     */
     public function show(int $id, RunPresenter $presenter): View
     {
         $this->allow('data_transfer.smart_imports');
@@ -101,6 +115,9 @@ class SmartImportController extends Controller
         ]);
     }
 
+    /**
+     * Give the run's state for polling.
+     */
     public function status(int $id, Outcome $outcome): JsonResponse
     {
         $this->allow('data_transfer.smart_imports');
@@ -116,6 +133,9 @@ class SmartImportController extends Controller
         ]);
     }
 
+    /**
+     * List the rows of a run.
+     */
     public function rows(int $id): JsonResponse
     {
         $this->allow('data_transfer.smart_imports');
@@ -128,7 +148,7 @@ class SmartImportController extends Controller
      */
     public function report(int $id, RunPresenter $presenter): StreamedResponse
     {
-        $this->allow('data_transfer.smart_imports');
+        $this->allow('data_transfer.smart_imports.execute');
 
         $run = $this->find($id);
 
@@ -141,8 +161,8 @@ class SmartImportController extends Controller
 
             $rows = $run->rows()
                 ->where('generated', false)
-                ->where(fn ($query) => $query->whereIn('status', [RowStatus::Held, RowStatus::Warning, RowStatus::Failed])
-                    ->orWhere(fn ($query) => $query->where('status', RowStatus::Imported)->whereJsonLength('problems', '>', 0)));
+                ->where(fn (Builder $query) => $query->whereIn('status', [RowStatus::Held, RowStatus::Warning, RowStatus::Failed])
+                    ->orWhere(fn (Builder $query) => $query->where('status', RowStatus::Imported)->whereJsonLength('problems', '>', 0)));
 
             foreach ($rows->lazyById(500) as $row) {
                 $reasons = array_filter($row->problems, fn (array $problem): bool => ! in_array($problem['code'], RunPresenter::CHANGE_PROBLEMS, true));
@@ -167,7 +187,7 @@ class SmartImportController extends Controller
      */
     public function file(int $id): StreamedResponse
     {
-        $this->allow('data_transfer.smart_imports');
+        $this->allow('data_transfer.smart_imports.execute');
 
         $run = $this->find($id);
 
@@ -176,6 +196,9 @@ class SmartImportController extends Controller
         return Storage::disk('private')->download($run->file_path, $run->file_name);
     }
 
+    /**
+     * Save the column mapping and check the rows against it.
+     */
     public function mapping(MappingRequest $request, int $id, DefinitionBuilder $builder, AttributeCreator $attributes): JsonResponse
     {
         $run = $this->find($id);
@@ -224,6 +247,9 @@ class SmartImportController extends Controller
         return $this->readSheet($run, (string) ($run->definition['source']['sheet'] ?? ''), trans("smart-import::app.messages.{$kind}-added", ['code' => $code, 'channel' => $channel]));
     }
 
+    /**
+     * Apply the fixes the user chose and check the rows again.
+     */
     public function fixes(FixesRequest $request, int $id, DefinitionBuilder $builder, OptionCreator $options, CategoryCreator $categories, FamilyCreator $families): JsonResponse
     {
         $run = $this->find($id);
@@ -275,6 +301,9 @@ class SmartImportController extends Controller
         return new JsonResponse(['message' => trans('smart-import::app.messages.importing')]);
     }
 
+    /**
+     * Delete a run with its files.
+     */
     public function destroy(int $id): JsonResponse
     {
         $this->allow('data_transfer.smart_imports.delete');
@@ -307,6 +336,9 @@ class SmartImportController extends Controller
         return $run;
     }
 
+    /**
+     * Abort with 403 unless the admin holds the permission.
+     */
     protected function allow(string $permission): void
     {
         abort_unless(bouncer()->hasPermission($permission), 403, trans('admin::app.common.unauthorized'));
@@ -440,9 +472,9 @@ class SmartImportController extends Controller
         $choices = array_column($run->definition['targets'], 'to', 'from');
         $chosen = array_column($run->definition['targets'], null, 'from');
         $skipped = array_fill_keys($run->definition['options']['skipped'] ?? [], MappingRequest::SKIP);
-        $channelNames = core()->getAllChannels()->mapWithKeys(fn ($channel): array => [$channel->code => $channel->name ?: $channel->code]);
-        $localeNames = core()->getAllLocales()->mapWithKeys(fn ($locale): array => [$locale->code => $locale->name ?: $locale->code]);
-        $currencyNames = core()->getAllCurrencies()->mapWithKeys(fn ($currency): array => [$currency->code => $currency->name ?: $currency->code]);
+        $channelNames = core()->getAllChannels()->mapWithKeys(fn (Channel $channel): array => [$channel->code => $channel->name ?: $channel->code]);
+        $localeNames = core()->getAllLocales()->mapWithKeys(fn (Locale $locale): array => [$locale->code => $locale->name ?: $locale->code]);
+        $currencyNames = core()->getAllCurrencies()->mapWithKeys(fn (Currency $currency): array => [$currency->code => $currency->name ?: $currency->code]);
         $named = fn (callable $name): \Closure => fn (string $code): array => [...$option($code), 'name' => $name($code)];
         $settings = [
             'channel'  => array_map($named(fn (string $code): string => (string) ($channelNames[$code] ?? $code)), array_map(strval(...), array_keys($channels))),
@@ -491,7 +523,7 @@ class SmartImportController extends Controller
             'sheetOptions'  => array_map($option, $run->analysis['sheets'] ?? []),
             'settings'      => [
                 'family'   => resolve(AttributeFamilyRepository::class)->all()
-                    ->map(fn ($family): array => ['id' => $family->code, 'label' => $family->name ?: $family->code])
+                    ->map(fn (AttributeFamily $family): array => ['id' => $family->code, 'label' => $family->name ?: $family->code])
                     ->values(),
                 ...$settings,
             ],

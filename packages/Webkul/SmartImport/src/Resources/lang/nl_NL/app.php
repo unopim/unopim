@@ -55,7 +55,7 @@ return [
         'undo-all'           => 'Nieuwe attributen ongedaan maken',
         'all'                => 'Alle',
         'reset'              => 'Herstellen',
-        'constant'           => 'Zelfde waarde in elke rij: :count kolommen',
+        'constant'           => 'Zelfde waarde in elke rij: :count kolom|Zelfde waarde in elke rij: :count kolommen',
         'show'               => 'Tonen',
         'hide'               => 'Verbergen',
         'new-on-save'        => 'Nieuwe attributen bij opslaan: :count',
@@ -71,7 +71,7 @@ return [
         'from-settings'      => 'Zoals in de instellingen',
     ],
     'media' => [
-        'missing' => 'De afbeeldingen van :count rijen konden niet worden gedownload, vaak omdat de website dat niet toestaat. Upload een ZIP met het bestand en de bijbehorende afbeeldingen om ze toe te voegen.',
+        'missing' => 'De afbeeldingen van :count rij konden niet worden gedownload, vaak omdat de website dat niet toestaat. Upload een ZIP met het bestand en de bijbehorende afbeeldingen om ze toe te voegen.|De afbeeldingen van :count rijen konden niet worden gedownload, vaak omdat de website dat niet toestaat. Upload een ZIP met het bestand en de bijbehorende afbeeldingen om ze toe te voegen.',
     ],
     'scope' => [
         'locale'            => 'De tekst in dit bestand lijkt :language te zijn, die kanaal :channel nog niet heeft.',
@@ -99,7 +99,7 @@ return [
         'file-title'  => 'Deze rijen worden niet geïmporteerd',
         'warn-title'  => 'Waarschuwingen',
         'no-problems' => 'Geen problemen gevonden',
-        'ready-note'  => ':count van :total producten zijn klaar om te importeren.',
+        'ready-note'  => ':count van :total producten is klaar om te importeren.|:count van :total producten zijn klaar om te importeren.',
         'rows'        => 'Rijen',
         'problem'     => 'Probleem',
         'row'         => 'Rij :number',
@@ -115,7 +115,7 @@ return [
         'action'            => 'Actie',
         'none-ready'        => 'Er kunnen nog geen producten worden geïmporteerd',
         'confirm'           => 'Er worden :new nieuwe producten aangemaakt en :update bestaande producten bijgewerkt.',
-        'left-out'          => ':count rijen worden niet geïmporteerd.',
+        'left-out'          => ':count rij wordt niet geïmporteerd.|:count rijen worden niet geïmporteerd.',
         'slow'              => 'Dit duurt langer dan normaal. Vraag uw beheerder of de wachtrij actief is.',
         'use-value'         => 'Waarde als leeg',
         'use-column'        => 'Kies een kolom van uw bestand',
@@ -257,7 +257,7 @@ return [
     ],
 
     'clean' => [
-        'done' => 'De geüploade bestanden van :count oude imports zijn verwijderd.',
+        'done' => 'De geüploade bestanden van :count oude import zijn verwijderd.|De geüploade bestanden van :count oude imports zijn verwijderd.',
     ],
 
     'feeds' => [
