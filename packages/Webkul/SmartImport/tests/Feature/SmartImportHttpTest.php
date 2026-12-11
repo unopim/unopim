@@ -530,3 +530,26 @@ it('shows a sheet name from the file as text, never as markup or an attribute of
         ->assertSee('value="a&quot; :value=&quot;alert(1)&quot; &lt;b&gt;"', false)
         ->assertDontSee($sheet, false);
 });
+
+it('drops the match reason of a column the user remapped', function () {
+    $admin = $this->loginWithPermissions('all', []);
+
+    $this->postJson(route('admin.smart_imports.store'), [
+        'file' => UploadedFile::fake()->createWithContent('feed.csv', "Item Code,Product Title,Description\nSI-RM-1,Drill,Strong drill\n"),
+    ])->assertOk();
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
+
+    expect($run->analysis['matches'])->toMatchArray(['Item Code' => 'synonym', 'Product Title' => 'synonym', 'Description' => 'name']);
+
+    $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns'  => ['sku', 'short_description', 'description'],
+        'matched'  => ['family' => 'default'],
+        'family'   => 'default',
+        'channel'  => $run->definition['defaults']['channel'],
+        'locale'   => $run->definition['defaults']['locale'],
+        'currency' => $run->definition['defaults']['currency'] ?? null,
+    ])->assertOk();
+
+    expect($run->fresh()->analysis['matches'])->toBe(['Item Code' => 'synonym', 'Description' => 'name']);
+});

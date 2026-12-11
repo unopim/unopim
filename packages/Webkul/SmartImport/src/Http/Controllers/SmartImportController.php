@@ -369,7 +369,32 @@ class SmartImportController extends Controller
 
         abort_unless($run->file_path && $this->move($run, $editable, $to), $this->refuse(409, 'smart-import::app.errors.busy'));
 
-        $run->refresh()->update(['definition' => $definition]);
+        $run->refresh();
+
+        $analysis = $run->analysis ?? [];
+
+        if (isset($analysis['matches'])) {
+            $analysis['matches'] = $this->unchangedMatches($analysis['matches'], $run->definition['targets'] ?? [], $definition['targets'] ?? []);
+        }
+
+        $run->update(['definition' => $definition, 'analysis' => $analysis]);
+    }
+
+    /**
+     * Match reasons of the columns the user left as they were; a column mapped by hand has none.
+     *
+     * @param  array<string, string>  $matches
+     * @param  list<array<string, mixed>>  $before
+     * @param  list<array<string, mixed>>  $after
+     * @return array<string, string>
+     */
+    protected function unchangedMatches(array $matches, array $before, array $after): array
+    {
+        $slot = fn (array $target): array => Arr::only($target, ['to', 'locale', 'channel', 'currency']);
+        $was = array_map($slot, array_column($before, null, 'from'));
+        $is = array_map($slot, array_column($after, null, 'from'));
+
+        return array_filter($matches, fn (string $reason, string $column): bool => isset($is[$column]) && ($was[$column] ?? null) == $is[$column], ARRAY_FILTER_USE_BOTH);
     }
 
     /**
