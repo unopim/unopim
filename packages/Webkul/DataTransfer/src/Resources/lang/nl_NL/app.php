@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Producten',
             'filters'    => [
-                'clear-blank-values'      => 'Waarden wissen bij lege cellen',
-                'clear-blank-values-info' => 'Een lege cel in een attribuutkolom wist de opgeslagen waarde. Indien uitgeschakeld, blijft de opgeslagen waarde behouden.',
+                'clear-blank-values'      => 'Bestaande waarden wissen bij lege cellen',
+                'clear-blank-values-info' => 'Indien ingeschakeld, wissen lege cellen in het geïmporteerde bestand de bijbehorende bestaande productattribuutwaarden. Indien uitgeschakeld, blijven bestaande waarden behouden. Kolommen die niet in het importbestand staan, blijven ongewijzigd.',
             ],
             'validation' => [
                 'invalid-unit' => 'De eenheid ":unit" is geen geldige eenheid voor het meetkenmerk ":attribute".',

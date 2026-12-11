@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Produkty',
             'filters'    => [
-                'clear-blank-values'      => 'Czyść wartości dla pustych komórek',
-                'clear-blank-values-info' => 'Pusta komórka w kolumnie atrybutu usuwa zapisaną wartość. Gdy opcja jest wyłączona, zapisana wartość jest zachowywana.',
+                'clear-blank-values'      => 'Czyść istniejące wartości dla pustych komórek',
+                'clear-blank-values-info' => 'Gdy włączone, puste komórki w importowanym pliku czyszczą odpowiadające im istniejące wartości atrybutów produktu. Gdy wyłączone, istniejące wartości są zachowywane. Kolumny nieujęte w pliku importu pozostają bez zmian.',
             ],
             'validation' => [
                 'invalid-unit' => 'Jednostka ":unit" nie jest prawidłową jednostką dla atrybutu pomiaru ":attribute".',

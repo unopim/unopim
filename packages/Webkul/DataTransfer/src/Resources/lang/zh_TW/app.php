@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => '產品',
             'filters'    => [
-                'clear-blank-values'      => '清除空白儲存格對應的值',
-                'clear-blank-values-info' => '屬性欄中的空白儲存格會清除已儲存的值。關閉時保留已儲存的值。',
+                'clear-blank-values'      => '清除空白儲存格對應的現有值',
+                'clear-blank-values-info' => '啟用後，匯入檔案中的空白儲存格會清除相應的現有產品屬性值。停用後，保留現有值。匯入檔案中未包含的欄位保持不變。',
             ],
             'validation' => [
                 'invalid-unit' => '單位「:unit」不是測量屬性「:attribute」的有效單位。',

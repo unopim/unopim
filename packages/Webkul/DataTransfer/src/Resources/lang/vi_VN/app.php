@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Các sản phẩm',
             'filters'    => [
-                'clear-blank-values'      => 'Xóa giá trị đối với ô trống',
-                'clear-blank-values-info' => 'Ô trống trong cột thuộc tính sẽ xóa giá trị đã lưu. Khi tắt, giá trị đã lưu được giữ nguyên.',
+                'clear-blank-values'      => 'Xóa giá trị hiện có đối với ô trống',
+                'clear-blank-values-info' => 'Khi bật, các ô trống trong tệp được nhập sẽ xóa giá trị thuộc tính sản phẩm hiện có tương ứng. Khi tắt, giá trị hiện có được giữ nguyên. Các cột không có trong tệp nhập sẽ không thay đổi.',
             ],
             'validation' => [
                 'invalid-unit' => 'Đơn vị ":unit" không phải là đơn vị hợp lệ cho thuộc tính đo lường ":attribute".',

@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Produkte',
             'filters'    => [
-                'clear-blank-values'      => 'Werte bei leeren Zellen löschen',
-                'clear-blank-values-info' => 'Eine leere Zelle in einer Attributspalte löscht den gespeicherten Wert. Wenn deaktiviert, bleibt der gespeicherte Wert erhalten.',
+                'clear-blank-values'      => 'Vorhandene Werte bei leeren Zellen löschen',
+                'clear-blank-values-info' => 'Wenn aktiviert, löschen leere Zellen in der importierten Datei die entsprechenden vorhandenen Produktattributwerte. Wenn deaktiviert, bleiben vorhandene Werte erhalten. Spalten, die nicht in der Importdatei enthalten sind, bleiben unverändert.',
             ],
             'validation' => [
                 'invalid-unit' => 'Die Einheit ":unit" ist keine gültige Einheit für das Maßattribut ":attribute".',

@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Tuotteet',
             'filters'    => [
-                'clear-blank-values'      => 'Tyhjennä arvot tyhjistä soluista',
-                'clear-blank-values-info' => 'Tyhjä solu määritesarakkeessa tyhjentää tallennetun arvon. Kun asetus on pois päältä, tallennettu arvo säilytetään.',
+                'clear-blank-values'      => 'Tyhjennä olemassa olevat arvot tyhjistä soluista',
+                'clear-blank-values-info' => 'Kun käytössä, tuodun tiedoston tyhjät solut tyhjentävät vastaavat nykyiset tuoteattribuuttien arvot. Kun ei käytössä, nykyiset arvot säilytetään. Sarakkeet, jotka eivät sisälly tuontitiedostoon, pysyvät ennallaan.',
             ],
             'validation' => [
                 'invalid-unit' => 'Yksikkö ":unit" ei ole kelvollinen yksikkö mittausmääritteelle ":attribute".',

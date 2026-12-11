@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => '製品',
             'filters'    => [
-                'clear-blank-values'      => '空白セルの値をクリア',
-                'clear-blank-values-info' => '属性列の空白セルは保存されている値をクリアします。オフの場合、保存されている値は保持されます。',
+                'clear-blank-values'      => '空白セルの既存の値をクリア',
+                'clear-blank-values-info' => '有効にすると、インポートファイルの空白セルは、対応する既存の商品属性値をクリアします。無効にすると、既存の値は保持されます。インポートファイルに含まれていない列は変更されません。',
             ],
             'validation' => [
                 'invalid-unit' => '単位「:unit」は測定属性「:attribute」の有効な単位ではありません。',

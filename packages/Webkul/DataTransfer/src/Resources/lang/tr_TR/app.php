@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Ürünler',
             'filters'    => [
-                'clear-blank-values'      => 'Boş hücreler için değerleri temizle',
-                'clear-blank-values-info' => 'Özellik sütunundaki boş bir hücre kayıtlı değeri temizler. Kapalıyken kayıtlı değer korunur.',
+                'clear-blank-values'      => 'Boş hücreler için mevcut değerleri temizle',
+                'clear-blank-values-info' => 'Etkinleştirildiğinde, içe aktarılan dosyadaki boş hücreler karşılık gelen mevcut ürün özniteliği değerlerini temizler. Devre dışı bırakıldığında mevcut değerler korunur. İçe aktarma dosyasında yer almayan sütunlar değişmeden kalır.',
             ],
             'validation' => [
                 'invalid-unit' => '":unit" birimi, ":attribute" ölçüm özelliği için geçerli bir birim değil.',

@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Produkter',
             'filters'    => [
-                'clear-blank-values'      => 'Rensa värden för tomma celler',
-                'clear-blank-values-info' => 'En tom cell i en attributkolumn rensar det sparade värdet. När det är avstängt behålls det sparade värdet.',
+                'clear-blank-values'      => 'Rensa befintliga värden för tomma celler',
+                'clear-blank-values-info' => 'När det är aktiverat rensar tomma celler i den importerade filen motsvarande befintliga produktattributvärden. När det är inaktiverat behålls befintliga värden. Kolumner som inte finns med i importfilen förblir oförändrade.',
             ],
             'validation' => [
                 'invalid-unit' => 'Enheten ":unit" är inte en giltig enhet för mätattributet ":attribute".',

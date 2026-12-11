@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Proizvodi',
             'filters'    => [
-                'clear-blank-values'      => 'Obriši vrijednosti za prazne ćelije',
-                'clear-blank-values-info' => 'Prazna ćelija u stupcu atributa briše spremljenu vrijednost. Kada je isključeno, spremljena vrijednost se zadržava.',
+                'clear-blank-values'      => 'Obriši postojeće vrijednosti za prazne ćelije',
+                'clear-blank-values-info' => 'Kada je omogućeno, prazne ćelije u uvezenoj datoteci brišu odgovarajuće postojeće vrijednosti atributa proizvoda. Kada je onemogućeno, postojeće se vrijednosti zadržavaju. Stupci koji nisu uključeni u datoteku za uvoz ostaju nepromijenjeni.',
             ],
             'validation' => [
                 'invalid-unit' => 'Jedinica ":unit" nije valjana jedinica za mjerni atribut ":attribute".',

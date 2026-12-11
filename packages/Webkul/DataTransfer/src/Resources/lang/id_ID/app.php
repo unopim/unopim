@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Produk',
             'filters'    => [
-                'clear-blank-values'      => 'Hapus nilai untuk sel kosong',
-                'clear-blank-values-info' => 'Sel kosong pada kolom atribut menghapus nilai yang tersimpan. Jika nonaktif, nilai yang tersimpan dipertahankan.',
+                'clear-blank-values'      => 'Hapus nilai yang ada untuk sel kosong',
+                'clear-blank-values-info' => 'Jika diaktifkan, sel kosong dalam file yang diimpor menghapus nilai atribut produk yang ada dan sesuai. Jika dinonaktifkan, nilai yang ada dipertahankan. Kolom yang tidak disertakan dalam file impor tidak berubah.',
             ],
             'validation' => [
                 'invalid-unit' => 'Satuan ":unit" bukan satuan yang valid untuk atribut pengukuran ":attribute".',

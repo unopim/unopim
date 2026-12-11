@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Products',
             'filters'    => [
-                'clear-blank-values'      => 'Clear values for blank cells',
-                'clear-blank-values-info' => 'A blank cell in an attribute column clears the stored value. When off, the stored value is kept.',
+                'clear-blank-values'      => 'Clear Existing Values for Blank Cells',
+                'clear-blank-values-info' => 'When enabled, blank cells in the imported file clear the corresponding existing product attribute values. When disabled, existing values are kept. Columns not included in the import file remain unchanged.',
             ],
             'validation' => [
                 'invalid-unit' => 'The unit ":unit" is not a valid unit for the ":attribute" measurement attribute.',

@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => '제품',
             'filters'    => [
-                'clear-blank-values'      => '빈 셀의 값 지우기',
-                'clear-blank-values-info' => '속성 열의 빈 셀은 저장된 값을 지웁니다. 끄면 저장된 값이 유지됩니다.',
+                'clear-blank-values'      => '빈 셀의 기존 값 지우기',
+                'clear-blank-values-info' => '활성화하면 가져온 파일의 빈 셀이 해당하는 기존 상품 속성 값을 지웁니다. 비활성화하면 기존 값이 유지됩니다. 가져오기 파일에 포함되지 않은 열은 변경되지 않습니다.',
             ],
             'validation' => [
                 'invalid-unit' => '":unit" 단위는 ":attribute" 측정 속성에 유효한 단위가 아닙니다.',

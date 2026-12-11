@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => '产品',
             'filters'    => [
-                'clear-blank-values'      => '清除空白单元格对应的值',
-                'clear-blank-values-info' => '属性列中的空白单元格会清除已保存的值。关闭时保留已保存的值。',
+                'clear-blank-values'      => '清除空白单元格对应的现有值',
+                'clear-blank-values-info' => '启用后，导入文件中的空白单元格将清除相应的现有产品属性值。禁用后，保留现有值。导入文件中未包含的列保持不变。',
             ],
             'validation' => [
                 'invalid-unit' => '单位 ":unit" 不是测量属性 ":attribute" 的有效单位。',

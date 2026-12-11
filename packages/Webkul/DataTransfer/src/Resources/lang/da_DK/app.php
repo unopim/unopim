@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Produkter',
             'filters'    => [
-                'clear-blank-values'      => 'Ryd værdier for tomme celler',
-                'clear-blank-values-info' => 'En tom celle i en attributkolonne rydder den gemte værdi. Når den er slået fra, bevares den gemte værdi.',
+                'clear-blank-values'      => 'Ryd eksisterende værdier for tomme celler',
+                'clear-blank-values-info' => 'Når aktiveret, rydder tomme celler i den importerede fil de tilsvarende eksisterende produktattributværdier. Når deaktiveret, bevares eksisterende værdier. Kolonner, der ikke er med i importfilen, forbliver uændrede.',
             ],
             'validation' => [
                 'invalid-unit' => 'Enheden ":unit" er ikke en gyldig enhed for måleattributten ":attribute".',

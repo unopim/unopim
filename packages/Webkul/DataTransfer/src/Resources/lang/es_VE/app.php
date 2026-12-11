@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Productos',
             'filters'    => [
-                'clear-blank-values'      => 'Borrar valores en celdas vacías',
-                'clear-blank-values-info' => 'Una celda vacía en una columna de atributo borra el valor guardado. Si está desactivado, el valor guardado se conserva.',
+                'clear-blank-values'      => 'Borrar valores existentes en celdas vacías',
+                'clear-blank-values-info' => 'Cuando está activado, las celdas vacías del archivo importado borran los valores de atributo de producto existentes correspondientes. Cuando está desactivado, los valores existentes se conservan. Las columnas no incluidas en el archivo de importación no se modifican.',
             ],
             'validation' => [
                 'invalid-unit' => 'La unidad ":unit" no es una unidad válida para el atributo de medida ":attribute".',

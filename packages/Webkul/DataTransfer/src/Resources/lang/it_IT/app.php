@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Prodotti',
             'filters'    => [
-                'clear-blank-values'      => 'Cancella i valori per le celle vuote',
-                'clear-blank-values-info' => 'Una cella vuota in una colonna attributo cancella il valore salvato. Se disattivato, il valore salvato viene mantenuto.',
+                'clear-blank-values'      => 'Cancella i valori esistenti per le celle vuote',
+                'clear-blank-values-info' => 'Se abilitata, le celle vuote nel file importato cancellano i corrispondenti valori esistenti degli attributi del prodotto. Se disabilitata, i valori esistenti vengono mantenuti. Le colonne non incluse nel file di importazione restano invariate.',
             ],
             'validation' => [
                 'invalid-unit' => 'L\'unità ":unit" non è un\'unità valida per l\'attributo di misura ":attribute".',

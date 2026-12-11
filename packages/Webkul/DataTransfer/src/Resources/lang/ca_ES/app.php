@@ -14,8 +14,8 @@ return [
         'products' => [
             'title'      => 'Productes',
             'filters'    => [
-                'clear-blank-values'      => 'Esborra els valors de les cel·les buides',
-                'clear-blank-values-info' => 'Una cel·la buida en una columna d\'atribut esborra el valor desat. Si està desactivat, es conserva el valor desat.',
+                'clear-blank-values'      => 'Esborra els valors existents de les cel·les buides',
+                'clear-blank-values-info' => 'Quan està activat, les cel·les buides del fitxer importat esborren els valors d\'atribut de producte existents corresponents. Quan està desactivat, es conserven els valors existents. Les columnes no incloses al fitxer d\'importació no es modifiquen.',
             ],
             'validation' => [
                 'invalid-unit' => 'La unitat ":unit" no és una unitat vàlida per a l\'atribut de mesura ":attribute".',
