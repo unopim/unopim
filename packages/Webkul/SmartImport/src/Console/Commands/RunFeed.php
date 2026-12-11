@@ -57,14 +57,16 @@ class RunFeed extends Command
                 continue;
             }
 
-            if ($latest['size'] > UploadRequest::maxKilobytes(pathinfo($latest['file'], PATHINFO_EXTENSION)) * 1024) {
+            $file = $latest['size'] > UploadRequest::maxKilobytes(pathinfo($latest['file'], PATHINFO_EXTENSION)) * 1024
+                ? null
+                : $fetcher->copy($feed, $latest['file']);
+
+            if ($file === null) {
                 $this->error(trans('smart-import::app.feeds.too-large', ['name' => $name, 'file' => basename($latest['file'])]));
                 $status = self::FAILURE;
 
                 continue;
             }
-
-            $file = $fetcher->copy($feed, $latest['file']);
 
             $run = $runs->create([
                 'admin_id'     => $admin->id,

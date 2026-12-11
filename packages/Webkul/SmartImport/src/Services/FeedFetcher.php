@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Services;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Webkul\SmartImport\Http\Requests\UploadRequest;
 
 /**
  * Finds the newest file a feed offers, on any filesystem disk: a local folder, SFTP or FTP.
@@ -45,16 +46,33 @@ class FeedFetcher
     }
 
     /**
-     * Copy a file of the feed to the private disk.
+     * Copy a file of the feed to the private disk, or nothing when it holds more bytes than an upload may.
+     * The bytes copied are counted, since the size a feed source reports is only its own claim.
      *
      * @param  array<string, mixed>  $feed
-     * @return array{name: string, path: string}
+     * @return array{name: string, path: string}|null
      */
-    public function copy(array $feed, string $file): array
+    public function copy(array $feed, string $file): ?array
     {
-        $path = 'smart-imports/'.Str::uuid().'.'.strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $limit = UploadRequest::maxKilobytes($extension) * 1024;
+        $source = $this->disk($feed)->readStream($file);
+        $copy = tmpfile();
 
-        Storage::disk('private')->writeStream($path, $this->disk($feed)->readStream($file));
+        try {
+            $copied = is_resource($source) && is_resource($copy) ? stream_copy_to_stream($source, $copy, $limit + 1) : false;
+
+            if ($copied === false || $copied > $limit) {
+                return null;
+            }
+
+            rewind($copy);
+
+            Storage::disk('private')->writeStream($path = 'smart-imports/'.Str::uuid().'.'.$extension, $copy);
+        } finally {
+            is_resource($source) && fclose($source);
+            is_resource($copy) && fclose($copy);
+        }
 
         return ['name' => mb_substr(basename($file), 0, 255), 'path' => $path];
     }

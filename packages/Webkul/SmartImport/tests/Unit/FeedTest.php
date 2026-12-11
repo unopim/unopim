@@ -28,6 +28,15 @@ it('takes the newest product file a feed offers', function () {
         ->and(Storage::disk('private')->get($file['path']))->toBe('new');
 });
 
+it('stores nothing of a feed file holding more bytes than an upload may', function () {
+    config(['smart_import.limits.file_kilobytes' => 1]);
+
+    Storage::disk('erp')->put('out/stock-big.csv', str_repeat('x', 1025));
+
+    expect(app(FeedFetcher::class)->copy(['disk' => 'erp', 'path' => 'out'], 'out/stock-big.csv'))->toBeNull()
+        ->and(Storage::disk('private')->allFiles())->toBe([]);
+});
+
 it('finds nothing when no file matches', function () {
     expect(app(FeedFetcher::class)->latest(['disk' => 'erp', 'path' => 'out', 'pattern' => 'prices-*']))->toBeNull();
 });
