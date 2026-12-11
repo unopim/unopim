@@ -19,6 +19,7 @@ use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Attribute\Rules\ValidSwatchValue;
+use Webkul\Attribute\Support\AttributeDeletionGuard;
 use Webkul\Core\Rules\Code;
 use Webkul\Core\Rules\WithoutUploadedFiles;
 
@@ -160,6 +161,12 @@ class AttributeController extends ApiController
                 ['code' => [trans('admin::app.catalog.attributes.index.datagrid.delete-failed')]],
                 trans('admin::app.catalog.attributes.index.datagrid.delete-failed')
             );
+        }
+
+        $objection = AttributeDeletionGuard::reason($attribute);
+
+        if ($objection !== null) {
+            return $this->validateErrorResponse(['code' => [$objection]], $objection);
         }
 
         try {

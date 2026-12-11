@@ -112,6 +112,14 @@
         <testsuite name="ProductPassport Feature Test">
             <directory suffix="Test.php">packages/Webkul/ProductPassport/tests/Feature</directory>
         </testsuite>
+
+        <testsuite name="CalculatedAttribute Unit Test">
+            <directory suffix="Test.php">packages/Webkul/CalculatedAttribute/tests/Unit</directory>
+        </testsuite>
+
+        <testsuite name="CalculatedAttribute Feature Test">
+            <directory suffix="Test.php">packages/Webkul/CalculatedAttribute/tests/Feature</directory>
+        </testsuite>
     </testsuites>
 
     <source ignoreIndirectDeprecations="true">
