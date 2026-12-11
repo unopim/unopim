@@ -89,6 +89,7 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+- Opening or saving a product that was deleted in the meantime now returns to the product list with a message saying it no longer exists, instead of showing a raw exception message.
 
 # 3.1.3 — September 29th, 2026
 

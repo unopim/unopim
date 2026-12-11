@@ -593,7 +593,7 @@ class ProductController extends Controller
         } catch (ModelNotFoundException $e) {
             report($e);
 
-            session()->flash('error', trans('admin::app.catalog.products.not-found'));
+            session()->flash('error', trans('admin::app.catalog.products.no-longer-exists'));
 
             return redirect()->route('admin.catalog.products.index');
         }

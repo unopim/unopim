@@ -56,7 +56,7 @@ class ProductForm extends FormRequest
             report($e);
 
             throw new HttpResponseException(
-                redirect()->route('admin.catalog.products.index')->with('error', trans('admin::app.catalog.products.not-found'))
+                redirect()->route('admin.catalog.products.index')->with('error', trans('admin::app.catalog.products.no-longer-exists'))
             );
         }
 

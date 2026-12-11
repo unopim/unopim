@@ -8,6 +8,9 @@ use Webkul\Product\Models\Product;
 
 uses(DatabaseTransactions::class);
 
+/**
+ * Create a simple product in a new family.
+ */
 function createSimpleProductForDeletionTest(): Product
 {
     $family = AttributeFamily::factory()->create();
@@ -27,7 +30,7 @@ it('redirects to the product listing with a friendly message when editing an alr
 
     $this->get(route('admin.catalog.products.edit', $product->id))
         ->assertRedirect(route('admin.catalog.products.index'))
-        ->assertSessionHas('error', trans('admin::app.catalog.products.not-found'));
+        ->assertSessionHas('error', trans('admin::app.catalog.products.no-longer-exists'));
 });
 
 it('redirects to the product listing with a friendly message when saving an already deleted product', function (): void {
@@ -46,5 +49,5 @@ it('redirects to the product listing with a friendly message when saving an alre
         ],
     ])
         ->assertRedirect(route('admin.catalog.products.index'))
-        ->assertSessionHas('error', trans('admin::app.catalog.products.not-found'));
+        ->assertSessionHas('error', trans('admin::app.catalog.products.no-longer-exists'));
 });
