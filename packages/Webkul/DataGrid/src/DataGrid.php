@@ -31,6 +31,11 @@ abstract class DataGrid
     public const array PER_PAGE_OPTIONS = [10, 20, 30, 40, 50];
 
     /**
+     * The most rows a page number may skip, so a request cannot ask for an arbitrarily deep offset.
+     */
+    public const int MAX_PAGE_OFFSET = 10_000_000;
+
+    /**
      * Rows fetched per round trip while streaming the ids behind a "select all matching" mass action.
      */
     const MATCHING_IDS_BATCH_SIZE = 1000;
@@ -281,7 +286,15 @@ abstract class DataGrid
             'mass_action_ids'     => ['sometimes', 'required', 'boolean'],
         ]);
 
-        return request()->only(['filters', 'sort', 'pagination', 'export', 'format', 'productIds', 'mass_action_ids']);
+        $params = request()->only(['filters', 'sort', 'pagination', 'export', 'format', 'productIds', 'mass_action_ids']);
+
+        if (isset($params['pagination']['page'])) {
+            $lastPage = intdiv(static::MAX_PAGE_OFFSET, $this->resolvePerPage($params['pagination']['per_page'] ?? null)) + 1;
+
+            $params['pagination']['page'] = min((int) $params['pagination']['page'], $lastPage);
+        }
+
+        return $params;
     }
 
     /**

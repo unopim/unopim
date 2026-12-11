@@ -43,6 +43,14 @@ it('rejects invalid page numbers', function (int|string $page): void {
         ->assertJsonValidationErrors('pagination.page');
 })->with([0, -1, 'abc']);
 
+it('caps the offset a page number can reach', function (int $perPage): void {
+    $response = gridPage(['per_page' => $perPage, 'page' => PHP_INT_MAX])->assertOk();
+
+    expect(($response->json('meta.current_page') - 1) * $perPage)
+        ->toBeLessThanOrEqual(DataGrid::MAX_PAGE_OFFSET)
+        ->toBeGreaterThan(DataGrid::MAX_PAGE_OFFSET - $perPage);
+})->with(DataGrid::PER_PAGE_OPTIONS);
+
 it('accepts every page size the UI offers', function (int $perPage): void {
     gridPage(['per_page' => $perPage, 'page' => 1])->assertOk();
 })->with(DataGrid::PER_PAGE_OPTIONS);
@@ -97,4 +105,12 @@ it('narrows the product grid to the given productIds', function (): void {
     $skus = collect(productGridRequest(['productIds' => [$kept->id]])->assertOk()->json('records'))->pluck('sku');
 
     expect($skus->all())->toBe(['scope-kept']);
+});
+
+it('caps the offset a page number can reach on the product grid', function (): void {
+    config(['elasticsearch.enabled' => false]);
+
+    productGridRequest(['pagination' => ['per_page' => 50, 'page' => PHP_INT_MAX]])
+        ->assertOk()
+        ->assertJsonPath('meta.current_page', intdiv(DataGrid::MAX_PAGE_OFFSET, 50) + 1);
 });
