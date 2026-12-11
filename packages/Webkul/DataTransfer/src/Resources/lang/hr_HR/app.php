@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Proizvodi',
+            'filters'    => [
+                'clear-blank-values'      => 'Obriši vrijednosti za prazne ćelije',
+                'clear-blank-values-info' => 'Prazna ćelija u stupcu atributa briše spremljenu vrijednost. Kada je isključeno, spremljena vrijednost se zadržava.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Jedinica ":unit" nije valjana jedinica za mjerni atribut ":attribute".',
                 'errors'       => [

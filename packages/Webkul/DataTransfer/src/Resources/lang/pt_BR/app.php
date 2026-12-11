@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produtos',
+            'filters'    => [
+                'clear-blank-values'      => 'Limpar valores de células vazias',
+                'clear-blank-values-info' => 'Uma célula vazia em uma coluna de atributo limpa o valor salvo. Quando desativado, o valor salvo é mantido.',
+            ],
             'validation' => [
                 'invalid-unit' => 'A unidade ":unit" não é uma unidade válida para o atributo de medição ":attribute".',
                 'errors'       => [

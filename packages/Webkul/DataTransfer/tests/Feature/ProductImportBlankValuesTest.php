@@ -5,6 +5,7 @@ use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
+use Webkul\DataTransfer\Models\JobInstances;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
@@ -24,6 +25,18 @@ function blankImportAttribute(string $type, bool $perLocale = false, bool $perCh
 }
 
 /**
+ * A job whose profile has the blank clearing option on or off.
+ *
+ * @param  array<string, mixed>  $data
+ */
+function blankImportJob(bool $clearBlanks = true, array $data = []): JobTrack
+{
+    return (new JobTrack($data))->setRelation('jobInstance', new JobInstances([
+        'filters' => ['clear_blank_values' => $clearBlanks ? '1' : '0'],
+    ]));
+}
+
+/**
  * Run rows of one SKU through the importer and return what would be saved.
  *
  * @param  list<Attribute>  $attributes
@@ -31,7 +44,7 @@ function blankImportAttribute(string $type, bool $perLocale = false, bool $perCh
  * @param  list<array<string, ?string>>  $rows
  * @return array<string, mixed>
  */
-function importBlankRows(array $attributes, array $stored, array $rows, bool $isExisting = true): array
+function importBlankRows(array $attributes, array $stored, array $rows, bool $isExisting = true, bool $clearBlanks = true): array
 {
     $family = AttributeFamily::factory()->create();
     $sku = 'blank-'.Str::random(8);
@@ -51,7 +64,7 @@ function importBlankRows(array $attributes, array $stored, array $rows, bool $is
         'typeFamilyAttributesByCode' => [],
         'attributeScopeCache'        => [],
         'channelsAndLocales'         => ['default' => ['en_US', 'fr_FR']],
-        'import'                     => new JobTrack,
+        'import'                     => blankImportJob($clearBlanks),
     ] as $property => $value) {
         (new ReflectionProperty(Importer::class, $property))->setValue($importer, $value);
     }
@@ -92,6 +105,22 @@ it('clears a stored value when its cell is blank', function (string $type, mixed
     'date'        => ['date', '2026-01-01'],
     'image'       => ['image', 'product/1/image/a.png'],
     'gallery'     => ['gallery', ['product/1/gallery/a.png']],
+    'measurement' => ['measurement', ['unit' => 'KILOGRAM', 'amount' => '2']],
+]);
+
+it('keeps a stored value on a blank cell when the option is off', function (string $type, mixed $stored): void {
+    $attribute = blankImportAttribute($type);
+
+    $values = importBlankRows(
+        [$attribute],
+        ['common' => [$attribute->code => $stored]],
+        [[$attribute->code => null]],
+        clearBlanks: false,
+    );
+
+    expect($values['common'][$attribute->code])->toBe($stored);
+})->with([
+    'text'        => ['text', 'Red'],
     'measurement' => ['measurement', ['unit' => 'KILOGRAM', 'amount' => '2']],
 ]);
 
@@ -176,7 +205,7 @@ it('stores nothing for a blank cell on a new product', function (): void {
     expect($values['common'] ?? [])->not->toHaveKey($attribute->code);
 });
 
-it('keeps the variant axis of a variant group whose axis cell is blank', function (): void {
+it('keeps the variant axis of a variant group whose axis cell is blank', function (bool $withParentColumn): void {
     $family = AttributeFamily::factory()->create();
     $axis = blankImportAttribute('select');
     $other = blankImportAttribute('text');
@@ -215,7 +244,7 @@ it('keeps the variant axis of a variant group whose axis cell is blank', functio
         'attributeScopeCache'        => [],
         'attributeFamiliesByCode'    => [$family->code => $family],
         'channelsAndLocales'         => ['default' => ['en_US']],
-        'import'                     => new JobTrack,
+        'import'                     => blankImportJob(),
     ] as $property => $value) {
         (new ReflectionProperty(Importer::class, $property))->setValue($importer, $value);
     }
@@ -227,7 +256,7 @@ it('keeps the variant axis of a variant group whose axis cell is blank', functio
     $importer->prepareProducts([
         'sku'              => $group->sku,
         'type'             => 'variant_group',
-        'parent'           => $parent->sku,
+        'parent'           => $withParentColumn ? $parent->sku : null,
         'attribute_family' => $family->code,
         'channel'          => 'default',
         'locale'           => 'en_US',
@@ -239,6 +268,52 @@ it('keeps the variant axis of a variant group whose axis cell is blank', functio
 
     expect($values['common'][$axis->code])->toBe('green')
         ->and($values['common'])->not->toHaveKey($other->code);
+})->with(['with a parent column' => true, 'without a parent column' => false]);
+
+it('keeps a super attribute of a variant that has no variant structure', function (): void {
+    $family = AttributeFamily::factory()->create();
+    $axis = blankImportAttribute('select');
+
+    $parent = Product::factory()->create([
+        'sku'                 => 'blank-'.Str::random(8),
+        'type'                => 'configurable',
+        'attribute_family_id' => $family->id,
+    ]);
+
+    $parent->super_attributes()->attach($axis->id);
+
+    $variant = Product::factory()->create([
+        'sku'                 => $parent->sku.'-green',
+        'parent_id'           => $parent->id,
+        'attribute_family_id' => $family->id,
+        'values'              => ['common' => [$axis->code => 'green']],
+    ]);
+
+    $importer = resolve(Importer::class);
+
+    foreach ([
+        'typeFamilyAttributes'       => ['simple' => [$family->code => collect([$axis])]],
+        'typeFamilyAttributesByCode' => [],
+        'attributeScopeCache'        => [],
+        'attributeFamiliesByCode'    => [$family->code => $family],
+        'channelsAndLocales'         => ['default' => ['en_US']],
+        'import'                     => blankImportJob(),
+    ] as $property => $value) {
+        (new ReflectionProperty(Importer::class, $property))->setValue($importer, $value);
+    }
+
+    $products = [];
+
+    $importer->prepareProducts([
+        'sku'              => $variant->sku,
+        'type'             => 'simple',
+        'attribute_family' => $family->code,
+        'channel'          => 'default',
+        'locale'           => 'en_US',
+        $axis->code        => null,
+    ], $products, true);
+
+    expect($products['update'][$variant->sku]['values']['common'][$axis->code])->toBe('green');
 });
 
 /**
@@ -247,7 +322,7 @@ it('keeps the variant axis of a variant group whose axis cell is blank', functio
  * @param  Closure(string, string): array<string, ?string>  $cells
  * @return array{0: bool, 1: list<string>, 2: string}
  */
-function validateGroupRow(Closure $cells): array
+function validateGroupRow(Closure $cells, bool $clearBlanks = true): array
 {
     $family = AttributeFamily::factory()->create();
     $color = blankImportAttribute('select');
@@ -282,7 +357,7 @@ function validateGroupRow(Closure $cells): array
         'typeFamilyAttributesByCode' => [],
         'attributeFamiliesByCode'    => [$family->code => $family],
         'channelsAndLocales'         => ['default' => ['en_US']],
-        'import'                     => new JobTrack(['action' => 'append']),
+        'import'                     => blankImportJob($clearBlanks, ['action' => 'append']),
     ] as $property => $value) {
         (new ReflectionProperty(Importer::class, $property))->setValue($importer, $value);
     }
@@ -304,6 +379,12 @@ it('rejects a variant group row whose axis cell is blank', function (): void {
 
     expect($valid)->toBeFalse()
         ->and($codes)->toBe([Importer::ERROR_NOT_FOUND_VARIANT_CONFIGURABLE_ATTRIBUTE]);
+});
+
+it('accepts a blank axis cell when the option is off', function (): void {
+    [$valid] = validateGroupRow(fn (string $color, string $size): array => [$color => null, $size => null], clearBlanks: false);
+
+    expect($valid)->toBeTrue();
 });
 
 it('accepts a variant group row that leaves only the lower level axis blank', function (): void {

@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkter',
+            'filters'    => [
+                'clear-blank-values'      => 'Rensa värden för tomma celler',
+                'clear-blank-values-info' => 'En tom cell i en attributkolumn rensar det sparade värdet. När det är avstängt behålls det sparade värdet.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Enheten ":unit" är inte en giltig enhet för mätattributet ":attribute".',
                 'errors'       => [

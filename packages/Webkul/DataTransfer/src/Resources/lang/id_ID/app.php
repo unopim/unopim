@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produk',
+            'filters'    => [
+                'clear-blank-values'      => 'Hapus nilai untuk sel kosong',
+                'clear-blank-values-info' => 'Sel kosong pada kolom atribut menghapus nilai yang tersimpan. Jika nonaktif, nilai yang tersimpan dipertahankan.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Satuan ":unit" bukan satuan yang valid untuk atribut pengukuran ":attribute".',
                 'errors'       => [

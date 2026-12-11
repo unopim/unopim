@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Tuotteet',
+            'filters'    => [
+                'clear-blank-values'      => 'Tyhjennä arvot tyhjistä soluista',
+                'clear-blank-values-info' => 'Tyhjä solu määritesarakkeessa tyhjentää tallennetun arvon. Kun asetus on pois päältä, tallennettu arvo säilytetään.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Yksikkö ":unit" ei ole kelvollinen yksikkö mittausmääritteelle ":attribute".',
                 'errors'       => [

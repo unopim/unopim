@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkte',
+            'filters'    => [
+                'clear-blank-values'      => 'Werte bei leeren Zellen löschen',
+                'clear-blank-values-info' => 'Eine leere Zelle in einer Attributspalte löscht den gespeicherten Wert. Wenn deaktiviert, bleibt der gespeicherte Wert erhalten.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Die Einheit ":unit" ist keine gültige Einheit für das Maßattribut ":attribute".',
                 'errors'       => [

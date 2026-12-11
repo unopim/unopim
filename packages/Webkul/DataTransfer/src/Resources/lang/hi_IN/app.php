@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'उत्पादों',
+            'filters'    => [
+                'clear-blank-values'      => 'खाली सेल के लिए मान हटाएँ',
+                'clear-blank-values-info' => 'एट्रिब्यूट कॉलम में खाली सेल सहेजा गया मान हटा देता है। बंद होने पर सहेजा गया मान बना रहता है।',
+            ],
             'validation' => [
                 'invalid-unit' => 'इकाई ":unit", ":attribute" माप विशेषता के लिए मान्य इकाई नहीं है।',
                 'errors'       => [

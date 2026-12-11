@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '製品',
+            'filters'    => [
+                'clear-blank-values'      => '空白セルの値をクリア',
+                'clear-blank-values-info' => '属性列の空白セルは保存されている値をクリアします。オフの場合、保存されている値は保持されます。',
+            ],
             'validation' => [
                 'invalid-unit' => '単位「:unit」は測定属性「:attribute」の有効な単位ではありません。',
                 'errors'       => [

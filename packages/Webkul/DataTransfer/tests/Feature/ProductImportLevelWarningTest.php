@@ -11,6 +11,7 @@ use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
+use Webkul\DataTransfer\Models\JobInstances;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\DataTransfer\Models\JobTrackBatch;
 use Webkul\Product\Models\Product;
@@ -24,7 +25,7 @@ use Webkul\Product\Models\VariantStructureAxis;
  * @param  Closure(string, string, string): array<string, ?string>  $cells
  * @return array{0: list<string>, 1: string, 2: string}
  */
-function levelWarningsFor(Closure $cells): array
+function levelWarningsFor(Closure $cells, bool $clearBlanks = true): array
 {
     $family = AttributeFamily::factory()->create();
 
@@ -84,7 +85,9 @@ function levelWarningsFor(Closure $cells): array
         'attributeScopeCache'        => [],
         'attributeFamiliesByCode'    => [$family->code => $family],
         'channelsAndLocales'         => ['default' => ['en_US']],
-        'import'                     => new JobTrack,
+        'import'                     => (new JobTrack)->setRelation('jobInstance', new JobInstances([
+            'filters' => ['clear_blank_values' => $clearBlanks ? '1' : '0'],
+        ])),
     ] as $property => $value) {
         (new ReflectionProperty(Importer::class, $property))->setValue($importer, $value);
     }
@@ -113,6 +116,12 @@ it('warns when a row changes a value another level owns', function (?string $cel
     expect($warnings)->toHaveCount(1)
         ->and($warnings[0]['message'])->toContain($color);
 })->with(['another value' => 'red', 'blank' => null]);
+
+it('stays quiet on a blank cell when blank clearing is off', function (): void {
+    [$warnings] = levelWarningsFor(fn (string $color): array => [$color => null], clearBlanks: false);
+
+    expect($warnings)->toBe([]);
+});
 
 it('stays quiet when a row repeats the inherited values', function (): void {
     [$warnings] = levelWarningsFor(fn (string $color, string $material): array => [$color => 'green', $material => 'wool']);

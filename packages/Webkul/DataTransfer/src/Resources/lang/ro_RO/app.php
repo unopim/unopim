@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produse',
+            'filters'    => [
+                'clear-blank-values'      => 'Șterge valorile pentru celulele goale',
+                'clear-blank-values-info' => 'O celulă goală într-o coloană de atribut șterge valoarea salvată. Când este dezactivat, valoarea salvată este păstrată.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Unitatea ":unit" nu este o unitate validă pentru atributul de măsură ":attribute".',
                 'errors'       => [

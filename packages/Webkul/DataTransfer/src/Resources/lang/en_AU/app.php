@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Products',
+            'filters'    => [
+                'clear-blank-values'      => 'Clear values for blank cells',
+                'clear-blank-values-info' => 'A blank cell in an attribute column clears the stored value. When off, the stored value is kept.',
+            ],
             'validation' => [
                 'invalid-unit' => 'The unit ":unit" is not a valid unit for the ":attribute" measurement attribute.',
                 'errors'       => [

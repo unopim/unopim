@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Mga Produkto',
+            'filters'    => [
+                'clear-blank-values'      => 'I-clear ang mga value para sa blangkong cell',
+                'clear-blank-values-info' => 'Kinaklear ng blangkong cell sa column ng attribute ang naka-save na value. Kapag naka-off, nananatili ang naka-save na value.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Ang yunit na ":unit" ay hindi wastong yunit para sa katangiang panukat na ":attribute".',
                 'errors'       => [

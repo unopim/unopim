@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Producten',
+            'filters'    => [
+                'clear-blank-values'      => 'Waarden wissen bij lege cellen',
+                'clear-blank-values-info' => 'Een lege cel in een attribuutkolom wist de opgeslagen waarde. Indien uitgeschakeld, blijft de opgeslagen waarde behouden.',
+            ],
             'validation' => [
                 'invalid-unit' => 'De eenheid ":unit" is geen geldige eenheid voor het meetkenmerk ":attribute".',
                 'errors'       => [

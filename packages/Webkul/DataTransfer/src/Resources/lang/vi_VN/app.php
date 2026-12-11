@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Các sản phẩm',
+            'filters'    => [
+                'clear-blank-values'      => 'Xóa giá trị đối với ô trống',
+                'clear-blank-values-info' => 'Ô trống trong cột thuộc tính sẽ xóa giá trị đã lưu. Khi tắt, giá trị đã lưu được giữ nguyên.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Đơn vị ":unit" không phải là đơn vị hợp lệ cho thuộc tính đo lường ":attribute".',
                 'errors'       => [

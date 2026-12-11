@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'منتجات',
+            'filters'    => [
+                'clear-blank-values'      => 'مسح القيم عند ترك الخلايا فارغة',
+                'clear-blank-values-info' => 'تؤدي الخلية الفارغة في عمود سمة إلى مسح القيمة المحفوظة. عند التعطيل، يتم الاحتفاظ بالقيمة المحفوظة.',
+            ],
             'validation' => [
                 'invalid-unit' => 'الوحدة ":unit" ليست وحدة صالحة لسمة القياس ":attribute".',
                 'errors'       => [

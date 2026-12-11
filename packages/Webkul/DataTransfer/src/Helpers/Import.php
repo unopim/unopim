@@ -578,7 +578,7 @@ class Import
         return $this->jobTrackBatchRepository
             ->where('job_track_id', $this->import->id)
             ->get(['summary'])
-            ->flatMap(fn ($batch): array => $batch->summary['warnings'] ?? [])
+            ->flatMap(fn (JobTrackBatchContract $batch): array => $batch->summary['warnings'] ?? [])
             ->all();
     }
 

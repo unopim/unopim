@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '제품',
+            'filters'    => [
+                'clear-blank-values'      => '빈 셀의 값 지우기',
+                'clear-blank-values-info' => '속성 열의 빈 셀은 저장된 값을 지웁니다. 끄면 저장된 값이 유지됩니다.',
+            ],
             'validation' => [
                 'invalid-unit' => '":unit" 단위는 ":attribute" 측정 속성에 유효한 단위가 아닙니다.',
                 'errors'       => [

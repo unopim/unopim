@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Productes',
+            'filters'    => [
+                'clear-blank-values'      => 'Esborra els valors de les cel·les buides',
+                'clear-blank-values-info' => 'Una cel·la buida en una columna d\'atribut esborra el valor desat. Si està desactivat, es conserva el valor desat.',
+            ],
             'validation' => [
                 'invalid-unit' => 'La unitat ":unit" no és una unitat vàlida per a l\'atribut de mesura ":attribute".',
                 'errors'       => [

@@ -45,6 +45,7 @@ use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\Product as ProductModel;
 use Webkul\Product\Models\VariantStructure;
+use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Type\AbstractType;
@@ -2772,7 +2773,9 @@ class Importer extends AbstractImporter
 
             if ($value === null || $value === '') {
                 if (array_key_exists($attributeCode, $rowData) || array_key_exists($attributeCode.'_value', $rowData)) {
-                    $this->clearAttributeValue($rowData, $attributeCode, $attributeValues);
+                    if ($this->clearsBlankValues()) {
+                        $this->clearAttributeValue($rowData, $attributeCode, $attributeValues);
+                    }
                 }
 
                 continue;
@@ -2868,7 +2871,10 @@ class Importer extends AbstractImporter
             }
 
             if (is_null($value)) {
-                if (! in_array($attributeCode, ['sku', 'status'], true) && ! $this->isVariantAxis($rowData, $attributeCode)) {
+                if ($this->clearsBlankValues()
+                    && ! in_array($attributeCode, ['sku', 'status'], true)
+                    && ! $this->isVariantAxis($rowData, $attributeCode)
+                ) {
                     $this->clearAttributeValue($rowData, $attributeCode, $attributeValues, $currencyCode);
                 }
 
@@ -2919,13 +2925,29 @@ class Importer extends AbstractImporter
      */
     protected function isVariantAxis(array $rowData, string $attributeCode): bool
     {
-        if (empty($rowData['parent']) && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
+        $parentSku = $rowData['parent'] ?? $this->getProductModel($rowData['sku'])?->parent?->sku;
+
+        if (empty($parentSku) && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
             return false;
         }
 
-        return (bool) $this->getRowVariantStructure($rowData)?->axes->contains(
-            fn ($axis): bool => $axis->attribute?->code === $attributeCode
-        );
+        $structure = $this->getRowVariantStructure(['parent' => $parentSku] + $rowData);
+
+        if ($structure instanceof VariantStructure) {
+            return $structure->axes->contains(
+                fn (VariantStructureAxis $axis): bool => $axis->attribute?->code === $attributeCode
+            );
+        }
+
+        return (bool) $this->getProductModel((string) $parentSku)?->super_attributes->contains('code', $attributeCode);
+    }
+
+    /**
+     * Whether the job lets a blank cell clear the stored value.
+     */
+    protected function clearsBlankValues(): bool
+    {
+        return filter_var($this->import->jobInstance?->filters['clear_blank_values'] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
@@ -2957,6 +2979,10 @@ class Importer extends AbstractImporter
             [$code, $currency] = $this->getAttributeCodeAndCurrency((string) $column);
 
             if (! isset($unowned[$code]) || $currency === 'unit' || ! ($attribute = $attributes[$code] ?? null)) {
+                continue;
+            }
+
+            if (! is_filled_value($value) && ! $this->clearsBlankValues()) {
                 continue;
             }
 
@@ -3018,7 +3044,16 @@ class Importer extends AbstractImporter
      */
     protected function getProductModel(string $sku): ?Product
     {
-        return $this->productModels[$sku] ??= Product::query()->where('sku', $sku)->first();
+        if (! array_key_exists($sku, $this->productModels)) {
+            $product = $this->getExistingProduct($sku);
+
+            /** A batch preloads plain rows, which carry no relations. */
+            $this->productModels[$sku] = $product === null || $product instanceof Product
+                ? $product
+                : $this->productRepository->findOneByField('sku', $sku);
+        }
+
+        return $this->productModels[$sku];
     }
 
     /**
@@ -3544,7 +3579,7 @@ class Importer extends AbstractImporter
      */
     protected function validateVariantGroupAxes(array $rowData, int $rowNumber): void
     {
-        if ($rowData['type'] !== ProductType::VariantGroup->value) {
+        if ($rowData['type'] !== ProductType::VariantGroup->value || ! $this->clearsBlankValues()) {
             return;
         }
 

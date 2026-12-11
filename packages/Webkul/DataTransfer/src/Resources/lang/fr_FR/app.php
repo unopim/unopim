@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produits',
+            'filters'    => [
+                'clear-blank-values'      => 'Effacer les valeurs des cellules vides',
+                'clear-blank-values-info' => 'Une cellule vide dans une colonne d\'attribut efface la valeur enregistrée. Si désactivé, la valeur enregistrée est conservée.',
+            ],
             'validation' => [
                 'invalid-unit' => 'L\'unité ":unit" n\'est pas une unité valide pour l\'attribut de mesure ":attribute".',
                 'errors'       => [

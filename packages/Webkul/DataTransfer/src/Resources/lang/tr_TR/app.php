@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Ürünler',
+            'filters'    => [
+                'clear-blank-values'      => 'Boş hücreler için değerleri temizle',
+                'clear-blank-values-info' => 'Özellik sütunundaki boş bir hücre kayıtlı değeri temizler. Kapalıyken kayıtlı değer korunur.',
+            ],
             'validation' => [
                 'invalid-unit' => '":unit" birimi, ":attribute" ölçüm özelliği için geçerli bir birim değil.',
                 'errors'       => [

@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkter',
+            'filters'    => [
+                'clear-blank-values'      => 'Ryd værdier for tomme celler',
+                'clear-blank-values-info' => 'En tom celle i en attributkolonne rydder den gemte værdi. Når den er slået fra, bevares den gemte værdi.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Enheden ":unit" er ikke en gyldig enhed for måleattributten ":attribute".',
                 'errors'       => [

@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Prodotti',
+            'filters'    => [
+                'clear-blank-values'      => 'Cancella i valori per le celle vuote',
+                'clear-blank-values-info' => 'Una cella vuota in una colonna attributo cancella il valore salvato. Se disattivato, il valore salvato viene mantenuto.',
+            ],
             'validation' => [
                 'invalid-unit' => 'L\'unità ":unit" non è un\'unità valida per l\'attributo di misura ":attribute".',
                 'errors'       => [
