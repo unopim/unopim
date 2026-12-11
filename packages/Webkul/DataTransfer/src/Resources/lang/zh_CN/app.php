@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '产品',
+            'filters'    => [
+                'clear-blank-values'      => '清除空白单元格对应的现有值',
+                'clear-blank-values-info' => '启用后，导入文件中的空白单元格将清除相应的现有产品属性值。禁用后，保留现有值。导入文件中未包含的列保持不变。',
+            ],
             'validation' => [
                 'invalid-unit' => '单位 ":unit" 不是测量属性 ":attribute" 的有效单位。',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => '创建产品模型需要可配置的属性',
                     'configurable-attributes-wrong-type'       => '仅允许选择不基于区域设置或通道的类型属性作为可配置产品的可配置属性',
                     'variant-configurable-attribute-not-found' => '变体可配置属性 创建时需要 :code',
+                    'value-skipped-for-level'                  => ':sku:已跳过 :code 的值,因为它属于其他变体层级。',
                     'not-unique-variant-product'               => '具有相同可配置属性的产品已经存在。',
                     'channel-not-exist'                        => '该频道不存在。',
                     'locale-not-in-channel'                    => '未在频道中选择此区域设置。',

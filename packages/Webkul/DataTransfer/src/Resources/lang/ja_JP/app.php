@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '製品',
+            'filters'    => [
+                'clear-blank-values'      => '空白セルの既存の値をクリア',
+                'clear-blank-values-info' => '有効にすると、インポートファイルの空白セルは、対応する既存の商品属性値をクリアします。無効にすると、既存の値は保持されます。インポートファイルに含まれていない列は変更されません。',
+            ],
             'validation' => [
                 'invalid-unit' => '単位「:unit」は測定属性「:attribute」の有効な単位ではありません。',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => '製品モデルを作成するにはコンフィギュラブル属性が必要です',
                     'configurable-attributes-wrong-type'       => 'ロケールまたはチャネルベースでない選択タイプの属性のみが、コンフィギュラブル製品のコンフィギュラブル属性として許可されます',
                     'variant-configurable-attribute-not-found' => 'バリアントコンフィギュラブル属性 :code は作成に必要です',
+                    'value-skipped-for-level'                  => ':sku: :code の値は別のバリアントレベルに属するためスキップされました。',
                     'not-unique-variant-product'               => '同じコンフィギュラブル属性を持つ製品が既に存在します。',
                     'channel-not-exist'                        => 'このチャネルは存在しません。',
                     'locale-not-in-channel'                    => 'このロケールはチャネルで選択されていません。',

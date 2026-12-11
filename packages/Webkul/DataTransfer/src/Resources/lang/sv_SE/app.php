@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkter',
+            'filters'    => [
+                'clear-blank-values'      => 'Rensa befintliga värden för tomma celler',
+                'clear-blank-values-info' => 'När det är aktiverat rensar tomma celler i den importerade filen motsvarande befintliga produktattributvärden. När det är inaktiverat behålls befintliga värden. Kolumner som inte finns med i importfilen förblir oförändrade.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Enheten ":unit" är inte en giltig enhet för mätattributet ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurerbara attribut krävs för att skapa produktmodell',
                     'configurable-attributes-wrong-type'       => 'Endast attribut av typ som inte är baserade på plats eller kanal får vara konfigurerbara attribut för en konfigurerbar produkt',
                     'variant-configurable-attribute-not-found' => 'Variantkonfigurerbart attribut: :code krävs för att skapa',
+                    'value-skipped-for-level'                  => ':sku: värdet för :code hoppades över eftersom det tillhör en annan variantnivå.',
                     'not-unique-variant-product'               => 'En produkt med samma konfigurerbara attribut finns redan.',
                     'channel-not-exist'                        => 'Denna kanal finns inte.',
                     'locale-not-in-channel'                    => 'Denna plats är inte vald i kanalen.',

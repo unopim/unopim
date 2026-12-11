@@ -71,7 +71,7 @@
                 <button
                     v-if="field.info"
                     type="button"
-                    class="icon-information text-base text-gray-500 dark:text-gray-300 cursor-pointer"
+                    class="icon-information align-middle text-base leading-none text-gray-500 dark:text-gray-300 cursor-pointer"
                     :id="inputId + '-info'"
                     :title="field.info"
                     :aria-label="field.info"

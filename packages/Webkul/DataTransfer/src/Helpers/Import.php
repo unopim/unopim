@@ -8,7 +8,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -16,6 +22,7 @@ use Psr\Log\LoggerInterface;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Helpers\Concerns\TracksJobHeartbeat;
+use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Helpers\Sources\CSV as CSVSource;
@@ -507,6 +514,8 @@ class Import
         $summary = $this->batchSummary();
 
         if ($summary) {
+            $this->addWarningsToReport($this->batchWarnings());
+
             $this->markCompleted($summary);
         }
     }
@@ -560,6 +569,101 @@ class Import
             ->groupBy('job_track_id')
             ->first()
             ?->toArray();
+    }
+
+    /**
+     * Warnings the import's batches raised while saving.
+     *
+     * @return array<int, array{sku: string, channel: string, locale: string, message: string}>
+     */
+    protected function batchWarnings(): array
+    {
+        return $this->jobTrackBatchRepository
+            ->where('job_track_id', $this->import->id)
+            ->get(['summary'])
+            ->flatMap(fn (JobTrackBatchContract $batch): array => $batch->summary['warnings'] ?? [])
+            ->all();
+    }
+
+    /**
+     * Add warnings to the error column of the report.
+     *
+     * @param  array<int, array{sku: string, channel: string, locale: string, message: string}>  $warnings
+     */
+    protected function addWarningsToReport(array $warnings): void
+    {
+        if ($warnings === []) {
+            return;
+        }
+
+        $path = $this->import->error_file_path;
+
+        $spreadsheet = $path
+            ? $this->readReport($path)
+            : $this->buildReport($this->getSource(), []);
+
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $rows = $sheet->toArray(null, false, false);
+
+        $header = array_shift($rows);
+
+        $positions = [];
+
+        foreach (['sku', 'channel', 'locale'] as $name) {
+            if (($position = array_search($name, $header, true)) !== false) {
+                $positions[$name] = $position;
+            }
+        }
+
+        $column = count($header);
+
+        $messages = [];
+
+        foreach ($warnings as $warning) {
+            $key = implode('|', array_map(fn (string $name): string => $warning[$name], array_keys($positions)));
+
+            $messages[$key][$warning['message']] = $warning['message'];
+        }
+
+        foreach ($rows as $index => $row) {
+            $key = implode('|', array_map(fn (int $position): string => (string) $row[$position], $positions));
+
+            if (isset($messages[$key])) {
+                $this->writeReportCell($sheet, $column, $index + 2, implode('|', array_filter(
+                    [(string) $row[$column - 1], ...array_values($messages[$key])],
+                    is_filled_value(...)
+                )));
+            }
+        }
+
+        $this->import = $this->jobTrackRepository->update([
+            'error_file_path' => $this->saveReport($spreadsheet, $path),
+        ], $this->import->id);
+    }
+
+    /**
+     * Load a saved report with every cell as text.
+     */
+    protected function readReport(string $path): Spreadsheet
+    {
+        $type = ucfirst(pathinfo($path, PATHINFO_EXTENSION));
+
+        $reader = IOFactory::createReader($type);
+
+        if ($reader instanceof CsvReader) {
+            $reader->setDelimiter($this->import->field_separator);
+        }
+
+        $binder = Cell::getValueBinder();
+
+        Cell::setValueBinder(new StringValueBinder);
+
+        try {
+            return $reader->load(Storage::disk('private')->path($path));
+        } finally {
+            Cell::setValueBinder($binder);
+        }
     }
 
     /**
@@ -620,9 +724,17 @@ class Import
             return null;
         }
 
-        $errors = $this->errorHelper->getAllErrors();
-        $source = $this->getTypeImporter()->getSource();
+        return $this->saveReport($this->buildReport(
+            $this->getTypeImporter()->getSource(),
+            $this->errorHelper->getAllErrors()
+        ));
+    }
 
+    /**
+     * The source rows with a column holding each row's errors.
+     */
+    protected function buildReport(AbstractSource $source, array $errors): Spreadsheet
+    {
         $source->rewind();
 
         $spreadsheet = new Spreadsheet;
@@ -632,13 +744,9 @@ class Import
         /**
          * Add headers with extra error column
          */
-        $sheet->fromArray(
-            [array_merge($source->getColumnNames(), [
-                'error',
-            ])],
-            null,
-            'A1'
-        );
+        $this->writeReportRow($sheet, 1, array_merge($source->getColumnNames(), [
+            'error',
+        ]));
 
         $rowNumber = 2;
 
@@ -659,12 +767,63 @@ class Import
 
             $rowData[] = implode('|', $rowErrors);
 
-            $sheet->fromArray([$rowData], null, 'A'.$rowNumber++);
+            $this->writeReportRow($sheet, $rowNumber++, $rowData);
 
             $source->next();
         }
 
-        $fileType = $this->import?->file_path ? pathinfo($this->import->file_path, PATHINFO_EXTENSION) : 'xlsx';
+        return $spreadsheet;
+    }
+
+    /**
+     * Write a row of uploaded values to the report.
+     *
+     * @param  array<int|string, mixed>  $values
+     */
+    protected function writeReportRow(Worksheet $sheet, int $row, array $values): void
+    {
+        foreach (array_values($values) as $index => $value) {
+            $this->writeReportCell($sheet, $index + 1, $row, $value);
+        }
+    }
+
+    /**
+     * Write a report cell so that text is never run as a formula.
+     */
+    protected function writeReportCell(Worksheet $sheet, int $column, int $row, mixed $value): void
+    {
+        if (! is_string($value)) {
+            $sheet->setCellValue([$column, $row], $value);
+
+            return;
+        }
+
+        /** A CSV file has no cell types, so the text itself has to be escaped. */
+        if ($this->reportFileType() === 'csv' && ! is_numeric($value)) {
+            $value = EscapeFormulaOperators::escapeValue($value);
+        }
+
+        $sheet->setCellValueExplicit([$column, $row], $value, DataType::TYPE_STRING);
+
+        if (str_starts_with($value, '=')) {
+            $sheet->getStyle([$column, $row])->setQuotePrefix(true);
+        }
+    }
+
+    /**
+     * The report keeps the format of the imported file.
+     */
+    protected function reportFileType(): string
+    {
+        return $this->import?->file_path ? pathinfo($this->import->file_path, PATHINFO_EXTENSION) : 'xlsx';
+    }
+
+    /**
+     * Write a report in the format of the imported file and return its path.
+     */
+    protected function saveReport(Spreadsheet $spreadsheet, ?string $path = null): string
+    {
+        $fileType = $this->reportFileType();
 
         switch ($fileType) {
             case 'csv':
@@ -687,7 +846,7 @@ class Import
             default:
                 throw new \InvalidArgumentException("Unsupported file type: $fileType");
         }
-        $errorFilePath = 'imports/'.time().'-error-report.'.$fileType;
+        $errorFilePath = $path ?? 'imports/'.time().'-error-report.'.$fileType;
 
         Storage::disk('private')->makeDirectory('imports');
         $writer->save(Storage::disk('private')->path($errorFilePath));

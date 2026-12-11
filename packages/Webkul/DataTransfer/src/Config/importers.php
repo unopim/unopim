@@ -37,6 +37,17 @@ return [
         ],
         'validator'        => ProductJobValidator::class,
         'has_file_options' => true,
+        'filters'          => [
+            'fields' => [
+                [
+                    'name'     => 'clear_blank_values',
+                    'title'    => 'data_transfer::app.importers.products.filters.clear-blank-values',
+                    'info'     => 'data_transfer::app.importers.products.filters.clear-blank-values-info',
+                    'required' => false,
+                    'type'     => 'boolean',
+                ],
+            ],
+        ],
     ],
 
     'categories' => [
