@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Înapoi',
         'check'        => 'Verifică produsele',
-        'import'       => 'Importă :count produse',
+        'import'       => 'Importă :count produs|Importă :count produse',
         'tracker'      => 'Deschide Job Tracker',
         'products'     => 'Vezi produsele',
         'file'         => 'Descarcă fișierul',

@@ -39,7 +39,7 @@
                         class="secondary-button"
                         @click="$emitter.emit('smart-import:import')"
                     >
-                        @lang('smart-import::app.actions.import', ['count' => $ready])
+                        {{ trans_choice('smart-import::app.actions.import', $ready) }}
                     </button>
                 </div>
             @endif

@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Terug',
         'check'        => 'Producten controleren',
-        'import'       => ':count producten importeren',
+        'import'       => ':count product importeren|:count producten importeren',
         'tracker'      => 'Jobtracker openen',
         'products'     => 'Producten bekijken',
         'file'         => 'Bestand downloaden',

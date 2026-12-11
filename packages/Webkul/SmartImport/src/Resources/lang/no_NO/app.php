@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Tilbake',
         'check'        => 'Kontroller produkter',
-        'import'       => 'Importer :count produkter',
+        'import'       => 'Importer :count produkt|Importer :count produkter',
         'tracker'      => 'Åpne jobbsporing',
         'products'     => 'Vis produkter',
         'file'         => 'Last ned filen',

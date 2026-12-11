@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Indietro',
         'check'        => 'Controlla i prodotti',
-        'import'       => 'Importa :count prodotti',
+        'import'       => 'Importa :count prodotto|Importa :count prodotti',
         'tracker'      => 'Apri Job Tracker',
         'products'     => 'Visualizza i prodotti',
         'file'         => 'Scarica il file',

@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Enrere',
         'check'        => 'Comprova els productes',
-        'import'       => 'Importa :count productes',
+        'import'       => 'Importa :count producte|Importa :count productes',
         'tracker'      => 'Obre el seguiment de tasques',
         'products'     => 'Mostra els productes',
         'file'         => 'Baixa el fitxer',

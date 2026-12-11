@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Retour',
         'check'        => 'Vérifier les produits',
-        'import'       => 'Importer :count produits',
+        'import'       => 'Importer :count produit|Importer :count produits',
         'tracker'      => 'Ouvrir le suivi des tâches',
         'products'     => 'Voir les produits',
         'file'         => 'Télécharger le fichier',

@@ -28,7 +28,7 @@ return [
     'actions' => [
         'back'         => 'Back',
         'check'        => 'Check products',
-        'import'       => 'Import :count products',
+        'import'       => 'Import :count product|Import :count products',
         'tracker'      => 'Open Job Tracker',
         'products'     => 'View products',
         'file'         => 'Download file',

@@ -6,7 +6,7 @@
     $skipped = ($run->totals['rows'] ?? 0) - ($run->totals['ready'] ?? 0) - ($run->totals['imported'] ?? 0);
 
     $import = [
-        'title'   => trans('smart-import::app.actions.import', ['count' => $ready]),
+        'title'   => trans_choice('smart-import::app.actions.import', $ready),
         'message' => $skipped > 0 ? $confirm.' '.trans('smart-import::app.review.left-out', ['count' => $skipped]) : $confirm,
     ];
 @endphp
@@ -62,7 +62,7 @@
                         class="primary-button"
                         @click="$emitter.emit('smart-import:import')"
                     >
-                        @lang('smart-import::app.actions.import', ['count' => $ready])
+                        {{ trans_choice('smart-import::app.actions.import', $ready) }}
                     </button>
                 @endif
 

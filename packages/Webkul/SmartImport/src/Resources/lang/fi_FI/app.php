@@ -24,7 +24,7 @@ return [
     'actions' => [
         'back'         => 'Takaisin',
         'check'        => 'Tarkista tuotteet',
-        'import'       => 'Tuo :count tuotetta',
+        'import'       => 'Tuo :count tuote|Tuo :count tuotetta',
         'tracker'      => 'Avaa tehtäväseuranta',
         'products'     => 'Näytä tuotteet',
         'file'         => 'Lataa tiedosto',
