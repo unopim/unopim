@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Ova vrijednost je već zauzeta.',
             'not-found'                => 'Kategorija s kodom ":code" nije pronađena',
             'unknown-fields'           => 'Polje kategorije s kodom ":fields" nije pronađeno',
+            'locale-specific-fields'   => 'Polje kategorije ":fields" ovisi o jeziku i mora se poslati unutar "locale_specific".',
+            'common-fields'            => 'Polje kategorije ":fields" ne ovisi o jeziku i mora se poslati unutar "common".',
             'upload-success'           => 'Datoteka kategorije uspješno prenesena.',
             'upload-failure'           => 'Datoteku kategorije nije moguće učitati.',
             'create-failure'           => 'Kategorija nije mogla biti stvorena.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Prijeđi na glavni sadržaj',
+
             'side-rail' => [
                 'collapse' => 'Sažmi ploču',
                 'expand'   => 'Proširi ploču',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zatvori',
+
             'confirm' => [
                 'agree-btn'    => 'Prihvati',
                 'disagree-btn' => 'Odustani',

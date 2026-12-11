@@ -938,6 +938,8 @@ return [
             'unique-validation'        => 'Ta wartość jest już zajęta.',
             'not-found'                => 'Nie znaleziono kategorii o kodzie ":code"',
             'unknown-fields'           => 'Nie znaleziono kategorii o polu ":fields"',
+            'locale-specific-fields'   => 'Pole kategorii ":fields" zależy od języka i musi zostać wysłane w "locale_specific".',
+            'common-fields'            => 'Pole kategorii ":fields" nie zależy od języka i musi zostać wysłane w "common".',
             'upload-success'           => 'Plik kategorii został załadowany.',
             'upload-failure'           => 'Nie można przesłać pliku kategorii.',
             'create-failure'           => 'Kategoria nie została utworzona.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Przejdź do treści głównej',
+
             'side-rail' => [
                 'collapse' => 'Zwiń panel',
                 'expand'   => 'Rozwiń panel',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zamknij',
+
             'confirm' => [
                 'agree-btn'    => 'Zgadzam się',
                 'disagree-btn' => 'Nie zgadzam się',

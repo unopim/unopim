@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'यह मूल्य पहले से ही लिया गया है।',
             'not-found'                => 'कोड के साथ श्रेणी ":code" नहीं मिल सकता है',
             'unknown-fields'           => 'कोड के साथ श्रेणी फ़ील्ड ":fields" नहीं मिल सकता है',
+            'locale-specific-fields'   => 'श्रेणी फ़ील्ड ":fields" भाषा-विशिष्ट है और इसे "locale_specific" के अंतर्गत भेजा जाना चाहिए।',
+            'common-fields'            => 'श्रेणी फ़ील्ड ":fields" भाषा-विशिष्ट नहीं है और इसे "common" के अंतर्गत भेजा जाना चाहिए।',
             'upload-success'           => 'श्रेणी फ़ाइल सफलतापूर्वक अपलोड की गई।',
             'upload-failure'           => 'श्रेणी फ़ाइल अपलोड नहीं की जा सकी।',
             'create-failure'           => 'श्रेणी को नहीं बनाया जा सका।',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'मुख्य सामग्री पर जाएँ',
+
             'side-rail' => [
                 'collapse' => 'पैनल छोटा करें',
                 'expand'   => 'पैनल बड़ा करें',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'बंद करें',
+
             'confirm' => [
                 'agree-btn'    => 'सहमत',
                 'disagree-btn' => 'असहमत',

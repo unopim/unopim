@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Это значение уже взято.',
             'not-found'                => 'Категория с кодом ":code" не найдена',
             'unknown-fields'           => 'Поле категории с кодом ":fields" не найдено',
+            'locale-specific-fields'   => 'Поле категории ":fields" зависит от языка и должно передаваться в "locale_specific".',
+            'common-fields'            => 'Поле категории ":fields" не зависит от языка и должно передаваться в "common".',
             'upload-success'           => 'Файл категории загружен успешно.',
             'upload-failure'           => 'Не удалось загрузить файл категории.',
             'create-failure'           => 'Не удалось создать категорию.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Перейти к основному содержимому',
+
             'side-rail' => [
                 'collapse' => 'Свернуть панель',
                 'expand'   => 'Развернуть панель',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Закрыть',
+
             'confirm' => [
                 'agree-btn'    => 'Соглашаться',
                 'disagree-btn' => 'Не согласен',

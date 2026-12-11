@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\PresenceVerifierInterface;
 use stdClass;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
@@ -153,6 +154,57 @@ describe('validateRow', function () {
         $storage->shouldReceive('has')->with('opt1', 5)->andReturn(true);
 
         expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en'], 1))->toBeTrue();
+    });
+});
+
+describe('validateRow swatch_value', function () {
+
+    /**
+     * Build an importer whose row targets an attribute with the given swatch type.
+     */
+    function swatchRowImporter(string $swatchType): array
+    {
+        $made = makeImporter();
+
+        $made['importer']->setImport(makeImport(Import::ACTION_APPEND));
+
+        $made['attrStorage']->shouldReceive('has')->with('color')->andReturn(true);
+        $made['attrStorage']->shouldReceive('get')->with('color')->andReturn(5);
+        $made['storage']->shouldReceive('has')->with('opt1', 5)->andReturn(true);
+
+        mock(AttributeRepository::class)->shouldReceive('find')->with(5)->once()->andReturn((object) ['swatch_type' => $swatchType]);
+
+        return $made;
+    }
+
+    it('skips a row whose image swatch points outside the swatch directory', function (string $swatchValue): void {
+        ['importer' => $importer, 'errorHelper' => $errorHelper] = swatchRowImporter('image');
+
+        $errorHelper->shouldReceive('addError')->once()->withArgs(fn (string $code, ?int $row, ?string $column): bool => $row === 1 && $column === 'swatch_value');
+        $errorHelper->shouldReceive('addRowToSkip')->with(1)->once();
+        $errorHelper->shouldReceive('isRowInvalid')->with(1)->andReturn(true);
+
+        expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en', 'swatch_value' => $swatchValue], 1))->toBeFalse();
+    })->with([
+        'another directory' => 'private/secrets.txt',
+        'traversal'         => 'attribute_option/../.env',
+        'bare filename'     => 'logo.png',
+    ]);
+
+    it('keeps a row whose image swatch sits inside the swatch directory', function (): void {
+        ['importer' => $importer, 'errorHelper' => $errorHelper] = swatchRowImporter('image');
+
+        $errorHelper->shouldReceive('addError')->never();
+
+        expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en', 'swatch_value' => 'attribute_option/5/a.png'], 1))->toBeTrue();
+    });
+
+    it('loads the swatch type once for several rows of the same attribute', function (): void {
+        ['importer' => $importer] = swatchRowImporter('color');
+
+        foreach ([1, 2, 3] as $row) {
+            expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en', 'swatch_value' => '#ff0000'], $row))->toBeTrue();
+        }
     });
 });
 

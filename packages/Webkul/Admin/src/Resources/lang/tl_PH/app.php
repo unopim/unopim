@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Ang halaga na ito ay ginagamit na.',
             'not-found'                => 'Ang kategorya na may kode ":code" ay hindi natagpuan',
             'unknown-fields'           => 'Hindi natagpuang field sa kategorya na may kode ":fields"',
+            'locale-specific-fields'   => 'Ang field ng kategorya na ":fields" ay para sa partikular na wika at dapat ipadala sa ilalim ng "locale_specific".',
+            'common-fields'            => 'Ang field ng kategorya na ":fields" ay hindi para sa partikular na wika at dapat ipadala sa ilalim ng "common".',
             'upload-success'           => 'Matagumpay na na-upload ang file ng kategorya.',
             'upload-failure'           => 'Hindi ma-upload ang file ng kategorya.',
             'create-failure'           => 'Hindi nagawa ang kategorya.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Lumaktaw sa pangunahing nilalaman',
+
             'side-rail' => [
                 'collapse' => 'Itago ang panel',
                 'expand'   => 'Ipakita ang panel',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Isara',
+
             'confirm' => [
                 'agree-btn'    => 'Sang-ayon',
                 'disagree-btn' => 'Hindi Sang-ayon',

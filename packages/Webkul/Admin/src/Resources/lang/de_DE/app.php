@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Dieser Wert ist bereits vergeben.',
             'not-found'                => 'Kategorie mit Code „:code“ konnte nicht gefunden werden',
             'unknown-fields'           => 'Kategoriefeld mit Code „:fields“ konnte nicht gefunden werden',
+            'locale-specific-fields'   => 'Das Kategoriefeld ":fields" ist sprachspezifisch und muss unter "locale_specific" gesendet werden.',
+            'common-fields'            => 'Das Kategoriefeld ":fields" ist nicht sprachspezifisch und muss unter "common" gesendet werden.',
             'upload-success'           => 'Kategoriedatei erfolgreich hochgeladen.',
             'upload-failure'           => 'Die Kategoriedatei konnte nicht hochgeladen werden.',
             'create-failure'           => 'Kategorie konnte nicht erstellt werden.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Zum Hauptinhalt springen',
+
             'side-rail' => [
                 'collapse' => 'Bereich einklappen',
                 'expand'   => 'Bereich ausklappen',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Schließen',
+
             'confirm' => [
                 'agree-btn'    => 'Zustimmen',
                 'disagree-btn' => 'Nicht zustimmen',

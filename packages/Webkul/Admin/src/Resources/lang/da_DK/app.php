@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Denne værdi er allerede optaget.',
             'not-found'                => 'Kategori med kode ":code" kunne ikke findes',
             'unknown-fields'           => 'Kategori-felt med kode ":fields" kunne ikke findes',
+            'locale-specific-fields'   => 'Kategorifeltet ":fields" er sprogspecifikt og skal sendes under "locale_specific".',
+            'common-fields'            => 'Kategorifeltet ":fields" er ikke sprogspecifikt og skal sendes under "common".',
             'upload-success'           => 'Kategorifil uploadet succesfuldt.',
             'upload-failure'           => 'Kategorifilen kunne ikke uploades.',
             'create-failure'           => 'Kategorien kunne ikke oprettes.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Spring til hovedindhold',
+
             'side-rail' => [
                 'collapse' => 'Skjul panel',
                 'expand'   => 'Vis panel',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Luk',
+
             'confirm' => [
                 'agree-btn'    => 'Enig',
                 'disagree-btn' => 'Uenig',

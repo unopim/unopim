@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'この値は既に使用されています。',
             'not-found'                => 'コード ":code" のカテゴリが見つかりませんでした',
             'unknown-fields'           => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
+            'locale-specific-fields'   => 'カテゴリフィールド ":fields" はロケール固有のため、"locale_specific" で送信する必要があります。',
+            'common-fields'            => 'カテゴリフィールド ":fields" はロケール固有ではないため、"common" で送信する必要があります。',
             'upload-success'           => 'カテゴリ ファイルが正常にアップロードされました。',
             'upload-failure'           => 'カテゴリファイルをアップロードできませんでした。',
             'create-failure'           => 'カテゴリーを作成できませんでした。',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'メインコンテンツへ移動',
+
             'side-rail' => [
                 'collapse' => 'パネルを折りたたむ',
                 'expand'   => 'パネルを展開する',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '閉じる',
+
             'confirm' => [
                 'agree-btn'    => '同意する',
                 'disagree-btn' => '同意しない',

@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Detta värde är redan i användning.',
             'not-found'                => 'Kategori med kod ":code" hittades inte',
             'unknown-fields'           => 'Okänt fält för kategori med kod ":fields"',
+            'locale-specific-fields'   => 'Kategorifältet ":fields" är språkspecifikt och måste skickas under "locale_specific".',
+            'common-fields'            => 'Kategorifältet ":fields" är inte språkspecifikt och måste skickas under "common".',
             'upload-success'           => 'Kategori fil uppladdad',
             'upload-failure'           => 'Kategorifilen kunde inte laddas upp.',
             'create-failure'           => 'Kategorin kunde inte skapas.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hoppa till huvudinnehåll',
+
             'side-rail' => [
                 'collapse' => 'Fäll ihop panelen',
                 'expand'   => 'Expandera panelen',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Stäng',
+
             'confirm' => [
                 'agree-btn'    => 'Håller med',
                 'disagree-btn' => 'Oenig',

@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
@@ -45,6 +47,13 @@ class Importer extends AbstractImporter
      * Current Batch Attribute Option codes
      */
     protected array $attributeOptionCodesInBatch = [];
+
+    /**
+     * Swatch type per attribute id, loaded once so the path rule never queries per row; an empty string means none is set.
+     *
+     * @var array<int, string>
+     */
+    protected array $swatchTypes = [];
 
     /**
      * Permanent entity columns
@@ -87,6 +96,14 @@ class Importer extends AbstractImporter
         parent::__construct($importBatchRepository);
 
         $this->initLocales();
+    }
+
+    /**
+     * Resolve the swatch type of an attribute once per import run.
+     */
+    protected function swatchTypeOf(int $attributeId): string
+    {
+        return $this->swatchTypes[$attributeId] ??= (string) resolve(AttributeRepository::class)->find($attributeId)?->swatch_type;
     }
 
     protected function initErrorMessages(): void
@@ -210,6 +227,7 @@ class Importer extends AbstractImporter
             'code'           => $codeRules,
             'attribute_code' => ['required', 'string'],
             'sort_order'     => ['nullable', 'integer'],
+            'swatch_value'   => ['nullable', new ConfinedSwatchPath(null, ($rowData['swatch_value'] ?? '') === '' ? '' : $this->swatchTypeOf($attributeId))],
         ]);
 
         if ($validator->fails()) {

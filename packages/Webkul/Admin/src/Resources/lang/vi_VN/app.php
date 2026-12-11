@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Giá trị này đã được sử dụng.',
             'not-found'                => 'Không tìm thấy danh mục với mã ":code"',
             'unknown-fields'           => 'Không tìm thấy trường trong danh mục với mã ":fields"',
+            'locale-specific-fields'   => 'Trường danh mục ":fields" phụ thuộc ngôn ngữ và phải được gửi trong "locale_specific".',
+            'common-fields'            => 'Trường danh mục ":fields" không phụ thuộc ngôn ngữ và phải được gửi trong "common".',
             'upload-success'           => 'Tệp danh mục đã được tải lên thành công.',
             'upload-failure'           => 'Không thể tải lên tệp danh mục.',
             'create-failure'           => 'Không thể tạo danh mục.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Chuyển đến nội dung chính',
+
             'side-rail' => [
                 'collapse' => 'Thu gọn bảng',
                 'expand'   => 'Mở rộng bảng',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Đóng',
+
             'confirm' => [
                 'agree-btn'    => 'Đồng ý',
                 'disagree-btn' => 'Không đồng ý',

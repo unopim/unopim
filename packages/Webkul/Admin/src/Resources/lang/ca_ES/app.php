@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Aquest valor ja està en ús.',
             'not-found'                => 'No s\'ha pogut trobar la categoria amb codi ":code"',
             'unknown-fields'           => 'No s\'ha pogut trobar el camp de categoria amb codi ":fields"',
+            'locale-specific-fields'   => 'El camp de categoria ":fields" és específic de l\'idioma i s\'ha d\'enviar a "locale_specific".',
+            'common-fields'            => 'El camp de categoria ":fields" no és específic de l\'idioma i s\'ha d\'enviar a "common".',
             'upload-success'           => 'Fitxer de categoria carregat amb èxit.',
             'upload-failure'           => 'No s\'ha pogut penjar el fitxer de la categoria.',
             'create-failure'           => 'No es va poder crear la categoria.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Vés al contingut principal',
+
             'side-rail' => [
                 'collapse' => 'Replega el panell',
                 'expand'   => 'Desplega el panell',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Tanca',
+
             'confirm' => [
                 'agree-btn'    => 'Aceptar',
                 'disagree-btn' => 'Rechazar',

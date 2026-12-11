@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Nilai ini sudah diambil.',
             'not-found'                => 'Kategori dengan kode ":code" tidak dapat ditemukan',
             'unknown-fields'           => 'Bidang kategori dengan kode ":fields" tidak dapat ditemukan',
+            'locale-specific-fields'   => 'Kolom kategori ":fields" bersifat khusus bahasa dan harus dikirim di bawah "locale_specific".',
+            'common-fields'            => 'Kolom kategori ":fields" tidak bersifat khusus bahasa dan harus dikirim di bawah "common".',
             'upload-success'           => 'File kategori berhasil diunggah.',
             'upload-failure'           => 'File kategori tidak dapat diunggah.',
             'create-failure'           => 'Kategori gagal dibuat.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Lompat ke konten utama',
+
             'side-rail' => [
                 'collapse' => 'Ciutkan panel',
                 'expand'   => 'Bentangkan panel',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Tutup',
+
             'confirm' => [
                 'agree-btn'    => 'Setuju',
                 'disagree-btn' => 'Tidak setuju',

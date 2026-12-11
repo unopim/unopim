@@ -937,6 +937,8 @@ return [
             'unique-validation'        => '此值已經被使用。',
             'not-found'                => '未找到代碼為 ":code" 的類別',
             'unknown-fields'           => '未找到代碼為 ":fields" 的類別字段',
+            'locale-specific-fields'   => '分類欄位 ":fields" 依語言區分，必須在 "locale_specific" 下傳送。',
+            'common-fields'            => '分類欄位 ":fields" 不依語言區分，必須在 "common" 下傳送。',
             'upload-success'           => '類別檔案已成功上傳。',
             'upload-failure'           => '無法上傳分類檔案。',
             'create-failure'           => '無法創建類別。',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '跳至主要內容',
+
             'side-rail' => [
                 'collapse' => '收合面板',
                 'expand'   => '展開面板',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '關閉',
+
             'confirm' => [
                 'agree-btn'    => '同意',
                 'disagree-btn' => '不同意',

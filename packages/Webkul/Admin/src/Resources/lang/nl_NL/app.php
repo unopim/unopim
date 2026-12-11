@@ -938,6 +938,8 @@ return [
             'unique-validation'        => 'Deze waarde is al genomen.',
             'not-found'                => 'Categorie met code ":code" kon niet worden gevonden.',
             'unknown-fields'           => 'Categorieveld met code ":fields" kon niet worden gevonden.',
+            'locale-specific-fields'   => 'Het categorieveld ":fields" is taalspecifiek en moet onder "locale_specific" worden verzonden.',
+            'common-fields'            => 'Het categorieveld ":fields" is niet taalspecifiek en moet onder "common" worden verzonden.',
             'upload-success'           => 'Categoriebestand succesvol geüpload.',
             'upload-failure'           => 'Het categoriebestand kon niet worden geüpload.',
             'create-failure'           => 'Categorie kon niet worden aangemaakt.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Naar hoofdinhoud gaan',
+
             'side-rail' => [
                 'collapse' => 'Paneel inklappen',
                 'expand'   => 'Paneel uitklappen',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sluiten',
+
             'confirm' => [
                 'agree-btn'    => 'Akkoord',
                 'disagree-btn' => 'Annuleren',

@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'Tämä arvo on jo käytössä.',
             'not-found'                => 'Kategoria koodilla ":code" ei löytynyt',
             'unknown-fields'           => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
+            'locale-specific-fields'   => 'Kategoriakenttä ":fields" on kielikohtainen, ja se on lähetettävä kohdassa "locale_specific".',
+            'common-fields'            => 'Kategoriakenttä ":fields" ei ole kielikohtainen, ja se on lähetettävä kohdassa "common".',
             'upload-success'           => 'Kategoriatiedosto ladattu onnistuneesti.',
             'upload-failure'           => 'Luokan tiedostoa ei voitu ladata.',
             'create-failure'           => 'Kategoriaa ei voitu luoda.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Siirry pääsisältöön',
+
             'side-rail' => [
                 'collapse' => 'Kutista paneeli',
                 'expand'   => 'Laajenna paneeli',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sulje',
+
             'confirm' => [
                 'agree-btn'    => 'Hyväksy',
                 'disagree-btn' => 'Epäile',

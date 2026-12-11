@@ -938,6 +938,8 @@ return [
             'unique-validation'        => '이 값은 이미 사용 중입니다.',
             'not-found'                => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
             'unknown-fields'           => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
+            'locale-specific-fields'   => '카테고리 필드 ":fields"은(는) 로케일별 필드이므로 "locale_specific" 아래에 보내야 합니다.',
+            'common-fields'            => '카테고리 필드 ":fields"은(는) 로케일별 필드가 아니므로 "common" 아래에 보내야 합니다.',
             'upload-success'           => '카테고리 파일이 성공적으로 업로드되었습니다.',
             'upload-failure'           => '카테고리 파일을 업로드할 수 없습니다.',
             'create-failure'           => '카테고리를 만들 수 없습니다.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '본문으로 건너뛰기',
+
             'side-rail' => [
                 'collapse' => '패널 접기',
                 'expand'   => '패널 펼치기',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '닫기',
+
             'confirm' => [
                 'agree-btn'    => '동의',
                 'disagree-btn' => '취소',

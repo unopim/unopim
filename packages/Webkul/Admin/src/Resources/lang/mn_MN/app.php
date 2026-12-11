@@ -938,6 +938,8 @@ return [
             'unique-validation'        => 'Энэ утгыг аль хэдийн авсан байна.',
             'not-found'                => '":code" кодтой ангилал олдсонгүй',
             'unknown-fields'           => '":fields" кодтой ангиллын талбар олдсонгүй',
+            'locale-specific-fields'   => 'Ангиллын талбар ":fields" нь хэлнээс хамааралтай тул "locale_specific" дотор илгээх ёстой.',
+            'common-fields'            => 'Ангиллын талбар ":fields" нь хэлнээс хамааралгүй тул "common" дотор илгээх ёстой.',
             'upload-success'           => 'Ангилалын файлыг амжилттай байршуулсан.',
             'upload-failure'           => 'Ангиллын файлыг байршуулж чадсангүй.',
             'create-failure'           => 'Ангилалыг үүсгэж чадаагүй.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Үндсэн агуулга руу шилжих',
+
             'side-rail' => [
                 'collapse' => 'Самбарыг хумих',
                 'expand'   => 'Самбарыг дэлгэх',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Хаах',
+
             'confirm' => [
                 'agree-btn'    => 'Зөвшөөрөх',
                 'disagree-btn' => 'Маргалдах',

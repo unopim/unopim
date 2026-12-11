@@ -937,6 +937,8 @@ return [
             'unique-validation'        => 'هذه القيمة مأخوذة بالفعل.',
             'not-found'                => 'لم يتم العثور على عائلة السمات برمز ":code"',
             'unknown-fields'           => 'لم يتم العثور على حقل الفئة برمز ":fields"',
+            'locale-specific-fields'   => 'حقل الفئة ":fields" خاص باللغة ويجب إرساله ضمن "locale_specific".',
+            'common-fields'            => 'حقل الفئة ":fields" ليس خاصًا باللغة ويجب إرساله ضمن "common".',
             'upload-success'           => 'تم تحميل ملف الفئة بنجاح.',
             'upload-failure'           => 'تعذر رفع ملف الفئة.',
             'create-failure'           => 'تعذر إنشاء الفئة.',
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'انتقل إلى المحتوى الرئيسي',
+
             'side-rail' => [
                 'collapse' => 'طي اللوحة',
                 'expand'   => 'توسيع اللوحة',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'إغلاق',
+
             'confirm' => [
                 'agree-btn'    => 'يوافق',
                 'disagree-btn' => 'تعارض',

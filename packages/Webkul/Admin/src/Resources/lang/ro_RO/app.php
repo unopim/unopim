@@ -938,6 +938,8 @@ return [
             'unique-validation'        => 'Această valoare este deja utilizată.',
             'not-found'                => 'Categorie cu codul ":code" nu a fost găsită',
             'unknown-fields'           => 'Câmp necunoscut pentru categoria cu codul ":fields"',
+            'locale-specific-fields'   => 'Câmpul de categorie ":fields" este specific limbii și trebuie trimis în "locale_specific".',
+            'common-fields'            => 'Câmpul de categorie ":fields" nu este specific limbii și trebuie trimis în "common".',
             'upload-success'           => 'Fișierul categoriei a fost încărcat cu succes.',
             'upload-failure'           => 'Fișierul categoriei nu a putut fi încărcat.',
             'create-failure'           => 'Categoria nu a putut fi creată.',
@@ -2676,6 +2678,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Salt la conținutul principal',
+
             'side-rail' => [
                 'collapse' => 'Restrânge panoul',
                 'expand'   => 'Extinde panoul',
@@ -2850,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Închide',
+
             'confirm' => [
                 'agree-btn'    => 'Sunt de acord',
                 'disagree-btn' => 'Nu sunt de acord',
