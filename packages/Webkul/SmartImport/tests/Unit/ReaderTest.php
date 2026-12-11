@@ -566,3 +566,53 @@ it('reads the styles and sheet list of a workbook once for all its sheets', func
 
     expect($formats->reads)->toBe(1);
 });
+
+it('refuses a workbook keeping a sheet outside xl/worksheets, where the geometry scan never looks', function (string $part, string $target): void {
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->renameName('xl/worksheets/sheet1.xml', $part);
+    $zip->addFromString('xl/_rels/workbook.xml.rels', str_replace('worksheets/sheet1.xml', $target, (string) $zip->getFromName('xl/_rels/workbook.xml.rels')));
+    $zip->close();
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class);
+})->with([
+    'beside the worksheets' => ['xl/custom/s.xml', 'custom/s.xml'],
+    'below the worksheets'  => ['xl/worksheets/sub/s.xml', 'worksheets/sub/s.xml'],
+]);
+
+it('skips a merged range that is not a range', function (): void {
+    $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
+        $book->getActiveSheet()->fromArray([['style', 'size'], ['Shirt', 'S'], [null, 'M']]);
+        $book->getActiveSheet()->mergeCells('A2:A3');
+    });
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('xl/worksheets/sheet1.xml', str_replace('ref="A2:A3"', 'ref="@@:B3"', (string) $zip->getFromName('xl/worksheets/sheet1.xml')));
+    $zip->close();
+
+    expect(array_column(smartImportValues($path), 'style'))->toBe(['Shirt', null]);
+});
+
+it('keeps the leading zeros and percentages of an old workbook', function (): void {
+    $path = ($this->workbook)('Xls', function (Spreadsheet $workbook): void {
+        $sheet = $workbook->getActiveSheet()->fromArray([['sku', 'recycled'], [123, 0.5]]);
+
+        $sheet->getStyle('A2')->getNumberFormat()->setFormatCode('00000');
+        $sheet->getStyle('B2')->getNumberFormat()->setFormatCode('0%');
+    });
+
+    expect(smartImportValues($path))->toBe([['sku' => '00123', 'recycled' => '50']]);
+});
+
+it('tells which number formats change what a number means', function (string $code, ?string $rule): void {
+    expect(CellFormats::rule($code))->toBe($rule);
+})->with([
+    'zeros'       => ['00000', '00000'],
+    'one zero'    => ['0', null],
+    'too many'    => [str_repeat('0', 5000), null],
+    'percent'     => ['0.00%', CellFormats::PERCENT],
+    'general'     => ['General', null],
+]);

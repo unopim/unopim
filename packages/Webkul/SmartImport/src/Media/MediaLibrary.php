@@ -58,12 +58,13 @@ class MediaLibrary
 
         Storage::disk('public')->put("{$run->media_path}/{$path}", $contents);
 
-        $files = $this->files($run);
-        $files[] = ['name' => $name, 'path' => $path, 'row' => $row];
+        $this->files($run);
 
-        $this->files[$run->id] = $files;
+        $this->files[$run->id][] = $file = ['name' => $name, 'path' => $path, 'row' => $row];
 
-        unset($this->index[$run->id]);
+        if (isset($this->index[$run->id])) {
+            $this->indexFile($this->index[$run->id], array_key_last($this->files[$run->id]), $file);
+        }
 
         return $path;
     }
@@ -159,20 +160,31 @@ class MediaLibrary
         $index = [];
 
         foreach ($files as $number => $file) {
-            $key = $this->key($file['name']);
-            $keys = [$this->key($file['path']), $key, $this->key(basename($key)), $this->key(pathinfo($key, PATHINFO_FILENAME))];
-
-            for ($rest = $key; str_contains($rest, '/');) {
-                $rest = explode('/', $rest, 2)[1];
-                $keys[] = $rest;
-            }
-
-            foreach (array_unique($keys) as $entry) {
-                $index[$entry][] = $number;
-            }
+            $this->indexFile($index, $number, $file);
         }
 
         return $index;
+    }
+
+    /**
+     * Add one file to an index under every way it can be referred to.
+     *
+     * @param  array<string, list<int>>  $index
+     * @param  array{name: string, path: string, row: int|null}  $file
+     */
+    protected function indexFile(array &$index, int $number, array $file): void
+    {
+        $key = $this->key($file['name']);
+        $keys = [$this->key($file['path']), $key, $this->key(basename($key)), $this->key(pathinfo($key, PATHINFO_FILENAME))];
+
+        for ($rest = $key; str_contains($rest, '/');) {
+            $rest = explode('/', $rest, 2)[1];
+            $keys[] = $rest;
+        }
+
+        foreach (array_unique($keys) as $entry) {
+            $index[$entry][] = $number;
+        }
     }
 
     protected function key(string $name): string

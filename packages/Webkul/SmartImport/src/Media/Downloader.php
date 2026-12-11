@@ -185,7 +185,7 @@ class Downloader
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => (int) config('smart_import.limits.media_seconds'),
             CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; UnoPim)',
-            CURLOPT_WRITEFUNCTION  => function ($curl, string $chunk) use (&$contents, $limit): int {
+            CURLOPT_WRITEFUNCTION  => function (CurlHandle $curl, string $chunk) use (&$contents, $limit): int {
                 $contents .= $chunk;
 
                 return strlen($contents) > $limit ? 0 : strlen($chunk);

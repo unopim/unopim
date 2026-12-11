@@ -99,6 +99,9 @@ it('refuses recipes with unknown operations or invalid options', function (array
     'missing option'      => [['steps' => [['name' => 'split', 'column' => 'a']]]],
     'target without from' => [['targets' => [['to' => 'sku']]]],
     'newer version'       => [['version' => 99]],
+    'empty list mark'     => [['targets' => [['from' => 'a', 'to' => 'b', 'transforms' => [['name' => 'list', 'separator' => '|', 'before' => '']]]]]],
+    'empty pair items'    => [['steps' => [['name' => 'extract_pairs', 'column' => 'a', 'labels' => ['x'], 'items' => '', 'between' => '=']]]],
+    'empty pair between'  => [['steps' => [['name' => 'extract_pairs', 'column' => 'a', 'labels' => ['x'], 'items' => ',', 'between' => '']]]],
 ]);
 
 it('reads numbers in any notation', function (string $value, array $options, string $expected): void {

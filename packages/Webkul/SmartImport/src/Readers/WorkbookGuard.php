@@ -17,6 +17,11 @@ class WorkbookGuard extends Excel
      */
     protected const int MERGED_RANGE_CARRY = 10;
 
+    /**
+     * The only place the geometry scan looks for sheets.
+     */
+    protected const string SHEET_PART = '#^xl/worksheets/[^/]+\.xml$#i';
+
     public function __construct() {}
 
     /**
@@ -84,6 +89,7 @@ class WorkbookGuard extends Excel
     /**
      * Whether the workbook lists no more sheets than a reader may open, each kept in a part of its own. A
      * reader goes through the part of every sheet it lists, so sheets sharing one would multiply that work.
+     * A sheet kept outside xl/worksheets/ is refused too, as the geometry scan never reads it.
      */
     protected function hasOwnParts(ZipArchive $zip): bool
     {
@@ -91,7 +97,8 @@ class WorkbookGuard extends Excel
 
         return $sheets !== null
             && count($sheets) <= (int) config('smart_import.limits.sheets')
-            && count(array_unique(array_column($sheets, 'part'))) === count($sheets);
+            && count(array_unique(array_column($sheets, 'part'))) === count($sheets)
+            && array_filter(array_column($sheets, 'part'), fn (string $part): bool => ! preg_match(self::SHEET_PART, $part)) === [];
     }
 
     /**

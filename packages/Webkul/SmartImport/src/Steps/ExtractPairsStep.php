@@ -16,8 +16,8 @@ class ExtractPairsStep implements RowStep
             'column'   => ['required', 'string'],
             'labels'   => ['required', 'list'],
             'labels.*' => ['string'],
-            'items'    => ['sometimes', 'string', 'max:5'],
-            'between'  => ['sometimes', 'string', 'max:5'],
+            'items'    => ['sometimes', 'filled', 'string', 'max:5'],
+            'between'  => ['sometimes', 'filled', 'string', 'max:5'],
             'names'    => ['sometimes', 'array'],
             'names.*'  => ['string'],
         ];

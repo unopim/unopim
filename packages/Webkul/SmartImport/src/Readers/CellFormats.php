@@ -15,6 +15,18 @@ class CellFormats
     public const int MAX_ZEROS = 32;
 
     /**
+     * The zero padding or percent mark a number format code stands for, or null when it changes nothing.
+     */
+    public static function rule(string $code): ?string
+    {
+        if (preg_match('/^0{2,'.self::MAX_ZEROS.'}$/', $code)) {
+            return $code;
+        }
+
+        return preg_match('/^[#0.,]+%$/', $code) ? self::PERCENT : null;
+    }
+
+    /**
      * @var array<string, array{styles: array<int, string>, entries: array<string, string>}>
      */
     protected array $parts = [];
@@ -111,10 +123,8 @@ class CellFormats
         foreach ($xml->xpath('//*[local-name()="cellXfs"]/*[local-name()="xf"]') ?: [] as $index => $style) {
             $code = $codes[(int) $style['numFmtId']] ?? '';
 
-            if (preg_match('/^0{2,'.self::MAX_ZEROS.'}$/', $code)) {
-                $styles[$index] = $code;
-            } elseif (preg_match('/^[#0.,]+%$/', $code)) {
-                $styles[$index] = self::PERCENT;
+            if (($rule = self::rule($code)) !== null) {
+                $styles[$index] = $rule;
             }
         }
 

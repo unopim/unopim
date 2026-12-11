@@ -18,6 +18,8 @@ class AiCompleter implements RecipeCompleter
 {
     protected const int SAMPLE_LENGTH = 80;
 
+    protected const int HEADER_LENGTH = 120;
+
     public function __construct(
         protected Targets $targets,
         protected NameSource $names,
@@ -60,7 +62,7 @@ class AiCompleter implements RecipeCompleter
         $limit = max(0, (int) config('smart_import.ai.samples', 3));
         $fields = array_map(fn (array $target): array => ['id' => $target['id'], 'label' => $target['label']], $this->targets->all($family));
         $headers = array_map(fn (ColumnProfile $profile): array => [
-            'column'  => $profile->column,
+            'column'  => mb_substr($profile->column, 0, self::HEADER_LENGTH),
             ...$limit > 0 ? ['samples' => array_map(fn (string $sample): string => mb_substr($sample, 0, self::SAMPLE_LENGTH), array_slice($profile->samples, 0, $limit))] : [],
         ], $columns);
 

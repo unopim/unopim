@@ -15,7 +15,7 @@ class ListTransform implements CellTransform
     {
         return [
             'separator' => ['required', 'string', 'max:5'],
-            'before'    => ['sometimes', 'string', 'max:5'],
+            'before'    => ['sometimes', 'filled', 'string', 'max:5'],
         ];
     }
 

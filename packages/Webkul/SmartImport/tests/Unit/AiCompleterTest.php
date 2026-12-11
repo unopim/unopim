@@ -142,6 +142,15 @@ it('sends headers and only the configured samples', function (int $samples, int 
     'three samples' => [3, 3],
 ]);
 
+it('cuts a header that is too long before sending it', function () {
+    aiAnswers('{}', $prompts);
+
+    aiRun($this->owner->id, 'SKU,'.str_repeat('x', 300)."\nA-1,Drill\n");
+
+    expect($prompts)->toHaveCount(1)
+        ->and($prompts[0])->toContain(str_repeat('x', 120))->not->toContain(str_repeat('x', 121));
+});
+
 it('asks nothing when every column is mapped', function () {
     MagicAI::shouldReceive('useDefault')->never();
 

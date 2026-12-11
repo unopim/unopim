@@ -41,6 +41,21 @@ trait NormalisesCells
     }
 
     /**
+     * A number as its format shows it: percentages as the percent figure, zero-padded formats padded to their zeros.
+     *
+     * @param  string  $rule  A rule from CellFormats::rule()
+     * @param  string|null  $text  The number as already normalised
+     */
+    protected function applyFormat(int|float $value, string $rule, ?string $text): ?string
+    {
+        if ($rule === CellFormats::PERCENT) {
+            return $this->normaliseNumber(round($value * 100, 8))[0];
+        }
+
+        return str_pad((string) $text, min(strlen($rule), CellFormats::MAX_ZEROS), '0', STR_PAD_LEFT);
+    }
+
+    /**
      * @return array{0: string, 1: string|null}
      */
     protected function normaliseNumber(int|float $value): array

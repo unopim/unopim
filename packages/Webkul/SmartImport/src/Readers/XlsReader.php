@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Readers;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Exception as PhpSpreadsheetException;
 use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Reader\Xls;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -245,7 +246,11 @@ class XlsReader implements TableReader
         $merges = [];
 
         foreach ($worksheet->getMergeCells() as $range) {
-            [[$column, $from], [, $to]] = Coordinate::rangeBoundaries($range);
+            try {
+                [[$column, $from], [, $to]] = Coordinate::rangeBoundaries($range);
+            } catch (PhpSpreadsheetException) {
+                continue;
+            }
 
             if ($to > $from) {
                 $merges[(int) $from][Coordinate::stringFromColumnIndex($column)] = (int) $to;
@@ -275,10 +280,14 @@ class XlsReader implements TableReader
             $value = Date::excelToDateTimeObject($value);
         }
 
-        return $this->normaliseValue(
+        [$text, $problem] = $this->normaliseValue(
             is_object($value) && ! $value instanceof \DateTimeInterface ? (string) $value : $value,
             $cell->getDataType() === DataType::TYPE_ERROR,
             $isFormula,
         );
+
+        $rule = is_int($value) || is_float($value) ? CellFormats::rule($cell->getStyle()->getNumberFormat()->getFormatCode()) : null;
+
+        return $rule === null ? [$text, $problem] : [$this->applyFormat($value, $rule, $text), $problem];
     }
 }

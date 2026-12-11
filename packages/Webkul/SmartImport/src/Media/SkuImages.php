@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Media;
 
 use Illuminate\Support\Collection;
+use Webkul\Attribute\Contracts\Attribute;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -82,14 +83,14 @@ class SkuImages
         $row->save();
     }
 
-    protected function attribute(Recipe $recipe, SmartImportRow $row): mixed
+    protected function attribute(Recipe $recipe, SmartImportRow $row): ?Attribute
     {
         $family = $row->value('attribute_family') ?? $recipe->defaults['family'] ?? '';
         $mapped = array_column($recipe->targets, 'to');
 
         return array_find(
             $this->catalog->attributes($family),
-            fn ($attribute): bool => $attribute->type !== 'file' && in_array($attribute->type, $this->catalog->mediaTypes(), true) && in_array($attribute->code, $mapped, true),
+            fn (Attribute $attribute): bool => $attribute->type !== 'file' && in_array($attribute->type, $this->catalog->mediaTypes(), true) && in_array($attribute->code, $mapped, true),
         ) ?? $this->catalog->mediaAttribute($family);
     }
 

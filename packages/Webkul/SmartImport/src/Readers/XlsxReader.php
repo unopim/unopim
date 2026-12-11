@@ -11,6 +11,7 @@ use OpenSpout\Reader\XLSX\Options;
 use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Reader\XLSX\Sheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Exception as PhpSpreadsheetException;
 use Webkul\SmartImport\Contracts\TableReader;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
 
@@ -211,7 +212,11 @@ class XlsxReader implements TableReader
         $merges = [];
 
         foreach ($ranges as $range) {
-            [[$column, $from], [, $to]] = Coordinate::rangeBoundaries($range);
+            try {
+                [[$column, $from], [, $to]] = Coordinate::rangeBoundaries($range);
+            } catch (PhpSpreadsheetException) {
+                continue;
+            }
 
             if ($to > $from && $column <= $maxColumns) {
                 $merges[(int) $from][(int) $column - 1] = (int) $to;
@@ -252,9 +257,7 @@ class XlsxReader implements TableReader
             }
 
             if (isset($formats[$index]) && (is_int($value) || is_float($value))) {
-                $values[$index] = $formats[$index] === CellFormats::PERCENT
-                    ? $this->normaliseNumber(round($value * 100, 8))[0]
-                    : str_pad((string) $values[$index], min(strlen($formats[$index]), CellFormats::MAX_ZEROS), '0', STR_PAD_LEFT);
+                $values[$index] = $this->applyFormat($value, $formats[$index], $values[$index]);
             }
 
             if ($problem !== null) {
