@@ -238,6 +238,8 @@ return [
                 'email'                   => 'E-post',
                 'password'                => 'Lösenord',
                 'password-max-bytes'      => ':attribute får inte vara längre än :max byte (vissa tecken tar mer än en byte).',
+                'show-password'           => 'Visa lösenord',
+                'hide-password'           => 'Dölj lösenord',
                 'title'                   => 'Skapa Administratör',
                 'seed-sample-data'        => 'Installera exempelprodukter och demodata',
                 'seeding-sample-data'     => 'Skapar exempelprodukter och demodata, detta kan ta några minuter...',

@@ -238,6 +238,8 @@ return [
                 'email'                   => 'E-mail',
                 'password'                => 'Lozinka',
                 'password-max-bytes'      => 'Polje :attribute ne smije biti dulje od :max bajtova (neki znakovi zauzimaju više od jednog bajta).',
+                'show-password'           => 'Prikaži lozinku',
+                'hide-password'           => 'Sakrij lozinku',
                 'title'                   => 'Kreiraj Administratora',
                 'seed-sample-data'        => 'Instaliraj ogledne proizvode i demo podatke',
                 'seeding-sample-data'     => 'Stvaranje oglednih proizvoda i demo podataka, ovo može potrajati nekoliko minuta...',

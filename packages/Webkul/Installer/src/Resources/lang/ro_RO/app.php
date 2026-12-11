@@ -238,6 +238,8 @@ return [
                 'email'                   => 'Email',
                 'password'                => 'Parolă',
                 'password-max-bytes'      => 'Câmpul :attribute nu poate depăși :max octeți (unele caractere ocupă mai mulți octeți).',
+                'show-password'           => 'Afișează parola',
+                'hide-password'           => 'Ascunde parola',
                 'title'                   => 'Creare Administrator',
                 'seed-sample-data'        => 'Instalează produse de eșantion și date demo',
                 'seeding-sample-data'     => 'Se inserează produse de eșantion și date demo, această operațiune poate dura câteva minute...',

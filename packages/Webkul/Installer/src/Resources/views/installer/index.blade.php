@@ -716,8 +716,9 @@
                                                         type="password"
                                                         name="password"
                                                         rules="required|min:{{ config('admin.auth.password_min', 8) }}|max_bytes:72|no_surrounding_space"
-                                                        :value="old('password')"
                                                         :label="trans('installer::app.installer.index.create-administrator.password')"
+                                                        autocomplete="new-password"
+                                                        reveal
                                                     />
 
                                                     <x-installer::form.control-group.error control-name="password" />
@@ -733,8 +734,9 @@
                                                         type="password"
                                                         name="confirm_password"
                                                         rules="required|confirmed:@password"
-                                                        :value="old('confirm_password')"
                                                         :label="trans('installer::app.installer.index.create-administrator.confirm-password')"
+                                                        autocomplete="new-password"
+                                                        reveal
                                                     />
 
                                                     <x-installer::form.control-group.error control-name="confirm_password" />
@@ -1126,6 +1128,8 @@
                             envConfigData: {},
 
                             installStage: '',
+
+                            showPassword: false,
 
                             seedSampleData: false,
 

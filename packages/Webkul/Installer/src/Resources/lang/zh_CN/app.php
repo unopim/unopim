@@ -238,6 +238,8 @@ return [
                 'email'                   => '电子邮件',
                 'password'                => '密码',
                 'password-max-bytes'      => ':attribute 不能超过 :max 字节(部分字符占用多个字节)。',
+                'show-password'           => '显示密码',
+                'hide-password'           => '隐藏密码',
                 'title'                   => '创建管理员',
                 'seed-sample-data'        => '安装示例产品和演示数据',
                 'seeding-sample-data'     => '正在生成示例产品和演示数据，这可能需要几分钟...',

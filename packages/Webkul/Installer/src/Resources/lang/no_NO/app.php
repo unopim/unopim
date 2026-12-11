@@ -238,6 +238,8 @@ return [
                 'email'                   => 'E-post',
                 'password'                => 'Passord',
                 'password-max-bytes'      => ':attribute kan ikke være lengre enn :max byte (noen tegn bruker mer enn én byte).',
+                'show-password'           => 'Vis passord',
+                'hide-password'           => 'Skjul passord',
                 'title'                   => 'Opprett Administrator',
                 'seed-sample-data'        => 'Installer demoprodukter og demodata',
                 'seeding-sample-data'     => 'Laster demoprodukter og demodata, dette kan ta noen minutter...',

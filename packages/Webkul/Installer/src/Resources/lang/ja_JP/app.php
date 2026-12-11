@@ -238,6 +238,8 @@ return [
                 'email'                   => '電子メール',
                 'password'                => 'パスワード',
                 'password-max-bytes'      => ':attribute は :max バイト以内で入力してください(一部の文字は複数バイトを使用します)。',
+                'show-password'           => 'パスワードを表示',
+                'hide-password'           => 'パスワードを非表示',
                 'title'                   => '管理者の作成',
                 'seed-sample-data'        => 'サンプル商品とデモデータをインストール',
                 'seeding-sample-data'     => 'サンプル商品とデモデータを生成しています。数分かかる場合があります…',

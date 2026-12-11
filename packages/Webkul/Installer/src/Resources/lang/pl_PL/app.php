@@ -238,6 +238,8 @@ return [
                 'email'                   => 'E-mail',
                 'password'                => 'Hasło',
                 'password-max-bytes'      => 'Pole :attribute nie może być dłuższe niż :max bajtów (niektóre znaki zajmują więcej niż jeden bajt).',
+                'show-password'           => 'Pokaż hasło',
+                'hide-password'           => 'Ukryj hasło',
                 'title'                   => 'Utwórz Administratora',
                 'seed-sample-data'        => 'Zainstaluj przykładowe produkty i dane demonstracyjne',
                 'seeding-sample-data'     => 'Ładowanie przykładowych produktów i danych demonstracyjnych, może to potrwać kilka minut...',

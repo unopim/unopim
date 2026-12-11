@@ -238,6 +238,8 @@ return [
                 'email'                   => 'Email',
                 'password'                => 'Password',
                 'password-max-bytes'      => 'Ang :attribute ay hindi dapat lumampas sa :max bytes (may mga karakter na gumagamit ng higit sa isang byte).',
+                'show-password'           => 'Ipakita ang password',
+                'hide-password'           => 'Itago ang password',
                 'title'                   => 'Lumikha ng Tagapangasiwa',
                 'seed-sample-data'        => 'I-install ang sample na produkto at demo data',
                 'seeding-sample-data'     => 'Naglalagay ng sample na produkto at demo data, maaaring tumagal ito ng ilang minuto...',

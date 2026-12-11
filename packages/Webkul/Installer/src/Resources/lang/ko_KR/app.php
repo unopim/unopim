@@ -238,6 +238,8 @@ return [
                 'email'                   => '이메일',
                 'password'                => '비밀번호',
                 'password-max-bytes'      => ':attribute은(는) :max바이트를 초과할 수 없습니다(일부 문자는 둘 이상의 바이트를 사용합니다).',
+                'show-password'           => '비밀번호 표시',
+                'hide-password'           => '비밀번호 숨기기',
                 'title'                   => '관리자 생성',
                 'seed-sample-data'        => '샘플 제품 및 데모 데이터 설치',
                 'seeding-sample-data'     => '샘플 제품 및 데모 데이터를 생성 중입니다. 몇 분 정도 걸릴 수 있습니다...',

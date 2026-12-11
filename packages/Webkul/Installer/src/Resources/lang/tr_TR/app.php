@@ -238,6 +238,8 @@ return [
                 'email'                   => 'E-posta',
                 'password'                => 'Şifre',
                 'password-max-bytes'      => ':attribute en fazla :max bayt olabilir (bazı karakterler birden fazla bayt kullanır).',
+                'show-password'           => 'Parolayı göster',
+                'hide-password'           => 'Parolayı gizle',
                 'title'                   => 'Yönetici Oluştur',
                 'seed-sample-data'        => 'Örnek ürünleri ve demo verileri kur',
                 'seeding-sample-data'     => 'Örnek ürünler ve demo veriler oluşturuluyor, bu işlem birkaç dakika sürebilir...',
