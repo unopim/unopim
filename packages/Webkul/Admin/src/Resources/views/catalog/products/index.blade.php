@@ -98,15 +98,9 @@
                                         </x-admin::form.control-group.label>
 
                                         @php
-                                            $supportedTypes  = config('product_types');
-
                                             $types = [];
 
-                                            foreach($supportedTypes as $id => $type) {
-                                                if ($type['internal'] ?? false) {
-                                                    continue;
-                                                }
-
+                                            foreach (\Webkul\Product\Helpers\ProductType::getCreatableTypes() as $id => $type) {
                                                 $types[] = [
                                                     'id'               => $id,
                                                     'label'            => trans($type['name']),
