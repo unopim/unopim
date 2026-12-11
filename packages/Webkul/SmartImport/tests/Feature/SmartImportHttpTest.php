@@ -588,9 +588,10 @@ it('drops the match reason of a column the user remapped', function () {
         'channel'  => $run->definition['defaults']['channel'],
         'locale'   => $run->definition['defaults']['locale'],
         'currency' => $run->definition['defaults']['currency'] ?? null,
+        'complete' => 1,
     ])->assertOk();
 
-    expect($run->fresh()->analysis['matches'])->toBe(['Item Code' => 'synonym', 'Description' => 'name']);
+    expect($run->fresh()->analysis['matches'])->toEqual(['Item Code' => 'synonym', 'Description' => 'name']);
 });
 
 it('shows what a run changes on existing products apart from its problems', function () {

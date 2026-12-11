@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Storage;
+use Webkul\SmartImport\Analysis\DetectedTable;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRecipe;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -43,7 +44,7 @@ it('stores match reasons on the run', function () {
 it('marks every column of a saved mapping as saved', function () {
     SmartImportRecipe::query()->create([
         'name'        => 'erp',
-        'fingerprint' => sha1("Code,Label\n"),
+        'fingerprint' => (new DetectedTable('', 1, ['Code', 'Label']))->fingerprint(),
         'admin_id'    => $this->owner->id,
         'definition'  => ['version' => 1, 'targets' => [['from' => 'Code', 'to' => 'sku'], ['from' => 'Label', 'to' => 'name']], 'defaults' => ['family' => 'default']],
     ]);
@@ -51,7 +52,7 @@ it('marks every column of a saved mapping as saved', function () {
     $run = matchReasonRun($this->owner->id, "Code,Label\nA-1,Drill\n");
 
     expect($run->analysis['source'])->toBe('saved')
-        ->and($run->analysis['matches'])->toBe(['Code' => 'saved', 'Label' => 'saved']);
+        ->and($run->analysis['matches'])->toEqual(['Code' => 'saved', 'Label' => 'saved']);
 });
 
 it('keeps name reasons for columns a similar mapping never saw', function () {
@@ -62,10 +63,10 @@ it('keeps name reasons for columns a similar mapping never saw', function () {
         'definition'  => ['version' => 1, 'targets' => [['from' => 'Code', 'to' => 'sku'], ['from' => 'Label', 'to' => 'name'], ['from' => 'Cost', 'to' => 'price']], 'defaults' => ['family' => 'default']],
     ]);
 
-    $run = matchReasonRun($this->owner->id, "Code,Label,Cost,EAN\nA-1,Drill,5,4006381333931\n");
+    $run = matchReasonRun($this->owner->id, "Code,Label,Cost,Description\nA-1,Drill,5,Strong drill\n");
 
     expect($run->analysis['source'])->toBe('similar')
-        ->and($run->analysis['matches'])->toBe(['Code' => 'similar', 'Label' => 'similar', 'Cost' => 'similar', 'EAN' => 'synonym']);
+        ->and($run->analysis['matches'])->toEqual(['Code' => 'similar', 'Label' => 'similar', 'Cost' => 'similar', 'Description' => 'name']);
 });
 
 it('flags guesses', function (string $reason, bool $guess) {

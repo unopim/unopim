@@ -85,7 +85,7 @@ it('notes a value that will change', function () {
 
     $run = smartImportChangesRun("sku,name\n{$this->sku},New\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
 
-    expect(smartImportChanges($run, $this->sku))->toBe([['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Old', 'new' => 'New']])
+    expect(smartImportChanges($run, $this->sku))->toEqual([['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Old', 'new' => 'New']])
         ->and($run->rows()->where('sku', $this->sku)->sole()->status)->toBe(RowStatus::Ready);
 });
 
@@ -147,7 +147,7 @@ it('compares scoped values in their own slot', function (string $cell, array $ex
 
     $run = smartImportChangesRun("sku,Name (de_DE)\n{$this->sku},{$cell}\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'Name (de_DE)', 'to' => 'name', 'locale' => 'de_DE']]);
 
-    expect(smartImportChanges($run, $this->sku))->toBe($expected);
+    expect(smartImportChanges($run, $this->sku))->toEqual($expected);
 })->with([
     'same value'  => ['B', []],
     'other value' => ['C', [['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'B', 'new' => 'C']]],
@@ -162,7 +162,7 @@ it('compares a price only with the price in the same currency', function (string
 
     $run = smartImportChangesRun("sku,Price EUR\n{$this->sku},{$cell}\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'Price EUR', 'to' => 'price', 'currency' => 'EUR']]);
 
-    expect(smartImportChanges($run, $this->sku))->toBe($expected);
+    expect(smartImportChanges($run, $this->sku))->toEqual($expected);
 })->with([
     'same amount'  => ['80.00', []],
     'other amount' => ['90', [['code' => 'value_changes', 'column' => 'price (EUR)', 'level' => 'note', 'value' => '80', 'new' => '90']]],

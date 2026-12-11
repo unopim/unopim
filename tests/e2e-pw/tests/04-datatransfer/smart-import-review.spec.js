@@ -45,7 +45,7 @@ test.describe('Smart Import review', () => {
 
       await expect(adminPage.getByRole('cell', { name: 'Name', exact: true }).first()).toBeVisible();
 
-      await adminPage.getByText(/^Products \(\d+\)$/).first().click();
+      await adminPage.getByRole('link', { name: /^Products \(\d+\)$/ }).click();
 
       await expect(adminPage.getByText(sku, { exact: true })).toBeVisible({ timeout: 30000 });
       const change = new RegExp(`Name( \\([^)]*\\))?: Old Bottle ${uid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} → Steel Bottle`);
