@@ -16,11 +16,9 @@ class OdsReader extends XlsReader
     protected const string CONTENT = 'content.xml';
 
     /**
-     * Bytes, and tags and attributes together, a sheet takes for each cell it may hold, with room for its styles.
+     * Bytes a sheet takes for each cell it may hold, with room for its styles.
      */
     protected const int BYTES_PER_CELL = 256;
-
-    protected const int TAGS_PER_CELL = 16;
 
     /**
      * The other parts the library reads whole.
@@ -59,7 +57,7 @@ class OdsReader extends XlsReader
             throw_if($zip->statName(self::CONTENT) === false, UnreadableFileException::corrupt());
 
             throw_unless(
-                XmlPart::fits($zip, self::CONTENT, $cells * self::BYTES_PER_CELL, $cells * self::TAGS_PER_CELL),
+                XmlPart::fits($zip, self::CONTENT, $cells * self::BYTES_PER_CELL, (int) config('smart_import.limits.xml_tags')),
                 UnreadableFileException::tooMuchData(),
             );
 
@@ -78,7 +76,7 @@ class OdsReader extends XlsReader
 
     /**
      * What the library would keep in memory, in cells: every child of a row stating a value type, as often as
-     * it and its row repeat, whatever the child is called; every column a sheet declares, as often as it
+     * it and its row repeat, whatever the child is called, and every other child of a row once; every column a sheet declares, as often as it
      * repeats; and every merged cell and named range. More sheets than a file may hold count as too many
      * cells. Counting ends once there are more than the given number.
      */
@@ -110,8 +108,8 @@ class OdsReader extends XlsReader
                     $cells += --$sheets < 0 ? $most + 1 : 0;
                 } elseif ($xml->localName === 'table-column') {
                     $cells += max(1, (int) $this->attribute($xml, 'number-columns-repeated'));
-                } elseif ($rowDepth !== null && $xml->depth === $rowDepth + 1 && $this->attribute($xml, 'value-type') !== null) {
-                    $cells += $rowRepeats * max(1, (int) $this->attribute($xml, 'number-columns-repeated'));
+                } elseif ($rowDepth !== null && $xml->depth === $rowDepth + 1) {
+                    $cells += $this->attribute($xml, 'value-type') === null ? 1 : $rowRepeats * max(1, (int) $this->attribute($xml, 'number-columns-repeated'));
                 } elseif (in_array($xml->localName, self::NAMED, true) || $this->attribute($xml, 'number-rows-spanned') !== null || $this->attribute($xml, 'number-columns-spanned') !== null) {
                     $cells++;
                 }

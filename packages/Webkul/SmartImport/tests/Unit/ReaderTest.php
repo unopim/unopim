@@ -406,6 +406,19 @@ it('counts the attributes of a workbook part against what a parser may build', f
     expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class);
 });
 
+it('charges every element of an OpenDocument sheet to what a parser may build, cell or not', function (): void {
+    config(['smart_import.limits.xml_tags' => 2000]);
+
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $zip->addFromString('content.xml', str_replace('</office:spreadsheet>', str_repeat('<x a=""/>', 5000).'</office:spreadsheet>', (string) $zip->getFromName('content.xml')));
+    $zip->close();
+
+    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+});
+
 it('refuses a workbook listing more sheets than a reader may open', function (string $type): void {
     config(['smart_import.limits.sheets' => 2]);
 
