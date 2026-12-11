@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Importation arrêtée après la validation avec :count erreurs. Aucune ligne n\'a été importée.',
         'trailing-rows-ignored' => 'Les lignes à partir de la ligne :row n\'ont aucune valeur dans les colonnes :columns et ont été ignorées.',
         'module-disabled'       => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
+        'migrate'               => [
+            'nothing-pending' => 'Aucun fichier suivi ne reste sur le disque public.',
+            'pending-heading' => 'Fichiers encore présents sur le disque public (relancez avec --move pour les migrer) :',
+            'moved'           => ':count fichier(s) déplacé(s) vers le disque privé.',
+            'failed-heading'  => ':count fichier(s) n\'ont pas pu être déplacés et sont restés sur le disque public :',
+        ],
     ],
 ];

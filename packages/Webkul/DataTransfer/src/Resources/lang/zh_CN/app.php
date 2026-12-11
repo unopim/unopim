@@ -324,5 +324,11 @@ return [
         'stopped'               => '验证发现 :count 个错误，导入已停止。未导入任何行。',
         'trailing-rows-ignored' => '从第 :row 行开始的行在 :columns 列中均没有值，已被忽略。',
         'module-disabled'       => ':type 作业类型属于已关闭的平台模块，因此无法运行。',
+        'migrate'               => [
+            'nothing-pending' => '公共磁盘上已没有被跟踪的文件。',
+            'pending-heading' => '仍在公共磁盘上的文件（使用 --move 重新运行以迁移它们）：',
+            'moved'           => '已将 :count 个文件移动到私有磁盘。',
+            'failed-heading'  => '无法移动 :count 个文件，它们仍保留在公共磁盘上：',
+        ],
     ],
 ];

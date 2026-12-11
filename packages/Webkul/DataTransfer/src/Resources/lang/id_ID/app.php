@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Impor dihentikan setelah validasi dengan :count kesalahan. Tidak ada baris yang diimpor.',
         'trailing-rows-ignored' => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
         'module-disabled'       => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
+        'migrate'               => [
+            'nothing-pending' => 'Tidak ada lagi berkas terlacak yang tersisa di disk publik.',
+            'pending-heading' => 'Berkas yang masih ada di disk publik (jalankan ulang dengan --move untuk memindahkannya):',
+            'moved'           => ':count berkas dipindahkan ke disk privat.',
+            'failed-heading'  => ':count berkas tidak dapat dipindahkan dan tetap berada di disk publik:',
+        ],
     ],
 ];

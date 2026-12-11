@@ -324,5 +324,11 @@ return [
         'stopped'               => 'Importen ble stoppet etter validering med :count feil. Ingen rader ble importert.',
         'trailing-rows-ignored' => 'Rader fra rad :row og utover har ingen verdi i kolonnene :columns og ble ignorert.',
         'module-disabled'       => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
+        'migrate'               => [
+            'nothing-pending' => 'Det er ingen sporede filer igjen på den offentlige disken.',
+            'pending-heading' => 'Filer som fortsatt ligger på den offentlige disken (kjør på nytt med --move for å flytte dem):',
+            'moved'           => ':count fil(er) flyttet til den private disken.',
+            'failed-heading'  => ':count fil(er) kunne ikke flyttes og ble liggende på den offentlige disken:',
+        ],
     ],
 ];
