@@ -75,10 +75,7 @@ class FindSimilarProducts implements PimTool
                 $sourceProduct = null;
 
                 if (! empty($sku)) {
-                    $sourceProduct = DB::table('products')
-                        ->select('id', 'sku', 'type', 'values', 'attribute_family_id')
-                        ->where('sku', $sku)
-                        ->first();
+                    $sourceProduct = $this->productRepository->findRowBySku($sku);
 
                     if (! $sourceProduct) {
                         return json_encode([

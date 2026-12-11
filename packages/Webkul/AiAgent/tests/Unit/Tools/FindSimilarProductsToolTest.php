@@ -1,10 +1,14 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Laravel\Ai\Embeddings;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Tools\FindSimilarProducts;
+use Webkul\AiAgent\Chat\Tools\GetProductDetails;
+use Webkul\AiAgent\Chat\Tools\ListAttributes;
+use Webkul\AiAgent\Chat\Tools\VerifyProduct;
 use Webkul\AiAgent\Jobs\IndexProductEmbeddingsJob;
 use Webkul\AiAgent\Services\EmbeddingSimilarityService;
 use Webkul\AiAgent\Services\VectorStore\ProductEmbeddingDocumentBuilder;
@@ -13,6 +17,7 @@ use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Enums\EmbeddingRejection;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
 use Webkul\User\Models\Admin;
 
 function similarChatContext(MagicAIPlatform $platform): ChatContext
@@ -163,6 +168,66 @@ it('suggests close skus regardless of letter case', function () {
 
     expect($result['did_you_mean'])->toBe(['qorvel-lumen-pendant']);
 });
+
+it('finds the source product when the sku is given in a different letter case', function (): void {
+    $source = Product::factory()->simple()->create(['sku' => 'Qorvel-T-Shirt']);
+
+    Product::factory()->simple()->create(['sku' => 'qorvel-t-shirt-blue', 'attribute_family_id' => $source->attribute_family_id]);
+
+    $result = runFindSimilar(similarPlatform('anthropic'), ['sku' => 'qorvel-t-shirt']);
+
+    expect($result)->not->toHaveKey('error')
+        ->and($result['scoped_to_same_family'])->toBeTrue()
+        ->and(array_column($result['products'], 'sku'))->toContain('qorvel-t-shirt-blue')
+        ->and(array_column($result['products'], 'sku'))->not->toContain('Qorvel-T-Shirt');
+});
+
+it('suggests the candidates instead of guessing when skus differ only by letter case', function (): void {
+    if (DB::getDriverName() !== 'pgsql') {
+        $this->markTestSkipped('Only PostgreSQL can store SKUs that differ only by letter case.');
+    }
+
+    Product::factory()->simple()->create(['sku' => 'Qorvel-T-Shirt']);
+    Product::factory()->simple()->create(['sku' => 'QORVEL-T-SHIRT']);
+
+    $result = runFindSimilar(similarPlatform('anthropic'), ['sku' => 'qorvel-t-shirt']);
+
+    expect($result)->toHaveKey('error')
+        ->and($result['did_you_mean'])->toEqualCanonicalizing(['Qorvel-T-Shirt', 'QORVEL-T-SHIRT']);
+});
+
+it('prefers the exact sku over one in another letter case', function (): void {
+    if (DB::getDriverName() !== 'pgsql') {
+        $this->markTestSkipped('Only PostgreSQL can store SKUs that differ only by letter case.');
+    }
+
+    Product::factory()->simple()->create(['sku' => 'QORVEL-T-SHIRT']);
+    $exact = Product::factory()->simple()->create(['sku' => 'qorvel-t-shirt']);
+
+    expect(resolve(ProductRepository::class)->findRowBySku('qorvel-t-shirt')->id)->toBe($exact->id);
+});
+
+it('treats like wildcards in a sku literally', function (): void {
+    Product::factory()->simple()->create(['sku' => 'qorvelXshirt']);
+
+    expect(resolve(ProductRepository::class)->findRowBySku('qorvel_shirt'))->toBeNull();
+});
+
+it('resolves a sku in a different letter case in the product tools', function (string $tool): void {
+    $product = Product::factory()->simple()->create(['sku' => 'Qorvel-T-Shirt']);
+
+    $result = json_decode((string) resolve($tool)->register(similarChatContext(similarPlatform('anthropic')))->handle(new Request(['sku' => 'qorvel-t-shirt'])), true);
+
+    expect($result)->not->toHaveKey('error');
+
+    if ($tool === ListAttributes::class) {
+        expect($result['family_code'])->toBe($product->attribute_family->code);
+    }
+})->with([
+    'product details' => [GetProductDetails::class],
+    'verify product'  => [VerifyProduct::class],
+    'list attributes' => [ListAttributes::class],
+]);
 
 it('ranks by keyword overlap and explains why when no platform can produce embeddings', function () {
     Embeddings::fake();

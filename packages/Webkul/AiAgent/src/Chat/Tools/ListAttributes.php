@@ -9,14 +9,26 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
+use Webkul\Product\Repositories\ProductRepository;
 
 class ListAttributes implements PimTool
 {
+    public function __construct(
+        protected ProductRepository $productRepository,
+    ) {}
+
     public function register(ChatContext $context): Tool
     {
-        return new class($context) extends ContextualTool
+        return new class($context, $this->productRepository) extends ContextualTool
         {
             use ChecksPermission;
+
+            public function __construct(
+                ChatContext $context,
+                protected ProductRepository $productRepository,
+            ) {
+                parent::__construct($context);
+            }
 
             public function name(): string
             {
@@ -66,9 +78,7 @@ class ListAttributes implements PimTool
                         return $denied;
                     }
 
-                    $familyId = DB::table('products')
-                        ->where('sku', $sku)
-                        ->value('attribute_family_id');
+                    $familyId = $this->productRepository->findRowBySku($sku)?->attribute_family_id;
                 }
 
                 if (! $familyId && $this->context->hasProductContext() && $this->context->hasPermission('catalog.products')) {
