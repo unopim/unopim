@@ -173,7 +173,11 @@ class Catalog
      */
     public function unit(Attribute $attribute): ?string
     {
-        return $this->units[$attribute->id] ??= $this->measurements->getByAttributeId($attribute->id)?->unit_code;
+        if (! array_key_exists($attribute->id, $this->units)) {
+            $this->units[$attribute->id] = $this->measurements->getByAttributeId($attribute->id)?->unit_code;
+        }
+
+        return $this->units[$attribute->id];
     }
 
     /**
