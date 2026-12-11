@@ -1,5 +1,7 @@
 <?php
 
+use Webkul\Attribute\Models\Attribute;
+
 dataset('select option entities', [
     'attributes',
     'category_fields',
@@ -158,4 +160,55 @@ it('allows the datagrid column picker to an admin who can view products', functi
 
     $this->getJson(route('admin.datagrid.available_columns', ['entityName' => 'attributes', 'source' => 'product']))
         ->assertOk();
+});
+
+it('rejects a filter column the entity does not have', function (): void {
+    $this->loginAsAdmin();
+
+    $this->getJson(route('admin.vue_js_select.select.options', [
+        'entityName' => 'attributes',
+        'filters'    => [['column' => 'nope', 'operator' => '=', 'value' => 'x']],
+    ]))->assertUnprocessable()->assertJsonValidationErrors('filters.0.column');
+});
+
+it('rejects an identifier column the entity does not have', function (): void {
+    $this->loginAsAdmin();
+
+    $this->getJson(route('admin.vue_js_select.select.options', [
+        'entityName'  => 'locale',
+        'identifiers' => ['columnName' => 'nope', 'values' => ['en_US']],
+    ]))->assertUnprocessable()->assertJsonValidationErrors('identifiers.columnName');
+});
+
+it('rejects a filter value that does not match the column type', function (string $operator, mixed $value): void {
+    $this->loginAsAdmin();
+
+    $this->getJson(route('admin.vue_js_select.select.options', [
+        'entityName' => 'attributes',
+        'filters'    => [['column' => 'id', 'operator' => $operator, 'value' => $value]],
+    ]))->assertUnprocessable()->assertJsonValidationErrors('filters.0.value');
+})->with([
+    'equality' => ['=', 'abc'],
+    'IN'       => ['IN', ['1', 'abc']],
+    'like'     => ['like', '%1%'],
+]);
+
+it('rejects identifier values that do not match the column type', function (): void {
+    $this->loginAsAdmin();
+
+    $this->getJson(route('admin.vue_js_select.select.options', [
+        'entityName'  => 'channel',
+        'identifiers' => ['columnName' => 'id', 'values' => ['abc']],
+    ]))->assertUnprocessable()->assertJsonValidationErrors('identifiers.values');
+});
+
+it('still filters on a numeric column with a numeric value', function (): void {
+    $this->loginAsAdmin();
+
+    $sku = Attribute::query()->where('code', 'sku')->value('id');
+
+    $this->getJson(route('admin.vue_js_select.select.options', [
+        'entityName' => 'attributes',
+        'filters'    => [['column' => 'id', 'operator' => 'IN', 'value' => [(string) $sku]]],
+    ]))->assertOk()->assertJsonPath('options.0.code', 'sku');
 });
