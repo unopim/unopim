@@ -38,4 +38,43 @@ abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
     {
         return $options['search_table_path'] ?? DB::getTablePrefix().'products.values';
     }
+
+    /**
+     * Build the SQL expression of an attribute value as a variant inherits it: its own value, else its parent's, else its grandparent's.
+     */
+    protected function attributeValueExpression(array $attributePath, array $options = []): string
+    {
+        $grammar = DB::rawQueryGrammar();
+
+        if (isset($options['search_table_path'])) {
+            return $grammar->jsonExtract($options['search_table_path'], ...$attributePath);
+        }
+
+        $this->joinProductAncestors();
+
+        return $grammar->coalesce(array_map(
+            fn (string $table): string => $grammar->jsonExtract(DB::getTablePrefix().$table.'.values', ...$attributePath),
+            ['products', 'parent_products', 'grandparent_products'],
+        ));
+    }
+
+    /**
+     * Join the parent and grandparent products once, so a variant can be matched by the values it inherits.
+     */
+    protected function joinProductAncestors(): void
+    {
+        $this->joinProductAs('parent_products', 'products.parent_id');
+        $this->joinProductAs('grandparent_products', 'parent_products.parent_id');
+    }
+
+    private function joinProductAs(string $alias, string $childColumn): void
+    {
+        $isJoined = collect($this->queryBuilder->joins ?? [])->contains(
+            fn (object $join): bool => is_string($join->table) && str_ends_with($join->table, ' as '.$alias),
+        );
+
+        if (! $isJoined) {
+            $this->queryBuilder->leftJoin('products as '.$alias, $childColumn, '=', $alias.'.id');
+        }
+    }
 }

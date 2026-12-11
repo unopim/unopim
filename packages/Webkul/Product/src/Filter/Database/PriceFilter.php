@@ -49,7 +49,7 @@ class PriceFilter extends AbstractDatabaseAttributeFilter
 
         $grammar = DB::rawQueryGrammar();
 
-        $searchPath = $grammar->jsonExtract($this->getSearchTablePath($options), ...$attributePath);
+        $searchPath = $this->attributeValueExpression($attributePath, $options);
 
         match ($operator) {
             FilterOperators::IN => $this->queryBuilder->whereRaw(
