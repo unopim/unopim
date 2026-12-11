@@ -91,8 +91,14 @@ it('denies writing AI agent settings through the generic configuration route', f
     ]);
 });
 
-it('allows writing AI agent settings with the AI agent settings permission', function () {
-    $this->loginWithPermissions(permissions: ['dashboard', 'configuration', 'ai-agent', 'ai-agent.general']);
+it('allows writing AI agent settings with the AI agent settings permission', function (): void {
+    $this->loginWithPermissions(permissions: [
+        'dashboard',
+        'configuration',
+        'ai-agent',
+        'ai-agent.general',
+        'ai-agent.general.agentic-pim',
+    ]);
 
     $this->post(route('admin.configuration.store', ['slug' => 'general', 'slug2' => 'magic_ai']), [
         'general' => ['magic_ai' => ['agentic_pim' => ['custom_instructions' => 'Allowed install rule']]],

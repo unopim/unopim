@@ -200,3 +200,25 @@ function aiAgentToolContext(array $permissions): ChatContext
         user: Admin::factory()->create(['role_id' => $role->id]),
     );
 }
+
+/**
+ * Copy an AI agent chat context into one admin message of a conversation, keeping its admin.
+ */
+function aiAgentToolTurn(ChatContext $context, string $message, ?string $requestId, string $conversationId = 'tool-turn-conversation'): ChatContext
+{
+    return new ChatContext(
+        message: $message,
+        history: $context->history,
+        productId: $context->productId,
+        productSku: $context->productSku,
+        productName: $context->productName,
+        locale: $context->locale,
+        channel: $context->channel,
+        platform: $context->platform,
+        model: $context->model,
+        currentPage: $context->currentPage,
+        user: $context->user,
+        conversationId: $conversationId,
+        requestId: $requestId,
+    );
+}

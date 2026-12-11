@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Str;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Tools\AssignCategories;
@@ -59,8 +60,7 @@ it('denies a multi-sku delete_products to a user who may delete but not mass del
     $skus = twoProductSkus();
 
     $result = runMultiProductTool(DeleteProducts::class, aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.delete']), [
-        'skus'      => $skus,
-        'confirmed' => true,
+        'skus' => $skus,
     ]);
 
     expect($result['error'] ?? '')->toContain('catalog.products.mass_delete')
@@ -70,10 +70,11 @@ it('denies a multi-sku delete_products to a user who may delete but not mass del
 it('lets a user who may mass delete products delete several skus', function (): void {
     $skus = twoProductSkus();
 
-    runMultiProductTool(DeleteProducts::class, aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.delete', 'catalog.products.mass_delete']), [
-        'skus'      => $skus,
-        'confirmed' => true,
-    ]);
+    $context = aiAgentToolContext(['catalog', 'catalog.products', 'catalog.products.delete', 'catalog.products.mass_delete']);
+
+    runMultiProductTool(DeleteProducts::class, aiAgentToolTurn($context, 'Delete these two products', (string) Str::uuid()), ['skus' => $skus]);
+
+    runMultiProductTool(DeleteProducts::class, aiAgentToolTurn($context, 'Yes, proceed', (string) Str::uuid()), ['skus' => $skus]);
 
     expect(Product::whereIn('sku', explode(',', $skus))->count())->toBe(0);
 });
