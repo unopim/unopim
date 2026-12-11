@@ -124,23 +124,19 @@ it('reports a provider failure and still completes the analysis', function () {
     Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'provider down');
 });
 
-it('sends headers and only the configured samples', function () {
-    $csv = "SKU,Teile-Bez.\nA-1,Bohrer1\nA-2,Bohrer2\nA-3,Bohrer3\nA-4,Bohrer4\nA-5,Bohrer5\n";
+it('sends headers and only the configured samples', function (int $samples, int $expected) {
+    config(['smart_import.ai.samples' => $samples]);
+    aiAnswers('{}', $prompts);
 
-    config(['smart_import.ai.samples' => 0]);
-    aiAnswers('{}', $none);
-    aiRun($this->owner->id, $csv);
+    aiRun($this->owner->id, "SKU,Teile-Bez.\nA-1,Bohrer1\nA-2,Bohrer2\nA-3,Bohrer3\nA-4,Bohrer4\nA-5,Bohrer5\n");
 
-    expect($none)->toHaveCount(1)
-        ->and($none[0])->toContain('Teile-Bez.')->not->toContain('Bohrer')->not->toContain('A-1');
-
-    Mockery::close();
-    config(['smart_import.ai.samples' => 3]);
-    aiAnswers('{}', $some);
-    aiRun($this->owner->id, $csv);
-
-    expect(substr_count($some[0], 'Bohrer'))->toBe(3)->and($some[0])->not->toContain('A-1');
-});
+    expect($prompts)->toHaveCount(1)
+        ->and($prompts[0])->toContain('Teile-Bez.')->not->toContain('A-1')
+        ->and(substr_count($prompts[0], 'Bohrer'))->toBe($expected);
+})->with([
+    'no samples'    => [0, 0],
+    'three samples' => [3, 3],
+]);
 
 it('asks nothing when every column is mapped', function () {
     MagicAI::shouldReceive('useDefault')->never();
