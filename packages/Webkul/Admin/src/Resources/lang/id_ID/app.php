@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Produk diperbarui dengan sukses',
             'unique-validation'               => 'Nilai ini sudah diambil.',
             'invalid-type'                    => 'Jenis produk dengan nilai ":type" tidak dapat ditemukan',
+            'not-found'                       => 'Produk tidak ditemukan',
             'product-not-found'               => 'Produk dengan SKU ":sku" tidak dapat ditemukan',
             'parent-not-found'                => 'Orang tua dengan sku ":sku" tidak dapat ditemukan',
             'upload-success'                  => 'File produk berhasil diunggah.',

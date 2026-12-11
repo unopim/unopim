@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Produkt opdateret med succes',
             'unique-validation'               => 'Denne værdi er allerede taget.',
             'invalid-type'                    => 'Produkttypen med værdien ":type" kunne ikke findes',
+            'not-found'                       => 'Produktet blev ikke fundet',
             'product-not-found'               => 'Produkt med SKU ":sku" kunne ikke findes',
             'parent-not-found'                => 'Forælder med SKU ":sku" kunne ikke findes',
             'upload-success'                  => 'Produktfil uploadet med succes.',

@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Proizvod uspješno ažuriran',
             'unique-validation'               => 'Ova vrijednost je već zauzeta.',
             'invalid-type'                    => 'Vrsta proizvoda s vrijednošću ":type" nije pronađena',
+            'not-found'                       => 'Proizvod nije pronađen',
             'product-not-found'               => 'Proizvod s SKU-om ":sku" nije pronađen',
             'parent-not-found'                => 'Roditelj s SKU-om ":sku" nije pronađen',
             'upload-success'                  => 'Datoteka proizvoda uspješno učitana.',

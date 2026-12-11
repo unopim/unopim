@@ -608,6 +608,7 @@ return [
             'update-success'                  => '제품이 성공적으로 업데이트되었습니다',
             'unique-validation'               => '이 값은 이미 사용 중입니다.',
             'invalid-type'                    => '":type" 제품 유형을 찾을 수 없습니다.',
+            'not-found'                       => '제품을 찾을 수 없습니다',
             'product-not-found'               => 'SKU ":sku"를 가진 제품을 찾을 수 없습니다.',
             'parent-not-found'                => 'SKU ":sku"를 가진 부모를 찾을 수 없습니다.',
             'upload-success'                  => '제품 파일이 성공적으로 업로드되었습니다.',

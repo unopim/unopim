@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Tuote päivitettiin onnistuneesti',
             'unique-validation'               => 'Tämä arvo on jo käytössä.',
             'invalid-type'                    => 'Tuotteen tyyppi ":type" ei löytynyt',
+            'not-found'                       => 'Tuotetta ei löytynyt',
             'product-not-found'               => 'Tuote SKU:lla ":sku" ei löytynyt',
             'parent-not-found'                => 'Vanhempaa SKU:lla ":sku" ei löytynyt',
             'upload-success'                  => 'Tuotetiedosto ladattiin onnistuneesti.',

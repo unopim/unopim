@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'उत्पाद को सफलतापूर्वक अपडेट किया गया',
             'unique-validation'               => 'यह मूल्य पहले से ही लिया गया है।',
             'invalid-type'                    => 'मूल्य के साथ उत्पाद प्रकार ":type" नहीं मिल सकता है',
+            'not-found'                       => 'उत्पाद नहीं मिला',
             'product-not-found'               => 'SKU के साथ उत्पाद ":sku" नहीं मिला',
             'parent-not-found'                => 'SKU के साथ जनक ":sku" नहीं मिला',
             'upload-success'                  => 'उत्पाद फ़ाइल सफलतापूर्वक अपलोड की गई।',

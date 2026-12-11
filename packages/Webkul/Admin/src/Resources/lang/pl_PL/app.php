@@ -608,6 +608,7 @@ return [
             'update-success'                  => 'Produkt został pomyślnie zaktualizowany',
             'unique-validation'               => 'Ta wartość jest już w użyciu.',
             'invalid-type'                    => 'Typ produktu ":type" nie został znaleziony',
+            'not-found'                       => 'Nie znaleziono produktu',
             'product-not-found'               => 'Produkt z SKU ":sku" nie został znaleziony',
             'parent-not-found'                => 'Rodzic z SKU ":sku" nie został znaleziony',
             'upload-success'                  => 'Plik produktu został pomyślnie przesłany.',

@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Продукт успішно оновлено',
             'unique-validation'               => 'Цей значення вже використовується.',
             'invalid-type'                    => 'Тип продукту ":type" не знайдено',
+            'not-found'                       => 'Продукт не знайдено',
             'product-not-found'               => 'Продукт із SKU ":sku" не знайдено',
             'parent-not-found'                => 'Продукт із SKU ":sku" не знайдено',
             'upload-success'                  => 'Файл продукту успішно завантажено.',

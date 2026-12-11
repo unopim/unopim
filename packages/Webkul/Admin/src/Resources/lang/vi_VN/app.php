@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Sản phẩm đã được cập nhật thành công',
             'unique-validation'               => 'Giá trị này đã được sử dụng.',
             'invalid-type'                    => 'Không tìm thấy loại ":type"',
+            'not-found'                       => 'Không tìm thấy sản phẩm',
             'product-not-found'               => 'Không tìm thấy sản phẩm với SKU ":sku"',
             'parent-not-found'                => 'Không tìm thấy sản phẩm cha với SKU ":sku"',
             'upload-success'                  => 'Tệp sản phẩm đã được tải lên thành công.',

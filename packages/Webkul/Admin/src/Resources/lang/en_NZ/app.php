@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Product updated successfully',
             'unique-validation'               => 'This value is already taken.',
             'invalid-type'                    => 'Product type with value ":type" could not be found',
+            'not-found'                       => 'Product not found',
             'product-not-found'               => 'Product with sku ":sku" could not be found',
             'parent-not-found'                => 'Parent with sku ":sku" could not be found',
             'upload-success'                  => 'Product file uploaded successfully.',

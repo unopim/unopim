@@ -607,6 +607,7 @@ return [
             'update-success'                  => '产品成功更新',
             'unique-validation'               => '此值已经采用。',
             'invalid-type'                    => '无法找到值为“:type”的产品类型',
+            'not-found'                       => '未找到产品',
             'product-not-found'               => '无法找到 SKU 为“:sku”的产品',
             'parent-not-found'                => '无法找到 SKU 为“:sku”的父级',
             'upload-success'                  => '产品文件成功上传。',

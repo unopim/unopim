@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Prodotto aggiornato con successo',
             'unique-validation'               => 'Questo valore è già in uso.',
             'invalid-type'                    => 'Tipo di prodotto ":type" non trovato',
+            'not-found'                       => 'Prodotto non trovato',
             'product-not-found'               => 'Prodotto con SKU ":sku" non trovato',
             'parent-not-found'                => 'Genitore con SKU ":sku" non trovato',
             'upload-success'                  => 'File prodotto caricato con successo.',

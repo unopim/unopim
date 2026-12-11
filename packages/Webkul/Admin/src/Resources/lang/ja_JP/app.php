@@ -607,6 +607,7 @@ return [
             'update-success'                  => '製品の更新に成功しました',
             'unique-validation'               => 'この値は既に使用されています。',
             'invalid-type'                    => '値「:type」の製品タイプが見つかりませんでした',
+            'not-found'                       => '製品が見つかりません',
             'product-not-found'               => 'SKU「:sku」の製品が見つかりませんでした',
             'parent-not-found'                => 'SKU「:sku」の親が見つかりませんでした',
             'upload-success'                  => '製品ファイルが正常にアップロードされました。',

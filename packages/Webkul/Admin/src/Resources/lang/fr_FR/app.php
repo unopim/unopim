@@ -607,6 +607,7 @@ return [
             'update-success'                  => 'Produit mis à jour avec succès',
             'unique-validation'               => 'Cette valeur est déjà prise.',
             'invalid-type'                    => 'Le type de produit avec la valeur ":type" est introuvable',
+            'not-found'                       => 'Produit introuvable',
             'product-not-found'               => 'Le produit avec le sku ":sku" est introuvable',
             'parent-not-found'                => 'Le produit parent avec le sku ":sku" est introuvable',
             'upload-success'                  => 'Fichier produit téléchargé avec succès.',
