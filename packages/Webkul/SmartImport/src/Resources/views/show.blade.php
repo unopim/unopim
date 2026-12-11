@@ -40,6 +40,7 @@
                     <a
                         href="{{ route('admin.smart_imports.file', $run->id) }}"
                         class="transparent-button"
+                        download
                     >
                         @lang('smart-import::app.actions.file')
                     </a>
@@ -49,6 +50,7 @@
                     <a
                         href="{{ route('admin.smart_imports.report', $run->id) }}"
                         class="transparent-button"
+                        download
                     >
                         @lang('smart-import::app.review.download')
                     </a>
