@@ -165,7 +165,9 @@ it('starts one import however often it is asked', function () {
     $run = smartImportRun($admin);
 
     $this->postJson(route('admin.smart_imports.import', $run->id))->assertOk();
-    $this->postJson(route('admin.smart_imports.import', $run->id))->assertStatus(409);
+    $this->postJson(route('admin.smart_imports.import', $run->id))
+        ->assertStatus(409)
+        ->assertExactJson(['message' => trans('smart-import::app.errors.busy')]);
 
     expect($run->fresh()->state)->toBe(RunState::Importing);
     Bus::assertDispatchedTimes(PublishRun::class, 1);
@@ -176,9 +178,40 @@ it('refuses to import a run with nothing ready', function () {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['totals' => ['rows' => 1, 'ready' => 0, 'problems' => []]]);
 
-    $this->postJson(route('admin.smart_imports.import', $run->id))->assertUnprocessable();
+    $this->postJson(route('admin.smart_imports.import', $run->id))
+        ->assertUnprocessable()
+        ->assertExactJson(['message' => trans('smart-import::app.errors.nothing-to-import')]);
 
     Bus::assertNotDispatched(PublishRun::class);
+});
+
+it('leaves the channel alone when the run can no longer change', function () {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create', 'settings.channels.edit']);
+    $channel = core()->getDefaultChannel();
+    $before = $channel->locales()->pluck('code')->all();
+    $run = smartImportRun($admin, ['state' => RunState::Importing, 'analysis' => ['detected' => ['locale' => 'el_GR'], 'sheets' => ['csv']]]);
+
+    $this->putJson(route('admin.smart_imports.scope', $run->id), ['kind' => 'locale', 'code' => 'el_GR'])
+        ->assertStatus(409)
+        ->assertExactJson(['message' => trans('smart-import::app.errors.busy')]);
+
+    expect($channel->fresh()->locales()->pluck('code')->all())->toBe($before);
+    Bus::assertNothingDispatched();
+});
+
+it('takes only a currency a channel has', function () {
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+    $run = smartImportRun($admin, ['state' => RunState::NeedsReview]);
+
+    $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns'  => ['sku'],
+        'matched'  => ['family' => 'default'],
+        'family'   => 'default',
+        'channel'  => 'default',
+        'locale'   => 'en_US',
+        'currency' => 'ZZZ',
+    ])->assertJsonValidationErrors(['currency']);
 });
 
 it('deletes a run with its file, but not while it imports', function () {

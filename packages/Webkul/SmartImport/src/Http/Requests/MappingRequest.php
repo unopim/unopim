@@ -49,7 +49,7 @@ class MappingRequest extends FormRequest
             'family'            => ['required', 'string', 'exists:attribute_families,code'],
             'channel'           => ['required', 'string'],
             'locale'            => ['required', 'string'],
-            'currency'          => ['nullable', 'string'],
+            'currency'          => ['nullable', 'string', Rule::in(array_merge([], ...array_values(array_column($channels, 'currencies'))))],
             'axes'              => ['nullable', 'string'],
             'fill_group'        => ['sometimes', 'boolean'],
             'create_attributes' => ['sometimes', 'boolean'],

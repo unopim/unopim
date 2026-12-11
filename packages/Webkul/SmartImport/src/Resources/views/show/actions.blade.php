@@ -51,7 +51,7 @@
                             .catch(({ response }) => {
                                 setErrors(response?.data?.errors ?? {});
 
-                                this.$emitter.emit('add-flash', { type: 'error', message: response?.data?.message });
+                                this.$emitter.emit('add-flash', { type: 'error', message: response?.data?.message ?? response?.data?.description });
                             })
                             .finally(() => this.isSending = false);
                     },

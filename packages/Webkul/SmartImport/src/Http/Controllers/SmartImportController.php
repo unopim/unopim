@@ -187,7 +187,7 @@ class SmartImportController extends Controller
             ]);
         }
 
-        abort_unless($run->isEditable(), 409, trans('smart-import::app.errors.busy'));
+        abort_unless($run->isEditable(), $this->refuse(409, 'smart-import::app.errors.busy'));
 
         if ($input['create_attributes'] || $input['create_indexes'] !== [] || (AttributeCreator::isAllowed() && $attributes->needsMedia($run, $input['family']))) {
             $input = [...$input, ...$attributes->create($run, $input)];
@@ -202,11 +202,14 @@ class SmartImportController extends Controller
     public function scope(ScopeRequest $request, int $id, ChannelScope $scope): JsonResponse
     {
         $run = $this->find($id);
+
+        abort_if($run->definition === null || ! $run->isEditable(), $this->refuse(409, 'smart-import::app.errors.busy'));
+
         $kind = (string) $request->validated('kind');
         $code = (string) $request->validated('code');
         $channel = (string) $run->definition['defaults']['channel'];
 
-        abort_unless(($scope->missing($run->analysis['detected'] ?? [], $channel)[$kind] ?? null) === $code, 422, trans('smart-import::app.errors.scope-not-needed'));
+        abort_unless(($scope->missing($run->analysis['detected'] ?? [], $channel)[$kind] ?? null) === $code, $this->refuse(422, 'smart-import::app.errors.scope-not-needed'));
 
         $scope->add($channel, $kind, $code, $request->boolean('replace'));
 
@@ -217,7 +220,7 @@ class SmartImportController extends Controller
     {
         $run = $this->find($id);
 
-        abort_if($run->definition === null || ! $run->isEditable(), 409, trans('smart-import::app.errors.busy'));
+        abort_if($run->definition === null || ! $run->isEditable(), $this->refuse(409, 'smart-import::app.errors.busy'));
 
         if ($request->boolean('create_options')) {
             $this->allow('catalog.attributes.edit');
@@ -254,8 +257,8 @@ class SmartImportController extends Controller
 
         $run = $this->find($id);
 
-        abort_unless(($run->totals['ready'] ?? 0) > 0, 422, trans('smart-import::app.errors.nothing-to-import'));
-        abort_unless($this->move($run, [RunState::Ready], RunState::Importing), 409, trans('smart-import::app.errors.busy'));
+        abort_unless(($run->totals['ready'] ?? 0) > 0, $this->refuse(422, 'smart-import::app.errors.nothing-to-import'));
+        abort_unless($this->move($run, [RunState::Ready], RunState::Importing), $this->refuse(409, 'smart-import::app.errors.busy'));
 
         $keeper->keep($run->refresh());
 
@@ -270,7 +273,7 @@ class SmartImportController extends Controller
 
         $run = $this->find($id);
 
-        abort_if($run->state === RunState::Importing, 409, trans('smart-import::app.errors.busy'));
+        abort_if($run->state === RunState::Importing, $this->refuse(409, 'smart-import::app.errors.busy'));
 
         if ($run->file_path) {
             Storage::disk('private')->delete($run->file_path);
@@ -299,6 +302,14 @@ class SmartImportController extends Controller
     protected function allow(string $permission): void
     {
         abort_unless(bouncer()->hasPermission($permission), 403, trans('admin::app.common.unauthorized'));
+    }
+
+    /**
+     * A refusal the screens can show: the exception handler answers aborts with a generic text instead.
+     */
+    protected function refuse(int $status, string $key): JsonResponse
+    {
+        return response()->json(['message' => trans($key)], $status);
     }
 
     /**
@@ -356,7 +367,7 @@ class SmartImportController extends Controller
     {
         $editable = array_filter(RunState::cases(), fn (RunState $state): bool => $state->isEditable());
 
-        abort_unless($run->file_path && $this->move($run, $editable, $to), 409, trans('smart-import::app.errors.busy'));
+        abort_unless($run->file_path && $this->move($run, $editable, $to), $this->refuse(409, 'smart-import::app.errors.busy'));
 
         $run->refresh()->update(['definition' => $definition]);
     }

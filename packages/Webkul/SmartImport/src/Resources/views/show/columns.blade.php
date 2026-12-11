@@ -273,7 +273,7 @@
                                 window.location.href = data.redirect_url;
                             })
                             .catch(({ response }) => {
-                                this.$emitter.emit('add-flash', { type: 'error', message: response?.data?.message });
+                                this.$emitter.emit('add-flash', { type: 'error', message: response?.data?.message ?? response?.data?.description });
 
                                 this.isSending = false;
                             });
