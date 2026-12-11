@@ -53,11 +53,13 @@ class CheckContext
     }
 
     /**
-     * A note may name the value the row brings in place of the one it reports.
+     * A note may carry details of its own, such as the value the row brings and the scope it lands in.
+     *
+     * @param  array<string, string|null>  $details
      */
-    public function note(SmartImportRow $row, string $code, ?string $column = null, ?string $value = null, ?string $new = null): void
+    public function note(SmartImportRow $row, string $code, ?string $column = null, ?string $value = null, array $details = []): void
     {
-        $this->report($row, self::NOTE, $code, $column, $value, $new);
+        $this->report($row, self::NOTE, $code, $column, $value, $details);
     }
 
     /**
@@ -78,10 +80,13 @@ class CheckContext
             ?? '';
     }
 
-    protected function report(SmartImportRow $row, string $level, string $code, ?string $column, ?string $value, ?string $new = null): void
+    /**
+     * @param  array<string, string|null>  $details
+     */
+    protected function report(SmartImportRow $row, string $level, string $code, ?string $column, ?string $value, array $details = []): void
     {
         $this->problems[$row->id][] = array_filter(
-            ['code' => $code, 'column' => $column, 'level' => $level, 'value' => $value, 'new' => $new],
+            ['code' => $code, 'column' => $column, 'level' => $level, 'value' => $value, ...$details],
             fn (mixed $entry): bool => $entry !== null,
         );
     }

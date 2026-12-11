@@ -1,11 +1,14 @@
 <?php
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\DataTransfer\Helpers\Import;
+use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\Product\Models\Product;
 use Webkul\SmartImport\Checks\ChangeCheck;
 use Webkul\SmartImport\Enums\RowStatus;
@@ -56,9 +59,11 @@ function smartImportInDefaultFamily(Attribute $attribute): void
     DB::table('attribute_group_mappings')->insert(['attribute_family_group_id' => $group, 'attribute_id' => $attribute->id, 'position' => 99]);
 }
 
-function smartImportChanges(SmartImportRun $run, string $sku): array
+function smartImportChanges(SmartImportRun $run, string $sku, bool $withScope = false): array
 {
-    return array_values(array_filter($run->rows()->where('sku', $sku)->sole()->problems, fn (array $problem): bool => $problem['code'] === 'value_changes'));
+    $changes = array_values(array_filter($run->rows()->where('sku', $sku)->sole()->problems, fn (array $problem): bool => $problem['code'] === 'value_changes'));
+
+    return $withScope ? $changes : array_map(fn (array $change): array => Arr::except($change, 'scope'), $changes);
 }
 
 beforeEach(function (): void {
@@ -78,10 +83,32 @@ it('notes a value that will change', function () {
     smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Old']]]]);
 
     $run = smartImportChangesRun("sku,name\n{$this->sku},New\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
-    $row = $run->rows()->where('sku', $this->sku)->sole();
 
-    expect($row->problems)->toContain(['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Old', 'new' => 'New'])
-        ->and($row->status)->toBe(RowStatus::Ready);
+    expect(smartImportChanges($run, $this->sku))->toBe([['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Old', 'new' => 'New']])
+        ->and($run->rows()->where('sku', $this->sku)->sole()->status)->toBe(RowStatus::Ready);
+});
+
+it('notes each scope of a field that changes', function () {
+    app(ChannelScope::class)->add('default', 'locale', 'de_DE');
+
+    smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'A'], 'de_DE' => ['name' => 'B']]]]);
+
+    $run = smartImportChangesRun("sku,Name EN,Name DE\n{$this->sku},X,Y\n", [
+        ['from' => 'sku', 'to' => 'sku'],
+        ['from' => 'Name EN', 'to' => 'name', 'locale' => 'en_US'],
+        ['from' => 'Name DE', 'to' => 'name', 'locale' => 'de_DE'],
+    ]);
+
+    $presenter = app(RunPresenter::class);
+    $labels = $presenter->labels($run);
+    $changes = collect(smartImportChanges($run, $this->sku, withScope: true))->keyBy('new');
+
+    expect($changes->keys()->sort()->values()->all())->toBe(['X', 'Y'])
+        ->and($changes['X']['value'])->toBe('A')
+        ->and($changes['Y']['value'])->toBe('B')
+        ->and($presenter->describe($changes['X'], $labels))->toContain('en_US')->toContain('A')->toContain('X')
+        ->and($presenter->describe($changes['Y'], $labels))->toContain('de_DE')->toContain('B')->toContain('Y')
+        ->and(array_column($presenter->changes($run), 'count', 'column'))->toBe(['name' => 1]);
 });
 
 it('ignores the same value written differently', function (string $type, mixed $stored, string $cell) {
@@ -140,22 +167,42 @@ it('compares a price only with the price in the same currency', function (string
     'other amount' => ['90', [['code' => 'value_changes', 'column' => 'price (EUR)', 'level' => 'note', 'value' => '80', 'new' => '90']]],
 ]);
 
-it('keeps the existing value for a blank cell', function () {
-    smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Old']]]]);
+it('keeps the existing value for a blank cell through the import', function () {
+    $blank = "{$this->sku}-BLANK";
+    $filled = "{$this->sku}-FILLED";
+    $name = fn (string $sku): ?string => Product::query()->where('sku', $sku)->sole()->values['channel_locale_specific']['default']['en_US']['name'] ?? null;
 
-    $run = smartImportChangesRun("sku,name\n{$this->sku},\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
+    smartImportExistingProduct($blank, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Old']]]]);
+    smartImportExistingProduct($filled, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Before']]]]);
 
-    expect(smartImportChanges($run, $this->sku))->toBe([])
-        ->and($run->rows()->where('sku', $this->sku)->sole()->status)->toBe(RowStatus::Ready);
+    $run = smartImportChangesRun("sku,name\n{$blank},\n{$filled},After\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
+
+    expect(smartImportChanges($run, $blank))->toBe([])
+        ->and($run->rows()->where('status', RowStatus::Ready->value)->count())->toBe(2);
 
     Bus::fake();
 
     $track = app(Publisher::class)->publish($run);
-    $lines = array_map(fn (string $line): array => str_getcsv($line, ';', '"', ''), array_filter(explode("\n", (string) Storage::disk('private')->get($track->file_path))));
-    $published = array_combine($lines[0], $lines[1]);
+    $lines = array_map(fn (string $line): array => str_getcsv($line, ';', '"', ''), array_values(array_filter(explode("\n", (string) Storage::disk('private')->get($track->file_path)))));
+    $published = collect(array_slice($lines, 1))->map(fn (array $line): array => array_combine($lines[0], $line))->keyBy('sku');
 
-    expect($published['name'] ?? '')->toBe('')
-        ->and(Product::query()->where('sku', $this->sku)->sole()->values['channel_locale_specific']['default']['en_US']['name'])->toBe('Old');
+    expect($lines[0])->toContain('name')
+        ->and($published[$blank]['name'])->toBe('');
+
+    $import = app(Import::class)->setImport(JobTrack::query()->findOrFail($track->id))->setLogger(app('log')->channel('single'));
+    $import->validate();
+
+    expect($import->getErrorHelper()->getAllErrors())->toBe([])
+        ->and($import->getImport()->state)->toBe(Import::STATE_VALIDATED);
+
+    $import->started();
+
+    foreach (JobTrack::query()->findOrFail($track->id)->batches as $batch) {
+        $import->start($batch);
+    }
+
+    expect($name($filled))->toBe('After')
+        ->and($name($blank))->toBe('Old');
 });
 
 it('reports nothing for new products', function () {

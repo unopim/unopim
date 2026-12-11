@@ -187,7 +187,7 @@ class RowDataGrid extends DataGrid
         $merged = [];
 
         foreach ($this->rows->get($id)->problems ?? [] as $problem) {
-            $key = $problem['code']."\n".($problem['column'] ?? '');
+            $key = $problem['code']."\n".($problem['column'] ?? '')."\n".($problem['scope'] ?? '');
 
             if (isset($merged[$key]['value'], $problem['value'])) {
                 $merged[$key]['value'] .= ', '.$problem['value'];

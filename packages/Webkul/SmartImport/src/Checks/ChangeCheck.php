@@ -47,24 +47,43 @@ class ChangeCheck implements RowCheck
                     $code = $this->lines->attributeOf((string) $column);
                     $trait = $traits[$code] ?? null;
 
-                    if ($trait === null || isset($noted[$column]) || in_array($code, Targets::STRUCTURAL, true)) {
+                    if ($trait === null || in_array($code, Targets::STRUCTURAL, true)) {
                         continue;
                     }
+
+                    $scope = $this->scope($trait, $line['channel'], $line['locale']);
+                    $key = $column."\n".$scope;
 
                     [$old, $new] = $trait['type'] === 'measurement'
                         ? [$this->measurement($current, $code), $this->measurement($line, $code)]
                         : [$current[$column] ?? '', $value];
 
-                    if ($old === '' || $new === '' || $this->comparable($trait, $old) === $this->comparable($trait, $new)) {
+                    if (isset($noted[$key]) || $old === '' || $new === '' || $this->comparable($trait, $old) === $this->comparable($trait, $new)) {
                         continue;
                     }
 
-                    $noted[$column] = true;
+                    $noted[$key] = true;
 
-                    $context->note($row, self::CODE, (string) $column, $this->shortened($old), $this->shortened($new));
+                    $context->note($row, self::CODE, (string) $column, $this->shortened($old), [
+                        'new'   => $this->shortened($new),
+                        'scope' => $scope === '' ? null : $scope,
+                    ]);
                 }
             }
         }
+    }
+
+    /**
+     * Where a scoped value lives: its locale, and its channel when the catalog has more than one.
+     *
+     * @param  array{per_locale: bool, per_channel: bool}  $trait
+     */
+    protected function scope(array $trait, string $channel, string $locale): string
+    {
+        return implode(', ', array_filter([
+            $trait['per_channel'] && count($this->catalog->channels()) > 1 ? $channel : null,
+            $trait['per_locale'] ? $locale : null,
+        ]));
     }
 
     /**

@@ -78,9 +78,10 @@ class RunPresenter
         [$code, $currency] = array_pad(explode(' (', (string) ($problem['column'] ?? ''), 2), 2, null);
 
         $isChange = $problem['code'] === ChangeCheck::CODE && isset($problem['new']);
+        $column = isset($labels[$code]) ? $labels[$code].($currency === null ? '' : " ({$currency}") : $problem['column'] ?? '';
 
         $text = trans($isChange ? 'smart-import::app.changes.row' : 'smart-import::app.problems.'.$problem['code'], [
-            'column' => isset($labels[$code]) ? $labels[$code].($currency === null ? '' : " ({$currency}") : $problem['column'] ?? '',
+            'column' => isset($problem['scope']) ? "{$column} ({$problem['scope']})" : $column,
             'value'  => $problem['value'] ?? '',
             'new'    => $problem['new'] ?? '',
         ]);
