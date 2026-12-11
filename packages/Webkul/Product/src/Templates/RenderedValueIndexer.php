@@ -23,8 +23,6 @@ class RenderedValueIndexer
 
     private const string RENDERED_VALUES_TABLE = 'product_rendered_values';
 
-    private const string DEPENDENCIES_TABLE = 'product_template_dependencies';
-
     private const int INSERT_ROWS = 500;
 
     private const int MAX_REFRESH_ATTEMPTS = 3;
@@ -179,8 +177,6 @@ class RenderedValueIndexer
 
         DB::table(self::RENDERED_VALUES_TABLE)->whereNotIn('product_id', $this->templatedProducts())->delete();
 
-        DB::table(self::DEPENDENCIES_TABLE)->whereNotIn('product_id', $this->templatedProducts())->delete();
-
         return $rendered;
     }
 
@@ -326,7 +322,6 @@ class RenderedValueIndexer
 
         $pendingIds = [];
         $renderedRows = [];
-        $dependencyRows = [];
         $changedIds = [];
         $remainingBytes = $this->maxBatchRenderedBytes;
 
@@ -336,9 +331,9 @@ class RenderedValueIndexer
             $rows = $this->renderedRows($productId, $valuesById[$productId] ?? [], $sources, $scopes, $remainingBytes);
 
             if ($remainingBytes <= 0) {
-                array_push($changedIds, ...$this->write($pendingIds, $renderedRows, $dependencyRows, $fingerprints));
+                array_push($changedIds, ...$this->write($pendingIds, $renderedRows, $fingerprints));
 
-                [$pendingIds, $renderedRows, $dependencyRows, $remainingBytes] = [[], [], [], $this->maxBatchRenderedBytes];
+                [$pendingIds, $renderedRows, $remainingBytes] = [[], [], $this->maxBatchRenderedBytes];
 
                 $rows = $this->renderedRows($productId, $valuesById[$productId] ?? [], $sources, $scopes, $remainingBytes);
 
@@ -355,11 +350,9 @@ class RenderedValueIndexer
             $pendingIds[] = $productId;
 
             array_push($renderedRows, ...$rows);
-
-            array_push($dependencyRows, ...$this->dependencyRows($productId, $sources));
         }
 
-        array_push($changedIds, ...$this->write($pendingIds, $renderedRows, $dependencyRows, $fingerprints));
+        array_push($changedIds, ...$this->write($pendingIds, $renderedRows, $fingerprints));
 
         return $changedIds;
     }
@@ -501,37 +494,16 @@ class RenderedValueIndexer
     }
 
     /**
-     * Get one row for each attribute the product's templates hold or read.
-     */
-    protected function dependencyRows(int $productId, array $sources): array
-    {
-        $codes = [];
-
-        foreach ($sources as $source) {
-            $codes[] = $source['code'];
-
-            array_push($codes, ...$this->parser->parse($source['source'])->attributeCodes());
-        }
-
-        return array_map(
-            fn (string $code): array => ['product_id' => $productId, 'attribute_code' => $code],
-            array_values(array_unique($codes)),
-        );
-    }
-
-    /**
      * Replace the stored rows of the products with the given ones in one transaction, skipping a product deleted or changed since it was read and returning the ids of those that changed.
      */
-    protected function write(array $productIds, array $renderedRows, array $dependencyRows, array $fingerprints): array
+    protected function write(array $productIds, array $renderedRows, array $fingerprints): array
     {
         if ($productIds === []) {
             return [];
         }
 
-        return DB::transaction(function () use ($productIds, $renderedRows, $dependencyRows, $fingerprints): array {
+        return DB::transaction(function () use ($productIds, $renderedRows, $fingerprints): array {
             DB::table(self::RENDERED_VALUES_TABLE)->whereIn('product_id', $productIds)->delete();
-
-            DB::table(self::DEPENDENCIES_TABLE)->whereIn('product_id', $productIds)->delete();
 
             $current = $this->sourceFingerprints($productIds);
 
@@ -541,10 +513,6 @@ class RenderedValueIndexer
 
             foreach (array_chunk(array_filter($renderedRows, $isWritable), self::INSERT_ROWS) as $rows) {
                 DB::table(self::RENDERED_VALUES_TABLE)->insert($rows);
-            }
-
-            foreach (array_chunk(array_filter($dependencyRows, $isWritable), self::INSERT_ROWS) as $rows) {
-                DB::table(self::DEPENDENCIES_TABLE)->insert($rows);
             }
 
             return array_keys(array_diff_key($current, $writableIds));

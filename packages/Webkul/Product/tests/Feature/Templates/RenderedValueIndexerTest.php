@@ -28,12 +28,6 @@ beforeEach(function (): void {
 
         return $row ? json_decode($row->values, true) : null;
     };
-
-    $this->dependencies = fn (int $productId): array => DB::table('product_template_dependencies')
-        ->where('product_id', $productId)
-        ->orderBy('attribute_code')
-        ->pluck('attribute_code')
-        ->all();
 });
 
 it('stores the rendered template values of each channel and locale at the paths of the product values', function (): void {
@@ -71,8 +65,7 @@ it('renders a template inherited from the parent with the variant values', funct
 
     $this->indexer->refresh([$parent->id, $variant->id]);
 
-    expect(($this->renderedRow)($variant->id, 'en_US')['common']['ri_title'])->toBe('Blue edition')
-        ->and(($this->dependencies)($variant->id))->toBe(['ri_color', 'ri_title']);
+    expect(($this->renderedRow)($variant->id, 'en_US')['common']['ri_title'])->toBe('Blue edition');
 });
 
 it('stores no row for a product without a template and removes the rows of a product that loses its template', function (): void {
@@ -83,7 +76,6 @@ it('stores no row for a product without a template and removes the rows of a pro
     $this->indexer->refresh([$plain->id, $templated->id]);
 
     expect(($this->renderedRow)($plain->id, 'en_US'))->toBeNull()
-        ->and(($this->dependencies)($plain->id))->toBe([])
         ->and(($this->renderedRow)($templated->id, 'en_US'))->not->toBeNull();
 
     DB::table('products')->where('id', $templated->id)->update([
@@ -92,11 +84,10 @@ it('stores no row for a product without a template and removes the rows of a pro
 
     $this->indexer->refresh([$templated->id]);
 
-    expect(($this->renderedRow)($templated->id, 'en_US'))->toBeNull()
-        ->and(($this->dependencies)($templated->id))->toBe([]);
+    expect(($this->renderedRow)($templated->id, 'en_US'))->toBeNull();
 });
 
-it('records the attributes a template holds and reads, including those read through another template', function (): void {
+it('renders a template that reads another template', function (): void {
     $product = Product::factory()->create([
         'values' => [
             'common'          => ['ri_title' => 'Title: {{ ri_headline }}'],
@@ -106,19 +97,17 @@ it('records the attributes a template holds and reads, including those read thro
 
     $this->indexer->refresh([$product->id]);
 
-    expect(($this->dependencies)($product->id))->toBe(['ri_headline', 'ri_name', 'ri_title'])
-        ->and(($this->renderedRow)($product->id, 'en_US')['common']['ri_title'])->toBe('Title: GLASSES');
+    expect(($this->renderedRow)($product->id, 'en_US')['common']['ri_title'])->toBe('Title: GLASSES');
 });
 
-it('keeps the value of an attribute that cannot render templates out of the rows but records it as a dependency', function (): void {
+it('keeps the value of an attribute that cannot render templates out of the rows', function (): void {
     $product = Product::factory()->create([
         'values' => ['common' => ['ri_plain' => '{{ ri_color }} stays text', 'ri_color' => 'Red']],
     ]);
 
     $this->indexer->refresh([$product->id]);
 
-    expect(($this->renderedRow)($product->id, 'en_US'))->toBeNull()
-        ->and(($this->dependencies)($product->id))->toBe(['ri_color', 'ri_plain']);
+    expect(($this->renderedRow)($product->id, 'en_US'))->toBeNull();
 });
 
 it('removes the rows of a deleted channel', function (): void {
@@ -147,12 +136,9 @@ it('removes on rebuild the rows of products that no longer hold a template', fun
         'updated_at' => now(),
     ]);
 
-    DB::table('product_template_dependencies')->insert(['product_id' => $plain->id, 'attribute_code' => 'ri_title']);
-
     $this->indexer->rebuild();
 
     expect(($this->renderedRow)($plain->id, 'en_US'))->toBeNull()
-        ->and(($this->dependencies)($plain->id))->toBe([])
         ->and(($this->renderedRow)($templated->id, 'en_US')['common']['ri_title'])->toBe('Red edition');
 });
 
@@ -163,8 +149,7 @@ it('leaves a product whose templates outgrow the rendered byte budget out of the
 
     app()->make(RenderedValueIndexer::class, ['maxBatchRenderedBytes' => 5])->refresh([$product->id]);
 
-    expect(($this->renderedRow)($product->id, 'en_US'))->toBeNull()
-        ->and(($this->dependencies)($product->id))->toBe(['ri_color', 'ri_title']);
+    expect(($this->renderedRow)($product->id, 'en_US'))->toBeNull();
 
     Log::shouldHaveReceived('warning')
         ->withArgs(fn (string $message, array $context = []): bool => str_contains($message, 'left out of the rendered search values') && ($context['product_id'] ?? null) === $product->id)
