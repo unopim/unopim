@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Core\RequestMemo;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -12,8 +14,20 @@ beforeEach(function (): void {
 
     $this->actingAs($this->owner, 'admin');
 
-    config(['smart_import.ai.enabled' => true, 'magic_ai.settings.enabled' => true]);
+    config(['smart_import.ai.enabled' => true]);
+
+    magicAiEnabled(true);
 });
+
+function magicAiEnabled(bool $enabled): void
+{
+    DB::table('core_config')->updateOrInsert(
+        ['code' => 'general.magic_ai.settings.enabled'],
+        ['value' => $enabled ? '1' : '0', 'created_at' => now(), 'updated_at' => now()],
+    );
+
+    app(RequestMemo::class)->forget('core_config.');
+}
 
 function aiRun(int $adminId, string $csv): SmartImportRun
 {
@@ -56,7 +70,7 @@ it('does nothing when disabled', function () {
 });
 
 it('does nothing when MagicAI is off', function () {
-    config(['magic_ai.settings.enabled' => false]);
+    magicAiEnabled(false);
     MagicAI::shouldReceive('useDefault')->never();
 
     $run = aiRun($this->owner->id, "SKU,Teile-Bez.\nA-1,Bohrer\n");
