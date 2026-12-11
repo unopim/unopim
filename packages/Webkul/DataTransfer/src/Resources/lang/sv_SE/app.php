@@ -322,6 +322,7 @@ return [
         'stalled'               => 'Jobbet slutade svara i mer än :minutes minuter och markerades som misslyckat. Processen som körde det avbröts sannolikt.',
         'reaped'                => ':count fastnade jobb markerades som misslyckade.',
         'stopped'               => 'Importen stoppades efter validering med :count fel. Inga rader importerades.',
+        'rows-skipped'          => ':count av :total rader klarade inte valideringen och hoppades över. Ladda ner felrapporten för att se de berörda raderna.',
         'trailing-rows-ignored' => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
         'module-disabled'       => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
     ],

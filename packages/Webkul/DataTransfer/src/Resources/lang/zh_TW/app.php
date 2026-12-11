@@ -322,6 +322,7 @@ return [
         'stalled'               => '此工作超過 :minutes 分鐘沒有回應，已標記為失敗。執行它的工作程序很可能已被終止。',
         'reaped'                => '已將 :count 個停滯的工作標記為失敗。',
         'stopped'               => '驗證發現 :count 個錯誤，匯入已停止。未匯入任何資料列。',
+        'rows-skipped'          => ':total 列中有 :count 列未通過驗證，已被略過。請下載錯誤報告查看受影響的列。',
         'trailing-rows-ignored' => '從第 :row 行開始的列在 :columns 欄中皆沒有值，已被略過。',
         'module-disabled'       => ':type 工作類型屬於已關閉的平台模組，因此無法執行。',
     ],

@@ -322,6 +322,7 @@ return [
         'stalled'               => 'Tác vụ đã ngừng phản hồi hơn :minutes phút và được đánh dấu là thất bại. Tiến trình chạy nó nhiều khả năng đã bị dừng.',
         'reaped'                => 'Đã đánh dấu :count tác vụ bị treo là thất bại.',
         'stopped'               => 'Đã dừng nhập sau khi xác thực có :count lỗi. Không có dòng nào được nhập.',
+        'rows-skipped'          => ':count trên :total dòng không vượt qua xác thực và đã bị bỏ qua. Tải xuống báo cáo lỗi để xem các dòng bị ảnh hưởng.',
         'trailing-rows-ignored' => 'Các dòng từ dòng :row trở đi không có giá trị ở bất kỳ cột nào trong :columns nên đã bị bỏ qua.',
         'module-disabled'       => 'Loại tác vụ :type thuộc về một mô-đun nền tảng đang bị tắt nên không thể chạy.',
     ],

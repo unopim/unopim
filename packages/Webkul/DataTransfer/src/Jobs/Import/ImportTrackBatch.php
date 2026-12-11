@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Psr\Log\LoggerInterface;
 use Webkul\DataTransfer\Contracts\JobTrack;
+use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Import as ImportHelper;
 use Webkul\DataTransfer\Services\JobLogger;
 use Webkul\DataTransfer\Services\JobTypeGate;
@@ -16,6 +17,16 @@ class ImportTrackBatch implements ShouldQueue
 {
     use Batchable;
     use Queueable;
+
+    /**
+     * Most validation errors written to the job log.
+     */
+    public const int MAX_LOGGED_ERRORS = 100;
+
+    /**
+     * Most row numbers listed on one of those log lines.
+     */
+    public const int MAX_LOGGED_ROWS = 20;
 
     public $tries = 3;
 
@@ -87,7 +98,11 @@ class ImportTrackBatch implements ShouldQueue
 
         $this->importBatch = $import->getImport();
 
-        if ($import->isErrorLimitExceeded() || $this->importBatch->state === ImportHelper::STATE_FAILED || $this->rejectedEveryRow()) {
+        $mustStop = $import->isErrorLimitExceeded() || $this->importBatch->state === ImportHelper::STATE_FAILED || $this->rejectedEveryRow();
+
+        $this->logValidationErrors($import->getErrorHelper(), $logger, $mustStop ? 'error' : 'warning');
+
+        if ($mustStop) {
             $importHelper->stateUpdate(ImportHelper::STATE_FAILED, ['completed_at' => now()]);
 
             $logger->error(trans('data_transfer::app.job.stopped', [
@@ -95,6 +110,13 @@ class ImportTrackBatch implements ShouldQueue
             ]));
 
             return;
+        }
+
+        if ($this->importBatch->invalid_rows_count > 0) {
+            $logger->warning(trans('data_transfer::app.job.rows-skipped', [
+                'count' => $this->importBatch->invalid_rows_count,
+                'total' => $this->importBatch->processed_rows_count,
+            ]));
         }
 
         if ($import->isValid() && $this->importBatch->state === ImportHelper::STATE_VALIDATED) {
@@ -141,6 +163,46 @@ class ImportTrackBatch implements ShouldQueue
     protected function rejectedEveryRow(): bool
     {
         return $this->importBatch->errors_count > 0 && $this->importBatch->batches->isEmpty();
+    }
+
+    /**
+     * Write the first validation errors to the job log, so rows that were skipped or that
+     * stopped the import are visible there and not only in the error report.
+     *
+     * Errors not tied to a row come first, so that the limit never hides an exception
+     * that failed the whole validation.
+     *
+     * Messages carry raw row values, so line breaks are flattened to keep one
+     * record per line and stop a cell from forging extra log entries.
+     */
+    protected function logValidationErrors(Error $errorHelper, LoggerInterface $logger, string $level): void
+    {
+        $importErrors = $rowErrors = [];
+
+        foreach ($errorHelper->getAllErrorsGroupedByCode() as $groupedErrors) {
+            foreach ($groupedErrors as $message => $rowNumbers) {
+                if (empty($rowNumbers)) {
+                    $importErrors[] = $message;
+                } elseif (count($rowErrors) < self::MAX_LOGGED_ERRORS) {
+                    $rowErrors[] = 'Row(s) '.$this->listRowNumbers($rowNumbers).': '.$message;
+                }
+            }
+        }
+
+        foreach (array_slice([...$importErrors, ...$rowErrors], 0, self::MAX_LOGGED_ERRORS) as $error) {
+            $logger->log($level, str_replace(["\r\n", "\r", "\n"], ' ', (string) $error));
+        }
+    }
+
+    /**
+     * List the first row numbers, followed by how many more there are.
+     */
+    protected function listRowNumbers(array $rowNumbers): string
+    {
+        $list = implode(', ', array_slice($rowNumbers, 0, self::MAX_LOGGED_ROWS));
+        $remaining = count($rowNumbers) - self::MAX_LOGGED_ROWS;
+
+        return $remaining > 0 ? "{$list}, ... (+{$remaining})" : $list;
     }
 
     /**

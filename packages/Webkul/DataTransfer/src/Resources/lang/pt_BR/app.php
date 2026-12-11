@@ -322,6 +322,7 @@ return [
         'stalled'               => 'A tarefa parou de responder por mais de :minutes minutos e foi marcada como falha. O processo que a executava provavelmente foi encerrado.',
         'reaped'                => ':count tarefas travadas foram marcadas como falha.',
         'stopped'               => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
+        'rows-skipped'          => ':count de :total linhas falharam na validação e foram ignoradas. Baixe o relatório de erros para ver as linhas afetadas.',
         'trailing-rows-ignored' => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
         'module-disabled'       => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, por isso não pode ser executado.',
     ],

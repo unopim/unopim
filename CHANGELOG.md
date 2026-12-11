@@ -61,6 +61,7 @@
 - Fixed false boolean values in imports; invalid boolean values are now reported.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
+- Fixed imports that skip invalid rows logging only INFO lines; the first 100 validation errors and a "N of M rows failed validation" summary are now written to the job log.
 - Fixed the `variant_structure` header being required in product imports.
 - Fixed scoped variant-level values being lost on import.
 - Fixed documents, audio and most image types in an import zip being skipped, so file attributes are imported.

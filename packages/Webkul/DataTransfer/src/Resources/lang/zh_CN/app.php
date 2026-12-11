@@ -322,6 +322,7 @@ return [
         'stalled'               => '该任务超过 :minutes 分钟没有响应，已标记为失败。执行它的工作进程很可能已被终止。',
         'reaped'                => '已将 :count 个停滞的任务标记为失败。',
         'stopped'               => '验证发现 :count 个错误，导入已停止。未导入任何行。',
+        'rows-skipped'          => ':total 行中有 :count 行未通过验证，已被跳过。请下载错误报告查看受影响的行。',
         'trailing-rows-ignored' => '从第 :row 行开始的行在 :columns 列中均没有值，已被忽略。',
         'module-disabled'       => ':type 作业类型属于已关闭的平台模块，因此无法运行。',
     ],
