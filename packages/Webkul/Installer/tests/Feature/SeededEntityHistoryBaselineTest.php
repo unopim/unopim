@@ -221,6 +221,30 @@ it('records the labels and units of a measurement family in its baseline version
         ->and($audits->where('auditable_type', MeasurementUnit::class)->count())->toBe($family->units()->count());
 });
 
+it('shows every unit of a measurement family in its baseline version view', function (): void {
+    DB::table('audits')->delete();
+
+    app(BaselineHistory::class)->recordMissing([MeasurementFamilyProxy::class]);
+
+    $family = MeasurementFamily::query()->has('units', '>', 1)->orderBy('id')->firstOrFail();
+
+    $this->loginAsAdmin();
+
+    $history = $this->getJson(route('admin.history.version.view', ['Measurement', $family->id, 1]))
+        ->assertOk()
+        ->json('versionHistory');
+
+    foreach ($family->units()->with('translations')->get() as $unit) {
+        expect($history)->toHaveKey("{$unit->code}: code")
+            ->and($history["{$unit->code}: code"]['new'])->toBe($unit->code)
+            ->and($history["{$unit->code}: symbol"]['new'])->toBe($unit->symbol);
+
+        foreach ($unit->translations->filter(fn ($translation): bool => filled($translation->label)) as $translation) {
+            expect($history["{$unit->code}: Unit Label ({$translation->locale})"]['new'])->toBe($translation->label);
+        }
+    }
+});
+
 it('dates the baseline version from the last update of the record', function (): void {
     DB::table('audits')->delete();
 
