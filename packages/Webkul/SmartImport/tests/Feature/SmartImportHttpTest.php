@@ -522,7 +522,7 @@ it('offers the import on the problems tab to admins who may import', function (b
 
     $response = $this->get(route('admin.smart_imports.show', $run->id).'?problems')->assertOk();
 
-    $note = trans('smart-import::app.review.ready-note', ['count' => 1, 'total' => 1]);
+    $note = trans_choice('smart-import::app.review.ready-note', 1, ['total' => 1]);
 
     $mayImport
         ? $response->assertSee($note)->assertSee('v-smart-import-actions', false)
@@ -617,7 +617,7 @@ it('shows what a run changes on existing products apart from its problems', func
 it('passes translations with apostrophes to the mapping scripts as encoded values', function () {
     config(['app.locale' => 'fr_FR']);
 
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
     $admin->forceFill(['ui_locale_id' => null])->save();
 
     $run = smartImportRun($admin, ['analysis' => ['columns' => [
@@ -639,7 +639,7 @@ it('passes translations with apostrophes to the mapping scripts as encoded value
 it('renders the singular form of a counted message for a single item', function () {
     config(['app.locale' => 'fr_FR']);
 
-    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
     $admin->forceFill(['ui_locale_id' => null])->save();
 
     $run = smartImportRun($admin, ['analysis' => ['columns' => [

@@ -41,16 +41,13 @@ return [
     'extensions' => ['csv', 'txt', 'tsv', 'xlsx', 'xls', 'ods', 'zip'],
 
     'mime_types' => [
-        'text/plain',
-        'text/csv',
-        'application/csv',
-        'application/zip',
-        'application/x-zip-compressed',
-        'application/vnd.ms-excel',
-        'application/CDFV2',
-        'application/x-ole-storage',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.oasis.opendocument.spreadsheet',
+        'csv'  => ['text/plain', 'text/csv', 'text/x-csv', 'application/csv', 'text/tab-separated-values'],
+        'txt'  => ['text/plain', 'text/csv', 'text/x-csv', 'application/csv', 'text/tab-separated-values'],
+        'tsv'  => ['text/plain', 'text/csv', 'text/x-csv', 'application/csv', 'text/tab-separated-values'],
+        'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
+        'xls'  => ['application/vnd.ms-excel', 'application/CDFV2', 'application/x-ole-storage', 'application/octet-stream'],
+        'ods'  => ['application/vnd.oasis.opendocument.spreadsheet', 'application/zip', 'application/octet-stream'],
+        'zip'  => ['application/zip', 'application/x-zip-compressed'],
     ],
 
     'transforms' => [

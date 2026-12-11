@@ -57,7 +57,9 @@ it('refuses a csv whose content is not text', function (string $content) {
     Bus::fake();
     $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports', 'data_transfer.smart_imports.create']);
 
-    $this->postJson(route('admin.smart_imports.store'), ['file' => UploadedFile::fake()->createWithContent('products.csv', $content)])
+    file_put_contents($path = tempnam(sys_get_temp_dir(), 'si'), $content);
+
+    $this->postJson(route('admin.smart_imports.store'), ['file' => new UploadedFile($path, 'products.csv', null, null, true)])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('file');
 

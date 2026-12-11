@@ -319,11 +319,11 @@ it('holds a whole unsafe group with one update for rows changing alike', functio
 
     foreach ($alike as $variant) {
         expect($variant->fresh()->status)->toBe(RowStatus::Held)
-            ->and($variant->fresh()->problems)->toBe([$held]);
+            ->and($variant->fresh()->problems)->toEqual([$held]);
     }
 
     expect($noted->fresh()->status)->toBe(RowStatus::Held)
-        ->and($noted->fresh()->problems)->toBe([['code' => 'price_low', 'column' => 'price', 'level' => CheckContext::WARN], $held])
+        ->and($noted->fresh()->problems)->toEqual([['code' => 'price_low', 'column' => 'price', 'level' => CheckContext::WARN], $held])
         ->and($apart->fresh()->status)->toBe(RowStatus::Ready)
         ->and($updates)->toBe(2);
 });

@@ -20,12 +20,15 @@ class UploadRequest extends FormRequest
      */
     public function rules(): array
     {
+        $extension = strtolower((string) $this->file('file')?->getClientOriginalExtension());
+        $types = config("smart_import.mime_types.{$extension}", []);
+
         return [
             'file' => [
                 'required',
                 'extensions:'.implode(',', config('smart_import.extensions', [])),
-                'mimetypes:'.implode(',', config('smart_import.mime_types', [])),
-                File::default()->max(self::maxKilobytes((string) $this->file('file')?->getClientOriginalExtension())),
+                ...($types === [] ? [] : ['mimetypes:'.implode(',', $types)]),
+                File::default()->max(self::maxKilobytes($extension)),
             ],
         ];
     }

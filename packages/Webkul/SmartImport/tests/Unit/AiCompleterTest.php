@@ -50,7 +50,7 @@ function aiAnswers(string $answer, ?array &$prompts = null): void
 
     MagicAI::shouldReceive('useDefault')->andReturnSelf();
     MagicAI::shouldReceive('setSystemPrompt')->andReturnSelf();
-    MagicAI::shouldReceive('setPrompt')->andReturnUsing(function (string $prompt) use (&$prompts) {
+    MagicAI::shouldReceive('setPrompt')->andReturnUsing(function (string $prompt) use (&$prompts): mixed {
         $prompts[] = $prompt;
 
         return MagicAI::getFacadeRoot();
@@ -145,7 +145,14 @@ it('sends headers and only the configured samples', function (int $samples, int 
 it('cuts a header that is too long before sending it', function () {
     aiAnswers('{}', $prompts);
 
-    aiRun($this->owner->id, 'SKU,'.str_repeat('x', 300)."\nA-1,Drill\n");
+    $long = str_repeat('x', 300);
+
+    app(AiCompleter::class)->complete(
+        new DetectedTable('csv', 1, ['SKU', $long]),
+        [new ColumnProfile('SKU', 1, 1, ['A-1']), new ColumnProfile($long, 1, 1, ['Drill'])],
+        ['version' => 1, 'targets' => [['from' => 'SKU', 'to' => 'sku']], 'defaults' => ['family' => 'default']],
+        [],
+    );
 
     expect($prompts)->toHaveCount(1)
         ->and($prompts[0])->toContain(str_repeat('x', 120))->not->toContain(str_repeat('x', 121));
