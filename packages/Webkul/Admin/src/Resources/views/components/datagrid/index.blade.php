@@ -103,6 +103,8 @@
 
                     showSaveViewForm: false,
 
+                    urlScope: null,
+
                     appliedViewId: null,
 
                     appliedViewLabel: null,
@@ -247,10 +249,12 @@
 
                 /**
                  * A stored or saved scope can name a channel that was deleted since, so
-                 * it only wins while the channel still exists.
+                 * it only wins while the channel still exists. A channel/locale carried
+                 * on the URL (e.g. the dashboard's readiness drill-down) always wins over
+                 * both, since it is this page load's explicit request.
                  */
                 activeScopeChannel() {
-                    const requested = this.viewScope?.channel ?? this.scopeChannel ?? null;
+                    const requested = this.urlScope?.channel ?? this.viewScope?.channel ?? this.scopeChannel ?? null;
 
                     if (! this.scopeOptions.length || this.scopeOptions.some(channel => channel.code === requested)) {
                         return requested;
@@ -264,7 +268,7 @@
                 },
 
                 activeScopeLocale() {
-                    const requested = this.viewScope?.locale ?? this.scopeLocale ?? null;
+                    const requested = this.urlScope?.locale ?? this.viewScope?.locale ?? this.scopeLocale ?? null;
 
                     const locales = this.activeScopeChannelOption?.locales ?? [];
 
@@ -495,6 +499,8 @@
                     const urlParams = new URLSearchParams(window.location.search);
                     const urlFilters = this.parseUrlFilters();
                     const hasUrlFilters = Object.keys(urlFilters).length > 0;
+
+                    this.urlScope = this.parseUrlScope(urlParams);
 
                     if (urlParams.has('search')) {
                         let searchAppliedColumn = this.findAppliedColumn('all');
@@ -1072,29 +1078,76 @@
 
                 /**
                  * Parse filter parameters from URL query string.
-                 * Supports format: ?filters[column][]=value
+                 *
+                 * Supports two shapes:
+                 * - value-list filters:     ?filters[column][]=value
+                 * - operator/condition filters (for integer/date/price columns
+                 *   with an operator control, e.g. a dashboard drill-down link
+                 *   that needs "less than 80"): ?filters[column][operator]=lt&filters[column][value]=80
                  *
                  * @returns {object}
                  */
                 parseUrlFilters() {
                     const filters = {};
+                    const conditions = Object.create(null);
                     const params = new URLSearchParams(window.location.search);
 
                     for (const [key, value] of params.entries()) {
-                        const match = key.match(/^filters\[([^\]]+)\]\[\]$/);
+                        const listMatch = key.match(/^filters\[([^\]]+)\]\[\]$/);
 
-                        if (match) {
-                            const filterIndex = match[1];
+                        if (listMatch) {
+                            const filterIndex = listMatch[1];
 
                             if (! filters[filterIndex]) {
                                 filters[filterIndex] = [];
                             }
 
                             filters[filterIndex].push(value);
+
+                            continue;
+                        }
+
+                        const conditionMatch = key.match(/^filters\[([^\]]+)\]\[(operator|value|value2|currency)\]$/);
+
+                        if (conditionMatch) {
+                            const [, filterIndex, field] = conditionMatch;
+
+                            if (! conditions[filterIndex]) {
+                                conditions[filterIndex] = {};
+                            }
+
+                            conditions[filterIndex][field] = value;
+                        }
+                    }
+
+                    for (const [filterIndex, condition] of Object.entries(conditions)) {
+                        if (condition.operator) {
+                            filters[filterIndex] = [condition];
                         }
                     }
 
                     return filters;
+                },
+
+                /**
+                 * Read the channel/locale scope off the page URL, so a deep link such as the
+                 * dashboard's channel-readiness drill-down wins over a saved view's stored scope.
+                 *
+                 * @param {URLSearchParams} urlParams
+                 * @returns {object|null}
+                 */
+                parseUrlScope(urlParams) {
+                    const scope = {};
+
+                    ['channel', 'locale'].forEach(key => {
+                        const value = urlParams.get(key);
+
+                        if (value) {
+                            scope[key] = value;
+                        }
+                    });
+
+                    return Object.keys(scope).length ? scope : null;
                 },
 
                 /**
@@ -1805,6 +1858,7 @@
                     this.applied.sort = { column: null, order: null };
                     this.applied.pagination.perPage = this.defaultPerPage;
                     this.viewScope = null;
+                    this.urlScope = null;
                 },
 
                 columnScopeHint(column) {
@@ -1931,6 +1985,8 @@
                         channel: payload.channel ?? null,
                         locale: payload.locale ?? null,
                     };
+
+                    this.urlScope = null;
 
                     this.appliedViewId = view.id;
                     this.appliedViewLabel = view.name;
