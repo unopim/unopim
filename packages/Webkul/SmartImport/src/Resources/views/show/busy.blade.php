@@ -7,22 +7,22 @@
     >
         <div class="mt-3.5 rounded-lg border border-gray-200 dark:border-cherry-800 bg-white dark:bg-cherry-900 overflow-hidden box-shadow">
             <div class="p-5">
-                <div class="rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 p-4 mb-4">
+                <div class="rounded-lg bg-warning/10 border border-warning/30 p-4 mb-4">
                     <div class="flex items-start gap-3">
                         <span class="flex gap-1 mt-1 items-center flex-shrink-0">
-                            <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce" style="animation-delay:0s"></span>
-                            <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce" style="animation-delay:.15s"></span>
-                            <span class="w-2 h-2 rounded-full bg-orange-400 animate-bounce" style="animation-delay:.3s"></span>
+                            <span class="w-2 h-2 rounded-full bg-warning animate-bounce" style="animation-delay:0s"></span>
+                            <span class="w-2 h-2 rounded-full bg-warning animate-bounce" style="animation-delay:.15s"></span>
+                            <span class="w-2 h-2 rounded-full bg-warning animate-bounce" style="animation-delay:.3s"></span>
                         </span>
 
                         <div role="status">
                             <p
-                                class="font-semibold text-orange-700 dark:text-orange-300"
+                                class="font-semibold text-warning"
                                 v-text="text"
                             ></p>
 
                             <p
-                                class="text-sm text-orange-600/80 dark:text-orange-400/80 mt-0.5"
+                                class="text-sm text-gray-600 dark:text-gray-300 mt-0.5"
                                 v-if="isSlow"
                             >
                                 @lang('smart-import::app.review.slow')
