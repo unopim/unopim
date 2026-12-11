@@ -95,6 +95,7 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+- Opening or saving a product that was deleted in the meantime now returns to the product list with a message saying it no longer exists, instead of showing a raw exception message.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 
 # 3.1.3 — September 29th, 2026

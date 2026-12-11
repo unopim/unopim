@@ -569,11 +569,12 @@ it('should return 404 instead of 500 when the product edit id is non-numeric', f
         ->assertNotFound();
 });
 
-it('should return 404 when the product edit id is numeric but missing', function () {
+it('redirects to the product listing with a friendly message when the product edit id is numeric but missing', function (): void {
     $this->loginAsAdmin();
 
     $this->get(route('admin.catalog.products.edit', 30345))
-        ->assertNotFound();
+        ->assertRedirect(route('admin.catalog.products.index'))
+        ->assertSessionHas('error', trans('admin::app.catalog.products.no-longer-exists'));
 });
 
 it('should render the product edit form with the ajax submit handler enabled', function () {

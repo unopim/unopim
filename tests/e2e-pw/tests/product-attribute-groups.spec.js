@@ -23,7 +23,7 @@ const panels = (page) => page.locator('[data-attribute-group]');
  * many-thousand-attribute family), which only the perf workstation seeds.
  */
 test.beforeEach(async ({ request }) => {
-    const res = await request.get(`/admin/catalog/products/edit/${LARGE_FAMILY_PRODUCT}`).catch(() => null);
+    const res = await request.get(`/admin/catalog/products/edit/${LARGE_FAMILY_PRODUCT}`, { maxRedirects: 0 }).catch(() => null);
     test.skip(! res || res.status() !== 200, 'load-lab fixture products are not seeded');
 });
 
