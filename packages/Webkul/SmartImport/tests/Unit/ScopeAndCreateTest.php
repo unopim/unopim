@@ -11,12 +11,14 @@ use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\SmartImport\Analysis\ColumnProfile;
+use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Analysis\ScopeDetector;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Outcome;
+use Webkul\SmartImport\Recipe\SourceRow;
 use Webkul\SmartImport\Services\AttributeCreator;
 use Webkul\SmartImport\Services\ChannelScope;
 use Webkul\SmartImport\Services\OptionCreator;
@@ -37,6 +39,24 @@ it('guesses nothing from Latin text and headers without a currency', function ()
     $profiles = [new ColumnProfile('Name', 1, 1, ['Brass padlock']), new ColumnProfile('Price', 1, 1, ['3'])];
 
     expect(app(ScopeDetector::class)->detect($profiles))->toBe([]);
+});
+
+it('takes the currency of a file from cells only when most of a column states it', function () {
+    $rows = [
+        ...array_map(fn (int $number): SourceRow => new SourceRow($number, ['Price' => '24.00', 'Weight' => '5 kgs', 'Name' => "Top {$number}"]), range(2, 11)),
+        new SourceRow(12, ['Price' => '€20', 'Weight' => '5', 'Name' => 'Gel 200']),
+    ];
+    $detected = app(ScopeDetector::class)->detect(app(ColumnProfiler::class)->profile(['Price', 'Weight', 'Name'], $rows));
+
+    expect($detected)->not->toHaveKey('currency')
+        ->and($detected['stated'])->toBe(['EUR']);
+});
+
+it('takes the currency of a file from a price column whose cells state it', function () {
+    $rows = array_map(fn (int $number): SourceRow => new SourceRow($number, ['Price' => "{$number} usd"]), range(2, 6));
+
+    expect(app(ScopeDetector::class)->detect(app(ColumnProfiler::class)->profile(['Price'], $rows)))
+        ->toBe(['currency' => 'USD', 'stated' => ['USD']]);
 });
 
 it('leaves dates out of the name of a column', function (string $column, string $expected) {

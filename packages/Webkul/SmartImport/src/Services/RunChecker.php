@@ -59,7 +59,7 @@ class RunChecker
     /**
      * Problems solved once for each value rather than once for the column.
      */
-    protected const array PROBLEMS_PER_VALUE = ['unknown_option', 'unknown_category'];
+    protected const array PROBLEMS_PER_VALUE = ['unknown_option', 'several_options', 'unknown_category', 'family_unknown', 'currency_differs'];
 
     /**
      * Problems that go away once the product they belong to is fixed.

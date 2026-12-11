@@ -4,6 +4,7 @@ namespace Webkul\SmartImport\Transforms;
 
 use Webkul\SmartImport\Contracts\CellTransform;
 use Webkul\SmartImport\Exceptions\CannotTransformException;
+use Webkul\SmartImport\Recipe\StatedCurrency;
 
 /**
  * Reads numbers in any notation. Without a stated decimal mark, a value such as "1.234"
@@ -33,7 +34,7 @@ class NumberTransform implements CellTransform
             return $this->fraction(...array_slice($parts, 1, 4));
         }
 
-        $number = preg_replace('/^(?:[A-Z]{3}|\p{Sc})\s*|\s*(?:[A-Z]{3}|\p{Sc})$|(?<=\d)[\s\x{00A0}\x{202F}\'’](?=\d{3})/u', '', $value);
+        $number = preg_replace('/(?<=\d)[\s\x{00A0}\x{202F}\'’](?=\d{3})/u', '', StatedCurrency::strip($value));
 
         if (! preg_match('/^[+-]?[\d.,]*\d[.,]?$/', (string) $number)) {
             throw new CannotTransformException;

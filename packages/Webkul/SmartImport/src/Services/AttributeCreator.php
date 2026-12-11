@@ -15,6 +15,7 @@ use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Recipe\Text;
 use Webkul\SmartImport\Sources\NameSource;
 
 /**
@@ -204,7 +205,7 @@ class AttributeCreator
             array_any($samples, fn (string $sample): bool => mb_strlen($sample) >= 120 || preg_match('/\n|<\w+[^>]*>/', $sample) === 1)  => 'textarea',
             $column['distinct'] <= 2 && $this->isYesNo($samples)                                                                         => 'boolean',
             $isAll('/^\d{4}-\d{2}-\d{2}$/')                                                                                              => 'date',
-            (string) $currency !== '' && $isNumber && $this->hasWord($column['column'], config('smart_import.price_words', []))          => 'price',
+            (string) $currency !== '' && $isNumber && Text::isPriceName($column['column'])                                               => 'price',
             $isAll('~^https?://~i')                                                                                                      => 'text',
             $this->isAxis($column)                                                                                                       => 'select',
             ! $isNumber && $this->isList($column)                                                                                        => 'multiselect',
@@ -401,16 +402,6 @@ class AttributeCreator
     protected function isFree(string $code): bool
     {
         return ! isset($this->taken[$code]) && ! in_array($code, Targets::STRUCTURAL, true);
-    }
-
-    /**
-     * @param  list<string>  $words
-     */
-    protected function hasWord(string $name, array $words): bool
-    {
-        $parts = preg_split('/[^\p{L}]+/u', mb_strtolower((string) preg_replace('/(?<=\p{Ll})(?=\p{Lu})/u', ' ', $name)), flags: PREG_SPLIT_NO_EMPTY) ?: [];
-
-        return array_intersect($parts, $words) !== [];
     }
 
     protected function load(): void

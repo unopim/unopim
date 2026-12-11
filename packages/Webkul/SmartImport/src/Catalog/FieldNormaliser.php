@@ -48,7 +48,17 @@ class FieldNormaliser
                 continue;
             }
 
+            $stated = ($field['stated'] ?? false) ? (string) $field['currency'] : null;
+
+            unset($field['stated']);
+
             $field = $this->scope($recipe, $row, $trait, $field);
+
+            if ($stated !== null && ($problem = $this->statedCurrency($recipe, $row, $trait, $field, $stated)) !== null) {
+                $problems[] = $problem;
+
+                continue;
+            }
 
             $fields[] = match (true) {
                 in_array($trait['type'], self::OPTION_TYPES, true)   => $this->options($recipe, $trait, $field, $problems),
@@ -67,6 +77,27 @@ class FieldNormaliser
     public function family(Recipe $recipe, ConvertedRow $row): string
     {
         return $row->value('attribute_family') ?? $recipe->defaults['family'] ?? '';
+    }
+
+    /**
+     * An amount stating a currency is that currency's price when the row's channel has it; a currency stated
+     * where no price is wanted, as in "5 kgs" read as som, leaves the value unclear rather than saving it as 5.
+     *
+     * @param  array{type: string}  $trait
+     * @param  array<string, mixed>  $field
+     * @return array<string, mixed>|null
+     */
+    protected function statedCurrency(Recipe $recipe, ConvertedRow $row, array $trait, array $field, string $stated): ?array
+    {
+        if ($trait['type'] !== 'price') {
+            return ['code' => 'unclear_value', 'column' => $field['to']];
+        }
+
+        $channel = $field['channel'] ?? $row->value('channel') ?? $recipe->defaults['channel'] ?? '';
+
+        return in_array($stated, $this->catalog->channels()[$channel]['currencies'] ?? [], true)
+            ? null
+            : ['code' => 'currency_differs', 'column' => $field['to'], 'value' => $stated];
     }
 
     /**

@@ -29,4 +29,24 @@ class Text
     {
         return in_array(mb_strtolower(self::trim($value)), config('smart_import.empty_values', []), true);
     }
+
+    /**
+     * Whether a name holds one of the words, also inside CamelCase as in "RetailPrice".
+     *
+     * @param  list<string>  $words
+     */
+    public static function hasWord(string $name, array $words): bool
+    {
+        $parts = preg_split('/[^\p{L}]+/u', mb_strtolower((string) preg_replace('/(?<=\p{Ll})(?=\p{Lu})/u', ' ', $name)), flags: PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return array_intersect($parts, $words) !== [];
+    }
+
+    /**
+     * Whether a column name speaks of a price, as "Price", "MSRP" or "Preis" do.
+     */
+    public static function isPriceName(string $name): bool
+    {
+        return self::hasWord($name, config('smart_import.price_words', []));
+    }
 }

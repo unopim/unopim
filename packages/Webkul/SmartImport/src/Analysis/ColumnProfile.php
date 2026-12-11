@@ -13,6 +13,8 @@ final readonly class ColumnProfile
      * @param  int  $lists  Filled cells holding several values with a separator between them
      * @param  int  $entries  Distinct values once such cells are split, counted up to the tracking limit
      * @param  string|null  $separator  Mark between the values of such cells, null when no cell holds several
+     * @param  int  $listed  Values of all filled cells once split, repeats included
+     * @param  array<string, int>  $currencies  Cells stating each currency, as "24 INR" or "₹24" do; a code in small letters counts only in a price column
      */
     public function __construct(
         public string $column,
@@ -25,6 +27,8 @@ final readonly class ColumnProfile
         public int $lists = 0,
         public int $entries = 0,
         public ?string $separator = null,
+        public int $listed = 0,
+        public array $currencies = [],
     ) {}
 
     public function isEmpty(): bool

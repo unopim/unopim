@@ -27,6 +27,7 @@ class RecipeEngine
 
     /**
      * Two sources giving one field different values are reported, never resolved by order.
+     * An amount stating another currency, as "24 EUR" in a USD column, is marked so the catalog decides whether it is that currency's price.
      */
     protected function convertRow(Recipe $recipe, SourceRow $row): ConvertedRow
     {
@@ -46,11 +47,10 @@ class RecipeEngine
                 continue;
             }
             $currency = $target['currency'] ?? $recipe->defaults['currency'] ?? '';
+            $stated = $currency !== '' && in_array('number', array_column($target['transforms'] ?? [], 'name'), true) ? StatedCurrency::ofAmount($source, [$currency]) : null;
 
-            if ($currency !== '' && in_array('number', array_column($target['transforms'] ?? [], 'name'), true) && StatedCurrency::differs($source, $currency)) {
-                $problems[] = ['code' => 'currency_differs', 'column' => $target['to'], 'value' => $source];
-
-                continue;
+            if ($stated !== null && $stated !== $currency) {
+                $target = [...$target, 'currency' => $stated, 'stated' => true];
             }
 
             try {
@@ -70,6 +70,7 @@ class RecipeEngine
                 'locale'   => $target['locale'] ?? null,
                 'channel'  => $target['channel'] ?? null,
                 'currency' => $target['currency'] ?? null,
+                ...isset($target['stated']) ? ['stated' => true] : [],
             ];
 
             $key = json_encode($scope);

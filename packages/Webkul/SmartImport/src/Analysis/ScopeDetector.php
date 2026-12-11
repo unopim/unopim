@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Analysis;
 use Webkul\Core\Repositories\CurrencyRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\SmartImport\Recipe\StatedCurrency;
+use Webkul\SmartImport\Recipe\Text;
 
 /**
  * The currency a file's column names state, and the language its text is written in.
@@ -22,21 +23,25 @@ class ScopeDetector
     ) {}
 
     /**
+     * The currency of the column names, the currencies amounts in the cells state, and the language of the text.
+     *
      * @param  list<ColumnProfile>  $profiles
-     * @return array{currency?: string, locale?: string}
+     * @return array{currency?: string, stated?: list<string>, locale?: string}
      */
     public function detect(array $profiles): array
     {
         $filled = array_filter($profiles, fn (ColumnProfile $profile): bool => ! $profile->isEmpty());
+        $stated = $this->known(array_values(array_unique(array_merge([], ...array_map(fn (ColumnProfile $profile): array => array_map(strval(...), array_keys($profile->currencies)), $filled)))));
 
         return array_filter([
-            'currency' => $this->currency($filled),
+            'currency' => $this->currency($filled) ?? $this->known($this->mostCells($filled))[0] ?? null,
+            'stated'   => $stated,
             'locale'   => $this->locale($filled),
         ]);
     }
 
     /**
-     * The currency most column names end in, such as "Price (EUR)" or "Cost [€]".
+     * The currency most column names state, such as "Price (EUR)", "Cost [€]" or "INR Price".
      *
      * @param  array<int, ColumnProfile>  $profiles
      */
@@ -45,11 +50,7 @@ class ScopeDetector
         $counts = [];
 
         foreach ($profiles as $profile) {
-            $currency = match (true) {
-                preg_match('/[\s_(\[-]([A-Z]{3})[)\]]?$/u', trim($profile->column), $match) === 1      => $match[1],
-                preg_match('/[\s_(\[-](\p{Sc})[)\]]?$/u', trim($profile->column), $match) === 1        => StatedCurrency::ofSymbol($match[1]),
-                default                                                                                => null,
-            };
+            $currency = StatedCurrency::ofName($profile->column, anyCase: Text::isPriceName($profile->column));
 
             if ($currency !== null) {
                 $counts[$currency] = ($counts[$currency] ?? 0) + 1;
@@ -58,7 +59,49 @@ class ScopeDetector
 
         arsort($counts);
 
-        return array_find(array_map(strval(...), array_keys($counts)), fn (string $code): bool => $this->currencies->findOneByField('code', $code) !== null);
+        return $this->known(array_map(strval(...), array_keys($counts)))[0] ?? null;
+    }
+
+    /**
+     * Currencies most filled cells of a column state, so one "€20" among plain prices does not set the currency of a file.
+     *
+     * @param  array<int, ColumnProfile>  $profiles
+     * @return list<string>
+     */
+    protected function mostCells(array $profiles): array
+    {
+        $codes = [];
+
+        foreach ($profiles as $profile) {
+            $counts = $profile->currencies;
+
+            arsort($counts);
+
+            $code = array_key_first($counts);
+
+            if ($code !== null && $profile->filled < $counts[$code] * 2) {
+                $codes[] = (string) $code;
+            }
+        }
+
+        return array_values(array_unique($codes));
+    }
+
+    /**
+     * The codes UnoPim has a currency for, in the order given.
+     *
+     * @param  list<string>  $codes
+     * @return list<string>
+     */
+    protected function known(array $codes): array
+    {
+        if ($codes === []) {
+            return [];
+        }
+
+        $known = $this->currencies->getModel()->newQuery()->whereIn('code', $codes)->pluck('code')->all();
+
+        return array_values(array_intersect($codes, $known));
     }
 
     /**

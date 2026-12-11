@@ -114,6 +114,8 @@ return [
 
     'media_stores' => [],
 
+    'currency_words' => ['rs' => 'INR', 'zł' => 'PLN', 'kč' => 'CZK', 'lei' => 'RON', 'руб' => 'RUB', '元' => 'CNY', '円' => 'JPY'],
+
     'price_words' => ['price', 'cost', 'msrp', 'rrp', 'preis', 'prijs', 'prix', 'precio', 'prezzo', 'preço', 'cena', 'pris', 'цена'],
 
     'booleans' => [

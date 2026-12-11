@@ -38,18 +38,20 @@ class ChannelScope
     }
 
     /**
-     * Locale or currency the file was found to be in that a channel does not have yet.
+     * Locale or currency the file was found to be in that a channel does not have yet:
+     * the currency of the column names first, else one the amounts in the cells state.
      *
-     * @param  array{currency?: string, locale?: string}  $detected
+     * @param  array{currency?: string, stated?: list<string>, locale?: string}  $detected
      * @return array{currency?: string, locale?: string}
      */
     public function missing(array $detected, string $channel): array
     {
         $scope = $this->catalog->channels()[$channel] ?? ['locales' => [], 'currencies' => []];
+        $currencies = array_filter([$detected['currency'] ?? null, ...$detected['stated'] ?? []]);
 
         $missing = array_filter([
             'locale'   => isset($detected['locale']) && ! in_array($detected['locale'], $scope['locales'], true) ? $detected['locale'] : null,
-            'currency' => isset($detected['currency']) && ! in_array($detected['currency'], $scope['currencies'], true) ? $detected['currency'] : null,
+            'currency' => array_find($currencies, fn (string $code): bool => ! in_array($code, $scope['currencies'], true)),
         ]);
 
         return array_filter($missing, fn (string $code, string $kind): bool => ($kind === 'locale' ? $this->locales : $this->currencies)

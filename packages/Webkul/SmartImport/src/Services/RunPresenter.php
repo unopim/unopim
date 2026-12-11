@@ -18,7 +18,7 @@ class RunPresenter
 
     protected const array MAPPING_PROBLEMS = ['axis_missing', 'axis_unusable', 'children_unknown', 'column_missing', 'contradiction', 'family_unknown', 'not_in_family', 'no_variants', 'type_differs', 'wrong_level'];
 
-    protected const array CATALOG_PROBLEMS = ['parent_missing', 'related_unknown', 'unknown_category', 'unknown_option'];
+    protected const array CATALOG_PROBLEMS = ['currency_differs', 'family_unknown', 'parent_missing', 'related_unknown', 'several_options', 'unknown_category', 'unknown_option'];
 
     public function __construct(protected Targets $targets) {}
 

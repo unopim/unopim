@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\SmartImport\Catalog\FieldNormaliser;
 use Webkul\SmartImport\Contracts\CellTransform;
 use Webkul\SmartImport\Exceptions\CannotTransformException;
 use Webkul\SmartImport\Exceptions\InvalidRecipeException;
@@ -210,17 +211,62 @@ it('strips invisible blanks around values', function (): void {
     expect($row->value('sku'))->toBe('A1');
 });
 
-it('reports a price stated in another currency', function (string $price, bool $isAccepted): void {
+it('marks an amount stating another currency for the catalog to check', function (string $price, ?string $stated): void {
     [$row] = smartImportConvert([
         'targets'  => [['from' => 'p', 'to' => 'price', 'transforms' => [['name' => 'number']]]],
         'defaults' => ['currency' => 'EUR'],
     ], ['p' => $price]);
 
-    expect(array_column($row->problems, 'code'))->toBe($isAccepted ? [] : ['currency_differs']);
+    expect($row->problems)->toBe([])
+        ->and($row->fields[0]['stated'] ?? false)->toBe($stated !== null)
+        ->and($row->fields[0]['currency'])->toBe($stated);
 })->with([
-    ['12,50 €', true],
-    ['EUR 12.50', true],
-    ['12.50', true],
-    ['$12.50', false],
-    ['12.50 USD', false],
+    ['12,50 €', null],
+    ['EUR 12.50', null],
+    ['12.50', null],
+    ['$12.50', 'USD'],
+    ['12.50 USD', 'USD'],
 ]);
+
+function smartImportNormalise(array $defaults, string $to, string $value): ConvertedRow
+{
+    $recipe = resolve(RecipeFactory::class)->make([
+        'version'  => 1,
+        'targets'  => [['from' => 'p', 'to' => $to, 'transforms' => [['name' => 'number']]]],
+        'defaults' => ['family' => 'default', 'locale' => 'en_US', ...$defaults],
+    ]);
+
+    [$row] = iterator_to_array(resolve(RecipeEngine::class)->convert($recipe, [new SourceRow(2, ['p' => $value])]), false);
+
+    return resolve(FieldNormaliser::class)->normalise($recipe, $row);
+}
+
+it('saves an amount stating another currency of the channel as that currency', function (): void {
+    $channel = core()->getDefaultChannel();
+    $stated = $channel->currencies->first()->code;
+
+    $row = smartImportNormalise(['currency' => $stated === 'EUR' ? 'GBP' : 'EUR', 'channel' => $channel->code], 'price', '24 '.strtolower($stated));
+
+    expect($row->problems)->toBe([])
+        ->and($row->fields[0])->not->toHaveKey('stated')
+        ->and([$row->fields[0]['currency'], $row->fields[0]['value']])->toBe([$stated, '24']);
+});
+
+it('holds an amount stating a currency the channel does not have', function (): void {
+    $channel = core()->getDefaultChannel();
+    $missing = array_values(array_diff(['INR', 'JPY', 'TRY', 'KRW', 'VND'], $channel->currencies->pluck('code')->all()))[0];
+
+    $row = smartImportNormalise(['currency' => $channel->currencies->first()->code, 'channel' => $channel->code], 'price', "24 {$missing}");
+
+    expect($row->problems)->toBe([['code' => 'currency_differs', 'column' => 'price', 'value' => $missing]])
+        ->and($row->fields)->toBe([]);
+});
+
+it('calls a number stating a currency where no price is wanted unclear, never saving the number alone', function (): void {
+    $channel = core()->getDefaultChannel();
+
+    $row = smartImportNormalise(['currency' => $channel->currencies->first()->code, 'channel' => $channel->code], 'name', '5 kgs');
+
+    expect($row->problems)->toBe([['code' => 'unclear_value', 'column' => 'name']])
+        ->and($row->fields)->toBe([]);
+});

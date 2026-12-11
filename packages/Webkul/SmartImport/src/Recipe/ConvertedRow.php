@@ -6,7 +6,7 @@ final readonly class ConvertedRow
 {
     /**
      * @param  int  $number  Row number in the uploaded file
-     * @param  list<array{to: string, locale: string|null, channel: string|null, currency: string|null, value: string}>  $fields
+     * @param  list<array{to: string, locale: string|null, channel: string|null, currency: string|null, stated?: bool, value: string}>  $fields  "stated" marks a currency the amount itself names, until the catalog checks it
      * @param  list<array{code: string, column: string|null}>  $problems
      */
     public function __construct(

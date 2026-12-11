@@ -3,6 +3,8 @@
 namespace Webkul\SmartImport\Analysis;
 
 use Webkul\SmartImport\Recipe\SourceRow;
+use Webkul\SmartImport\Recipe\StatedCurrency;
+use Webkul\SmartImport\Recipe\Text;
 
 class ColumnProfiler
 {
@@ -12,6 +14,11 @@ class ColumnProfiler
     protected const int TRACKED_VALUES = 500;
 
     protected const int SAMPLES = 5;
+
+    /**
+     * Currencies remembered per column; a price column states one or a few.
+     */
+    protected const int CURRENCIES = 10;
 
     public const int SAMPLE_LENGTH = 120;
 
@@ -37,6 +44,9 @@ class ColumnProfiler
         $marks = array_fill_keys($columns, ['.' => 0, ',' => 0]);
         $lists = array_fill_keys($columns, array_fill_keys(self::SEPARATORS, 0));
         $entries = array_fill_keys($columns, array_fill_keys(self::SEPARATORS, []));
+        $listed = array_fill_keys($columns, array_fill_keys(self::SEPARATORS, 0));
+        $currencies = array_fill_keys($columns, []);
+        $isPrice = array_combine($columns, array_map(Text::isPriceName(...), $columns));
 
         foreach ($rows as $row) {
             foreach ($row->values as $column => $value) {
@@ -56,6 +66,8 @@ class ColumnProfiler
                     $numbers[$column]++;
                 } elseif (($mark = $this->decimalMark($value)) !== null) {
                     $marks[$column][$mark]++;
+                } elseif (($currency = StatedCurrency::ofAmount($value, anyCase: $isPrice[$column])) !== null && (isset($currencies[$column][$currency]) || count($currencies[$column]) < self::CURRENCIES)) {
+                    $currencies[$column][$currency] = ($currencies[$column][$currency] ?? 0) + 1;
                 }
 
                 foreach (self::SEPARATORS as $separator) {
@@ -88,7 +100,7 @@ class ColumnProfiler
             }
         }
 
-        return array_map(function (string $column) use ($filled, $values, $samples, $numbers, $marks, $plain, $lists, $entries): ColumnProfile {
+        return array_map(function (string $column) use ($filled, $values, $samples, $numbers, $marks, $plain, $lists, $entries, $listed, $currencies): ColumnProfile {
             $separator = array_find(self::SEPARATORS, fn (string $separator): bool => $lists[$column][$separator] > 0);
 
             return new ColumnProfile(
@@ -106,6 +118,8 @@ class ColumnProfiler
                 $lists[$column][$separator ?? ','],
                 count($entries[$column][$separator ?? ',']),
                 $separator,
+                $listed[$column][$separator ?? ','],
+                $currencies[$column],
             );
         }, $columns);
     }
