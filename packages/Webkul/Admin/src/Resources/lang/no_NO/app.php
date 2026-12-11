@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Mal',
                         'show-template' => 'Vis mal',
                         'show-rendered' => 'Vis generert verdi',
                         'empty'         => 'Malen gir en tom verdi.',

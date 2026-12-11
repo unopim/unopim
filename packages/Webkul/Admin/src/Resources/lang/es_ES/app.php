@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Plantilla',
                         'show-template' => 'Mostrar plantilla',
                         'show-rendered' => 'Mostrar valor generado',
                         'empty'         => 'La plantilla genera un valor vacío.',

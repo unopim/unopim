@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Şablon',
                         'show-template' => 'Şablonu göster',
                         'show-rendered' => 'Oluşturulan değeri göster',
                         'empty'         => 'Şablon boş bir değer üretiyor.',

@@ -1,29 +1,50 @@
-<span data-template-preview-toggle></span>
+@props(['wysiwyg' => false])
+
+@unless ($wysiwyg)
+    <span data-template-preview-toggle></span>
+@endunless
 
 @pushOnce('scripts')
+    <style>
+        .product-template-preview-wysiwyg .tox .tox-toolbar,
+        .product-template-preview-wysiwyg .product-template-preview-output {
+            padding-right: 3.25rem;
+        }
+
+        .product-template-preview-wysiwyg .product-template-preview-toggle {
+            right: 1.25rem;
+            z-index: 3;
+        }
+
+        .product-template-preview-output .rich-content-preview p {
+            font-size: inherit;
+            line-height: inherit !important;
+        }
+    </style>
+
     <script
         type="text/x-template"
         id="v-product-template-preview-template"
     >
-        <div>
+        <div :class="{ 'product-template-preview-wysiwyg relative': wysiwyg }">
             <Teleport
-                v-if="toggleTarget"
+                v-if="wysiwyg || toggleTarget"
                 :to="toggleTarget"
+                :disabled="wysiwyg"
             >
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-primary-100 text-primary-700 hover:bg-primary-50 dark:bg-cherry-800 dark:text-slate-50 dark:hover:bg-cherry-700 cursor-pointer"
+                    class="product-template-preview-toggle inline-flex items-center justify-center rounded bg-primary-100 text-primary-700 hover:bg-primary-50 dark:bg-cherry-800 dark:text-slate-50 dark:hover:bg-cherry-700 cursor-pointer"
+                    :class="wysiwyg ? 'absolute top-2.5 w-7 h-7' : 'w-5 h-5'"
                     :title="toggleTitle"
                     :aria-label="toggleTitle"
                     :aria-pressed="showRendered ? 'false' : 'true'"
                     @click="toggle"
                 >
                     <span
-                        class="text-base leading-none"
-                        :class="showRendered ? 'icon-view' : 'icon-view-close'"
+                        class="leading-none"
+                        :class="[showRendered ? 'icon-view' : 'icon-view-close', wysiwyg ? 'text-xl' : 'text-base']"
                     ></span>
-
-                    @lang('admin::app.catalog.products.edit.templates.preview.label')
                 </button>
             </Teleport>
 
@@ -36,7 +57,7 @@
 
             <template v-if="showRendered">
                 <div
-                    class="w-full max-h-[50vh] overflow-y-auto py-2.5 px-3 border rounded-md text-sm text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 dark:bg-cherry-900 dark:hover:border-slate-300 dark:border-gray-600 cursor-pointer"
+                    class="product-template-preview-output w-full max-h-[50vh] overflow-y-auto py-2.5 px-3 border rounded-md text-sm text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 dark:bg-cherry-900 dark:hover:border-slate-300 dark:border-gray-600 cursor-pointer"
                     @click="edit"
                 >
                     <div
@@ -53,7 +74,7 @@
 
                     <div
                         v-else-if="output !== '' && richOutput !== null"
-                        class="rich-content-preview break-words"
+                        class="rich-content-preview break-words text-base leading-snug text-gray-900 dark:text-gray-200"
                         v-html="richOutput"
                     ></div>
 
@@ -114,6 +135,11 @@
                 },
 
                 templated: {
+                    type: Boolean,
+                    default: false,
+                },
+
+                wysiwyg: {
                     type: Boolean,
                     default: false,
                 },

@@ -156,6 +156,10 @@
 
         $hasTemplateValue = $hasTemplatePreview
             && app(\Webkul\Product\Templates\TemplateParser::class)->containsTemplate($value);
+
+        $hasEditorTemplateToggle = $hasTemplatePreview
+            && ! $isDisabled
+            && $field->isRichText();
     @endphp
 
     {!! view_render_event('unopim.admin.products.dynamic-attribute-fields.field.before', ['field' => $field]) !!}
@@ -196,7 +200,7 @@
                 @endif
 
                 @if ($hasTemplatePreview)
-                    <x-admin::products.template-preview />
+                    <x-admin::products.template-preview :wysiwyg="$hasEditorTemplateToggle" />
                 @endif
 
                 @if ($isLocked && $lockLabel)
@@ -256,6 +260,7 @@
                 preview-url="{{ route('admin.catalog.products.template_preview', ['id' => $templateProductId, 'channel' => $currentChannelCode, 'locale' => $currentLocaleCode]) }}"
                 attribute="{{ $field->code }}"
                 :templated="@json($hasTemplateValue)"
+                :wysiwyg="@json($hasEditorTemplateToggle)"
             >
         @endif
         @switch ($fieldType)

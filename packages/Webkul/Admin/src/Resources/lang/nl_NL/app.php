@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Sjabloon',
                         'show-template' => 'Sjabloon tonen',
                         'show-rendered' => 'Gegenereerde waarde tonen',
                         'empty'         => 'Het sjabloon levert een lege waarde op.',

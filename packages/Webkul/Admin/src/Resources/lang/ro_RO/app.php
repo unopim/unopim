@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Șablon',
                         'show-template' => 'Afișează șablonul',
                         'show-rendered' => 'Afișează valoarea generată',
                         'empty'         => 'Șablonul generează o valoare goală.',

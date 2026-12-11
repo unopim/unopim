@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Templat',
                         'show-template' => 'Tampilkan templat',
                         'show-rendered' => 'Tampilkan nilai yang dihasilkan',
                         'empty'         => 'Templat menghasilkan nilai kosong.',

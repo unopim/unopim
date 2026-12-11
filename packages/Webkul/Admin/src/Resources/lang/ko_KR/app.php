@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => '템플릿',
                         'show-template' => '템플릿 표시',
                         'show-rendered' => '생성된 값 표시',
                         'empty'         => '템플릿 결과가 비어 있습니다.',

@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Szablon',
                         'show-template' => 'Pokaż szablon',
                         'show-rendered' => 'Pokaż wygenerowaną wartość',
                         'empty'         => 'Szablon daje pustą wartość.',

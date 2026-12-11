@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Mẫu',
                         'show-template' => 'Hiển thị mẫu',
                         'show-rendered' => 'Hiển thị giá trị đã tạo',
                         'empty'         => 'Mẫu tạo ra giá trị trống.',

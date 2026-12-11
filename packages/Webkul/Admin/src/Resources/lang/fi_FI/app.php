@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Mallipohja',
                         'show-template' => 'Näytä mallipohja',
                         'show-rendered' => 'Näytä muodostettu arvo',
                         'empty'         => 'Mallipohja tuottaa tyhjän arvon.',

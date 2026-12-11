@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'القالب',
                         'show-template' => 'عرض القالب',
                         'show-rendered' => 'عرض القيمة الناتجة',
                         'empty'         => 'ينتج القالب قيمة فارغة.',

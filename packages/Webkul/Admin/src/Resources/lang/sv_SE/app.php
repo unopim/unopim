@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Mall',
                         'show-template' => 'Visa mall',
                         'show-rendered' => 'Visa genererat värde',
                         'empty'         => 'Mallen ger ett tomt värde.',

@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Загвар',
                         'show-template' => 'Загварыг харуулах',
                         'show-rendered' => 'Үүссэн утгыг харуулах',
                         'empty'         => 'Загвар хоосон утга гаргаж байна.',

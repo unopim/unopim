@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Modello',
                         'show-template' => 'Mostra modello',
                         'show-rendered' => 'Mostra valore generato',
                         'empty'         => 'Il modello genera un valore vuoto.',

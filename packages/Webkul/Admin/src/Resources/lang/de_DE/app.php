@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Vorlage',
                         'show-template' => 'Vorlage anzeigen',
                         'show-rendered' => 'Generierten Wert anzeigen',
                         'empty'         => 'Die Vorlage ergibt einen leeren Wert.',

@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => '模板',
                         'show-template' => '显示模板',
                         'show-rendered' => '显示生成的值',
                         'empty'         => '模板渲染结果为空。',

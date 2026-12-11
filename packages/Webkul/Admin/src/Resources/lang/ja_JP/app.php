@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'テンプレート',
                         'show-template' => 'テンプレートを表示',
                         'show-rendered' => '生成された値を表示',
                         'empty'         => 'テンプレートの出力は空です。',

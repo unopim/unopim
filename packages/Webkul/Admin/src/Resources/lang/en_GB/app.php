@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Template',
                         'show-template' => 'Show template',
                         'show-rendered' => 'Show rendered value',
                         'empty'         => 'The template renders an empty value.',

@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'टेम्पलेट',
                         'show-template' => 'टेम्पलेट दिखाएँ',
                         'show-rendered' => 'बना हुआ मान दिखाएँ',
                         'empty'         => 'टेम्पलेट एक खाली मान देता है।',

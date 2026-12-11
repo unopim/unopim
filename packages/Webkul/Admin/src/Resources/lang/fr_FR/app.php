@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Modèle',
                         'show-template' => 'Afficher le modèle',
                         'show-rendered' => 'Afficher la valeur générée',
                         'empty'         => 'Le modèle produit une valeur vide.',

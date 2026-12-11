@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Predložak',
                         'show-template' => 'Prikaži predložak',
                         'show-rendered' => 'Prikaži generiranu vrijednost',
                         'empty'         => 'Predložak daje praznu vrijednost.',

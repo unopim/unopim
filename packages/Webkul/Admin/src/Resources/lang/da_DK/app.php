@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Skabelon',
                         'show-template' => 'Vis skabelon',
                         'show-rendered' => 'Vis genereret værdi',
                         'empty'         => 'Skabelonen giver en tom værdi.',

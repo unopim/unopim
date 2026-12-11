@@ -295,7 +295,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => 'Modelo',
                         'show-template' => 'Mostrar modelo',
                         'show-rendered' => 'Mostrar valor gerado',
                         'empty'         => 'O modelo gera um valor vazio.',

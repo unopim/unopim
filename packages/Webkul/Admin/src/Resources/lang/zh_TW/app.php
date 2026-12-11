@@ -294,7 +294,6 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'label'         => '範本',
                         'show-template' => '顯示範本',
                         'show-rendered' => '顯示產生的值',
                         'empty'         => '範本轉譯結果為空。',
