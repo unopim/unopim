@@ -38,7 +38,7 @@ class PublishRun extends RunJob
         if ($this->from === null && $this->waitsForEarlierRun()) {
             $this->run->touch();
 
-            self::dispatch($this->run, null, $this->waitingSince ?? now()->getTimestamp())->delay(self::WAIT_SECONDS);
+            $this->next(new self($this->run, null, $this->waitingSince ?? now()->getTimestamp()))->delay(self::WAIT_SECONDS);
 
             return;
         }
@@ -49,7 +49,7 @@ class PublishRun extends RunJob
         if ($from !== null) {
             $this->run->touch();
 
-            self::dispatch($this->run, $from);
+            $this->next(new self($this->run, $from));
 
             return;
         }
@@ -62,7 +62,7 @@ class PublishRun extends RunJob
             return;
         }
 
-        FetchMedia::dispatch($this->run);
+        $this->next(new FetchMedia($this->run));
     }
 
     protected function waitsForEarlierRun(): bool

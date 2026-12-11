@@ -31,7 +31,7 @@ class FetchMedia extends RunJob
             if ($reached !== null) {
                 $this->run->touch();
 
-                self::dispatch($this->run, $reached);
+                $this->next(new self($this->run, $reached));
 
                 return;
             }
@@ -40,15 +40,19 @@ class FetchMedia extends RunJob
         $publisher = resolve(Publisher::class);
         $writing = $publisher->writeSlice($this->run, $this->writing, max(0, self::SLICE_SECONDS - (int) ceil(microtime(true) - $started)));
 
-        if ($writing !== null) {
+        if (! $publisher->isWritten($writing)) {
             $this->run->touch();
 
-            self::dispatch($this->run, $this->after, $writing);
+            $this->next(new self($this->run, $this->after, $writing));
 
             return;
         }
 
-        if ($publisher->handOver($this->run) === null) {
+        if ($this->hasMovedOn($this->run->refresh())) {
+            return;
+        }
+
+        if ($publisher->handOver($this->run, $writing) === null) {
             $this->run->update(['state' => RunState::Failed, 'error' => trans('smart-import::app.errors.nothing-to-import')]);
         }
     }

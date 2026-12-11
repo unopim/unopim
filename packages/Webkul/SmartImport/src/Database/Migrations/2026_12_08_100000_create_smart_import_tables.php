@@ -30,6 +30,7 @@ return new class extends Migration
             $table->string('file_path')->nullable();
             $table->string('media_path')->nullable();
             $table->string('state', 30);
+            $table->unsignedInteger('chain')->default(0);
             $table->char('fingerprint', 64)->nullable();
             $table->json('analysis')->nullable();
             $table->json('definition')->nullable();

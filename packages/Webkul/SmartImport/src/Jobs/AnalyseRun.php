@@ -30,7 +30,7 @@ class AnalyseRun extends RunJob
         if ($this->run->analysis['source'] === 'saved') {
             $this->run->update(['state' => RunState::Checking]);
 
-            CheckRun::dispatch($this->run);
+            $this->next(new CheckRun($this->run));
 
             return;
         }

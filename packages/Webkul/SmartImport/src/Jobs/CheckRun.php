@@ -30,7 +30,7 @@ class CheckRun extends RunJob
         if ($from !== null) {
             $this->run->touch();
 
-            self::dispatch($this->run, $from, $this->isRepeat);
+            $this->next(new self($this->run, $from, $this->isRepeat));
 
             return;
         }
@@ -38,7 +38,7 @@ class CheckRun extends RunJob
         if (! $this->isRepeat && resolve(OptionCreator::class)->createMissing($this->run)) {
             resolve(Catalog::class)->forget();
 
-            self::dispatch($this->run, null, true);
+            $this->next(new self($this->run, null, true));
 
             return;
         }
@@ -50,7 +50,7 @@ class CheckRun extends RunJob
 
             resolve(RecipeKeeper::class)->keep($this->run);
 
-            PublishRun::dispatch($this->run);
+            $this->next(new PublishRun($this->run));
         }
     }
 

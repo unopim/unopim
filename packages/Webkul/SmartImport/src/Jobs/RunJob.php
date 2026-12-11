@@ -4,6 +4,7 @@ namespace Webkul\SmartImport\Jobs;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Foundation\Bus\PendingDispatch;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\MaxAttemptsExceededException;
 use Webkul\SmartImport\Enums\RunState;
@@ -29,6 +30,11 @@ abstract class RunJob implements ShouldQueue
 
     public bool $deleteWhenMissingModels = true;
 
+    /**
+     * Chain of jobs this one belongs to; a job queued from outside a chain starts a new one, and later jobs carry it on.
+     */
+    public ?int $chain = null;
+
     public function __construct(public SmartImportRun $run)
     {
         $this->timeout = (int) config('smart_import.limits.job_seconds');
@@ -39,6 +45,10 @@ abstract class RunJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (! $this->claim()) {
+            return;
+        }
+
         $guard = auth()->guard('admin');
 
         $previous = $guard->user();
@@ -73,6 +83,39 @@ abstract class RunJob implements ShouldQueue
     abstract protected function work(): void;
 
     /**
+     * Whether the job may still work on the run: the run is in a state the job works in, and no later chain took it over,
+     * as when a run marked failed is checked again while slices of the earlier check are still queued.
+     */
+    protected function claim(): bool
+    {
+        $this->run->refresh();
+
+        if ($this->hasMovedOn($this->run)) {
+            return false;
+        }
+
+        if ($this->chain === null) {
+            SmartImportRun::query()->whereKey($this->run->id)->increment('chain');
+
+            $this->chain = (int) $this->run->refresh()->chain;
+
+            return true;
+        }
+
+        return (int) $this->run->chain === $this->chain;
+    }
+
+    /**
+     * Queue a job that carries on this job's chain.
+     */
+    protected function next(RunJob $job): PendingDispatch
+    {
+        $job->chain = $this->chain;
+
+        return dispatch($job);
+    }
+
+    /**
      * Whether the run was marked failed.
      */
     protected function markFailed(?\Throwable $exception): bool
@@ -87,6 +130,7 @@ abstract class RunJob implements ShouldQueue
         return SmartImportRun::query()
             ->whereKey($run->id)
             ->when($isRetry, fn (Builder $query): Builder => $query->whereIn('state', $this->states()))
+            ->when($this->chain !== null, fn (Builder $query): Builder => $query->where('chain', $this->chain))
             ->update([
                 'state' => RunState::Failed,
                 'error' => $this->message($exception),

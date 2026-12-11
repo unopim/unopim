@@ -21,6 +21,7 @@ use Webkul\User\Models\AdminProxy;
     'file_path',
     'media_path',
     'state',
+    'chain',
     'importing_since',
     'fingerprint',
     'analysis',
@@ -77,6 +78,7 @@ class SmartImportRun extends Model
     {
         return [
             'state'           => RunState::class,
+            'chain'           => 'integer',
             'importing_since' => 'datetime',
             'analysis'        => 'array',
             'definition'      => 'array',

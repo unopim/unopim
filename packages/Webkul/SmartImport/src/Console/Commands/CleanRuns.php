@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Publishing\Publisher;
 
 #[Description('Remove the uploaded files of Smart Import runs older than smart_import.limits.keep_days')]
 #[Signature('unopim:smart-import:clean')]
@@ -17,7 +18,7 @@ class CleanRuns extends Command
     /**
      * Remove the files of runs past their keep time.
      */
-    public function handle(MediaLibrary $library): int
+    public function handle(MediaLibrary $library, Publisher $publisher): int
     {
         $busy = array_filter(RunState::cases(), fn (RunState $state): bool => $state->isBusy());
         $count = 0;
@@ -31,6 +32,8 @@ class CleanRuns extends Command
             Storage::disk('private')->delete($run->file_path);
 
             $library->delete($run);
+
+            $publisher->discard($run);
 
             $run->update(['file_path' => null]);
 

@@ -51,24 +51,24 @@ class Publisher
      */
     public function publish(SmartImportRun $run): ?JobTrack
     {
-        $from = null;
+        $written = null;
 
         do {
-            $from = $this->writeSlice($run, $from, PHP_INT_MAX);
-        } while ($from !== null);
+            $written = $this->writeSlice($run, $written, PHP_INT_MAX);
+        } while (! $this->isWritten($written));
 
-        return $this->handOver($run);
+        return $this->handOver($run, $written);
     }
 
     /**
-     * Write lines of the import file for some seconds, starting where the last slice stopped; where to go on, or null
-     * when all are written. A queue gives a job that runs past its retry time to another worker, so each slice keeps
-     * its lines in a part of its own. Parents go first, so variants never precede the product they belong to.
+     * Write lines of the import file for some seconds, starting where the last slice stopped; where to go on next.
+     * A queue gives a job that runs past its retry time to another worker, so each slice keeps its lines in a part of
+     * its own. Parents go first, so variants never precede the product they belong to.
      *
      * @param  array{0: int, 1: int, 2: int, 3: int}|null  $from  Pass, last row id written, lines written and parts kept
-     * @return array{0: int, 1: int, 2: int, 3: int}|null
+     * @return array{0: int, 1: int, 2: int, 3: int}
      */
-    public function writeSlice(SmartImportRun $run, ?array $from, int $seconds): ?array
+    public function writeSlice(SmartImportRun $run, ?array $from, int $seconds): array
     {
         if ($from === null) {
             Event::dispatch('smart_import.publish.before', $run);
@@ -121,17 +121,33 @@ class Publisher
 
         fclose($spool);
 
-        return $reached === null ? null : [$pass, $reached, $number, $part];
+        return [$pass, $reached ?? 0, $number, $part];
+    }
+
+    /**
+     * Whether a slice reached the end of the import file.
+     *
+     * @param  array{0: int, 1: int, 2: int, 3: int}  $written
+     */
+    public function isWritten(array $written): bool
+    {
+        return $written[0] >= count(self::PASSES);
     }
 
     /**
      * Turn the written lines into the import file and queue its import, or return null when nothing is ready.
+     *
+     * @param  array{0: int, 1: int, 2: int, 3: int}  $written  Where the last slice stopped
+     *
+     * @throws \UnexpectedValueException when parts or lines are missing, rather than importing part of the file
      */
-    public function handOver(SmartImportRun $run): ?JobTrack
+    public function handOver(SmartImportRun $run, array $written): ?JobTrack
     {
-        $path = $this->writeFile($run);
-
-        $this->discard($run);
+        try {
+            $path = $this->writeFile($run, $written[3], $written[2]);
+        } finally {
+            $this->discard($run);
+        }
 
         if ($path === null) {
             return null;
@@ -151,22 +167,28 @@ class Publisher
      */
     public function discard(SmartImportRun $run): void
     {
-        $disk = Storage::disk('private');
-
-        for ($part = 0; $disk->exists($path = $this->partPath($run, $part)); $part++) {
-            $disk->delete($path);
-        }
+        Storage::disk('private')->deleteDirectory($this->partsFolder($run));
     }
 
     /**
      * The header holds every column any line uses, so the parts are read twice: for the columns, then for the lines.
      */
-    protected function writeFile(SmartImportRun $run): ?string
+    protected function writeFile(SmartImportRun $run, int $parts, int $lines): ?string
     {
-        $columns = [];
+        if (count(Storage::disk('private')->files($this->partsFolder($run))) !== $parts) {
+            throw new \UnexpectedValueException("Run {$run->id} has other import file parts than its {$parts} written.");
+        }
 
-        foreach ($this->writtenLines($run) as $line) {
+        $columns = [];
+        $read = 0;
+
+        foreach ($this->writtenLines($run, $parts) as $line) {
             $columns += array_fill_keys(array_keys($line), true);
+            $read++;
+        }
+
+        if ($read !== $lines) {
+            throw new \UnexpectedValueException("Run {$run->id} has {$read} import file lines of its {$lines} written.");
         }
 
         if ($columns === []) {
@@ -179,7 +201,7 @@ class Publisher
 
         fputcsv($target, array_map($this->cell(...), $columns), self::DELIMITER, '"', '');
 
-        foreach ($this->writtenLines($run) as $line) {
+        foreach ($this->writtenLines($run, $parts) as $line) {
             fputcsv($target, array_map(fn (string $column): string => $this->cell((string) ($line[$column] ?? '')), $columns), self::DELIMITER, '"', '');
         }
 
@@ -197,12 +219,16 @@ class Publisher
      *
      * @return \Generator<array<string, mixed>>
      */
-    protected function writtenLines(SmartImportRun $run): \Generator
+    protected function writtenLines(SmartImportRun $run, int $parts): \Generator
     {
         $disk = Storage::disk('private');
 
-        for ($part = 0; $disk->exists($path = $this->partPath($run, $part)); $part++) {
-            $stream = $disk->readStream($path);
+        for ($part = 0; $part < $parts; $part++) {
+            $stream = $disk->readStream($this->partPath($run, $part));
+
+            if (! is_resource($stream)) {
+                throw new \UnexpectedValueException("Part {$part} of the import file of run {$run->id} is missing.");
+            }
 
             while (($json = fgets($stream)) !== false) {
                 yield json_decode($json, true);
@@ -214,7 +240,12 @@ class Publisher
 
     protected function partPath(SmartImportRun $run, int $part): string
     {
-        return self::PARTS_FOLDER.$run->id.'-'.$part.'.jsonl';
+        return $this->partsFolder($run).'/'.$part.'.jsonl';
+    }
+
+    protected function partsFolder(SmartImportRun $run): string
+    {
+        return self::PARTS_FOLDER.$run->id;
     }
 
     protected function importable(mixed $query, SmartImportRun $run): mixed
