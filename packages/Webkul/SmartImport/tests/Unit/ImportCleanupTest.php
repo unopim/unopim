@@ -29,6 +29,12 @@ it('drops the empty list entries an export leaves at the end of a value', functi
     'only separators' => ['|||', ''],
 ]);
 
+it('tidies a cell with a long run of blanks inside without backtracking', function () {
+    $cell = 'Shirt'.str_repeat(' ', 50000).'blue|;';
+
+    expect(Text::tidy($cell))->toBe('Shirt'.str_repeat(' ', 50000).'blue');
+});
+
 it('counts numbers typed as text in a csv file', function () {
     $rows = [
         new SourceRow(2, ['Retail' => '155.4', 'Ring' => '55', 'Length' => '5-1/2']),
