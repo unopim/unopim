@@ -924,21 +924,23 @@ return [
                 'right-section'          => 'Sezione di configurazione',
                 'left-section'           => 'Sezione generale',
             ],
-            'category'             => 'Categoria',
-            'create-success'       => 'Categoria creata con successo.',
-            'delete-category-root' => 'Non è possibile eliminare la categoria radice associata a un canale.',
-            'delete-failed'        => 'Errore durante l\'eliminazione della categoria',
-            'delete-success'       => 'Categoria eliminata con successo.',
-            'update-success'       => 'Categoria aggiornata con successo.',
-            'can-not-update'       => 'Questa categoria radice è associata a un canale e non può avere una categoria genitore.',
-            'invalid-parent'       => 'La categoria padre selezionata non è valida. Una categoria non può essere il proprio padre o un discendente di se stessa.',
-            'unique-validation'    => 'Questo valore è già stato preso.',
-            'not-found'            => 'Categoria con codice ":code" non trovata',
-            'unknown-fields'       => 'Campo categoria con codice ":fields" non trovato',
-            'upload-success'       => 'File della categoria caricato con successo.',
-            'upload-failure'       => 'Impossibile caricare il file della categoria.',
-            'create-failure'       => 'La categoria non è stata creata.',
-            'update-failure'       => 'La categoria non è stata aggiornata.',
+            'category'               => 'Categoria',
+            'create-success'         => 'Categoria creata con successo.',
+            'delete-category-root'   => 'Non è possibile eliminare la categoria radice associata a un canale.',
+            'delete-failed'          => 'Errore durante l\'eliminazione della categoria',
+            'delete-success'         => 'Categoria eliminata con successo.',
+            'update-success'         => 'Categoria aggiornata con successo.',
+            'can-not-update'         => 'Questa categoria radice è associata a un canale e non può avere una categoria genitore.',
+            'invalid-parent'         => 'La categoria padre selezionata non è valida. Una categoria non può essere il proprio padre o un discendente di se stessa.',
+            'unique-validation'      => 'Questo valore è già stato preso.',
+            'not-found'              => 'Categoria con codice ":code" non trovata',
+            'unknown-fields'         => 'Campo categoria con codice ":fields" non trovato',
+            'locale-specific-fields' => 'Il campo categoria ":fields" è specifico per lingua e deve essere inviato in "locale_specific".',
+            'common-fields'          => 'Il campo categoria ":fields" non è specifico per lingua e deve essere inviato in "common".',
+            'upload-success'         => 'File della categoria caricato con successo.',
+            'upload-failure'         => 'Impossibile caricare il file della categoria.',
+            'create-failure'         => 'La categoria non è stata creata.',
+            'update-failure'         => 'La categoria non è stata aggiornata.',
         ],
         'category_fields' => [
             'index' => [
@@ -2671,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Vai al contenuto principale',
+
             'side-rail' => [
                 'collapse' => 'Comprimi pannello',
                 'expand'   => 'Espandi pannello',
@@ -2845,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Chiudi',
+
             'confirm' => [
                 'agree-btn'    => 'Accetta',
                 'disagree-btn' => 'Annulla',

@@ -83,6 +83,7 @@ most often bite:
 | Platform module tags on Magic AI tools | Tools registered in `ai-agent.tools` without a `module` key are always offered. Product, category and family tools in core are tagged `'module' => 'pim'` and are hidden while PIM is switched off; tag your own product tools the same way. |
 | Platform module route gating | `platform_modules.<module>.route_prefixes` and ACL routes only gate named routes. Name every route your package wants hidden with its module. |
 | Dropdown alignment in RTL | `x-admin::dropdown` now mirrors `position` itself when the admin page is right-to-left, for both inline and teleported panels. A plugin that picks `bottom-left` or `bottom-right` (or `top-*`) from the locale direction gets flipped twice and opens outward. Pass the LTR position and drop the direction check. |
+| Custom data grids | A grid that filters by `productIds` must override `supportsProductIdScope()` to return `true`. Sorting only accepts columns marked sortable; any other column falls back to the grid's default sort. Page size is capped at `max(DataGrid::PER_PAGE_OPTIONS)` (50). Saving a product grid view with a `perPage` above 50 now returns 422. |
 | Product save events in the REST API | `POST` to `products` and `configurable-products`, and `PUT` and `PATCH` to `products` and `configurable-products`, now save the product, its variants and its values as one unit, and a variant SKU that is already taken is rejected with a 422 before anything is saved. A save that fails part way saves nothing, and `catalog.product.create.after` / `catalog.product.update.after` fire only after the whole save has committed, never for a rejected one. A listener that expected the event before the values were saved now sees the saved values. The completeness and AI embedding jobs for a product saved inside a transaction are queued after that transaction commits. `catalog.product.create.before`, `catalog.product.update.before` and product model observers that do not implement `ShouldHandleEventsAfterCommit` now run inside that transaction: their database writes roll back with a failed save, so keep outbound calls in an `.after` listener. |
 | Variant create scope in the REST API | `POST /products` with a `parent`, and `POST /configurable-products` with `type: variant_group`, add a child to an existing product, so the API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create`; a create-only key gets 403 and nothing is saved. A `POST /products` without `parent` still needs only the create permission. |
 | Import sources in parallel validation | A custom source extending `AbstractSource` that reads from a file handle must override `reopen()` to open its own handle. Otherwise forked validation workers share one read offset and can validate each other's rows; the import process only re-validates a worker's slice when that worker runs out of rows early. The product importer's `sequentialValidateRows()`, `parallelValidateRows()` and `createBatchesFromValidRows()` now type `$source` as `AbstractSource`. |
@@ -315,6 +316,48 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 ```
+
+### Clean up misplaced category values
+
+Category values must sit in the section that matches the field's
+`value_per_locale` setting: `common` or `locale_specific`. Earlier releases also
+stored values sent under the wrong one. The API still returns those values, so
+sending a fetched category back with `PUT` now fails with a 422. Updates merge
+into what is stored, so they cannot remove such a value either.
+
+List the affected categories in `php artisan tinker`:
+
+```php
+$fix = false;
+$perLocale = \Webkul\Category\Models\CategoryFieldProxy::modelClass()::query()->pluck('value_per_locale', 'code');
+
+\Webkul\Category\Models\CategoryProxy::modelClass()::query()->lazyById()->each(function ($category) use ($perLocale, $fix): void {
+    $data = $category->additional_data ?? [];
+    $misplaced = array_filter(array_keys($data['common'] ?? []), fn ($code) => (bool) $perLocale->get($code));
+
+    foreach ($misplaced as $code) {
+        dump([$category->code, "common.{$code}", $data['common'][$code]]);
+        unset($data['common'][$code]);
+    }
+
+    foreach ($data['locale_specific'] ?? [] as $locale => $values) {
+        foreach (array_keys((array) $values) as $code) {
+            if ($perLocale->has($code) && ! $perLocale->get($code)) {
+                dump([$category->code, "locale_specific.{$locale}.{$code}", $values[$code]]);
+                unset($data['locale_specific'][$locale][$code]);
+            }
+        }
+    }
+
+    if ($fix && $data !== ($category->additional_data ?? [])) {
+        $category->additional_data = $data;
+        $category->save();
+    }
+});
+```
+
+Re-enter any value you want to keep on the category's edit page, then run it
+again with `$fix = true` to remove the misplaced copies.
 
 ### Reissue API credentials
 
