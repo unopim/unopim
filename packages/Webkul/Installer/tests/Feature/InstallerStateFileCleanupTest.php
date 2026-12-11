@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
+use Mockery\MockInterface;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
@@ -33,7 +34,7 @@ afterEach(function (): void {
     File::delete($this->statePath);
 });
 
-it('removes the state file holding the admin password', function () {
+it('removes the state file holding the admin password', function (): void {
     Exceptions::fake();
 
     file_put_contents($this->statePath, json_encode(['admin' => ['password' => 'secret-pass-123']]));
@@ -45,7 +46,7 @@ it('removes the state file holding the admin password', function () {
     Exceptions::assertNothingReported();
 });
 
-it('is idempotent when the state file is already gone', function () {
+it('is idempotent when the state file is already gone', function (): void {
     Exceptions::fake();
 
     expect(deleteInstallerState($this->statePath))->toBeTrue();
@@ -56,7 +57,7 @@ it('is idempotent when the state file is already gone', function () {
     Exceptions::assertNothingReported();
 });
 
-it('reports a state file that cannot be deleted instead of failing silently', function () {
+it('reports a state file that cannot be deleted instead of failing silently', function (): void {
     Exceptions::fake();
 
     mkdir($this->statePath);
@@ -102,7 +103,7 @@ it('deletes the state file right after the admin is created, before sample data 
         }
     });
 
-    app()->bind(InstallerController::class, fn () => new class(app(ServerRequirements::class), app(EnvironmentManager::class), app(DatabaseManager::class)) extends InstallerController
+    app()->bind(InstallerController::class, fn (): InstallerController => new class(app(ServerRequirements::class), app(EnvironmentManager::class), app(DatabaseManager::class)) extends InstallerController
     {
         public array $observed = [];
 
@@ -119,7 +120,7 @@ it('deletes the state file right after the admin is created, before sample data 
     Artisan::shouldReceive('call')->once()->andReturn(0);
     Artisan::shouldReceive('output')->andReturn('');
 
-    $this->mock(DemoDataInstaller::class, function ($mock) use (&$observed, $statePath): void {
+    $this->mock(DemoDataInstaller::class, function (MockInterface $mock) use (&$observed, $statePath): void {
         $mock->shouldReceive('seed')->once()->andReturnUsing(function () use (&$observed, $statePath): array {
             $observed['present_when_sample_data_runs'] = file_exists($statePath);
 

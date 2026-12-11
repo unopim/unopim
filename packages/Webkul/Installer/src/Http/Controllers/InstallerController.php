@@ -145,35 +145,25 @@ class InstallerController extends Controller
     }
 
     /**
-     * Validate the administrator name, email and password before any install
-     * state is written.
+     * Reject an admin password that opens or closes with whitespace, before
+     * any install state is written.
      *
-     * The password must not open or close with whitespace: every other password
-     * entry point (user forms, account settings, reset) applies the same rule,
-     * and the login page strips a leading space on the assumption that no
-     * stored password starts with one — so the installer must never mint the
-     * account that breaks that assumption.
-     *
-     * @param  string  $prefix  Payload key prefix, e.g. 'admin.' for nested payloads.
+     * Every other password entry point (user forms, account settings, reset)
+     * applies the same rule, and the login page strips a leading space on the
+     * assumption that no stored password starts with one — so the installer
+     * must never mint the account that breaks that assumption.
      */
-    protected function validateAdminCredentials(array $payload, string $prefix = ''): ?JsonResponse
+    protected function validateAdminPassword(array $payload, string $attribute): ?JsonResponse
     {
-        $passwordMin = (int) config('admin.auth.password_min', 8) ?: 8;
-        $label = fn (string $key): string => trans('installer::app.installer.index.create-administrator.'.$key);
-
         $validator = Validator::make($payload, [
-            $prefix.'admin'    => ['required', 'string', 'max:191', 'regex:/^[^<>&"]+$/u'],
-            $prefix.'email'    => ['required', 'string', 'email:rfc', 'max:191', 'regex:/@[^@\s]+\.[^@\s]+$/'],
-            $prefix.'password' => ['required', 'string', 'min:'.$passwordMin, 'max:72', new PasswordWithoutSurroundingWhitespace],
+            $attribute => ['nullable', 'string', new PasswordWithoutSurroundingWhitespace],
         ], [], [
-            $prefix.'admin'    => $label('admin'),
-            $prefix.'email'    => $label('email'),
-            $prefix.'password' => $label('password'),
+            $attribute => trans('installer::app.installer.index.create-administrator.password'),
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'error'  => $validator->errors()->first(),
+                'error'  => $validator->errors()->first($attribute),
                 'errors' => $validator->errors()->toArray(),
             ], 422);
         }
@@ -414,7 +404,7 @@ class InstallerController extends Controller
         // Only ever promote the seeder's freshly-created default admin.
         $this->abortUnlessAdminIsFreshlySeeded();
 
-        if (($invalid = $this->validateAdminCredentials(request()->all())) instanceof JsonResponse) {
+        if (($invalid = $this->validateAdminPassword(request()->all(), 'password')) instanceof JsonResponse) {
             return $invalid;
         }
 
@@ -502,7 +492,7 @@ class InstallerController extends Controller
 
         $payload = $request->all();
 
-        if (($invalid = $this->validateAdminCredentials($payload, 'admin.')) instanceof JsonResponse) {
+        if (($invalid = $this->validateAdminPassword($payload, 'admin.password')) instanceof JsonResponse) {
             return $invalid;
         }
 
@@ -585,13 +575,9 @@ class InstallerController extends Controller
      */
     protected function prepareStreamOutput(): void
     {
-        // Best effort for shared hosting: lift the execution-time limit and
-        // keep running even if the browser disconnects mid-install.
         @set_time_limit(0);
         @ignore_user_abort(true);
 
-        // Disable output buffering/compression so the terminal streams live
-        // where the host permits; the install still completes if it buffers.
         @ini_set('zlib.output_compression', '0');
         @ini_set('output_buffering', '0');
         while (ob_get_level() > 0) {

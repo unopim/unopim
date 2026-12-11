@@ -12,6 +12,7 @@
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
+- The web installer deletes `storage/app/installer-state.json`, which holds the administrator password in plain text, as soon as the administrator is created instead of at the end of the install. If the file cannot be deleted, the error is reported and the installer asks you to remove it.
 
 ## New features
 
