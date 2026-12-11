@@ -25,6 +25,8 @@ class RenderedValueIndexer
 
     private const int INSERT_ROWS = 500;
 
+    private const int INSERT_BYTES = 4_000_000;
+
     private const int MAX_REFRESH_ATTEMPTS = 3;
 
     private const int WRITE_ATTEMPTS = 3;
@@ -49,24 +51,22 @@ class RenderedValueIndexer
             return;
         }
 
-        $productIds = $this->productsToRender($this->withDescendants($productIds));
-
-        if ($productIds === []) {
-            return;
-        }
-
-        if (! $inline && count($productIds) > (int) config('products.rendered_values_inline_limit')) {
-            $this->queue($productIds);
-
-            return;
-        }
-
         try {
-            $this->refresh($productIds);
+            $productIds = $this->productsToRender($this->withDescendants($productIds));
+
+            if ($productIds === []) {
+                return;
+            }
+
+            if (! $inline && count($productIds) > (int) config('products.rendered_values_inline_limit')) {
+                $this->queue($productIds);
+
+                return;
+            }
+
+            rescue(fn () => $this->refresh($productIds), fn () => $this->queue($productIds));
         } catch (Throwable $exception) {
             report($exception);
-
-            $this->queue($productIds);
         }
     }
 
@@ -121,7 +121,7 @@ class RenderedValueIndexer
                 ->whereNull('stale_since')
                 ->update(['stale_since' => $now, 'updated_at' => $now]);
 
-            $storedIds = DB::table(self::RENDERED_VALUES_TABLE)->whereIn('product_id', $chunk)->distinct()->pluck('product_id')->map(intval(...))->all();
+            $storedIds = DB::table(self::RENDERED_VALUES_TABLE)->whereIn('product_id', $chunk)->distinct()->pluck('product_id')->map(fn (mixed $id): int => (int) $id)->all();
 
             DB::table(self::RENDERED_VALUES_TABLE)->insertOrIgnore(array_map(fn (int $productId): array => [
                 'product_id'  => $productId,
@@ -146,7 +146,7 @@ class RenderedValueIndexer
             ->orderBy('product_id')
             ->limit($limit)
             ->pluck('product_id')
-            ->map(intval(...))
+            ->map(fn (mixed $id): int => (int) $id)
             ->all();
     }
 
@@ -162,7 +162,7 @@ class RenderedValueIndexer
         $changedIds = [];
 
         $this->templatedProducts()->chunkById(max(1, $chunkSize), function ($rows) use ($scopes, $afterChunk, &$rendered, &$changedIds): void {
-            $productIds = $rows->pluck('id')->map(intval(...))->all();
+            $productIds = $rows->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
 
             array_push($changedIds, ...$this->refreshChunk($productIds, $scopes));
 
@@ -214,7 +214,7 @@ class RenderedValueIndexer
                         ->from(self::RENDERED_VALUES_TABLE)
                         ->whereColumn(self::RENDERED_VALUES_TABLE.'.product_id', 'products.id')))
                 ->pluck('products.id')
-                ->map(intval(...))
+                ->map(fn (mixed $id): int => (int) $id)
                 ->all());
         }
 
@@ -234,7 +234,7 @@ class RenderedValueIndexer
             $childIds = [];
 
             foreach (array_chunk($parentIds, self::CHUNK_SIZE) as $chunk) {
-                array_push($childIds, ...DB::table('products')->whereIn('parent_id', $chunk)->pluck('id')->map(intval(...))->all());
+                array_push($childIds, ...DB::table('products')->whereIn('parent_id', $chunk)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
             }
 
             array_push($productIds, ...$childIds);
@@ -511,12 +511,42 @@ class RenderedValueIndexer
 
             $isWritable = fn (array $row): bool => isset($writableIds[$row['product_id']]);
 
-            foreach (array_chunk(array_filter($renderedRows, $isWritable), self::INSERT_ROWS) as $rows) {
+            foreach ($this->insertBatches(array_filter($renderedRows, $isWritable)) as $rows) {
                 DB::table(self::RENDERED_VALUES_TABLE)->insert($rows);
             }
 
             return array_keys(array_diff_key($current, $writableIds));
         }, self::WRITE_ATTEMPTS);
+    }
+
+    /**
+     * Split the rows into insert batches that stay within the row and byte limits.
+     */
+    private function insertBatches(array $rows): array
+    {
+        $batches = [];
+        $batch = [];
+        $batchBytes = 0;
+
+        foreach ($rows as $row) {
+            $rowBytes = strlen((string) $row['values']);
+
+            if ($batch !== [] && (count($batch) === self::INSERT_ROWS || $batchBytes + $rowBytes > self::INSERT_BYTES)) {
+                $batches[] = $batch;
+
+                [$batch, $batchBytes] = [[], 0];
+            }
+
+            $batch[] = $row;
+
+            $batchBytes += $rowBytes;
+        }
+
+        if ($batch !== []) {
+            $batches[] = $batch;
+        }
+
+        return $batches;
     }
 
     /**
