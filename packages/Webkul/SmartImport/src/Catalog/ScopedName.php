@@ -26,11 +26,13 @@ class ScopedName
             $found = false;
 
             foreach ($codes as $spelling => [$kind, $code]) {
-                if (isset($scope[$kind]) || preg_match('/^(.*?\S)[\s_.:|\/(\[-]+'.preg_quote($spelling, '/').'[)\]]?$/iu', $name, $match) !== 1) {
+                $rest = isset($scope[$kind]) ? null : $this->before($name, (string) $spelling);
+
+                if ($rest === null) {
                     continue;
                 }
 
-                $name = $match[1];
+                $name = $rest;
                 $scope[$kind] = $code;
                 $found = true;
 
@@ -39,6 +41,25 @@ class ScopedName
         } while ($found);
 
         return [$name, $scope];
+    }
+
+    /**
+     * The name before a code it ends in, apart from one closing bracket, and the separators between them; null when
+     * it does not end so. A scan rather than a pattern, so a long header costs time in proportion to its length.
+     */
+    protected function before(string $name, string $spelling): ?string
+    {
+        $body = str_ends_with($name, ')') || str_ends_with($name, ']') ? substr($name, 0, -1) : $name;
+        $length = strlen($spelling);
+
+        if (strlen($body) <= $length || strcasecmp(substr($body, -$length), $spelling) !== 0) {
+            return null;
+        }
+
+        $head = substr($body, 0, -$length);
+        $rest = rtrim($head, " \t\n\r\f\v_.:|/([-");
+
+        return $rest === '' || $rest === $head ? null : $rest;
     }
 
     /**

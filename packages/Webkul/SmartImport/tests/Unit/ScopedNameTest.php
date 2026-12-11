@@ -48,6 +48,15 @@ it('reads the scope a column name ends in', function (string $column, array $exp
     'nothing to read'         => ['Status', ['Status', []]],
 ]);
 
+it('reads a very long column name in time proportional to its length', function (): void {
+    $column = 'x'.str_repeat(' ', 200000).'de!';
+
+    $started = microtime(true);
+
+    expect(app(ScopedName::class)->split($column))->toBe([trim($column), []])
+        ->and(microtime(true) - $started)->toBeLessThan(1.0);
+});
+
 it('keeps only a scope the field takes values per', function (string $column, string $target, array $expected): void {
     expect(app(ScopedName::class)->of($column, 'default', $target))->toBe($expected);
 })->with([
