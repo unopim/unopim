@@ -4,6 +4,7 @@ namespace Webkul\Product\Providers;
 
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Product\Console\RenderTemplatesCommand;
 use Webkul\Product\Console\ResyncVariantsCommand;
 use Webkul\Product\Console\StripRedundantVariantValuesCommand;
 use Webkul\Product\Contracts\DisplayImageResolver;
@@ -81,6 +82,7 @@ class ProductServiceProvider extends ServiceProvider
             $this->commands([
                 StripRedundantVariantValuesCommand::class,
                 ResyncVariantsCommand::class,
+                RenderTemplatesCommand::class,
             ]);
         }
     }

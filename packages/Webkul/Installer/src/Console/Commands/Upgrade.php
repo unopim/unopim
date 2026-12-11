@@ -272,6 +272,8 @@ class Upgrade extends Command
     protected function reportReindex(): void
     {
         if (! filter_var(config('elasticsearch.enabled'), FILTER_VALIDATE_BOOLEAN)) {
+            $this->call('unopim:product:render-templates');
+
             return;
         }
 
