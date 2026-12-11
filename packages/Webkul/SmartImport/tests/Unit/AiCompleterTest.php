@@ -5,7 +5,11 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\RequestMemo;
 use Webkul\MagicAI\Facades\MagicAI;
+use Webkul\SmartImport\Analysis\ColumnProfile;
+use Webkul\SmartImport\Analysis\DetectedTable;
+use Webkul\SmartImport\Completers\AiCompleter;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Models\SmartImportRecipe;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\RunAnalyser;
 
@@ -142,4 +146,36 @@ it('asks nothing when every column is mapped', function () {
     MagicAI::shouldReceive('useDefault')->never();
 
     aiRun($this->owner->id, "SKU,Name\nA-1,Drill\n");
+});
+
+it('never asks about or maps a column the user skipped', function () {
+    aiAnswers('{"Teile-Bez.":"name","Notiz":"description"}', $prompts);
+
+    $result = app(AiCompleter::class)->complete(
+        new DetectedTable('csv', 1, ['SKU', 'Teile-Bez.', 'Notiz']),
+        [new ColumnProfile('SKU', 1, 1, ['A-1']), new ColumnProfile('Teile-Bez.', 1, 1, ['Bohrer']), new ColumnProfile('Notiz', 1, 1, ['Stark'])],
+        ['version' => 1, 'targets' => [['from' => 'SKU', 'to' => 'sku']], 'defaults' => ['family' => 'default'], 'options' => ['skipped' => ['Teile-Bez.']]],
+        [],
+    );
+
+    expect($prompts)->toHaveCount(1)
+        ->and($prompts[0])->toContain('Notiz')->not->toContain('Teile-Bez.')
+        ->and(array_column($result['definition']['targets'], 'from'))->not->toContain('Teile-Bez.')
+        ->and($result['reasons'])->not->toHaveKey('Teile-Bez.');
+});
+
+it('asks nothing for a file matched by a saved mapping', function () {
+    MagicAI::shouldReceive('useDefault')->never();
+
+    SmartImportRecipe::query()->create([
+        'name'        => 'erp',
+        'fingerprint' => (new DetectedTable('csv', 1, ['SKU', 'Teile-Bez.']))->fingerprint(),
+        'admin_id'    => $this->owner->id,
+        'definition'  => ['version' => 1, 'targets' => [['from' => 'SKU', 'to' => 'sku']], 'defaults' => ['family' => 'default']],
+    ]);
+
+    $run = aiRun($this->owner->id, "SKU,Teile-Bez.\nA-1,Bohrer\n");
+
+    expect($run->analysis['source'])->toBe('saved')
+        ->and(aiTargets($run))->toBe(['SKU' => 'sku']);
 });

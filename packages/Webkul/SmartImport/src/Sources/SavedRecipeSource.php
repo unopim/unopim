@@ -11,6 +11,11 @@ use Webkul\SmartImport\Models\SmartImportRecipe;
  */
 class SavedRecipeSource implements RecipeSource
 {
+    /**
+     * Name the source is registered under in smart_import.sources.
+     */
+    public const string NAME = 'saved';
+
     public function propose(DetectedTable $table, array $profiles): ?array
     {
         $definition = SmartImportRecipe::query()->ownedBySignedIn()->where('fingerprint', $table->fingerprint())->latest('updated_at')->value('definition');

@@ -19,6 +19,7 @@ use Webkul\SmartImport\Readers\ReaderFactory;
 use Webkul\SmartImport\Recipe\OperationRegistry;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 use Webkul\SmartImport\Recipe\SourceRow;
+use Webkul\SmartImport\Sources\SavedRecipeSource;
 
 /**
  * Reads an uploaded file and proposes how to map it.
@@ -47,7 +48,7 @@ class RunAnalyser
         $profiles = $this->profiler->profile([...$table->columns, ...$this->pairs->outputs($steps)], $this->withSteps($steps, $this->rows->stream($reader, $table)));
 
         [$source, $definition, $reasons] = $this->propose($table, $profiles);
-        [$definition, $reasons] = $this->complete($table, $profiles, $definition, $reasons);
+        [$definition, $reasons] = $source === SavedRecipeSource::NAME ? [$definition, $reasons] : $this->complete($table, $profiles, $definition, $reasons);
         $definition = $this->withDecimals([...$definition, 'steps' => $this->mergeSteps($steps, $definition['steps'] ?? [])], $profiles);
         $detected = $this->scopes->detect($profiles);
         $preferred = isset($definition['defaults']['channel']) ? [] : $this->defaults->recent(array_map(fn (ColumnProfile $profile): string => $profile->column, $profiles));
@@ -139,6 +140,7 @@ class RunAnalyser
 
     /**
      * Let each completer map columns the sources left; one whose result is not a valid recipe is reported and dropped.
+     * A saved mapping is the user's own answer and is never completed.
      *
      * @param  list<ColumnProfile>  $profiles
      * @param  array<string, mixed>  $definition

@@ -12,7 +12,7 @@ use Webkul\SmartImport\Services\RunDefaults;
 use Webkul\SmartImport\Sources\NameSource;
 
 /**
- * Asks MagicAI where columns nothing else mapped belong, when the install turns it on.
+ * Asks MagicAI where columns nothing else mapped belong, when the install turns it on; columns the user skipped stay skipped.
  */
 class AiCompleter implements RecipeCompleter
 {
@@ -32,8 +32,8 @@ class AiCompleter implements RecipeCompleter
             return $unchanged;
         }
 
-        $mapped = array_column($definition['targets'] ?? [], 'from');
-        $open = array_slice(array_filter($profiles, fn (ColumnProfile $profile): bool => ! $profile->isEmpty() && ! in_array($profile->column, $mapped, true)), 0, max(0, (int) config('smart_import.ai.max_columns', 100)));
+        $closed = [...array_column($definition['targets'] ?? [], 'from'), ...$definition['options']['skipped'] ?? []];
+        $open = array_slice(array_filter($profiles, fn (ColumnProfile $profile): bool => ! $profile->isEmpty() && ! in_array($profile->column, $closed, true)), 0, max(0, (int) config('smart_import.ai.max_columns', 100)));
 
         if ($open === []) {
             return $unchanged;
