@@ -1398,3 +1398,58 @@ it('should filter products by uppercase SKU using Elasticsearch (case-insensitiv
 
     $response->assertOk();
 });
+
+/**
+ * Request the grid sorted by an attribute and return the sort clause sent to Elasticsearch.
+ */
+function elasticSortSentFor(string $code, string $order): array
+{
+    $sent = [];
+
+    ElasticSearch::shouldReceive('search')
+        ->once()
+        ->withArgs(function (array $args) use (&$sent): bool {
+            $sent = $args['body']['sort'];
+
+            return true;
+        })
+        ->andReturn(['hits' => ['total' => 0, 'hits' => []]]);
+
+    test()->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->json('GET', route('admin.catalog.products.index'), ['sort' => ['column' => $code, 'order' => $order]])
+        ->assertOk();
+
+    return $sent;
+}
+
+it('should send a numeric script sort for number and decimal validated text attributes', function (string $validation, string $order): void {
+    $attribute = Attribute::factory()->create(['type' => 'text', 'validation' => $validation]);
+
+    $sort = elasticSortSentFor($attribute->code, $order);
+
+    expect($sort)->toHaveKey('_script')
+        ->and($sort['_script']['type'])->toBe('number')
+        ->and($sort['_script']['order'])->toBe($order)
+        ->and($sort['_script']['script']['params']['field'])->toBe('values.common.'.$attribute->code.'-text.keyword');
+})->with(['number', 'decimal'])->with(['asc', 'desc']);
+
+it('should send a keyword sort for text attributes without numeric validation', function (?string $validation): void {
+    $attribute = Attribute::factory()->create(['type' => 'text', 'validation' => $validation]);
+
+    expect(elasticSortSentFor($attribute->code, 'asc'))->toEqual([
+        'values.common.'.$attribute->code.'-text.keyword' => [
+            'order'         => 'asc',
+            'missing'       => '_last',
+            'unmapped_type' => 'keyword',
+        ],
+    ]);
+})->with([null, 'email', 'url']);
+
+it('should send a numeric script sort on the base value for measurement attributes', function (): void {
+    $attribute = Attribute::factory()->create(['type' => Attribute::MEASUREMENT_FIELD_TYPE]);
+
+    $sort = elasticSortSentFor($attribute->code, 'desc');
+
+    expect($sort['_script']['script']['params']['field'])
+        ->toBe('values.common.'.$attribute->code.'-measurement.base_data');
+});
