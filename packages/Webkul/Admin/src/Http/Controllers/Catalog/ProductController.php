@@ -434,6 +434,10 @@ class ProductController extends Controller
 
         $paginator = $childrenQuery->orderBy('id')->paginate($perPage, ['*'], 'page', $page);
 
+        $parent->loadMissing('parent');
+
+        $paginator->getCollection()->each(fn (Product $child): Product => $child->setRelation('parent', $parent));
+
         $optionCodes = $paginator->getCollection()
             ->flatMap(fn (Product $child): array => array_map(
                 fn (string $axisCode): mixed => $child->values['common'][$axisCode] ?? null,
@@ -1242,7 +1246,7 @@ class ProductController extends Controller
             return [];
         }
 
-        $products = $this->productRepository->with(['attribute_family'])->findWhereIn('sku', $skus);
+        $products = $this->productRepository->with(['attribute_family', 'parent.parent'])->findWhereIn('sku', $skus);
 
         /**
          * Image attributes are resolved once per attribute family (not once
@@ -1251,7 +1255,7 @@ class ProductController extends Controller
         $imageAttributesByFamily = [];
 
         return $products
-            ->map(function ($item) use (&$imageAttributesByFamily) {
+            ->map(function (Product $item) use (&$imageAttributesByFamily): array {
                 $familyId = $item->attribute_family_id;
 
                 $imageAttributesByFamily[$familyId] ??= $item->attribute_family

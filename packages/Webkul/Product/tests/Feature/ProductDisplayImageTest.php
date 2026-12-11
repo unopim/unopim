@@ -11,6 +11,7 @@ use Webkul\Product\Contracts\DisplayImageSource;
 use Webkul\Product\Contracts\PreloadsDisplayImages;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Services\ProductDisplayImage;
 
 /**
@@ -217,6 +218,78 @@ it('shows the image a variant inherits from its parent', function (): void {
     expect(displayImageUrl($variant))->toBe(Storage::url('product/1/parent.jpg'));
 });
 
+it('resolves the representative url() to the image inherited from a configurable ancestor', function (): void {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => [$image->code => 'product/20/parent.jpg']], ['type' => ProductType::Configurable->value]);
+
+    $variant = displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    $expected = Storage::url('product/20/parent.jpg');
+
+    expect(app(ProductDisplayImage::class)->url($variant, 'default', 'en_US'))->toBe($expected)
+        ->and($variant->normalizeWithImage('default', 'en_US')['image'])->toBe($expected);
+});
+
+it('walks up through a sub-configurable to the top level ancestors own image', function (): void {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => [$image->code => 'product/21/parent.jpg']], ['type' => ProductType::Configurable->value]);
+
+    $subModel = displayImageProduct($family, ['common' => []], ['type' => ProductType::VariantGroup->value, 'parent_id' => $parent->id]);
+
+    $variant = displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $subModel->id]);
+
+    expect(app(ProductDisplayImage::class)->url($variant, 'default', 'en_US'))->toBe(Storage::url('product/21/parent.jpg'));
+});
+
+it('prefers a sibling variants own image over a top level ancestors generic image', function (): void {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => [$image->code => 'product/22/parent.jpg']], ['type' => ProductType::Configurable->value]);
+
+    $subModel = displayImageProduct($family, ['common' => []], ['type' => ProductType::VariantGroup->value, 'parent_id' => $parent->id]);
+
+    displayImageProduct($family, ['common' => [$image->code => 'product/22/sibling.jpg']], ['type' => ProductType::Simple->value, 'parent_id' => $subModel->id]);
+
+    expect(app(ProductDisplayImage::class)->url($subModel->refresh(), 'default', 'en_US'))->toBe(Storage::url('product/22/sibling.jpg'));
+});
+
+it('never writes an inherited ancestor image back onto the products own values', function (): void {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => [$image->code => 'product/23/parent.jpg']], ['type' => ProductType::Configurable->value]);
+
+    $variant = displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    app(ProductDisplayImage::class)->url($variant, 'default', 'en_US');
+
+    expect($variant->refresh()->values['common'][$image->code] ?? null)->toBeNull();
+});
+
+it('inherits an ancestors image only for the channel and locale it is set on', function (): void {
+    $image = displayImageAttribute('image', ['value_per_channel' => 1, 'value_per_locale' => 1]);
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['channel_locale_specific' => [
+        'default' => ['en_US' => [$image->code => 'product/24/parent-en.jpg']],
+    ]], ['type' => ProductType::Configurable->value]);
+
+    $variant = displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+
+    expect(app(ProductDisplayImage::class)->url($variant, 'default', 'en_US'))->toBe(Storage::url('product/24/parent-en.jpg'))
+        ->and(app(ProductDisplayImage::class)->url($variant, 'default', 'fr_FR'))->toBeNull();
+});
+
 it('takes the first variant image for a parent without its own, down to the grandchildren', function (): void {
     $image = displayImageAttribute('image');
 
@@ -348,4 +421,45 @@ it('returns the gallery image of every level of a two level model from the produ
 
     expect($records->pluck('sku')->sort()->values()->all())->toBe([$model->sku, $model->sku.'-red', $model->sku.'-red-s'])
         ->and($records->pluck('image')->unique()->values()->all())->toBe([Storage::url('product/1/leaf-gallery.png')]);
+});
+
+it('adds no extra query for the ancestor fallback once the parent is eager loaded', function (): void {
+    $image = displayImageAttribute('image');
+
+    $family = displayImageFamily([['position' => 1, 'attributes' => [[$image, 1]]]]);
+
+    $parent = displayImageProduct($family, ['common' => [$image->code => 'product/25/parent.jpg']], ['type' => ProductType::Configurable->value]);
+
+    foreach (range(1, 6) as $index) {
+        displayImageProduct($family, ['common' => []], ['type' => ProductType::Simple->value, 'parent_id' => $parent->id]);
+    }
+
+    [$query] = app(ProductRepository::class)->queryBuilderFromDatabase(['ids' => $parent->variants()->pluck('id')->all()]);
+
+    $children = $query->paginate(50);
+
+    $service = app(ProductDisplayImage::class);
+
+    $attributes = $service->attributes($parent->refresh());
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    foreach ($children as $child) {
+        $service->variantUrl($child, 'default', 'en_US', $attributes);
+    }
+
+    $baselineQueries = count(DB::getQueryLog());
+
+    DB::flushQueryLog();
+
+    foreach ($children as $child) {
+        expect($service->url($child, 'default', 'en_US', $attributes))->toBe(Storage::url('product/25/parent.jpg'));
+    }
+
+    $withAncestorFallbackQueries = count(DB::getQueryLog());
+
+    DB::disableQueryLog();
+
+    expect($withAncestorFallbackQueries)->toBe($baselineQueries);
 });

@@ -353,7 +353,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
         return [
             'id'              => $this->id,
             'sku'             => $this->sku,
-            'parent'          => $this->parent,
+            'parent'          => $this->parent?->withoutRelations(),
             'values'          => $this->values,
             'additional_data' => $this->additional_data,
             'image'           => $image,
