@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\LazyCollection;
 use Webkul\Admin\Filters\ProductPropertyFilters;
 use Webkul\Admin\Traits\AttributeColumnTrait;
+use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\Attribute as AttributeModel;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -31,11 +32,13 @@ use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Normalizer\ProductAttributeValuesNormalizer;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Services\AttributeValueNormalizer;
+use Webkul\Product\Traits\ReadsRenderedTemplateValues;
 use Webkul\Product\Type\AbstractType;
 
 class ProductDataGrid extends DataGrid implements ExportableInterface
 {
     use AttributeColumnTrait;
+    use ReadsRenderedTemplateValues;
 
     /**
      * Fallback quick-search fields.
@@ -711,17 +714,17 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
                 ? 'DECIMAL(30,10)'
                 : null;
 
-            $jsonCondition = $this->inheritedJsonExtract($attributePath);
+            $jsonCondition = $this->inheritedJsonExtract($attributePath, $attribute);
 
             if ($castType) {
                 return $this->queryBuilder->orderByRaw(
                     $this->numericSortExpression($jsonCondition, $castType)." $sortOrder",
-                );
+                )->orderBy('products.id', $sortOrder);
             }
 
             return $this->queryBuilder->orderByRaw(
                 "LOWER($jsonCondition) $sortOrder",
-            );
+            )->orderBy('products.id', $sortOrder);
         }
 
         return $this->queryBuilder->orderBy($sortColumn, $sortOrder);
@@ -733,8 +736,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
      * Variants do not store values they inherit, so the product's own JSON is NULL for them and
      * ordering by it alone leaves those rows in arbitrary order. The nearest non-null value up
      * the parent chain (own, parent, grandparent) is used instead, matching VariantValueResolver.
+     * A template attribute is read from its rendered value first, which already holds what it inherits.
      */
-    protected function inheritedJsonExtract(array $attributePath): string
+    protected function inheritedJsonExtract(array $attributePath, ?Attribute $attribute = null): string
     {
         $grammar = DB::rawQueryGrammar();
         $prefix = DB::getTablePrefix();
@@ -745,6 +749,10 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             fn (string $table): string => $grammar->jsonExtract($prefix.$table.'.values', ...$attributePath),
             ['products', 'parent_products', 'grandparent_products']
         );
+
+        if ($attribute?->canHoldTemplate() && $this->joinRenderedTemplateValues($this->queryBuilder, core()->getRequestedChannelCode(), core()->getRequestedLocaleCode())) {
+            array_unshift($extracts, $this->renderedTemplateValueExpression($attributePath));
+        }
 
         return 'COALESCE('.implode(', ', $extracts).')';
     }

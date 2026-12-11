@@ -3,10 +3,14 @@
 namespace Webkul\Product\Filter\Database;
 
 use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Product\Filter\AbstractAttributeFilter;
+use Webkul\Product\Traits\ReadsRenderedTemplateValues;
 
 abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
 {
+    use ReadsRenderedTemplateValues;
+
     const COMPARISONS = [
         'lt'  => '<',
         'lte' => '<=',
@@ -40,9 +44,9 @@ abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
     }
 
     /**
-     * Build the SQL expression of an attribute value as a variant inherits it: its own value, else its parent's, else its grandparent's.
+     * Build the SQL expression of an attribute value as the grid shows it: its rendered template value, else its own value, else its parent's, else its grandparent's.
      */
-    protected function attributeValueExpression(array $attributePath, array $options = []): string
+    protected function attributeValueExpression(array $attributePath, array $options = [], ?Attribute $attribute = null): string
     {
         $grammar = DB::rawQueryGrammar();
 
@@ -52,10 +56,16 @@ abstract class AbstractDatabaseAttributeFilter extends AbstractAttributeFilter
 
         $this->joinProductAncestors();
 
-        return $grammar->coalesce(array_map(
+        $expressions = array_map(
             fn (string $table): string => $grammar->jsonExtract(DB::getTablePrefix().$table.'.values', ...$attributePath),
             ['products', 'parent_products', 'grandparent_products'],
-        ));
+        );
+
+        if ($attribute?->canHoldTemplate() && $this->joinRenderedTemplateValues($this->queryBuilder, $options['channel'] ?? null, $options['locale'] ?? null)) {
+            array_unshift($expressions, $this->renderedTemplateValueExpression($attributePath));
+        }
+
+        return $grammar->coalesce($expressions);
     }
 
     /**

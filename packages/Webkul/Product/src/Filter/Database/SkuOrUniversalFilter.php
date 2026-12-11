@@ -46,7 +46,7 @@ class SkuOrUniversalFilter extends AbstractDatabaseAttributeFilter
 
                 $attributePath = $this->getScopedAttributePath($attribute, $locale, $channel);
 
-                $searchPath = $this->attributeValueExpression($attributePath, $options);
+                $searchPath = $this->attributeValueExpression($attributePath, $options, $attribute);
 
                 $query->orWhereRaw(
                     "LOWER($searchPath) LIKE ?",
