@@ -2,6 +2,7 @@
 
 namespace Webkul\DataTransfer\Helpers\Importers\AttributeFamily;
 
+use Generator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeGroupRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Completeness\Jobs\BulkProductCompletenessJob;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
@@ -300,18 +302,40 @@ class Importer extends AbstractImporter
 
     protected function saveAttributeFamilyData(JobTrackBatchContract $batch): bool
     {
-        $codes = Arr::pluck($batch->data, 'code');
+        $codes = array_values(array_unique(Arr::pluck($batch->data, 'code')));
         $this->attributeFamilyStorage->load($codes);
 
         $families = [];
 
-        foreach ($batch->data as $rowData) {
+        foreach ($this->importRowsForFamilies($batch, $codes) as $rowData) {
             $this->prepareAttributeFamilies($rowData, $families);
         }
 
         $this->saveAttributeFamilies($families);
 
         return true;
+    }
+
+    /**
+     * Rows of the given families from every batch of the import, so a family split across batches is saved whole.
+     *
+     * @param  string[]  $codes
+     */
+    protected function importRowsForFamilies(JobTrackBatchContract $batch, array $codes): Generator
+    {
+        if ($codes === []) {
+            return;
+        }
+
+        $codes = array_flip($codes);
+
+        foreach ($batch->jobTrack->batches()->select(['id', 'data'])->lazyById() as $importBatch) {
+            foreach ($importBatch->data ?? [] as $rowData) {
+                if (isset($codes[$rowData['code'] ?? ''])) {
+                    yield $rowData;
+                }
+            }
+        }
     }
 
     public function prepareAttributeFamilies(array $rowData, array &$families): void
@@ -473,16 +497,35 @@ class Importer extends AbstractImporter
             }
         }
 
+        $rows = array_map(unserialize(...), array_unique(array_map(serialize(...), $incoming)));
+
+        $existingKeys = DB::table('completeness_settings')
+            ->where('family_id', $familyId)
+            ->get(['attribute_id', 'channel_id'])
+            ->map(fn (object $row): string => $row->attribute_id.'-'.$row->channel_id)
+            ->sort()
+            ->values()
+            ->all();
+
+        $incomingKeys = collect($rows)
+            ->map(fn (array $row): string => $row['attribute_id'].'-'.$row['channel_id'])
+            ->sort()
+            ->values()
+            ->all();
+
+        if ($existingKeys === $incomingKeys) {
+            return;
+        }
+
         DB::table('completeness_settings')
             ->where('family_id', $familyId)
             ->delete();
 
-        if ($incoming !== []) {
-            $unique = array_unique(array_map(serialize(...), $incoming));
-            $rows = array_map(unserialize(...), $unique);
-
+        if ($rows !== []) {
             DB::table('completeness_settings')->insert($rows);
         }
+
+        dispatch(new BulkProductCompletenessJob([], $familyId, $this->import->user_id))->afterCommit();
     }
 
     public function isAttributeFamilyExist(string $code): bool
