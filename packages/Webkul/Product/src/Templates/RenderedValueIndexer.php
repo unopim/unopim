@@ -8,11 +8,13 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Contracts\Locale;
 use Webkul\Product\Contracts\ProductValuesRenderer as ProductValuesRendererContract;
 use Webkul\Product\Contracts\VariantValueResolver;
+use Webkul\Product\Jobs\RenderStaleProductsJob;
 use Webkul\Product\Type\AbstractType;
 
 class RenderedValueIndexer
@@ -24,6 +26,10 @@ class RenderedValueIndexer
     private const string DEPENDENCIES_TABLE = 'product_template_dependencies';
 
     private const int INSERT_ROWS = 500;
+
+    private const int MAX_REFRESH_ATTEMPTS = 3;
+
+    private const int WRITE_ATTEMPTS = 3;
 
     /**
      * Create a new rendered value indexer instance.
@@ -37,11 +43,41 @@ class RenderedValueIndexer
     ) {}
 
     /**
+     * Keep the stored template values of the products and their variants current while Elasticsearch is off, rendering them now up to the inline limit and queueing the rest.
+     */
+    public function sync(array $productIds, bool $inline = false): void
+    {
+        if (config('elasticsearch.enabled')) {
+            return;
+        }
+
+        $productIds = $this->productsToRender($this->withDescendants($productIds));
+
+        if ($productIds === []) {
+            return;
+        }
+
+        if (! $inline && count($productIds) > (int) config('products.rendered_values_inline_limit')) {
+            $this->queue($productIds);
+
+            return;
+        }
+
+        try {
+            $this->refresh($productIds);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            $this->queue($productIds);
+        }
+    }
+
+    /**
      * Render and store the template values of the products in every channel and locale, removing what a product no longer holds.
      */
     public function refresh(array $productIds): void
     {
-        $productIds = array_values(array_unique(array_map(intval(...), $productIds)));
+        $productIds = $this->normalizeIds($productIds);
 
         if ($productIds === []) {
             return;
@@ -49,9 +85,71 @@ class RenderedValueIndexer
 
         $scopes = $this->channelLocales();
 
-        foreach (array_chunk($productIds, self::CHUNK_SIZE) as $chunk) {
-            $this->refreshChunk($chunk, $scopes);
+        for ($attempt = 1; $productIds !== [] && $attempt <= self::MAX_REFRESH_ATTEMPTS; $attempt++) {
+            $changedIds = [];
+
+            foreach (array_chunk($productIds, self::CHUNK_SIZE) as $chunk) {
+                array_push($changedIds, ...$this->refreshChunk($chunk, $scopes));
+            }
+
+            $productIds = $changedIds;
         }
+
+        $this->queue($productIds);
+    }
+
+    /**
+     * Mark the stored values of the products stale, adding an empty stale row for a product that has none yet.
+     */
+    public function markStale(array $productIds): void
+    {
+        $productIds = $this->normalizeIds($productIds);
+
+        if ($productIds === []) {
+            return;
+        }
+
+        $scope = $this->channelLocales()[0] ?? null;
+
+        if ($scope === null) {
+            return;
+        }
+
+        $now = Date::now();
+
+        foreach (array_chunk($productIds, self::CHUNK_SIZE) as $chunk) {
+            DB::table(self::RENDERED_VALUES_TABLE)
+                ->whereIn('product_id', $chunk)
+                ->whereNull('stale_since')
+                ->update(['stale_since' => $now, 'updated_at' => $now]);
+
+            $storedIds = DB::table(self::RENDERED_VALUES_TABLE)->whereIn('product_id', $chunk)->distinct()->pluck('product_id')->map(intval(...))->all();
+
+            DB::table(self::RENDERED_VALUES_TABLE)->insertOrIgnore(array_map(fn (int $productId): array => [
+                'product_id'  => $productId,
+                'channel_id'  => $scope['channel_id'],
+                'locale_id'   => $scope['locale_id'],
+                'values'      => '{}',
+                'stale_since' => $now,
+                'created_at'  => $now,
+                'updated_at'  => $now,
+            ], array_values(array_diff($chunk, $storedIds))));
+        }
+    }
+
+    /**
+     * Get the ids of up to the given number of products whose stored values are stale.
+     */
+    public function staleProductIds(int $limit): array
+    {
+        return DB::table(self::RENDERED_VALUES_TABLE)
+            ->whereNotNull('stale_since')
+            ->distinct()
+            ->orderBy('product_id')
+            ->limit($limit)
+            ->pluck('product_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /**
@@ -63,10 +161,12 @@ class RenderedValueIndexer
 
         $rendered = 0;
 
-        $this->templatedProducts()->chunkById(max(1, $chunkSize), function ($rows) use ($scopes, $afterChunk, &$rendered): void {
+        $changedIds = [];
+
+        $this->templatedProducts()->chunkById(max(1, $chunkSize), function ($rows) use ($scopes, $afterChunk, &$rendered, &$changedIds): void {
             $productIds = $rows->pluck('id')->map(intval(...))->all();
 
-            $this->refreshChunk($productIds, $scopes);
+            array_push($changedIds, ...$this->refreshChunk($productIds, $scopes));
 
             $rendered += count($productIds);
 
@@ -74,6 +174,8 @@ class RenderedValueIndexer
                 $afterChunk(count($productIds));
             }
         }, 'products.id', 'id');
+
+        $this->refresh($changedIds);
 
         DB::table(self::RENDERED_VALUES_TABLE)->whereNotIn('product_id', $this->templatedProducts())->delete();
 
@@ -95,25 +197,129 @@ class RenderedValueIndexer
      */
     protected function templatedProducts(): Builder
     {
-        $grammar = DB::rawQueryGrammar();
-
-        $holdsTemplate = fn (string $table): string => $grammar->castToText(DB::getTablePrefix().$table.'.values').' LIKE ?';
-
-        return DB::table('products')
-            ->leftJoin('products as parent_products', 'products.parent_id', '=', 'parent_products.id')
-            ->leftJoin('products as grandparent_products', 'parent_products.parent_id', '=', 'grandparent_products.id')
-            ->where(fn (Builder $query): Builder => $query
-                ->whereRaw($holdsTemplate('products'), ['%{{%'])
-                ->orWhereRaw($holdsTemplate('parent_products'), ['%{{%'])
-                ->orWhereRaw($holdsTemplate('grandparent_products'), ['%{{%']))
+        return $this->productsWithAncestors()
+            ->where(fn (Builder $query): Builder => $this->whereHoldsTemplate($query))
             ->select('products.id');
     }
 
     /**
-     * Render the products of one chunk with the values they inherit and store their rows, writing early whenever the rendered byte budget is spent.
+     * Keep the products that hold or inherit a template or still have stored rows.
      */
-    protected function refreshChunk(array $productIds, array $scopes): void
+    protected function productsToRender(array $productIds): array
     {
+        $renderIds = [];
+
+        foreach (array_chunk($productIds, self::CHUNK_SIZE) as $chunk) {
+            array_push($renderIds, ...$this->productsWithAncestors()
+                ->whereIn('products.id', $chunk)
+                ->where(fn (Builder $query): Builder => $this->whereHoldsTemplate($query)
+                    ->orWhereExists(fn (Builder $rows): Builder => $rows
+                        ->select(DB::raw(1))
+                        ->from(self::RENDERED_VALUES_TABLE)
+                        ->whereColumn(self::RENDERED_VALUES_TABLE.'.product_id', 'products.id')))
+                ->pluck('products.id')
+                ->map(intval(...))
+                ->all());
+        }
+
+        return $renderIds;
+    }
+
+    /**
+     * Add the children and grandchildren of the products to their ids.
+     */
+    protected function withDescendants(array $productIds): array
+    {
+        $productIds = $this->normalizeIds($productIds);
+
+        $parentIds = $productIds;
+
+        for ($level = 1; $parentIds !== [] && $level <= 2; $level++) {
+            $childIds = [];
+
+            foreach (array_chunk($parentIds, self::CHUNK_SIZE) as $chunk) {
+                array_push($childIds, ...DB::table('products')->whereIn('parent_id', $chunk)->pluck('id')->map(intval(...))->all());
+            }
+
+            array_push($productIds, ...$childIds);
+
+            $parentIds = $childIds;
+        }
+
+        return array_values(array_unique($productIds));
+    }
+
+    /**
+     * Mark the stored values of the products stale and queue the job that renders them.
+     */
+    protected function queue(array $productIds): void
+    {
+        if ($productIds === []) {
+            return;
+        }
+
+        $this->markStale($productIds);
+
+        RenderStaleProductsJob::dispatch();
+    }
+
+    /**
+     * Query the products joined to their parent and grandparent.
+     */
+    protected function productsWithAncestors(): Builder
+    {
+        return DB::table('products')
+            ->leftJoin('products as parent_products', 'products.parent_id', '=', 'parent_products.id')
+            ->leftJoin('products as grandparent_products', 'parent_products.parent_id', '=', 'grandparent_products.id');
+    }
+
+    /**
+     * Constrain the query to products whose own, parent or grandparent values hold a template.
+     */
+    protected function whereHoldsTemplate(Builder $query): Builder
+    {
+        $grammar = DB::rawQueryGrammar();
+
+        $holdsTemplate = fn (string $table): string => $grammar->castToText(DB::getTablePrefix().$table.'.values').' LIKE ?';
+
+        return $query
+            ->whereRaw($holdsTemplate('products'), ['%{{%'])
+            ->orWhereRaw($holdsTemplate('parent_products'), ['%{{%'])
+            ->orWhereRaw($holdsTemplate('grandparent_products'), ['%{{%']);
+    }
+
+    /**
+     * Fingerprint the values each product renders from, its own and those of its parent and grandparent, keyed by product id.
+     */
+    protected function sourceFingerprints(array $productIds): array
+    {
+        return $this->productsWithAncestors()
+            ->whereIn('products.id', $productIds)
+            ->get([
+                'products.id',
+                'products.parent_id',
+                'products.values',
+                'parent_products.parent_id as grandparent_id',
+                'parent_products.values as parent_values',
+                'grandparent_products.values as grandparent_values',
+            ])
+            ->mapWithKeys(fn (object $row): array => [(int) $row->id => hash('xxh128', (string) json_encode([
+                $row->parent_id,
+                $row->values,
+                $row->grandparent_id,
+                $row->parent_values,
+                $row->grandparent_values,
+            ]))])
+            ->all();
+    }
+
+    /**
+     * Render the products of one chunk with the values they inherit and store their rows, writing early whenever the rendered byte budget is spent, returning the ids whose values changed meanwhile.
+     */
+    protected function refreshChunk(array $productIds, array $scopes): array
+    {
+        $fingerprints = $this->sourceFingerprints($productIds);
+
         $valuesById = $this->resolvedValues($productIds);
 
         $this->productValuesRenderer->preloadOptionLabels($valuesById);
@@ -121,6 +327,7 @@ class RenderedValueIndexer
         $pendingIds = [];
         $renderedRows = [];
         $dependencyRows = [];
+        $changedIds = [];
         $remainingBytes = $this->maxBatchRenderedBytes;
 
         foreach ($productIds as $productId) {
@@ -129,7 +336,7 @@ class RenderedValueIndexer
             $rows = $this->renderedRows($productId, $valuesById[$productId] ?? [], $sources, $scopes, $remainingBytes);
 
             if ($remainingBytes <= 0) {
-                $this->write($pendingIds, $renderedRows, $dependencyRows);
+                array_push($changedIds, ...$this->write($pendingIds, $renderedRows, $dependencyRows, $fingerprints));
 
                 [$pendingIds, $renderedRows, $dependencyRows, $remainingBytes] = [[], [], [], $this->maxBatchRenderedBytes];
 
@@ -152,7 +359,9 @@ class RenderedValueIndexer
             array_push($dependencyRows, ...$this->dependencyRows($productId, $sources));
         }
 
-        $this->write($pendingIds, $renderedRows, $dependencyRows);
+        array_push($changedIds, ...$this->write($pendingIds, $renderedRows, $dependencyRows, $fingerprints));
+
+        return $changedIds;
     }
 
     /**
@@ -311,27 +520,35 @@ class RenderedValueIndexer
     }
 
     /**
-     * Replace the stored rows of the products with the given ones in one transaction.
+     * Replace the stored rows of the products with the given ones in one transaction, skipping a product deleted or changed since it was read and returning the ids of those that changed.
      */
-    protected function write(array $productIds, array $renderedRows, array $dependencyRows): void
+    protected function write(array $productIds, array $renderedRows, array $dependencyRows, array $fingerprints): array
     {
         if ($productIds === []) {
-            return;
+            return [];
         }
 
-        DB::transaction(function () use ($productIds, $renderedRows, $dependencyRows): void {
+        return DB::transaction(function () use ($productIds, $renderedRows, $dependencyRows, $fingerprints): array {
             DB::table(self::RENDERED_VALUES_TABLE)->whereIn('product_id', $productIds)->delete();
 
             DB::table(self::DEPENDENCIES_TABLE)->whereIn('product_id', $productIds)->delete();
 
-            foreach (array_chunk($renderedRows, self::INSERT_ROWS) as $rows) {
+            $current = $this->sourceFingerprints($productIds);
+
+            $writableIds = array_flip(array_keys(array_intersect_assoc($current, $fingerprints)));
+
+            $isWritable = fn (array $row): bool => isset($writableIds[$row['product_id']]);
+
+            foreach (array_chunk(array_filter($renderedRows, $isWritable), self::INSERT_ROWS) as $rows) {
                 DB::table(self::RENDERED_VALUES_TABLE)->insert($rows);
             }
 
-            foreach (array_chunk($dependencyRows, self::INSERT_ROWS) as $rows) {
+            foreach (array_chunk(array_filter($dependencyRows, $isWritable), self::INSERT_ROWS) as $rows) {
                 DB::table(self::DEPENDENCIES_TABLE)->insert($rows);
             }
-        });
+
+            return array_keys(array_diff_key($current, $writableIds));
+        }, self::WRITE_ATTEMPTS);
     }
 
     /**
@@ -349,6 +566,14 @@ class RenderedValueIndexer
             ]))
             ->values()
             ->all();
+    }
+
+    /**
+     * Cast the ids to unique integers.
+     */
+    private function normalizeIds(array $productIds): array
+    {
+        return array_values(array_unique(array_map(intval(...), $productIds)));
     }
 
     /**

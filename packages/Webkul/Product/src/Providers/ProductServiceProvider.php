@@ -48,6 +48,7 @@ use Webkul\Product\Filter\ElasticSearch\Property\TypeFilter as ElasticSearchType
 use Webkul\Product\Filter\ElasticSearch\TextFilter as ElasticSearchTextFilter;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\Product\Observers\ProductObserver;
+use Webkul\Product\Observers\RenderedValueObserver;
 use Webkul\Product\ProductImage;
 use Webkul\Product\ProductVideo;
 use Webkul\Product\Services\ProductDisplayImage;
@@ -77,6 +78,8 @@ class ProductServiceProvider extends ServiceProvider
         $this->app->register(EventServiceProvider::class);
 
         ProductProxy::observe(ProductObserver::class);
+
+        ProductProxy::observe(RenderedValueObserver::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([
