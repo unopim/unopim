@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Esikatsele mallipohjaa',
-                        'title'        => 'Mallipohjan esikatselu',
-                        'refresh'      => 'Päivitä',
-                        'empty'        => 'Mallipohja tuottaa tyhjän arvon.',
-                        'failed'       => 'Esikatselua ei voitu ladata. Yritä uudelleen.',
-                        'saved-values' => 'Käyttää tällä sivulla ladattujen osioiden tallentamattomia arvoja. Muut arvot tulevat viimeisimmästä tallennuksesta.',
+                        'label'         => 'Mallipohja',
+                        'show-template' => 'Näytä mallipohja',
+                        'show-rendered' => 'Näytä muodostettu arvo',
+                        'empty'         => 'Mallipohja tuottaa tyhjän arvon.',
+                        'failed'        => 'Esikatselua ei voitu ladata. Yritä uudelleen.',
                     ],
                 ],
 

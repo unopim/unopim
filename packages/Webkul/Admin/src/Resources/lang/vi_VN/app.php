@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Xem trước mẫu',
-                        'title'        => 'Xem trước mẫu',
-                        'refresh'      => 'Làm mới',
-                        'empty'        => 'Mẫu tạo ra giá trị trống.',
-                        'failed'       => 'Không thể tải bản xem trước. Vui lòng thử lại.',
-                        'saved-values' => 'Sử dụng các giá trị chưa lưu của những phần đã tải trên trang này. Các giá trị khác lấy từ lần lưu gần nhất.',
+                        'label'         => 'Mẫu',
+                        'show-template' => 'Hiển thị mẫu',
+                        'show-rendered' => 'Hiển thị giá trị đã tạo',
+                        'empty'         => 'Mẫu tạo ra giá trị trống.',
+                        'failed'        => 'Không thể tải bản xem trước. Vui lòng thử lại.',
                     ],
                 ],
 

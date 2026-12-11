@@ -295,12 +295,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Podgląd szablonu',
-                        'title'        => 'Podgląd szablonu',
-                        'refresh'      => 'Odśwież',
-                        'empty'        => 'Szablon daje pustą wartość.',
-                        'failed'       => 'Nie udało się wczytać podglądu. Spróbuj ponownie.',
-                        'saved-values' => 'Używa niezapisanych wartości z sekcji wczytanych na tej stronie. Pozostałe wartości pochodzą z ostatniego zapisu.',
+                        'label'         => 'Szablon',
+                        'show-template' => 'Pokaż szablon',
+                        'show-rendered' => 'Pokaż wygenerowaną wartość',
+                        'empty'         => 'Szablon daje pustą wartość.',
+                        'failed'        => 'Nie udało się wczytać podglądu. Spróbuj ponownie.',
                     ],
                 ],
 

@@ -307,12 +307,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Preview template',
-                        'title'        => 'Template preview',
-                        'refresh'      => 'Refresh',
-                        'empty'        => 'The template renders an empty value.',
-                        'failed'       => 'The preview could not be loaded. Please try again.',
-                        'saved-values' => 'Uses the unsaved values of the sections loaded on this page. Other values come from the last save.',
+                        'label'         => 'Template',
+                        'show-template' => 'Show template',
+                        'show-rendered' => 'Show rendered value',
+                        'empty'         => 'The template renders an empty value.',
+                        'failed'        => 'The preview could not be loaded. Please try again.',
                     ],
                 ],
 

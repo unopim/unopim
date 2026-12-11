@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Pregledaj predložak',
-                        'title'        => 'Pregled predloška',
-                        'refresh'      => 'Osvježi',
-                        'empty'        => 'Predložak daje praznu vrijednost.',
-                        'failed'       => 'Pregled nije moguće učitati. Pokušajte ponovno.',
-                        'saved-values' => 'Koristi nespremljene vrijednosti odjeljaka učitanih na ovoj stranici. Ostale vrijednosti dolaze iz posljednjeg spremanja.',
+                        'label'         => 'Predložak',
+                        'show-template' => 'Prikaži predložak',
+                        'show-rendered' => 'Prikaži generiranu vrijednost',
+                        'empty'         => 'Predložak daje praznu vrijednost.',
+                        'failed'        => 'Pregled nije moguće učitati. Pokušajte ponovno.',
                     ],
                 ],
 

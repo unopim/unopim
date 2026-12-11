@@ -295,12 +295,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Previzualizează șablonul',
-                        'title'        => 'Previzualizare șablon',
-                        'refresh'      => 'Reîmprospătează',
-                        'empty'        => 'Șablonul generează o valoare goală.',
-                        'failed'       => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
-                        'saved-values' => 'Folosește valorile nesalvate ale secțiunilor încărcate pe această pagină. Celelalte valori provin din ultima salvare.',
+                        'label'         => 'Șablon',
+                        'show-template' => 'Afișează șablonul',
+                        'show-rendered' => 'Afișează valoarea generată',
+                        'empty'         => 'Șablonul generează o valoare goală.',
+                        'failed'        => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
                     ],
                 ],
 

@@ -295,12 +295,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Pré-visualizar modelo',
-                        'title'        => 'Pré-visualização do modelo',
-                        'refresh'      => 'Atualizar',
-                        'empty'        => 'O modelo gera um valor vazio.',
-                        'failed'       => 'Não foi possível carregar a pré-visualização. Tente novamente.',
-                        'saved-values' => 'Utiliza os valores não guardados das secções carregadas nesta página. Os restantes valores vêm da última gravação.',
+                        'label'         => 'Modelo',
+                        'show-template' => 'Mostrar modelo',
+                        'show-rendered' => 'Mostrar valor gerado',
+                        'empty'         => 'O modelo gera um valor vazio.',
+                        'failed'        => 'Não foi possível carregar a pré-visualização. Tente novamente.',
                     ],
                 ],
 

@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'I-preview ang template',
-                        'title'        => 'Preview ng template',
-                        'refresh'      => 'I-refresh',
-                        'empty'        => 'Walang laman ang resulta ng template.',
-                        'failed'       => 'Hindi ma-load ang preview. Pakisubukang muli.',
-                        'saved-values' => 'Ginagamit ang mga hindi pa naka-save na value ng mga seksyong naka-load sa pahinang ito. Ang ibang value ay mula sa huling pag-save.',
+                        'label'         => 'Template',
+                        'show-template' => 'Ipakita ang template',
+                        'show-rendered' => 'Ipakita ang nabuong value',
+                        'empty'         => 'Walang laman ang resulta ng template.',
+                        'failed'        => 'Hindi ma-load ang preview. Pakisubukang muli.',
                     ],
                 ],
 

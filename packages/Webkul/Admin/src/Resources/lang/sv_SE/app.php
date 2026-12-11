@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Förhandsgranska mall',
-                        'title'        => 'Förhandsgranskning av mall',
-                        'refresh'      => 'Uppdatera',
-                        'empty'        => 'Mallen ger ett tomt värde.',
-                        'failed'       => 'Förhandsgranskningen kunde inte läsas in. Försök igen.',
-                        'saved-values' => 'Använder de osparade värdena från avsnitten som har lästs in på den här sidan. Övriga värden kommer från den senaste sparningen.',
+                        'label'         => 'Mall',
+                        'show-template' => 'Visa mall',
+                        'show-rendered' => 'Visa genererat värde',
+                        'empty'         => 'Mallen ger ett tomt värde.',
+                        'failed'        => 'Förhandsgranskningen kunde inte läsas in. Försök igen.',
                     ],
                 ],
 

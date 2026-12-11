@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Forhåndsvis skabelon',
-                        'title'        => 'Forhåndsvisning af skabelon',
-                        'refresh'      => 'Opdater',
-                        'empty'        => 'Skabelonen giver en tom værdi.',
-                        'failed'       => 'Forhåndsvisningen kunne ikke indlæses. Prøv igen.',
-                        'saved-values' => 'Bruger de ikke-gemte værdier fra de sektioner, der er indlæst på denne side. Andre værdier kommer fra den seneste gemning.',
+                        'label'         => 'Skabelon',
+                        'show-template' => 'Vis skabelon',
+                        'show-rendered' => 'Vis genereret værdi',
+                        'empty'         => 'Skabelonen giver en tom værdi.',
+                        'failed'        => 'Forhåndsvisningen kunne ikke indlæses. Prøv igen.',
                     ],
                 ],
 

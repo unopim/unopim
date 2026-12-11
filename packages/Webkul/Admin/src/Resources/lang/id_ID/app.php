@@ -294,12 +294,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Pratinjau templat',
-                        'title'        => 'Pratinjau templat',
-                        'refresh'      => 'Muat ulang',
-                        'empty'        => 'Templat menghasilkan nilai kosong.',
-                        'failed'       => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
-                        'saved-values' => 'Menggunakan nilai yang belum disimpan dari bagian yang dimuat di halaman ini. Nilai lainnya berasal dari penyimpanan terakhir.',
+                        'label'         => 'Templat',
+                        'show-template' => 'Tampilkan templat',
+                        'show-rendered' => 'Tampilkan nilai yang dihasilkan',
+                        'empty'         => 'Templat menghasilkan nilai kosong.',
+                        'failed'        => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
                     ],
                 ],
 

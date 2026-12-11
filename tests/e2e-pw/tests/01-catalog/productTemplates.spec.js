@@ -31,7 +31,9 @@ const fieldGroup = (page, code) => page
   .filter({ has: page.locator(`#${code}`) })
   .last();
 
-const previewModal = (page) => page.locator('[data-unsaved-ignore]').filter({ hasText: 'Template preview' });
+const renderedText = (page, code) => fieldGroup(page, code).locator('.whitespace-pre-wrap');
+
+const renderedHtml = (page, code) => fieldGroup(page, code).locator('.rich-content-preview');
 
 const tributeMenu = (page) => page.locator('.tribute-container:visible');
 
@@ -126,22 +128,15 @@ async function typeInPlain(page, code, text) {
   return field;
 }
 
-async function openPreview(page, code) {
-  const button = fieldGroup(page, code).getByRole('button', { name: 'Preview template' });
+async function showRendered(page, code) {
+  const button = fieldGroup(page, code).getByRole('button', { name: 'Show rendered value' });
 
   await button.scrollIntoViewIfNeeded();
   await button.click();
-
-  const modal = previewModal(page);
-
-  await expect(modal).toBeVisible();
-
-  return modal;
 }
 
-async function closePreview(page) {
-  await previewModal(page).locator('.icon-cancel').click();
-  await expect(previewModal(page)).toBeHidden();
+async function showTemplate(page, code) {
+  await fieldGroup(page, code).getByRole('button', { name: 'Show template' }).click();
 }
 
 test.describe.serial('Product attribute templates', { tag: '@global-state' }, () => {
@@ -181,16 +176,17 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
     });
   });
 
-  test('shows the template preview only on fields that hold templates', async ({ adminPage }) => {
+  test('shows the template toggle only on fields that hold templates', async ({ adminPage }) => {
     const errors = trackPageErrors(adminPage);
 
     await openProduct(adminPage);
 
     for (const code of [PLAIN, RICH]) {
-      await expect(fieldGroup(adminPage, code).getByRole('button', { name: 'Preview template' })).toBeVisible();
+      await expect(fieldGroup(adminPage, code).getByRole('button', { name: 'Show rendered value' })).toBeVisible();
     }
 
-    await expect(fieldGroup(adminPage, WITHOUT_TEMPLATES).getByRole('button', { name: 'Preview template' })).toHaveCount(0);
+    await expect(adminPage.locator(`#${PLAIN}`)).toBeVisible();
+    await expect(fieldGroup(adminPage, WITHOUT_TEMPLATES).getByRole('button', { name: 'Show rendered value' })).toHaveCount(0);
 
     await typeInPlain(adminPage, WITHOUT_TEMPLATES, 'Contact @');
     await adminPage.waitForTimeout(800);
@@ -263,39 +259,46 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
     expect(errors).toEqual([]);
   });
 
-  test('previews unsaved values, errors and warnings of a plain text field', async ({ adminPage }) => {
+  test('renders unsaved values, errors and warnings of a plain text field', async ({ adminPage }) => {
     const errors = trackPageErrors(adminPage);
 
     await openProduct(adminPage);
 
     await adminPage.locator(`#${PLAIN}`).fill('Buy {{ name | upper }}');
 
-    let modal = await openPreview(adminPage, PLAIN);
+    await showRendered(adminPage, PLAIN);
 
-    await expect(modal.locator('p.whitespace-pre-wrap')).toHaveText(`Buy ${shared.name.toUpperCase()}`);
-    await expect(modal.getByText(/Uses the unsaved values/)).toBeVisible();
+    await expect(renderedText(adminPage, PLAIN)).toHaveText(`Buy ${shared.name.toUpperCase()}`);
+    await expect(adminPage.locator(`#${PLAIN}`)).toBeHidden();
 
-    await closePreview(adminPage);
+    await showTemplate(adminPage, PLAIN);
+
+    await expect(adminPage.locator(`#${PLAIN}`)).toHaveValue('Buy {{ name | upper }}');
 
     await adminPage.locator('#name').fill('Renamed desk');
 
-    modal = await openPreview(adminPage, PLAIN);
+    await showRendered(adminPage, PLAIN);
 
-    await expect(modal.locator('p.whitespace-pre-wrap')).toHaveText('Buy RENAMED DESK');
+    await expect(renderedText(adminPage, PLAIN)).toHaveText('Buy RENAMED DESK');
 
-    await closePreview(adminPage);
+    await renderedText(adminPage, PLAIN).click();
+
+    await expect(adminPage.locator(`#${PLAIN}`)).toBeFocused();
 
     await adminPage.locator(`#${PLAIN}`).fill('{{ name | uper }} {{ cost }}');
 
-    modal = await openPreview(adminPage, PLAIN);
+    await showRendered(adminPage, PLAIN);
 
-    await expect(modal.getByText(/The filter "uper" is not supported/)).toBeVisible();
+    await expect(fieldGroup(adminPage, PLAIN).getByText(/The filter "uper" is not supported/)).toBeVisible();
+
+    await showTemplate(adminPage, PLAIN);
 
     await adminPage.locator(`#${PLAIN}`).fill('{{ cost }}');
-    await modal.getByRole('button', { name: 'Refresh' }).click();
 
-    await expect(modal.getByText(/The attribute "cost" has no value/)).toBeVisible();
-    await expect(modal.getByText(/The filter "uper" is not supported/)).toHaveCount(0);
+    await showRendered(adminPage, PLAIN);
+
+    await expect(fieldGroup(adminPage, PLAIN).getByText(/The attribute "cost" has no value/)).toBeVisible();
+    await expect(fieldGroup(adminPage, PLAIN).getByText(/The filter "uper" is not supported/)).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });
@@ -313,13 +316,19 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
     await openProduct(adminPage);
 
     await expect(adminPage.locator(`#${PLAIN}`)).toHaveValue('Buy {{ name | upper }}');
+    await expect(adminPage.locator(`#${PLAIN}`)).toBeHidden();
+    await expect(renderedText(adminPage, PLAIN)).toHaveText(`Buy ${shared.name.toUpperCase()}`);
 
-    const modal = await openPreview(adminPage, PLAIN);
+    await setRich(adminPage, '<p>Plain desk</p>');
+    await clickSave(adminPage, 'Save Product');
 
-    await expect(modal.locator('p.whitespace-pre-wrap')).toHaveText(`Buy ${shared.name.toUpperCase()}`);
+    await expect(adminPage.locator('#app').getByText(/Product updated successfully/i)).toBeVisible({ timeout: 20000 });
 
-    await closePreview(adminPage);
+    await openProduct(adminPage);
 
+    await expect(adminPage.locator(`#${PLAIN}`)).toHaveValue('Buy {{ name | upper }}');
+
+    await renderedText(adminPage, PLAIN).click();
     await adminPage.locator(`#${PLAIN}`).fill('{{ name | uper }}');
     await clickSave(adminPage, 'Save Product');
 
@@ -393,26 +402,26 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
     expect(errors).toEqual([]);
   });
 
-  test('previews rich text output as formatted html and escapes inserted values', async ({ adminPage }) => {
+  test('renders rich text output as formatted html and escapes inserted values', async ({ adminPage }) => {
     const errors = trackPageErrors(adminPage);
 
     await openProduct(adminPage);
 
     await setRich(adminPage, '<p><strong>{{ name | upper }}</strong> desk</p>');
 
-    let modal = await openPreview(adminPage, RICH);
+    await showRendered(adminPage, RICH);
 
-    await expect(modal.locator('.rich-content-preview strong')).toHaveText(shared.name.toUpperCase());
+    await expect(renderedHtml(adminPage, RICH).locator('strong')).toHaveText(shared.name.toUpperCase());
 
-    await closePreview(adminPage);
+    await showTemplate(adminPage, RICH);
 
     await adminPage.locator('#name').fill('<img src=x onerror="window.__templateXss=1">');
     await setRich(adminPage, '<p>{{ name }}</p>');
 
-    modal = await openPreview(adminPage, RICH);
+    await showRendered(adminPage, RICH);
 
-    await expect(modal.locator('.rich-content-preview')).toContainText('<img src=x');
-    await expect(modal.locator('.rich-content-preview img')).toHaveCount(0);
+    await expect(renderedHtml(adminPage, RICH)).toContainText('<img src=x');
+    await expect(renderedHtml(adminPage, RICH).locator('img')).toHaveCount(0);
 
     expect(await adminPage.evaluate(() => window.__templateXss)).toBeUndefined();
     expect(errors).toEqual([]);

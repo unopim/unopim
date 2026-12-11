@@ -295,12 +295,11 @@ return [
 
                 'templates' => [
                     'preview' => [
-                        'button'       => 'Forhåndsvis mal',
-                        'title'        => 'Forhåndsvisning av mal',
-                        'refresh'      => 'Oppdater',
-                        'empty'        => 'Malen gir en tom verdi.',
-                        'failed'       => 'Forhåndsvisningen kunne ikke lastes inn. Prøv igjen.',
-                        'saved-values' => 'Bruker de ulagrede verdiene fra seksjonene som er lastet inn på denne siden. Andre verdier kommer fra siste lagring.',
+                        'label'         => 'Mal',
+                        'show-template' => 'Vis mal',
+                        'show-rendered' => 'Vis generert verdi',
+                        'empty'         => 'Malen gir en tom verdi.',
+                        'failed'        => 'Forhåndsvisningen kunne ikke lastes inn. Prøv igjen.',
                     ],
                 ],
 
