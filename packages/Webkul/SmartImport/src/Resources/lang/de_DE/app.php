@@ -34,6 +34,17 @@ return [
         'problems' => 'Probleme (:count)',
         'products' => 'Produkte (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Aus Ihrer gespeicherten Zuordnung',
+        'similar' => 'Aus einer ähnlichen Datei',
+        'name'    => 'Gleicher Name',
+        'synonym' => 'Üblicher Name für dieses Feld',
+        'ending'  => 'Aus dem Namen geschätzt',
+        'media'   => 'Aus den Werten geschätzt',
+        'ai'      => 'Von KI vorgeschlagen',
+        'other'   => 'Automatisch zugeordnet',
+        'check'   => 'Bitte prüfen',
+    ],
     'mapping' => [
         'title'              => 'Spalten zuordnen',
         'from'               => 'Spalte in Ihrer Datei',

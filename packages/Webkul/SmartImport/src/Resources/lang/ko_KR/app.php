@@ -34,6 +34,17 @@ return [
         'problems' => '문제 (:count)',
         'products' => '상품 (:count)',
     ],
+    'matches' => [
+        'saved'   => '저장된 매핑에서',
+        'similar' => '유사한 파일에서',
+        'name'    => '같은 이름',
+        'synonym' => '이 필드의 일반적인 이름',
+        'ending'  => '이름으로 추정',
+        'media'   => '값으로 추정',
+        'ai'      => 'AI 제안',
+        'other'   => '자동으로 일치',
+        'check'   => '확인해 주세요',
+    ],
     'mapping' => [
         'title'              => '열 매칭',
         'from'               => '파일의 열',

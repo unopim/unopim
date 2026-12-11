@@ -49,6 +49,20 @@
 
             <x-admin::form.control-group.error control-name="columns[{{ $index }}]" />
 
+            @if ($column['match'])
+                <div
+                    class="mt-1.5"
+                    v-show="! isNew"
+                >
+                    <x-admin::badge
+                        :variant="$column['match']['guess'] ? 'warning' : 'neutral'"
+                        title="{{ $column['match']['label'] }}"
+                    >
+                        {{ $column['match']['guess'] ? trans('smart-import::app.matches.check') : $column['match']['label'] }}
+                    </x-admin::badge>
+                </div>
+            @endif
+
             @if ($column['scopes'])
                 <div class="mt-1.5 flex flex-wrap items-center gap-1">
                     @foreach ($column['scopes'] as $kind)

@@ -34,6 +34,17 @@ return [
         'problems' => '问题（:count）',
         'products' => '产品（:count）',
     ],
+    'matches' => [
+        'saved'   => '来自您保存的映射',
+        'similar' => '来自相似的文件',
+        'name'    => '名称相同',
+        'synonym' => '此字段的常用名称',
+        'ending'  => '根据名称推测',
+        'media'   => '根据值推测',
+        'ai'      => 'AI 建议',
+        'other'   => '自动匹配',
+        'check'   => '请检查',
+    ],
     'mapping' => [
         'title'              => '匹配您的列',
         'from'               => '文件中的列',

@@ -34,6 +34,17 @@ return [
         'problems' => 'Problemen (:count)',
         'products' => 'Producten (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Uit je opgeslagen koppeling',
+        'similar' => 'Uit een vergelijkbaar bestand',
+        'name'    => 'Dezelfde naam',
+        'synonym' => 'Gebruikelijke naam voor dit veld',
+        'ending'  => 'Geraden op basis van de naam',
+        'media'   => 'Geraden op basis van de waarden',
+        'ai'      => 'Voorgesteld door AI',
+        'other'   => 'Automatisch gekoppeld',
+        'check'   => 'Controleer dit',
+    ],
     'mapping' => [
         'title'              => 'Koppel uw kolommen',
         'from'               => 'Kolom in uw bestand',

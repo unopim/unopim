@@ -34,6 +34,17 @@ return [
         'problems' => 'Mga problema (:count)',
         'products' => 'Mga produkto (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Mula sa naka-save mong mapping',
+        'similar' => 'Mula sa katulad na file',
+        'name'    => 'Parehong pangalan',
+        'synonym' => 'Karaniwang pangalan ng field na ito',
+        'ending'  => 'Hinulaan mula sa pangalan',
+        'media'   => 'Hinulaan mula sa mga halaga',
+        'ai'      => 'Iminungkahi ng AI',
+        'other'   => 'Awtomatikong itinugma',
+        'check'   => 'Suriin ito',
+    ],
     'mapping' => [
         'title'              => 'Itugma ang iyong mga column',
         'from'               => 'Column sa iyong file',

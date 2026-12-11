@@ -34,6 +34,17 @@ return [
         'problems' => 'Problemes (:count)',
         'products' => 'Productes (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Del teu mapatge desat',
+        'similar' => 'D\'un fitxer similar',
+        'name'    => 'Mateix nom',
+        'synonym' => 'Nom habitual d\'aquest camp',
+        'ending'  => 'Endevinat pel nom',
+        'media'   => 'Endevinat pels valors',
+        'ai'      => 'Suggerit per la IA',
+        'other'   => 'Coincidència automàtica',
+        'check'   => 'Revisa-ho',
+    ],
     'mapping' => [
         'title'              => 'Fes coincidir les columnes',
         'from'               => 'Columna del fitxer',

@@ -34,6 +34,17 @@ return [
         'problems' => 'Probleme (:count)',
         'products' => 'Produse (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Din maparea ta salvată',
+        'similar' => 'Dintr-un fișier similar',
+        'name'    => 'Același nume',
+        'synonym' => 'Numele obișnuit al acestui câmp',
+        'ending'  => 'Presupus după nume',
+        'media'   => 'Presupus după valori',
+        'ai'      => 'Sugerat de AI',
+        'other'   => 'Potrivit automat',
+        'check'   => 'Verifică acest lucru',
+    ],
     'mapping' => [
         'title'              => 'Potriviți coloanele',
         'from'               => 'Coloană în fișierul dvs.',

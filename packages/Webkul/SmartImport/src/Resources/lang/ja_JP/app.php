@@ -34,6 +34,17 @@ return [
         'problems' => '問題 (:count)',
         'products' => '商品 (:count)',
     ],
+    'matches' => [
+        'saved'   => '保存済みのマッピングから',
+        'similar' => '類似ファイルから',
+        'name'    => '同じ名前',
+        'synonym' => 'この項目の一般的な名前',
+        'ending'  => '名前から推測',
+        'media'   => '値から推測',
+        'ai'      => 'AIによる提案',
+        'other'   => '自動で一致',
+        'check'   => '確認してください',
+    ],
     'mapping' => [
         'title'              => '列を対応付ける',
         'from'               => 'ファイル内の列',

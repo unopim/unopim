@@ -45,7 +45,7 @@ class RunAnalyser
         $steps = $this->pairs->find($table->columns, $this->rows->stream($reader, $table));
         $profiles = $this->profiler->profile([...$table->columns, ...$this->pairs->outputs($steps)], $this->withSteps($steps, $this->rows->stream($reader, $table)));
 
-        [$source, $definition] = $this->propose($table, $profiles);
+        [$source, $definition, $reasons] = $this->propose($table, $profiles);
         $definition = $this->withDecimals([...$definition, 'steps' => $this->mergeSteps($steps, $definition['steps'] ?? [])], $profiles);
         $detected = $this->scopes->detect($profiles);
         $preferred = isset($definition['defaults']['channel']) ? [] : $this->defaults->recent(array_map(fn (ColumnProfile $profile): string => $profile->column, $profiles));
@@ -62,10 +62,29 @@ class RunAnalyser
                 'sheets'   => $reader->sheets(),
                 'columns'  => array_map(get_object_vars(...), $profiles),
                 'detected' => $detected,
+                'matches'  => $this->matches($definition, $reasons, $source),
             ],
         ]);
 
         Event::dispatch('smart_import.analyse.after', $run);
+    }
+
+    /**
+     * Reason of each mapped column; one the source gave none for is credited to the source.
+     *
+     * @param  array<string, mixed>  $definition
+     * @param  array<string, string>  $reasons
+     * @return array<string, string>
+     */
+    protected function matches(array $definition, array $reasons, ?string $source): array
+    {
+        $matches = [];
+
+        foreach ($definition['targets'] ?? [] as $target) {
+            $matches[$target['from']] ??= $reasons[$target['from']] ?? $source ?? 'other';
+        }
+
+        return $matches;
     }
 
     /**
@@ -117,10 +136,10 @@ class RunAnalyser
     }
 
     /**
-     * First valid proposal, with the name of the source that made it.
+     * First valid proposal, with the name of the source that made it and why it matched each column.
      *
      * @param  list<ColumnProfile>  $profiles
-     * @return array{0: string|null, 1: array<string, mixed>}
+     * @return array{0: string|null, 1: array<string, mixed>, 2: array<string, string>}
      */
     protected function propose(DetectedTable $table, array $profiles): array
     {
@@ -131,13 +150,16 @@ class RunAnalyser
                 $definition = $source instanceof RecipeSource ? $source->propose($table, $profiles) : null;
 
                 if ($definition !== null) {
-                    return [$name, $this->recipes->make($definition)->toArray()];
+                    $reasons = $definition['reasons'] ?? [];
+                    unset($definition['reasons']);
+
+                    return [$name, $this->recipes->make($definition)->toArray(), $reasons];
                 }
             } catch (InvalidRecipeException $exception) {
                 report($exception);
             }
         }
 
-        return [null, ['version' => 1, 'targets' => []]];
+        return [null, ['version' => 1, 'targets' => []], []];
     }
 }

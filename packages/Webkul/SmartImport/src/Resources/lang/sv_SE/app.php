@@ -34,6 +34,17 @@ return [
         'problems' => 'Problem (:count)',
         'products' => 'Produkter (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Från din sparade koppling',
+        'similar' => 'Från en liknande fil',
+        'name'    => 'Samma namn',
+        'synonym' => 'Vanligt namn för det här fältet',
+        'ending'  => 'Gissat utifrån namnet',
+        'media'   => 'Gissat utifrån värdena',
+        'ai'      => 'Föreslaget av AI',
+        'other'   => 'Matchat automatiskt',
+        'check'   => 'Kontrollera detta',
+    ],
     'mapping' => [
         'title'              => 'Matcha dina kolumner',
         'from'               => 'Kolumn i din fil',

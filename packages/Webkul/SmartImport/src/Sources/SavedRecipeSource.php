@@ -13,6 +13,8 @@ class SavedRecipeSource implements RecipeSource
 {
     public function propose(DetectedTable $table, array $profiles): ?array
     {
-        return SmartImportRecipe::query()->ownedBySignedIn()->where('fingerprint', $table->fingerprint())->latest('updated_at')->value('definition');
+        $definition = SmartImportRecipe::query()->ownedBySignedIn()->where('fingerprint', $table->fingerprint())->latest('updated_at')->value('definition');
+
+        return $definition === null ? null : [...$definition, 'reasons' => array_fill_keys(array_column($definition['targets'] ?? [], 'from'), 'saved')];
     }
 }

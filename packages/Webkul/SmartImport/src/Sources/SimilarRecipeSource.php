@@ -42,11 +42,13 @@ class SimilarRecipeSource implements RecipeSource
     {
         $slot = fn (array $target): string => implode('|', [$target['to'], $target['locale'] ?? '', $target['channel'] ?? '', $target['currency'] ?? '']);
         $used = array_column($definition['targets'], 'from');
+        $reasons = array_fill_keys($used, 'similar');
         $filled = array_map($slot, $definition['targets']);
 
         foreach ($named['targets'] ?? [] as $target) {
             if (! in_array($target['from'], $used, true) && ! in_array($slot($target), $filled, true)) {
                 $definition['targets'][] = $target;
+                $reasons[$target['from']] = $named['reasons'][$target['from']] ?? 'name';
                 $filled[] = $slot($target);
             }
         }
@@ -55,6 +57,6 @@ class SimilarRecipeSource implements RecipeSource
             $definition['variants']['axes'] = $named['variants']['axes'];
         }
 
-        return $definition;
+        return [...$definition, 'reasons' => $reasons];
     }
 }

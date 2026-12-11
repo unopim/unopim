@@ -34,6 +34,17 @@ return [
         'problems' => 'Problemas (:count)',
         'products' => 'Produtos (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Do seu mapeamento guardado',
+        'similar' => 'De um ficheiro semelhante',
+        'name'    => 'Mesmo nome',
+        'synonym' => 'Nome habitual deste campo',
+        'ending'  => 'Deduzido pelo nome',
+        'media'   => 'Deduzido pelos valores',
+        'ai'      => 'Sugerido pela IA',
+        'other'   => 'Correspondência automática',
+        'check'   => 'Verifique isto',
+    ],
     'mapping' => [
         'title'              => 'Associe as suas colunas',
         'from'               => 'Coluna no seu ficheiro',

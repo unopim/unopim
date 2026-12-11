@@ -34,6 +34,17 @@ return [
         'problems' => 'Vấn đề (:count)',
         'products' => 'Sản phẩm (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Từ ánh xạ đã lưu của bạn',
+        'similar' => 'Từ một tệp tương tự',
+        'name'    => 'Cùng tên',
+        'synonym' => 'Tên thường dùng của trường này',
+        'ending'  => 'Đoán từ tên',
+        'media'   => 'Đoán từ giá trị',
+        'ai'      => 'Do AI đề xuất',
+        'other'   => 'Tự động khớp',
+        'check'   => 'Hãy kiểm tra',
+    ],
     'mapping' => [
         'title'              => 'Ghép các cột của bạn',
         'from'               => 'Cột trong tệp của bạn',

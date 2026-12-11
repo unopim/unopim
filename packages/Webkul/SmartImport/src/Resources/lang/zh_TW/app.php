@@ -34,6 +34,17 @@ return [
         'problems' => '問題（:count）',
         'products' => '產品（:count）',
     ],
+    'matches' => [
+        'saved'   => '來自您儲存的對應',
+        'similar' => '來自相似的檔案',
+        'name'    => '名稱相同',
+        'synonym' => '此欄位的常用名稱',
+        'ending'  => '根據名稱推測',
+        'media'   => '根據值推測',
+        'ai'      => 'AI 建議',
+        'other'   => '自動比對',
+        'check'   => '請檢查',
+    ],
     'mapping' => [
         'title'              => '配對您的欄位',
         'from'               => '檔案中的欄位',

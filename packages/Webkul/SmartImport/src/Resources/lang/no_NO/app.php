@@ -34,6 +34,17 @@ return [
         'problems' => 'Problemer (:count)',
         'products' => 'Produkter (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Fra din lagrede tilordning',
+        'similar' => 'Fra en lignende fil',
+        'name'    => 'Samme navn',
+        'synonym' => 'Vanlig navn for dette feltet',
+        'ending'  => 'Gjettet ut fra navnet',
+        'media'   => 'Gjettet ut fra verdiene',
+        'ai'      => 'Foreslått av KI',
+        'other'   => 'Matchet automatisk',
+        'check'   => 'Sjekk dette',
+    ],
     'mapping' => [
         'title'              => 'Tilordne kolonnene dine',
         'from'               => 'Kolonne i filen din',

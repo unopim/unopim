@@ -34,6 +34,17 @@ return [
         'problems' => 'Sorunlar (:count)',
         'products' => 'Ürünler (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Kayıtlı eşlemenizden',
+        'similar' => 'Benzer bir dosyadan',
+        'name'    => 'Aynı ad',
+        'synonym' => 'Bu alan için olağan ad',
+        'ending'  => 'Addan tahmin edildi',
+        'media'   => 'Değerlerden tahmin edildi',
+        'ai'      => 'Yapay zeka önerisi',
+        'other'   => 'Otomatik eşleştirildi',
+        'check'   => 'Bunu kontrol edin',
+    ],
     'mapping' => [
         'title'              => 'Sütunlarınızı eşleştirin',
         'from'               => 'Dosyanızdaki sütun',

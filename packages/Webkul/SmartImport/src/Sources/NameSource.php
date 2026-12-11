@@ -29,7 +29,8 @@ class NameSource implements RecipeSource
     {
         $defaults = $this->defaults->make($this->scopes->detect($profiles), $this->defaults->recent($table->columns));
         $filled = array_filter($profiles, fn (ColumnProfile $profile): bool => ! $profile->isEmpty());
-        $matches = $this->match(array_column($filled, 'samples', 'column'), $defaults['family']);
+        $columns = array_column($filled, 'samples', 'column');
+        $matches = $this->match($columns, $defaults['family']);
         $mapped = array_values($matches);
         $decimals = array_column($filled, 'decimal', 'column');
         $samples = array_column($filled, 'samples', 'column');
@@ -45,6 +46,7 @@ class NameSource implements RecipeSource
                 ...$this->targets->isGallery($defaults['family'], $target) ? ['join' => true] : [],
             ], array_map(strval(...), array_keys($matches)), $mapped),
             'defaults' => $defaults,
+            'reasons'  => $this->classify($matches, $columns, $defaults['family']),
             'variants' => ['axes' => array_intersect(['group', 'parent', 'children'], $mapped) === [] ? [] : array_values(array_intersect(config('smart_import.axes', []), $mapped))],
         ];
     }
@@ -75,6 +77,56 @@ class NameSource implements RecipeSource
         $matches += $this->matchMedia(array_diff_key($columns, $matches), $family, $matches);
 
         return $matches + $this->matchEndings(array_diff_key($columns, $matches), $names, $matches);
+    }
+
+    /**
+     * Why each matched column got its target: name, synonym, ending or media.
+     *
+     * @param  array<string, list<string>>  $columns  Sample values by column name
+     * @return array<string, string>
+     */
+    public function reasons(array $columns, string $family): array
+    {
+        return $this->classify($this->match($columns, $family), $columns, $family);
+    }
+
+    /**
+     * @param  array<string, string>  $matches
+     * @param  array<string, list<string>>  $columns
+     * @return array<string, string>
+     */
+    protected function classify(array $matches, array $columns, string $family): array
+    {
+        $names = $this->names($family);
+        $targets = array_column($this->targets->all($family), null, 'id');
+        $reasons = [];
+
+        foreach (array_intersect_key($columns, $matches) as $column => $samples) {
+            $target = $matches[$column];
+            $column = (string) $column;
+            $own = $names[self::key($column)] ?? null;
+            $stem = $own === null ? $names[self::key($this->scoped->split($column)[0])] ?? null : null;
+
+            $reasons[$column] = match (true) {
+                $own === $target && $this->isNamed($column, $target, $targets) => 'name',
+                $own === $target                                               => 'synonym',
+                $stem === $target                                              => $this->isNamed($this->scoped->split($column)[0], $target, $targets) ? 'name' : 'synonym',
+                $this->isMediaTarget($family, $target)                         => 'media',
+                default                                                        => 'ending',
+            };
+        }
+
+        return $reasons;
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $targets
+     */
+    protected function isNamed(string $name, string $target, array $targets): bool
+    {
+        $key = self::key($name);
+
+        return $key === self::key($target) || $key === self::key((string) ($targets[$target]['label'] ?? ''));
     }
 
     /**

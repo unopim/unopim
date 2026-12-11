@@ -34,6 +34,17 @@ return [
         'problems' => 'Masalah (:count)',
         'products' => 'Produk (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Dari pemetaan tersimpan Anda',
+        'similar' => 'Dari file serupa',
+        'name'    => 'Nama sama',
+        'synonym' => 'Nama umum untuk kolom ini',
+        'ending'  => 'Ditebak dari nama',
+        'media'   => 'Ditebak dari nilai',
+        'ai'      => 'Disarankan oleh AI',
+        'other'   => 'Dicocokkan otomatis',
+        'check'   => 'Periksa ini',
+    ],
     'mapping' => [
         'title'              => 'Cocokkan kolom Anda',
         'from'               => 'Kolom di file Anda',

@@ -431,6 +431,7 @@ class SmartImportController extends Controller
                         'type' => trans('admin::app.catalog.attributes.create.'.$plan[$index]['type']),
                     ]),
                 ] : null,
+                'match'  => isset($choices[$column['column']]) ? $presenter->match($run, $column['column']) : null,
                 'scope'  => Arr::only($chosen[$column['column']] ?? [], ScopedName::KINDS),
                 'scopes' => $this->scopeKinds($run, $choices[$column['column']] ?? null, $settings),
             ])

@@ -34,6 +34,28 @@ class RunPresenter
     }
 
     /**
+     * How a column came to be mapped, in words, and whether the match is a guess to check.
+     *
+     * @return array{reason: string, label: string, guess: bool}|null
+     */
+    public function match(SmartImportRun $run, string $column): ?array
+    {
+        $reason = $run->analysis['matches'][$column] ?? null;
+
+        if ($reason === null) {
+            return null;
+        }
+
+        $key = 'smart-import::app.matches.'.$reason;
+
+        return [
+            'reason' => $reason,
+            'label'  => trans()->has($key) ? trans($key) : trans('smart-import::app.matches.other'),
+            'guess'  => in_array($reason, config('smart_import.guesses', []), true),
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     public function labels(SmartImportRun $run): array

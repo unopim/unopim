@@ -34,6 +34,17 @@ return [
         'problems' => 'Problemer (:count)',
         'products' => 'Produkter (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Fra din gemte tilknytning',
+        'similar' => 'Fra en lignende fil',
+        'name'    => 'Samme navn',
+        'synonym' => 'Sædvanligt navn for dette felt',
+        'ending'  => 'Gættet ud fra navnet',
+        'media'   => 'Gættet ud fra værdierne',
+        'ai'      => 'Foreslået af AI',
+        'other'   => 'Matchet automatisk',
+        'check'   => 'Tjek dette',
+    ],
     'mapping' => [
         'title'              => 'Match dine kolonner',
         'from'               => 'Kolonne i din fil',

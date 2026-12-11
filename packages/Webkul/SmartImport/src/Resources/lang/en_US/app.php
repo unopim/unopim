@@ -40,6 +40,17 @@ return [
         'products' => 'Products (:count)',
     ],
 
+    'matches' => [
+        'saved'   => 'From your saved mapping',
+        'similar' => 'From a similar file',
+        'name'    => 'Same name',
+        'synonym' => 'Usual name for this field',
+        'ending'  => 'Guessed from the name',
+        'media'   => 'Guessed from the values',
+        'ai'      => 'Suggested by AI',
+        'other'   => 'Matched automatically',
+        'check'   => 'Check this',
+    ],
     'mapping' => [
         'title'              => 'Match your columns',
         'from'               => 'Column in your file',

@@ -34,6 +34,17 @@ return [
         'problems' => 'Problemi (:count)',
         'products' => 'Proizvodi (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Iz vašeg spremljenog mapiranja',
+        'similar' => 'Iz slične datoteke',
+        'name'    => 'Isti naziv',
+        'synonym' => 'Uobičajen naziv za ovo polje',
+        'ending'  => 'Pogođeno prema nazivu',
+        'media'   => 'Pogođeno prema vrijednostima',
+        'ai'      => 'Prijedlog umjetne inteligencije',
+        'other'   => 'Automatski povezano',
+        'check'   => 'Provjerite ovo',
+    ],
     'mapping' => [
         'title'              => 'Povežite svoje stupce',
         'from'               => 'Stupac u vašoj datoteci',

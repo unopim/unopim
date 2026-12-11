@@ -73,6 +73,8 @@ return [
         'name'    => NameSource::class,
     ],
 
+    'guesses' => ['ending', 'media', 'ai'],
+
     'synonyms' => [
         'sku'               => ['sku code', 'sku number', 'item number', 'item code', 'article number', 'article code', 'product code', 'product number', 'product sku', 'part number', 'stock code', 'reference', 'reference number', 'ref', 'seller sku', 'variant sku', 'artikelnummer', 'artikelnr', 'artikel nummer', 'artikelcode', 'productcode', 'productnummer', 'produktnummer', 'produktcode', 'bestellnummer', 'bestelnummer', 'référence', 'reference produit', 'référence produit', 'code article', 'référence article', 'referencia', 'código', 'codigo', 'código de producto', 'codice', 'codice articolo', 'codice prodotto', 'riferimento', 'referência', 'varenummer', 'indeks', 'kod produktu', 'артикул', '型番', '货号'],
         'name'              => ['title', 'product title', 'item title', 'product name', 'item name', 'article name', 'bezeichnung', 'artikelbezeichnung', 'produktname', 'produkttitel', 'artikelname', 'productnaam', 'producttitel', 'artikelnaam', 'naam', 'titel', 'nom', 'nom du produit', 'nom produit', 'titre', 'désignation', 'libellé', 'nombre', 'nombre del producto', 'título', 'titulo', 'nome', 'nome prodotto', 'nome do produto', 'titolo', 'nazwa', 'nazwa produktu', 'produktnamn', 'produktnavn', 'название', 'наименование', '商品名', '商品名称'],

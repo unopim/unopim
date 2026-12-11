@@ -34,6 +34,17 @@ return [
         'problems' => 'Ongelmat (:count)',
         'products' => 'Tuotteet (:count)',
     ],
+    'matches' => [
+        'saved'   => 'Tallennetusta yhdistämisestäsi',
+        'similar' => 'Samankaltaisesta tiedostosta',
+        'name'    => 'Sama nimi',
+        'synonym' => 'Kentän tavallinen nimi',
+        'ending'  => 'Arvattu nimestä',
+        'media'   => 'Arvattu arvoista',
+        'ai'      => 'Tekoälyn ehdottama',
+        'other'   => 'Yhdistetty automaattisesti',
+        'check'   => 'Tarkista tämä',
+    ],
     'mapping' => [
         'title'              => 'Täsmää sarakkeesi',
         'from'               => 'Tiedoston sarake',
