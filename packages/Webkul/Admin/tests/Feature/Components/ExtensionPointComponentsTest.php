@@ -160,5 +160,5 @@ it('treats the current breadcrumb as the leaf when only the host differs from AP
 
     expect($html)->toContain('href="https://pim.example.com/admin/catalog"')
         ->and($html)->not->toContain('href="https://pim.example.com/admin/catalog/products"')
-        ->and($html)->toMatch('/<span class="text-gray-400 dark:text-gray-500" v-pre>\s*Products\s*<\/span>/');
+        ->and($html)->toMatch('/<span[^>]*aria-current="page"[^>]*>\s*Products\s*<\/span>/');
 });
