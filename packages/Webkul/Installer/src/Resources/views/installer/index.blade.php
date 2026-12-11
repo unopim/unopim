@@ -15,6 +15,19 @@
 
         @stack('meta')
 
+        @php
+            $validationPlaceholders = ['attribute' => '{field}', 'max' => '{0}'];
+
+            $validationMessages = [
+                'no_surrounding_space' => trans('core::validation.password-surrounding-whitespace', $validationPlaceholders),
+                'max_bytes'            => trans('installer::app.installer.index.create-administrator.password-max-bytes', $validationPlaceholders),
+            ];
+        @endphp
+
+        <script>
+            window.installerValidationMessages = {!! json_encode($validationMessages, JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        </script>
+
         @unoPimVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'installer')
 
         <link

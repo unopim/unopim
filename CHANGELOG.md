@@ -89,6 +89,7 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+- The web and command line installers validate the administrator name, email and password with the same rules. The command line installer now requires a password of at least `admin.auth.password_min` characters (default 8, previously 6), and both reject passwords longer than 72 bytes.
 
 # 3.1.3 — September 29th, 2026
 

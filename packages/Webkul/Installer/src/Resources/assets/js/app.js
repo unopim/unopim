@@ -60,8 +60,7 @@ configure({
             messages: {
                 ...en.messages,
                 phone: "This {field} must be a valid phone number",
-                no_surrounding_space: "This {field} must not begin or end with a space",
-                max_bytes: "This {field} must not be longer than {0} bytes",
+                ...window.installerValidationMessages,
             },
         },
     }),

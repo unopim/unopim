@@ -141,3 +141,19 @@ it('accepts boundary admin credentials on prepare', function (array $admin): voi
     'password with interior spaces'        => [['password' => 'pass phrase 123']],
     'subdomain email'                      => [['email' => 'admin@mail.example.co.uk']],
 ]);
+
+it('hands the client-side password messages to the wizard in the current locale', function (): void {
+    app()->setLocale('fr_FR');
+
+    $html = $this->get('/install')->assertOk()->getContent();
+
+    preg_match('/window\.installerValidationMessages = (.+);/', $html, $matches);
+
+    $replace = ['attribute' => '{field}', 'max' => '{0}'];
+
+    expect($matches)->toHaveKey(1)
+        ->and(json_decode($matches[1], true))->toBe([
+            'no_surrounding_space' => trans('core::validation.password-surrounding-whitespace', $replace),
+            'max_bytes'            => trans('installer::app.installer.index.create-administrator.password-max-bytes', $replace),
+        ]);
+});
