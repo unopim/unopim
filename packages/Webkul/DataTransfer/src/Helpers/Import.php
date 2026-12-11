@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PhpOffice\PhpSpreadsheet\Writer\Xls;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -20,6 +22,7 @@ use Psr\Log\LoggerInterface;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Helpers\Concerns\TracksJobHeartbeat;
+use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Helpers\Sources\CSV as CSVSource;
@@ -627,7 +630,7 @@ class Import
             $key = implode('|', array_map(fn (int $position): string => (string) $row[$position], $positions));
 
             if (isset($messages[$key])) {
-                $sheet->setCellValue([$column, $index + 2], implode('|', array_filter(
+                $this->writeReportCell($sheet, $column, $index + 2, implode('|', array_filter(
                     [(string) $row[$column - 1], ...array_values($messages[$key])],
                     is_filled_value(...)
                 )));
@@ -741,13 +744,9 @@ class Import
         /**
          * Add headers with extra error column
          */
-        $sheet->fromArray(
-            [array_merge($source->getColumnNames(), [
-                'error',
-            ])],
-            null,
-            'A1'
-        );
+        $this->writeReportRow($sheet, 1, array_merge($source->getColumnNames(), [
+            'error',
+        ]));
 
         $rowNumber = 2;
 
@@ -768,7 +767,7 @@ class Import
 
             $rowData[] = implode('|', $rowErrors);
 
-            $sheet->fromArray([$rowData], null, 'A'.$rowNumber++);
+            $this->writeReportRow($sheet, $rowNumber++, $rowData);
 
             $source->next();
         }
@@ -777,11 +776,54 @@ class Import
     }
 
     /**
+     * Write a row of uploaded values to the report.
+     *
+     * @param  array<int|string, mixed>  $values
+     */
+    protected function writeReportRow(Worksheet $sheet, int $row, array $values): void
+    {
+        foreach (array_values($values) as $index => $value) {
+            $this->writeReportCell($sheet, $index + 1, $row, $value);
+        }
+    }
+
+    /**
+     * Write a report cell so that text is never run as a formula.
+     */
+    protected function writeReportCell(Worksheet $sheet, int $column, int $row, mixed $value): void
+    {
+        if (! is_string($value)) {
+            $sheet->setCellValue([$column, $row], $value);
+
+            return;
+        }
+
+        /** A CSV file has no cell types, so the text itself has to be escaped. */
+        if ($this->reportFileType() === 'csv' && ! is_numeric($value)) {
+            $value = EscapeFormulaOperators::escapeValue($value);
+        }
+
+        $sheet->setCellValueExplicit([$column, $row], $value, DataType::TYPE_STRING);
+
+        if (str_starts_with($value, '=')) {
+            $sheet->getStyle([$column, $row])->setQuotePrefix(true);
+        }
+    }
+
+    /**
+     * The report keeps the format of the imported file.
+     */
+    protected function reportFileType(): string
+    {
+        return $this->import?->file_path ? pathinfo($this->import->file_path, PATHINFO_EXTENSION) : 'xlsx';
+    }
+
+    /**
      * Write a report in the format of the imported file and return its path.
      */
     protected function saveReport(Spreadsheet $spreadsheet, ?string $path = null): string
     {
-        $fileType = $this->import?->file_path ? pathinfo($this->import->file_path, PATHINFO_EXTENSION) : 'xlsx';
+        $fileType = $this->reportFileType();
 
         switch ($fileType) {
             case 'csv':
