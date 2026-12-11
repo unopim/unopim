@@ -68,6 +68,7 @@
 - Fixed lazily loaded attribute groups on the product edit page rendering and saving under the default channel and locale instead of the selected one.
 - Fixed negative measurement values being rejected, and a comma decimal separator being dropped so `20,5` was saved as `205`.
 - Fixed measurement unit imports matching case-insensitively first, so `MW` became milliwatt and `B` became bit.
+- Fixed an attribute family import with no completeness values wiping the family's completeness settings. A file that leaves the `completeness` column blank, or omits it, for every row of a family now keeps the existing settings, except for attributes the file no longer lists, so an import can no longer clear a family's completeness on its own. When any row of the family has a value, the family's settings are replaced by the file, so a blank cell still clears that attribute's channels.
 - Fixed catalog grids dropping values that contain a less-than sign, such as `Washer <5mm thick`.
 - Fixed "Select all matching" being lost when a row was unticked or the page changed.
 - Fixed the applied date-range filter pill spanning only half the filter panel.
