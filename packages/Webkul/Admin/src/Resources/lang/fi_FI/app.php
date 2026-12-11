@@ -2603,6 +2603,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Oletus',
+        ],
+
         'accordion' => [
             'expand'   => 'Laajenna',
             'collapse' => 'Tiivistä',

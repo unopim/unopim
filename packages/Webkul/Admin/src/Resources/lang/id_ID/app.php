@@ -2603,6 +2603,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Bawaan',
+        ],
+
         'accordion' => [
             'expand'   => 'Perluas',
             'collapse' => 'Ciutkan',

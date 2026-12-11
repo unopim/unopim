@@ -107,6 +107,16 @@ class Importer extends AbstractImporter
      */
     public const ERROR_SUPER_ATTRIBUTE_CODE_NOT_FOUND = 'configurable_attribute_not_in_family';
 
+    /**
+     * Linked SKUs looked up at once before a batch is saved.
+     */
+    protected const ASSOCIATED_SKUS_CHUNK = 1000;
+
+    /**
+     * Linked SKUs read from one cell before a batch is saved; a cell naming more is not a list of products.
+     */
+    protected const ASSOCIATED_SKUS_PER_CELL = 1000;
+
     const ERROR_NO_CONFIGURABLE_ATTRIBUES = 'configurable_attributes_not_found';
 
     const ERROR_NOT_CORRECT_TYPE_FOR_AXIS = 'incorrect_type_for_configurable_attribute';
@@ -1987,6 +1997,8 @@ class Importer extends AbstractImporter
              */
             $this->preloadCategoryCodes();
 
+            $this->loadAssociatedSkus($batch->data);
+
             $products = [];
 
             foreach ($batch->data as $rowData) {
@@ -3106,6 +3118,38 @@ class Importer extends AbstractImporter
         $optionLabels = array_unique(Arr::flatten($variants));
 
         return $this->attributeOptionRepository->findWhereIn('code', $optionLabels);
+    }
+
+    /**
+     * Load the SKUs the rows of a batch link to. A linked product is often in another batch or already
+     * in the catalog, and a link to a SKU the storage has not loaded is dropped. They are looked up a
+     * chunk at a time, so the SKUs held at once never grow with the text of the batch.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    protected function loadAssociatedSkus(array $rows): void
+    {
+        $skus = [];
+
+        foreach ($rows as $row) {
+            foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
+                $cell = array_slice(explode(',', (string) ($row[$section] ?? ''), self::ASSOCIATED_SKUS_PER_CELL + 1), 0, self::ASSOCIATED_SKUS_PER_CELL);
+
+                foreach ($cell as $sku) {
+                    if (($sku = trim($sku)) !== '') {
+                        $skus[$sku] = true;
+                    }
+
+                    if (count($skus) >= self::ASSOCIATED_SKUS_CHUNK) {
+                        $this->loadUnloadedSKUs(array_map(strval(...), array_keys($skus)));
+
+                        $skus = [];
+                    }
+                }
+            }
+        }
+
+        $this->loadUnloadedSKUs(array_map(strval(...), array_keys($skus)));
     }
 
     /**

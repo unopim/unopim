@@ -2606,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Үндсэн',
+        ],
+
         'accordion' => [
             'expand'   => 'Дэлгэх',
             'collapse' => 'Хураах',

@@ -2606,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => '預設',
+        ],
+
         'accordion' => [
             'expand'   => '展開',
             'collapse' => '收合',

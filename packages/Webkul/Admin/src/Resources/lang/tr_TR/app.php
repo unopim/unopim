@@ -2606,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Varsayılan',
+        ],
+
         'accordion' => [
             'expand'   => 'Genişlet',
             'collapse' => 'Daralt',

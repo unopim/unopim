@@ -2603,6 +2603,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Predefinito',
+        ],
+
         'accordion' => [
             'expand'   => 'Espandi',
             'collapse' => 'Comprimi',

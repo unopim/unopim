@@ -2603,6 +2603,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standard',
+        ],
+
         'accordion' => [
             'expand'   => 'Udvid',
             'collapse' => 'Skjul',

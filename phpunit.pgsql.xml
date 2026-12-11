@@ -57,6 +57,13 @@
             <directory suffix="Test.php">packages/Webkul/Category/tests/Unit</directory>
         </testsuite>
 
+        <testsuite name="SmartImport Unit Test">
+            <directory suffix="Test.php">packages/Webkul/SmartImport/tests/Unit</directory>
+        </testsuite>
+        <testsuite name="SmartImport Feature Test">
+            <directory suffix="Test.php">packages/Webkul/SmartImport/tests/Feature</directory>
+        </testsuite>
+
         <testsuite name="Measurement Feature Test">
             <directory suffix="Test.php">packages/Webkul/Measurement/tests/Feature</directory>
         </testsuite>

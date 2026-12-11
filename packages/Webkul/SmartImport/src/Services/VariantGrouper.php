@@ -1,0 +1,343 @@
+<?php
+
+namespace Webkul\SmartImport\Services;
+
+use Illuminate\Support\Collection;
+use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
+use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Catalog\Gtin;
+use Webkul\SmartImport\Checks\CheckContext;
+use Webkul\SmartImport\Enums\RowStatus;
+use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Recipe\Recipe;
+
+/**
+ * Works out which staged rows are variants of one product.
+ */
+class VariantGrouper
+{
+    protected const int CHUNK = 500;
+
+    /**
+     * Fields describing one row only, never shared with the parent.
+     */
+    protected const array OWN_FIELDS = ['sku', 'parent', 'group', 'children', 'type', 'locale', 'channel', 'status'];
+
+    public function __construct(
+        protected Catalog $catalog,
+        protected Gtin $gtin,
+    ) {}
+
+    public function group(SmartImportRun $run, Recipe $recipe): void
+    {
+        $this->linkChildren($run);
+        $this->buildGroups($run, $recipe);
+        $this->markParents($run, $recipe);
+    }
+
+    /**
+     * Rows listing their variants; a list that names no product is not one.
+     */
+    protected function linkChildren(SmartImportRun $run): void
+    {
+        $most = (int) config('smart_import.limits.variants') + 1;
+
+        foreach ($run->rows()->where('type', ProductType::Configurable->value)->lazyById(self::CHUNK) as $row) {
+            $children = array_map(trim(...), array_slice(explode(',', (string) $row->value('children'), $most + 1), 0, $most));
+
+            $children = array_filter($children, fn (string $sku): bool => $sku !== '' && $sku !== $row->sku);
+            $isKnown = $children === [];
+
+            foreach (array_chunk($children, self::CHUNK) as $skus) {
+                $isKnown = $run->rows()->whereIn('sku', $skus)->exists() || $this->catalog->products($skus) !== [] || $isKnown;
+
+                $run->rows()->whereIn('sku', $skus)->whereNull('parent_sku')->update(['parent_sku' => $row->sku]);
+            }
+
+            if (! $isKnown && $row->value('type') === null) {
+                $row->type = ProductType::Simple->value;
+                $row->problems = [...$row->problems, ['code' => 'children_unknown', 'column' => 'children', 'level' => CheckContext::NOTE]];
+
+                $row->save();
+            }
+        }
+    }
+
+    /**
+     * Rows sharing a group value, such as a handle or style number.
+     */
+    protected function buildGroups(SmartImportRun $run, Recipe $recipe): void
+    {
+        $most = (int) config('smart_import.limits.variants');
+
+        $sizes = $run->rows()
+            ->whereNotNull('group_key')
+            ->whereNull('parent_sku')
+            ->where('type', ProductType::Simple->value)
+            ->select('group_key')
+            ->selectRaw('count(*) as total')
+            ->groupBy('group_key')
+            ->havingRaw('count(distinct sku) > 1')
+            ->orderBy('group_key')
+            ->pluck('total', 'group_key')
+            ->map(fn (mixed $total): int => (int) $total);
+
+        foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
+            $products = $this->catalog->products([...$chunk, ...$chunk->map(fn (string $key): string => "{$key}-parent")]);
+
+            $rows = $run->rows()->whereIn('group_key', $chunk->values())->whereNotNull('sku')->whereNull('parent_sku')->orderBy('number')->get()->groupBy('group_key');
+
+            foreach ($chunk as $key) {
+                $this->buildGroup($run, $recipe, (string) $key, $rows[$key] ?? collect(), $products);
+            }
+        }
+
+        foreach ($sizes->filter(fn (int $total): bool => $total > $most)->keys() as $key) {
+            $this->linkGroup($run, (string) $key);
+        }
+    }
+
+    /**
+     * Keys in pieces holding at most a chunk of rows, so one piece never loads more than a few thousand rows.
+     *
+     * @param  Collection<string, int>  $sizes
+     * @return list<Collection<int, string>>
+     */
+    protected function pieces(Collection $sizes): array
+    {
+        $pieces = [];
+        $piece = [];
+        $rows = 0;
+
+        foreach ($sizes as $key => $total) {
+            if ($piece !== [] && $rows + $total > self::CHUNK * 10) {
+                $pieces[] = collect($piece);
+                $piece = [];
+                $rows = 0;
+            }
+
+            $piece[] = (string) $key;
+            $rows += $total;
+        }
+
+        return $piece === [] ? $pieces : [...$pieces, collect($piece)];
+    }
+
+    /**
+     * A group with more rows than a product may have variants gets an empty parent the check holds, without loading its rows.
+     */
+    protected function linkGroup(SmartImportRun $run, string $key): void
+    {
+        $product = $this->catalog->products([$key])[mb_strtolower($key)] ?? null;
+        $isTaken = ($product && $product->type !== ProductType::Configurable->value) || $run->rows()->where('sku', $key)->exists();
+        $sku = $isTaken ? "{$key}-parent" : $key;
+        $rows = $run->rows()->where('group_key', $key)->whereNotNull('sku')->whereNull('parent_sku');
+
+        $number = (int) (clone $rows)->min('number');
+
+        $rows->update(['parent_sku' => $sku]);
+
+        $run->rows()->create([
+            'number'    => $number,
+            'generated' => true,
+            'sku'       => $sku,
+            'type'      => ProductType::Configurable->value,
+            'scope'     => '',
+            'status'    => RowStatus::Held,
+            'problems'  => [],
+            'fields'    => [],
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, SmartImportRow>  $rows
+     * @param  array<string, Product>  $products
+     */
+    protected function buildGroup(SmartImportRun $run, Recipe $recipe, string $key, Collection $rows, array $products): void
+    {
+        $inFile = $rows->firstWhere('sku', $key);
+
+        if ($inFile && $rows->count() > 1 && $this->lacksAxes($recipe, $inFile)) {
+            $run->rows()->whereIn('id', $rows->where('id', '!=', $inFile->id)->pluck('id'))->update(['parent_sku' => $key]);
+
+            return;
+        }
+
+        $taken = fn (string $sku): bool => ($products[mb_strtolower($sku)]->type ?? ProductType::Configurable->value) !== ProductType::Configurable->value
+            || $run->rows()->where('sku', $sku)->exists();
+
+        $sku = $taken($key) ? "{$key}-parent" : $key;
+
+        $shared = $this->sharedFields($recipe, $rows);
+        $parent = [...$shared, ...$this->sharedNames($recipe, $rows)];
+
+        $run->rows()->whereIn('id', $rows->pluck('id'))->update(['parent_sku' => $sku]);
+
+        foreach ($this->hasStructure($recipe, $rows, $products[mb_strtolower($sku)] ?? null) ? $rows : [] as $row) {
+            $row->fields = array_values(array_filter($row->fields, fn (array $field): bool => ! isset($shared[$this->fieldKey($field)])));
+
+            $row->save();
+        }
+
+        $run->rows()->create([
+            'number'    => $rows->first()->number,
+            'generated' => true,
+            'sku'       => $sku,
+            'type'      => ProductType::Configurable->value,
+            'scope'     => '',
+            'status'    => RowStatus::Held,
+            'problems'  => [],
+            'fields'    => array_values($parent),
+        ]);
+    }
+
+    /**
+     * Whether a variant structure keeps shared values on the parent; without one the product screen shows a variant's own values only.
+     *
+     * @param  Collection<int, SmartImportRow>  $rows
+     */
+    protected function hasStructure(Recipe $recipe, Collection $rows, ?Product $product): bool
+    {
+        if ($product && $product->variant_structure_id === null) {
+            return false;
+        }
+
+        $axes = $product?->super_attributes->pluck('code')->all() ?: array_values(array_filter(
+            $recipe->variants['axes'] ?? [],
+            fn (string $axis): bool => $rows->contains(fn (SmartImportRow $row): bool => (string) $row->value($axis) !== ''),
+        ));
+
+        return $this->catalog->structure($rows->first()->value('attribute_family') ?? $recipe->defaults['family'] ?? '', $axes) !== null;
+    }
+
+    protected function lacksAxes(Recipe $recipe, SmartImportRow $row): bool
+    {
+        return array_all($recipe->variants['axes'] ?? [], fn (string $axis): bool => (string) $row->value($axis) === '');
+    }
+
+    /**
+     * Fields all rows agree on, or that only the first row states.
+     *
+     * @param  Collection<int, SmartImportRow>  $rows
+     * @return array<string, array<string, mixed>>
+     */
+    protected function sharedFields(Recipe $recipe, Collection $rows): array
+    {
+        $own = [...self::OWN_FIELDS, ...($recipe->variants['axes'] ?? [])];
+        $values = [];
+
+        foreach ($rows as $index => $row) {
+            foreach ($row->fields as $field) {
+                if (! in_array($field['to'], $own, true) && ! $this->gtin->isGtinAttribute($field['to'])) {
+                    $values[$this->fieldKey($field)][$index] = $field;
+                }
+            }
+        }
+
+        $first = $rows->keys()->first();
+
+        return array_map(fn (array $fields): array => reset($fields), array_filter(
+            $values,
+            fn (array $fields): bool => count(array_unique(array_column($fields, 'value'))) === 1
+                && (count($fields) === $rows->count() || array_keys($fields) === [$first]),
+        ));
+    }
+
+    /**
+     * Names for a parent, without what tells its variants apart: the words all variants share, else the first name left.
+     *
+     * @param  Collection<int, SmartImportRow>  $rows
+     * @return array<string, array<string, mixed>>
+     */
+    protected function sharedNames(Recipe $recipe, Collection $rows): array
+    {
+        $names = [];
+
+        foreach ($rows as $row) {
+            foreach ($row->fields as $field) {
+                if ($field['to'] === 'name') {
+                    $names[$this->fieldKey($field)][] = [...$field, 'plain' => $this->withoutAxes($recipe, $row, $field['value'])];
+                }
+            }
+        }
+
+        return array_map(function (array $fields): array {
+            $plain = array_values(array_filter(array_column($fields, 'plain'), fn (string $name): bool => preg_match('/\p{L}/u', $name) === 1));
+            $shared = implode(' ', array_intersect(...array_map(fn (string $name): array => explode(' ', $name), $plain ?: [''])));
+
+            return [
+                ...array_diff_key($fields[0], ['plain' => true]),
+                'value' => preg_match('/\p{L}/u', $shared) === 1 ? $shared : $plain[0] ?? $fields[0]['value'],
+            ];
+        }, $names);
+    }
+
+    /**
+     * A variant's name without its own colour, size or other axis value.
+     */
+    protected function withoutAxes(Recipe $recipe, SmartImportRow $row, string $name): string
+    {
+        $attributes = $this->catalog->attributes($row->value('attribute_family') ?? $recipe->defaults['family'] ?? '');
+
+        foreach ($recipe->variants['axes'] ?? [] as $axis) {
+            $code = (string) $row->value($axis);
+
+            foreach (isset($attributes[$axis]) && $code !== '' ? $this->catalog->optionLabels($attributes[$axis], $code) : [] as $label) {
+                $name = (string) preg_replace('/(?<![\p{L}\p{N}])'.preg_quote($label, '/').'(?![\p{L}\p{N}])/iu', '', $name);
+            }
+        }
+
+        return trim((string) preg_replace('/\s+/u', ' ', $name), ' -–,/|');
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    protected function fieldKey(array $field): string
+    {
+        return implode('|', [$field['to'], $field['locale'], $field['channel'], $field['currency']]);
+    }
+
+    /**
+     * Give every row that has variants its type and the axes its variants fill.
+     */
+    protected function markParents(SmartImportRun $run, Recipe $recipe): void
+    {
+        $axes = $recipe->variants['axes'] ?? [];
+
+        $most = (int) config('smart_import.limits.variants');
+
+        $sizes = $run->rows()
+            ->whereNotNull('parent_sku')
+            ->select('parent_sku')
+            ->selectRaw('count(*) as total')
+            ->groupBy('parent_sku')
+            ->orderBy('parent_sku')
+            ->pluck('total', 'parent_sku')
+            ->map(fn (mixed $total): int => (int) $total);
+
+        foreach ($sizes->filter(fn (int $total): bool => $total > $most)->keys()->chunk(self::CHUNK) as $skus) {
+            $run->rows()->whereIn('sku', $skus->values())->update(['type' => ProductType::Configurable->value]);
+        }
+
+        foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
+            $variants = $run->rows()->whereIn('parent_sku', $chunk->values())->select(['id', 'parent_sku', 'fields'])->get()->groupBy('parent_sku');
+
+            foreach ($run->rows()->whereIn('sku', $chunk->values())->get() as $parent) {
+                $used = array_filter($axes, fn (string $axis): bool => ($variants[$parent->sku] ?? collect())
+                    ->contains(fn (SmartImportRow $variant): bool => (string) $variant->value($axis) !== ''));
+
+                $parent->type = ProductType::Configurable->value;
+                $parent->problems = array_values(array_filter($parent->problems, fn (array $problem): bool => $problem['code'] !== 'unknown_option' || ! in_array($problem['column'], $axes, true)));
+                $parent->fields = [
+                    ...array_filter($parent->fields, fn (array $field): bool => $field['to'] !== 'configurable_attributes'),
+                    ...($used === [] ? [] : [['to' => 'configurable_attributes', 'locale' => null, 'channel' => null, 'currency' => null, 'value' => implode(',', $used)]]),
+                ];
+
+                $parent->save();
+            }
+        }
+    }
+}

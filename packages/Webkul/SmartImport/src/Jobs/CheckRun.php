@@ -1,0 +1,64 @@
+<?php
+
+namespace Webkul\SmartImport\Jobs;
+
+use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Services\OptionCreator;
+use Webkul\SmartImport\Services\RecipeKeeper;
+use Webkul\SmartImport\Services\RunChecker;
+
+/**
+ * Checks the rows of a run in slices; once options the file needs were added, it checks once more.
+ */
+class CheckRun extends RunJob
+{
+    /**
+     * @param  array{0: string, 1: int, 2?: int}|null  $from
+     */
+    public function __construct(SmartImportRun $run, public ?array $from = null, public bool $isRepeat = false)
+    {
+        parent::__construct($run);
+    }
+
+    protected function work(): void
+    {
+        $checker = resolve(RunChecker::class);
+        $from = $checker->checkSlice($this->run, $this->from, self::SLICE_SECONDS);
+
+        if ($from !== null) {
+            $this->run->touch();
+
+            $this->next(new self($this->run, $from, $this->isRepeat));
+
+            return;
+        }
+
+        if (! $this->isRepeat && resolve(OptionCreator::class)->createMissing($this->run)) {
+            resolve(Catalog::class)->forget();
+
+            $this->next(new self($this->run, null, true));
+
+            return;
+        }
+
+        $this->run->update(['state' => RunState::Ready, 'totals' => $checker->totals($this->run), 'error' => null]);
+
+        if ($this->run->importsItself() && ($this->run->totals['ready'] ?? 0) > 0) {
+            $this->run->update(['state' => RunState::Importing, 'importing_since' => now()]);
+
+            resolve(RecipeKeeper::class)->keep($this->run);
+
+            $this->next(new PublishRun($this->run));
+        }
+    }
+
+    /**
+     * @return list<RunState>
+     */
+    protected function states(): array
+    {
+        return [RunState::Checking];
+    }
+}

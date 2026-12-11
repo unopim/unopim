@@ -2606,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => '默认',
+        ],
+
         'accordion' => [
             'expand'   => '展开',
             'collapse' => '收起',
