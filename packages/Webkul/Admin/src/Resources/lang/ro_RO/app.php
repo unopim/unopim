@@ -925,21 +925,23 @@ return [
                 'right-section'          => 'Secțiune de configurare',
                 'left-section'           => 'Secțiune generală',
             ],
-            'category'             => 'Categorie',
-            'create-success'       => 'Categorie creată cu succes.',
-            'delete-category-root' => 'Nu poți șterge categoria rădăcină asociată unui canal.',
-            'delete-failed'        => 'Ștergerea categoriei a eșuat',
-            'delete-success'       => 'Categorie ștearsă cu succes.',
-            'update-success'       => 'Categorie actualizată cu succes.',
-            'can-not-update'       => 'Această categorie rădăcină este asociată unui canal și nu poate avea o categorie părinte.',
-            'invalid-parent'       => 'Categoria părinte selectată este invalidă. O categorie nu poate fi propriul său părinte sau un descendent al său.',
-            'unique-validation'    => 'Această valoare este deja utilizată.',
-            'not-found'            => 'Categorie cu codul ":code" nu a fost găsită',
-            'unknown-fields'       => 'Câmp necunoscut pentru categoria cu codul ":fields"',
-            'upload-success'       => 'Fișierul categoriei a fost încărcat cu succes.',
-            'upload-failure'       => 'Fișierul categoriei nu a putut fi încărcat.',
-            'create-failure'       => 'Categoria nu a putut fi creată.',
-            'update-failure'       => 'Categoria nu a putut fi actualizată.',
+            'category'               => 'Categorie',
+            'create-success'         => 'Categorie creată cu succes.',
+            'delete-category-root'   => 'Nu poți șterge categoria rădăcină asociată unui canal.',
+            'delete-failed'          => 'Ștergerea categoriei a eșuat',
+            'delete-success'         => 'Categorie ștearsă cu succes.',
+            'update-success'         => 'Categorie actualizată cu succes.',
+            'can-not-update'         => 'Această categorie rădăcină este asociată unui canal și nu poate avea o categorie părinte.',
+            'invalid-parent'         => 'Categoria părinte selectată este invalidă. O categorie nu poate fi propriul său părinte sau un descendent al său.',
+            'unique-validation'      => 'Această valoare este deja utilizată.',
+            'not-found'              => 'Categorie cu codul ":code" nu a fost găsită',
+            'unknown-fields'         => 'Câmp necunoscut pentru categoria cu codul ":fields"',
+            'locale-specific-fields' => 'Câmpul de categorie ":fields" este specific limbii și trebuie trimis în "locale_specific".',
+            'common-fields'          => 'Câmpul de categorie ":fields" nu este specific limbii și trebuie trimis în "common".',
+            'upload-success'         => 'Fișierul categoriei a fost încărcat cu succes.',
+            'upload-failure'         => 'Fișierul categoriei nu a putut fi încărcat.',
+            'create-failure'         => 'Categoria nu a putut fi creată.',
+            'update-failure'         => 'Categoria nu a putut fi actualizată.',
         ],
         'category_fields' => [
             'index' => [
@@ -2674,6 +2676,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Salt la conținutul principal',
+
             'side-rail' => [
                 'collapse' => 'Restrânge panoul',
                 'expand'   => 'Extinde panoul',
@@ -2848,6 +2852,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Închide',
+
             'confirm' => [
                 'agree-btn'    => 'Sunt de acord',
                 'disagree-btn' => 'Nu sunt de acord',

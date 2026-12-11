@@ -924,21 +924,23 @@ return [
                 'right-section'          => 'Configuration',
                 'left-section'           => 'Générale',
             ],
-            'category'             => 'Catégorie',
-            'create-success'       => 'catégorie créée avec succès.',
-            'delete-category-root' => 'Vous ne pouvez pas supprimer la catégorie racine associée à un canal.',
-            'delete-failed'        => 'Erreur lors de la suppression de la catégorie',
-            'delete-success'       => 'La catégorie a été supprimée avec succès.',
-            'update-success'       => 'Catégorie mise à jour avec succès.',
-            'can-not-update'       => 'Cette catégorie racine est liée à un canal et ne peut pas avoir de catégorie parent.',
-            'invalid-parent'       => 'La catégorie parente sélectionnée est invalide. Une catégorie ne peut pas être son propre parent ou un descendant d\'elle-même.',
-            'unique-validation'    => 'Cette valeur est déjà utilisée.',
-            'not-found'            => 'La catégorie avec le code ":code" est introuvable',
-            'unknown-fields'       => 'Le champ de catégorie avec le code ":fields" est introuvable',
-            'upload-success'       => 'Fichier de catégorie Téléchargé avec succès.',
-            'upload-failure'       => 'Le fichier de la catégorie n\'a pas pu être téléchargé.',
-            'create-failure'       => 'La catégorie n\'a pas pu être créée.',
-            'update-failure'       => 'La catégorie n\'a pas pu être mise à jour.',
+            'category'               => 'Catégorie',
+            'create-success'         => 'catégorie créée avec succès.',
+            'delete-category-root'   => 'Vous ne pouvez pas supprimer la catégorie racine associée à un canal.',
+            'delete-failed'          => 'Erreur lors de la suppression de la catégorie',
+            'delete-success'         => 'La catégorie a été supprimée avec succès.',
+            'update-success'         => 'Catégorie mise à jour avec succès.',
+            'can-not-update'         => 'Cette catégorie racine est liée à un canal et ne peut pas avoir de catégorie parent.',
+            'invalid-parent'         => 'La catégorie parente sélectionnée est invalide. Une catégorie ne peut pas être son propre parent ou un descendant d\'elle-même.',
+            'unique-validation'      => 'Cette valeur est déjà utilisée.',
+            'not-found'              => 'La catégorie avec le code ":code" est introuvable',
+            'unknown-fields'         => 'Le champ de catégorie avec le code ":fields" est introuvable',
+            'locale-specific-fields' => 'Le champ de catégorie ":fields" est spécifique à la langue et doit être envoyé dans "locale_specific".',
+            'common-fields'          => 'Le champ de catégorie ":fields" n\'est pas spécifique à la langue et doit être envoyé dans "common".',
+            'upload-success'         => 'Fichier de catégorie Téléchargé avec succès.',
+            'upload-failure'         => 'Le fichier de la catégorie n\'a pas pu être téléchargé.',
+            'create-failure'         => 'La catégorie n\'a pas pu être créée.',
+            'update-failure'         => 'La catégorie n\'a pas pu être mise à jour.',
         ],
         'category_fields' => [
             'index' => [
@@ -2670,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Aller au contenu principal',
+
             'side-rail' => [
                 'collapse' => 'Réduire le panneau',
                 'expand'   => 'Développer le panneau',
@@ -2844,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Fermer',
+
             'confirm' => [
                 'agree-btn'    => 'Accepter',
                 'disagree-btn' => 'Refuser',

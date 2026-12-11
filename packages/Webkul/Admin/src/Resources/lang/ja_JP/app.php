@@ -924,21 +924,23 @@ return [
                 'right-section'          => '設定セクション',
                 'left-section'           => '一般セクション',
             ],
-            'category'             => 'カテゴリ',
-            'create-success'       => 'カテゴリが正常に作成されました。',
-            'delete-category-root' => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
-            'delete-failed'        => 'カテゴリの削除中にエラーが発生しました',
-            'delete-success'       => 'カテゴリが正常に削除されました。',
-            'update-success'       => 'カテゴリが正常に更新されました。',
-            'can-not-update'       => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
-            'invalid-parent'       => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
-            'unique-validation'    => 'この値は既に使用されています。',
-            'not-found'            => 'コード ":code" のカテゴリが見つかりませんでした',
-            'unknown-fields'       => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
-            'upload-success'       => 'カテゴリ ファイルが正常にアップロードされました。',
-            'upload-failure'       => 'カテゴリファイルをアップロードできませんでした。',
-            'create-failure'       => 'カテゴリーを作成できませんでした。',
-            'update-failure'       => 'カテゴリーは更新できませんでした。',
+            'category'               => 'カテゴリ',
+            'create-success'         => 'カテゴリが正常に作成されました。',
+            'delete-category-root'   => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
+            'delete-failed'          => 'カテゴリの削除中にエラーが発生しました',
+            'delete-success'         => 'カテゴリが正常に削除されました。',
+            'update-success'         => 'カテゴリが正常に更新されました。',
+            'can-not-update'         => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
+            'invalid-parent'         => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
+            'unique-validation'      => 'この値は既に使用されています。',
+            'not-found'              => 'コード ":code" のカテゴリが見つかりませんでした',
+            'unknown-fields'         => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
+            'locale-specific-fields' => 'カテゴリフィールド ":fields" はロケール固有のため、"locale_specific" で送信する必要があります。',
+            'common-fields'          => 'カテゴリフィールド ":fields" はロケール固有ではないため、"common" で送信する必要があります。',
+            'upload-success'         => 'カテゴリ ファイルが正常にアップロードされました。',
+            'upload-failure'         => 'カテゴリファイルをアップロードできませんでした。',
+            'create-failure'         => 'カテゴリーを作成できませんでした。',
+            'update-failure'         => 'カテゴリーは更新できませんでした。',
         ],
         'category_fields' => [
             'index' => [
@@ -2671,6 +2673,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'メインコンテンツへ移動',
+
             'side-rail' => [
                 'collapse' => 'パネルを折りたたむ',
                 'expand'   => 'パネルを展開する',
@@ -2845,6 +2849,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '閉じる',
+
             'confirm' => [
                 'agree-btn'    => '同意する',
                 'disagree-btn' => '同意しない',

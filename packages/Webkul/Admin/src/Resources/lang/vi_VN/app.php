@@ -924,21 +924,23 @@ return [
                 'right-section'          => 'Cài đặt',
                 'left-section'           => 'Chung',
             ],
-            'category'             => 'Danh mục',
-            'create-success'       => 'Danh mục đã được tạo thành công.',
-            'delete-category-root' => 'Không thể xóa danh mục gốc đã liên kết với kênh.',
-            'delete-failed'        => 'Xóa danh mục không thành công',
-            'delete-success'       => 'Danh mục đã được xóa thành công.',
-            'update-success'       => 'Danh mục đã được cập nhật thành công.',
-            'can-not-update'       => 'Danh mục gốc này đã liên kết với một kênh và không thể có danh mục cha.',
-            'invalid-parent'       => 'Danh mục cha được chọn không hợp lệ. Một danh mục không thể là cha hoặc con cháu của chính nó.',
-            'unique-validation'    => 'Giá trị này đã được sử dụng.',
-            'not-found'            => 'Không tìm thấy danh mục với mã ":code"',
-            'unknown-fields'       => 'Không tìm thấy trường trong danh mục với mã ":fields"',
-            'upload-success'       => 'Tệp danh mục đã được tải lên thành công.',
-            'upload-failure'       => 'Không thể tải lên tệp danh mục.',
-            'create-failure'       => 'Không thể tạo danh mục.',
-            'update-failure'       => 'Không thể cập nhật danh mục.',
+            'category'               => 'Danh mục',
+            'create-success'         => 'Danh mục đã được tạo thành công.',
+            'delete-category-root'   => 'Không thể xóa danh mục gốc đã liên kết với kênh.',
+            'delete-failed'          => 'Xóa danh mục không thành công',
+            'delete-success'         => 'Danh mục đã được xóa thành công.',
+            'update-success'         => 'Danh mục đã được cập nhật thành công.',
+            'can-not-update'         => 'Danh mục gốc này đã liên kết với một kênh và không thể có danh mục cha.',
+            'invalid-parent'         => 'Danh mục cha được chọn không hợp lệ. Một danh mục không thể là cha hoặc con cháu của chính nó.',
+            'unique-validation'      => 'Giá trị này đã được sử dụng.',
+            'not-found'              => 'Không tìm thấy danh mục với mã ":code"',
+            'unknown-fields'         => 'Không tìm thấy trường trong danh mục với mã ":fields"',
+            'locale-specific-fields' => 'Trường danh mục ":fields" phụ thuộc ngôn ngữ và phải được gửi trong "locale_specific".',
+            'common-fields'          => 'Trường danh mục ":fields" không phụ thuộc ngôn ngữ và phải được gửi trong "common".',
+            'upload-success'         => 'Tệp danh mục đã được tải lên thành công.',
+            'upload-failure'         => 'Không thể tải lên tệp danh mục.',
+            'create-failure'         => 'Không thể tạo danh mục.',
+            'update-failure'         => 'Không thể cập nhật danh mục.',
         ],
         'category_fields' => [
             'index' => [
@@ -2674,6 +2676,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Chuyển đến nội dung chính',
+
             'side-rail' => [
                 'collapse' => 'Thu gọn bảng',
                 'expand'   => 'Mở rộng bảng',
@@ -2848,6 +2852,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Đóng',
+
             'confirm' => [
                 'agree-btn'    => 'Đồng ý',
                 'disagree-btn' => 'Không đồng ý',

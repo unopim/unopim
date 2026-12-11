@@ -924,21 +924,23 @@ return [
                 'right-section'          => '設置',
                 'left-section'           => '一般',
             ],
-            'category'             => '類別',
-            'create-success'       => '類別已成功創建。',
-            'delete-category-root' => '無法刪除與通道相關聯的根類別。',
-            'delete-failed'        => '刪除類別失敗',
-            'delete-success'       => '類別已成功刪除。',
-            'update-success'       => '類別已成功更新。',
-            'can-not-update'       => '此根類別已與通道相關聯，無法擁有父類別。',
-            'invalid-parent'       => '所選父類別無效。類別不能是其自身的父類別或其自身的後代。',
-            'unique-validation'    => '此值已經被使用。',
-            'not-found'            => '未找到代碼為 ":code" 的類別',
-            'unknown-fields'       => '未找到代碼為 ":fields" 的類別字段',
-            'upload-success'       => '類別檔案已成功上傳。',
-            'upload-failure'       => '無法上傳分類檔案。',
-            'create-failure'       => '無法創建類別。',
-            'update-failure'       => '無法更新類別。',
+            'category'               => '類別',
+            'create-success'         => '類別已成功創建。',
+            'delete-category-root'   => '無法刪除與通道相關聯的根類別。',
+            'delete-failed'          => '刪除類別失敗',
+            'delete-success'         => '類別已成功刪除。',
+            'update-success'         => '類別已成功更新。',
+            'can-not-update'         => '此根類別已與通道相關聯，無法擁有父類別。',
+            'invalid-parent'         => '所選父類別無效。類別不能是其自身的父類別或其自身的後代。',
+            'unique-validation'      => '此值已經被使用。',
+            'not-found'              => '未找到代碼為 ":code" 的類別',
+            'unknown-fields'         => '未找到代碼為 ":fields" 的類別字段',
+            'locale-specific-fields' => '分類欄位 ":fields" 依語言區分，必須在 "locale_specific" 下傳送。',
+            'common-fields'          => '分類欄位 ":fields" 不依語言區分，必須在 "common" 下傳送。',
+            'upload-success'         => '類別檔案已成功上傳。',
+            'upload-failure'         => '無法上傳分類檔案。',
+            'create-failure'         => '無法創建類別。',
+            'update-failure'         => '無法更新類別。',
         ],
         'category_fields' => [
             'index' => [
@@ -2674,6 +2676,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '跳至主要內容',
+
             'side-rail' => [
                 'collapse' => '收合面板',
                 'expand'   => '展開面板',
@@ -2848,6 +2852,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '關閉',
+
             'confirm' => [
                 'agree-btn'    => '同意',
                 'disagree-btn' => '不同意',
