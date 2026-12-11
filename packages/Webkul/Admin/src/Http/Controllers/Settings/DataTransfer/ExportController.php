@@ -61,7 +61,7 @@ class ExportController extends Controller
      */
     public function create(): View
     {
-        $exporterConfig = $this->visibleJobTypes('exporters');
+        $exporterConfig = $this->permittedJobTypes('exporters');
 
         return view('admin::settings.data-transfer.exports.create', compact('exporterConfig'));
     }
@@ -71,7 +71,7 @@ class ExportController extends Controller
      */
     public function store(): RedirectResponse
     {
-        $exporterConfig = $this->visibleJobTypes('exporters');
+        $exporterConfig = $this->permittedJobTypes('exporters');
 
         $exporters = array_keys($exporterConfig);
 
@@ -124,7 +124,7 @@ class ExportController extends Controller
      */
     public function edit(int $id): View
     {
-        $exporterConfig = $this->visibleJobTypes('exporters');
+        $exporterConfig = $this->permittedJobTypes('exporters');
 
         $export = $this->findVisibleJobInstance($id, JobType::EXPORT);
 
@@ -136,7 +136,7 @@ class ExportController extends Controller
      */
     public function update(int $id): RedirectResponse
     {
-        $exporterConfig = $this->visibleJobTypes('exporters');
+        $exporterConfig = $this->permittedJobTypes('exporters');
 
         $exporters = array_keys($exporterConfig);
 

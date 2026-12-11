@@ -13,6 +13,7 @@ use Throwable;
 use Webkul\Admin\Exports\DataGridExport;
 use Webkul\Admin\Jobs\Concerns\ResolvesDataGridSelection;
 use Webkul\DataGrid\DataGrid;
+use Webkul\DataTransfer\Support\FormulaGuard;
 use Webkul\Notification\Events\NotificationEvent;
 
 /**
@@ -185,7 +186,7 @@ class ExportDataGridSelection implements ShouldQueue
 
     protected function cell(mixed $value): string
     {
-        return is_array($value) ? (string) json_encode($value) : (string) $value;
+        return FormulaGuard::escape(is_array($value) ? (string) json_encode($value) : (string) $value);
     }
 
     protected function notify(string $description, ?string $file = null): void

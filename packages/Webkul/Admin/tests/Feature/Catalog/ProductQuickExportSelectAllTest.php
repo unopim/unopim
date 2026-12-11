@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
+use Webkul\Admin\Exports\DataGridExport;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 use Webkul\Notification\Models\Notification;
 use Webkul\Product\Models\Product;
@@ -191,4 +192,31 @@ it('tells the grid how many ids a mass action without select-all support can res
     $this->getJson(route('admin.catalog.products.index'), ['X-Requested-With' => 'XMLHttpRequest'])
         ->assertOk()
         ->assertJsonPath('meta.mass_action_id_limit', ProductDataGrid::MASS_ACTION_ID_LIMIT);
+});
+
+it('neutralises spreadsheet formulas in exported identifier cells', function () {
+    Product::factory()->simple()->create(['sku' => '=QEXPF-1']);
+    Product::factory()->simple()->create(['sku' => '@QEXPF-2']);
+
+    (new ExportDataGridSelection(
+        ProductDataGrid::class,
+        ['filters' => ['sku' => ['QEXPF-']]],
+        'csv',
+        auth()->guard('admin')->id(),
+        'admin::app.catalog.products.index.datagrid.select-all.export',
+        'admin.catalog.products.quick-export.download',
+    ))->handle();
+
+    $contents = Storage::disk('private')->get(latestQuickExportFile());
+
+    expect($contents)->toContain("'=QEXPF-1")
+        ->and($contents)->toContain("'@QEXPF-2")
+        ->and($contents)->not->toMatch('/(^|,)[=@]QEXPF-/m');
+
+    $rows = iterator_to_array((new DataGridExport([
+        'columns' => ['sku', 'parent'],
+        'records' => [['sku' => "\t=1+1", 'parent' => '+cmd|calc']],
+    ]))->generator(), false);
+
+    expect($rows[1])->toBe(['sku' => "'\t=1+1", 'parent' => "'+cmd|calc"]);
 });

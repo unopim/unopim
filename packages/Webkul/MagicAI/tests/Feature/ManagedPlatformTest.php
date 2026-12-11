@@ -240,7 +240,7 @@ it('leaves client platforms unrestricted', function (AiProvider $provider) {
 
     putJson(route('admin.magic_ai.platform.update', $platform->id), managedPayload([
         'provider' => $provider->value,
-        'api_url'  => 'https://api.openai.com/v1',
+        'api_url'  => $provider->defaultUrl(),
         'models'   => 'gpt-5.1,claude-opus-5',
     ]))->assertOk();
 
@@ -270,8 +270,7 @@ it('keeps platforms saved before the flag existed unrestricted and deletable', f
         ->and($platform->safeApiKey())->toBe('sk-legacy-key');
 
     putJson(route('admin.magic_ai.platform.update', $id), managedPayload([
-        'api_url' => 'https://api.openai.com/v1',
-        'models'  => 'gpt-5.1,claude-opus-5',
+        'models' => 'gpt-5.1,claude-opus-5',
     ]))->assertOk();
 
     deleteJson(route('admin.magic_ai.platform.delete', $id))->assertOk();

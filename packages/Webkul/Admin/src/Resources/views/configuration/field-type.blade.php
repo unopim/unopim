@@ -40,6 +40,10 @@
     if (($field['type'] ?? '') === 'multiselect') {
         $value = json_encode(array_values(array_filter(array_map('trim', explode(',', (string) $value)))));
     }
+
+    if (($field['type'] ?? '') === 'password' && $value !== '') {
+        $value = '********';
+    }
 @endphp
 
 

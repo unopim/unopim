@@ -3,6 +3,7 @@
 namespace Webkul\AiAgent\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\AiAgent\Rules\PipelineStage;
 
 /**
  * Form request for Agent create/update validation.
@@ -32,6 +33,7 @@ class AgentForm extends FormRequest
             'maxTokens'    => ['sometimes', 'integer', 'min:1', 'max:128000'],
             'temperature'  => ['sometimes', 'numeric', 'min:0', 'max:2'],
             'pipeline'     => ['nullable', 'array'],
+            'pipeline.*'   => ['string', new PipelineStage],
             'status'       => ['sometimes', 'boolean'],
         ];
     }

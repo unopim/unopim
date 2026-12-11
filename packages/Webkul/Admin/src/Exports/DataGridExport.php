@@ -4,6 +4,7 @@ namespace Webkul\Admin\Exports;
 
 use Maatwebsite\Excel\Concerns\FromGenerator;
 use Maatwebsite\Excel\Concerns\WithCustomCsvSettings;
+use Webkul\DataTransfer\Support\FormulaGuard;
 
 class DataGridExport implements FromGenerator, WithCustomCsvSettings
 {
@@ -64,7 +65,7 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
         $recordData = [];
 
         foreach ($columns as $column) {
-            $recordData[$column] = $record[$column] ?? '';
+            $recordData[$column] = FormulaGuard::escape($record[$column] ?? '');
         }
 
         return $recordData;

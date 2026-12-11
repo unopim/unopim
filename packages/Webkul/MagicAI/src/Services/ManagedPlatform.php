@@ -114,6 +114,23 @@ class ManagedPlatform
     }
 
     /**
+     * Whether an update would move any platform's stored key to another
+     * provider or endpoint without the key being entered again, since an
+     * editor only ever sees it masked.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function redirectsStoredKey(MagicAIPlatform $platform, array $data): bool
+    {
+        if (array_key_exists('api_key', $data) || blank($platform->getRawOriginal('api_key'))) {
+            return false;
+        }
+
+        return ($data['provider'] ?? null) !== $platform->provider
+            || (array_key_exists('api_url', $data) && $this->effectiveUrl($platform->provider, $data['api_url']) !== $this->apiUrl($platform));
+    }
+
+    /**
      * The model to send on the platform's credentials. An unmanaged platform
      * keeps the requested model; a managed one swaps a model outside its
      * saved list for one on it, so a stale selection never reaches the

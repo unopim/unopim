@@ -5,6 +5,7 @@ namespace Webkul\AiAgent\Services;
 use Webkul\AiAgent\Contracts\AgentServiceContract;
 use Webkul\AiAgent\DTOs\AgentPayload;
 use Webkul\AiAgent\DTOs\AgentResult;
+use Webkul\AiAgent\Exceptions\PipelineException;
 use Webkul\AiAgent\Jobs\ExecuteAgentJob;
 use Webkul\AiAgent\Pipelines\AgentPipeline;
 use Webkul\AiAgent\Pipelines\Stages\BuildPromptStage;
@@ -14,6 +15,7 @@ use Webkul\AiAgent\Pipelines\Stages\ParseResponseStage;
 use Webkul\AiAgent\Pipelines\Stages\ValidateInputStage;
 use Webkul\AiAgent\Repositories\AgentExecutionRepository;
 use Webkul\AiAgent\Repositories\AgentRepository;
+use Webkul\AiAgent\Rules\PipelineStage;
 
 /**
  * Main orchestration service for AI Agent execution.
@@ -97,9 +99,15 @@ class AgentService implements AgentServiceContract
      *
      * @param  array<string>  $customStages
      * @return array<class-string>
+     *
+     * @throws PipelineException
      */
     protected function resolveStages(array $customStages): array
     {
+        if (! array_all($customStages, PipelineStage::isStage(...))) {
+            throw new PipelineException(trans('ai-agent::app.common.invalid-data'));
+        }
+
         if ($customStages !== []) {
             return $customStages;
         }

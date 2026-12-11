@@ -186,7 +186,7 @@ class LogsDataGrid extends DataGrid
             $this->webhookNames = DB::table('webhooks')->pluck('name', 'id')->all();
         }
 
-        return $this->webhookNames[$webhookId] ?? '—';
+        return isset($this->webhookNames[$webhookId]) ? e($this->webhookNames[$webhookId]) : '—';
     }
 
     /**

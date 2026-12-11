@@ -1,0 +1,130 @@
+<?php
+
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Webkul\AdminApi\Models\Apikey;
+use Webkul\User\Models\Admin;
+use Webkul\User\Tests\Concerns\UserAssertions;
+
+uses(UserAssertions::class);
+
+function apiKeyGrantManagerPermissions(array $extra = []): array
+{
+    return [
+        'dashboard',
+        'configuration',
+        'configuration.integrations',
+        'configuration.integrations.create',
+        'configuration.integrations.edit',
+        ...$extra,
+    ];
+}
+
+beforeEach(function () {
+    $this->withoutMiddleware(PreventRequestForgery::class);
+});
+
+it('forbids a limited admin from creating an all-access API key', function () {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $name = 'ZZ-Test-'.uniqid();
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => $name,
+        'permission_type' => 'all',
+    ])->assertForbidden();
+
+    expect(Apikey::where('name', $name)->exists())->toBeFalse();
+});
+
+it('forbids a limited admin from giving an API key scopes it does not hold', function () {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => 'ZZ-Test-'.uniqid(),
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', 'api.catalog.products', 'api.catalog.products.delete'],
+    ])->assertForbidden();
+});
+
+it('lets a limited admin give an API key scopes it holds', function () {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', 'catalog.products']));
+
+    $name = 'ZZ-Test-'.uniqid();
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => $name,
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', 'api.catalog.products'],
+    ])->assertRedirect();
+
+    expect(Apikey::where('name', $name)->value('permission_type'))->toBe('custom');
+});
+
+it('forbids a limited admin from switching an existing API key to all access', function () {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $robot = Admin::factory()->create(['type' => 'api']);
+
+    $apiKey = Apikey::factory()->create(['admin_id' => $robot->id, 'permission_type' => 'custom', 'permissions' => []]);
+
+    $this->put(route('admin.configuration.integrations.update', $apiKey->id), [
+        'name'            => $apiKey->name,
+        'permission_type' => 'all',
+    ])->assertForbidden();
+
+    expect($apiKey->fresh()->permission_type)->toBe('custom');
+});
+
+it('forbids a limited admin from issuing credentials for an all-access API key', function () {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $robot = Admin::factory()->create(['type' => 'api']);
+
+    $apiKey = Apikey::factory()->create([
+        'admin_id'        => $robot->id,
+        'permission_type' => 'all',
+    ]);
+
+    $this->post(route('admin.configuration.integrations.generate_key'), [
+        'name'  => $apiKey->name,
+        'apiId' => $apiKey->id,
+    ])->assertForbidden();
+
+    expect($apiKey->fresh()->oauth_client_id)->toBeNull();
+});
+
+it('checks the admin permission a scope declares when its name differs', function (array $held, int $status) {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', ...$held]));
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => 'ZZ-Test-'.uniqid(),
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements', 'api.catalog.measurements.create'],
+    ])->assertStatus($status);
+})->with([
+    'held'     => [['catalog.measurements', 'catalog.measurements.families.create'], 302],
+    'not held' => [['catalog.measurements'], 403],
+]);
+
+it('declares only admin permissions that exist', function () {
+    $adminPermissions = array_column(config('acl'), 'key');
+
+    $declared = array_filter(array_column(config('api-acl'), 'admin_permission'));
+
+    expect($declared)->not->toBeEmpty()
+        ->and(array_diff($declared, $adminPermissions))->toBe([]);
+});
+
+it('forbids a limited admin from renewing the credentials of an all-access API key', function () {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $robot = Admin::factory()->create(['type' => 'api']);
+
+    $apiKey = Apikey::factory()->create(['admin_id' => $robot->id, 'permission_type' => 'all']);
+
+    $this->post(route('admin.configuration.integrations.re_generate_password'), [
+        'apiId' => $apiKey->id,
+    ])->assertForbidden();
+
+    expect($robot->fresh()->password)->toBe($robot->password);
+});

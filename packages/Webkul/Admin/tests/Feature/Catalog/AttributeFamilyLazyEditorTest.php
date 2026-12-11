@@ -88,6 +88,22 @@ it('serves a single group\'s attributes on demand', function () {
     expect(collect($response->json('attributes'))->pluck('code')->all())->toBe([$attribute->code]);
 });
 
+it('denies the lazy family editor endpoints to a role without family edit permission', function () {
+    $family = AttributeFamily::factory()->create();
+    $group = AttributeGroup::factory()->create();
+
+    assignGroupWithAttributes($family, $group, [Attribute::factory()->create()]);
+
+    $this->loginWithPermissions(permissions: ['dashboard', 'catalog', 'catalog.families']);
+
+    $this->json('GET', route('admin.catalog.families.groups', $family->id))->assertForbidden();
+
+    $this->json('GET', route('admin.catalog.families.group-attributes', [
+        'id'      => $family->id,
+        'groupId' => $group->id,
+    ]))->assertForbidden();
+});
+
 it('keeps the attributes of a group the editor never loaded', function () {
     $this->loginAsAdmin();
 

@@ -151,6 +151,41 @@ it('replaces the api key when a new one is submitted', function () {
     expect($platform->fresh()->api_key)->toBe('sk-new');
 });
 
+it('requires the api key again before a stored key moves to another endpoint or provider', function (array $overrides) {
+    $this->loginWithPermissions('custom', ['ai-agent', 'ai-agent.platform', 'ai-agent.platform.edit']);
+
+    $platform = MagicAIPlatform::factory()->create(['api_key' => 'sk-secret-key']);
+
+    putJson(route('admin.magic_ai.platform.update', $platform->id), platformPayload($overrides + ['api_key' => '********']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('api_key');
+
+    $platform->refresh();
+
+    expect($platform->api_url)->toBe(AiProvider::OpenAI->defaultUrl())
+        ->and($platform->provider)->toBe(AiProvider::OpenAI->value)
+        ->and($platform->safeApiKey())->toBe('sk-secret-key');
+})->with([
+    'another endpoint' => [['api_url' => 'https://1.1.1.1/v1']],
+    'another provider' => [['provider' => AiProvider::Groq->value, 'api_url' => AiProvider::Groq->defaultUrl()]],
+    'custom provider'  => [['provider' => AiProvider::Custom->value, 'api_url' => 'https://1.1.1.1']],
+]);
+
+it('keeps a custom endpoint editable when the update omits the url', function () {
+    $this->loginWithPermissions('all');
+
+    $platform = MagicAIPlatform::factory()->create(['api_url' => 'https://1.1.1.1/v1', 'api_key' => 'sk-secret-key']);
+
+    $payload = platformPayload(['label' => 'Renamed', 'api_key' => '********']);
+
+    unset($payload['api_url']);
+
+    putJson(route('admin.magic_ai.platform.update', $platform->id), $payload)->assertOk();
+
+    expect($platform->fresh()->label)->toBe('Renamed')
+        ->and($platform->fresh()->api_url)->toBe('https://1.1.1.1/v1');
+});
+
 it('returns not found when updating a platform that no longer exists', function () {
     $this->loginWithPermissions('all');
 

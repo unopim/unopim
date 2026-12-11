@@ -79,6 +79,11 @@ return [
     ], [
         'key'   => 'catalog.products.edit',
         'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.products.completeness',
+        'sort'  => 3,
+    ], [
+        'key'   => 'catalog.products.edit',
+        'name'  => 'admin::app.acl.edit',
         'route' => 'admin.catalog.products.template_suggestions',
         'sort'  => 3,
     ], [
@@ -376,6 +381,16 @@ return [
         'key'   => 'catalog.families.edit',
         'name'  => 'admin::app.acl.edit',
         'route' => 'admin.catalog.families.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'catalog.families.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.families.groups',
+        'sort'  => 2,
+    ], [
+        'key'   => 'catalog.families.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.families.group-attributes',
         'sort'  => 2,
     ], [
         'key'   => 'catalog.families.delete',

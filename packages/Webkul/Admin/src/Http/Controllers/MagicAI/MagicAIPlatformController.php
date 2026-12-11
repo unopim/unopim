@@ -157,6 +157,12 @@ class MagicAIPlatformController extends Controller
             ]);
         }
 
+        if ($managedPlatform->redirectsStoredKey($platform, $data)) {
+            throw ValidationException::withMessages([
+                'api_key' => trans('admin::app.configuration.platform.message.managed-connection-locked'),
+            ]);
+        }
+
         $this->platformRepository->update($data, $id);
 
         return new JsonResponse([

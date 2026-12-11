@@ -626,6 +626,7 @@ return [
     'roles' => [
         'title'       => 'data_transfer::app.exporters.roles.title',
         'exporter'    => Webkul\DataTransfer\Helpers\Exporters\Role\Exporter::class,
+        'acl'         => 'settings.roles',
         'source'      => RoleRepository::class,
         'sample_path' => 'data-transfer/samples/import/roles.csv',
         'validator'   => RoleJobValidator::class,
@@ -657,6 +658,7 @@ return [
     'users' => [
         'title'       => 'data_transfer::app.exporters.users.title',
         'exporter'    => Webkul\DataTransfer\Helpers\Exporters\User\Exporter::class,
+        'acl'         => 'settings.users.users',
         'source'      => AdminRepository::class,
         'sample_path' => 'data-transfer/samples/import/users.csv',
         'validator'   => UserJobValidator::class,

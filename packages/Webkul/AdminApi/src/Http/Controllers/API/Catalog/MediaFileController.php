@@ -247,7 +247,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored);
+            $this->deleteFiles($stored, 'product/'.$product->id);
             Arr::forget($values, $path);
             $product->values = $values;
             $product->save();
@@ -297,7 +297,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored);
+            $this->deleteFiles($stored, 'category/'.$category->id);
             Arr::forget($values, $key);
             $category->additional_data = $values;
             $category->save();
@@ -337,7 +337,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored);
+            $this->deleteFiles($stored, 'attribute_option');
             $this->attributeOptionRepository->update(['swatch_value' => null], $option->id);
 
             return $this->successResponse(trans('admin::app.catalog.attribute-options.delete-success'));
@@ -409,15 +409,27 @@ class MediaFileController extends ApiController
     }
 
     /**
+     * Stored values are free text, so only files inside the record's own
+     * directory are removed; anything else is unlinked but left on disk.
+     *
      * @param  array<int, string>  $paths
      */
-    private function deleteFiles(array $paths): void
+    private function deleteFiles(array $paths, string $directory): void
     {
         foreach ($paths as $path) {
-            if (Storage::exists($path)) {
+            if ($this->isWithinDirectory($path, $directory) && Storage::exists($path)) {
                 Storage::delete($path);
             }
         }
+    }
+
+    private function isWithinDirectory(string $path, string $directory): bool
+    {
+        if (str_contains($path, '..') || str_contains($path, '\\') || str_contains($path, "\0") || str_starts_with($path, '/')) {
+            return false;
+        }
+
+        return str_starts_with($path, rtrim($directory, '/').'/');
     }
 
     /**

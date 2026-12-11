@@ -85,6 +85,23 @@ it('deletes category media', function () {
     Storage::assertMissing($path);
 });
 
+it('does not delete files outside the product directory when clearing product media', function () {
+    $attribute = Attribute::factory()->create(['type' => 'text', 'value_per_channel' => 0, 'value_per_locale' => 0]);
+    $product = Product::factory()->create();
+    $victim = Category::factory()->create();
+    $victimPath = 'category/'.$victim->id.'/image/file.jpg';
+    Storage::put($victimPath, 'x');
+    $product->values = array_merge($product->values ?? [], ['common' => [$attribute->code => $victimPath]]);
+    $product->save();
+
+    $this->withHeaders($this->headers)
+        ->json('DELETE', route('admin.api.media-files.product.delete', ['sku' => $product->sku, 'attribute' => $attribute->code]))
+        ->assertOk();
+
+    Storage::assertExists($victimPath);
+    expect($product->fresh()->values['common'][$attribute->code] ?? null)->toBeNull();
+});
+
 it('forbids product media delete without permission', function () {
     $headers = $this->getAuthenticationHeaders('custom', ['api.catalog.products']);
     $attribute = Attribute::factory()->create(['type' => 'image', 'value_per_channel' => 0, 'value_per_locale' => 0]);
