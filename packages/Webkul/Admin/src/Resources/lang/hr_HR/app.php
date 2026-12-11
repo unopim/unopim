@@ -3263,7 +3263,7 @@ return [
         'disable'           => 'Onemogućeno',
         'no-match-found'    => 'Nije pronađeno podudaranje!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Učitana datoteka premašuje najveću dopuštenu veličinu od :max.',
     ],
     'default-prompt' => [
         'detailed' => [
