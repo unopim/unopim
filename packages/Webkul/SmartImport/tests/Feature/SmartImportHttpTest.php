@@ -16,6 +16,7 @@ use Webkul\SmartImport\Jobs\AnalyseRun;
 use Webkul\SmartImport\Jobs\PublishRun;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
+use Webkul\SmartImport\Services\RunPresenter;
 use Webkul\User\Contracts\Admin;
 
 const SMART_IMPORT_VIEW = ['dashboard', 'data_transfer', 'data_transfer.smart_imports'];
@@ -476,6 +477,44 @@ it('reports imported rows whose images could not be fetched', function () {
     expect($csv)->toContain('IMG-1')->not->toContain('IMG-2');
 });
 
+it('leaves changes to existing products out of the problems report', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $run = smartImportRun($admin, ['state' => RunState::Completed]);
+    $change = ['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Curated shirt', 'new' => 'Fresh shirt'];
+    $more = ['code' => 'value_changes_more', 'level' => 'note', 'count' => '3'];
+
+    $run->rows()->create(['number' => 2, 'sku' => 'CH-1', 'status' => RowStatus::Imported->value, 'fields' => [], 'problems' => [$change, $more]]);
+    $run->rows()->create(['number' => 3, 'sku' => 'CH-2', 'status' => RowStatus::Held->value, 'fields' => [], 'problems' => [['code' => 'sku_missing', 'column' => null], $change]]);
+
+    $csv = $this->get(route('admin.smart_imports.report', $run->id))->assertOk()->streamedContent();
+
+    expect($csv)->not->toContain('CH-1')
+        ->toContain('CH-2')
+        ->not->toContain('Curated shirt')
+        ->not->toContain('Fresh shirt');
+});
+
+it('counts a product once per changed column, and in words that fit the number', function () {
+    $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
+    $note = ['level' => 'note', 'value' => null, 'examples' => ['A-1']];
+
+    $run = smartImportRun($admin, ['totals' => ['rows' => 1, 'ready' => 1, 'update' => 1, 'problems' => [
+        ['code' => 'value_changes', 'column' => 'price (USD)', ...$note, 'rows' => 1],
+        ['code' => 'value_changes', 'column' => 'price (EUR)', ...$note, 'rows' => 1],
+        ['code' => 'value_changes_more', 'column' => null, ...$note, 'rows' => 1],
+    ]]]);
+
+    $changes = app(RunPresenter::class)->changes($run);
+
+    expect(array_map(fn (array $change): array => [$change['column'], $change['count']], $changes))->toBe([['price (USD)', 1], ['price (EUR)', 1], ['value_changes_more', 1]])
+        ->and(array_column($changes, 'label'))->toContain(trans('smart-import::app.changes.more'));
+
+    $this->get(route('admin.smart_imports.show', $run->id))->assertOk()
+        ->assertSee(trans_choice('smart-import::app.changes.count', 1))
+        ->assertDontSee('1 products')
+        ->assertSee(trans('smart-import::app.tabs.problems', ['count' => 0]));
+});
+
 it('offers the import on the problems tab to admins who may import', function (bool $mayImport) {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, ...($mayImport ? ['data_transfer.smart_imports.execute'] : [])]);
     $run = smartImportRun($admin);
@@ -563,8 +602,9 @@ it('shows what a run changes on existing products apart from its problems', func
 
     $this->get(route('admin.smart_imports.show', $run->id))->assertOk()
         ->assertSee(trans('smart-import::app.changes.title'))
-        ->assertSee(trans('smart-import::app.changes.count', ['count' => 2]))
+        ->assertSee(trans_choice('smart-import::app.changes.count', 2))
         ->assertDontSee(trans('smart-import::app.review.warn-title'))
+        ->assertDontSee(route('admin.smart_imports.report', $run->id))
         ->assertSee(trans('smart-import::app.tabs.problems', ['count' => 0]));
 
     expect(json_encode($this->getJson(route('admin.smart_imports.rows', $run->id))->assertOk()->json('records.0.reasons')))

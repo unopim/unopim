@@ -46,7 +46,7 @@
                     </a>
                 @endif
 
-                @if ($tab !== '' && $tab !== 'columns' && ($skipped > 0 || ! empty($run->totals['problems'])))
+                @if ($tab !== '' && $tab !== 'columns' && ($skipped > 0 || $problems !== []))
                     <a
                         href="{{ route('admin.smart_imports.report', $run->id) }}"
                         class="transparent-button"

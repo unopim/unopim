@@ -124,7 +124,7 @@ class SmartImportController extends Controller
     }
 
     /**
-     * Rows that were not imported, or were imported without some of their images, each with its reasons.
+     * Rows that were not imported, or were imported without some of their images, each with its reasons; changes to existing products are no reason.
      */
     public function report(int $id, RunPresenter $presenter): StreamedResponse
     {
@@ -145,10 +145,16 @@ class SmartImportController extends Controller
                     ->orWhere(fn ($query) => $query->where('status', RowStatus::Imported)->whereJsonLength('problems', '>', 0)));
 
             foreach ($rows->lazyById(500) as $row) {
+                $reasons = array_filter($row->problems, fn (array $problem): bool => ! in_array($problem['code'], RunPresenter::CHANGE_PROBLEMS, true));
+
+                if ($reasons === [] && $row->status === RowStatus::Imported) {
+                    continue;
+                }
+
                 fputcsv($out, array_map(EscapeFormulaOperators::escapeValue(...), [
                     (string) $row->number,
                     (string) $row->sku,
-                    implode(' | ', array_map(fn (array $problem): string => $presenter->describe($problem, $labels), $row->problems)),
+                    implode(' | ', array_map(fn (array $problem): string => $presenter->describe($problem, $labels), $reasons)),
                 ]), escape: '');
             }
 
