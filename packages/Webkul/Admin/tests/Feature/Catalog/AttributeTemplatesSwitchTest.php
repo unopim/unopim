@@ -10,22 +10,40 @@ beforeEach(function () {
     $this->loginAsAdmin();
 });
 
-it('renders the enable templates switch on the attribute create page', function () {
+it('renders the enable templates checkbox in the configuration card of the attribute create page', function (): void {
     get(route('admin.catalog.attributes.create'))
         ->assertOk()
-        ->assertSee('name="enable_templates"', false)
-        ->assertSee('v-show="templatableType"', false)
-        ->assertSee(trans('admin::app.catalog.attributes.create.enable-templates'));
+        ->assertSeeInOrder([
+            trans('admin::app.catalog.attributes.create.configuration'),
+            trans('admin::app.catalog.attributes.edit.value-per-channel'),
+            trans('admin::app.catalog.attributes.create.is-filterable'),
+            'name="enable_templates"',
+            'value="0"',
+            'v-if="templatesSupported"',
+            'id="enable_templates"',
+            trans('admin::app.catalog.attributes.create.dynamic-references'),
+        ], false)
+        ->assertSee(trans('admin::app.catalog.attributes.create.references-hint'))
+        ->assertDontSee(trans('admin::app.catalog.attributes.create.templates-unsupported'));
 });
 
-it('renders the enable templates switch on the edit page of text and textarea attributes', function (string $type) {
+it('renders the enable templates checkbox in the configuration card of text and textarea edit pages', function (string $type): void {
     $attribute = Attribute::factory()->create(['type' => $type, 'validation' => null, 'is_unique' => false]);
 
     get(route('admin.catalog.attributes.edit', $attribute->id))
         ->assertOk()
-        ->assertSee('name="enable_templates"', false)
-        ->assertSee(':disabled="! templatesSupported"', false)
-        ->assertSee(trans('admin::app.catalog.attributes.create.enable-templates'));
+        ->assertSeeInOrder([
+            trans('admin::app.catalog.attributes.edit.configuration'),
+            trans('admin::app.catalog.attributes.edit.value-per-channel'),
+            trans('admin::app.catalog.attributes.edit.is-filterable'),
+            'name="enable_templates"',
+            'value="0"',
+            'v-if="templatesSupported"',
+            'id="enable_templates"',
+            trans('admin::app.catalog.attributes.create.dynamic-references'),
+        ], false)
+        ->assertSee(trans('admin::app.catalog.attributes.create.references-hint'))
+        ->assertDontSee(trans('admin::app.catalog.attributes.create.templates-unsupported'));
 })->with(['text', 'textarea']);
 
 it('does not render the enable templates switch on the edit page of other attribute types', function (string $type) {
@@ -110,6 +128,24 @@ it('rejects the edit form when templates are enabled on a unique attribute', fun
         ->assertJsonPath('errors.enable_templates.0', trans('admin::app.catalog.attributes.create.templates-unsupported'));
 
     expect((int) $attribute->fresh()->enable_templates)->toBe(0);
+});
+
+it('rejects a stale enabled flag when the edit form adds input validation', function (): void {
+    $attribute = Attribute::factory()->create(['type' => 'text', 'validation' => null, 'is_unique' => false, 'enable_templates' => 1]);
+
+    putJson(route('admin.catalog.attributes.update', $attribute->id), [
+        'code'             => $attribute->code,
+        'type'             => $attribute->type,
+        'validation'       => 'email',
+        'enable_templates' => 1,
+    ])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.enable_templates.0', trans('admin::app.catalog.attributes.create.templates-unsupported'));
+
+    $attribute->refresh();
+
+    expect($attribute->validation)->toBeNull()
+        ->and((int) $attribute->enable_templates)->toBe(1);
 });
 
 it('allows adding input validation when the edit form turns templates off', function () {

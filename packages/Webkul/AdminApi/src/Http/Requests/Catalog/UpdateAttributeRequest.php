@@ -15,8 +15,9 @@ class UpdateAttributeRequest extends ApiFormRequest
     public function rules(): array
     {
         $rules = [
-            'is_required'    => ['sometimes', 'boolean'],
-            'enable_wysiwyg' => ['sometimes', 'boolean'],
+            'is_required'      => ['sometimes', 'boolean'],
+            'enable_wysiwyg'   => ['sometimes', 'boolean'],
+            'enable_templates' => ['sometimes', 'boolean'],
         ];
 
         if (! empty($this->input('validation'))) {

@@ -64,6 +64,7 @@ class AttributeDataSource extends ApiDataSource
                 'value_per_locale'  => $data['value_per_locale'],
                 'value_per_channel' => $data['value_per_channel'],
                 'enable_wysiwyg'    => $data['enable_wysiwyg'],
+                'enable_templates'  => $data['enable_templates'],
                 'labels'            => $this->getTranslations($data),
             ];
         }, $paginator['data'] ?? []);
@@ -112,6 +113,7 @@ class AttributeDataSource extends ApiDataSource
             'value_per_locale'  => $attribute['value_per_locale'],
             'value_per_channel' => $attribute['value_per_channel'],
             'enable_wysiwyg'    => $attribute['enable_wysiwyg'],
+            'enable_templates'  => $attribute['enable_templates'],
             'labels'            => $this->getTranslations($attribute),
         ];
     }

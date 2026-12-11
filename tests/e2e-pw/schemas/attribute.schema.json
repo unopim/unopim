@@ -14,6 +14,7 @@
     "value_per_locale": { "type": ["boolean", "integer"] },
     "value_per_channel": { "type": ["boolean", "integer"] },
     "enable_wysiwyg": { "type": ["boolean", "integer"] },
+    "enable_templates": { "type": ["boolean", "integer"] },
     "labels": { "type": ["object", "null"] }
   }
 }

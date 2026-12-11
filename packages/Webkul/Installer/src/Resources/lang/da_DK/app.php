@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ignorerer --with-reindex: :count produkt(er) overstiger grænsen på :limit produkter for en indbygget genopbygning.',
-            'deferred'  => 'Elasticsearch blev ikke genindekseret. Med :count produkt(er) tager det længere end selve opgraderingen, og søgning falder tilbage på databasen, indtil det er færdigt. Kør dette, når siden er online igen:',
+            'too-large'       => 'Ignorerer --with-reindex: :count produkt(er) overstiger grænsen på :limit produkter for en indbygget genopbygning.',
+            'deferred'        => 'Elasticsearch blev ikke genindekseret. Med :count produkt(er) tager det længere end selve opgraderingen, og søgning falder tilbage på databasen, indtil det er færdigt. Kør dette, når siden er online igen:',
+            'render-deferred' => 'Skabelonværdier blev ikke genereret til databasesøgning. Med :count produkt(er) med skabeloner tager det længere tid end selve opgraderingen, og søgningen matcher skabelonteksten, indtil det er færdigt. Kør dette, når siden er oppe igen:',
+            'render-failed'   => 'Generering af skabelonværdier til databasesøgning mislykkedes: :error. Søgningen matcher skabelonteksten, indtil du kører:',
         ],
     ],
 

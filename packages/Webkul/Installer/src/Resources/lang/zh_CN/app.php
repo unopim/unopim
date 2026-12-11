@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '已忽略 --with-reindex：:count 个产品超过内联重建的 :limit 个产品上限。',
-            'deferred'  => '未重建 Elasticsearch 索引。在 :count 个产品的规模下，该操作耗时长于升级本身，完成之前搜索会回退到数据库。站点恢复后请执行：',
+            'too-large'       => '已忽略 --with-reindex：:count 个产品超过内联重建的 :limit 个产品上限。',
+            'deferred'        => '未重建 Elasticsearch 索引。在 :count 个产品的规模下，该操作耗时长于升级本身，完成之前搜索会回退到数据库。站点恢复后请执行：',
+            'render-deferred' => '未为数据库搜索生成模板值。在 :count 个含模板的产品的规模下，该操作耗时长于升级本身，完成之前搜索会匹配模板文本。站点恢复后请执行：',
+            'render-failed'   => '为数据库搜索生成模板值失败：:error。在您执行以下命令之前，搜索会匹配模板文本：',
         ],
     ],
 

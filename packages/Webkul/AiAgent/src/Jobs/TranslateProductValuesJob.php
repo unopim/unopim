@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Webkul\AiAgent\Services\TranslationResponseParser;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 /**
  * Translates product attribute values to all target locales using AI.
@@ -62,7 +63,7 @@ class TranslateProductValuesJob implements ShouldQueue
         $this->queue = 'default';
     }
 
-    public function handle(MagicAIPlatformRepository $platformRepository): void
+    public function handle(MagicAIPlatformRepository $platformRepository, RenderedValueIndexer $renderedValueIndexer): void
     {
         $product = DB::table('products')->where('id', $this->productId)->first();
 
@@ -159,6 +160,8 @@ class TranslateProductValuesJob implements ShouldQueue
                 "TranslateProductValuesJob: all locales failed for {$product->sku} — ".json_encode($failed)
             );
         }
+
+        $renderedValueIndexer->sync([$this->productId], inline: true);
 
         Log::info(sprintf(
             'TranslateProductValuesJob: %s translated to %s%s',

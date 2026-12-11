@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajutor pentru șabloane',
-                    'title'    => 'Șabloane dinamice',
-                    'info'     => 'Tastați @ pentru a insera un alt atribut al acestui produs. Variabilele sunt înlocuite cu valorile produsului la export.',
-                    'example'  => 'Exemplu',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Preț într-o singură monedă',
-
-                    'preview'  => [
-                        'button'       => 'Previzualizează șablonul',
-                        'title'        => 'Previzualizare șablon',
-                        'refresh'      => 'Reîmprospătează',
-                        'empty'        => 'Șablonul generează o valoare goală.',
-                        'failed'       => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
-                        'saved-values' => 'Folosește valorile nesalvate ale secțiunilor încărcate pe această pagină. Celelalte valori provin din ultima salvare.',
+                    'preview' => [
+                        'show-template' => 'Afișează șablonul',
+                        'show-rendered' => 'Afișează valoarea generată',
+                        'empty'         => 'Șablonul generează o valoare goală.',
+                        'failed'        => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
                     ],
                 ],
 
@@ -701,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Utilizabil în grilă',
                 'is-filterable'          => 'Este filtrabil',
                 'ai-translate'           => 'Traducere IA',
-                'enable-templates'       => 'Activează șabloanele',
+                'dynamic-references'     => 'Permite referințe dinamice la atribute',
+                'references-hint'        => 'Vă permite să inserați referințe dinamice la alte atribute ale produsului folosind @ în șablon. Valorile referite se actualizează automat când se schimbă valorile atributului sursă.',
                 'templates-unsupported'  => 'Șabloanele pot fi activate doar pentru atributele de tip text și câmp text care nu au validare a intrării și nu sunt unice.',
                 'invalid-swatch-type'    => 'Atributul :attribute nu este permis pentru tipul de atribut :type cu tipul de eșantion :swatch_type.',
                 'single-object-only'     => 'Fiecare cerere de creare trebuie să trimită un singur obiect de atribut.',

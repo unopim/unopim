@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'S\'ignora --with-reindex: :count producte(s) supera el límit de :limit productes per a una reconstrucció en línia.',
-            'deferred'  => 'L\'Elasticsearch no s\'ha reindexat. Amb :count producte(s) això triga més que la mateixa actualització, i mentrestant la cerca recorre a la base de dades. Executeu això quan el lloc torni a estar en línia:',
+            'too-large'       => 'S\'ignora --with-reindex: :count producte(s) supera el límit de :limit productes per a una reconstrucció en línia.',
+            'deferred'        => 'L\'Elasticsearch no s\'ha reindexat. Amb :count producte(s) això triga més que la mateixa actualització, i mentrestant la cerca recorre a la base de dades. Executeu això quan el lloc torni a estar en línia:',
+            'render-deferred' => 'Els valors de les plantilles no s\'han generat per a la cerca a la base de dades. Amb :count producte(s) amb plantilles això triga més que la mateixa actualització, i la cerca coincideix amb el text de la plantilla fins que acabi. Executeu això quan el lloc torni a estar en línia:',
+            'render-failed'   => 'No s\'han pogut generar els valors de les plantilles per a la cerca a la base de dades: :error. La cerca coincideix amb el text de la plantilla fins que executeu:',
         ],
     ],
 

@@ -44,7 +44,7 @@ class TextFilter extends AbstractDatabaseAttributeFilter
 
         $grammar = DB::rawQueryGrammar();
 
-        $searchPath = $grammar->jsonExtract($this->getSearchTablePath($options), ...$attributePath);
+        $searchPath = $this->attributeValueExpression($attributePath, $options, $attribute);
 
         match ($operator) {
             FilterOperators::IN => $this->queryBuilder->whereRaw(

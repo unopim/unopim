@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ohitetaan --with-reindex: :count tuotetta ylittää :limit tuotteen rajan välittömälle uudelleenindeksoinnille.',
-            'deferred'  => 'Elasticsearchia ei indeksoitu uudelleen. :count tuotteella tämä kestää pidempään kuin itse päivitys, ja haku turvautuu siihen asti tietokantaan. Suorita nämä, kun sivusto on jälleen käytettävissä:',
+            'too-large'       => 'Ohitetaan --with-reindex: :count tuotetta ylittää :limit tuotteen rajan välittömälle uudelleenindeksoinnille.',
+            'deferred'        => 'Elasticsearchia ei indeksoitu uudelleen. :count tuotteella tämä kestää pidempään kuin itse päivitys, ja haku turvautuu siihen asti tietokantaan. Suorita nämä, kun sivusto on jälleen käytettävissä:',
+            'render-deferred' => 'Mallien arvoja ei luotu tietokantahakua varten. Kun malleja sisältäviä tuotteita on :count, tämä kestää kauemmin kuin itse päivitys, ja haku vastaa mallin tekstiä, kunnes se valmistuu. Suorita tämä, kun sivusto on taas toiminnassa:',
+            'render-failed'   => 'Mallien arvojen luonti tietokantahakua varten epäonnistui: :error. Haku vastaa mallin tekstiä, kunnes suoritat:',
         ],
     ],
 

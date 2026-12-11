@@ -38,6 +38,22 @@ class ProductPrompt extends AbstractPrompt
      */
     public function updatePrompt(string $prompt, int $productId): string
     {
+        return $this->replacePlaceholders($prompt, $productId, true);
+    }
+
+    /**
+     * Replaces placeholders in the prompt with product attribute values, keeping template sources.
+     */
+    public function updateSourcePrompt(string $prompt, int $productId): string
+    {
+        return $this->replacePlaceholders($prompt, $productId, false);
+    }
+
+    /**
+     * Replace the prompt placeholders with product values, rendering template sources when asked.
+     */
+    private function replacePlaceholders(string $prompt, int $productId, bool $renderTemplates): string
+    {
         $product = $this->getProductById($productId);
 
         if (! $product) {
@@ -48,6 +64,10 @@ class ProductPrompt extends AbstractPrompt
         $productData = $product->toArray();
         $locale = core()->getRequestedLocaleCode();
         $channel = core()->getRequestedChannelCode();
+
+        if ($renderTemplates) {
+            $productData['values'] = $product->renderedValues($channel, $locale);
+        }
 
         $values = array_merge(
             ProductValueMapperFacade::getChannelLocaleSpecificFields($productData, $channel, $locale),

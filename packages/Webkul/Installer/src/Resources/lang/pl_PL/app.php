@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Pomijam --with-reindex: :count produktów przekracza limit :limit produktów dla natychmiastowej przebudowy.',
-            'deferred'  => 'Elasticsearch nie został przeindeksowany. Przy :count produktach trwa to dłużej niż sama aktualizacja, a wyszukiwanie do tego czasu korzysta z bazy danych. Uruchom to, gdy witryna wróci do działania:',
+            'too-large'       => 'Pomijam --with-reindex: :count produktów przekracza limit :limit produktów dla natychmiastowej przebudowy.',
+            'deferred'        => 'Elasticsearch nie został przeindeksowany. Przy :count produktach trwa to dłużej niż sama aktualizacja, a wyszukiwanie do tego czasu korzysta z bazy danych. Uruchom to, gdy witryna wróci do działania:',
+            'render-deferred' => 'Wartości szablonów nie zostały wygenerowane dla wyszukiwania w bazie danych. Przy :count produkcie(-ach) z szablonami trwa to dłużej niż sama aktualizacja, a do jego zakończenia wyszukiwanie dopasowuje tekst szablonu. Uruchom to, gdy witryna znów będzie dostępna:',
+            'render-failed'   => 'Generowanie wartości szablonów dla wyszukiwania w bazie danych nie powiodło się: :error. Wyszukiwanie dopasowuje tekst szablonu, dopóki nie uruchomisz:',
         ],
     ],
 

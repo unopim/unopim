@@ -1,128 +1,122 @@
-@props(['productId', 'field', 'label', 'channelCode', 'localeCode'])
+@props(['wysiwyg' => false])
 
-<v-product-template-preview
-    preview-url="{{ route('admin.catalog.products.template_preview', ['id' => $productId, 'channel' => $channelCode, 'locale' => $localeCode]) }}"
-    attribute="{{ $field->code }}"
-    label="{{ $label }}"
-></v-product-template-preview>
+@unless ($wysiwyg)
+    <span data-template-preview-toggle></span>
+@endunless
 
 @pushOnce('scripts')
+    <style>
+        .product-template-preview-wysiwyg .tox .tox-toolbar,
+        .product-template-preview-wysiwyg .product-template-preview-output {
+            padding-right: 3.25rem;
+        }
+
+        .product-template-preview-wysiwyg .product-template-preview-toggle {
+            right: 1.25rem;
+            z-index: 3;
+        }
+
+        .product-template-preview-output .rich-content-preview p {
+            font-size: inherit;
+            line-height: inherit !important;
+        }
+    </style>
+
     <script
         type="text/x-template"
         id="v-product-template-preview-template"
     >
-        <span class="inline-flex">
-            <button
-                type="button"
-                class="icon-view inline-flex items-center justify-center w-6 h-6 rounded-md bg-gray-400 text-base text-white hover:bg-gray-600 dark:bg-cherry-800 dark:text-gray-300 dark:hover:bg-cherry-700 cursor-pointer"
-                title="@lang('admin::app.catalog.products.edit.templates.preview.button')"
-                aria-label="@lang('admin::app.catalog.products.edit.templates.preview.button')"
-                @click="open"
-            ></button>
-
-            <x-admin::modal
-                ref="previewModal"
-                type="large"
+        <div :class="{ 'product-template-preview-wysiwyg relative': wysiwyg }">
+            <Teleport
+                v-if="wysiwyg || toggleTarget"
+                :to="toggleTarget"
+                :disabled="wysiwyg"
             >
-                <x-slot:header>
-                    <div class="flex items-center gap-2 min-w-0">
-                        <p class="text-lg font-bold text-gray-800 dark:text-white">
-                            @lang('admin::app.catalog.products.edit.templates.preview.title')
-                        </p>
+                <button
+                    type="button"
+                    class="product-template-preview-toggle inline-flex items-center justify-center rounded bg-primary-100 text-primary-700 hover:bg-primary-50 dark:bg-cherry-800 dark:text-slate-50 dark:hover:bg-cherry-700 cursor-pointer"
+                    :class="wysiwyg ? 'absolute top-2.5 w-7 h-7' : 'w-5 h-5'"
+                    :title="toggleTitle"
+                    :aria-label="toggleTitle"
+                    :aria-pressed="showRendered ? 'false' : 'true'"
+                    @click="toggle"
+                >
+                    <span
+                        class="leading-none"
+                        :class="[showRendered ? 'icon-view' : 'icon-view-close', wysiwyg ? 'text-xl' : 'text-base']"
+                    ></span>
+                </button>
+            </Teleport>
 
-                        <span
-                            class="truncate text-sm text-gray-500 dark:text-gray-400"
-                            v-text="label"
-                        ></span>
+            <div
+                ref="control"
+                v-show="! showRendered"
+            >
+                <slot></slot>
+            </div>
 
-                        <button
-                            type="button"
-                            class="shrink-0 p-1 rounded-md text-gray-500 hover:bg-primary-50 dark:text-gray-300 dark:hover:bg-cherry-800 disabled:opacity-50"
-                            title="@lang('admin::app.catalog.products.edit.templates.preview.refresh')"
-                            aria-label="@lang('admin::app.catalog.products.edit.templates.preview.refresh')"
-                            :disabled="loading"
-                            @click="refresh"
-                        >
-                            <svg
-                                class="w-5 h-5"
-                                :class="{ 'animate-spin': loading }"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                />
-                            </svg>
-                        </button>
-                    </div>
-                </x-slot>
-
-                <x-slot:content class="flex flex-col gap-3">
+            <template v-if="showRendered">
+                <div
+                    class="product-template-preview-output w-full max-h-[50vh] overflow-y-auto py-2.5 px-3 border rounded-md text-sm text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 dark:bg-cherry-900 dark:hover:border-slate-300 dark:border-gray-600 cursor-pointer"
+                    @click="edit"
+                >
                     <div
-                        v-if="loaded"
-                        class="max-h-[50vh] overflow-y-auto p-3 rounded-md border border-gray-200 dark:border-cherry-800 bg-gray-50 dark:bg-cherry-900"
-                    >
-                        <div
-                            v-if="output !== '' && richOutput !== null"
-                            class="rich-content-preview break-words text-sm text-gray-800 dark:text-white"
-                            v-html="richOutput"
-                        ></div>
+                        v-if="loading"
+                        class="shimmer w-full h-5 rounded"
+                    ></div>
 
-                        <p
-                            v-else-if="output !== ''"
-                            class="whitespace-pre-wrap break-words text-sm text-gray-800 dark:text-white"
-                            v-text="output"
-                        ></p>
-
-                        <p
-                            v-else
-                            class="text-sm italic text-gray-500 dark:text-gray-400"
-                        >
-                            @lang('admin::app.catalog.products.edit.templates.preview.empty')
-                        </p>
-                    </div>
-
-                    <p
-                        v-if="failed"
-                        class="text-xs text-red-600 dark:text-red-400"
+                    <div
+                        v-else-if="failed"
+                        class="text-red-600 dark:text-red-400"
                     >
                         @lang('admin::app.catalog.products.edit.templates.preview.failed')
-                    </p>
+                    </div>
 
-                    <ul
-                        v-if="errors.length"
-                        class="flex flex-col gap-1"
+                    <div
+                        v-else-if="output !== '' && richOutput !== null"
+                        class="rich-content-preview break-words text-base leading-snug text-gray-900 dark:text-gray-200"
+                        v-html="richOutput"
+                    ></div>
+
+                    <div
+                        v-else-if="output !== ''"
+                        class="whitespace-pre-wrap break-words"
+                        v-text="output"
+                    ></div>
+
+                    <div
+                        v-else
+                        class="italic text-gray-500 dark:text-gray-400"
                     >
-                        <li
-                            v-for="(error, index) in errors"
-                            :key="'error-' + index"
-                            class="text-xs text-red-600 dark:text-red-400"
-                            v-text="error"
-                        ></li>
-                    </ul>
+                        @lang('admin::app.catalog.products.edit.templates.preview.empty')
+                    </div>
+                </div>
 
-                    <ul
-                        v-if="warnings.length"
-                        class="flex flex-col gap-1"
-                    >
-                        <li
-                            v-for="(warning, index) in warnings"
-                            :key="'warning-' + index"
-                            class="text-xs text-amber-700 dark:text-amber-300"
-                            v-text="warning"
-                        ></li>
-                    </ul>
+                <ul
+                    v-if="! loading && errors.length"
+                    class="flex flex-col gap-1 mt-1"
+                >
+                    <li
+                        v-for="(error, index) in errors"
+                        :key="'error-' + index"
+                        class="text-xs text-red-600 dark:text-red-400"
+                        v-text="error"
+                    ></li>
+                </ul>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-400">
-                        @lang('admin::app.catalog.products.edit.templates.preview.saved-values')
-                    </p>
-                </x-slot>
-            </x-admin::modal>
-        </span>
+                <ul
+                    v-if="! loading && warnings.length"
+                    class="flex flex-col gap-1 mt-1"
+                >
+                    <li
+                        v-for="(warning, index) in warnings"
+                        :key="'warning-' + index"
+                        class="text-xs text-amber-700 dark:text-amber-300"
+                        v-text="warning"
+                    ></li>
+                </ul>
+            </template>
+        </div>
     </script>
 
     <script type="module">
@@ -140,17 +134,24 @@
                     required: true,
                 },
 
-                label: {
-                    type: String,
-                    default: '',
+                templated: {
+                    type: Boolean,
+                    default: false,
+                },
+
+                wysiwyg: {
+                    type: Boolean,
+                    default: false,
                 },
             },
 
             data() {
                 return {
-                    loading: false,
+                    showRendered: this.templated,
 
-                    loaded: false,
+                    toggleTarget: null,
+
+                    loading: false,
 
                     failed: false,
 
@@ -167,6 +168,12 @@
             },
 
             computed: {
+                toggleTitle() {
+                    return this.showRendered
+                        ? @json(trans('admin::app.catalog.products.edit.templates.preview.show-template'))
+                        : @json(trans('admin::app.catalog.products.edit.templates.preview.show-rendered'));
+                },
+
                 richOutput() {
                     if (! this.rich || typeof window.DOMPurify === 'undefined') {
                         return null;
@@ -179,11 +186,51 @@
                 },
             },
 
+            mounted() {
+                this.toggleTarget = this.$refs.control
+                    .closest('[data-control-group]')
+                    ?.querySelector('[data-template-preview-toggle]') ?? null;
+
+                if (this.showRendered) {
+                    this.refresh();
+                }
+
+                this.$emitter.on('unsaved-changes:reset', this.refreshRendered);
+            },
+
+            beforeUnmount() {
+                this.$emitter.off('unsaved-changes:reset', this.refreshRendered);
+            },
+
             methods: {
-                open() {
-                    this.$refs.previewModal.open();
+                toggle() {
+                    if (this.showRendered) {
+                        this.showRendered = false;
+
+                        return;
+                    }
+
+                    this.showRendered = true;
 
                     this.refresh();
+                },
+
+                edit() {
+                    this.showRendered = false;
+
+                    this.$nextTick(() => {
+                        const control = this.$refs.control.querySelector('textarea, input:not([type="hidden"])');
+
+                        const editor = control ? window.tinymce?.get(control.id) : null;
+
+                        editor ? editor.focus() : control?.focus();
+                    });
+                },
+
+                refreshRendered() {
+                    if (this.showRendered) {
+                        this.$nextTick(() => this.refresh());
+                    }
                 },
 
                 refresh() {
@@ -213,8 +260,6 @@
                             this.warnings = data.warnings;
 
                             this.failed = false;
-
-                            this.loaded = true;
                         })
                         .catch(() => {
                             if (request === this.request) {

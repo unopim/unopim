@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Bantuan templat',
-                    'title'    => 'Templat dinamis',
-                    'info'     => 'Ketik @ untuk menyisipkan atribut lain dari produk ini. Variabel diganti dengan nilai produk saat ekspor.',
-                    'example'  => 'Contoh',
-                    'filters'  => 'Filter',
-                    'currency' => 'Harga dalam satu mata uang',
-
-                    'preview'  => [
-                        'button'       => 'Pratinjau templat',
-                        'title'        => 'Pratinjau templat',
-                        'refresh'      => 'Muat ulang',
-                        'empty'        => 'Templat menghasilkan nilai kosong.',
-                        'failed'       => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
-                        'saved-values' => 'Menggunakan nilai yang belum disimpan dari bagian yang dimuat di halaman ini. Nilai lainnya berasal dari penyimpanan terakhir.',
+                    'preview' => [
+                        'show-template' => 'Tampilkan templat',
+                        'show-rendered' => 'Tampilkan nilai yang dihasilkan',
+                        'empty'         => 'Templat menghasilkan nilai kosong.',
+                        'failed'        => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
                     ],
                 ],
 
@@ -700,7 +691,8 @@ return [
                 'usable-in-grid'         => 'Dapat digunakan dalam grid',
                 'is-filterable'          => 'Dapat difilter',
                 'ai-translate'           => 'AI Terjemahan',
-                'enable-templates'       => 'Aktifkan Templat',
+                'dynamic-references'     => 'Izinkan Referensi Atribut Dinamis',
+                'references-hint'        => 'Memungkinkan Anda menyisipkan referensi dinamis ke atribut produk lain menggunakan @ di templat. Nilai yang direferensikan diperbarui secara otomatis saat nilai atribut sumber berubah.',
                 'templates-unsupported'  => 'Templat hanya dapat diaktifkan pada atribut teks dan textarea yang tidak memiliki validasi input dan tidak unik.',
                 'invalid-swatch-type'    => 'Atribut :attribute tidak diperbolehkan untuk tipe atribut :type dengan tipe swatch :swatch_type.',
                 'single-object-only'     => 'Setiap permintaan pembuatan harus mengirim satu objek atribut.',

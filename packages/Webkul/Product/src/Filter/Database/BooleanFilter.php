@@ -37,7 +37,7 @@ class BooleanFilter extends AbstractDatabaseAttributeFilter implements FilterCon
 
         $grammar = DB::rawQueryGrammar();
 
-        $searchPath = $grammar->jsonExtract($this->getSearchTablePath($options), ...$attributePath);
+        $searchPath = $this->attributeValueExpression($attributePath, $options);
 
         $searchPath .= ' '.$grammar->getRegexOperator().' ?';
 

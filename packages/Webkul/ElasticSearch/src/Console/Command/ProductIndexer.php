@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 
 #[Description('Index all products into Elasticsearch')]
@@ -28,9 +29,22 @@ class ProductIndexer extends Command
      */
     const BULK_DOCUMENTS = 500;
 
+    /**
+     * Product values renderer, resolved on first use.
+     */
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
+
     public function __construct(protected ProductNormalizer $productIndexingNormalizer)
     {
         parent::__construct();
+    }
+
+    /**
+     * Get the product values renderer instance.
+     */
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
     public function handle(): void
@@ -173,8 +187,7 @@ class ProductIndexer extends Command
                 ? []
                 : $this->getProductUpdates($productIndex, null, $products->pluck('id')->toArray());
 
-            $productsToUpdate = [];
-            $payloadByProductId = [];
+            $staleProducts = [];
 
             foreach ($products as $productDB) {
                 $product = new Product;
@@ -195,63 +208,88 @@ class ProductIndexer extends Command
                     )
                     || ! isset($elasticProduct[$productId])
                 ) {
-                    if (! empty($product->values)) {
-                        $product->values = $this->productIndexingNormalizer->normalize($product->values);
-                    }
-
-                    $product = $product->toArray();
-
-                    $product['status'] = (bool) ($product['status'] ?? true);
-                    if (isset($product['attribute_family']['status'])) {
-                        $product['attribute_family']['status'] = (bool) $product['attribute_family']['status'];
-                    }
-
-                    $product = $this->sanitizeDocumentKeys($product);
-
-                    $productsToUpdate['body'][] = [
-                        'index' => [
-                            '_index' => $productIndex,
-                            '_id'    => $productId,
-                        ],
-                    ];
-
-                    $productsToUpdate['body'][] = $product;
-
-                    $payloadByProductId[$productId] = $product;
+                    $staleProducts[$productId] = $product;
                 }
 
                 $progressBar?->advance();
-            }
 
-            if ($productsToUpdate !== []) {
-                $response = $this->bulkInChunks($productsToUpdate);
+                if (count($staleProducts) === self::BULK_DOCUMENTS) {
+                    $failedProductIds = array_merge($failedProductIds, $this->indexStaleProducts($productIndex, $staleProducts));
 
-                if (isset($response['errors']) && $response['errors']) {
-                    foreach ($response['items'] as $result) {
-                        if (isset($result['index']['error'])) {
-                            $failedProductIds[] = $result['index']['_id'];
-
-                            Log::channel('elasticsearch')->error('Error while indexing product id: '.$result['index']['_id'].' in '.$productIndex.' index: ', [
-                                'error' => $result['index']['error'],
-                            ]);
-
-                            if (config('elasticsearch.debug_payload', false)) {
-                                $failedProductId = (int) $result['index']['_id'];
-                                $failedPayload = $payloadByProductId[$failedProductId] ?? null;
-
-                                Log::channel('elasticsearch')->error('Failed product payload debug: ', [
-                                    'product_id'      => $failedProductId,
-                                    'empty_key_paths' => is_array($failedPayload)
-                                        ? $this->findEmptyFieldPaths($failedPayload)
-                                        : [],
-                                    'payload' => $failedPayload,
-                                ]);
-                            }
-                        }
-                    }
+                    $staleProducts = [];
                 }
             }
 
+            if ($staleProducts !== []) {
+                $failedProductIds = array_merge($failedProductIds, $this->indexStaleProducts($productIndex, $staleProducts));
+            }
+        }
+
+        return $failedProductIds;
+    }
+
+    /**
+     * Render one chunk of stale products, send their documents to Elasticsearch and return the ids it rejected.
+     */
+    protected function indexStaleProducts(string $productIndex, array $staleProducts): array
+    {
+        $failedProductIds = [];
+        $productsToUpdate = [];
+        $payloadByProductId = [];
+
+        $renderedValues = $this->productValuesRenderer()->renderRows($staleProducts);
+
+        foreach ($staleProducts as $productId => $product) {
+            if (! empty($product->values)) {
+                $product->values = $this->productIndexingNormalizer->normalize($renderedValues[$productId]);
+            }
+
+            $product = $product->toArray();
+
+            $product['status'] = (bool) ($product['status'] ?? true);
+            if (isset($product['attribute_family']['status'])) {
+                $product['attribute_family']['status'] = (bool) $product['attribute_family']['status'];
+            }
+
+            $product = $this->sanitizeDocumentKeys($product);
+
+            $productsToUpdate['body'][] = [
+                'index' => [
+                    '_index' => $productIndex,
+                    '_id'    => $productId,
+                ],
+            ];
+
+            $productsToUpdate['body'][] = $product;
+
+            $payloadByProductId[$productId] = $product;
+        }
+
+        $response = $this->bulkInChunks($productsToUpdate);
+
+        if (isset($response['errors']) && $response['errors']) {
+            foreach ($response['items'] as $result) {
+                if (isset($result['index']['error'])) {
+                    $failedProductIds[] = $result['index']['_id'];
+
+                    Log::channel('elasticsearch')->error('Error while indexing product id: '.$result['index']['_id'].' in '.$productIndex.' index: ', [
+                        'error' => $result['index']['error'],
+                    ]);
+
+                    if (config('elasticsearch.debug_payload', false)) {
+                        $failedProductId = (int) $result['index']['_id'];
+                        $failedPayload = $payloadByProductId[$failedProductId] ?? null;
+
+                        Log::channel('elasticsearch')->error('Failed product payload debug: ', [
+                            'product_id'      => $failedProductId,
+                            'empty_key_paths' => is_array($failedPayload)
+                                ? $this->findEmptyFieldPaths($failedPayload)
+                                : [],
+                            'payload' => $failedPayload,
+                        ]);
+                    }
+                }
+            }
         }
 
         return $failedProductIds;

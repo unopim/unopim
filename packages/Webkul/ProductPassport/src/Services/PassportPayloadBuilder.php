@@ -6,7 +6,9 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Contracts\Attribute as AttributeContract;
 use Webkul\Core\Traits\HtmlPurifier;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Type\AbstractType;
 use Webkul\ProductPassport\Contracts\PassportTemplateField as PassportTemplateFieldContract;
 use Webkul\ProductPassport\Enums\PassportFieldRole;
 use Webkul\ProductPassport\Enums\PassportFieldSource;
@@ -30,6 +32,8 @@ class PassportPayloadBuilder implements PayloadBuilder
      * How much of a document the copy spool keeps in memory before it spills to a temp file.
      */
     private const SPOOL_MEMORY_BYTES = 2 * 1024 * 1024;
+
+    private ?ProductValuesRenderer $productValuesRenderer = null;
 
     public function __construct(
         private readonly PassportTemplateResolver $templates,
@@ -62,8 +66,25 @@ class PassportPayloadBuilder implements PayloadBuilder
 
         $sections = [];
 
-        foreach ($template?->fields ?? [] as $field) {
-            $raw = $this->rawValue($field, $values, $channelCode, $localeCode);
+        $fields = $template?->fields ?? [];
+
+        $publishedCodes = $this->publishedCodes($fields, $order, $default);
+
+        $renderedValues = [];
+
+        $remainingBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
+        foreach ($fields as $field) {
+            $tier = $this->tierOf($field, $order, $default);
+
+            $renderedValues[$tier] ??= $this->productValuesRenderer()->renderScope(
+                $this->publishedValues($values, $publishedCodes[$tier], $channelCode, $localeCode),
+                $channelCode,
+                $localeCode,
+                $remainingBytes,
+            );
+
+            $raw = $this->rawValue($field, $renderedValues[$tier], $channelCode, $localeCode);
 
             if ($field->role instanceof PassportFieldRole) {
                 $identifier[$field->role->value] = $raw === null || $raw === '' ? null : (string) $raw;
@@ -74,9 +95,6 @@ class PassportPayloadBuilder implements PayloadBuilder
             if ($raw === null || $raw === '') {
                 continue;
             }
-
-            // Clamp an unknown tier back to `default` so a stale row can't mint an orphan bucket that drops the field.
-            $tier = in_array($field->tier->value, $order, true) ? $field->tier->value : $default;
 
             $label = $field->getTranslatedValueWithFallback('label', $localeCode) ?: '['.$field->code.']';
 
@@ -132,6 +150,64 @@ class PassportPayloadBuilder implements PayloadBuilder
                 'template' => $template?->code,
             ],
         ];
+    }
+
+    /**
+     * Get the product values renderer instance.
+     */
+    private function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
+    }
+
+    private function tierOf(PassportTemplateFieldContract $field, array $order, string $default): string
+    {
+        if ($field->role instanceof PassportFieldRole) {
+            return $order[0];
+        }
+
+        return in_array($field->tier->value, $order, true) ? $field->tier->value : $default;
+    }
+
+    private function publishedCodes(iterable $fields, array $order, string $default): array
+    {
+        $codes = array_fill_keys($order, []);
+
+        foreach ($fields as $field) {
+            $code = $field->source_type === PassportFieldSource::Attribute ? $field->attribute?->code : null;
+
+            if ($code === null) {
+                continue;
+            }
+
+            $from = (int) array_search($this->tierOf($field, $order, $default), $order, true);
+
+            foreach (array_slice($order, $from) as $tier) {
+                $codes[$tier][] = $code;
+            }
+        }
+
+        return $codes;
+    }
+
+    private function publishedValues(array $values, array $codes, string $channelCode, string $localeCode): array
+    {
+        $published = [];
+
+        foreach ([
+            [AbstractType::COMMON_VALUES_KEY],
+            [AbstractType::LOCALE_VALUES_KEY, $localeCode],
+            [AbstractType::CHANNEL_VALUES_KEY, $channelCode],
+            [AbstractType::CHANNEL_LOCALE_VALUES_KEY, $channelCode, $localeCode],
+        ] as $path) {
+            $scope = data_get($values, $path);
+
+            if (is_array($scope)) {
+                data_set($published, $path, array_intersect_key($scope, array_flip($codes)));
+            }
+        }
+
+        return $published;
     }
 
     /**

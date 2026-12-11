@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de modelos',
-                    'title'    => 'Modelos dinâmicos',
-                    'info'     => 'Digite @ para inserir outro atributo deste produto. As variáveis são substituídas pelos valores do produto na exportação.',
-                    'example'  => 'Exemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Preço em uma única moeda',
-
-                    'preview'  => [
-                        'button'       => 'Pré-visualizar modelo',
-                        'title'        => 'Pré-visualização do modelo',
-                        'refresh'      => 'Atualizar',
-                        'empty'        => 'O modelo gera um valor vazio.',
-                        'failed'       => 'Não foi possível carregar a pré-visualização. Tente novamente.',
-                        'saved-values' => 'Usa os valores não salvos das seções carregadas nesta página. Os demais valores vêm do último salvamento.',
+                    'preview' => [
+                        'show-template' => 'Mostrar modelo',
+                        'show-rendered' => 'Mostrar valor gerado',
+                        'empty'         => 'O modelo gera um valor vazio.',
+                        'failed'        => 'Não foi possível carregar a pré-visualização. Tente novamente.',
                     ],
                 ],
 
@@ -701,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Usável na grade',
                 'is-filterable'          => 'É filtrável',
                 'ai-translate'           => 'Tradução IA',
-                'enable-templates'       => 'Habilitar modelos',
+                'dynamic-references'     => 'Permitir referências dinâmicas a atributos',
+                'references-hint'        => 'Permite inserir referências dinâmicas a outros atributos do produto usando @ no modelo. Os valores referenciados são atualizados automaticamente quando os valores do atributo de origem mudam.',
                 'templates-unsupported'  => 'Os modelos só podem ser habilitados em atributos de texto e área de texto que não tenham validação de entrada e não sejam únicos.',
                 'invalid-swatch-type'    => 'O :attribute não é permitido para o tipo de atributo :type com o tipo de amostra :swatch_type.',
                 'single-object-only'     => 'Cada requisição de criação deve enviar um único objeto de atributo.',

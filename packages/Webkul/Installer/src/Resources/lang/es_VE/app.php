@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Se ignora --with-reindex: :count producto(s) supera el límite de :limit productos para una reconstrucción en línea.',
-            'deferred'  => 'Elasticsearch no se reindexó. Con :count producto(s) esta tarea toma más tiempo que la propia actualización, y mientras tanto la búsqueda recurre a la base de datos. Ejecute esto cuando el sitio esté de nuevo en línea:',
+            'too-large'       => 'Se ignora --with-reindex: :count producto(s) supera el límite de :limit productos para una reconstrucción en línea.',
+            'deferred'        => 'Elasticsearch no se reindexó. Con :count producto(s) esta tarea toma más tiempo que la propia actualización, y mientras tanto la búsqueda recurre a la base de datos. Ejecute esto cuando el sitio esté de nuevo en línea:',
+            'render-deferred' => 'Los valores de plantilla no se renderizaron para la búsqueda en base de datos. Con :count producto(s) con plantillas esto tarda más que la propia actualización, y la búsqueda coincide con el texto de la plantilla hasta que termine. Ejecute esto cuando el sitio vuelva a estar en línea:',
+            'render-failed'   => 'No se pudieron renderizar los valores de plantilla para la búsqueda en base de datos: :error. La búsqueda coincide con el texto de la plantilla hasta que ejecute:',
         ],
     ],
 
