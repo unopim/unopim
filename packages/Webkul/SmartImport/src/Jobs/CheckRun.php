@@ -15,7 +15,7 @@ use Webkul\SmartImport\Services\RunChecker;
 class CheckRun extends RunJob
 {
     /**
-     * @param  array{0: string, 1: int}|null  $from
+     * @param  array{0: string, 1: int, 2?: int}|null  $from
      */
     public function __construct(SmartImportRun $run, public ?array $from = null, public bool $isRepeat = false)
     {

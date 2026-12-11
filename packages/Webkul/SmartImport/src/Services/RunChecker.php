@@ -15,6 +15,7 @@ use Webkul\SmartImport\Catalog\Gtin;
 use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Enums\RowStatus;
+use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Media\SkuImages;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -99,25 +100,29 @@ class RunChecker
     /**
      * Stage and check rows for some seconds, starting where the last slice stopped; where to go on, or null when all are done.
      * A queue gives a job that runs past its retry time to another worker, so a large file is checked in slices.
+     * Each staging slice reads the file again from its start, so the lines read by all of them are charged to one budget.
      *
-     * @param  array{0: string, 1: int}|null  $from  Phase, "stage" or "check", and the last file line or row id done
-     * @return array{0: string, 1: int}|null
+     * @param  array{0: string, 1: int, 2?: int}|null  $from  Phase, "stage" or "check", the last file line or row id done, and the lines staging has read
+     * @return array{0: string, 1: int, 2?: int}|null
+     *
+     * @throws UnreadableFileException
      */
     public function checkSlice(SmartImportRun $run, ?array $from, int $seconds): ?array
     {
         $recipe = $this->recipes->make($run->definition ?? []);
         $deadline = microtime(true) + $seconds;
         [$phase, $after] = $from ?? [self::STAGING, 0];
+        $read = (int) ($from[2] ?? 0);
 
         if ($phase === self::STAGING) {
             if ($from === null) {
                 $run->rows()->delete();
             }
 
-            $reached = $this->stage($run, $recipe, $after, $deadline);
+            $reached = $this->stage($run, $recipe, $after, $deadline, $read);
 
             if ($reached !== null) {
-                return [self::STAGING, $reached];
+                return [self::STAGING, $reached, $read];
             }
 
             if ($recipe->options['media'] ?? true) {
@@ -182,7 +187,7 @@ class RunChecker
      * Rows of the file after the given line until the deadline; the last line staged, or null when the file is done.
      * Lines already staged are skipped before conversion unless the recipe has steps, which may read across rows.
      */
-    protected function stage(SmartImportRun $run, Recipe $recipe, int $after = 0, float $deadline = PHP_FLOAT_MAX): ?int
+    protected function stage(SmartImportRun $run, Recipe $recipe, int $after = 0, float $deadline = PHP_FLOAT_MAX, int &$read = 0): ?int
     {
         $reader = $this->readers->make(Storage::disk('private')->path($run->file_path));
 
@@ -191,7 +196,7 @@ class RunChecker
             : $this->detector->detect($reader);
 
         $buffer = [];
-        $rows = $this->tableRows->stream($reader, $table);
+        $rows = $this->charged($this->tableRows->stream($reader, $table), $read);
 
         if ($after > 0 && $recipe->steps === []) {
             $rows = $this->linesAfter($rows, $after);
@@ -220,6 +225,23 @@ class RunChecker
         }
 
         return null;
+    }
+
+    /**
+     * @param  iterable<SourceRow>  $rows
+     * @return \Generator<SourceRow>
+     *
+     * @throws UnreadableFileException
+     */
+    protected function charged(iterable $rows, int &$read): \Generator
+    {
+        $most = (int) config('smart_import.limits.stream_rows') * (int) config('smart_import.limits.staging_passes');
+
+        foreach ($rows as $row) {
+            throw_if(++$read > $most, UnreadableFileException::tooMuchData());
+
+            yield $row;
+        }
     }
 
     /**

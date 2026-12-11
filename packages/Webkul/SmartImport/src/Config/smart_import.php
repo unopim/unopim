@@ -155,6 +155,7 @@ return [
         'xls_rows'           => 20000,
         'xls_styles'         => 20000,
         'stream_rows'        => 1048576,
+        'staging_passes'     => 10,
         'merged_ranges'      => 100000,
         'related_skus'       => 1000,
         'job_seconds'        => 3600,

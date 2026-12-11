@@ -7,6 +7,7 @@ use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Services\VariantStructureWriter;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\RunChecker;
 
@@ -93,3 +94,27 @@ it('gives the family a variant structure for the axes when it has none', functio
 
     expect(VariantStructure::query()->where('attribute_family_id', $family->id)->where('code', 'like', 'by_color%')->count())->toBe(1);
 });
+
+it('charges the lines every staging slice reads to one budget for the file', function () {
+    Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku,name\nA-1,One\nA-2,Two\nA-3,Three\n");
+
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'budget.csv',
+        'file_path'  => $path,
+        'state'      => RunState::Checking,
+        'definition' => [
+            'version'  => 1,
+            'targets'  => [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']],
+            'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US'],
+            'source'   => ['sheet' => 'csv', 'header_row' => 1],
+        ],
+    ]);
+
+    config(['smart_import.limits.stream_rows' => 3, 'smart_import.limits.staging_passes' => 1]);
+
+    $checker = app(RunChecker::class);
+
+    expect($checker->checkSlice($run, null, 60))->toBeNull();
+
+    $checker->checkSlice($run, ['stage', 1, 1], 60);
+})->throws(UnreadableFileException::class);
