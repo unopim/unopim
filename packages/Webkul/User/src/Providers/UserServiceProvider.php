@@ -27,6 +27,8 @@ class UserServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
+
         $this->registerBouncer();
     }
 

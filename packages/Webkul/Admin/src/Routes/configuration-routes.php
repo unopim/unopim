@@ -39,7 +39,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         ->defaults('slug2', 'magic_ai')
         ->name('admin.magic_ai.settings.store');
 
-    Route::get('configuration/general/magic_ai', fn () => redirect()->route('admin.magic_ai.settings.index', [], 301));
+    Route::get('configuration/general/magic_ai', fn () => redirect()->route('admin.magic_ai.settings.index', [], 301))
+        ->name('admin.configuration.magic_ai.redirect');
 
     Route::controller(ConfigurationController::class)
         ->prefix('configuration/{slug?}/{slug2?}')
