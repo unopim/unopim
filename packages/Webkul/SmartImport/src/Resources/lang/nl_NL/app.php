@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Wijzigingen in bestaande producten',
-        'count' => ':count producten',
+        'count' => ':count product|:count producten',
         'none'  => 'Geen wijzigingen in bestaande producten',
         'row'   => ':column: :value → :new',
+        'more'  => 'Overige velden',
     ],
     'report' => [
         'row'     => 'Bestandsrij',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'De categorie bestaat niet: :value.',
         'unknown_option'         => ':column heeft geen optie met de naam :value.',
         'value_changes'          => ':column verandert van :value',
+        'value_changes_more'     => 'Overige gewijzigde velden: :count',
         'value_in_catalog'       => 'De waarde van :column hoort al bij een ander product: :value.',
         'value_invalid'          => ':column bevat een waarde die niet is toegestaan: :value',
         'variants_alike'         => 'Twee varianten hebben dezelfde :column.',

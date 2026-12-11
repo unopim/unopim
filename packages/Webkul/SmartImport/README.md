@@ -43,7 +43,9 @@ Check this means the match is a guess. Look at it before you continue.
 
 When the file holds products that already exist, the Problems tab shows a card, "Changes to existing products". It lists each field that will be overwritten and how many products it changes. Each affected row also shows the old value, the new value and, for fields kept per locale or channel, the scope.
 
-The card lists values that differ. Values that are the same, for example `19.9` and `19.90`, are not listed. Pictures and files are not compared.
+The card lists values that differ, with a price once per currency, such as "Price (USD)". Values that are the same, for example `19.9` and `19.90`, are not listed. Status and categories are compared too; pictures, files, family, parent and associations are not. Rows that are held back change nothing and are not counted.
+
+Each row keeps at most `smart_import.changes.per_row` changes (20 by default). Further changes of that row are counted under "Other fields". Changes are not problems: they are not in the problems count or in "Download problems".
 
 ## Blank cells
 
@@ -89,7 +91,7 @@ Uploaded files of old runs are removed daily after `smart_import.limits.keep_day
 
 ## AI option
 
-Off by default. When on, MagicAI suggests a field for columns that nothing else matched. Suggestions are shown as "Suggested by AI" with Check this, and are never used for a column that already has a match.
+Off by default. When on, MagicAI suggests a field for columns that nothing else matched. Suggestions are shown as "Suggested by AI" with Check this, and are never used for a column that already has a match. Columns you chose to skip are never sent, and a file matched by your saved mapping is not sent at all.
 
 To turn it on:
 

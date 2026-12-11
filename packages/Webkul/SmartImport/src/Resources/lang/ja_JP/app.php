@@ -132,6 +132,7 @@ return [
         'count' => ':count 件の商品',
         'none'  => '既存商品の変更はありません',
         'row'   => ':column：:value → :new',
+        'more'  => 'その他の項目',
     ],
     'report' => [
         'row'     => 'ファイルの行',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'カテゴリが存在しません: :value。',
         'unknown_option'         => ':column に :value というオプションはありません。',
         'value_changes'          => ':column が :value から変わります',
+        'value_changes_more'     => '変更されるその他の項目: :count',
         'value_in_catalog'       => ':column の値はすでに別の商品で使われています: :value',
         'value_invalid'          => ':column に許可されていない値があります: :value',
         'variants_alike'         => '2つのバリエーションの :column が同じです。',

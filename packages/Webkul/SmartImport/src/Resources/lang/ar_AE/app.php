@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'تغييرات على المنتجات الحالية',
-        'count' => ':count منتجات',
+        'count' => ':count منتج|:count منتج|:count منتج|:count منتجات|:count منتجًا|:count منتج',
         'none'  => 'لا توجد تغييرات على المنتجات الحالية',
         'row'   => ':column: :value ← :new',
+        'more'  => 'حقول أخرى',
     ],
     'report' => [
         'row'     => 'صف الملف',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'الفئة غير موجودة: :value.',
         'unknown_option'         => ':column لا يحتوي على خيار باسم :value.',
         'value_changes'          => ':column سيتغير من :value',
+        'value_changes_more'     => 'حقول أخرى ستتغير: :count',
         'value_in_catalog'       => 'قيمة :column مستخدمة بالفعل لمنتج آخر: :value.',
         'value_invalid'          => ':column يحتوي على قيمة غير مسموح بها: :value',
         'variants_alike'         => 'لدى متغيرين نفس :column.',

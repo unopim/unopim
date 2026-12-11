@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Endringer i eksisterende produkter',
-        'count' => ':count produkter',
+        'count' => '{1} :count produkt|[0,*] :count produkter',
         'none'  => 'Ingen endringer i eksisterende produkter',
         'row'   => ':column: :value → :new',
+        'more'  => 'Andre felt',
     ],
     'report' => [
         'row'     => 'Filrad',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Kategorien finnes ikke: :value.',
         'unknown_option'         => ':column har ikke noe alternativ som heter :value.',
         'value_changes'          => ':column endres fra :value',
+        'value_changes_more'     => 'Andre felt som endres: :count',
         'value_in_catalog'       => 'Verdien i :column tilhører allerede et annet produkt: :value.',
         'value_invalid'          => ':column inneholder en verdi som ikke er tillatt: :value',
         'variants_alike'         => 'To varianter har samme :column.',

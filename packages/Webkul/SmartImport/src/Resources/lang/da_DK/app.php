@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Ændringer af eksisterende produkter',
-        'count' => ':count produkter',
+        'count' => ':count produkt|:count produkter',
         'none'  => 'Ingen ændringer af eksisterende produkter',
         'row'   => ':column: :value → :new',
+        'more'  => 'Andre felter',
     ],
     'report' => [
         'row'     => 'Filrække',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Kategorien findes ikke: :value.',
         'unknown_option'         => ':column har ingen mulighed ved navn :value.',
         'value_changes'          => ':column ændres fra :value',
+        'value_changes_more'     => 'Andre felter, der ændres: :count',
         'value_in_catalog'       => 'Værdien i :column tilhører allerede et andet produkt: :value.',
         'value_invalid'          => ':column indeholder en værdi, der ikke er tilladt: :value',
         'variants_alike'         => 'To varianter har samme :column.',

@@ -25,7 +25,7 @@ class RunPresenter
     /**
      * Notes of values an import writes over, shown apart from the problems.
      */
-    public const array CHANGE_PROBLEMS = [ChangeCheck::CODE];
+    public const array CHANGE_PROBLEMS = ChangeCheck::CODES;
 
     public function __construct(protected Targets $targets) {}
 
@@ -75,18 +75,29 @@ class RunPresenter
      */
     public function describe(array $problem, array $labels): string
     {
-        [$code, $currency] = array_pad(explode(' (', (string) ($problem['column'] ?? ''), 2), 2, null);
-
         $isChange = $problem['code'] === ChangeCheck::CODE && isset($problem['new']);
-        $column = isset($labels[$code]) ? $labels[$code].($currency === null ? '' : " ({$currency}") : $problem['column'] ?? '';
+        $column = $this->columnLabel((string) ($problem['column'] ?? ''), $labels);
 
         $text = trans($isChange ? 'smart-import::app.changes.row' : 'smart-import::app.problems.'.$problem['code'], [
             'column' => isset($problem['scope']) ? "{$column} ({$problem['scope']})" : $column,
             'value'  => $problem['value'] ?? '',
             'new'    => $problem['new'] ?? '',
+            'count'  => $problem['count'] ?? '',
         ]);
 
         return isset($problem['value']) ? $text : (string) preg_replace('/[\s:：]+[.。]?$/u', '.', $text);
+    }
+
+    /**
+     * Name of a column of the import file, with the currency of a price.
+     *
+     * @param  array<string, string>  $labels
+     */
+    public function columnLabel(string $column, array $labels): string
+    {
+        [$code, $currency] = array_pad(explode(' (', $column, 2), 2, null);
+
+        return isset($labels[$code]) ? $labels[$code].($currency === null ? '' : " ({$currency}") : $column;
     }
 
     /**
@@ -114,35 +125,41 @@ class RunPresenter
     }
 
     /**
-     * Fields the run changes on existing products, with how many products each, most changed first.
+     * Columns the run changes on existing products, a price once per currency, with how many products each, most changed first.
+     * Products changing more fields than a row notes are counted last, under other fields.
      *
      * @return list<array{column: string, label: string, count: int}>
      */
     public function changes(SmartImportRun $run): array
     {
         $counts = [];
+        $more = 0;
 
         foreach ($run->totals['problems'] ?? [] as $problem) {
-            if (in_array($problem['code'], self::CHANGE_PROBLEMS, true)) {
-                $code = explode(' (', (string) ($problem['column'] ?? ''), 2)[0];
+            $column = (string) ($problem['column'] ?? '');
 
-                $counts[$code] = ($counts[$code] ?? 0) + (int) $problem['rows'];
+            if ($problem['code'] === ChangeCheck::CODE) {
+                $counts[$column] = ($counts[$column] ?? 0) + (int) $problem['rows'];
+            } elseif ($problem['code'] === ChangeCheck::MORE) {
+                $more += (int) $problem['rows'];
             }
-        }
-
-        if ($counts === []) {
-            return [];
         }
 
         arsort($counts);
 
         $labels = $this->labels($run);
 
-        return array_map(fn (int|string $code, int $count): array => [
-            'column' => (string) $code,
-            'label'  => $labels[$code] ?? (string) $code,
+        $changes = array_map(fn (int|string $column, int $count): array => [
+            'column' => (string) $column,
+            'label'  => $this->columnLabel((string) $column, $labels),
             'count'  => $count,
         ], array_keys($counts), $counts);
+
+        if ($more > 0) {
+            $changes[] = ['column' => ChangeCheck::MORE, 'label' => trans('smart-import::app.changes.more'), 'count' => $more];
+        }
+
+        return $changes;
     }
 
     /**

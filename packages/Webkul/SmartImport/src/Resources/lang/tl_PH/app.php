@@ -132,6 +132,7 @@ return [
         'count' => ':count na produkto',
         'none'  => 'Walang pagbabago sa mga kasalukuyang produkto',
         'row'   => ':column: :value → :new',
+        'more'  => 'Iba pang field',
     ],
     'report' => [
         'row'     => 'Row sa file',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Hindi umiiral ang kategorya: :value.',
         'unknown_option'         => 'Walang opsyon na pinangalanang :value ang :column.',
         'value_changes'          => 'Magbabago ang :column mula sa :value',
+        'value_changes_more'     => 'Iba pang field na magbabago: :count',
         'value_in_catalog'       => 'Ang value ng :column ay pag-aari na ng ibang produkto: :value.',
         'value_invalid'          => 'May halaga ang :column na hindi pinapayagan: :value',
         'variants_alike'         => 'Magkapareho ang :column ng dalawang variant.',

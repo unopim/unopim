@@ -132,6 +132,7 @@ return [
         'count' => ':count 個產品',
         'none'  => '現有產品沒有變更',
         'row'   => ':column：:value → :new',
+        'more'  => '其他欄位',
     ],
     'report' => [
         'row'     => '檔案列',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => '分類不存在：:value。',
         'unknown_option'         => ':column 沒有名為 :value 的選項。',
         'value_changes'          => ':column 將從 :value 變更',
+        'value_changes_more'     => '其他將變更的欄位：:count',
         'value_in_catalog'       => ':column 的值已屬於另一個產品：:value。',
         'value_invalid'          => ':column 包含不允許的值：:value',
         'variants_alike'         => '兩個變體的 :column 相同。',

@@ -432,14 +432,16 @@ class RunChecker
 
     /**
      * Hold the rows of a query that are not held yet, a chunk at a time: a file decides how many rows share a group.
+     * A held row changes nothing, so its change notes go.
      *
      * @param  HasMany<SmartImportRow, SmartImportRun>  $rows
      */
     protected function holdRows(HasMany $rows, string $code): void
     {
         foreach ($rows->where('status', '!=', RowStatus::Held)->lazyById(self::CHUNK) as $row) {
+            $kept = array_filter($row->problems, fn (array $problem): bool => ! in_array($problem['code'], ChangeCheck::CODES, true));
 
-            $row->problems = [...$row->problems, ['code' => $code, 'column' => null, 'level' => CheckContext::HOLD, 'value' => $row->parent_sku ?? $row->sku]];
+            $row->problems = [...$kept, ['code' => $code, 'column' => null, 'level' => CheckContext::HOLD, 'value' => $row->parent_sku ?? $row->sku]];
             $row->status = RowStatus::Held;
 
             $row->save();
@@ -487,7 +489,7 @@ class RunChecker
 
         [$changes, $listed] = collect($problems)
             ->reject(fn (int $rows, string $key): bool => in_array(json_decode($key, true)[0], self::DERIVED_PROBLEMS, true))
-            ->partition(fn (int $rows, string $key): bool => json_decode($key, true)[0] === ChangeCheck::CODE);
+            ->partition(fn (int $rows, string $key): bool => in_array(json_decode($key, true)[0], ChangeCheck::CODES, true));
 
         return [
             'rows'      => $count($real),

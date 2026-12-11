@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Canvis en productes existents',
-        'count' => ':count productes',
+        'count' => ':count producte|:count productes',
         'none'  => 'Cap canvi en productes existents',
         'row'   => ':column: :value → :new',
+        'more'  => 'Altres camps',
     ],
     'report' => [
         'row'     => 'Fila del fitxer',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'La categoria no existeix: :value.',
         'unknown_option'         => ':column no té cap opció anomenada :value.',
         'value_changes'          => ':column canvia de :value',
+        'value_changes_more'     => 'Altres camps que canvien: :count',
         'value_in_catalog'       => 'El valor de :column ja pertany a un altre producte: :value.',
         'value_invalid'          => ':column conté un valor que no és permès: :value',
         'variants_alike'         => 'Dues variants tenen el mateix :column.',

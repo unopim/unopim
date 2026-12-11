@@ -132,6 +132,7 @@ return [
         'count' => ':count sản phẩm',
         'none'  => 'Không có thay đổi trên sản phẩm hiện có',
         'row'   => ':column: :value → :new',
+        'more'  => 'Các trường khác',
     ],
     'report' => [
         'row'     => 'Hàng trong tệp',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Danh mục không tồn tại: :value.',
         'unknown_option'         => ':column không có tùy chọn nào tên :value.',
         'value_changes'          => ':column thay đổi từ :value',
+        'value_changes_more'     => 'Các trường khác thay đổi: :count',
         'value_in_catalog'       => 'Giá trị của :column đã thuộc về một sản phẩm khác: :value.',
         'value_invalid'          => ':column chứa giá trị không được phép: :value',
         'variants_alike'         => 'Hai biến thể có cùng :column.',

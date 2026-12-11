@@ -131,7 +131,7 @@
                                         <x-admin::table.tbody.tr>
                                             <x-admin::table.td v-pre>{{ $change['label'] }}</x-admin::table.td>
 
-                                            <x-admin::table.td>@lang('smart-import::app.changes.count', ['count' => $change['count']])</x-admin::table.td>
+                                            <x-admin::table.td>{{ trans_choice('smart-import::app.changes.count', $change['count']) }}</x-admin::table.td>
                                         </x-admin::table.tbody.tr>
                                     @endforeach
                                 </x-admin::table.tbody>

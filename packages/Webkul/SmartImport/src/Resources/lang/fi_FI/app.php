@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Muutokset olemassa oleviin tuotteisiin',
-        'count' => ':count tuotetta',
+        'count' => ':count tuote|:count tuotetta',
         'none'  => 'Ei muutoksia olemassa oleviin tuotteisiin',
         'row'   => ':column: :value → :new',
+        'more'  => 'Muut kentät',
     ],
     'report' => [
         'row'     => 'Tiedoston rivi',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Kategoriaa ei ole: :value.',
         'unknown_option'         => 'Kohteessa :column ei ole vaihtoehtoa nimeltä :value.',
         'value_changes'          => ':column muuttuu arvosta :value',
+        'value_changes_more'     => 'Muita muuttuvia kenttiä: :count',
         'value_in_catalog'       => 'Sarakkeen :column arvo kuuluu jo toiselle tuotteelle: :value.',
         'value_invalid'          => ':column sisältää arvon, jota ei sallita: :value',
         'variants_alike'         => 'Kahdella variantilla on sama :column.',

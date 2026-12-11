@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Category\Models\Category;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\Product\Models\Product;
@@ -230,6 +231,98 @@ it('totals changes by field', function () {
 
     $changes = app(RunPresenter::class)->changes($run);
 
-    expect(array_map(fn (array $change): array => [$change['column'], $change['count']], $changes))->toBe([['price', 3], ['name', 1]])
+    expect(array_map(fn (array $change): array => [$change['column'], $change['count']], $changes))->toBe([['price (USD)', 3], ['name', 1]])
         ->and(array_column(app(RunPresenter::class)->problems($run), 'code'))->not->toContain('value_changes');
+});
+
+it('lists a price once per currency', function () {
+    app(ChannelScope::class)->add('default', 'currency', 'EUR');
+
+    Attribute::query()->where('code', 'price')->update(['value_per_locale' => 0, 'value_per_channel' => 0]);
+
+    smartImportExistingProduct($this->sku, ['common' => ['price' => ['USD' => '99', 'EUR' => '80']]]);
+
+    $run = smartImportChangesRun("sku,Price USD,Price EUR\n{$this->sku},109,90\n", [
+        ['from' => 'sku', 'to' => 'sku'],
+        ['from' => 'Price USD', 'to' => 'price', 'currency' => 'USD'],
+        ['from' => 'Price EUR', 'to' => 'price', 'currency' => 'EUR'],
+    ]);
+
+    $changes = app(RunPresenter::class)->changes($run);
+
+    expect(array_column($changes, 'count', 'column'))->toEqualCanonicalizing(['price (USD)' => 1, 'price (EUR)' => 1])
+        ->and(array_column($changes, 'label'))->each->toEndWith(')');
+});
+
+it('notes nothing for a row held back', function () {
+    smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Old']]]]);
+
+    $run = smartImportChangesRun("sku,name\n{$this->sku},New\n{$this->sku},Newer\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
+
+    expect($run->rows()->where('status', RowStatus::Held->value)->count())->toBe(2)
+        ->and($run->rows()->get()->flatMap(fn ($row): array => array_column($row->problems, 'code'))->all())->not->toContain('value_changes')
+        ->and(app(RunPresenter::class)->changes($run))->toBe([]);
+});
+
+it('notes a product switched off', function () {
+    Product::factory()->simple()->create([
+        'sku'                 => $this->sku,
+        'status'              => 1,
+        'attribute_family_id' => AttributeFamily::query()->where('code', 'default')->value('id'),
+        'values'              => ['common' => ['sku' => $this->sku]],
+    ]);
+
+    $run = smartImportChangesRun("sku,status\n{$this->sku},false\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'status', 'to' => 'status']]);
+
+    $changes = smartImportChanges($run, $this->sku);
+
+    expect($changes)->toHaveCount(1)
+        ->and($changes[0])->toMatchArray(['column' => 'status', 'value' => 'true', 'level' => 'note'])
+        ->and(array_column(app(RunPresenter::class)->changes($run), 'count', 'column'))->toBe(['status' => 1]);
+});
+
+it('notes categories that change, in any order', function (string $cell, int $expected) {
+    $first = Category::factory()->create(['code' => 'zq_first']);
+    $second = Category::factory()->create(['code' => 'zq_second']);
+    Category::factory()->create(['code' => 'zq_third']);
+
+    smartImportExistingProduct($this->sku, ['categories' => [$first->code, $second->code]]);
+
+    $run = smartImportChangesRun("sku,categories\n{$this->sku},\"{$cell}\"\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'categories', 'to' => 'categories']]);
+
+    expect(array_column(smartImportChanges($run, $this->sku), 'column'))->toBe(array_fill(0, $expected, 'categories'));
+})->with([
+    'same set'  => ['zq_second,zq_first', 0],
+    'other set' => ['zq_first,zq_third', 1],
+]);
+
+it('keeps the configured number of changes per row and sums up the rest', function () {
+    config(['smart_import.changes.per_row' => 20]);
+
+    $codes = [];
+
+    foreach (range(1, 25) as $number) {
+        $attribute = Attribute::factory()->create(['code' => "zq_text_{$number}", 'type' => 'text', 'value_per_locale' => 0, 'value_per_channel' => 0, 'is_required' => 0]);
+
+        smartImportInDefaultFamily($attribute);
+
+        $codes[] = $attribute->code;
+    }
+
+    smartImportExistingProduct($this->sku, ['common' => array_fill_keys($codes, 'old')]);
+
+    $run = smartImportChangesRun('sku,'.implode(',', $codes)."\n{$this->sku},".implode(',', array_fill(0, 25, 'new'))."\n", [
+        ['from' => 'sku', 'to' => 'sku'],
+        ...array_map(fn (string $code): array => ['from' => $code, 'to' => $code], $codes),
+    ]);
+
+    $problems = $run->rows()->where('sku', $this->sku)->sole()->problems;
+    $more = array_values(array_filter($problems, fn (array $problem): bool => $problem['code'] === 'value_changes_more'));
+
+    expect(array_filter($problems, fn (array $problem): bool => $problem['code'] === 'value_changes'))->toHaveCount(20)
+        ->and($more)->toHaveCount(1)
+        ->and($more[0]['count'])->toBe('5')
+        ->and(app(RunPresenter::class)->describe($more[0], []))->toContain('5')
+        ->and(array_column(app(RunPresenter::class)->problems($run), 'code'))->not->toContain('value_changes_more')
+        ->and(collect(app(RunPresenter::class)->changes($run))->last())->toMatchArray(['column' => 'value_changes_more', 'count' => 1]);
 });

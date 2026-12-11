@@ -132,6 +132,7 @@ return [
         'count' => '상품 :count개',
         'none'  => '기존 상품 변경 사항 없음',
         'row'   => ':column: :value → :new',
+        'more'  => '기타 필드',
     ],
     'report' => [
         'row'     => '파일 행',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => '카테고리가 없습니다: :value.',
         'unknown_option'         => ':column에 :value 옵션이 없습니다.',
         'value_changes'          => ':column 값이 :value에서 바뀝니다',
+        'value_changes_more'     => '변경되는 기타 필드: :count',
         'value_in_catalog'       => ':column 값은 이미 다른 상품에 사용되고 있습니다: :value',
         'value_invalid'          => ':column에 허용되지 않는 값이 있습니다: :value',
         'variants_alike'         => '두 변형의 :column이(가) 같습니다.',

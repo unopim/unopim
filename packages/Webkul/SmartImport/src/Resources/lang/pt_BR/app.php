@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Alterações em produtos existentes',
-        'count' => ':count produtos',
+        'count' => ':count produto|:count produtos',
         'none'  => 'Nenhuma alteração em produtos existentes',
         'row'   => ':column: :value → :new',
+        'more'  => 'Outros campos',
     ],
     'report' => [
         'row'     => 'Linha do arquivo',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'A categoria não existe: :value.',
         'unknown_option'         => ':column não tem uma opção chamada :value.',
         'value_changes'          => ':column muda de :value',
+        'value_changes_more'     => 'Outros campos alterados: :count',
         'value_in_catalog'       => 'O valor de :column já pertence a outro produto: :value.',
         'value_invalid'          => ':column contém um valor não permitido: :value',
         'variants_alike'         => 'Duas variantes têm a mesma :column.',

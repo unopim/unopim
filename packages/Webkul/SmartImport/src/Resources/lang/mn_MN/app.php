@@ -132,6 +132,7 @@ return [
         'count' => ':count бүтээгдэхүүн',
         'none'  => 'Одоо байгаа бүтээгдэхүүнд өөрчлөлт алга',
         'row'   => ':column: :value → :new',
+        'more'  => 'Бусад талбар',
     ],
     'report' => [
         'row'     => 'Файлын мөр',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Ангилал байхгүй: :value.',
         'unknown_option'         => ':column-д :value нэртэй сонголт алга.',
         'value_changes'          => ':column :value-аас өөрчлөгдөнө',
+        'value_changes_more'     => 'Өөрчлөгдөх бусад талбар: :count',
         'value_in_catalog'       => ':column-ийн утга өөр бүтээгдэхүүнд аль хэдийн хамаарч байна: :value.',
         'value_invalid'          => ':column зөвшөөрөгдөөгүй утга агуулж байна: :value',
         'variants_alike'         => 'Хоёр хувилбарын :column ижил байна.',

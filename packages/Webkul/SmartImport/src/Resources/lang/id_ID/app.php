@@ -132,6 +132,7 @@ return [
         'count' => ':count produk',
         'none'  => 'Tidak ada perubahan pada produk yang sudah ada',
         'row'   => ':column: :value → :new',
+        'more'  => 'Kolom lain',
     ],
     'report' => [
         'row'     => 'Baris file',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Kategori tidak ada: :value.',
         'unknown_option'         => ':column tidak memiliki opsi bernama :value.',
         'value_changes'          => ':column berubah dari :value',
+        'value_changes_more'     => 'Kolom lain yang berubah: :count',
         'value_in_catalog'       => 'Nilai :column sudah dimiliki produk lain: :value.',
         'value_invalid'          => ':column berisi nilai yang tidak diizinkan: :value',
         'variants_alike'         => 'Dua varian memiliki :column yang sama.',

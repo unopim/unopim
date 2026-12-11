@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Modificări la produsele existente',
-        'count' => ':count produse',
+        'count' => ':count produs|:count produse|:count de produse',
         'none'  => 'Nicio modificare la produsele existente',
         'row'   => ':column: :value → :new',
+        'more'  => 'Alte câmpuri',
     ],
     'report' => [
         'row'     => 'Rând în fișier',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Categoria nu există: :value.',
         'unknown_option'         => ':column nu are nicio opțiune numită :value.',
         'value_changes'          => ':column se schimbă din :value',
+        'value_changes_more'     => 'Alte câmpuri modificate: :count',
         'value_in_catalog'       => 'Valoarea din :column aparține deja altui produs: :value.',
         'value_invalid'          => ':column conține o valoare nepermisă: :value',
         'variants_alike'         => 'Două variante au același :column.',

@@ -132,6 +132,7 @@ return [
         'count' => ':count उत्पाद',
         'none'  => 'मौजूदा उत्पादों में कोई बदलाव नहीं',
         'row'   => ':column: :value → :new',
+        'more'  => 'अन्य फ़ील्ड',
     ],
     'report' => [
         'row'     => 'फ़ाइल की पंक्ति',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'श्रेणी मौजूद नहीं है: :value।',
         'unknown_option'         => ':column में :value नाम का कोई विकल्प नहीं है।',
         'value_changes'          => ':column :value से बदलेगा',
+        'value_changes_more'     => 'बदलने वाले अन्य फ़ील्ड: :count',
         'value_in_catalog'       => ':column का मान पहले से किसी दूसरे उत्पाद का है: :value.',
         'value_invalid'          => ':column में ऐसा मान है जो अनुमत नहीं है: :value',
         'variants_alike'         => 'दो वेरिएंट का :column एक जैसा है।',

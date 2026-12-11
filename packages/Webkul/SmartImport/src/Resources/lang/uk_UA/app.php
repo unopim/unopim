@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Зміни наявних товарів',
-        'count' => 'Товарів: :count',
+        'count' => ':count товар|:count товари|:count товарів',
         'none'  => 'Немає змін наявних товарів',
         'row'   => ':column: :value → :new',
+        'more'  => 'Інші поля',
     ],
     'report' => [
         'row'     => 'Рядок файлу',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Категорії не існує: :value.',
         'unknown_option'         => 'У :column немає варіанта з назвою :value.',
         'value_changes'          => ':column змінюється з :value',
+        'value_changes_more'     => 'Інші змінювані поля: :count',
         'value_in_catalog'       => 'Значення :column вже належить іншому товару: :value.',
         'value_invalid'          => ':column містить недопустиме значення: :value',
         'variants_alike'         => 'Два варіанти мають однакове значення :column.',

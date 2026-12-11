@@ -129,9 +129,10 @@ return [
     ],
     'changes' => [
         'title' => 'Promjene postojećih proizvoda',
-        'count' => 'Proizvoda: :count',
+        'count' => ':count proizvod|:count proizvoda|:count proizvoda',
         'none'  => 'Nema promjena postojećih proizvoda',
         'row'   => ':column: :value → :new',
+        'more'  => 'Ostala polja',
     ],
     'report' => [
         'row'     => 'Redak datoteke',
@@ -227,6 +228,7 @@ return [
         'unknown_category'       => 'Kategorija ne postoji: :value.',
         'unknown_option'         => ':column nema opciju naziva :value.',
         'value_changes'          => ':column se mijenja s :value',
+        'value_changes_more'     => 'Ostala polja koja se mijenjaju: :count',
         'value_in_catalog'       => 'Vrijednost u :column već pripada drugom proizvodu: :value.',
         'value_invalid'          => ':column sadrži vrijednost koja nije dopuštena: :value',
         'variants_alike'         => 'Dvije varijante imaju isti :column.',

@@ -86,6 +86,10 @@ return [
         'max_columns' => 100,
     ],
 
+    'changes' => [
+        'per_row' => 20,
+    ],
+
     'guesses' => ['ending', 'media', 'ai'],
 
     'synonyms' => [
