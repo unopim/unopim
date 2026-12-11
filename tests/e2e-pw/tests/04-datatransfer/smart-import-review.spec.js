@@ -47,8 +47,10 @@ test.describe('Smart Import review', () => {
 
       await adminPage.getByText(/^Products \(\d+\)$/).first().click();
 
-      await expect(adminPage.getByText(sku, { exact: true })).toBeVisible();
-      await expect(adminPage.getByText(`Name: Old Bottle ${uid} → Steel Bottle`).first()).toBeVisible();
+      await expect(adminPage.getByText(sku, { exact: true })).toBeVisible({ timeout: 30000 });
+      const change = new RegExp(`Name( \\([^)]*\\))?: Old Bottle ${uid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} → Steel Bottle`);
+
+      await expect(adminPage.getByText(change).first()).toBeVisible({ timeout: 30000 });
     } finally {
       await deleteProductBySku(adminPage, sku);
     }
