@@ -45,11 +45,11 @@ it('lets an also_authorizes permission open a route that has its own narrower pe
     expect(bouncer()->canAccessRoute('admin.catalog.families.edit'))->toBeFalse();
 });
 
-it('treats a route without an ACL entry as open', function (): void {
+it('denies a route without an ACL entry to a custom role', function (): void {
     $this->loginWithPermissions('custom', ['dashboard']);
 
-    expect(bouncer()->canAccessRoute('admin.route.without.acl'))->toBeTrue()
-        ->and(bouncer()->canAccessRoute(null))->toBeTrue();
+    expect(bouncer()->canAccessRoute('admin.route.without.acl'))->toBeFalse()
+        ->and(bouncer()->canAccessRoute(null))->toBeFalse();
 });
 
 it('points the parent at the next allowed child when the first child is denied by its route', function (): void {
