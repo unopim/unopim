@@ -59,6 +59,11 @@
 - Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
 - Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
 - Fixed false boolean values in imports; invalid boolean values are now reported.
+- Fixed deleting an attribute already deleted in another tab showing a raw database error; it now shows "Attribute not found".
+- Fixed saving an attribute deleted in another tab failing with a server error; it now shows "Attribute not found".
+- Fixed opening the edit link of an attribute deleted in another tab showing a 404 page; it now returns to the attributes list with "Attribute not found".
+- Fixed adding an option to an attribute deleted in another tab failing with a server error and no message; it now shows "Attribute not found".
+- Fixed mass deleting already deleted attributes reporting "can not be deleted"; it now reports "Attribute not found" and still deletes the rest.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
 - Fixed the `variant_structure` header being required in product imports.

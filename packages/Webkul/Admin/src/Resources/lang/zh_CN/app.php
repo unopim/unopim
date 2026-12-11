@@ -790,6 +790,7 @@ return [
             'user-define-error' => '无法删除系统属性',
             'immutable-fields'  => '以下字段无法修改：:fields。',
             'not-found'         => '无法找到代码为“:code”的属性',
+            'record-not-found'  => '未找到属性。它可能已被删除，请重新加载页面。',
         ],
         'attribute-options' => [
             'delete-success'       => '属性选项删除成功',

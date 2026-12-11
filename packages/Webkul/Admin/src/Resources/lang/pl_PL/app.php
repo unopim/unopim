@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Nie można usunąć atrybutu systemowego',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
             'not-found'         => 'Nie znaleziono atrybutu o kodzie ":code"',
+            'record-not-found'  => 'Nie znaleziono atrybutu. Mógł zostać usunięty, odśwież stronę.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcja atrybutu została pomyślnie usunięta',

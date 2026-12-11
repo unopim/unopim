@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'Systemattribut kann nicht gelöscht werden',
             'immutable-fields'  => 'Die folgenden Felder können nicht geändert werden: :fields.',
             'not-found'         => 'Attribut mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'  => 'Attribut nicht gefunden. Es wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributoption erfolgreich gelöscht',

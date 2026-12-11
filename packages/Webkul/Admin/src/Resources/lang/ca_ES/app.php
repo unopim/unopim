@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'No es pot eliminar un atribut del sistema',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
             'not-found'         => 'No s\'ha trobat l\'atribut amb codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat l\'atribut. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opció d\'atribut eliminada correctament',

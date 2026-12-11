@@ -42,7 +42,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Attribute Options routes.
          */
-        Route::controller(AttributeOptionController::class)->prefix('attributes/{attribute_id}/options')->group(function () {
+        Route::controller(AttributeOptionController::class)->prefix('attributes/{attribute_id}/options')->whereNumber(['attribute_id', 'id'])->group(function (): void {
             Route::get('', 'index')->name('admin.catalog.attributes.options.index');
 
             Route::post('create', 'store')->name('admin.catalog.attributes.options.store');

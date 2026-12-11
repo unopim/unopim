@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Nu se poate șterge atributul de sistem',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
             'not-found'         => 'Atributul cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Atributul nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opțiunea de atribut a fost ștearsă cu succes',

@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'Tidak dapat menghapus atribut sistem',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
             'not-found'         => 'Atribut dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Atribut tidak ditemukan. Atribut mungkin telah dihapus, silakan muat ulang halaman.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opsi atribut berhasil dihapus',
