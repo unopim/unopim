@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
 
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
@@ -401,8 +403,12 @@ class DefaultUser extends Command
     {
         $userName = $this->option('name');
 
-        if ($userName && ! preg_match('/^[a-zA-Z0-9\s]+$/', $userName)) {
-            $this->generateWarnings('The name can only accept alphanumeric characters and spaces.');
+        if ($userName && ($error = static::nameError((string) $userName))) {
+            if (! $this->input->isInteractive()) {
+                $this->fail($error);
+            }
+
+            $this->generateWarnings($error);
             $userName = null;
         }
 
@@ -410,11 +416,18 @@ class DefaultUser extends Command
             label: 'Set the Name for User',
             default: $isAdmin ? 'Admin' : 'User',
             required: true,
-            validate: fn (string $value): ?string => match (true) {
-                ! preg_match('/^[a-zA-Z0-9\s]+$/', $value) => 'The name can only accept alphanumeric characters and spaces.',
-                default                                    => null
-            }
+            validate: fn (string $value): ?string => static::nameError($value)
         );
+    }
+
+    /**
+     * Get the first validation error for a user name, or null when it is valid.
+     */
+    public static function nameError(string $name): ?string
+    {
+        $validator = Validator::make(['name' => trim($name)], ['name' => AdminCredentialsRequest::nameRules()]);
+
+        return $validator->fails() ? $validator->errors()->first('name') : null;
     }
 
     /**
