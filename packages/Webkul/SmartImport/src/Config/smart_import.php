@@ -89,7 +89,7 @@ return [
     'guesses' => ['ending', 'media', 'ai'],
 
     'synonyms' => [
-        'sku'               => ['sku code', 'sku number', 'item number', 'item code', 'article number', 'article code', 'product code', 'product number', 'product sku', 'part number', 'stock code', 'reference', 'reference number', 'ref', 'seller sku', 'variant sku', 'artikelnummer', 'artikelnr', 'artikel nummer', 'artikelcode', 'productcode', 'productnummer', 'produktnummer', 'produktcode', 'bestellnummer', 'bestelnummer', 'référence', 'reference produit', 'référence produit', 'code article', 'référence article', 'referencia', 'código', 'codigo', 'código de producto', 'codice', 'codice articolo', 'codice prodotto', 'riferimento', 'referência', 'varenummer', 'indeks', 'kod produktu', 'артикул', '型番', '货号'],
+        'sku'               => ['sku code', 'sku number', 'item number', 'item code', 'article number', 'article code', 'product code', 'product number', 'product sku', 'part number', 'stock code', 'reference', 'reference number', 'ref', 'seller sku', 'variant sku', 'item sku', 'artikelnummer', 'artikelnr', 'artikel nummer', 'artikelcode', 'productcode', 'productnummer', 'produktnummer', 'produktcode', 'bestellnummer', 'bestelnummer', 'référence', 'reference produit', 'référence produit', 'code article', 'référence article', 'referencia', 'código', 'codigo', 'código de producto', 'codice', 'codice articolo', 'codice prodotto', 'riferimento', 'referência', 'varenummer', 'indeks', 'kod produktu', 'артикул', '型番', '货号'],
         'name'              => ['title', 'product title', 'item title', 'product name', 'item name', 'article name', 'bezeichnung', 'artikelbezeichnung', 'produktname', 'produkttitel', 'artikelname', 'productnaam', 'producttitel', 'artikelnaam', 'naam', 'titel', 'nom', 'nom du produit', 'nom produit', 'titre', 'désignation', 'libellé', 'nombre', 'nombre del producto', 'título', 'titulo', 'nome', 'nome prodotto', 'nome do produto', 'titolo', 'nazwa', 'nazwa produktu', 'produktnamn', 'produktnavn', 'название', 'наименование', '商品名', '商品名称'],
         'ean'               => ['ean code', 'ean number', 'ean13', 'ean upc', 'upc', 'upc code', 'gtin', 'gtin13', 'barcode', 'bar code', 'variant barcode', 'strichcode', 'streepjescode', 'code barre', 'code barres', 'código de barras', 'codice a barre', 'kod ean', 'штрихкод'],
         'price'             => ['variant price', 'standard price', 'list price', 'base price', 'sales price', 'selling price', 'unit price', 'retail price', 'regular price', 'preis', 'verkaufspreis', 'vk preis', 'prijs', 'verkoopprijs', 'prix', 'prix de vente', 'prix ttc', 'precio', 'precio de venta', 'prezzo', 'prezzo di vendita', 'preço', 'preço de venda', 'cena', 'pris', 'цена', '価格', '价格'],
@@ -97,13 +97,16 @@ return [
         'color'             => ['colour', 'color name', 'colour name', 'farbe', 'kleur', 'couleur', 'colore', 'cor', 'kolor', 'färg', 'farge', 'цвет'],
         'size'              => ['size name', 'größe', 'groesse', 'grösse', 'maat', 'taille', 'talla', 'taglia', 'tamanho', 'rozmiar', 'storlek', 'størrelse', 'размер'],
         'brand'             => ['brand name', 'vendor', 'manufacturer', 'make', 'marke', 'hersteller', 'merk', 'merknaam', 'fabrikant', 'marque', 'fabricant', 'marca', 'fabricante', 'produttore', 'marka', 'producent', 'varumärke', 'бренд'],
-        'weight'            => ['gewicht', 'poids', 'peso', 'waga', 'vikt', 'вес'],
+        'weight'            => ['weight kg', 'gewicht kg', 'gewicht', 'poids', 'peso', 'waga', 'vikt', 'вес'],
         'description'       => ['body html', 'long description', 'full description', 'product description', 'item description', 'beschreibung', 'langbeschreibung', 'produktbeschreibung', 'omschrijving', 'lange omschrijving', 'productomschrijving', 'description longue', 'description produit', 'descripción', 'descripcion', 'descrizione', 'descrição', 'opis', 'beskrivning', 'описание'],
         'short_description' => ['summary', 'excerpt', 'short desc', 'kurzbeschreibung', 'kurztext', 'korte omschrijving', 'description courte', 'résumé', 'descripción corta', 'descrizione breve', 'descrição curta', 'krótki opis'],
         'group'             => ['handle', 'style number', 'style code', 'model number', 'model code', 'item group id', 'variant group id', 'modellnummer', 'modelnummer'],
         'parent'            => ['parent sku', 'parent id', 'parent product', 'parent code'],
         'status'            => ['published', 'active', 'enabled', 'aktiv', 'actief', 'actif', 'activo', 'attivo'],
         'categories'        => ['category', 'category path', 'category list', 'category tree', 'categories path', 'product category', 'kategorie', 'categorie', 'categorieën', 'catégorie', 'catégories', 'categoría', 'categoria', 'kategoria', 'категория'],
+        'meta_title'        => ['seo title', 'meta titel'],
+        'meta_description'  => ['seo description', 'meta beschreibung'],
+        'meta_keywords'     => ['seo keywords', 'meta schlüsselwörter'],
     ],
 
     'name_endings' => [

@@ -1,0 +1,5 @@
+TemplateType=home,Version=2026.1,Settings=attributeRow=3,,,,,,,,,
+Seller SKU,Product Name,Brand Name,Product ID,Product ID Type,Item Type,Standard Price,Quantity,Main Image URL,Other Image URL1,Colour,Manufacturer
+item_sku,item_name,brand_name,external_product_id,external_product_id_type,item_type,standard_price,quantity,main_image_url,other_image_url1,color_name,manufacturer
+GARD-1,Garden Shears,Greenline,4006381333931,EAN,garden-shears,18.50,40,https://cdn.example.test/shears.jpg,https://cdn.example.test/shears-2.jpg,Green,Greenline Tools
+GARD-2,Watering Can 5L,Greenline,4006381333948,EAN,watering-cans,11.20,25,https://cdn.example.test/can.jpg,,Blue,Greenline Tools
