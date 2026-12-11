@@ -16,11 +16,11 @@ class OdsReader extends XlsReader
     protected const string CONTENT = 'content.xml';
 
     /**
-     * Bytes and tags a sheet takes for each cell it may hold, with room for its styles.
+     * Bytes, and tags and attributes together, a sheet takes for each cell it may hold, with room for its styles.
      */
     protected const int BYTES_PER_CELL = 256;
 
-    protected const int TAGS_PER_CELL = 8;
+    protected const int TAGS_PER_CELL = 16;
 
     /**
      * The other parts the library reads whole.

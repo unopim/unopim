@@ -25,7 +25,7 @@ class XmlPart
             return null;
         }
 
-        $xml = simplexml_load_string((string) $zip->getFromName($entry), options: LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xml = simplexml_load_string((string) $zip->getFromName($entry), options: LIBXML_NONET | LIBXML_COMPACT | LIBXML_NOERROR | LIBXML_NOWARNING);
 
         return $xml === false ? null : $xml;
     }
@@ -38,10 +38,9 @@ class XmlPart
      */
     public static function sheets(ZipArchive $zip): ?array
     {
-        $workbook = self::parse($zip, 'xl/workbook.xml');
         $relations = self::parse($zip, 'xl/_rels/workbook.xml.rels');
 
-        if (! $workbook instanceof SimpleXMLElement || ! $relations instanceof SimpleXMLElement) {
+        if (! $relations instanceof SimpleXMLElement) {
             return null;
         }
 
@@ -57,6 +56,14 @@ class XmlPart
             $targets[(string) $relation['Id']] = str_starts_with($target, '/') ? ltrim($target, '/') : "xl/{$target}";
         }
 
+        unset($relations);
+
+        $workbook = self::parse($zip, 'xl/workbook.xml');
+
+        if (! $workbook instanceof SimpleXMLElement) {
+            return null;
+        }
+
         $parts = [];
 
         foreach ($workbook->xpath('//*[local-name()="sheet"]') ?: [] as $sheet) {
@@ -70,8 +77,8 @@ class XmlPart
     }
 
     /**
-     * Whether a part inflates to no more than these bytes and tags. It is read as a stream, so an archive
-     * that understates the size of a part is caught as well.
+     * Whether a part inflates to no more than these bytes, and these tags and attributes together, which size
+     * the tree a parser builds. It is read as a stream, so an archive that understates the size of a part is caught as well.
      */
     public static function fits(ZipArchive $zip, string $entry, int $bytes, int $tags): bool
     {
@@ -88,7 +95,7 @@ class XmlPart
                 $chunk = (string) fread($stream, self::CHUNK);
 
                 $bytes -= strlen($chunk);
-                $tags -= substr_count($chunk, '<');
+                $tags -= substr_count($chunk, '<') + substr_count($chunk, '=');
 
                 if ($bytes < 0 || $tags < 0) {
                     return false;
