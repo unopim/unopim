@@ -9,8 +9,16 @@ use Webkul\Attribute\Rules\AttributeTypes;
 use Webkul\Attribute\Rules\NotSupportedAttributes;
 use Webkul\Attribute\Rules\SwatchTypes;
 use Webkul\Attribute\Rules\ValidationTypes;
+use Webkul\Attribute\Support\AttributeValidationRules;
 use Webkul\Core\Rules\Code;
 
+/**
+ * Validates the admin attribute create and edit forms.
+ *
+ * Rules a package contributes arrive through {@see AttributeValidationRules},
+ * which the REST attribute endpoints and the attribute importer run as well, so
+ * a field added by a package is validated the same way however it is submitted.
+ */
 class AttributeForm extends FormRequest
 {
     /**
@@ -35,17 +43,17 @@ class AttributeForm extends FormRequest
         if ($id) {
             $storedType = AttributeProxy::modelClass()::query()->whereKey($id)->value('type');
 
-            return [
+            return AttributeValidationRules::extend([
                 'code'        => ['required', Rule::unique('attributes', 'code')->ignore($id), new Code],
                 'type'        => ['required'],
                 'swatch_type' => in_array($storedType, ['select', 'multiselect'], true)
                     ? ['nullable', new SwatchTypes]
                     : ['prohibited'],
                 'validation'  => $validation,
-            ];
+            ], $this->all(), (int) $id);
         }
 
-        return [
+        return AttributeValidationRules::extend([
             'code'        => ['required', 'unique:attributes,code', new Code, new NotSupportedAttributes],
             'type'        => ['required', new AttributeTypes],
             'swatch_type' => [
@@ -54,6 +62,6 @@ class AttributeForm extends FormRequest
                 new SwatchTypes,
             ],
             'validation'  => $validation,
-        ];
+        ], $this->all());
     }
 }

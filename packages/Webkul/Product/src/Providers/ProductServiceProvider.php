@@ -45,6 +45,7 @@ use Webkul\Product\Filter\ElasticSearch\Property\StatusFilter as ElasticSearchSt
 use Webkul\Product\Filter\ElasticSearch\Property\TypeFilter as ElasticSearchTypeFilter;
 use Webkul\Product\Filter\ElasticSearch\TextFilter as ElasticSearchTextFilter;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Observers\NonFillableValuesObserver;
 use Webkul\Product\Observers\ProductObserver;
 use Webkul\Product\ProductImage;
 use Webkul\Product\ProductVideo;
@@ -74,6 +75,8 @@ class ProductServiceProvider extends ServiceProvider
         $this->app->register(EventServiceProvider::class);
 
         ProductProxy::observe(ProductObserver::class);
+
+        ProductProxy::observe(NonFillableValuesObserver::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

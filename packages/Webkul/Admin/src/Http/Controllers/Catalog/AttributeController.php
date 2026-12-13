@@ -14,6 +14,7 @@ use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Support\AttributeDeletionGuard;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -161,6 +162,12 @@ class AttributeController extends Controller
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        $objection = AttributeDeletionGuard::reason($attribute);
+
+        if ($objection !== null) {
+            return new JsonResponse(['message' => $objection], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
         try {
             Event::dispatch('catalog.attribute.delete.before', $id);
 
@@ -217,7 +224,7 @@ class AttributeController extends Controller
                     continue;
                 }
 
-                if ($superAttributeIds->has($index)) {
+                if ($superAttributeIds->has($index) || AttributeDeletionGuard::reason($attribute) !== null) {
                     $inUse++;
 
                     continue;
