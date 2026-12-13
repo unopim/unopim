@@ -1,5 +1,7 @@
 <?php
 
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Row;
 use Webkul\DataTransfer\Jobs\Export\File\FlatItemBuffer;
 
 function bufferProp(object $buffer, string $property, mixed $value): void
@@ -19,9 +21,9 @@ function recordingWriter(): object
     {
         public array $rows = [];
 
-        public function addRow($row): void
+        public function addRow(Row $row): void
         {
-            $this->rows[] = array_map(fn ($cell) => $cell->getValue(), $row->getCells());
+            $this->rows[] = array_map(fn (Cell $cell): mixed => $cell->getValue(), $row->cells);
         }
     };
 }
