@@ -27,6 +27,7 @@ use Webkul\SmartImport\Recipe\Recipe;
 use Webkul\SmartImport\Recipe\RecipeEngine;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 use Webkul\SmartImport\Recipe\SourceRow;
+use Webkul\SmartImport\Repositories\SmartImportRowRepository;
 
 /**
  * Converts a file into staged rows and decides which of them may be imported.
@@ -85,6 +86,7 @@ class RunChecker
         protected Catalog $catalog,
         protected Gtin $gtin,
         protected SkuImages $images,
+        protected SmartImportRowRepository $rows,
     ) {}
 
     /**
@@ -202,7 +204,7 @@ class RunChecker
                 $run,
                 $recipe,
                 $this->catalog->products([...$rows->pluck('sku'), ...$parentSkus]),
-                $run->rows()->whereIn('sku', $parentSkus->values())->get()->keyBy('sku')->all(),
+                $this->rows->firstBySku($run->id, $parentSkus)->all(),
             )) !== false;
         });
     }

@@ -10,6 +10,7 @@ use Webkul\DataGrid\DataGrid;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Repositories\SmartImportRowRepository;
 use Webkul\SmartImport\Services\RunPresenter;
 
 class RowDataGrid extends DataGrid
@@ -48,7 +49,10 @@ class RowDataGrid extends DataGrid
      */
     protected array $optionLabels = [];
 
-    public function __construct(protected RunPresenter $presenter) {}
+    public function __construct(
+        protected RunPresenter $presenter,
+        protected SmartImportRowRepository $rowRepository,
+    ) {}
 
     public function setRun(SmartImportRun $run): self
     {
@@ -74,7 +78,7 @@ class RowDataGrid extends DataGrid
         $page = parent::processRequestedPagination($requestedPagination);
 
         $this->rows = $this->run->rows()->whereKey($page->pluck('id'))->get()->keyBy('id');
-        $this->parents = $this->run->rows()->whereIn('sku', $this->rows->pluck('parent_sku')->filter()->unique()->values())->get()->keyBy('sku');
+        $this->parents = $this->rowRepository->firstBySku($this->run->id, $this->rows->pluck('parent_sku'));
         $this->optionLabels = $this->presenter->optionLabels($this->run, $this->rows->concat($this->parents));
 
         return $page;
