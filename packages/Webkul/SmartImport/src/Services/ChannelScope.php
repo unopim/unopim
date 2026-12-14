@@ -24,6 +24,9 @@ class ChannelScope
         protected Catalog $catalog,
     ) {}
 
+    /**
+     * Whether the signed-in admin may add locales and currencies to a channel.
+     */
     public static function isAllowed(): bool
     {
         return bouncer()->hasPermission('settings.channels.edit');

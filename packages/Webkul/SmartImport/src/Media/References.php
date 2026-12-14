@@ -33,6 +33,9 @@ class References
         return array_values(array_unique(array_filter($found, fn (string $entry): bool => $entry !== '')));
     }
 
+    /**
+     * Whether the reference is a web address.
+     */
     public static function isLink(string $reference): bool
     {
         return preg_match('~^(https?:)?//~i', $reference) === 1;

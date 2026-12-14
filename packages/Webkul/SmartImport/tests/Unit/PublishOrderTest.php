@@ -12,7 +12,7 @@ function smartImportImportingRun(int $adminId, array $skus, int $startedMinutesA
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku\n".implode("\n", $skus)."\n");
 
-    $run = SmartImportRun::query()->create([
+    $run = SmartImportRun::query()->forceCreate([
         'admin_id'        => $adminId,
         'file_name'       => 'products.csv',
         'file_path'       => $path,

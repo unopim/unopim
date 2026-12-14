@@ -1,6 +1,5 @@
 @php
-    $iconButton = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:text-gray-300';
-    $textButton = 'flex h-8 shrink-0 items-center gap-1 rounded-md border border-gray-200 bg-white px-2 text-sm font-semibold text-gray-600 transition-all hover:border-primary-400 hover:text-primary-600 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300';
+    $iconButton = 'secondary-button h-10 w-10 shrink-0 justify-center p-0';
 @endphp
 
 <x-admin::form
@@ -306,7 +305,7 @@
         <div class="flex items-center gap-1">
             <button
                 type="button"
-                class="{{ $textButton }}"
+                class="secondary-button shrink-0 text-sm"
                 title="@lang('smart-import::app.mapping.new-all')"
                 aria-label="@lang('smart-import::app.mapping.new-all')"
                 v-if="remaining"
@@ -319,7 +318,7 @@
 
             <button
                 type="button"
-                class="{{ $textButton }}"
+                class="secondary-button shrink-0 text-sm"
                 title="@lang('smart-import::app.mapping.undo-all')"
                 aria-label="@lang('smart-import::app.mapping.undo-all')"
                 v-if="count"
@@ -386,7 +385,7 @@
                 <div class="flex shrink-0 items-center gap-2">
                     <button
                         type="button"
-                        class="{{ $textButton }}"
+                        class="secondary-button shrink-0 text-sm"
                         title="@lang('smart-import::app.mapping.new-constant')"
                         aria-label="@lang('smart-import::app.mapping.new-constant')"
                         v-if="canCreate"

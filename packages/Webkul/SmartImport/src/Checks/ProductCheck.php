@@ -13,6 +13,9 @@ class ProductCheck implements RowCheck
 {
     public function __construct(protected Catalog $catalog) {}
 
+    /**
+     * Report problems of a chunk of rows on the context.
+     */
     public function check(CheckContext $context, Collection $rows): void
     {
         $canCreate = bouncer()->hasPermission('catalog.products.create');

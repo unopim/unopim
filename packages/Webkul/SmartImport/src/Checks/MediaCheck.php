@@ -18,6 +18,9 @@ class MediaCheck implements RowCheck
         protected MediaLibrary $library,
     ) {}
 
+    /**
+     * Report problems of a chunk of rows on the context.
+     */
     public function check(CheckContext $context, Collection $rows): void
     {
         $attributes = $this->catalog->mediaAttributes();

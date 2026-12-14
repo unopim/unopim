@@ -44,16 +44,25 @@ class XlsxReader implements TableReader
         protected CellFormats $formats,
     ) {}
 
+    /**
+     * Close the workbook.
+     */
     public function __destruct()
     {
         $this->reader?->close();
     }
 
+    /**
+     * Whether this reader handles the given file extension.
+     */
     public static function supports(string $extension): bool
     {
         return $extension === 'xlsx';
     }
 
+    /**
+     * Open the file at the given absolute path.
+     */
     public function open(string $path): static
     {
         throw_unless(is_file($path), UnreadableFileException::corrupt());
@@ -96,6 +105,9 @@ class XlsxReader implements TableReader
         });
     }
 
+    /**
+     * Names of the tables the file holds, in file order.
+     */
     public function sheets(): array
     {
         $names = [];

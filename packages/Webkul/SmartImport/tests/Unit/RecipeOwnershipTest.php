@@ -17,7 +17,7 @@ beforeEach(function (): void {
     $this->owner = $this->createAdminWithPermissions(permissions: ['dashboard']);
     $this->other = $this->createAdminWithPermissions(permissions: ['dashboard']);
 
-    SmartImportRecipe::query()->create([
+    SmartImportRecipe::query()->forceCreate([
         'name'        => 'erp',
         'fingerprint' => $this->table->fingerprint(),
         'admin_id'    => $this->owner->id,
@@ -36,7 +36,7 @@ it('offers a saved mapping only to the admin who saved it', function (string $so
 })->with([SavedRecipeSource::class, SimilarRecipeSource::class]);
 
 it('keeps the mapping of another admin\'s import apart from the one saved before', function (): void {
-    $run = SmartImportRun::query()->create([
+    $run = SmartImportRun::query()->forceCreate([
         'admin_id'    => $this->other->id,
         'file_name'   => 'erp.csv',
         'fingerprint' => $this->table->fingerprint(),

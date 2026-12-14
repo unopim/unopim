@@ -147,6 +147,9 @@ class LineBuilder
         ), 'to')));
     }
 
+    /**
+     * Attribute code of an importer column, without its scope.
+     */
     public function attributeOf(string $column): string
     {
         return explode(' (', $column, 2)[0];

@@ -19,7 +19,7 @@ function smartImportAnalysed(int $adminId, string $csv): SmartImportRun
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', $csv);
 
-    $run = SmartImportRun::query()->create(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
+    $run = SmartImportRun::query()->forceCreate(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
 
     app(RunAnalyser::class)->analyse($run);
 
@@ -28,7 +28,7 @@ function smartImportAnalysed(int $adminId, string $csv): SmartImportRun
 
 function smartImportSupplierRecipe(int $adminId, array $defaults): void
 {
-    SmartImportRecipe::query()->create([
+    SmartImportRecipe::query()->forceCreate([
         'name'        => 'supplier',
         'fingerprint' => sha1(uniqid()),
         'admin_id'    => $adminId,

@@ -100,7 +100,7 @@
             <x-admin::list.empty-state
                 icon="icon-information"
                 :title="$run->state->label()"
-                :description="$run->error"
+                :description="$run->errorMessage()"
                 class="bg-white dark:bg-cherry-900"
                 v-pre
             />

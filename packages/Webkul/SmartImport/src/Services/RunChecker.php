@@ -306,7 +306,7 @@ class RunChecker
             'sku'        => $sku,
             'sku_key'    => SmartImportRow::skuKey($sku),
             'parent_sku' => $this->key($row->value('parent')),
-            'group_key'  => $this->key($row->value('group')),
+            'group_key'  => SmartImportRow::skuKey($this->key($row->value('group'))),
             'gtin'       => $gtin ? mb_substr($this->gtin->comparable($gtin['value']), 0, 20) : null,
             'type'       => $hasChildren ? ProductType::Configurable->value : $this->type($row),
             'scope'      => mb_substr($row->value('channel').'|'.$row->value('locale'), 0, 100),

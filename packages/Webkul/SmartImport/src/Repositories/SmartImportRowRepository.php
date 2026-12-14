@@ -9,6 +9,9 @@ use Webkul\SmartImport\Contracts\SmartImportRow;
 
 class SmartImportRowRepository extends Repository
 {
+    /**
+     * Specify model class name.
+     */
     public function model(): string
     {
         return SmartImportRow::class;

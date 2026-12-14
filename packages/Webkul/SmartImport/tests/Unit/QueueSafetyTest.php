@@ -11,6 +11,7 @@ use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Checks\SkuCheck;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Jobs\AnalyseRun;
 use Webkul\SmartImport\Jobs\CheckRun;
 use Webkul\SmartImport\Jobs\FetchMedia;
@@ -25,7 +26,7 @@ use Webkul\SmartImport\Services\RunChecker;
 
 function smartImportSafetyRun(RunState $state): SmartImportRun
 {
-    return SmartImportRun::query()->create([
+    return SmartImportRun::query()->forceCreate([
         'admin_id'        => auth()->guard('admin')->id(),
         'file_name'       => 'products.csv',
         'state'           => $state,
@@ -359,4 +360,24 @@ it('makes the categories the user asked for from the last check before it stages
     (new CheckRun($run, creators: [CategoryCreator::class]))->handle();
 
     expect($run->fresh()->state)->toBe(RunState::Ready);
+});
+
+it('keeps why a run failed as a key, so each admin reads it in their own language', function (): void {
+    $run = smartImportSafetyRun(RunState::Analysing);
+
+    (new AnalyseRun($run))->failed(UnreadableFileException::noTable());
+
+    $failed = $run->fresh();
+
+    expect(json_decode($failed->error, true))->toBe(['key' => 'smart-import::app.errors.no-table', 'replace' => []])
+        ->and($failed->errorMessage())->toBe(trans('smart-import::app.errors.no-table', [], 'en_US'));
+
+    app()->setLocale('fr_FR');
+
+    expect($failed->errorMessage())->toBe(trans('smart-import::app.errors.no-table', [], 'fr_FR'))
+        ->and($failed->errorMessage())->not->toBe(trans('smart-import::app.errors.no-table', [], 'en_US'));
+
+    $failed->error = 'Saved as plain text.';
+
+    expect($failed->errorMessage())->toBe('Saved as plain text.');
 });

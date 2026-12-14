@@ -16,7 +16,6 @@ use Webkul\User\Models\AdminProxy;
 
 #[Fillable([
     'recipe_id',
-    'admin_id',
     'feed',
     'feed_version',
     'job_track_id',
@@ -81,6 +80,28 @@ class SmartImportRun extends Model implements SmartImportRunContract
     public function isEditable(): bool
     {
         return $this->state->isEditable() && $this->file_path !== null && $this->definition !== null && $this->analysis !== null;
+    }
+
+    /**
+     * Why a run failed, kept as a translation key so it shows in the language of whoever reads it.
+     *
+     * @param  array<string, mixed>  $replace
+     */
+    public static function failure(string $key, array $replace = []): string
+    {
+        return json_encode(['key' => $key, 'replace' => $replace], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Why the run failed, in the current locale; an error saved as plain text is shown as it is.
+     */
+    public function errorMessage(): ?string
+    {
+        $error = json_decode((string) $this->error, true);
+
+        return is_array($error) && is_string($error['key'] ?? null)
+            ? trans($error['key'], (array) ($error['replace'] ?? []))
+            : $this->error;
     }
 
     protected function casts(): array

@@ -69,6 +69,9 @@ class MediaLibrary
         return $path;
     }
 
+    /**
+     * Keep the list of the run's files with the run.
+     */
     public function save(SmartImportRun $run): void
     {
         if ($run->media_path !== null && isset($this->files[$run->id])) {

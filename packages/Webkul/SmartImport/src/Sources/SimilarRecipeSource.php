@@ -18,6 +18,9 @@ class SimilarRecipeSource implements RecipeSource
 
     public function __construct(protected NameSource $names) {}
 
+    /**
+     * Propose a recipe definition for a file, or null to leave it to the next source.
+     */
     public function propose(DetectedTable $table, array $profiles): ?array
     {
         $columns = array_map(fn (ColumnProfile $profile): string => $profile->column, $profiles);

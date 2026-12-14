@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\SmartImport\Contracts\SmartImportRecipe as SmartImportRecipeContract;
 
-#[Fillable(['name', 'fingerprint', 'definition', 'job_instances_id', 'admin_id'])]
+#[Fillable(['name', 'fingerprint', 'definition', 'job_instances_id'])]
 #[Table(name: 'smart_import_recipes')]
 class SmartImportRecipe extends Model implements SmartImportRecipeContract
 {

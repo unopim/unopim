@@ -38,7 +38,7 @@ function aiUploadedRun(?int $adminId, string $csv): SmartImportRun
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', $csv);
 
-    return SmartImportRun::query()->create(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
+    return SmartImportRun::query()->forceCreate(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
 }
 
 function aiRun(int $adminId, string $csv): SmartImportRun
@@ -224,7 +224,7 @@ it('never asks about or maps a column the user skipped', function (): void {
 it('asks nothing for a file matched by a saved mapping', function (): void {
     MagicAI::shouldReceive('useDefault')->never();
 
-    SmartImportRecipe::query()->create([
+    SmartImportRecipe::query()->forceCreate([
         'name'        => 'erp',
         'fingerprint' => (new DetectedTable('csv', 1, ['SKU', 'Teile-Bez.']))->fingerprint(),
         'admin_id'    => $this->owner->id,

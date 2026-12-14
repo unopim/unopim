@@ -59,7 +59,7 @@ class PublishRun extends RunJob
         $this->run->update(['totals' => $checker->totals($this->run)]);
 
         if (! bouncer()->hasPermission('data_transfer.smart_imports.execute')) {
-            $this->run->update(['state' => RunState::Failed, 'error' => trans('smart-import::app.errors.nothing-to-import')]);
+            $this->run->update(['state' => RunState::Failed, 'error' => SmartImportRun::failure('smart-import::app.errors.nothing-to-import')]);
 
             return;
         }

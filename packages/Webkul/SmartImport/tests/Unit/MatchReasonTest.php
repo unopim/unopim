@@ -19,7 +19,7 @@ function matchReasonRun(int $adminId, string $csv): SmartImportRun
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', $csv);
 
-    $run = SmartImportRun::query()->create(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
+    $run = SmartImportRun::query()->forceCreate(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
 
     app(RunAnalyser::class)->analyse($run);
 
@@ -42,7 +42,7 @@ it('stores match reasons on the run', function (): void {
 });
 
 it('marks every column of a saved mapping as saved', function (): void {
-    SmartImportRecipe::query()->create([
+    SmartImportRecipe::query()->forceCreate([
         'name'        => 'erp',
         'fingerprint' => (new DetectedTable('', 1, ['Code', 'Label']))->fingerprint(),
         'admin_id'    => $this->owner->id,
@@ -56,7 +56,7 @@ it('marks every column of a saved mapping as saved', function (): void {
 });
 
 it('keeps name reasons for columns a similar mapping never saw', function (): void {
-    SmartImportRecipe::query()->create([
+    SmartImportRecipe::query()->forceCreate([
         'name'        => 'erp',
         'fingerprint' => 'other-file',
         'admin_id'    => $this->owner->id,

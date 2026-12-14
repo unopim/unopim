@@ -48,11 +48,12 @@ class CategoryCreator implements CatalogCreator
         }
 
         $this->known = [];
-        $root = $this->rootOf((string) $run->definition['defaults']['channel']);
+        $channel = (string) $run->definition['defaults']['channel'];
+        $root = $this->catalog->categoryRoot($channel);
         $made = 0;
 
         foreach (array_slice($paths, 0, self::MAX_PATHS) as $path) {
-            $made += $this->path($path, $root, $run->definition['defaults']['locale']);
+            $made += $this->path($path, $root, $channel, $run->definition['defaults']['locale']);
         }
 
         $this->catalog->forgetCategories();
@@ -62,8 +63,9 @@ class CategoryCreator implements CatalogCreator
 
     /**
      * Walk the path from its top, making each level that does not exist under the one above it.
+     * Only categories of the channel's tree are reused, so a path is never built onto another tree.
      */
-    protected function path(string $path, ?int $root, string $locale): int
+    protected function path(string $path, ?int $root, string $channel, string $locale): int
     {
         $names = array_values(array_filter(array_map(trim(...), preg_split('/\s*(?:>|›|»|\/)\s*/u', $path) ?: []), fn (string $name): bool => $name !== ''));
         $parent = $root;
@@ -75,7 +77,9 @@ class CategoryCreator implements CatalogCreator
             $key = mb_strtolower(implode('>', $walked));
 
             if (! isset($this->known[$key])) {
-                $code = $this->catalog->categoryCode(implode(' > ', $walked));
+                $code = $root === null
+                    ? $this->catalog->categoryCode(implode(' > ', $walked))
+                    : $this->catalog->channelCategoryCode(implode(' > ', $walked), $channel);
                 $id = $code !== null ? DB::table('categories')->where('code', $code)->value('id') : null;
 
                 if ($id === null) {
@@ -119,12 +123,5 @@ class CategoryCreator implements CatalogCreator
         }
 
         return $code;
-    }
-
-    protected function rootOf(string $channel): ?int
-    {
-        $id = DB::table('channels')->where('code', $channel)->value('root_category_id');
-
-        return $id === null ? null : (int) $id;
     }
 }

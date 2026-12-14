@@ -1,7 +1,6 @@
 const { test, expect } = require('../../utils/fixtures');
 const { generateUid } = require('../../utils/helpers');
-
-const LIST = '/admin/data-transfer/smart-imports';
+const { SMART_IMPORT_LIST, uploadSmartImport, waitForSmartImportText } = require('../../utils/smart-import-helpers');
 
 /**
  * A product file with the columns the demo catalog requires and a price for each of its currencies.
@@ -17,36 +16,21 @@ function productFile(uid, batch = 'a') {
   return { name: `smart-import-${uid}-${batch}.csv`, mimeType: 'text/csv', buffer: Buffer.from([header, ...rows].join('\n') + '\n') };
 }
 
-async function upload(page, file) {
-  await page.goto(LIST);
-  await page.getByRole('button', { name: 'Upload file' }).click();
-  await page.locator('input[type="file"]').setInputFiles(file);
-  await page.getByRole('button', { name: 'Upload', exact: true }).click();
-  await page.waitForURL(/\/admin\/data-transfer\/smart-imports\/\d+/, { timeout: 30000 });
-}
-
-async function waitForText(page, text, timeout = 90000) {
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout, intervals: [1000, 2000, 3000] });
-}
-
 test.describe('Smart Import', () => {
   test('imports a product file from upload to catalog, then reuses its mapping', async ({ adminPage }) => {
     const uid = generateUid();
 
-    await upload(adminPage, productFile(uid));
-    await waitForText(adminPage, 'Match your columns');
+    await uploadSmartImport(adminPage, productFile(uid));
+    await waitForSmartImportText(adminPage, 'Match your columns');
 
     await expect(adminPage.getByText('Pack Size').first()).toBeVisible();
     await adminPage.getByRole('button', { name: 'Check products', exact: true }).click();
 
-    await waitForText(adminPage, 'Import 2 products');
+    await waitForSmartImportText(adminPage, 'Import 2 products');
     await adminPage.getByRole('button', { name: 'Import 2 products' }).click();
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
 
-    await waitForText(adminPage, 'Completed', 180000);
+    await waitForSmartImportText(adminPage, 'Completed', 180000);
 
     await adminPage.goto('/admin/catalog/products');
     await adminPage.getByRole('textbox', { name: 'Search', exact: true }).fill(`SI-${uid}`);
@@ -54,16 +38,16 @@ test.describe('Smart Import', () => {
     await expect(adminPage.getByText(`SI-${uid}-a1`)).toBeVisible({ timeout: 20000 });
     await expect(adminPage.getByText(`SI-${uid}-a2`)).toBeVisible();
 
-    await upload(adminPage, productFile(uid, 'b'));
-    await waitForText(adminPage, 'Import 2 products');
+    await uploadSmartImport(adminPage, productFile(uid, 'b'));
+    await waitForSmartImportText(adminPage, 'Import 2 products');
     await expect(adminPage.getByText('Ready to import').first()).toBeVisible();
   });
 
   test('keeps + All and Reset available together on the columns screen', async ({ adminPage }) => {
     const uid = generateUid();
 
-    await upload(adminPage, productFile(uid));
-    await waitForText(adminPage, 'Match your columns');
+    await uploadSmartImport(adminPage, productFile(uid));
+    await waitForSmartImportText(adminPage, 'Match your columns');
 
     const all = adminPage.getByRole('button', { name: 'New attribute for every empty column' });
 
@@ -82,8 +66,8 @@ test.describe('Smart Import', () => {
   test('creates attributes for the columns holding one value from their own + All', async ({ adminPage }) => {
     const uid = generateUid();
 
-    await upload(adminPage, productFile(uid));
-    await waitForText(adminPage, 'Match your columns');
+    await uploadSmartImport(adminPage, productFile(uid));
+    await waitForSmartImportText(adminPage, 'Match your columns');
 
     await adminPage.getByRole('button', { name: 'New attribute for every empty column' }).click();
 
@@ -95,13 +79,53 @@ test.describe('Smart Import', () => {
     await expect(adminPage.getByText('New attributes on save: 2')).toBeVisible();
   });
 
+  test('creates the missing categories a file names from the problems tab, then gets its rows ready', async ({ adminPage }) => {
+    const uid = generateUid();
+    const path = `Zq${uid} Garden > Zq${uid} Tools`;
+    const header = `SKU,Name,Short Description,Description,Price (USD),Price (EUR),Categories,Batch ${uid}`;
+    const rows = [
+      `SI-${uid}-c1,Rake ${uid},Rake,A garden rake,9.90,9.10,${path},c`,
+      `SI-${uid}-c2,Hoe ${uid},Hoe,A garden hoe,12.50,11.40,${path},c`,
+    ];
+
+    await uploadSmartImport(adminPage, { name: `smart-import-${uid}-c.csv`, mimeType: 'text/csv', buffer: Buffer.from([header, ...rows].join('\n') + '\n') });
+    await waitForSmartImportText(adminPage, 'Match your columns');
+    await adminPage.getByRole('button', { name: 'Check products', exact: true }).click();
+
+    await waitForSmartImportText(adminPage, `The category does not exist: ${path}`);
+
+    await adminPage.locator('input[type="checkbox"][name="create_categories"]').locator('xpath=..').click();
+    await adminPage.getByRole('button', { name: 'Save changes' }).click();
+
+    await waitForSmartImportText(adminPage, 'Import 2 products');
+    await expect(adminPage.getByText(`The category does not exist: ${path}`)).toHaveCount(0);
+  });
+
+  test('deletes a run from the list', async ({ adminPage }) => {
+    const uid = generateUid();
+    const file = productFile(uid, 'd');
+
+    await uploadSmartImport(adminPage, file);
+    await waitForSmartImportText(adminPage, 'Match your columns');
+
+    await adminPage.goto(SMART_IMPORT_LIST);
+
+    const row = adminPage.locator('div.row.grid').filter({ hasText: file.name }).first();
+
+    await expect(row).toBeVisible({ timeout: 20000 });
+    await row.locator('span.icon-delete').click();
+    await adminPage.getByRole('button', { name: 'Delete', exact: true }).click();
+
+    await expect(adminPage.locator('div.row.grid').filter({ hasText: file.name })).toHaveCount(0, { timeout: 20000 });
+  });
+
   test('refuses a file that is not a spreadsheet', async ({ adminPage }) => {
-    await adminPage.goto(LIST);
+    await adminPage.goto(SMART_IMPORT_LIST);
     await adminPage.getByRole('button', { name: 'Upload file' }).click();
     await adminPage.locator('input[type="file"]').setInputFiles({ name: 'shell.php', mimeType: 'text/plain', buffer: Buffer.from('<?php echo 1;') });
     await adminPage.getByRole('button', { name: 'Upload', exact: true }).click();
 
-    await expect(adminPage).toHaveURL(new RegExp(`${LIST}$`));
+    await expect(adminPage).toHaveURL(new RegExp(`${SMART_IMPORT_LIST}$`));
     await expect(adminPage.locator('.text-red-600, [role="alert"]').first()).toBeVisible();
   });
 });

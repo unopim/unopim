@@ -45,6 +45,9 @@ class ChangeCheck implements RowCheck
         protected LineBuilder $lines,
     ) {}
 
+    /**
+     * Report problems of a chunk of rows on the context.
+     */
     public function check(CheckContext $context, Collection $rows): void
     {
         $mediaTypes = $this->catalog->mediaTypes();

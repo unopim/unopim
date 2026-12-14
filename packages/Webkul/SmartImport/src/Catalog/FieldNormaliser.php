@@ -37,7 +37,7 @@ class FieldNormaliser
 
         foreach ($row->fields as $field) {
             if (in_array($field['to'], Targets::STRUCTURAL, true)) {
-                $fields[] = $field['to'] === 'categories' ? $this->categories($field, $problems) : $field;
+                $fields[] = $field['to'] === 'categories' ? $this->categories($field, $row->value('channel') ?? $recipe->defaults['channel'] ?? null, $problems) : $field;
 
                 continue;
             }
@@ -82,6 +82,9 @@ class FieldNormaliser
         );
     }
 
+    /**
+     * Family code a row goes into: its own, else the import default.
+     */
     public function family(Recipe $recipe, ConvertedRow $row): string
     {
         return $row->value('attribute_family') ?? $recipe->defaults['family'] ?? '';
@@ -183,9 +186,9 @@ class FieldNormaliser
      * @param  list<array<string, mixed>>  $problems
      * @return array<string, mixed>
      */
-    protected function categories(array $field, array &$problems): array
+    protected function categories(array $field, ?string $channel, array &$problems): array
     {
-        $whole = $this->catalog->categoryCode($field['value']);
+        $whole = $this->catalog->categoryCode($field['value'], $channel);
         $codes = [];
         $unknown = 0;
 
@@ -196,7 +199,7 @@ class FieldNormaliser
                 continue;
             }
 
-            $code = $this->catalog->categoryCode($entry);
+            $code = $this->catalog->categoryCode($entry, $channel);
 
             if ($code === null) {
                 if ($unknown++ < self::PROBLEMS) {

@@ -16,6 +16,9 @@ class SavedRecipeSource implements RecipeSource
      */
     public const string NAME = 'saved';
 
+    /**
+     * Propose a recipe definition for a file, or null to leave it to the next source.
+     */
     public function propose(DetectedTable $table, array $profiles): ?array
     {
         $definition = SmartImportRecipeProxy::query()->ownedBySignedIn()->where('fingerprint', $table->fingerprint())->latest('updated_at')->value('definition');

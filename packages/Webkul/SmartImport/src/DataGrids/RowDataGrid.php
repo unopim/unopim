@@ -54,6 +54,9 @@ class RowDataGrid extends DataGrid
         protected SmartImportRowRepository $rowRepository,
     ) {}
 
+    /**
+     * List the rows of this run.
+     */
     public function setRun(SmartImportRun $run): self
     {
         $this->run = $run;
@@ -61,6 +64,9 @@ class RowDataGrid extends DataGrid
         return $this;
     }
 
+    /**
+     * Prepare query builder.
+     */
     public function prepareQueryBuilder(): Builder
     {
         return DB::table('smart_import_rows')
@@ -68,11 +74,17 @@ class RowDataGrid extends DataGrid
             ->where('run_id', $this->run->id);
     }
 
+    /**
+     * Sort as asked, then by id so pages never repeat a row.
+     */
     public function processRequestedSorting(array $requestedSort): Builder
     {
         return parent::processRequestedSorting($requestedSort)->orderBy('id');
     }
 
+    /**
+     * Paginate as asked.
+     */
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {
         $page = parent::processRequestedPagination($requestedPagination);
@@ -84,6 +96,9 @@ class RowDataGrid extends DataGrid
         return $page;
     }
 
+    /**
+     * Add columns.
+     */
     public function prepareColumns(): void
     {
         $this->addColumn([

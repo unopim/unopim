@@ -60,7 +60,7 @@
                     <span v-text="fallbackLabel"></span>
 
                     <span
-                        class="uppercase text-gray-500"
+                        class="uppercase text-gray-500 dark:text-gray-400"
                         v-text="'(' + fallback + ')'"
                     ></span>
                 </li>
@@ -75,7 +75,7 @@
                     <span v-text="option.name ?? option.label"></span>
 
                     <span
-                        class="uppercase text-gray-500"
+                        class="uppercase text-gray-500 dark:text-gray-400"
                         v-text="'(' + option.id + ')'"
                     ></span>
                 </li>

@@ -38,6 +38,9 @@ class RunAnalyser
         protected OperationRegistry $operations,
     ) {}
 
+    /**
+     * Read the file, find its table and propose a mapping for its columns.
+     */
     public function analyse(SmartImportRun $run, ?string $sheet = null): void
     {
         Event::dispatch('smart_import.analyse.before', $run);

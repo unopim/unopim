@@ -53,9 +53,14 @@ class Catalog
     protected array $options = [];
 
     /**
-     * @var array{codes: array<string, string>, paths: array<string, string|null>}|null
+     * @var array{codes: array<string, string>, paths: array<string, string|null>, rooted: array<int, array<string, string|null>>}|null
      */
     protected ?array $categories = null;
+
+    /**
+     * @var array<string, int|null>
+     */
+    protected array $roots = [];
 
     /**
      * @var array<string, VariantStructure|null>
@@ -94,6 +99,9 @@ class Catalog
             ->all();
     }
 
+    /**
+     * Attribute family with this code, loaded once.
+     */
     public function family(string $code): ?AttributeFamily
     {
         if (! array_key_exists($code, $this->families)) {
@@ -234,13 +242,39 @@ class Catalog
 
     /**
      * Code of the category with this code, path or name, or null when none or several match.
+     * A path in the tree of the given channel wins over the same path in another tree; else one match in any tree counts.
      */
-    public function categoryCode(string $value): ?string
+    public function categoryCode(string $value, ?string $channel = null): ?string
     {
         $lookup = $this->categories ??= $this->categoryLookup();
         $key = $this->pathKey($value);
+        $tree = $channel === null ? [] : $lookup['rooted'][$this->categoryRoot($channel)] ?? [];
 
-        return $lookup['codes'][$value] ?? $lookup['paths'][$key] ?? null;
+        return $lookup['codes'][$value] ?? (array_key_exists($key, $tree) ? $tree[$key] : $lookup['paths'][$key] ?? null);
+    }
+
+    /**
+     * Code of the category with this path or name in the tree of the channel only, or null when none or several match.
+     */
+    public function channelCategoryCode(string $value, string $channel): ?string
+    {
+        $lookup = $this->categories ??= $this->categoryLookup();
+
+        return $lookup['rooted'][$this->categoryRoot($channel)][$this->pathKey($value)] ?? null;
+    }
+
+    /**
+     * Id of the root category of the channel's tree.
+     */
+    public function categoryRoot(string $channel): ?int
+    {
+        if (! array_key_exists($channel, $this->roots)) {
+            $root = $this->channelRepository->findOneByField('code', $channel)?->root_category_id;
+
+            $this->roots[$channel] = $root === null ? null : (int) $root;
+        }
+
+        return $this->roots[$channel];
     }
 
     /**
@@ -385,7 +419,7 @@ class Catalog
     }
 
     /**
-     * @return array{codes: array<string, string>, paths: array<string, string|null>}
+     * @return array{codes: array<string, string>, paths: array<string, string|null>, rooted: array<int, array<string, string|null>>}
      */
     protected function categoryLookup(): array
     {
@@ -393,57 +427,41 @@ class Catalog
 
         $codes = [];
         $paths = [];
+        $rooted = [];
 
         foreach ($categories as $category) {
             $codes[$category->code] = $category->code;
-            $names = $this->categoryNames($category);
+            $root = $this->treeRoot($category, $categories);
 
-            foreach ($names as $locale => $name) {
+            foreach ($this->categoryNames($category) as $locale => $name) {
                 foreach ($this->pathEndings($category, $locale, $categories) as $path) {
                     $paths[$path][$category->code] = true;
+                    $rooted[$root][$path][$category->code] = true;
                 }
             }
         }
 
+        $unique = fn (array $found): ?string => count($found) === 1 ? (string) array_key_first($found) : null;
+
         return [
-            'codes' => $codes,
-            'paths' => array_map(fn (array $found): ?string => count($found) === 1 ? (string) array_key_first($found) : null, $paths),
+            'codes'  => $codes,
+            'paths'  => array_map($unique, $paths),
+            'rooted' => array_map(fn (array $tree): array => array_map($unique, $tree), $rooted),
         ];
     }
 
     /**
-     * The category's name alone, then with each ancestor added in front.
+     * Id of the top category above this one.
      *
-     * @return list<string>
+     * @param  Collection<int, object>  $categories
      */
-    protected function pathEndings(object $category, string $locale, Collection $categories): array
+    protected function treeRoot(object $category, Collection $categories): int
     {
-        $endings = [];
-        $path = null;
-
-        for ($depth = 0; $category !== null && $depth < 20; $depth++) {
-            $name = mb_strtolower(trim($this->categoryNames($category)[$locale] ?? $category->code));
-            $path = $path === null ? $name : "{$name}>{$path}";
-            $endings[] = $path;
-            $category = $categories[$category->parent_id] ?? null;
+        for ($depth = 0; isset($categories[$category->parent_id]) && $depth < 20; $depth++) {
+            $category = $categories[$category->parent_id];
         }
 
-        return $endings;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function categoryNames(object $category): array
-    {
-        if (is_string($category->additional_data)) {
-            $category->additional_data = json_decode($category->additional_data, true) ?? [];
-        }
-
-        return array_filter(array_map(
-            fn (mixed $values): ?string => $values['name'] ?? null,
-            $category->additional_data['locale_specific'] ?? [],
-        ));
+        return (int) $category->id;
     }
 
     protected function pathKey(string $value): string

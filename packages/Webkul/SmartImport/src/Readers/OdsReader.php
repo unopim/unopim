@@ -32,6 +32,9 @@ class OdsReader extends XlsReader
      */
     protected const array NAMED = ['named-range', 'named-expression', 'database-range'];
 
+    /**
+     * Whether this reader handles the given file extension.
+     */
     public static function supports(string $extension): bool
     {
         return $extension === 'ods';

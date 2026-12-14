@@ -26,6 +26,9 @@ class AiCompleter implements RecipeCompleter
         protected RunDefaults $defaults,
     ) {}
 
+    /**
+     * Map columns the sources left unmapped, never changing a column they mapped.
+     */
     public function complete(DetectedTable $table, array $profiles, array $definition, array $reasons): array
     {
         $unchanged = ['definition' => $definition, 'reasons' => []];

@@ -70,7 +70,8 @@ class SmartImportServiceProvider extends ServiceProvider
      * Register services.
      *
      * Each registry is merged on its own so a package can add one entry without restating the rest;
-     * a cached configuration holds them merged already.
+     * "without" names the entries to drop from a registry, by key for keyed ones and by value for lists.
+     * A cached configuration holds them merged already.
      */
     public function register(): void
     {
@@ -86,9 +87,28 @@ class SmartImportServiceProvider extends ServiceProvider
         }
 
         $defaults = require __DIR__.'/../Config/smart_import.php';
+        $without = (array) config('smart_import.without', []);
 
         foreach ($defaults as $key => $entries) {
-            config(["smart_import.{$key}" => array_merge($entries, config("smart_import.{$key}", []))]);
+            config(["smart_import.{$key}" => $this->without(array_merge($entries, config("smart_import.{$key}", [])), (array) ($without[$key] ?? []))]);
         }
+    }
+
+    /**
+     * A registry without the given entries.
+     *
+     * @param  array<array-key, mixed>  $entries
+     * @param  array<int, mixed>  $dropped
+     * @return array<array-key, mixed>
+     */
+    protected function without(array $entries, array $dropped): array
+    {
+        if ($dropped === []) {
+            return $entries;
+        }
+
+        return array_is_list($entries)
+            ? array_values(array_filter($entries, fn (mixed $entry): bool => ! in_array($entry, $dropped, true)))
+            : array_diff_key($entries, array_flip(array_filter($dropped, is_string(...))));
     }
 }

@@ -71,8 +71,7 @@ class RunFeed extends Command
                 continue;
             }
 
-            $run = $runs->create([
-                'admin_id'     => $admin->id,
+            $run = $runs->createFor($admin->id, [
                 'feed'         => mb_substr((string) $name, 0, 100),
                 'feed_version' => $latest['version'],
                 'file_name'    => $file['name'],

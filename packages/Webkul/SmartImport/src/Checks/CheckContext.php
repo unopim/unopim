@@ -37,16 +37,25 @@ class CheckContext
         public readonly array $parents,
     ) {}
 
+    /**
+     * Existing product or parent with this SKU, in any letter case.
+     */
     public function product(?string $sku): ?Product
     {
         return $this->products[mb_strtolower((string) $sku)] ?? null;
     }
 
+    /**
+     * Report a problem that leaves the row out of the import.
+     */
     public function hold(SmartImportRow $row, string $code, ?string $column = null, ?string $value = null): void
     {
         $this->report($row, self::HOLD, $code, $column, $value);
     }
 
+    /**
+     * Report a problem the user may accept and import the row anyway.
+     */
     public function warn(SmartImportRow $row, string $code, ?string $column = null, ?string $value = null): void
     {
         $this->report($row, self::WARN, $code, $column, $value);
@@ -70,6 +79,9 @@ class CheckContext
         return $this->problems[$row->id] ?? [];
     }
 
+    /**
+     * Family code of a row: its own, its product's, its parent's, else the import default.
+     */
     public function family(SmartImportRow $row): string
     {
         return $row->value('attribute_family')

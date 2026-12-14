@@ -9,11 +9,17 @@ use Webkul\SmartImport\Contracts\CellTransform;
  */
 class StripLinkTransform implements CellTransform
 {
+    /**
+     * Validation rules for the options this transform accepts.
+     */
     public function rules(): array
     {
         return [];
     }
 
+    /**
+     * Clean a filled cell value.
+     */
     public function apply(string $value, array $options): string
     {
         return (string) preg_replace('/(?<=\S)\s+\(https?:\/\/[^\s()]+\)(?=\s*(?:,|$))/iu', '', $value);

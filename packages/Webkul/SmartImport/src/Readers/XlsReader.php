@@ -34,11 +34,17 @@ class XlsReader implements TableReader
 
     protected ?Spreadsheet $workbook = null;
 
+    /**
+     * Whether this reader handles the given file extension.
+     */
     public static function supports(string $extension): bool
     {
         return $extension === 'xls';
     }
 
+    /**
+     * Open the file at the given absolute path.
+     */
     public function open(string $path): static
     {
         throw_unless(is_file($path), UnreadableFileException::corrupt());
@@ -181,6 +187,9 @@ class XlsReader implements TableReader
         return new Xls;
     }
 
+    /**
+     * Names of the tables the file holds, in file order.
+     */
     public function sheets(): array
     {
         return array_values(array_map(

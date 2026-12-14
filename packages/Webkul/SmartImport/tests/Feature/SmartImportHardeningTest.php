@@ -18,7 +18,7 @@ function hardeningRun(Admin $owner): SmartImportRun
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku,name\nA-1,Shirt\n");
 
-    return SmartImportRun::query()->create([
+    return SmartImportRun::query()->forceCreate([
         'admin_id'   => $owner->id,
         'file_name'  => 'products.csv',
         'file_path'  => $path,

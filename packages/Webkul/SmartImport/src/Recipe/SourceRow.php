@@ -29,6 +29,9 @@ final readonly class SourceRow
         return new self($this->number, $values, $this->problems, $numbers);
     }
 
+    /**
+     * Whether the cell held a number rather than text.
+     */
     public function isNumber(string $column): bool
     {
         return isset($this->numbers[$column]);

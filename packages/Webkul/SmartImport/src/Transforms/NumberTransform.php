@@ -23,11 +23,17 @@ class NumberTransform implements CellTransform
      */
     protected const int PLACES = 6;
 
+    /**
+     * Validation rules for the options this transform accepts.
+     */
     public function rules(): array
     {
         return ['decimal' => ['sometimes', 'in:".",","']];
     }
 
+    /**
+     * Clean a filled cell value.
+     */
     public function apply(string $value, array $options): string
     {
         if (preg_match(self::FRACTION, trim($value), $parts)) {

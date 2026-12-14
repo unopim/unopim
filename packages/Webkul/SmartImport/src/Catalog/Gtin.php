@@ -13,6 +13,9 @@ class Gtin
      */
     protected ?array $codes = null;
 
+    /**
+     * Whether the attribute holds a barcode.
+     */
     public function isGtinAttribute(string $code): bool
     {
         $this->codes ??= array_flip(config('smart_import.gtin_attributes', []));
@@ -20,6 +23,9 @@ class Gtin
         return isset($this->codes[mb_strtolower($code)]);
     }
 
+    /**
+     * Whether the value is a barcode with a correct check digit.
+     */
     public function isValid(string $value): bool
     {
         $valid = true;

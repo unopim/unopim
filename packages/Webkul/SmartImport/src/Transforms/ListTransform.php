@@ -11,6 +11,9 @@ use Webkul\SmartImport\Contracts\CellTransform;
  */
 class ListTransform implements CellTransform
 {
+    /**
+     * Validation rules for the options this transform accepts.
+     */
     public function rules(): array
     {
         return [
@@ -19,6 +22,9 @@ class ListTransform implements CellTransform
         ];
     }
 
+    /**
+     * Clean a filled cell value.
+     */
     public function apply(string $value, array $options): string
     {
         $entries = explode($options['separator'], $value);

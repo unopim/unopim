@@ -7,6 +7,9 @@ use Webkul\SmartImport\Exceptions\CannotTransformException;
 
 class BooleanTransform implements CellTransform
 {
+    /**
+     * Validation rules for the options this transform accepts.
+     */
     public function rules(): array
     {
         return [
@@ -18,6 +21,9 @@ class BooleanTransform implements CellTransform
         ];
     }
 
+    /**
+     * Clean a filled cell value.
+     */
     public function apply(string $value, array $options): string
     {
         $value = mb_strtolower($value);

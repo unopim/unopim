@@ -75,7 +75,7 @@ it('names an unpacked column after its source when the file already has a column
 });
 
 it('matches the columns a remembered mapping never saw by their names', function (): void {
-    SmartImportRecipe::query()->create([
+    SmartImportRecipe::query()->forceCreate([
         'admin_id'    => $this->loginAsAdmin()->id,
         'name'        => 'Supplier feed',
         'fingerprint' => 'other-file',

@@ -10,6 +10,9 @@ use Webkul\SmartImport\Models\SmartImportRowProxy;
 
 class SkuCheck implements RowCheck
 {
+    /**
+     * Report problems of a chunk of rows on the context.
+     */
     public function check(CheckContext $context, Collection $rows): void
     {
         $repeated = SmartImportRowProxy::query()

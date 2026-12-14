@@ -9,6 +9,9 @@ use Webkul\SmartImport\Contracts\RowStep;
  */
 class JoinColumnsStep implements RowStep
 {
+    /**
+     * Validation rules for the options this step accepts.
+     */
     public function rules(): array
     {
         return [
@@ -19,6 +22,9 @@ class JoinColumnsStep implements RowStep
         ];
     }
 
+    /**
+     * Reshape a stream of source rows.
+     */
     public function apply(iterable $rows, array $options): iterable
     {
         foreach ($rows as $row) {

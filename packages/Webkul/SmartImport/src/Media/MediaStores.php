@@ -14,6 +14,9 @@ class MediaStores
      */
     protected ?array $stores = null;
 
+    /**
+     * Store keeping files of this attribute type, or null when none is registered.
+     */
     public function for(string $type): ?MediaStore
     {
         return $this->all()[$type] ?? null;

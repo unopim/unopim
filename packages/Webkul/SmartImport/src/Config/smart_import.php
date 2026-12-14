@@ -200,4 +200,6 @@ return [
         'keep_days'          => 14,
         'slow_minutes'       => 10,
     ],
+
+    'without' => [],
 ];

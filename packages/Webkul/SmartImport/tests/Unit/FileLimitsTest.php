@@ -58,13 +58,17 @@ function smartImportArchive(array $entries, ?string $understate = null, int $sta
 it('refuses an archive entry that states no size for the data it holds', function (): void {
     [$run, $path] = smartImportArchive(['products.csv' => "sku;name\nA1;Shirt\n", 'front.png' => str_repeat('a', 20000)], 'front.png');
 
-    expect(fn () => app(Archive::class)->unpack($run, $path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.unsafe-archive'));
+    expect(function () use ($run, $path): void {
+        app(Archive::class)->unpack($run, $path);
+    })->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.unsafe-archive'));
 });
 
 it('refuses an archive whose entry inflates to another size than it states', function (): void {
     [$run, $path] = smartImportArchive(['products.csv' => "sku;name\nA1;Shirt\n", 'front.png' => str_repeat('a', 20000)], 'front.png', 10);
 
-    expect(fn () => app(Archive::class)->unpack($run, $path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.unsafe-archive'));
+    expect(function () use ($run, $path): void {
+        app(Archive::class)->unpack($run, $path);
+    })->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.unsafe-archive'));
 });
 
 it('still unpacks an archive whose entries are what they state', function (): void {

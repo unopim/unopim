@@ -71,8 +71,7 @@ class SmartImportController extends Controller
     {
         $file = $request->file('file');
 
-        $run = $this->runs->create([
-            'admin_id'  => auth()->guard('admin')->id(),
+        $run = $this->runs->createFor(auth()->guard('admin')->id(), [
             'file_name' => mb_substr($file->getClientOriginalName(), 0, 255),
             'file_path' => $file->storeAs('smart-imports', Str::uuid().'.'.strtolower($file->getClientOriginalExtension()), 'private'),
             'state'     => RunState::Uploaded,

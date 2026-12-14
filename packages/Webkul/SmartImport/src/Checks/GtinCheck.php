@@ -21,6 +21,9 @@ class GtinCheck implements RowCheck
         protected Catalog $catalog,
     ) {}
 
+    /**
+     * Report problems of a chunk of rows on the context.
+     */
     public function check(CheckContext $context, Collection $rows): void
     {
         $repeated = SmartImportRowProxy::query()

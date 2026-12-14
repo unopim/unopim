@@ -19,12 +19,7 @@ class RecipeKeeper
     {
         $name ??= $run->recipe?->fingerprint === $run->fingerprint ? $run->recipe?->name : null;
 
-        $recipe = $this->recipes->updateOrCreate(
-            ['name' => $name ?? pathinfo($run->file_name, PATHINFO_FILENAME), 'fingerprint' => $run->fingerprint, 'admin_id' => $run->admin_id],
-            ['definition' => $run->definition],
-        );
-
-        $recipe->touch();
+        $recipe = $this->recipes->keepFor($run->admin_id, $name ?? pathinfo($run->file_name, PATHINFO_FILENAME), $run->fingerprint, $run->definition ?? []);
 
         $run->update(['recipe_id' => $recipe->id]);
     }

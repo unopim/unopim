@@ -158,9 +158,10 @@ abstract class RunJob implements ShouldQueue
      */
     protected function message(?\Throwable $exception): string
     {
-        return $exception instanceof UnreadableFileException
-            || $exception instanceof InvalidRecipeException
-                ? $exception->getMessage()
-                : trans('smart-import::app.errors.unexpected');
+        return match (true) {
+            $exception instanceof UnreadableFileException => SmartImportRun::failure($exception->key, $exception->replace),
+            $exception instanceof InvalidRecipeException  => $exception->getMessage(),
+            default                                       => SmartImportRun::failure('smart-import::app.errors.unexpected'),
+        };
     }
 }

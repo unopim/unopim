@@ -38,11 +38,17 @@ class CsvReader implements TableReader
 
     protected ?int $recordBytes = null;
 
+    /**
+     * Whether this reader handles the given file extension.
+     */
     public static function supports(string $extension): bool
     {
         return in_array($extension, ['csv', 'txt', 'tsv'], true);
     }
 
+    /**
+     * Open the file at the given absolute path.
+     */
     public function open(string $path): static
     {
         $source = is_file($path) ? fopen($path, 'r') : false;
@@ -60,11 +66,17 @@ class CsvReader implements TableReader
         return $this;
     }
 
+    /**
+     * Names of the tables the file holds, in file order.
+     */
     public function sheets(): array
     {
         return [self::SHEET];
     }
 
+    /**
+     * Stream the rows of a sheet that hold at least one value.
+     */
     public function rows(string $sheet): iterable
     {
         rewind($this->handle);
@@ -89,6 +101,9 @@ class CsvReader implements TableReader
         }
     }
 
+    /**
+     * Close the file.
+     */
     public function __destruct()
     {
         if (is_resource($this->handle)) {

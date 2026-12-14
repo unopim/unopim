@@ -58,7 +58,7 @@ beforeEach(function (): void {
 it('maps a :file export without a template', function (string $file, int $headerRow, array $expected): void {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', file_get_contents(__DIR__.'/../Fixtures/benchmark/'.$file));
 
-    $run = SmartImportRun::query()->create(['admin_id' => $this->owner->id, 'file_name' => $file, 'file_path' => $path, 'state' => RunState::Uploaded]);
+    $run = SmartImportRun::query()->forceCreate(['admin_id' => $this->owner->id, 'file_name' => $file, 'file_path' => $path, 'state' => RunState::Uploaded]);
 
     app(RunAnalyser::class)->analyse($run);
 

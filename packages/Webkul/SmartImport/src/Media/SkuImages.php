@@ -21,6 +21,9 @@ class SkuImages
         protected MediaLibrary $library,
     ) {}
 
+    /**
+     * Give rows the files of the run named after their SKU.
+     */
     public function attach(SmartImportRun $run, Recipe $recipe): void
     {
         $files = $this->library->files($run);

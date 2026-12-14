@@ -5,11 +5,21 @@ namespace Webkul\SmartImport\Exceptions;
 class UnreadableFileException extends \RuntimeException
 {
     /**
+     * The message is kept as a key too, so a run that failed shows it in the language of whoever reads it.
+     *
+     * @param  array<string, mixed>  $replace
+     */
+    public function __construct(public readonly string $key, public readonly array $replace = [])
+    {
+        parent::__construct(trans($key, $replace));
+    }
+
+    /**
      * The file cannot be opened as the type its name claims.
      */
     public static function corrupt(): self
     {
-        return new self(trans('smart-import::app.errors.unreadable-file'));
+        return new self('smart-import::app.errors.unreadable-file');
     }
 
     /**
@@ -17,7 +27,7 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function unsafeArchive(): self
     {
-        return new self(trans('smart-import::app.errors.unsafe-archive'));
+        return new self('smart-import::app.errors.unsafe-archive');
     }
 
     /**
@@ -25,7 +35,7 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function unknownEncoding(): self
     {
-        return new self(trans('smart-import::app.errors.unknown-encoding'));
+        return new self('smart-import::app.errors.unknown-encoding');
     }
 
     /**
@@ -33,7 +43,7 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function unsupported(string $extension): self
     {
-        return new self(trans('smart-import::app.errors.unsupported-file', ['extension' => $extension]));
+        return new self('smart-import::app.errors.unsupported-file', ['extension' => $extension]);
     }
 
     /**
@@ -41,7 +51,7 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function noTable(): self
     {
-        return new self(trans('smart-import::app.errors.no-table'));
+        return new self('smart-import::app.errors.no-table');
     }
 
     /**
@@ -49,7 +59,7 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function tooLarge(string $limit, int $max): self
     {
-        return new self(trans('smart-import::app.errors.too-many-'.$limit, ['max' => $max]));
+        return new self('smart-import::app.errors.too-many-'.$limit, ['max' => $max]);
     }
 
     /**
@@ -57,7 +67,7 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function tooMuchData(): self
     {
-        return new self(trans('smart-import::app.errors.too-much-data'));
+        return new self('smart-import::app.errors.too-much-data');
     }
 
     /**
@@ -65,6 +75,6 @@ class UnreadableFileException extends \RuntimeException
      */
     public static function rowTooLong(): self
     {
-        return new self(trans('smart-import::app.errors.too-long-row'));
+        return new self('smart-import::app.errors.too-long-row');
     }
 }

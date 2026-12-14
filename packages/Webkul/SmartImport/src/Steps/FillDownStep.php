@@ -9,6 +9,9 @@ use Webkul\SmartImport\Contracts\RowStep;
  */
 class FillDownStep implements RowStep
 {
+    /**
+     * Validation rules for the options this step accepts.
+     */
     public function rules(): array
     {
         return [
@@ -17,6 +20,9 @@ class FillDownStep implements RowStep
         ];
     }
 
+    /**
+     * Reshape a stream of source rows.
+     */
     public function apply(iterable $rows, array $options): iterable
     {
         $last = [];

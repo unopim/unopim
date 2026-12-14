@@ -19,6 +19,9 @@ class UniqueCheck implements RowCheck
         protected Gtin $gtin,
     ) {}
 
+    /**
+     * Report problems of a chunk of rows on the context.
+     */
     public function check(CheckContext $context, Collection $rows): void
     {
         foreach ($rows as $row) {

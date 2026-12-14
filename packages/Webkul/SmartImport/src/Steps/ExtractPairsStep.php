@@ -10,6 +10,9 @@ use Webkul\SmartImport\Contracts\RowStep;
  */
 class ExtractPairsStep implements RowStep
 {
+    /**
+     * Validation rules for the options this step accepts.
+     */
     public function rules(): array
     {
         return [
@@ -23,6 +26,9 @@ class ExtractPairsStep implements RowStep
         ];
     }
 
+    /**
+     * Reshape a stream of source rows.
+     */
     public function apply(iterable $rows, array $options): iterable
     {
         foreach ($rows as $row) {

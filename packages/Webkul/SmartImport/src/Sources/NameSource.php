@@ -25,6 +25,9 @@ class NameSource implements RecipeSource
         protected ScopeDetector $scopes,
     ) {}
 
+    /**
+     * Propose a recipe definition for a file, or null to leave it to the next source.
+     */
     public function propose(DetectedTable $table, array $profiles): ?array
     {
         $defaults = $this->defaults->make($this->scopes->detect($profiles), $this->defaults->recent($table->columns));
@@ -269,6 +272,9 @@ class NameSource implements RecipeSource
         return $names;
     }
 
+    /**
+     * A column name reduced to lower-case words, without dates, for comparing names.
+     */
     public static function key(string $name): string
     {
         $words = preg_split('/[^\p{L}\p{N}#№]+/u', mb_strtolower(self::withoutDates($name)), flags: PREG_SPLIT_NO_EMPTY) ?: [];

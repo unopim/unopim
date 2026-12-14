@@ -22,3 +22,14 @@ it('adds an entry a package registers to the defaults without restating them', f
     expect(config('smart_import.checks'))->toHaveKey('extra')
         ->and(count(config('smart_import.checks')))->toBeGreaterThan(1);
 });
+
+it('drops the default entries an install names under without, by key and by value', function (): void {
+    config(['smart_import.extensions' => [], 'smart_import.without' => ['checks' => ['price'], 'extensions' => ['xls', 'ods'], 'readers' => ['xls']]]);
+
+    (new SmartImportServiceProvider(app()))->register();
+
+    expect(config('smart_import.checks'))->not->toHaveKey('price')
+        ->and(config('smart_import.checks'))->toHaveKey('sku')
+        ->and(config('smart_import.extensions'))->toBe(['csv', 'txt', 'tsv', 'xlsx', 'zip'])
+        ->and(config('smart_import.readers'))->not->toHaveKey('xls');
+});

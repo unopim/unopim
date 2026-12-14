@@ -31,6 +31,9 @@ class VariantGrouper
         protected Gtin $gtin,
     ) {}
 
+    /**
+     * Link variants to their parents, building a parent for each group of rows.
+     */
     public function group(SmartImportRun $run, Recipe $recipe): void
     {
         $this->linkChildren($run);
@@ -102,7 +105,7 @@ class VariantGrouper
     }
 
     /**
-     * Rows sharing a group value, such as a handle or style number.
+     * Rows sharing a group value, such as a handle or style number, in any letter case.
      */
     protected function buildGroups(SmartImportRun $run, Recipe $recipe): void
     {
@@ -121,14 +124,14 @@ class VariantGrouper
             ->map(fn (mixed $total): int => (int) $total);
 
         foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
-            $products = $this->catalog->products([...$chunk, ...$chunk->map(fn (string $key): string => "{$key}-parent")]);
-
             $rows = $run->rows()->whereIn('group_key', $chunk->values())->whereNotNull('sku')->whereNull('parent_sku')->orderBy('number')->get()->groupBy('group_key');
-            $inRun = $this->skuKeysInRun($run, $chunk);
+            $names = $chunk->mapWithKeys(fn (string $key): array => [$key => isset($rows[$key]) ? $this->groupName($rows[$key]->first(), $key) : $key]);
+            $products = $this->catalog->products([...$names->values(), ...$names->map(fn (string $name): string => "{$name}-parent")->values()]);
+            $inRun = $this->skuKeysInRun($run, $names->values());
             $parents = [];
 
             foreach ($chunk as $key) {
-                $parent = $this->buildGroup($run, $recipe, (string) $key, $rows[$key] ?? collect(), $products, $inRun);
+                $parent = $this->buildGroup($run, $recipe, $names[$key], $rows[$key] ?? collect(), $products, $inRun);
 
                 if ($parent !== null) {
                     $parents[] = $parent;
@@ -177,12 +180,14 @@ class VariantGrouper
      */
     protected function linkGroup(SmartImportRun $run, string $key): void
     {
-        $product = $this->catalog->products([$key])[mb_strtolower($key)] ?? null;
-        $isTaken = ($product && $product->type !== ProductType::Configurable->value) || $run->rows()->where('sku', $key)->exists();
-        $sku = $isTaken ? "{$key}-parent" : $key;
         $rows = $run->rows()->where('group_key', $key)->whereNotNull('sku')->whereNull('parent_sku');
+        $first = (clone $rows)->orderBy('number')->first();
+        $name = $first ? $this->groupName($first, $key) : $key;
 
-        $number = (int) (clone $rows)->min('number');
+        $product = $this->catalog->products([$name])[mb_strtolower($name)] ?? null;
+        $isTaken = ($product && $product->type !== ProductType::Configurable->value) || $run->rows()->where('sku_key', SmartImportRow::skuKey($name))->exists();
+        $sku = $isTaken ? "{$name}-parent" : $name;
+        $number = (int) $first?->number;
 
         $rows->update(['parent_sku' => $sku]);
 
@@ -206,20 +211,20 @@ class VariantGrouper
      * @param  array<string, true>  $inRun  Lower-case keys of SKUs the run already holds
      * @return array<string, mixed>|null
      */
-    protected function buildGroup(SmartImportRun $run, Recipe $recipe, string $key, Collection $rows, array $products, array $inRun): ?array
+    protected function buildGroup(SmartImportRun $run, Recipe $recipe, string $name, Collection $rows, array $products, array $inRun): ?array
     {
-        $inFile = $rows->firstWhere('sku', $key);
+        $inFile = $rows->first(fn (SmartImportRow $row): bool => $row->sku_key === SmartImportRow::skuKey($name));
 
         if ($inFile && $rows->count() > 1 && $this->lacksAxes($recipe, $inFile)) {
-            $run->rows()->whereIn('id', $rows->where('id', '!=', $inFile->id)->pluck('id'))->update(['parent_sku' => $key]);
+            $run->rows()->whereIn('id', $rows->where('id', '!=', $inFile->id)->pluck('id'))->update(['parent_sku' => $inFile->sku]);
 
             return null;
         }
 
-        $isTaken = ($products[mb_strtolower($key)]->type ?? ProductType::Configurable->value) !== ProductType::Configurable->value
-            || isset($inRun[SmartImportRow::skuKey($key)]);
+        $isTaken = ($products[mb_strtolower($name)]->type ?? ProductType::Configurable->value) !== ProductType::Configurable->value
+            || isset($inRun[SmartImportRow::skuKey($name)]);
 
-        $sku = $isTaken ? "{$key}-parent" : $key;
+        $sku = $isTaken ? "{$name}-parent" : $name;
 
         $shared = $this->sharedFields($recipe, $rows);
         $parent = [...$shared, ...$this->sharedNames($recipe, $rows)];
@@ -244,6 +249,16 @@ class VariantGrouper
             'problems'  => '[]',
             'fields'    => json_encode(array_values($parent), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
         ];
+    }
+
+    /**
+     * The group value as the file writes it, which names the parent; the stored key is lower-case so a group matches in any letter case on every database.
+     */
+    protected function groupName(SmartImportRow $row, string $key): string
+    {
+        $value = trim((string) $row->value('group'));
+
+        return mb_strtolower($value) === $key ? $value : $key;
     }
 
     /**

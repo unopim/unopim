@@ -53,7 +53,7 @@ class FetchMedia extends RunJob
         }
 
         if ($publisher->handOver($this->run, $writing) === null) {
-            $this->run->update(['state' => RunState::Failed, 'error' => trans('smart-import::app.errors.nothing-to-import')]);
+            $this->run->update(['state' => RunState::Failed, 'error' => SmartImportRun::failure('smart-import::app.errors.nothing-to-import')]);
         }
     }
 

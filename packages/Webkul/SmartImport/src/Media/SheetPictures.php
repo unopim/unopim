@@ -21,6 +21,9 @@ class SheetPictures
 
     public function __construct(protected MediaLibrary $library) {}
 
+    /**
+     * Keep the pictures placed on the sheet's rows as files of the run.
+     */
     public function collect(SmartImportRun $run, string $sheet): void
     {
         $this->library->forgetRows($run);

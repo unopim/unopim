@@ -91,7 +91,7 @@ it('replaces source values with option codes', function (): void {
 });
 
 it('refuses recipes with unknown operations or invalid options', function (array $definition): void {
-    expect(fn () => smartImportConvert($definition))->toThrow(InvalidRecipeException::class);
+    expect(fn (): array => smartImportConvert($definition))->toThrow(InvalidRecipeException::class);
 })->with([
     'unknown transform'   => [['targets' => [['from' => 'a', 'to' => 'b', 'transforms' => [['name' => 'eval']]]]]],
     'unknown step'        => [['steps' => [['name' => 'shell']]]],
@@ -125,7 +125,7 @@ it('reads numbers in any notation', function (string $value, array $options, str
 ]);
 
 it('refuses numbers it cannot be sure of', function (string $value, array $options): void {
-    expect(fn () => smartImportTransform('number', $value, $options))->toThrow(CannotTransformException::class);
+    expect(fn (): string => smartImportTransform('number', $value, $options))->toThrow(CannotTransformException::class);
 })->with([
     ['1.234', []],
     ['1,234', []],
@@ -148,7 +148,7 @@ it('reads booleans, dates and lists', function (string $name, string $value, arr
 ]);
 
 it('refuses a date that does not exist', function (): void {
-    expect(fn () => smartImportTransform('date', '31/02/2026', ['format' => 'd/m/Y']))->toThrow(CannotTransformException::class);
+    expect(fn (): string => smartImportTransform('date', '31/02/2026', ['format' => 'd/m/Y']))->toThrow(CannotTransformException::class);
 });
 
 it('fills blank cells from the row above', function (): void {

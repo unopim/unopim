@@ -8,9 +8,22 @@ use Webkul\SmartImport\Enums\RunState;
 
 class SmartImportRunRepository extends Repository
 {
+    /**
+     * Specify model class name.
+     */
     public function model(): string
     {
         return SmartImportRun::class;
+    }
+
+    /**
+     * Create a run owned by the admin; the owner is set here and never mass assigned.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function createFor(?int $adminId, array $attributes): SmartImportRun
+    {
+        return $this->getModel()->newQuery()->forceCreate([...$attributes, 'admin_id' => $adminId]);
     }
 
     /**

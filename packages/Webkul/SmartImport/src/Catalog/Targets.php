@@ -75,6 +75,9 @@ class Targets
         ], $attributes))];
     }
 
+    /**
+     * Whether the target is a structural field or an attribute of the family.
+     */
     public function exists(string $family, string $target): bool
     {
         return in_array($target, self::STRUCTURAL, true) || isset($this->catalog->attributes($family)[$target]);

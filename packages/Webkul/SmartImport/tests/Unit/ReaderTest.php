@@ -168,7 +168,7 @@ it('finds the table behind a cover sheet', function (string $type): void {
 it('refuses files it cannot read', function (string $name, string $content): void {
     file_put_contents($path = $this->directory.'/'.$name, $content);
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class);
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class);
 })->with([
     'not a workbook'    => ['fake.xlsx', 'hello'],
     'not an old one'    => ['fake.xls', 'hello'],
@@ -271,7 +271,7 @@ it('refuses a workbook held in memory whose rows times columns exceed the cell b
 
     $path = ($this->workbook)($type, fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 })->with(['Xls', 'Ods']);
 
 it('measures an OpenDocument sheet before the library inflates it', function (): void {
@@ -284,7 +284,7 @@ it('measures an OpenDocument sheet before the library inflates it', function ():
 
     config(['smart_import.limits.memory_cells' => 500]);
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('refuses a text file wider than the mapping can take', function (): void {
@@ -296,7 +296,7 @@ it('refuses a text file wider than the mapping can take', function (): void {
 it('refuses a row longer than a reader may hold, as an unclosed quote makes', function (string $content): void {
     config(['smart_import.limits.record_kilobytes' => 1]);
 
-    expect(fn () => smartImportTable(($this->csv)($content)))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-long-row'));
+    expect(fn (): array => smartImportTable(($this->csv)($content)))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-long-row'));
 })->with([
     'one line without an end' => ["sku;name\nA1;".str_repeat(';', 5000)."\n"],
     'a quote never closed'    => ["sku;name\nA1;\"Shirt\n".str_repeat("A2;Hat\n", 400)],
@@ -307,7 +307,7 @@ it('stops walking a streamed workbook once it has read its budget of cells', fun
 
     $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']]));
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('counts the empty rows a streamed workbook declares against its budget', function (): void {
@@ -318,7 +318,7 @@ it('counts the empty rows a streamed workbook declares against its budget', func
         $book->getActiveSheet()->setCellValue('A500', 'A2');
     });
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('ends a merged range on its last row and starts the next one below it', function (): void {
@@ -339,7 +339,7 @@ it('refuses a streamed workbook declaring more rows than a workbook can hold', f
         $book->getActiveSheet()->setCellValue('A500', 'A2');
     });
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-many-rows', ['max' => 3]));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-many-rows', ['max' => 3]));
 });
 
 it('refuses a streamed workbook with more merged ranges than a reader may keep', function (): void {
@@ -351,7 +351,7 @@ it('refuses a streamed workbook with more merged ranges than a reader may keep',
         array_map($book->getActiveSheet()->mergeCells(...), ['A2:A3', 'A4:A5', 'A6:A7']);
     });
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('counts the style records of an old workbook before the library keeps an object for each', function (): void {
@@ -365,7 +365,7 @@ it('counts the style records of an old workbook before the library keeps an obje
         }
     });
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('counts the cells of an OpenDocument sheet as the library makes them, whatever the file calls them', function (): void {
@@ -379,7 +379,7 @@ it('counts the cells of an OpenDocument sheet as the library makes them, whateve
     $zip->addFromString('content.xml', str_replace('</table:table>', $rows.'</table:table>', (string) $zip->getFromName('content.xml')));
     $zip->close();
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('measures the part that tells an OpenDocument file apart before the library inflates it', function (): void {
@@ -392,7 +392,7 @@ it('measures the part that tells an OpenDocument file apart before the library i
     $zip->addFromString('META-INF/manifest.xml', str_replace('</manifest:manifest>', str_repeat('<manifest:file-entry/>', 5000).'</manifest:manifest>', (string) $zip->getFromName('META-INF/manifest.xml')));
     $zip->close();
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('counts the attributes of a workbook part against what a parser may build', function (): void {
@@ -405,7 +405,7 @@ it('counts the attributes of a workbook part against what a parser may build', f
     $zip->addFromString('xl/workbook.xml', str_replace('<workbook ', '<workbook '.implode(' ', array_map(fn (int $i): string => "a{$i}=\"\"", range(1, 5000))).' ', (string) $zip->getFromName('xl/workbook.xml')));
     $zip->close();
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class);
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class);
 });
 
 it('charges every element of an OpenDocument sheet to what a parser may build, cell or not', function (): void {
@@ -418,7 +418,7 @@ it('charges every element of an OpenDocument sheet to what a parser may build, c
     $zip->addFromString('content.xml', str_replace('</office:spreadsheet>', str_repeat('<x a=""/>', 5000).'</office:spreadsheet>', (string) $zip->getFromName('content.xml')));
     $zip->close();
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('refuses a workbook listing more sheets than a reader may open', function (string $type): void {
@@ -430,7 +430,7 @@ it('refuses a workbook listing more sheets than a reader may open', function (st
         $book->createSheet()->setTitle('Three');
     });
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 })->with(['Xlsx', 'Xls', 'Ods']);
 
 it('charges every read of a streamed workbook to the one budget of the file', function (): void {
@@ -439,7 +439,7 @@ it('charges every read of a streamed workbook to the one budget of the file', fu
     $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']])));
 
     expect(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(4)
-        ->and(fn () => iterator_to_array($reader->rows('Worksheet'), false))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+        ->and(fn (): array => iterator_to_array($reader->rows('Worksheet'), false))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('reads a streamed workbook again within its budget', function (): void {
@@ -461,7 +461,7 @@ it('refuses a streamed workbook that inflates to more than a reader may go throu
     config(['smart_import.limits.workbook_kilobytes' => 2048]);
 
     expect(filesize($path))->toBeLessThan(100 * 1024)
-        ->and(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+        ->and(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('refuses a streamed workbook whose sheets share one part', function (): void {
@@ -475,7 +475,7 @@ it('refuses a streamed workbook whose sheets share one part', function (): void 
     $zip->addFromString('xl/_rels/workbook.xml.rels', str_replace('worksheets/sheet2.xml', '/xl/worksheets/sheet1.xml', (string) $zip->getFromName('xl/_rels/workbook.xml.rels')));
     $zip->close();
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('still reads a streamed workbook whose archive lists its folders', function (): void {
@@ -497,7 +497,7 @@ it('measures an old workbook by the rows its settings reach, not only by its cel
         $book->getActiveSheet()->getRowDimension(900)->setRowHeight(30);
     });
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('counts the cells an old workbook packs into one record', function (int $code, string $record, int $cells): void {
@@ -529,7 +529,7 @@ it('counts the columns an OpenDocument sheet declares, which the library keeps o
 
     config(['smart_import.limits.memory_cells' => 5000]);
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('measures a workbook once however often its slices open it', function (): void {
@@ -578,7 +578,7 @@ it('refuses a workbook keeping a sheet outside xl/worksheets, where the geometry
     $zip->addFromString('xl/_rels/workbook.xml.rels', str_replace('worksheets/sheet1.xml', $target, (string) $zip->getFromName('xl/_rels/workbook.xml.rels')));
     $zip->close();
 
-    expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class);
+    expect(fn (): array => smartImportTable($path))->toThrow(UnreadableFileException::class);
 })->with([
     'beside the worksheets' => ['xl/custom/s.xml', 'custom/s.xml'],
     'below the worksheets'  => ['xl/worksheets/sub/s.xml', 'worksheets/sub/s.xml'],

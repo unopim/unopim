@@ -27,6 +27,9 @@ class StructureCreator
         protected Catalog $catalog,
     ) {}
 
+    /**
+     * Whether the signed-in admin may add variant structures.
+     */
     public static function isAllowed(): bool
     {
         return bouncer()->hasPermission('catalog.families.variant-structures.create');

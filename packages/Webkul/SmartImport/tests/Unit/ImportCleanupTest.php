@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
+use Webkul\Category\Models\Category;
 use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Targets;
@@ -113,6 +114,35 @@ it('builds each missing level of a category path once', function (): void {
     expect($brand)->not->toBeNull()
         ->and(DB::table('categories')->whereIn('code', ['line_one', 'line_two'])->pluck('parent_id')->unique()->all())->toBe([$brand->id])
         ->and(app(CategoryCreator::class)->create($run))->toBe(0);
+});
+
+it('builds a category path in the tree of the channel even when another tree has its top level', function (): void {
+    $name = fn (string $value): array => ['locale_specific' => ['en_US' => ['name' => $value]]];
+    $root = (int) core()->getDefaultChannel()->root_category_id;
+
+    $otherRoot = Category::factory()->create(['code' => 'zq_other_root', 'parent_id' => null, 'additional_data' => $name('Zq Other')]);
+    $foreign = Category::factory()->create(['code' => 'zq_foreign_shed', 'parent_id' => $otherRoot->id, 'additional_data' => $name('Zq Shed')]);
+
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'export.csv',
+        'state'      => RunState::NeedsReview,
+        'definition' => ['targets' => [], 'defaults' => ['family' => 'default', 'locale' => 'en_US', 'channel' => 'default']],
+    ]);
+
+    $run->rows()->create(['number' => 2, 'sku' => 'A-1', 'status' => 'held', 'fields' => [], 'problems' => [
+        ['code' => 'unknown_category', 'column' => 'categories', 'level' => 'warn', 'value' => 'Zq Shed > Zq Pots'],
+    ]]);
+
+    expect(app(Catalog::class)->categoryCode('Zq Shed', 'default'))->toBe('zq_foreign_shed')
+        ->and(app(CategoryCreator::class)->create($run))->toBe(2);
+
+    $shed = DB::table('categories')->where('code', 'zq_shed')->first();
+
+    expect((int) $shed->parent_id)->toBe($root)
+        ->and((int) DB::table('categories')->where('code', 'zq_pots')->value('parent_id'))->toBe((int) $shed->id)
+        ->and(DB::table('categories')->where('parent_id', $foreign->id)->exists())->toBeFalse()
+        ->and(app(Catalog::class)->categoryCode('Zq Shed', 'default'))->toBe('zq_shed')
+        ->and(app(Catalog::class)->categoryCode('Zq Other > Zq Shed', 'default'))->toBe('zq_foreign_shed');
 });
 
 it('prefers the option labelled like the value over another option with that code', function (): void {

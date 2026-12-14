@@ -187,3 +187,15 @@ it('looks up the skus of every group and variant list once rather than once for 
         ->and($run->rows()->where('generated', true)->orderBy('sku')->pluck('sku')->all())->toBe(array_map(fn (int $group): string => "{$uid}-g{$group}", range(1, 4)))
         ->and($run->rows()->where('parent_sku', "{$uid}-p2")->orderBy('sku')->pluck('sku')->all())->toBe(["{$uid}-p2-a", "{$uid}-p2-b"]);
 });
+
+it('groups rows whose group value differs only in letter case, naming the parent as the file writes it', function (): void {
+    $uid = strtolower(uniqid('zq'));
+    $handle = 'Tee-'.strtoupper($uid);
+
+    $run = smartImportCheckedRun("sku,name,handle\n{$uid}-s,Tee,{$handle}\n{$uid}-m,Tee,".strtolower($handle)."\n{$uid}-l,Tee,".strtoupper($handle)."\n", ['sku' => 'sku', 'name' => 'name', 'handle' => 'group']);
+
+    $parent = $run->rows()->where('generated', true)->sole();
+
+    expect($parent->sku)->toBe($handle)
+        ->and($run->rows()->where('parent_sku', $handle)->orderBy('sku')->pluck('sku')->all())->toBe(["{$uid}-l", "{$uid}-m", "{$uid}-s"]);
+});

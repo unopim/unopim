@@ -31,6 +31,9 @@ final readonly class ColumnProfile
         public array $currencies = [],
     ) {}
 
+    /**
+     * Whether no row fills the column.
+     */
     public function isEmpty(): bool
     {
         return $this->filled === 0;
