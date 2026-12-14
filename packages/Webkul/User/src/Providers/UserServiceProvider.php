@@ -30,7 +30,7 @@ class UserServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+        $this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
 
         $this->registerBouncer();
     }

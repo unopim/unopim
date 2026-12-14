@@ -838,6 +838,7 @@ return [
             'user-define-error'     => '시스템 속성 그룹을 삭제할 수 없습니다.',
             'attribute-group-error' => '그룹이 패밀리에서 사용되고 있습니다.',
             'not-found'             => '"코드":code" 속성 그룹을 찾을 수 없습니다.',
+            'record-not-found'      => '속성 그룹을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +925,23 @@ return [
                 'right-section'          => '구성 섹션',
                 'left-section'           => '일반 섹션',
             ],
-            'category'             => '카테고리',
-            'create-success'       => '카테고리가 성공적으로 생성되었습니다.',
-            'delete-category-root' => '채널과 연결된 루트 카테고리는 삭제할 수 없습니다.',
-            'delete-failed'        => '카테고리 삭제 중 오류가 발생했습니다.',
-            'delete-success'       => '카테고리가 성공적으로 삭제되었습니다.',
-            'update-success'       => '카테고리가 성공적으로 업데이트되었습니다.',
-            'can-not-update'       => '이 루트 카테고리는 채널과 연결되어 있어 부모 카테고리를 가질 수 없습니다.',
-            'invalid-parent'       => '선택한 상위 카테고리가 유효하지 않습니다. 카테고리는 자기 자신의 상위 카테고리이거나 자신의 하위 항목일 수 없습니다.',
-            'unique-validation'    => '이 값은 이미 사용 중입니다.',
-            'not-found'            => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
-            'unknown-fields'       => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
-            'upload-success'       => '카테고리 파일이 성공적으로 업로드되었습니다.',
-            'upload-failure'       => '카테고리 파일을 업로드할 수 없습니다.',
-            'create-failure'       => '카테고리를 만들 수 없습니다.',
-            'update-failure'       => '카테고리를 업데이트할 수 없습니다.',
+            'category'               => '카테고리',
+            'create-success'         => '카테고리가 성공적으로 생성되었습니다.',
+            'delete-category-root'   => '채널과 연결된 루트 카테고리는 삭제할 수 없습니다.',
+            'delete-failed'          => '카테고리 삭제 중 오류가 발생했습니다.',
+            'delete-success'         => '카테고리가 성공적으로 삭제되었습니다.',
+            'update-success'         => '카테고리가 성공적으로 업데이트되었습니다.',
+            'can-not-update'         => '이 루트 카테고리는 채널과 연결되어 있어 부모 카테고리를 가질 수 없습니다.',
+            'invalid-parent'         => '선택한 상위 카테고리가 유효하지 않습니다. 카테고리는 자기 자신의 상위 카테고리이거나 자신의 하위 항목일 수 없습니다.',
+            'unique-validation'      => '이 값은 이미 사용 중입니다.',
+            'not-found'              => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
+            'unknown-fields'         => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
+            'locale-specific-fields' => '카테고리 필드 ":fields"은(는) 로케일별 필드이므로 "locale_specific" 아래에 보내야 합니다.',
+            'common-fields'          => '카테고리 필드 ":fields"은(는) 로케일별 필드가 아니므로 "common" 아래에 보내야 합니다.',
+            'upload-success'         => '카테고리 파일이 성공적으로 업로드되었습니다.',
+            'upload-failure'         => '카테고리 파일을 업로드할 수 없습니다.',
+            'create-failure'         => '카테고리를 만들 수 없습니다.',
+            'update-failure'         => '카테고리를 업데이트할 수 없습니다.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +967,13 @@ return [
                     'disabled'            => '비활성화됨',
                     'update-status'       => '상태 업데이트',
                     'mass-update-success' => '성공적으로 업데이트되었습니다.',
+                    'mass-update-failed'  => '선택한 카테고리 필드를 업데이트할 수 없습니다.',
                     'status'              => '상태',
                     'position'            => '위치',
                     'delete-failed'       => '이 카테고리 필드는 삭제할 수 없습니다.',
                     'mass-delete-failed'  => '선택한 카테고리 필드를 삭제할 수 없습니다.',
+                    'mass-delete-partial' => '선택한 카테고리 필드를 삭제했습니다. 건너뜀: :count개 (보호되었거나 이미 삭제됨).',
+                    'mass-update-partial' => '선택한 카테고리 필드를 업데이트했습니다. 건너뜀: :count개 (이미 삭제됨).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1107,7 @@ return [
             'update-success'    => '카테고리 필드 업데이트 성공',
             'user-define-error' => '시스템 카테고리 필드는 삭제할 수 없습니다.',
             'not-found'         => '코드 ":code"의 카테고리 필드를 찾을 수 없습니다.',
+            'record-not-found'  => '카테고리 필드를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
         ],
         'association_types' => [
@@ -1354,6 +1361,8 @@ return [
             'update-success'                  => '가족이 성공적으로 업데이트되었습니다.',
             'user-define-error'               => '시스템 속성 가족은 삭제할 수 없습니다.',
             'not-found'                       => '코드 ":code"에 해당하는 속성 그룹을 찾을 수 없습니다.',
+            'record-not-found'                => '속성 패밀리를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
+            'variant-structure-not-found'     => '변형 구조를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'can-not-update-variant-options'  => '이 가족에는 이미 제품 변형이 있어 구성 옵션을 업데이트할 수 없습니다.',
             'variant-axis-attribute-required' => '":attributes" 속성은 이 패밀리의 variant 축으로 사용 중이므로 제거할 수 없습니다.',
         ],
@@ -2673,6 +2682,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '본문으로 건너뛰기',
+
             'side-rail' => [
                 'collapse' => '패널 접기',
                 'expand'   => '패널 펼치기',
@@ -2742,6 +2753,7 @@ return [
                 'must-select-a-mass-action'        => '대량 작업을 선택해야 합니다.',
                 'link-copied'                      => '링크가 클립보드에 복사되었습니다.',
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
+                'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도하세요.',
             ],
             'toolbar' => [
                 'channel'             => '채널',
@@ -2847,6 +2859,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '닫기',
+
             'confirm' => [
                 'agree-btn'    => '동의',
                 'disagree-btn' => '취소',

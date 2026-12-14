@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Järjestelmän attribuuttiryhmää ei voi poistaa',
             'attribute-group-error' => 'Ryhmää käytetään perheissä.',
             'not-found'             => 'Attribuuttiryhmää koodilla ":code" ei löytynyt',
+            'record-not-found'      => 'Ominaisuusryhmää ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +924,23 @@ return [
                 'right-section'          => 'Määritysosio',
                 'left-section'           => 'Yleinen osio',
             ],
-            'category'             => 'Kategoria',
-            'create-success'       => 'Kategoria luotu onnistuneesti.',
-            'delete-category-root' => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
-            'delete-failed'        => 'Kategorian poisto epäonnistui',
-            'delete-success'       => 'Kategoria poistettiin onnistuneesti.',
-            'update-success'       => 'Kategoria päivitettiin onnistuneesti.',
-            'can-not-update'       => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
-            'invalid-parent'       => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
-            'unique-validation'    => 'Tämä arvo on jo käytössä.',
-            'not-found'            => 'Kategoria koodilla ":code" ei löytynyt',
-            'unknown-fields'       => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
-            'upload-success'       => 'Kategoriatiedosto ladattu onnistuneesti.',
-            'upload-failure'       => 'Luokan tiedostoa ei voitu ladata.',
-            'create-failure'       => 'Kategoriaa ei voitu luoda.',
-            'update-failure'       => 'Kategoriaa ei voitu päivittää.',
+            'category'               => 'Kategoria',
+            'create-success'         => 'Kategoria luotu onnistuneesti.',
+            'delete-category-root'   => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
+            'delete-failed'          => 'Kategorian poisto epäonnistui',
+            'delete-success'         => 'Kategoria poistettiin onnistuneesti.',
+            'update-success'         => 'Kategoria päivitettiin onnistuneesti.',
+            'can-not-update'         => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
+            'invalid-parent'         => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
+            'unique-validation'      => 'Tämä arvo on jo käytössä.',
+            'not-found'              => 'Kategoria koodilla ":code" ei löytynyt',
+            'unknown-fields'         => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
+            'locale-specific-fields' => 'Kategoriakenttä ":fields" on kielikohtainen, ja se on lähetettävä kohdassa "locale_specific".',
+            'common-fields'          => 'Kategoriakenttä ":fields" ei ole kielikohtainen, ja se on lähetettävä kohdassa "common".',
+            'upload-success'         => 'Kategoriatiedosto ladattu onnistuneesti.',
+            'upload-failure'         => 'Luokan tiedostoa ei voitu ladata.',
+            'create-failure'         => 'Kategoriaa ei voitu luoda.',
+            'update-failure'         => 'Kategoriaa ei voitu päivittää.',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +966,13 @@ return [
                     'disabled'            => 'Poistettu käytöstä',
                     'update-status'       => 'Päivitä tila',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
+                    'mass-update-failed'  => 'Valittuja kategoriakenttiä ei voitu päivittää.',
                     'status'              => 'Tila',
                     'position'            => 'Sijainti',
                     'delete-failed'       => 'Tätä kenttää ei voida poistaa',
                     'mass-delete-failed'  => 'Valittuja kenttiä ei voida poistaa',
+                    'mass-delete-partial' => 'Valitut kategoriakentät poistettiin. Ohitettu: :count (suojattu tai jo poistettu).',
+                    'mass-update-partial' => 'Valitut kategoriakentät päivitettiin. Ohitettu: :count (jo poistettu).',
                 ],
             ],
             'create' => [
@@ -1100,6 +1106,7 @@ return [
             'update-success'    => 'Kategoriakenttä päivitettiin onnistuneesti',
             'user-define-error' => 'Ei voida poistaa järjestelmän kategoria kenttää',
             'not-found'         => 'Kategoria kenttää koodilla ":code" ei löydy',
+            'record-not-found'  => 'Kategoriakenttää ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
         ],
         'association_types' => [
@@ -1353,6 +1360,8 @@ return [
             'update-success'                  => 'Perhe päivitettiin onnistuneesti.',
             'user-define-error'               => 'Et voi poistaa järjestelmäattribuuttiperhettä',
             'not-found'                       => 'Attribuuttiperheellä, jonka koodi on ":code", ei löytynyt',
+            'record-not-found'                => 'Ominaisuusperhettä ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
+            'variant-structure-not-found'     => 'Varianttirakennetta ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'can-not-update-variant-options'  => 'Ei voida päivittää määritettäväviä vaihtoehtoja, koska tällä perheellä on jo varianttituotteita.',
             'variant-axis-attribute-required' => 'Attribuuttia ":attributes" ei voi poistaa, koska sitä käytetään tämän perheen varianttiakselina.',
         ],
@@ -2670,6 +2679,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Siirry pääsisältöön',
+
             'side-rail' => [
                 'collapse' => 'Kutista paneeli',
                 'expand'   => 'Laajenna paneeli',
@@ -2739,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Sinun täytyy valita massatoiminto.',
                 'link-copied'                      => 'Linkki kopioitu leikepöydälle.',
                 'copy-failed'                      => 'Kopiointi epäonnistui. Kopioi linkki manuaalisesti.',
+                'action-failed'                    => 'Toimintoa ei voitu suorittaa. Yritä uudelleen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanava',
@@ -2844,6 +2856,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sulje',
+
             'confirm' => [
                 'agree-btn'    => 'Hyväksy',
                 'disagree-btn' => 'Epäile',

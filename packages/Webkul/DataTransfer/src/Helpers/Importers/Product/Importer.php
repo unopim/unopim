@@ -1824,7 +1824,7 @@ class Importer extends AbstractImporter
      */
     protected function getMeasurementValueValidationRules(array $validations): array
     {
-        $rules = array_values(array_filter($validations, fn ($rule) => $rule !== 'required'));
+        $rules = array_values(array_filter($validations, fn ($rule): bool => $rule !== 'required'));
 
         if (! in_array('nullable', $rules, true)) {
             array_unshift($rules, 'nullable');

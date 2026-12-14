@@ -837,6 +837,7 @@ return [
             'user-define-error'     => 'Impossibile eliminare il gruppo di attributi di sistema',
             'attribute-group-error' => 'Il gruppo è utilizzato nelle famiglie.',
             'not-found'             => 'Gruppo di attributi con codice ":code" non trovato',
+            'record-not-found'      => 'Gruppo di attributi non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +924,23 @@ return [
                 'right-section'          => 'Sezione di configurazione',
                 'left-section'           => 'Sezione generale',
             ],
-            'category'             => 'Categoria',
-            'create-success'       => 'Categoria creata con successo.',
-            'delete-category-root' => 'Non è possibile eliminare la categoria radice associata a un canale.',
-            'delete-failed'        => 'Errore durante l\'eliminazione della categoria',
-            'delete-success'       => 'Categoria eliminata con successo.',
-            'update-success'       => 'Categoria aggiornata con successo.',
-            'can-not-update'       => 'Questa categoria radice è associata a un canale e non può avere una categoria genitore.',
-            'invalid-parent'       => 'La categoria padre selezionata non è valida. Una categoria non può essere il proprio padre o un discendente di se stessa.',
-            'unique-validation'    => 'Questo valore è già stato preso.',
-            'not-found'            => 'Categoria con codice ":code" non trovata',
-            'unknown-fields'       => 'Campo categoria con codice ":fields" non trovato',
-            'upload-success'       => 'File della categoria caricato con successo.',
-            'upload-failure'       => 'Impossibile caricare il file della categoria.',
-            'create-failure'       => 'La categoria non è stata creata.',
-            'update-failure'       => 'La categoria non è stata aggiornata.',
+            'category'               => 'Categoria',
+            'create-success'         => 'Categoria creata con successo.',
+            'delete-category-root'   => 'Non è possibile eliminare la categoria radice associata a un canale.',
+            'delete-failed'          => 'Errore durante l\'eliminazione della categoria',
+            'delete-success'         => 'Categoria eliminata con successo.',
+            'update-success'         => 'Categoria aggiornata con successo.',
+            'can-not-update'         => 'Questa categoria radice è associata a un canale e non può avere una categoria genitore.',
+            'invalid-parent'         => 'La categoria padre selezionata non è valida. Una categoria non può essere il proprio padre o un discendente di se stessa.',
+            'unique-validation'      => 'Questo valore è già stato preso.',
+            'not-found'              => 'Categoria con codice ":code" non trovata',
+            'unknown-fields'         => 'Campo categoria con codice ":fields" non trovato',
+            'locale-specific-fields' => 'Il campo categoria ":fields" è specifico per lingua e deve essere inviato in "locale_specific".',
+            'common-fields'          => 'Il campo categoria ":fields" non è specifico per lingua e deve essere inviato in "common".',
+            'upload-success'         => 'File della categoria caricato con successo.',
+            'upload-failure'         => 'Impossibile caricare il file della categoria.',
+            'create-failure'         => 'La categoria non è stata creata.',
+            'update-failure'         => 'La categoria non è stata aggiornata.',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +966,13 @@ return [
                     'disabled'            => 'Disabilitato',
                     'update-status'       => 'Aggiorna stato',
                     'mass-update-success' => 'Aggiornamento riuscito',
+                    'mass-update-failed'  => 'Impossibile aggiornare i campi categoria selezionati.',
                     'status'              => 'Stato',
                     'position'            => 'Posizione',
                     'delete-failed'       => 'Impossibile eliminare questo campo',
                     'mass-delete-failed'  => 'Impossibile eliminare i campi selezionati',
+                    'mass-delete-partial' => 'I campi categoria selezionati sono stati eliminati. Ignorati: :count (protetti o già eliminati).',
+                    'mass-update-partial' => 'I campi categoria selezionati sono stati aggiornati. Ignorati: :count (già eliminati).',
                 ],
             ],
             'create' => [
@@ -1100,6 +1106,7 @@ return [
             'update-success'    => 'Campo Categoria Aggiornato con Successo',
             'user-define-error' => 'Non puoi eliminare il campo categoria di sistema',
             'not-found'         => 'Campo Categoria con codice ":code" non trovato',
+            'record-not-found'  => 'Campo categoria non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
         ],
         'association_types' => [
@@ -1353,6 +1360,8 @@ return [
             'update-success'                  => 'Famiglia aggiornata con successo.',
             'user-define-error'               => 'Non puoi eliminare una famiglia di attributi di sistema',
             'not-found'                       => 'Famiglia di attributi con codice ":code" non trovata',
+            'record-not-found'                => 'Famiglia di attributi non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
+            'variant-structure-not-found'     => 'Struttura delle varianti non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
             'can-not-update-variant-options'  => 'Impossibile aggiornare le opzioni di configurazione poiché questa famiglia ha già varianti di prodotto.',
             'variant-axis-attribute-required' => 'L\'attributo ":attributes" non può essere rimosso perché è usato come asse di variante in questa famiglia.',
         ],
@@ -2670,6 +2679,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Vai al contenuto principale',
+
             'side-rail' => [
                 'collapse' => 'Comprimi pannello',
                 'expand'   => 'Espandi pannello',
@@ -2739,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'È necessario selezionare un\'azione in massa.',
                 'link-copied'                      => 'Link copiato negli appunti.',
                 'copy-failed'                      => 'Copia non riuscita. Si prega di copiare il link manualmente.',
+                'action-failed'                    => 'Impossibile completare l\'azione. Riprova.',
             ],
             'toolbar' => [
                 'channel'             => 'Canale',
@@ -2844,6 +2856,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Chiudi',
+
             'confirm' => [
                 'agree-btn'    => 'Accetta',
                 'disagree-btn' => 'Annulla',
