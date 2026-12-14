@@ -30,7 +30,11 @@ class AiCompleter implements RecipeCompleter
     {
         $unchanged = ['definition' => $definition, 'reasons' => []];
 
-        if (! config('smart_import.ai.enabled') || ! core()->getConfigData('general.magic_ai.settings.enabled')) {
+        if (
+            ! config('smart_import.ai.enabled')
+            || ! core()->getConfigData('general.magic_ai.settings.enabled')
+            || ! bouncer()->hasPermission('ai-agent')
+        ) {
             return $unchanged;
         }
 

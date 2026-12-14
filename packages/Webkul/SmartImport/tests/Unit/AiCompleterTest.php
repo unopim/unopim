@@ -14,7 +14,7 @@ use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\RunAnalyser;
 
 beforeEach(function (): void {
-    $this->owner = $this->createAdminWithPermissions(permissions: ['dashboard']);
+    $this->owner = $this->createAdminWithPermissions(permissions: ['dashboard', 'ai-agent']);
 
     $this->actingAs($this->owner, 'admin');
 
@@ -80,6 +80,17 @@ it('does nothing when MagicAI is off', function (): void {
     $run = aiRun($this->owner->id, "SKU,Teile-Bez.\nA-1,Bohrer\n");
 
     expect(aiTargets($run))->toBe(['SKU' => 'sku']);
+});
+
+it('does nothing for an admin without the AI permission', function (): void {
+    $admin = $this->createAdminWithPermissions(permissions: ['dashboard', 'data_transfer.smart_imports.create']);
+    $this->actingAs($admin, 'admin');
+    MagicAI::shouldReceive('useDefault')->never();
+
+    $run = aiRun($admin->id, "SKU,Teile-Bez.\nA-1,Bohrer\n");
+
+    expect(aiTargets($run))->toBe(['SKU' => 'sku'])
+        ->and($run->analysis['matches'])->toBe(['SKU' => 'name']);
 });
 
 it('maps only columns nothing else mapped', function (): void {
