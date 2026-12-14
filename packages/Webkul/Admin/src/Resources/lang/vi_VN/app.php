@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'Không thể xoá thuộc tính hệ thống',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
             'not-found'         => 'Không tìm thấy thuộc tính với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy thuộc tính. Thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Đã xóa tùy chọn thuộc tính thành công',

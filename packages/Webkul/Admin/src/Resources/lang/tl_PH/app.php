@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'Hindi ma-delete ang system attribute',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
             'not-found'         => 'Ang katangian na may code ":code" ay hindi natagpuan',
+            'record-not-found'  => 'Hindi nahanap ang attribute. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Matagumpay na natanggal ang opsyon ng attribute',

@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattributt',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
             'not-found'         => 'Fant ikke attributt med kode ":code"',
+            'record-not-found'  => 'Attributtet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributtvalg slettet',

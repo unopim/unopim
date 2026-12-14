@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'Non è possibile eliminare un attributo di sistema',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
             'not-found'         => 'Attributo con codice ":code" non trovato',
+            'record-not-found'  => 'Attributo non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opzione attributo eliminata con successo',

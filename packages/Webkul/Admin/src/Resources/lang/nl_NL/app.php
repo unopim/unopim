@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Kan het systeemattribuut niet verwijderen.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
             'not-found'         => 'Attribuut met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Attribuut niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribuutoptie succesvol verwijderd',

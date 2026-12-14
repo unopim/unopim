@@ -790,6 +790,7 @@ return [
             'user-define-error' => '無法刪除系統屬性',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
             'not-found'         => '找不到代碼 ":code" 的屬性',
+            'record-not-found'  => '找不到屬性。它可能已被刪除，請重新載入頁面。',
         ],
         'attribute-options' => [
             'delete-success'       => '屬性選項刪除成功',

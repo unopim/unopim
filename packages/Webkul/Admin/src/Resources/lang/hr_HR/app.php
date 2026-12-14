@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemski atribut',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
             'not-found'         => 'Atribut s kodom ":code" nije pronađen',
+            'record-not-found'  => 'Atribut nije pronađen. Možda je izbrisan, ponovno učitajte stranicu.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcija atributa uspješno izbrisana',
