@@ -297,7 +297,7 @@ class MeasurementUnitsController extends Controller
 
         $units = $family->units ?? [];
 
-        $updatedUnits = array_filter($units, fn (array $unit) => isset($unit['code']) && $unit['code'] !== $code);
+        $updatedUnits = array_filter($units, fn (array $unit): bool => isset($unit['code']) && $unit['code'] !== $code);
 
         $this->measurementFamilyRepository->update([
             'units' => array_values($updatedUnits),
