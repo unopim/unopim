@@ -43,6 +43,16 @@ it('redirects to the families listing with an error when updating a family delet
         ->assertSessionHas('error', trans('measurement::app.messages.family.not_found'));
 });
 
+it('returns a not found error when the ajax form saves a deleted family', function (): void {
+    $this->deleteJson(route('admin.measurement.families.delete', $this->family->id))->assertOk();
+
+    $this->putJson(route('admin.measurement.families.update', $this->family->id), [
+        'labels' => ['en_US' => 'Stale'],
+    ], ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertNotFound()
+        ->assertJsonPath('message', trans('measurement::app.messages.family.not_found'));
+});
+
 it('redirects to the families listing with an error when opening the units page of a family deleted in another tab', function (): void {
     $this->deleteJson(route('admin.measurement.families.delete', $this->family->id))->assertOk();
 

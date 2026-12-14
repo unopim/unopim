@@ -23,6 +23,7 @@
         method="PUT"
         action="{{ route('admin.measurement.families.update', $family->id) }}"
         :ajax="true"
+        data-reload-on-not-found="true"
     >
         <div class="mt-3.5 flex gap-2.5 max-xl:flex-wrap">
             <div class="left-column flex flex-1 flex-col gap-2 max-xl:flex-auto">
@@ -120,6 +121,7 @@
             <x-admin::datagrid
                 :src="route('admin.measurement.families.units', $family->id)"
                 ref="datagrid"
+                @load-error="onUnitsLoadError"
             >
                 <template #body="{ columns, records, performAction, applied, setCurrentSelectionMode }">
                     <div
@@ -463,7 +465,7 @@
                                         || @json(trans('measurement::app.messages.family.error')),
                                 });
 
-                                this.refreshUnits();
+                                this.$refs.datagrid.get();
                             } else if (error.response?.status === 403) {
                                 this.$refs.localeUpdateOrCreateModal.close();
 
@@ -527,27 +529,16 @@
                             });
 
                             if (error.response?.status === 404) {
-                                this.refreshUnits();
+                                this.$refs.datagrid.get();
                             }
                         });
                     },
 
-                    /**
-                     * Reload the units grid, or reload the page when the family itself is gone so the
-                     * server can redirect to the families list with its not-found message.
-                     */
-                    refreshUnits() {
-                        this.$axios.get(@json(route('admin.measurement.families.units', $family->id)))
-                            .then(() => this.$refs.datagrid.get())
-                            .catch((error) => {
-                                if (error.response?.status === 404) {
-                                    window.location.reload();
-
-                                    return;
-                                }
-
-                                this.$refs.datagrid.get();
-                            });
+                    onUnitsLoadError(error) {
+                        if (error.response?.status === 404) {
+                            window.__unsavedNavBypass = true;
+                            window.location.reload();
+                        }
                     },
 
                     addConversion() {

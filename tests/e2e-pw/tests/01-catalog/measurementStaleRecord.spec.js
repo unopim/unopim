@@ -100,12 +100,46 @@ test.describe('Measurement unit deleted in another tab', () => {
     }
   });
 
+  test('saving a family deleted in another tab returns to the listing', async ({ adminPage }) => {
+    record = await createFamilyWithUnit(adminPage);
+    await openUnitRow(adminPage, record.id, record.unitCode);
+
+    await adminPage.locator('#measurement_family_edit_form input[type="text"]:enabled').fill('Updated label');
+    await deleteFamily(adminPage, record.id);
+
+    const save = adminPage.waitForResponse((res) =>
+      res.request().method() === 'POST' && new URL(res.url()).pathname === `${FAMILIES_PATH}/${record.id}`
+    );
+    await adminPage.locator('[data-unsaved-save]').click();
+
+    expect((await save).status()).toBe(404);
+    await expect(adminPage).toHaveURL((url) => url.pathname === FAMILIES_PATH);
+  });
+
+  test('refreshing stale units after the family was deleted returns to the listing', async ({ adminPage }) => {
+    record = await createFamilyWithUnit(adminPage);
+    const row = await openUnitRow(adminPage, record.id, record.unitCode);
+
+    await deleteFamily(adminPage, record.id);
+    await row.locator('span.icon-edit').click();
+
+    await expect(adminPage).toHaveURL((url) => url.pathname === FAMILIES_PATH);
+  });
+
   test('editing a stale unit row shows an error and drops the row', async ({ adminPage }) => {
     record = await createFamilyWithUnit(adminPage);
 
     const row = await openUnitRow(adminPage, record.id, record.unitCode);
 
     await deleteUnitElsewhere(adminPage, record.id, record.unitCode);
+
+    const gridPath = `/admin/measurement/measurement-families/${record.id}/units`;
+    let gridRequests = 0;
+    adminPage.on('request', (request) => {
+      if (request.method() === 'GET' && new URL(request.url()).pathname === gridPath) {
+        gridRequests++;
+      }
+    });
 
     const response = adminPage.waitForResponse(
       (res) => res.request().method() === 'GET' && res.url().includes(`/units/${record.unitCode}/edit`),
@@ -118,6 +152,7 @@ test.describe('Measurement unit deleted in another tab', () => {
     await expect(adminPage.locator('#app').getByText(UNIT_NOT_FOUND)).toBeVisible();
     await expect(adminPage.locator('input[name="symbol"]')).toBeHidden();
     await expect(adminPage.locator('#app .row').filter({ hasText: record.unitCode })).toHaveCount(0, { timeout: 15000 });
+    expect(gridRequests).toBe(1);
   });
 
   test('saving an open unit modal after the unit was deleted closes it with an error', async ({ adminPage }) => {

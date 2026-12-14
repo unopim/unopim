@@ -163,6 +163,14 @@ const appOptions = {
 
                     const response = error.response;
 
+                    if (response?.status === 404 && form.dataset.reloadOnNotFound === "true") {
+                        // The edited record is gone. Let the GET route redirect with its error flash.
+                        window.__unsavedNavBypass = true;
+                        window.location.reload();
+
+                        return;
+                    }
+
                     if (response && response.status === 422 && response.data.errors) {
                         const errors = {};
 
