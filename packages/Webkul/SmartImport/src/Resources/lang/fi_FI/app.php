@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Päivitä vain olemassa olevat tuotteet',
         'import-media'           => 'Tuo kuvat ja tiedostot',
         'axes'                   => 'Variantit eroavat toisistaan',
+        'axes-none'              => 'Mikään yhdistetty sarake ei erota variantteja. Yhdistä sarake tämän perheen valintakenttään ja valitse se tästä.',
         'include-warnings'       => 'Tuo varoituksia sisältävät rivit',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column tarvitaan varianttien erottamiseen toisistaan.',
-        'axis_missing'           => 'Nämä on määritetty tuotteiksi, joilla on variantteja, mutta mikään kenttä, kuten väri tai koko, ei erota variantteja toisistaan.',
+        'axis_missing'           => 'Nämä on määritetty varianttituotteiksi, mutta mikään yhdistetty kenttä ei erota variantteja.',
         'axis_unusable'          => ':column ei voi erottaa variantteja toisistaan.',
         'cell_error'             => ':column sisältää taulukkolaskentavirheen.',
         'children_unknown'       => 'Sarakkeeseen :column kohdistettu sarake ei nimeä yhtään tuotetta.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Jokin meni pieleen. Yritä uudelleen tai ota yhteyttä järjestelmänvalvojaan.',
         'nothing-to-import'      => 'Tuotavia tuotteita ei ole.',
         'busy'                   => 'Tätä tiedostoa ei voi muuttaa juuri nyt.',
+        'axis-not-mapped'        => 'Yhdistä ensin sarake kenttään :names tai poista se tästä.',
         'unknown-target'         => 'Sarake on kohdistettu tuntemattomaan kenttään: :target.',
         'media-not-allowed'      => 'Et saa lisätä tiedostoja resurssikirjaston kansioon, jota :target käyttää.',
         'too-many-columns'       => 'Tiedostossa on liian monta saraketta tälle palvelimelle. Pyydä järjestelmänvalvojaa nostamaan max_input_vars-arvoa.',

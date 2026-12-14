@@ -2,6 +2,8 @@
 
 namespace Webkul\SmartImport\Services;
 
+use Illuminate\Validation\ValidationException;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\SmartImport\Catalog\ScopedName;
 use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -22,16 +24,29 @@ class DefinitionBuilder
     ) {}
 
     /**
-     * Definition for what was chosen for each column of the file.
+     * Definition for what was chosen for each column of the file; a variant axis must be a mapped column.
      *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
+     *
+     * @throws ValidationException
      */
     public function fromColumns(SmartImportRun $run, array $input): array
     {
         $chosen = $this->chosen($run, $input['columns'], $input['scopes'] ?? [], $input['family']);
         $mapped = array_column($chosen, 'to');
         $axes = array_intersect($this->axes($input['family']), $mapped);
+        $unmapped = array_diff($input['axes'], $axes);
+
+        if ($unmapped !== []) {
+            $labels = array_column($this->targets->all($input['family']), 'label', 'id');
+
+            throw ValidationException::withMessages([
+                'axes' => trans('smart-import::app.errors.axis-not-mapped', [
+                    'names' => implode(', ', array_map(fn (string $code): string => (string) ($labels[$code] ?? $code), $unmapped)),
+                ]),
+            ]);
+        }
 
         $isGrouped = fn (array $targets): bool => array_intersect(['group', 'parent'], $targets) !== [];
 
@@ -81,6 +96,7 @@ class DefinitionBuilder
         return $this->fromColumns($run, [
             ...$input,
             'columns' => array_map(fn (int|string $column): ?string => $choices[$column] ?? null, $columns),
+            'axes'    => array_values(array_intersect($input['axes'] ?? [], $this->axes($input['family']), $choices)),
         ]);
     }
 
@@ -162,7 +178,7 @@ class DefinitionBuilder
     {
         return array_column(array_filter(
             $this->targets->all($family),
-            fn (array $target): bool => $target['type'] === 'select' && ! $target['per_locale'] && ! $target['per_channel'],
+            fn (array $target): bool => in_array($target['type'], AttributeFamily::ALLOWED_VARIANT_OPTION_TYPES, true) && ! $target['per_locale'] && ! $target['per_channel'],
         ), 'id');
     }
 

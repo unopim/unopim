@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Actualitza només els productes existents',
         'import-media'           => 'Importa imatges i fitxers',
         'axes'                   => 'Les variants difereixen per',
+        'axes-none'              => 'Cap columna assignada no distingeix les variants. Assigna una columna a un camp de selecció d\'aquesta família i tria\'l aquí.',
         'include-warnings'       => 'Importa les files amb advertiments',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => 'Cal :column per distingir les variants.',
-        'axis_missing'           => 'Estan definits com a productes amb variants, però cap camp com el color o la talla distingeix les variants.',
+        'axis_missing'           => 'Estan definits com a productes amb variants, però cap camp assignat no distingeix les variants.',
         'axis_unusable'          => ':column no pot distingir les variants.',
         'cell_error'             => ':column conté un error de full de càlcul.',
         'children_unknown'       => 'La columna assignada a :column no anomena cap producte.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Alguna cosa ha anat malament. Torneu-ho a provar o contacteu amb l\'administrador.',
         'nothing-to-import'      => 'No hi ha productes per importar.',
         'busy'                   => 'Aquest fitxer no es pot canviar ara mateix.',
+        'axis-not-mapped'        => 'Primer assigna una columna a :names, o treu-ho d\'aquí.',
         'unknown-target'         => 'Una columna està assignada a un camp desconegut: :target.',
         'media-not-allowed'      => 'No pots afegir fitxers a la carpeta de la biblioteca d\'actius que fa servir :target.',
         'too-many-columns'       => 'El fitxer té massa columnes per a aquest servidor. Demaneu a l\'administrador que augmenti max_input_vars.',

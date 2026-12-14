@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Yalnızca mevcut ürünleri güncelle',
         'import-media'           => 'Görselleri ve dosyaları içe aktar',
         'axes'                   => 'Varyantların farkı',
+        'axes-none'              => 'Eşlenen hiçbir sütun varyantları ayırt edemiyor. Bir sütunu bu ailenin bir seçim alanıyla eşleyin, sonra burada seçin.',
         'include-warnings'       => 'Uyarılı satırları içe aktar',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => 'Varyantları ayırt etmek için :column gerekli.',
-        'axis_missing'           => 'Bunlar varyantlı ürün olarak ayarlanmış, ancak renk veya beden gibi varyantları ayırt eden bir alan yok.',
+        'axis_missing'           => 'Bunlar varyantlı ürünler olarak ayarlandı, ancak hiçbir eşlenmiş alan varyantları ayırt etmiyor.',
         'axis_unusable'          => ':column varyantları ayırt edemez.',
         'cell_error'             => ':column bir elektronik tablo hatası içeriyor.',
         'children_unknown'       => ':column ile eşlenen sütun hiçbir ürünü adlandırmıyor.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Bir şeyler ters gitti. Yeniden deneyin veya yöneticinizle iletişime geçin.',
         'nothing-to-import'      => 'İçe aktarılacak ürün yok.',
         'busy'                   => 'Bu dosya şu anda değiştirilemez.',
+        'axis-not-mapped'        => 'Önce bir sütunu :names ile eşleyin ya da buradan kaldırın.',
         'unknown-target'         => 'Bir sütun bilinmeyen bir alanla eşlenmiş: :target.',
         'media-not-allowed'      => ':target tarafından kullanılan varlık kitaplığı klasörüne dosya ekleme izniniz yok.',
         'too-many-columns'       => 'Dosyada bu sunucu için çok fazla sütun var. Yöneticinizden max_input_vars değerini artırmasını isteyin.',

@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Atualizar apenas produtos existentes',
         'import-media'           => 'Importar imagens e ficheiros',
         'axes'                   => 'As variantes diferem por',
+        'axes-none'              => 'Nenhuma coluna associada distingue as variantes. Associe uma coluna a um campo de seleção desta família e escolha-o aqui.',
         'include-warnings'       => 'Importar linhas com avisos',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column é necessária para distinguir as variantes.',
-        'axis_missing'           => 'Estes estão definidos como produtos com variantes, mas nenhum campo, como cor ou tamanho, distingue as variantes.',
+        'axis_missing'           => 'Estão definidos como produtos com variantes, mas nenhum campo associado distingue as variantes.',
         'axis_unusable'          => ':column não consegue distinguir variantes.',
         'cell_error'             => ':column contém um erro de folha de cálculo.',
         'children_unknown'       => 'A coluna associada a :column não indica nenhum produto.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Ocorreu um erro. Tente novamente ou contacte o seu administrador.',
         'nothing-to-import'      => 'Não há produtos para importar.',
         'busy'                   => 'Este ficheiro não pode ser alterado neste momento.',
+        'axis-not-mapped'        => 'Associe primeiro uma coluna a :names ou remova-o daqui.',
         'unknown-target'         => 'Uma coluna está associada a um campo desconhecido: :target.',
         'media-not-allowed'      => 'Não pode adicionar ficheiros à pasta da biblioteca de ativos utilizada por :target.',
         'too-many-columns'       => 'O ficheiro tem demasiadas colunas para este servidor. Peça ao seu administrador para aumentar max_input_vars.',

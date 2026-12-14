@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Uppdatera bara befintliga produkter',
         'import-media'           => 'Importera bilder och filer',
         'axes'                   => 'Varianterna skiljer sig åt i',
+        'axes-none'              => 'Ingen kopplad kolumn skiljer varianterna åt. Koppla en kolumn till ett valfält i den här familjen och välj det här.',
         'include-warnings'       => 'Importera rader med varningar',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column behövs för att skilja varianterna åt.',
-        'axis_missing'           => 'De här är inställda som produkter med varianter, men inget fält som färg eller storlek skiljer varianterna åt.',
+        'axis_missing'           => 'De är angivna som produkter med varianter, men inget kopplat fält skiljer varianterna åt.',
         'axis_unusable'          => ':column kan inte skilja varianter åt.',
         'cell_error'             => ':column innehåller ett kalkylbladsfel.',
         'children_unknown'       => 'Kolumnen som mappats till :column anger ingen produkt.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Något gick fel. Försök igen eller kontakta din administratör.',
         'nothing-to-import'      => 'Det finns inga produkter att importera.',
         'busy'                   => 'Den här filen kan inte ändras just nu.',
+        'axis-not-mapped'        => 'Koppla först en kolumn till :names eller ta bort det här.',
         'unknown-target'         => 'En kolumn är mappad till ett okänt fält: :target.',
         'media-not-allowed'      => 'Du får inte lägga till filer i mappen i tillgångsbiblioteket som :target använder.',
         'too-many-columns'       => 'Filen har för många kolumner för den här servern. Be din administratör höja max_input_vars.',

@@ -94,7 +94,7 @@
                                         <x-admin::table.td>
                                             @if ($problem['advice'] === 'mapping')
                                                 <a
-                                                    href="?columns"
+                                                    href="{{ route('admin.smart_imports.show', array_filter(['id' => $run->id, 'columns' => 1, 'focus' => $problem['focus']])) }}"
                                                     class="text-primary-600 hover:underline"
                                                 >
                                                     @lang('smart-import::app.review.advice.mapping')
@@ -143,7 +143,7 @@
 
             @if ($answered !== [])
                 <x-admin::accordion
-                    :title="trans('smart-import::app.review.answers')"
+                    :title="trans('smart-import::app.review.answers').' ('.count($answers).')'"
                     :is-active="false"
                 >
                     <x-slot:content>

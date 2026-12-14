@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Oppdater bare eksisterende produkter',
         'import-media'           => 'Importer bilder og filer',
         'axes'                   => 'Variantene skiller seg på',
+        'axes-none'              => 'Ingen tilknyttet kolonne kan skille variantene. Koble en kolonne til et valgfelt i denne familien, og velg det her.',
         'include-warnings'       => 'Importer rader med advarsler',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column trengs for å skille variantene fra hverandre.',
-        'axis_missing'           => 'Disse er satt som produkter med varianter, men ingen felt som farge eller størrelse skiller variantene fra hverandre.',
+        'axis_missing'           => 'Disse er satt som produkter med varianter, men ingen tilknyttet felt skiller variantene.',
         'axis_unusable'          => ':column kan ikke skille variantene fra hverandre.',
         'cell_error'             => ':column inneholder en regnearkfeil.',
         'children_unknown'       => 'Kolonnen som er tilordnet :column, nevner ingen produkter.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Noe gikk galt. Prøv igjen eller kontakt administratoren din.',
         'nothing-to-import'      => 'Det er ingen produkter å importere.',
         'busy'                   => 'Denne filen kan ikke endres akkurat nå.',
+        'axis-not-mapped'        => 'Koble først en kolonne til :names, eller fjern det her.',
         'unknown-target'         => 'En kolonne er tilordnet et ukjent felt: :target.',
         'media-not-allowed'      => 'Du har ikke lov til å legge til filer i mappen i ressursbiblioteket som :target bruker.',
         'too-many-columns'       => 'Filen har for mange kolonner for denne serveren. Be administratoren din øke max_input_vars.',

@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Alleen bestaande producten bijwerken',
         'import-media'           => 'Afbeeldingen en bestanden importeren',
         'axes'                   => 'Varianten verschillen in',
+        'axes-none'              => 'Geen gekoppelde kolom onderscheidt de varianten. Koppel een kolom aan een keuzeveld van deze familie en kies het hier.',
         'include-warnings'       => 'Rijen met waarschuwingen importeren',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column is nodig om de varianten van elkaar te onderscheiden.',
-        'axis_missing'           => 'Deze zijn ingesteld als producten met varianten, maar geen enkel veld zoals kleur of maat onderscheidt de varianten.',
+        'axis_missing'           => 'Deze zijn ingesteld als producten met varianten, maar geen gekoppeld veld onderscheidt de varianten.',
         'axis_unusable'          => ':column kan varianten niet van elkaar onderscheiden.',
         'cell_error'             => ':column bevat een spreadsheetfout.',
         'children_unknown'       => 'De kolom die aan :column is gekoppeld, noemt geen enkel product.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Er is iets misgegaan. Probeer het opnieuw of neem contact op met uw beheerder.',
         'nothing-to-import'      => 'Er zijn geen producten om te importeren.',
         'busy'                   => 'Dit bestand kan nu niet worden gewijzigd.',
+        'axis-not-mapped'        => 'Koppel eerst een kolom aan :names of verwijder het hier.',
         'unknown-target'         => 'Een kolom is gekoppeld aan een onbekend veld: :target.',
         'media-not-allowed'      => 'U mag geen bestanden toevoegen aan de map van de assetbibliotheek die :target gebruikt.',
         'too-many-columns'       => 'Het bestand heeft te veel kolommen voor deze server. Vraag uw beheerder om max_input_vars te verhogen.',

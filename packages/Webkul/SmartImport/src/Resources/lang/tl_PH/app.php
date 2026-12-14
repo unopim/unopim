@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'I-update lang ang mga kasalukuyang produkto',
         'import-media'           => 'I-import ang mga larawan at file',
         'axes'                   => 'Magkaiba ang mga variant sa',
+        'axes-none'              => 'Walang naka-map na column na makapagpapakilala sa mga variant. Mag-map ng column sa isang select field ng family na ito, saka piliin dito.',
         'include-warnings'       => 'I-import ang mga row na may babala',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => 'Kailangan ang :column para mapagkaiba ang mga variant.',
-        'axis_missing'           => 'Itinakda ang mga ito bilang mga produktong may variant, pero walang field gaya ng kulay o laki na nagpapakaiba sa mga variant.',
+        'axis_missing'           => 'Naka-set ang mga ito bilang produktong may mga variant, pero walang naka-map na field na nagpapakilala sa mga variant.',
         'axis_unusable'          => 'Hindi mapagkakaiba ng :column ang mga variant.',
         'cell_error'             => 'May error ng spreadsheet ang :column.',
         'children_unknown'       => 'Walang pinangalanang produkto ang column na naka-map sa :column.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'May nangyaring mali. Subukang muli o makipag-ugnayan sa iyong administrator.',
         'nothing-to-import'      => 'Walang produktong ii-import.',
         'busy'                   => 'Hindi mababago ang file na ito ngayon.',
+        'axis-not-mapped'        => 'Mag-map muna ng column sa :names, o alisin ito rito.',
         'unknown-target'         => 'May column na naka-map sa hindi kilalang field: :target.',
         'media-not-allowed'      => 'Hindi ka pinapayagang magdagdag ng mga file sa folder ng asset library na ginagamit ng :target.',
         'too-many-columns'       => 'Masyadong maraming column ang file para sa server na ito. Hilingin sa iyong administrator na taasan ang max_input_vars.',

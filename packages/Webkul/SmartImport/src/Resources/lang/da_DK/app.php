@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Opdater kun eksisterende produkter',
         'import-media'           => 'Importér billeder og filer',
         'axes'                   => 'Varianter adskiller sig ved',
+        'axes-none'              => 'Ingen tilknyttet kolonne kan skelne varianterne. Knyt en kolonne til et valgfelt i denne familie, og vælg det her.',
         'include-warnings'       => 'Importér rækker med advarsler',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column er nødvendig for at kunne skelne varianterne fra hinanden.',
-        'axis_missing'           => 'Disse er angivet som produkter med varianter, men intet felt som farve eller størrelse adskiller varianterne.',
+        'axis_missing'           => 'De er angivet som produkter med varianter, men intet tilknyttet felt skelner varianterne.',
         'axis_unusable'          => ':column kan ikke adskille varianter.',
         'cell_error'             => ':column indeholder en regnearksfejl.',
         'children_unknown'       => 'Kolonnen tilknyttet :column nævner intet produkt.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Noget gik galt. Prøv igen, eller kontakt din administrator.',
         'nothing-to-import'      => 'Der er ingen produkter at importere.',
         'busy'                   => 'Denne fil kan ikke ændres lige nu.',
+        'axis-not-mapped'        => 'Knyt først en kolonne til :names, eller fjern det her.',
         'unknown-target'         => 'En kolonne er tilknyttet et ukendt felt: :target.',
         'media-not-allowed'      => 'Du må ikke tilføje filer til den mappe i aktivbiblioteket, som :target bruger.',
         'too-many-columns'       => 'Filen har for mange kolonner til denne server. Bed din administrator om at hæve max_input_vars.',

@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Mettre à jour uniquement les produits existants',
         'import-media'           => 'Importer les images et les fichiers',
         'axes'                   => 'Les variantes diffèrent par',
+        'axes-none'              => 'Aucune colonne associée ne distingue les variantes. Associez une colonne à un champ de sélection de cette famille, puis choisissez-le ici.',
         'include-warnings'       => 'Importer les lignes avec avertissements',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column est nécessaire pour distinguer les variantes.',
-        'axis_missing'           => 'Ils sont définis comme produits avec variantes, mais aucun champ, comme la couleur ou la taille, ne distingue les variantes.',
+        'axis_missing'           => 'Ils sont définis comme produits avec variantes, mais aucun champ associé ne distingue les variantes.',
         'axis_unusable'          => ':column ne permet pas de distinguer les variantes.',
         'cell_error'             => ':column contient une erreur de tableur.',
         'children_unknown'       => 'La colonne associée à :column ne désigne aucun produit.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Une erreur s\'est produite. Réessayez ou contactez votre administrateur.',
         'nothing-to-import'      => 'Il n\'y a aucun produit à importer.',
         'busy'                   => 'Ce fichier ne peut pas être modifié pour le moment.',
+        'axis-not-mapped'        => 'Associez d\'abord une colonne à :names, ou retirez-le ici.',
         'unknown-target'         => 'Une colonne est associée à un champ inconnu : :target.',
         'media-not-allowed'      => 'Vous n\'avez pas le droit d\'ajouter des fichiers au dossier de la bibliothèque de ressources que :target utilise.',
         'too-many-columns'       => 'Le fichier contient trop de colonnes pour ce serveur. Demandez à votre administrateur d\'augmenter max_input_vars.',

@@ -33,20 +33,20 @@
             <x-slot:toggle>
                 <button
                     type="button"
-                    class="flex items-center gap-1 rounded-full border border-gray-200 bg-gray-100 px-1 py-0.5 text-xs font-semibold uppercase text-gray-600 transition-all hover:border-primary-400 dark:border-cherry-700 dark:bg-cherry-800 dark:text-gray-300"
+                    class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-1 text-xs font-medium leading-none text-gray-700 transition-all hover:border-primary-400 dark:border-cherry-700 dark:bg-cherry-900 dark:text-gray-300"
                     :class="{ 'opacity-60': ! selected }"
                     :title="title"
                     :aria-label="title"
                 >
                     <span
-                        class="text-base"
+                        class="text-sm text-gray-400"
                         :class="icon"
                         v-if="icon"
                     ></span>
 
-                    <span v-text="'(' + (selected || fallback) + ')'"></span>
+                    <span v-text="selected || fallback"></span>
 
-                    <span class="icon-chevron-down text-base"></span>
+                    <span class="icon-chevron-down text-sm text-gray-400"></span>
                 </button>
             </x-slot>
 
@@ -60,8 +60,8 @@
                     <span v-text="fallbackLabel"></span>
 
                     <span
-                        class="uppercase text-gray-500 dark:text-gray-400"
-                        v-text="'(' + fallback + ')'"
+                        class="text-gray-500 dark:text-gray-400"
+                        v-text="fallback"
                     ></span>
                 </li>
 
@@ -75,8 +75,8 @@
                     <span v-text="option.name ?? option.label"></span>
 
                     <span
-                        class="uppercase text-gray-500 dark:text-gray-400"
-                        v-text="'(' + option.id + ')'"
+                        class="text-gray-500 dark:text-gray-400"
+                        v-text="option.id"
                     ></span>
                 </li>
             </x-slot>

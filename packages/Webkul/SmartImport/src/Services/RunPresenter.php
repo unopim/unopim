@@ -20,6 +20,8 @@ class RunPresenter
 
     protected const array MAPPING_PROBLEMS = ['axis_missing', 'axis_unusable', 'children_unknown', 'column_missing', 'contradiction', 'not_in_family', 'no_variants', 'type_differs', 'wrong_level'];
 
+    protected const array AXIS_PROBLEMS = ['axis_missing', 'axis_unusable', 'variants_alike'];
+
     protected const array CATALOG_PROBLEMS = ['currency_differs', 'family_unknown', 'parent_missing', 'related_unknown', 'several_options', 'unknown_category', 'unknown_option'];
 
     /**
@@ -27,7 +29,10 @@ class RunPresenter
      */
     public const array CHANGE_PROBLEMS = ChangeCheck::CODES;
 
-    public function __construct(protected Targets $targets) {}
+    public function __construct(
+        protected Targets $targets,
+        protected DefinitionBuilder $definitions,
+    ) {}
 
     /**
      * Fields a run can fill, with their names.
@@ -109,8 +114,9 @@ class RunPresenter
     {
         $targets = array_column($this->targets($run), null, 'id');
         $labels = array_column($targets, 'label', 'id');
+        $hasAxis = array_intersect($this->definitions->axes($run->definition['defaults']['family']), array_column($run->definition['targets'], 'to')) !== [];
 
-        return array_map(function (array $problem) use ($run, $targets, $labels): array {
+        return array_map(function (array $problem) use ($run, $targets, $labels, $hasAxis): array {
             $target = $targets[explode(' (', (string) ($problem['column'] ?? ''), 2)[0]] ?? null;
 
             return [
@@ -119,7 +125,8 @@ class RunPresenter
                 'attribute_id' => $target['key'] ?? null,
                 'solution'     => $this->solution($problem, $target),
                 'mappable'     => $problem['code'] === 'required_missing' && ! $this->isMapped($run, (string) $problem['column']),
-                'advice'       => $this->advice($problem),
+                'advice'       => $problem['code'] === 'axis_missing' && ! $hasAxis ? 'file' : $this->advice($problem),
+                'focus'        => in_array($problem['code'], self::AXIS_PROBLEMS, true) ? 'axes' : ($target['id'] ?? null),
             ];
         }, array_values(array_filter($run->totals['problems'] ?? [], fn (array $problem): bool => ! in_array($problem['code'], self::CHANGE_PROBLEMS, true))));
     }

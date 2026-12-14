@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Chỉ cập nhật sản phẩm hiện có',
         'import-media'           => 'Nhập hình ảnh và tệp',
         'axes'                   => 'Biến thể khác nhau theo',
+        'axes-none'              => 'Không có cột đã ánh xạ nào phân biệt được các biến thể. Hãy ánh xạ một cột với trường lựa chọn của họ này, rồi chọn ở đây.',
         'include-warnings'       => 'Nhập các hàng có cảnh báo',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => 'Cần :column để phân biệt các biến thể.',
-        'axis_missing'           => 'Các sản phẩm này được đặt là sản phẩm có biến thể, nhưng không có trường nào như màu sắc hay kích thước để phân biệt các biến thể.',
+        'axis_missing'           => 'Các sản phẩm này được đặt là sản phẩm có biến thể, nhưng không có trường đã ánh xạ nào phân biệt các biến thể.',
         'axis_unusable'          => ':column không thể phân biệt các biến thể.',
         'cell_error'             => ':column chứa lỗi bảng tính.',
         'children_unknown'       => 'Cột được ánh xạ tới :column không chỉ tới sản phẩm nào.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Đã xảy ra lỗi. Hãy thử lại hoặc liên hệ quản trị viên của bạn.',
         'nothing-to-import'      => 'Không có sản phẩm nào để nhập.',
         'busy'                   => 'Hiện không thể thay đổi tệp này.',
+        'axis-not-mapped'        => 'Hãy ánh xạ một cột với :names trước, hoặc bỏ nó ở đây.',
         'unknown-target'         => 'Một cột được ánh xạ tới trường không xác định: :target.',
         'media-not-allowed'      => 'Bạn không được phép thêm tệp vào thư mục thư viện tài sản mà :target sử dụng.',
         'too-many-columns'       => 'Tệp có quá nhiều cột so với máy chủ này. Hãy nhờ quản trị viên tăng max_input_vars.',

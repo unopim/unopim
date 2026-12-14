@@ -91,6 +91,7 @@ return [
         'only-existing'          => '仅更新现有产品',
         'import-media'           => '导入图片和文件',
         'axes'                   => '变体区别于',
+        'axes-none'              => '没有已映射的列可以区分变体。请将某列映射到此属性族的选择字段，然后在此处选择。',
         'include-warnings'       => '导入带警告的行',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => '需要 :column 来区分各个变体。',
-        'axis_missing'           => '这些产品被设置为带变体的产品，但没有颜色或尺寸等字段来区分变体。',
+        'axis_missing'           => '这些已设为带变体的产品，但没有已映射的字段可区分各个变体。',
         'axis_unusable'          => ':column 无法区分变体。',
         'cell_error'             => ':column 包含电子表格错误。',
         'children_unknown'       => '映射到 :column 的列未指向任何产品。',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => '出了点问题。请重试或联系管理员。',
         'nothing-to-import'      => '没有可导入的产品。',
         'busy'                   => '此文件目前无法更改。',
+        'axis-not-mapped'        => '请先将某列映射到 :names，或在此处移除。',
         'unknown-target'         => '有一列被映射到未知字段：:target。',
         'media-not-allowed'      => '您无权向 :target 使用的资源库文件夹添加文件。',
         'too-many-columns'       => '文件的列数对此服务器来说过多。请联系管理员调高 max_input_vars。',

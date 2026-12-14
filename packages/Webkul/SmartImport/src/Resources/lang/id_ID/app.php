@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Hanya perbarui produk yang ada',
         'import-media'           => 'Impor gambar dan berkas',
         'axes'                   => 'Varian dibedakan oleh',
+        'axes-none'              => 'Tidak ada kolom terpetakan yang bisa membedakan varian. Petakan kolom ke bidang pilihan dalam keluarga ini, lalu pilih di sini.',
         'include-warnings'       => 'Impor baris yang memiliki peringatan',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column diperlukan untuk membedakan varian.',
-        'axis_missing'           => 'Ini ditetapkan sebagai produk dengan varian, tetapi tidak ada bidang seperti warna atau ukuran yang membedakan varian.',
+        'axis_missing'           => 'Ini diatur sebagai produk dengan varian, tetapi tidak ada bidang terpetakan yang membedakan varian.',
         'axis_unusable'          => ':column tidak dapat membedakan varian.',
         'cell_error'             => ':column berisi kesalahan spreadsheet.',
         'children_unknown'       => 'Kolom yang dipetakan ke :column tidak menyebut produk apa pun.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Terjadi kesalahan. Coba lagi atau hubungi administrator Anda.',
         'nothing-to-import'      => 'Tidak ada produk untuk diimpor.',
         'busy'                   => 'File ini tidak dapat diubah saat ini.',
+        'axis-not-mapped'        => 'Petakan kolom ke :names terlebih dahulu, atau hapus dari sini.',
         'unknown-target'         => 'Sebuah kolom dipetakan ke bidang yang tidak dikenal: :target.',
         'media-not-allowed'      => 'Anda tidak diizinkan menambahkan file ke folder pustaka aset yang digunakan :target.',
         'too-many-columns'       => 'File memiliki terlalu banyak kolom untuk server ini. Minta administrator Anda menaikkan max_input_vars.',

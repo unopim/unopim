@@ -91,6 +91,7 @@ return [
         'only-existing'          => '기존 상품만 업데이트',
         'import-media'           => '이미지와 파일 가져오기',
         'axes'                   => '변형 구분 기준',
+        'axes-none'              => '변형을 구분할 수 있는 연결된 열이 없습니다. 열을 이 패밀리의 선택 필드에 연결한 다음 여기에서 선택하세요.',
         'include-warnings'       => '경고가 있는 행도 가져오기',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => '변형을 구분하려면 :column이(가) 필요합니다.',
-        'axis_missing'           => '변형이 있는 상품으로 설정되어 있지만 색상이나 크기처럼 변형을 구분하는 필드가 없습니다.',
+        'axis_missing'           => '변형이 있는 상품으로 설정되었지만 변형을 구분하는 연결된 필드가 없습니다.',
         'axis_unusable'          => ':column(으)로는 변형을 구분할 수 없습니다.',
         'cell_error'             => ':column에 스프레드시트 오류가 있습니다.',
         'children_unknown'       => ':column에 매핑된 열이 어떤 상품도 가리키지 않습니다.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => '문제가 발생했습니다. 다시 시도하거나 관리자에게 문의하세요.',
         'nothing-to-import'      => '가져올 상품이 없습니다.',
         'busy'                   => '지금은 이 파일을 변경할 수 없습니다.',
+        'axis-not-mapped'        => '먼저 열을 :names에 연결하거나 여기에서 제거하세요.',
         'unknown-target'         => '열이 알 수 없는 필드에 매핑되어 있습니다: :target.',
         'media-not-allowed'      => ':target이(가) 사용하는 에셋 라이브러리 폴더에 파일을 추가할 권한이 없습니다.',
         'too-many-columns'       => '이 서버에서 처리하기에는 파일의 열이 너무 많습니다. 관리자에게 max_input_vars를 늘려 달라고 요청하세요.',

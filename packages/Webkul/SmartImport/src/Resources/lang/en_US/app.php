@@ -100,6 +100,7 @@ return [
         'only-existing'          => 'Only update existing products',
         'import-media'           => 'Import images and files',
         'axes'                   => 'Variants differ by',
+        'axes-none'              => 'No mapped column can tell the variants apart. Map a column to a select field of this family, then choose it here.',
         'include-warnings'       => 'Import rows with warnings',
     ],
 
@@ -201,7 +202,7 @@ return [
 
     'problems' => [
         'axis_empty'            => ':column is needed to tell the variants apart.',
-        'axis_missing'          => 'These are set as products with variants, but no field such as color or size tells the variants apart.',
+        'axis_missing'          => 'These are set as products with variants, but no mapped field tells the variants apart.',
         'axis_unusable'         => ':column cannot tell variants apart.',
         'cell_error'            => ':column holds a spreadsheet error.',
         'children_unknown'      => 'The column mapped to :column names no product.',
@@ -267,6 +268,7 @@ return [
         'unexpected'            => 'Something went wrong. Try again or contact your administrator.',
         'nothing-to-import'     => 'There are no products to import.',
         'busy'                  => 'This file cannot be changed right now.',
+        'axis-not-mapped'       => 'Map a column to :names first, or remove it here.',
         'unknown-target'        => 'A column is mapped to an unknown field: :target.',
         'media-not-allowed'     => 'You may not add files to the asset library folder that :target uses.',
         'too-many-columns'      => 'The file has too many columns for this server. Ask your administrator to raise max_input_vars.',

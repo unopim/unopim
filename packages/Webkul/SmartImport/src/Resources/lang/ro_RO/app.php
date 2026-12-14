@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Actualizează doar produsele existente',
         'import-media'           => 'Importă imaginile și fișierele',
         'axes'                   => 'Variantele diferă prin',
+        'axes-none'              => 'Nicio coloană asociată nu deosebește variantele. Asociază o coloană cu un câmp de selecție din această familie, apoi alege-l aici.',
         'include-warnings'       => 'Importă rândurile cu avertismente',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column este necesară pentru a deosebi variantele.',
-        'axis_missing'           => 'Acestea sunt setate ca produse cu variante, dar niciun câmp, cum ar fi culoarea sau mărimea, nu deosebește variantele.',
+        'axis_missing'           => 'Sunt setate ca produse cu variante, dar niciun câmp asociat nu deosebește variantele.',
         'axis_unusable'          => ':column nu poate deosebi variantele.',
         'cell_error'             => ':column conține o eroare de foaie de calcul.',
         'children_unknown'       => 'Coloana mapată la :column nu denumește niciun produs.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Ceva nu a mers bine. Încercați din nou sau contactați administratorul.',
         'nothing-to-import'      => 'Nu există produse de importat.',
         'busy'                   => 'Acest fișier nu poate fi modificat acum.',
+        'axis-not-mapped'        => 'Asociază mai întâi o coloană cu :names sau elimină-l de aici.',
         'unknown-target'         => 'O coloană este mapată la un câmp necunoscut: :target.',
         'media-not-allowed'      => 'Nu aveți permisiunea de a adăuga fișiere în folderul bibliotecii de active pe care îl folosește :target.',
         'too-many-columns'       => 'Fișierul are prea multe coloane pentru acest server. Cereți administratorului să mărească max_input_vars.',

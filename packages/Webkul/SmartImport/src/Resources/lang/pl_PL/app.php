@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Aktualizuj tylko istniejące produkty',
         'import-media'           => 'Importuj obrazy i pliki',
         'axes'                   => 'Warianty różnią się',
+        'axes-none'              => 'Żadna przypisana kolumna nie odróżnia wariantów. Przypisz kolumnę do pola wyboru tej rodziny, a potem wybierz je tutaj.',
         'include-warnings'       => 'Importuj wiersze z ostrzeżeniami',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => 'Kolumna :column jest potrzebna, aby odróżnić warianty.',
-        'axis_missing'           => 'Są ustawione jako produkty z wariantami, ale żadne pole, takie jak kolor czy rozmiar, nie odróżnia wariantów.',
+        'axis_missing'           => 'Ustawiono je jako produkty z wariantami, ale żadne przypisane pole nie odróżnia wariantów.',
         'axis_unusable'          => 'Kolumna :column nie pozwala odróżnić wariantów.',
         'cell_error'             => 'Kolumna :column zawiera błąd arkusza.',
         'children_unknown'       => 'Kolumna przypisana do :column nie wskazuje żadnego produktu.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Coś poszło nie tak. Spróbuj ponownie lub skontaktuj się z administratorem.',
         'nothing-to-import'      => 'Brak produktów do zaimportowania.',
         'busy'                   => 'Tego pliku nie można teraz zmienić.',
+        'axis-not-mapped'        => 'Najpierw przypisz kolumnę do :names albo usuń to tutaj.',
         'unknown-target'         => 'Kolumna jest przypisana do nieznanego pola: :target.',
         'media-not-allowed'      => 'Nie możesz dodawać plików do folderu biblioteki zasobów, którego używa :target.',
         'too-many-columns'       => 'Plik ma zbyt wiele kolumn jak na ten serwer. Poproś administratora o zwiększenie max_input_vars.',

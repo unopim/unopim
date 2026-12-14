@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Nur vorhandene Produkte aktualisieren',
         'import-media'           => 'Bilder und Dateien importieren',
         'axes'                   => 'Varianten unterscheiden sich durch',
+        'axes-none'              => 'Keine zugeordnete Spalte kann die Varianten unterscheiden. Ordnen Sie eine Spalte einem Auswahlfeld dieser Familie zu und wählen Sie es hier aus.',
         'include-warnings'       => 'Zeilen mit Warnungen importieren',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column wird benötigt, um die Varianten zu unterscheiden.',
-        'axis_missing'           => 'Diese sind als Produkte mit Varianten festgelegt, aber kein Feld wie Farbe oder Größe unterscheidet die Varianten.',
+        'axis_missing'           => 'Diese sind als Produkte mit Varianten festgelegt, aber kein zugeordnetes Feld unterscheidet die Varianten.',
         'axis_unusable'          => ':column kann Varianten nicht unterscheiden.',
         'cell_error'             => ':column enthält einen Tabellenfehler.',
         'children_unknown'       => 'Die Spalte, die :column zugeordnet ist, nennt kein Produkt.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Etwas ist schiefgelaufen. Versuchen Sie es erneut oder wenden Sie sich an Ihren Administrator.',
         'nothing-to-import'      => 'Es gibt keine Produkte zu importieren.',
         'busy'                   => 'Diese Datei kann derzeit nicht geändert werden.',
+        'axis-not-mapped'        => 'Ordnen Sie zuerst eine Spalte :names zu oder entfernen Sie es hier.',
         'unknown-target'         => 'Eine Spalte ist einem unbekannten Feld zugeordnet: :target.',
         'media-not-allowed'      => 'Sie dürfen keine Dateien zu dem Ordner der Asset-Bibliothek hinzufügen, den :target verwendet.',
         'too-many-columns'       => 'Die Datei hat zu viele Spalten für diesen Server. Bitten Sie Ihren Administrator, max_input_vars zu erhöhen.',

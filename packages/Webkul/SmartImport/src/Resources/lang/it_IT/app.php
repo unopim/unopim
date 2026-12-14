@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Aggiorna solo i prodotti esistenti',
         'import-media'           => 'Importa immagini e file',
         'axes'                   => 'Le varianti differiscono per',
+        'axes-none'              => 'Nessuna colonna associata distingue le varianti. Associa una colonna a un campo di selezione di questa famiglia, poi sceglilo qui.',
         'include-warnings'       => 'Importa le righe con avvisi',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column è necessaria per distinguere le varianti.',
-        'axis_missing'           => 'Sono impostati come prodotti con varianti, ma nessun campo come colore o taglia distingue le varianti.',
+        'axis_missing'           => 'Sono impostati come prodotti con varianti, ma nessun campo associato distingue le varianti.',
         'axis_unusable'          => ':column non può distinguere le varianti.',
         'cell_error'             => ':column contiene un errore del foglio di calcolo.',
         'children_unknown'       => 'La colonna mappata su :column non indica alcun prodotto.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Qualcosa è andato storto. Riprova o contatta l\'amministratore.',
         'nothing-to-import'      => 'Non ci sono prodotti da importare.',
         'busy'                   => 'Al momento questo file non può essere modificato.',
+        'axis-not-mapped'        => 'Associa prima una colonna a :names oppure rimuovilo da qui.',
         'unknown-target'         => 'Una colonna è mappata su un campo sconosciuto: :target.',
         'media-not-allowed'      => 'Non puoi aggiungere file alla cartella della libreria di risorse usata da :target.',
         'too-many-columns'       => 'Il file ha troppe colonne per questo server. Chiedi all\'amministratore di aumentare max_input_vars.',

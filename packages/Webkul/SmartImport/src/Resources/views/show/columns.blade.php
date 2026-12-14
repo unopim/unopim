@@ -173,19 +173,27 @@
             @if ($isGrouped)
                 <x-admin::accordion :title="trans('smart-import::app.settings.variants')">
                     <x-slot:content>
-                        <x-admin::form.control-group>
+                        <x-admin::form.control-group data-focus="axes">
                             <x-admin::form.control-group.label>
                                 @lang('smart-import::app.settings.axes')
                             </x-admin::form.control-group.label>
 
-                            <x-admin::form.control-group.control
-                                type="multiselect"
-                                name="axes"
-                                :value="json_encode($run->definition['variants']['axes'] ?? [])"
-                                :options="json_encode($axisOptions)"
-                                track-by="id"
-                                label-by="label"
-                            />
+                            @if ($axisOptions->isNotEmpty())
+                                <x-admin::form.control-group.control
+                                    type="multiselect"
+                                    name="axes"
+                                    :value="json_encode($run->definition['variants']['axes'] ?? [])"
+                                    :options="json_encode($axisOptions)"
+                                    track-by="id"
+                                    label-by="label"
+                                />
+
+                                <x-admin::form.control-group.error control-name="axes" />
+                            @else
+                                <x-admin::form.control-group.help class="!mt-0">
+                                    @lang('smart-import::app.settings.axes-none')
+                                </x-admin::form.control-group.help>
+                            @endif
                         </x-admin::form.control-group>
 
                         <x-admin::form.control-group>
@@ -435,3 +443,23 @@
         });
     </script>
 @endPushOnce
+
+@if (request()->filled('focus'))
+    @pushOnce('scripts')
+        <script type="module">
+            window.addEventListener('load', () => setTimeout(() => {
+                const target = document.querySelector(`[data-focus="${CSS.escape(@json((string) request()->query('focus')))}"]`);
+
+                if (! target) {
+                    return;
+                }
+
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                target.classList.add('rounded', 'ring-2', 'ring-primary-500');
+                target.querySelector('input:not([type=hidden]), .multiselect')?.focus({ preventScroll: true });
+
+                setTimeout(() => target.classList.remove('ring-2', 'ring-primary-500'), 3000);
+            }));
+        </script>
+    @endPushOnce
+@endif

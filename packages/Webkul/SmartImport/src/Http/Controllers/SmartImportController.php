@@ -467,7 +467,7 @@ class SmartImportController extends Controller
         $option = fn (string $value): array => ['id' => $value, 'label' => $value];
 
         $targets = $presenter->targets($run);
-        $axes = resolve(DefinitionBuilder::class)->axes($run->definition['defaults']['family']);
+        $axes = array_intersect(resolve(DefinitionBuilder::class)->axes($run->definition['defaults']['family']), array_column($run->definition['targets'], 'to'));
         $channels = resolve(Catalog::class)->channels();
         $choices = array_column($run->definition['targets'], 'to', 'from');
         $chosen = array_column($run->definition['targets'], null, 'from');

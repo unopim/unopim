@@ -91,6 +91,7 @@ return [
         'only-existing'          => 'Ažuriraj samo postojeće proizvode',
         'import-media'           => 'Uvezi slike i datoteke',
         'axes'                   => 'Varijante se razlikuju prema',
+        'axes-none'              => 'Nijedan povezani stupac ne razlikuje varijante. Povežite stupac s poljem odabira ove obitelji, a zatim ga odaberite ovdje.',
         'include-warnings'       => 'Uvezi retke s upozorenjima',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => ':column je potreban za razlikovanje varijanti.',
-        'axis_missing'           => 'Postavljeni su kao proizvodi s varijantama, ali nijedno polje, poput boje ili veličine, ne razlikuje varijante.',
+        'axis_missing'           => 'Postavljeni su kao proizvodi s varijantama, ali nijedno povezano polje ne razlikuje varijante.',
         'axis_unusable'          => ':column ne može razlikovati varijante.',
         'cell_error'             => ':column sadrži pogrešku proračunske tablice.',
         'children_unknown'       => 'Stupac mapiran na :column ne navodi nijedan proizvod.',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => 'Nešto je pošlo po zlu. Pokušajte ponovno ili kontaktirajte administratora.',
         'nothing-to-import'      => 'Nema proizvoda za uvoz.',
         'busy'                   => 'Ova se datoteka trenutačno ne može mijenjati.',
+        'axis-not-mapped'        => 'Najprije povežite stupac s :names ili ga uklonite ovdje.',
         'unknown-target'         => 'Stupac je mapiran na nepoznato polje: :target.',
         'media-not-allowed'      => 'Ne smijete dodavati datoteke u mapu biblioteke resursa koju koristi :target.',
         'too-many-columns'       => 'Datoteka ima previše stupaca za ovaj poslužitelj. Zamolite administratora da poveća max_input_vars.',

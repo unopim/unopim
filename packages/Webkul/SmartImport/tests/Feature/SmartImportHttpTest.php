@@ -21,6 +21,7 @@ use Webkul\SmartImport\Jobs\PublishRun;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
 use Webkul\SmartImport\Services\CategoryCreator;
+use Webkul\SmartImport\Services\DefinitionBuilder;
 use Webkul\SmartImport\Services\FamilyCreator;
 use Webkul\SmartImport\Services\RunPresenter;
 use Webkul\User\Contracts\Admin;
@@ -244,6 +245,46 @@ it('takes only a currency a channel has', function (): void {
         'locale'   => 'en_US',
         'currency' => 'ZZZ',
     ])->assertJsonValidationErrors(['currency']);
+});
+
+it('sends a missing variant axis to the file when no column can tell variants apart', function (): void {
+    $admin = $this->loginWithPermissions('all', []);
+    $axis = app(DefinitionBuilder::class)->axes('default')[0] ?? null;
+    $problem = ['code' => 'axis_missing', 'rows' => 2, 'level' => 'hold', 'column' => null, 'examples' => ['P-1']];
+    $unmapped = smartImportRun($admin, ['totals' => ['rows' => 2, 'ready' => 0, 'problems' => [$problem]]]);
+
+    expect(app(RunPresenter::class)->problems($unmapped)[0])->toMatchArray(['advice' => 'file', 'focus' => 'axes']);
+
+    if ($axis !== null) {
+        $mapped = smartImportRun($admin, [
+            'totals'     => ['rows' => 2, 'ready' => 0, 'problems' => [$problem]],
+            'definition' => ['targets' => [['from' => 'sku', 'to' => 'sku'], ['from' => 'Size', 'to' => $axis]], 'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US']],
+        ]);
+
+        expect(app(RunPresenter::class)->problems($mapped)[0]['advice'])->toBe('mapping');
+
+        $this->get(route('admin.smart_imports.show', $mapped->id).'?problems')
+            ->assertOk()
+            ->assertSee(route('admin.smart_imports.show', ['id' => $mapped->id, 'columns' => 1, 'focus' => 'axes']));
+    }
+});
+
+it('refuses a variant axis no column is mapped to instead of dropping it', function (): void {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+    $run = smartImportRun($admin, ['state' => RunState::NeedsReview]);
+
+    $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns' => ['sku'],
+        'matched' => ['family' => 'default'],
+        'family'  => 'default',
+        'channel' => 'default',
+        'locale'  => 'en_US',
+        'axes'    => 'color',
+    ])->assertJsonValidationErrors(['axes']);
+
+    expect($run->fresh()->state)->toBe(RunState::NeedsReview);
+    Bus::assertNotDispatched(CheckRun::class);
 });
 
 it('deletes a run with its file, but not while it imports', function (): void {

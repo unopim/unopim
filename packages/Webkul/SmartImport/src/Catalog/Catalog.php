@@ -464,6 +464,44 @@ class Catalog
         return (int) $category->id;
     }
 
+    /**
+     * The category's name alone, then with each ancestor added in front.
+     *
+     * @param  Collection<int, object>  $categories
+     * @return list<string>
+     */
+    protected function pathEndings(object $category, string $locale, Collection $categories): array
+    {
+        $endings = [];
+        $path = null;
+
+        for ($depth = 0; $category !== null && $depth < 20; $depth++) {
+            $name = mb_strtolower(trim($this->categoryNames($category)[$locale] ?? $category->code));
+            $path = $path === null ? $name : "{$name}>{$path}";
+            $endings[] = $path;
+            $category = $categories[$category->parent_id] ?? null;
+        }
+
+        return $endings;
+    }
+
+    /**
+     * Names of the category by locale.
+     *
+     * @return array<string, string>
+     */
+    protected function categoryNames(object $category): array
+    {
+        if (is_string($category->additional_data)) {
+            $category->additional_data = json_decode($category->additional_data, true) ?? [];
+        }
+
+        return array_filter(array_map(
+            fn (mixed $values): ?string => $values['name'] ?? null,
+            $category->additional_data['locale_specific'] ?? [],
+        ));
+    }
+
     protected function pathKey(string $value): string
     {
         return implode('>', array_map(

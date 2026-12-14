@@ -91,6 +91,7 @@ return [
         'only-existing'          => '僅更新現有產品',
         'import-media'           => '匯入圖片和檔案',
         'axes'                   => '變體區別於',
+        'axes-none'              => '沒有已對應的欄位可以區分變體。請將某欄對應到此屬性族的選擇欄位，然後在此處選擇。',
         'include-warnings'       => '匯入含警告的列',
     ],
     'review' => [
@@ -184,7 +185,7 @@ return [
     ],
     'problems' => [
         'axis_empty'             => '需要 :column 來區分各個變體。',
-        'axis_missing'           => '這些產品被設定為含變體的產品，但沒有顏色或尺寸等欄位來區分變體。',
+        'axis_missing'           => '這些已設為帶變體的產品，但沒有已對應的欄位可區分各個變體。',
         'axis_unusable'          => ':column 無法區分變體。',
         'cell_error'             => ':column 包含試算表錯誤。',
         'children_unknown'       => '對應到 :column 的欄位未指向任何產品。',
@@ -249,6 +250,7 @@ return [
         'unexpected'             => '發生錯誤。請重試或聯絡管理員。',
         'nothing-to-import'      => '沒有可匯入的產品。',
         'busy'                   => '此檔案目前無法變更。',
+        'axis-not-mapped'        => '請先將某欄對應到 :names，或在此處移除。',
         'unknown-target'         => '有一個欄位被對應到未知的欄位：:target。',
         'media-not-allowed'      => '您無權向 :target 使用的資產庫資料夾新增檔案。',
         'too-many-columns'       => '檔案的欄位數對此伺服器而言過多。請聯絡管理員調高 max_input_vars。',
