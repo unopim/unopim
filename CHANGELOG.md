@@ -97,6 +97,10 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+- Fixed opening, saving or deleting an attribute family or group deleted in another tab showing a raw error with the internal model name and id. It now shows an "Attribute family not found" or "Attribute group not found" message.
+- Fixed a failed attribute group deletion showing the raw error text. It now shows a translated message.
+- Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
+- Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 
 # 3.1.3 — September 29th, 2026

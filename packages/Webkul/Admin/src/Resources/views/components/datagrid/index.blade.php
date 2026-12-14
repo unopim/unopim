@@ -1465,12 +1465,7 @@
 
                                     this.get();
                                 })
-                                .catch((error) => {
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                    });
-                                })
+                                .catch((error) => this.handleActionError(error))
                                 .finally(() => {
                                     this.isMassActionPending = false;
                                 });
@@ -1487,12 +1482,7 @@
 
                                     this.get();
                                 })
-                                .catch((error) => {
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                    });
-                                })
+                                .catch((error) => this.handleActionError(error))
                                 .finally(() => {
                                     this.isMassActionPending = false;
                                 });
@@ -1505,6 +1495,18 @@
                             console.error('Method not supported.');
 
                             break;
+                    }
+                },
+
+                handleActionError(error) {
+                    this.$emitter.emit('add-flash', {
+                        type: 'error',
+                        message: error.response?.data?.message
+                            || @json(trans('admin::app.components.datagrid.index.action-failed'))
+                    });
+
+                    if (error.response?.status === 404) {
+                        this.get();
                     }
                 },
 
@@ -1675,9 +1677,7 @@
 
                                             this.get();
                                         })
-                                        .catch((error) => {
-                                            this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
-                                        });
+                                        .catch((error) => this.handleActionError(error));
                                 }
                             });
 
