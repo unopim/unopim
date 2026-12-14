@@ -37,7 +37,7 @@ beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
-it('makes one parent for the rows that share a group value', function () {
+it('makes one parent for the rows that share a group value', function (): void {
     $uid = strtolower(uniqid('zq'));
 
     $run = smartImportCheckedRun("sku,name,handle\n{$uid}-s,Tee,{$uid}\n{$uid}-m,Tee,{$uid}\n{$uid}-cap,Cap,\n", ['sku' => 'sku', 'name' => 'name', 'handle' => 'group']);
@@ -50,7 +50,7 @@ it('makes one parent for the rows that share a group value', function () {
         ->and($run->rows()->where('sku', "{$uid}-cap")->value('parent_sku'))->toBeNull();
 });
 
-it('links the variants a parent row lists', function () {
+it('links the variants a parent row lists', function (): void {
     $uid = strtolower(uniqid('zq'));
 
     $run = smartImportCheckedRun("sku,type,children\n{$uid},configurable,\"{$uid}-a,{$uid}-b\"\n{$uid}-a,simple,\n{$uid}-b,simple,\n", ['sku' => 'sku', 'type' => 'type', 'children' => 'children']);
@@ -59,7 +59,7 @@ it('links the variants a parent row lists', function () {
         ->and($run->rows()->where('generated', true)->exists())->toBeFalse();
 });
 
-it('names the parent apart when a simple product already has the group value as its sku', function () {
+it('names the parent apart when a simple product already has the group value as its sku', function (): void {
     $uid = strtolower(uniqid('zq'));
 
     Product::factory()->simple()->create(['sku' => $uid]);
@@ -70,13 +70,15 @@ it('names the parent apart when a simple product already has the group value as 
         ->and($run->rows()->where('parent_sku', "{$uid}-parent")->count())->toBe(2);
 });
 
-it('gives the family a variant structure for the axes when it has none', function () {
+it('gives the family a variant structure for the axes when it has none', function (): void {
     $uid = strtolower(uniqid('zq'));
     $family = AttributeFamily::query()->where('code', 'default')->firstOrFail();
 
     VariantStructure::query()->where('attribute_family_id', $family->id)->get()
         ->filter(fn (VariantStructure $structure): bool => $structure->axes()->with('attribute:id,code')->get()->pluck('attribute.code')->all() === ['color'])
-        ->each(fn (VariantStructure $structure) => app(VariantStructureWriter::class)->delete($structure));
+        ->each(function (VariantStructure $structure): void {
+            app(VariantStructureWriter::class)->delete($structure);
+        });
 
     $csv = "sku,name,color,handle\n{$uid}-r,Tee red,Red,{$uid}\n{$uid}-b,Tee blue,Blue,{$uid}\n";
     $targets = ['sku' => 'sku', 'name' => 'name', 'color' => 'color', 'handle' => 'group'];
@@ -95,7 +97,7 @@ it('gives the family a variant structure for the axes when it has none', functio
     expect(VariantStructure::query()->where('attribute_family_id', $family->id)->where('code', 'like', 'by_color%')->count())->toBe(1);
 });
 
-it('charges the lines every staging slice reads to one budget for the file', function () {
+it('charges the lines every staging slice reads to one budget for the file', function (): void {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku,name\nA-1,One\nA-2,Two\nA-3,Three\n");
 
     $run = SmartImportRun::query()->create([
@@ -119,7 +121,7 @@ it('charges the lines every staging slice reads to one budget for the file', fun
     $checker->checkSlice($run, ['stage', 1, 1], 60);
 })->throws(UnreadableFileException::class);
 
-it('charges the blank lines a reader walks past to the read budget', function () {
+it('charges the blank lines a reader walks past to the read budget', function (): void {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', "sku,name\n".str_repeat("\n", 50)."A-1,One\n");
 
     $run = SmartImportRun::query()->create([
@@ -139,7 +141,7 @@ it('charges the blank lines a reader walks past to the read budget', function ()
     app(RunChecker::class)->checkSlice($run, null, 60);
 })->throws(UnreadableFileException::class);
 
-it('holds a group with more rows than a product may have variants', function () {
+it('holds a group with more rows than a product may have variants', function (): void {
     config(['smart_import.limits.variants' => 2]);
 
     $uid = strtolower(uniqid('zq'));

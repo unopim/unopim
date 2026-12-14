@@ -4,6 +4,7 @@ namespace Webkul\SmartImport\Repositories;
 
 use Webkul\Core\Eloquent\Repository;
 use Webkul\SmartImport\Contracts\SmartImportRun;
+use Webkul\SmartImport\Enums\RunState;
 
 class SmartImportRunRepository extends Repository
 {
@@ -18,5 +19,18 @@ class SmartImportRunRepository extends Repository
     public function lastFeedVersion(string $feed): ?string
     {
         return $this->getModel()->newQuery()->where('feed', mb_substr($feed, 0, 100))->latest('id')->value('feed_version');
+    }
+
+    /**
+     * Move a run to a state only from one of the given ones, in one statement, so two requests cannot both move it.
+     *
+     * @param  array<int, RunState>  $from
+     */
+    public function move(int $id, array $from, RunState $to): bool
+    {
+        return $this->getModel()->newQuery()->whereKey($id)->whereIn('state', $from)->update([
+            'state' => $to,
+            ...($to === RunState::Importing ? ['importing_since' => now()] : []),
+        ]) === 1;
     }
 }

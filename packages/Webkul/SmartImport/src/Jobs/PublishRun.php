@@ -2,6 +2,7 @@
 
 namespace Webkul\SmartImport\Jobs;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -77,8 +78,8 @@ class PublishRun extends RunJob
         $earlier = SmartImportRunProxy::query()
             ->where('state', RunState::Importing)
             ->whereKeyNot($this->run->id)
-            ->where(fn ($query) => $query->where('importing_since', '<', $since)
-                ->orWhere(fn ($query) => $query->where('importing_since', $since)->where('id', '<', $this->run->id)))
+            ->where(fn (Builder $query): Builder => $query->where('importing_since', '<', $since)
+                ->orWhere(fn (Builder $query): Builder => $query->where('importing_since', $since)->where('id', '<', $this->run->id)))
             ->pluck('id');
 
         return $earlier->isNotEmpty() && DB::table('smart_import_rows as mine')

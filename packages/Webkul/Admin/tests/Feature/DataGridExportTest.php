@@ -3,7 +3,7 @@
 use Webkul\Admin\Exports\DataGridExport;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 
-it('escapes exported text a spreadsheet would run as a formula', function () {
+it('escapes exported text a spreadsheet would run as a formula', function (): void {
     $export = new DataGridExport([
         ['sku' => '=HYPERLINK("http://x")', 'name' => '@SUM(A1)', 'price' => '-5.00', 'qty' => 3, 'note' => 'plain'],
     ]);
@@ -19,7 +19,7 @@ it('escapes exported text a spreadsheet would run as a formula', function () {
     ]);
 });
 
-it('escapes formula text in the csv a queued selection export writes', function () {
+it('escapes formula text in the csv a queued selection export writes', function (): void {
     $job = new class extends ExportDataGridSelection
     {
         public function __construct() {}

@@ -16,6 +16,7 @@ use Webkul\SmartImport\Media\Archive;
 use Webkul\SmartImport\Media\MediaCollector;
 use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Media\SheetPictures;
+use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 
@@ -54,19 +55,19 @@ function smartImportArchive(array $entries, ?string $understate = null, int $sta
     return [SmartImportRun::query()->create(['file_name' => 'feed.zip', 'file_path' => $path, 'state' => RunState::Analysing]), $path];
 }
 
-it('refuses an archive entry that states no size for the data it holds', function () {
+it('refuses an archive entry that states no size for the data it holds', function (): void {
     [$run, $path] = smartImportArchive(['products.csv' => "sku;name\nA1;Shirt\n", 'front.png' => str_repeat('a', 20000)], 'front.png');
 
     expect(fn () => app(Archive::class)->unpack($run, $path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.unsafe-archive'));
 });
 
-it('refuses an archive whose entry inflates to another size than it states', function () {
+it('refuses an archive whose entry inflates to another size than it states', function (): void {
     [$run, $path] = smartImportArchive(['products.csv' => "sku;name\nA1;Shirt\n", 'front.png' => str_repeat('a', 20000)], 'front.png', 10);
 
     expect(fn () => app(Archive::class)->unpack($run, $path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.unsafe-archive'));
 });
 
-it('still unpacks an archive whose entries are what they state', function () {
+it('still unpacks an archive whose entries are what they state', function (): void {
     [$run, $path] = smartImportArchive(['products.csv' => "sku;name\nA1;Shirt\n", 'empty.csv' => '', 'notes.txt' => base64_encode(random_bytes(1500))]);
 
     app(Archive::class)->unpack($run, $path);
@@ -74,7 +75,7 @@ it('still unpacks an archive whose entries are what they state', function () {
     expect($run->fresh()->file_name)->toBe('notes.txt');
 });
 
-it('reads a drawing once, however often the sheet names it', function () {
+it('reads a drawing once, however often the sheet names it', function (): void {
     $book = new Spreadsheet;
     $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]);
 
@@ -110,7 +111,7 @@ it('reads a drawing once, however often the sheet names it', function () {
     expect(app(MediaLibrary::class)->files($run->fresh()))->toHaveCount(1);
 });
 
-it('looks at no more references of a cell than a gallery may hold', function () {
+it('looks at no more references of a cell than a gallery may hold', function (): void {
     config(['media.gallery.max_files' => 2]);
 
     $attribute = Attribute::factory()->create(['type' => 'gallery', 'value_per_locale' => 0, 'value_per_channel' => 0]);
@@ -134,7 +135,7 @@ it('looks at no more references of a cell than a gallery may hold', function () 
     expect(array_column($row->fresh()->problems, 'value'))->toBe(['a.png', 'b.png']);
 });
 
-it('reads as many related products from a cell as the importer does, and knows them without loading them', function () {
+it('reads as many related products from a cell as the importer does, and knows them without loading them', function (): void {
     config(['smart_import.limits.related_skus' => 3]);
 
     Product::factory()->simple()->create(['sku' => 'KNOWN-1']);
@@ -143,7 +144,7 @@ it('reads as many related products from a cell as the importer does, and knows t
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default']]);
     $section = AbstractType::ASSOCIATION_SECTIONS[0];
 
-    $row = fn (int $number, string $sku, string $related) => $run->rows()->create([
+    $row = fn (int $number, string $sku, string $related): SmartImportRow => $run->rows()->create([
         'number'   => $number,
         'sku'      => $sku,
         'status'   => RowStatus::Ready->value,
@@ -151,7 +152,7 @@ it('reads as many related products from a cell as the importer does, and knows t
         'problems' => [],
     ]);
 
-    $rows = collect(range(2, 31))->map(fn (int $number) => $row($number, "A-{$number}", 'KNOWN-1, A-2, GONE-'.$number.', GONE-PAST-THE-LIMIT'));
+    $rows = collect(range(2, 31))->map(fn (int $number): SmartImportRow => $row($number, "A-{$number}", 'KNOWN-1, A-2, GONE-'.$number.', GONE-PAST-THE-LIMIT'));
 
     $context = new CheckContext($run, $recipe, [], []);
 

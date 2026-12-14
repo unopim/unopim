@@ -5,16 +5,17 @@ use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Checks\GtinCheck;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 
-it('warns about a barcode two rows share unless the attribute is unique', function (bool $unique, string $level) {
+it('warns about a barcode two rows share unless the attribute is unique', function (bool $unique, string $level): void {
     $this->mock(Catalog::class)->shouldReceive('attributes')->andReturn(['ean' => (object) ['is_unique' => $unique ? 1 : 0]]);
 
     $run = SmartImportRun::query()->create(['file_name' => 'supplier.xlsx', 'state' => RunState::Checking]);
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'EAN', 'to' => 'ean']], 'defaults' => ['family' => 'default']]);
 
-    $row = fn (string $sku) => $run->rows()->create([
+    $row = fn (string $sku): SmartImportRow => $run->rows()->create([
         'number'   => 2,
         'sku'      => $sku,
         'gtin'     => '06411501111166',

@@ -8,7 +8,7 @@ use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\FeedFetcher;
 use Webkul\User\Models\Admin;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('private');
     Storage::fake('erp');
 
@@ -19,7 +19,7 @@ beforeEach(function () {
     touch(Storage::disk('erp')->path('out/stock-old.xlsx'), time() - 3600);
 });
 
-it('takes the newest product file a feed offers', function () {
+it('takes the newest product file a feed offers', function (): void {
     $feed = ['disk' => 'erp', 'path' => 'out', 'pattern' => 'stock-*'];
     $latest = app(FeedFetcher::class)->latest($feed);
     $file = app(FeedFetcher::class)->copy($feed, $latest['file']);
@@ -28,7 +28,7 @@ it('takes the newest product file a feed offers', function () {
         ->and(Storage::disk('private')->get($file['path']))->toBe('new');
 });
 
-it('stores nothing of a feed file holding more bytes than an upload may', function () {
+it('stores nothing of a feed file holding more bytes than an upload may', function (): void {
     config(['smart_import.limits.file_kilobytes' => 1]);
 
     Storage::disk('erp')->put('out/stock-big.csv', str_repeat('x', 1025));
@@ -37,11 +37,11 @@ it('stores nothing of a feed file holding more bytes than an upload may', functi
         ->and(Storage::disk('private')->allFiles())->toBe([]);
 });
 
-it('finds nothing when no file matches', function () {
+it('finds nothing when no file matches', function (): void {
     expect(app(FeedFetcher::class)->latest(['disk' => 'erp', 'path' => 'out', 'pattern' => 'prices-*']))->toBeNull();
 });
 
-it('starts a run in the name of the feed user', function () {
+it('starts a run in the name of the feed user', function (): void {
     Queue::fake();
 
     $admin = Admin::factory()->create(['status' => 1]);
@@ -59,7 +59,7 @@ it('starts a run in the name of the feed user', function () {
     Queue::assertPushed(AnalyseRun::class);
 });
 
-it('skips a file the feed already took', function () {
+it('skips a file the feed already took', function (): void {
     Queue::fake();
 
     $admin = Admin::factory()->create(['status' => 1]);
@@ -79,7 +79,7 @@ it('skips a file the feed already took', function () {
     expect(SmartImportRun::query()->where('feed', 'erp')->count())->toBe(2);
 });
 
-it('refuses a feed without an active user', function () {
+it('refuses a feed without an active user', function (): void {
     config(['smart_import.feeds' => ['erp' => ['disk' => 'erp', 'path' => 'out', 'user' => 'nobody@example.test']]]);
 
     $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertFailed();
@@ -87,7 +87,7 @@ it('refuses a feed without an active user', function () {
     expect(SmartImportRun::query()->where('feed', 'erp')->exists())->toBeFalse();
 });
 
-it('imports a feed run on its own only when a saved mapping read the file', function (?string $feed, string $source, bool $imports) {
+it('imports a feed run on its own only when a saved mapping read the file', function (?string $feed, string $source, bool $imports): void {
     $run = new SmartImportRun(['feed' => $feed, 'analysis' => ['source' => $source]]);
 
     expect($run->importsItself())->toBe($imports);
@@ -97,7 +97,7 @@ it('imports a feed run on its own only when a saved mapping read the file', func
     'upload by a person'      => [null, 'saved', false],
 ]);
 
-it('refuses a feed file larger than an upload may be', function () {
+it('refuses a feed file larger than an upload may be', function (): void {
     Queue::fake();
     config(['smart_import.limits.file_kilobytes' => 1]);
     Storage::disk('erp')->put('out/stock-new.xlsx', str_repeat('x', 2048));

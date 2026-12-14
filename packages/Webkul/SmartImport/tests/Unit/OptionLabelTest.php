@@ -15,7 +15,7 @@ use Webkul\SmartImport\Recipe\ConvertedRow;
 use Webkul\SmartImport\Recipe\Recipe;
 use Webkul\SmartImport\Services\RunPresenter;
 
-it('shows the label of a chosen option in the products preview, not its code', function () {
+it('shows the label of a chosen option in the products preview, not its code', function (): void {
     $brand = Attribute::factory()->create(['type' => 'select']);
     $colors = Attribute::factory()->create(['type' => 'multiselect']);
 
@@ -43,7 +43,7 @@ it('shows the label of a chosen option in the products preview, not its code', f
         ->and($values['name'])->toBe('zq_acme');
 });
 
-it('tells a single choice holding several known options from an unknown option', function (string $value, string $code) {
+it('tells a single choice holding several known options from an unknown option', function (string $value, string $code): void {
     $tone = Attribute::factory()->create(['code' => 'zq_tone', 'type' => 'select', 'value_per_locale' => 0, 'value_per_channel' => 0]);
 
     foreach (['Red', 'Black'] as $label) {

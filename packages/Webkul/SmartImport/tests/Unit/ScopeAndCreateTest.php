@@ -24,7 +24,7 @@ use Webkul\SmartImport\Services\ChannelScope;
 use Webkul\SmartImport\Services\OptionCreator;
 use Webkul\SmartImport\Sources\NameSource;
 
-it('finds the currency of price headers and the language of the text', function () {
+it('finds the currency of price headers and the language of the text', function (): void {
     $profiles = [
         new ColumnProfile('Name', 2, 2, ['Λουκέτο συμπαγές μπρούτζινο', 'Ψαλίδι γενικής χρήσης']),
         new ColumnProfile('Retail Price (EUR)', 2, 2, ['13.5', '10.4']),
@@ -35,13 +35,13 @@ it('finds the currency of price headers and the language of the text', function 
     expect(app(ScopeDetector::class)->detect($profiles))->toBe(['currency' => 'EUR', 'locale' => 'el_GR']);
 });
 
-it('guesses nothing from Latin text and headers without a currency', function () {
+it('guesses nothing from Latin text and headers without a currency', function (): void {
     $profiles = [new ColumnProfile('Name', 1, 1, ['Brass padlock']), new ColumnProfile('Price', 1, 1, ['3'])];
 
     expect(app(ScopeDetector::class)->detect($profiles))->toBe([]);
 });
 
-it('takes the currency of a file from cells only when most of a column states it', function () {
+it('takes the currency of a file from cells only when most of a column states it', function (): void {
     $rows = [
         ...array_map(fn (int $number): SourceRow => new SourceRow($number, ['Price' => '24.00', 'Weight' => '5 kgs', 'Name' => "Top {$number}"]), range(2, 11)),
         new SourceRow(12, ['Price' => '€20', 'Weight' => '5', 'Name' => 'Gel 200']),
@@ -52,14 +52,14 @@ it('takes the currency of a file from cells only when most of a column states it
         ->and($detected['stated'])->toBe(['EUR']);
 });
 
-it('takes the currency of a file from a price column whose cells state it', function () {
+it('takes the currency of a file from a price column whose cells state it', function (): void {
     $rows = array_map(fn (int $number): SourceRow => new SourceRow($number, ['Price' => "{$number} usd"]), range(2, 6));
 
     expect(app(ScopeDetector::class)->detect(app(ColumnProfiler::class)->profile(['Price'], $rows)))
         ->toBe(['currency' => 'USD', 'stated' => ['USD']]);
 });
 
-it('leaves dates out of the name of a column', function (string $column, string $expected) {
+it('leaves dates out of the name of a column', function (string $column, string $expected): void {
     expect(NameSource::withoutDates($column))->toBe($expected);
 })->with([
     'iso date'     => ['SUPPLIER Stock (2026-12-01)', 'SUPPLIER Stock'],
@@ -68,14 +68,14 @@ it('leaves dates out of the name of a column', function (string $column, string 
     'plain number' => ['Category Level 2', 'Category Level 2'],
 ]);
 
-it('makes a yes or no attribute of words in any configured language, never of digits', function () {
+it('makes a yes or no attribute of words in any configured language, never of digits', function (): void {
     $creator = app(AttributeCreator::class);
 
     expect($creator->type(['column' => 'Discontinued', 'filled' => 2, 'distinct' => 2, 'samples' => ['Ναι', 'Όχι']], null))->toBe('boolean')
         ->and($creator->type(['column' => 'Flag', 'filled' => 2, 'distinct' => 2, 'samples' => ['1', '0']], null))->not->toBe('boolean');
 });
 
-it('names the attributes it would create without creating them', function () {
+it('names the attributes it would create without creating them', function (): void {
     $run = SmartImportRun::query()->create([
         'file_name'  => 'feed.xlsx',
         'state'      => RunState::NeedsReview,
@@ -89,7 +89,7 @@ it('names the attributes it would create without creating them', function () {
         ->and(Attribute::query()->where('code', $plan[0]['code'] ?? '')->exists())->toBeFalse();
 });
 
-it('adds a missing locale, and replaces the currency of an empty catalog only when asked to', function () {
+it('adds a missing locale, and replaces the currency of an empty catalog only when asked to', function (): void {
     $channel = Channel::query()->where('code', 'default')->firstOrFail();
     $scope = Mockery::mock(ChannelScope::class, [
         resolve(ChannelRepository::class),
@@ -119,7 +119,7 @@ it('adds a missing locale, and replaces the currency of an empty catalog only wh
         ->and($scope->missing($detected, 'default'))->toBe([]);
 });
 
-it('keeps the currencies a catalog with products already prices in', function () {
+it('keeps the currencies a catalog with products already prices in', function (): void {
     Product::factory()->simple()->create();
 
     $channel = Channel::query()->where('code', 'default')->firstOrFail();
@@ -131,7 +131,7 @@ it('keeps the currencies a catalog with products already prices in', function ()
     expect($channel->fresh()->currencies->pluck('code')->all())->toEqualCanonicalizing([...$before, $code]);
 });
 
-it('counts rows imported without their images', function () {
+it('counts rows imported without their images', function (): void {
     $totals = ['problems' => [
         ['code' => 'media_failed', 'rows' => 3],
         ['code' => 'media_missing', 'rows' => 2],
@@ -143,7 +143,7 @@ it('counts rows imported without their images', function () {
         ->and(RunState::CompletedWithWarnings->isEditable())->toBeFalse();
 });
 
-it('creates options only for attributes made from the file unless all are wanted', function () {
+it('creates options only for attributes made from the file unless all are wanted', function (): void {
     $this->loginAsAdmin();
 
     $made = Attribute::factory()->create(['type' => 'select']);
@@ -174,7 +174,7 @@ it('creates options only for attributes made from the file unless all are wanted
         ->and($options($other))->toBe($before[1]);
 });
 
-it('never makes one option of a cell that lists several known options', function () {
+it('never makes one option of a cell that lists several known options', function (): void {
     $this->loginAsAdmin();
 
     $attribute = Attribute::factory()->create(['type' => 'select']);
@@ -200,11 +200,11 @@ it('never makes one option of a cell that lists several known options', function
     expect(array_values(array_diff(AttributeOption::query()->where('attribute_id', $attribute->id)->pluck('code')->all(), $before)))->toBe(['purple']);
 });
 
-it('offers no locale or currency the catalog does not know', function () {
+it('offers no locale or currency the catalog does not know', function (): void {
     expect(app(ChannelScope::class)->missing(['currency' => 'XQZ', 'locale' => 'xx_QZ'], 'default'))->toBe([]);
 });
 
-it('makes a multiselect of a column whose cells list choices from a short list', function (array $column, string $type) {
+it('makes a multiselect of a column whose cells list choices from a short list', function (array $column, string $type): void {
     expect(app(AttributeCreator::class)->type(['column' => 'Zq Fabric', ...$column], null))->toBe($type);
 })->with([
     'lists of a few choices'   => [['filled' => 30, 'distinct' => 9, 'lists' => 12, 'entries' => 4, 'samples' => ['Cotton, Wool', 'Silk', 'Wool, Silk']], 'multiselect'],
@@ -217,7 +217,7 @@ it('makes a multiselect of a column whose cells list choices from a short list',
     'a short file of phrases'  => [['filled' => 4, 'distinct' => 4, 'lists' => 4, 'entries' => 8, 'listed' => 8, 'samples' => ['Soft, warm', 'Thick, heavy', 'Light, airy', 'Cool, dry']], 'text'],
 ]);
 
-it('counts the values of list cells with their repeats', function () {
+it('counts the values of list cells with their repeats', function (): void {
     $rows = array_map(fn (string $features): SourceRow => new SourceRow(1, ['Features' => $features]), ['Wifi, GPS', 'Bluetooth, GPS', 'Wifi, Bluetooth, GPS', 'Wifi, Bluetooth']);
 
     $profile = app(ColumnProfiler::class)->profile(['Features'], $rows)[0];
@@ -227,7 +227,7 @@ it('counts the values of list cells with their repeats', function () {
         ->and($profile->listed)->toBe(9);
 });
 
-it('splits a multiselect column by the separator its cells show', function () {
+it('splits a multiselect column by the separator its cells show', function (): void {
     $attribute = Attribute::factory()->create(['code' => 'zq_blend', 'type' => 'multiselect']);
     $catalog = Mockery::mock(Catalog::class);
     $catalog->shouldReceive('attributes')->andReturn(['zq_blend' => $attribute]);
@@ -238,7 +238,7 @@ it('splits a multiselect column by the separator its cells show', function () {
         ->and($targets->transforms('default', 'zq_blend', null, ['Cotton, Wool'], ','))->toBe([['name' => 'strip_link']]);
 });
 
-it('reads how a list of SKUs is written from whole entries only', function () {
+it('reads how a list of SKUs is written from whole entries only', function (): void {
     $cut = mb_substr('AJ-NEW-04-Rob~False~~False~0~|FO-TAB-01-Rob_024_Bo~False~~False~0~|FO-CHA-05-Pas~False~~False~0~|FO-CHA-06-Tor~False~~False~0~|FO-CHA', 0, 120);
 
     expect(app(Targets::class)->transforms('default', 'related_products', null, [$cut]))->toBe([['name' => 'list', 'separator' => '|', 'before' => '~']]);

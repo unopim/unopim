@@ -26,7 +26,7 @@ function matchReasonRun(int $adminId, string $csv): SmartImportRun
     return $run->refresh();
 }
 
-it('names the reason a column was matched', function () {
+it('names the reason a column was matched', function (): void {
     $names = app(NameSource::class);
 
     expect($names->reasons(['SKU' => ['A-1'], 'Product Title' => ['Drill'], 'Picture' => ['a.jpg']], 'default'))->toBe(['SKU' => 'name', 'Product Title' => 'synonym', 'Picture' => 'media'])
@@ -34,14 +34,14 @@ it('names the reason a column was matched', function () {
         ->and($names->reasons(['Final SKU' => ['A-3']], 'default'))->toBe(['Final SKU' => 'ending']);
 });
 
-it('stores match reasons on the run', function () {
+it('stores match reasons on the run', function (): void {
     $run = matchReasonRun($this->owner->id, "Item Code,Product Title\nA-1,Drill\n");
 
     expect($run->analysis['matches'])->toBe(['Item Code' => 'synonym', 'Product Title' => 'synonym'])
         ->and($run->definition)->not->toHaveKey('reasons');
 });
 
-it('marks every column of a saved mapping as saved', function () {
+it('marks every column of a saved mapping as saved', function (): void {
     SmartImportRecipe::query()->create([
         'name'        => 'erp',
         'fingerprint' => (new DetectedTable('', 1, ['Code', 'Label']))->fingerprint(),
@@ -55,7 +55,7 @@ it('marks every column of a saved mapping as saved', function () {
         ->and($run->analysis['matches'])->toEqual(['Code' => 'saved', 'Label' => 'saved']);
 });
 
-it('keeps name reasons for columns a similar mapping never saw', function () {
+it('keeps name reasons for columns a similar mapping never saw', function (): void {
     SmartImportRecipe::query()->create([
         'name'        => 'erp',
         'fingerprint' => 'other-file',
@@ -69,7 +69,7 @@ it('keeps name reasons for columns a similar mapping never saw', function () {
         ->and($run->analysis['matches'])->toEqual(['Code' => 'similar', 'Label' => 'similar', 'Cost' => 'similar', 'Description' => 'name']);
 });
 
-it('flags guesses', function (string $reason, bool $guess) {
+it('flags guesses', function (string $reason, bool $guess): void {
     $run = new SmartImportRun(['analysis' => ['matches' => ['Final Name' => $reason]]]);
 
     expect(app(RunPresenter::class)->match($run, 'Final Name'))->toBe([

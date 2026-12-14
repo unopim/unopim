@@ -32,7 +32,6 @@ use Webkul\SmartImport\Jobs\CheckRun;
 use Webkul\SmartImport\Jobs\PublishRun;
 use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Models\SmartImportRun;
-use Webkul\SmartImport\Models\SmartImportRunProxy;
 use Webkul\SmartImport\Publishing\Outcome;
 use Webkul\SmartImport\Repositories\SmartImportRunRepository;
 use Webkul\SmartImport\Services\AttributeCreator;
@@ -69,8 +68,6 @@ class SmartImportController extends Controller
      */
     public function store(UploadRequest $request): JsonResponse
     {
-        $this->allow('data_transfer.smart_imports.create');
-
         $file = $request->file('file');
 
         $run = $this->runs->create([
@@ -360,10 +357,7 @@ class SmartImportController extends Controller
      */
     protected function move(SmartImportRun $run, array $from, RunState $to): bool
     {
-        return SmartImportRunProxy::query()->whereKey($run->id)->whereIn('state', $from)->update([
-            'state' => $to,
-            ...($to === RunState::Importing ? ['importing_since' => now()] : []),
-        ]) === 1;
+        return $this->runs->move($run->id, $from, $to);
     }
 
     /**

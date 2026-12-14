@@ -9,7 +9,7 @@ use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\AttributeCreator;
 
-it('uses the attribute another admin created a moment earlier instead of failing', function () {
+it('uses the attribute another admin created a moment earlier instead of failing', function (): void {
     $this->loginAsAdmin();
 
     $run = SmartImportRun::query()->create([

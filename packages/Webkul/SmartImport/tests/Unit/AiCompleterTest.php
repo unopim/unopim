@@ -63,7 +63,7 @@ function aiTargets(SmartImportRun $run): array
     return array_column($run->definition['targets'], 'to', 'from');
 }
 
-it('does nothing when disabled', function () {
+it('does nothing when disabled', function (): void {
     config(['smart_import.ai.enabled' => false]);
     MagicAI::shouldReceive('useDefault')->never();
 
@@ -73,7 +73,7 @@ it('does nothing when disabled', function () {
         ->and($run->analysis['matches'])->toBe(['SKU' => 'name']);
 });
 
-it('does nothing when MagicAI is off', function () {
+it('does nothing when MagicAI is off', function (): void {
     magicAiEnabled(false);
     MagicAI::shouldReceive('useDefault')->never();
 
@@ -82,7 +82,7 @@ it('does nothing when MagicAI is off', function () {
     expect(aiTargets($run))->toBe(['SKU' => 'sku']);
 });
 
-it('maps only columns nothing else mapped', function () {
+it('maps only columns nothing else mapped', function (): void {
     aiAnswers('{"Teile-Bez.":"name","SKU":"price"}');
 
     $run = aiRun($this->owner->id, "SKU,Teile-Bez.\nA-1,Bohrer\n");
@@ -91,13 +91,13 @@ it('maps only columns nothing else mapped', function () {
         ->and($run->analysis['matches'])->toBe(['SKU' => 'name', 'Teile-Bez.' => 'ai']);
 });
 
-it('accepts an answer wrapped in a code fence', function () {
+it('accepts an answer wrapped in a code fence', function (): void {
     aiAnswers("```json\n{\"Teile-Bez.\":\"name\"}\n```");
 
     expect(aiTargets(aiRun($this->owner->id, "SKU,Teile-Bez.\nA-1,Bohrer\n")))->toHaveKey('Teile-Bez.');
 });
 
-it('ignores answers it cannot use', function (string $csv, string $answer, array $expected) {
+it('ignores answers it cannot use', function (string $csv, string $answer, array $expected): void {
     aiAnswers($answer);
 
     $run = aiRun($this->owner->id, $csv);
@@ -113,7 +113,7 @@ it('ignores answers it cannot use', function (string $csv, string $answer, array
     'not a map'          => ["SKU,Teile-Bez.\nA-1,Bohrer\n", '["name"]', ['SKU' => 'sku']],
 ]);
 
-it('reports a provider failure and still completes the analysis', function () {
+it('reports a provider failure and still completes the analysis', function (): void {
     Exceptions::fake();
 
     MagicAI::shouldReceive('useDefault')->andReturnSelf();
@@ -128,7 +128,7 @@ it('reports a provider failure and still completes the analysis', function () {
     Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'provider down');
 });
 
-it('sends headers and only the configured samples', function (int $samples, int $expected) {
+it('sends headers and only the configured samples', function (int $samples, int $expected): void {
     config(['smart_import.ai.samples' => $samples]);
     aiAnswers('{}', $prompts);
 
@@ -142,7 +142,7 @@ it('sends headers and only the configured samples', function (int $samples, int 
     'three samples' => [3, 3],
 ]);
 
-it('cuts a header that is too long before sending it', function () {
+it('cuts a header that is too long before sending it', function (): void {
     aiAnswers('{}', $prompts);
 
     $long = str_repeat('x', 300);
@@ -158,13 +158,13 @@ it('cuts a header that is too long before sending it', function () {
         ->and($prompts[0])->toContain(str_repeat('x', 120))->not->toContain(str_repeat('x', 121));
 });
 
-it('asks nothing when every column is mapped', function () {
+it('asks nothing when every column is mapped', function (): void {
     MagicAI::shouldReceive('useDefault')->never();
 
     aiRun($this->owner->id, "SKU,Name\nA-1,Drill\n");
 });
 
-it('never asks about or maps a column the user skipped', function () {
+it('never asks about or maps a column the user skipped', function (): void {
     aiAnswers('{"Teile-Bez.":"name","Notiz":"description"}', $prompts);
 
     $result = app(AiCompleter::class)->complete(
@@ -180,7 +180,7 @@ it('never asks about or maps a column the user skipped', function () {
         ->and($result['reasons'])->not->toHaveKey('Teile-Bez.');
 });
 
-it('asks nothing for a file matched by a saved mapping', function () {
+it('asks nothing for a file matched by a saved mapping', function (): void {
     MagicAI::shouldReceive('useDefault')->never();
 
     SmartImportRecipe::query()->create([

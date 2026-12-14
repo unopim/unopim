@@ -14,6 +14,7 @@ use Webkul\Product\Models\Product;
 use Webkul\SmartImport\Checks\ChangeCheck;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
 use Webkul\SmartImport\Services\ChannelScope;
@@ -75,12 +76,12 @@ beforeEach(function (): void {
     $this->sku = strtoupper(uniqid('ZQ'));
 });
 
-it('runs as the last check', function () {
+it('runs as the last check', function (): void {
     expect(array_key_last(config('smart_import.checks')))->toBe('changes')
         ->and(config('smart_import.checks.changes'))->toBe(ChangeCheck::class);
 });
 
-it('notes a value that will change', function () {
+it('notes a value that will change', function (): void {
     smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Old']]]]);
 
     $run = smartImportChangesRun("sku,name\n{$this->sku},New\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
@@ -89,7 +90,7 @@ it('notes a value that will change', function () {
         ->and($run->rows()->where('sku', $this->sku)->sole()->status)->toBe(RowStatus::Ready);
 });
 
-it('notes each scope of a field that changes', function () {
+it('notes each scope of a field that changes', function (): void {
     app(ChannelScope::class)->add('default', 'locale', 'de_DE');
 
     smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'A'], 'de_DE' => ['name' => 'B']]]]);
@@ -112,7 +113,7 @@ it('notes each scope of a field that changes', function () {
         ->and(array_column($presenter->changes($run), 'count', 'column'))->toBe(['name' => 1]);
 });
 
-it('ignores the same value written differently', function (string $type, mixed $stored, string $cell) {
+it('ignores the same value written differently', function (string $type, mixed $stored, string $cell): void {
     $attribute = match ($type) {
         'price' => Attribute::query()->where('code', 'price')->sole(),
         default => Attribute::factory()->create(['code' => 'zq_'.$type, 'type' => $type, 'value_per_locale' => 0, 'value_per_channel' => 0, 'is_required' => 0]),
@@ -140,7 +141,7 @@ it('ignores the same value written differently', function (string $type, mixed $
     'option code in capitals'  => ['select', 'zq_red', 'ZQ_RED'],
 ]);
 
-it('compares scoped values in their own slot', function (string $cell, array $expected) {
+it('compares scoped values in their own slot', function (string $cell, array $expected): void {
     app(ChannelScope::class)->add('default', 'locale', 'de_DE');
 
     smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'A'], 'de_DE' => ['name' => 'B']]]]);
@@ -153,7 +154,7 @@ it('compares scoped values in their own slot', function (string $cell, array $ex
     'other value' => ['C', [['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'B', 'new' => 'C']]],
 ]);
 
-it('compares a price only with the price in the same currency', function (string $cell, array $expected) {
+it('compares a price only with the price in the same currency', function (string $cell, array $expected): void {
     app(ChannelScope::class)->add('default', 'currency', 'EUR');
 
     Attribute::query()->where('code', 'price')->update(['value_per_locale' => 0, 'value_per_channel' => 0]);
@@ -168,7 +169,7 @@ it('compares a price only with the price in the same currency', function (string
     'other amount' => ['90', [['code' => 'value_changes', 'column' => 'price (EUR)', 'level' => 'note', 'value' => '80', 'new' => '90']]],
 ]);
 
-it('keeps the existing value for a blank cell through the import', function () {
+it('keeps the existing value for a blank cell through the import', function (): void {
     $blank = "{$this->sku}-BLANK";
     $filled = "{$this->sku}-FILLED";
     $name = fn (string $sku): ?string => Product::query()->where('sku', $sku)->sole()->values['channel_locale_specific']['default']['en_US']['name'] ?? null;
@@ -206,14 +207,14 @@ it('keeps the existing value for a blank cell through the import', function () {
         ->and($name($blank))->toBe('Old');
 });
 
-it('reports nothing for new products', function () {
+it('reports nothing for new products', function (): void {
     $run = smartImportChangesRun("sku,name\n{$this->sku},New\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
 
     expect(smartImportChanges($run, $this->sku))->toBe([])
         ->and(app(RunPresenter::class)->changes($run))->toBe([]);
 });
 
-it('totals changes by field', function () {
+it('totals changes by field', function (): void {
     Attribute::query()->where('code', 'price')->update(['value_per_locale' => 0, 'value_per_channel' => 0]);
 
     $csv = "sku,name,price\n";
@@ -235,7 +236,7 @@ it('totals changes by field', function () {
         ->and(array_column(app(RunPresenter::class)->problems($run), 'code'))->not->toContain('value_changes');
 });
 
-it('lists a price once per currency', function () {
+it('lists a price once per currency', function (): void {
     app(ChannelScope::class)->add('default', 'currency', 'EUR');
 
     Attribute::query()->where('code', 'price')->update(['value_per_locale' => 0, 'value_per_channel' => 0]);
@@ -254,17 +255,17 @@ it('lists a price once per currency', function () {
         ->and(array_column($changes, 'label'))->each->toEndWith(')');
 });
 
-it('notes nothing for a row held back', function () {
+it('notes nothing for a row held back', function (): void {
     smartImportExistingProduct($this->sku, ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Old']]]]);
 
     $run = smartImportChangesRun("sku,name\n{$this->sku},New\n{$this->sku},Newer\n", [['from' => 'sku', 'to' => 'sku'], ['from' => 'name', 'to' => 'name']]);
 
     expect($run->rows()->where('status', RowStatus::Held->value)->count())->toBe(2)
-        ->and($run->rows()->get()->flatMap(fn ($row): array => array_column($row->problems, 'code'))->all())->not->toContain('value_changes')
+        ->and($run->rows()->get()->flatMap(fn (SmartImportRow $row): array => array_column($row->problems, 'code'))->all())->not->toContain('value_changes')
         ->and(app(RunPresenter::class)->changes($run))->toBe([]);
 });
 
-it('notes a product switched off', function () {
+it('notes a product switched off', function (): void {
     Product::factory()->simple()->create([
         'sku'                 => $this->sku,
         'status'              => 1,
@@ -281,7 +282,7 @@ it('notes a product switched off', function () {
         ->and(array_column(app(RunPresenter::class)->changes($run), 'count', 'column'))->toBe(['status' => 1]);
 });
 
-it('notes categories that change, in any order', function (string $cell, int $expected) {
+it('notes categories that change, in any order', function (string $cell, int $expected): void {
     $first = Category::factory()->create(['code' => 'zq_first']);
     $second = Category::factory()->create(['code' => 'zq_second']);
     Category::factory()->create(['code' => 'zq_third']);
@@ -296,7 +297,7 @@ it('notes categories that change, in any order', function (string $cell, int $ex
     'other set' => ['zq_first,zq_third', 1],
 ]);
 
-it('keeps the configured number of changes per row and sums up the rest', function () {
+it('keeps the configured number of changes per row and sums up the rest', function (): void {
     config(['smart_import.changes.per_row' => 20]);
 
     $codes = [];

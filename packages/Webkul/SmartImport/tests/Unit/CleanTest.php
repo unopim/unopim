@@ -5,7 +5,7 @@ use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('private');
     Storage::fake('public');
 });
@@ -31,7 +31,7 @@ function oldRun(string $name, RunState $state, int $days, bool $imported = false
     return $run;
 }
 
-it('removes the files of runs older than the days to keep, but not images imported products use', function () {
+it('removes the files of runs older than the days to keep, but not images imported products use', function (): void {
     config(['smart_import.limits.keep_days' => 14]);
 
     $imported = oldRun('imported', RunState::Completed, 20, imported: true);

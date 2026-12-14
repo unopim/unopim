@@ -6,10 +6,11 @@ use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Checks\UniqueCheck;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 
-it('holds a row whose unique value another product of the catalog already has', function () {
+it('holds a row whose unique value another product of the catalog already has', function (): void {
     DB::table('attributes')->where('code', 'url_key')->update(['is_unique' => 1, 'value_per_locale' => 0, 'value_per_channel' => 0]);
 
     $owner = Product::factory()->simple()->create(['sku' => 'OWNER-1', 'values' => ['common' => ['sku' => 'OWNER-1', 'url_key' => 'duffle-bag']]]);
@@ -17,7 +18,7 @@ it('holds a row whose unique value another product of the catalog already has', 
     $run = SmartImportRun::query()->create(['file_name' => 'magento.csv', 'state' => RunState::Checking]);
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'url_key', 'to' => 'url_key']], 'defaults' => ['family' => 'default']]);
 
-    $row = fn (string $sku, string $key) => $run->rows()->create([
+    $row = fn (string $sku, string $key): SmartImportRow => $run->rows()->create([
         'number'   => 2,
         'sku'      => $sku,
         'status'   => RowStatus::Ready->value,

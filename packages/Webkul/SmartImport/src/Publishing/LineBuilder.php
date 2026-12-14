@@ -8,6 +8,7 @@ use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
+use Webkul\Product\Models\VariantStructureAttribute;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Checks\CheckContext;
@@ -425,6 +426,6 @@ class LineBuilder
      */
     protected function codesAt(VariantStructure $structure, string $level): array
     {
-        return $structure->placements->where('level', $level)->map(fn ($placement): ?string => $placement->attribute?->code)->filter()->values()->all();
+        return $structure->placements->where('level', $level)->map(fn (VariantStructureAttribute $placement): ?string => $placement->attribute?->code)->filter()->values()->all();
     }
 }

@@ -29,21 +29,21 @@ function hardeningRun(Admin $owner): SmartImportRun
     ]);
 }
 
-it('keeps the downloads of a run from an admin who cannot execute imports', function (string $route) {
+it('keeps the downloads of a run from an admin who cannot execute imports', function (string $route): void {
     $admin = $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports']);
     $run = hardeningRun($admin);
 
     $this->get(route($route, $run->id))->assertForbidden();
 })->with(['admin.smart_imports.report', 'admin.smart_imports.file']);
 
-it('gives the downloads of a run to an admin who can execute imports', function (string $route) {
+it('gives the downloads of a run to an admin who can execute imports', function (string $route): void {
     $admin = $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports', 'data_transfer.smart_imports.execute']);
     $run = hardeningRun($admin);
 
     $this->get(route($route, $run->id))->assertOk();
 })->with(['admin.smart_imports.report', 'admin.smart_imports.file']);
 
-it('shows the download links only to an admin who can execute imports', function (bool $mayExecute) {
+it('shows the download links only to an admin who can execute imports', function (bool $mayExecute): void {
     $admin = $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports', ...($mayExecute ? ['data_transfer.smart_imports.execute'] : [])]);
     $run = hardeningRun($admin);
 
@@ -56,7 +56,7 @@ it('shows the download links only to an admin who can execute imports', function
     }
 })->with(['executor' => [true], 'viewer' => [false]]);
 
-it('refuses a csv whose content is not text', function (string $content) {
+it('refuses a csv whose content is not text', function (string $content): void {
     Bus::fake();
     $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports', 'data_transfer.smart_imports.create']);
 
@@ -72,7 +72,7 @@ it('refuses a csv whose content is not text', function (string $content) {
     'zip' => ["PK\x03\x04\x14\x00\x00\x00\x00\x00".str_repeat("\x00", 40)],
 ]);
 
-it('keeps a published run of another admin out of the dashboard data transfers', function (bool $isOwner) {
+it('keeps a published run of another admin out of the dashboard data transfers', function (bool $isOwner): void {
     $owner = $this->loginWithPermissions(permissions: ['dashboard']);
 
     $profile = JobInstances::query()->create(['code' => 'smart-import-'.uniqid(), 'entity_type' => 'products', 'type' => 'import', 'action' => 'append', 'validation_strategy' => 'skip-errors', 'allowed_errors' => 0, 'field_separator' => ';', 'file_path' => Publisher::FILE_PREFIX.uniqid().'.csv']);

@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\DataTransfer\Models\JobTrackProxy;
 use Webkul\SmartImport\Contracts\SmartImportRun as SmartImportRunContract;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\User\Models\Admin;
 use Webkul\User\Models\AdminProxy;
 
 #[Fillable([
@@ -49,11 +51,17 @@ class SmartImportRun extends Model implements SmartImportRunContract
         return $this->belongsTo(SmartImportRecipeProxy::modelClass(), 'recipe_id');
     }
 
+    /**
+     * @return BelongsTo<Admin, $this>
+     */
     public function admin(): BelongsTo
     {
         return $this->belongsTo(AdminProxy::modelClass(), 'admin_id');
     }
 
+    /**
+     * @return BelongsTo<JobTrack, $this>
+     */
     public function jobTrack(): BelongsTo
     {
         return $this->belongsTo(JobTrackProxy::modelClass(), 'job_track_id');

@@ -41,7 +41,7 @@ function smartImportSupplierRecipe(int $adminId, array $defaults): void
     ]);
 }
 
-it('writes a file to the channel of the mapping that shares most of its columns', function () {
+it('writes a file to the channel of the mapping that shares most of its columns', function (): void {
     $locale = $this->channel->locales->first()->code;
     $currency = $this->channel->currencies->first()->code;
 
@@ -52,7 +52,7 @@ it('writes a file to the channel of the mapping that shares most of its columns'
     expect($run->definition['defaults'])->toMatchArray(['channel' => $this->channel->code, 'locale' => $locale, 'currency' => $currency]);
 });
 
-it('keeps the default channel when no mapping shares enough columns', function () {
+it('keeps the default channel when no mapping shares enough columns', function (): void {
     smartImportSupplierRecipe($this->owner->id, ['channel' => $this->channel->code]);
 
     $run = smartImportAnalysed($this->owner->id, "SKU,Title,Stock\nA-1,Drill,4\n");
@@ -60,7 +60,7 @@ it('keeps the default channel when no mapping shares enough columns', function (
     expect($run->definition['defaults']['channel'])->toBe(core()->getDefaultChannelCode());
 });
 
-it('ignores the mappings of other admins and channels that no longer exist', function (string $case) {
+it('ignores the mappings of other admins and channels that no longer exist', function (string $case): void {
     $other = $this->createAdminWithPermissions(permissions: ['dashboard']);
 
     smartImportSupplierRecipe($case === 'other admin' ? $other->id : $this->owner->id, ['channel' => $case === 'other admin' ? $this->channel->code : 'removed_channel']);

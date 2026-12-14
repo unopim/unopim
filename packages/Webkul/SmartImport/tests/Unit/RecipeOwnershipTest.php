@@ -25,7 +25,7 @@ beforeEach(function (): void {
     ]);
 });
 
-it('offers a saved mapping only to the admin who saved it', function (string $source) {
+it('offers a saved mapping only to the admin who saved it', function (string $source): void {
     $this->actingAs($this->other, 'admin');
 
     expect(app($source)->propose($this->table, $this->profiles))->toBeNull();
@@ -35,7 +35,7 @@ it('offers a saved mapping only to the admin who saved it', function (string $so
     expect(app($source)->propose($this->table, $this->profiles))->not->toBeNull();
 })->with([SavedRecipeSource::class, SimilarRecipeSource::class]);
 
-it('keeps the mapping of another admin\'s import apart from the one saved before', function () {
+it('keeps the mapping of another admin\'s import apart from the one saved before', function (): void {
     $run = SmartImportRun::query()->create([
         'admin_id'    => $this->other->id,
         'file_name'   => 'erp.csv',

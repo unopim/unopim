@@ -61,7 +61,7 @@ class MissingStore extends LibraryStore
     }
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     Storage::fake('public');
     Storage::fake('private');
 
@@ -71,7 +71,7 @@ beforeEach(function () {
     config(['smart_import.media_stores' => [LibraryStore::class, MissingStore::class]]);
 });
 
-it('offers only the stores whose needs are installed, by attribute type', function () {
+it('offers only the stores whose needs are installed, by attribute type', function (): void {
     $stores = app(MediaStores::class);
 
     expect($stores->types())->toBe(['library_file'])
@@ -108,7 +108,7 @@ function storeRun(string $value): array
     return [$run->fresh(), $row];
 }
 
-it('leaves the files out when the user may not use the store, and says so', function () {
+it('leaves the files out when the user may not use the store, and says so', function (): void {
     LibraryStore::$isAllowed = false;
 
     [$run, $row] = storeRun('front.png');
@@ -120,7 +120,7 @@ it('leaves the files out when the user may not use the store, and says so', func
         ->and(array_column($row->fresh()->problems, 'code'))->toBe(['media_not_allowed']);
 });
 
-it('hands the files of a row to the store of its attribute and keeps every one', function () {
+it('hands the files of a row to the store of its attribute and keeps every one', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'library_file', 'value_per_locale' => 0, 'value_per_channel' => 0]);
 
     $run = SmartImportRun::query()->create([

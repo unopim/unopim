@@ -1,21 +1,21 @@
 @php
-    $fixable = array_slice(array_filter($problems, fn ($problem) => in_array($problem['solution'], ['option', 'text'], true)), 0, 100, true);
+    $fixable = array_slice(array_filter($problems, fn (array $problem): bool => in_array($problem['solution'], ['option', 'text'], true)), 0, 100, true);
 
     $answered = array_slice($answers, 0, 100);
 
-    $hasOptions = array_any($fixable, fn ($problem) => $problem['solution'] === 'option');
+    $hasOptions = array_any($fixable, fn (array $problem): bool => $problem['solution'] === 'option');
 
     $switches = array_filter([
         'create_options'   => $hasOptions && bouncer()->hasPermission('catalog.attributes.edit') ? 'review.create-options' : null,
-        'create_categories' => array_any($problems, fn ($problem) => $problem['code'] === 'unknown_category') && bouncer()->hasPermission('catalog.categories.create') ? 'review.create-categories' : null,
-        'create_families'  => array_any($problems, fn ($problem) => $problem['code'] === 'family_unknown') && bouncer()->hasPermission('catalog.families.create') ? 'review.create-families' : null,
+        'create_categories' => array_any($problems, fn (array $problem): bool => $problem['code'] === 'unknown_category') && bouncer()->hasPermission('catalog.categories.create') ? 'review.create-categories' : null,
+        'create_families'  => array_any($problems, fn (array $problem): bool => $problem['code'] === 'family_unknown') && bouncer()->hasPermission('catalog.families.create') ? 'review.create-families' : null,
         'leave_empty'      => $hasOptions ? 'review.leave-empty' : null,
         'include_warnings' => ($run->totals['warning'] ?? 0) || ($run->definition['options']['include_warnings'] ?? false) ? 'settings.include-warnings' : null,
     ]);
 
     $groups = array_filter([
-        'file-title' => array_filter($problems, fn ($problem, $index) => ! isset($fixable[$index]) && ! in_array($problem['level'] ?? '', ['warn', 'note'], true), ARRAY_FILTER_USE_BOTH),
-        'warn-title' => array_filter($problems, fn ($problem, $index) => ! isset($fixable[$index]) && in_array($problem['level'] ?? '', ['warn', 'note'], true), ARRAY_FILTER_USE_BOTH),
+        'file-title' => array_filter($problems, fn (array $problem, int $index): bool => ! isset($fixable[$index]) && ! in_array($problem['level'] ?? '', ['warn', 'note'], true), ARRAY_FILTER_USE_BOTH),
+        'warn-title' => array_filter($problems, fn (array $problem, int $index): bool => ! isset($fixable[$index]) && in_array($problem['level'] ?? '', ['warn', 'note'], true), ARRAY_FILTER_USE_BOTH),
     ]);
 @endphp
 

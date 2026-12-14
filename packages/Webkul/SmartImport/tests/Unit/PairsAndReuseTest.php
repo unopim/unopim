@@ -24,7 +24,7 @@ function unpacked(array $columns, array $cells): array
     return [$steps, array_map(fn (SourceRow $row): array => $row->values, iterator_to_array($result, false))];
 }
 
-it('turns option name and value columns into a column per option, carrying the name down a product', function () {
+it('turns option name and value columns into a column per option, carrying the name down a product', function (): void {
     [$steps, $rows] = unpacked(
         ['Handle', 'Option1 Name', 'Option1 Value', 'Option2 Name', 'Option2 Value'],
         [['tee', 'Color', 'Black', 'Size', 'S'], ['tee', '', 'Black', '', 'M'], ['tee', '', 'White', '', 'S']],
@@ -35,19 +35,19 @@ it('turns option name and value columns into a column per option, carrying the n
         ->and(array_column($rows, 'Size'))->toBe(['S', 'M', 'S']);
 });
 
-it('pairs attribute name columns with value columns spelled value(s)', function () {
+it('pairs attribute name columns with value columns spelled value(s)', function (): void {
     [, $rows] = unpacked(['SKU', 'Attribute 1 name', 'Attribute 1 value(s)'], [['H-S', 'Size', 'S'], ['H-M', 'Size', 'M']]);
 
     expect(array_column($rows, 'Size'))->toBe(['S', 'M']);
 });
 
-it('never pairs a plain name column with a plain value column', function () {
+it('never pairs a plain name column with a plain value column', function (): void {
     [$steps] = unpacked(['Name', 'Value'], [['Shirt', '10'], ['Hat', '12']]);
 
     expect($steps)->toBe([]);
 });
 
-it('splits packed cells with the separators that give the most attributes', function (string $cell, array $expected) {
+it('splits packed cells with the separators that give the most attributes', function (string $cell, array $expected): void {
     [, $rows] = unpacked(['sku', 'extra'], [['A', $cell], ['B', $cell]]);
 
     expect(array_intersect_key($rows[0], $expected))->toBe($expected);
@@ -57,7 +57,7 @@ it('splits packed cells with the separators that give the most attributes', func
     'label: value list'    => ['Fit: Slim; Fabric: Cotton', ['Fit' => 'Slim', 'Fabric' => 'Cotton']],
 ]);
 
-it('leaves lists of links, codes and times alone', function (string $cell) {
+it('leaves lists of links, codes and times alone', function (string $cell): void {
     [$steps] = unpacked(['sku', 'extra'], [['A', $cell], ['B', $cell]]);
 
     expect($steps)->toBe([]);
@@ -67,14 +67,14 @@ it('leaves lists of links, codes and times alone', function (string $cell) {
     'times'        => ['10:30|11:45'],
 ]);
 
-it('names an unpacked column after its source when the file already has a column of that name', function () {
+it('names an unpacked column after its source when the file already has a column of that name', function (): void {
     [$steps, $rows] = unpacked(['SKU', 'RING', 'AttributeList'], [['A', '50', 'Ring~50~~False|Shape~Toro~~False']]);
 
     expect($steps[0]['names'])->toBe(['Ring' => 'AttributeList › Ring', 'Shape' => 'Shape'])
         ->and($rows[0]['AttributeList › Ring'])->toBe('50');
 });
 
-it('matches the columns a remembered mapping never saw by their names', function () {
+it('matches the columns a remembered mapping never saw by their names', function (): void {
     SmartImportRecipe::query()->create([
         'admin_id'    => $this->loginAsAdmin()->id,
         'name'        => 'Supplier feed',
@@ -90,7 +90,7 @@ it('matches the columns a remembered mapping never saw by their names', function
     expect(array_column($definition['targets'], 'to', 'from'))->toMatchArray(['SKU' => 'sku', 'Name' => 'name', 'Description' => 'description']);
 });
 
-it('reads every image of a cell that lists several files of the upload', function () {
+it('reads every image of a cell that lists several files of the upload', function (): void {
     $run = SmartImportRun::query()->create(['file_name' => 'feed.zip', 'state' => RunState::Checking]);
     $library = app(MediaLibrary::class);
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
@@ -101,7 +101,7 @@ it('reads every image of a cell that lists several files of the upload', functio
     expect($library->references($run, 'img/front.png|img/back.png'))->toBe(['img/front.png', 'img/back.png']);
 });
 
-it('joins numbered category level columns into one path, skipping empty levels', function () {
+it('joins numbered category level columns into one path, skipping empty levels', function (): void {
     [$steps, $rows] = unpacked(
         ['SKU', 'Category Level 1', 'Category Level 2', 'Category Level 3', 'Supplier Category 1'],
         [['A', 'Κλειδαριές', 'Λουκέτα', 'Μπρούτζινα', 'Locks'], ['B', 'Κήπος', '', 'Ψαλίδια', '']],
@@ -111,7 +111,7 @@ it('joins numbered category level columns into one path, skipping empty levels',
         ->and(array_column($rows, 'Category path'))->toBe(['Κλειδαριές > Λουκέτα > Μπρούτζινα', 'Κήπος > Ψαλίδια']);
 });
 
-it('leaves numbered columns that each hold a whole category path apart', function () {
+it('leaves numbered columns that each hold a whole category path apart', function (): void {
     [$steps] = unpacked(
         ['SKU', 'Supplier Category 1', 'Supplier Category 2'],
         [['A', 'DIY @ Sealants @ Hybrid', 'HARDWARE @ Sealants @ Polymers'], ['B', 'Garden @ Tools', 'Home @ Tools']],

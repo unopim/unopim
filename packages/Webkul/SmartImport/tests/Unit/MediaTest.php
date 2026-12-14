@@ -4,7 +4,7 @@ use Webkul\SmartImport\Media\Downloader;
 use Webkul\SmartImport\Media\References;
 use Webkul\SmartImport\Sources\NameSource;
 
-it('finds every image a cell refers to', function (string $cell, array $expected) {
+it('finds every image a cell refers to', function (string $cell, array $expected): void {
     expect(References::in($cell))->toBe($expected);
 })->with([
     'links with commas'   => ['https://a.test/w_1,h_2/x.jpg, https://a.test/y.jpg', ['https://a.test/w_1,h_2/x.jpg', 'https://a.test/y.jpg']],
@@ -15,7 +15,7 @@ it('finds every image a cell refers to', function (string $cell, array $expected
     'nothing'             => ['  ', []],
 ]);
 
-it('downloads the file behind a sharing link', function (string $link, string $address) {
+it('downloads the file behind a sharing link', function (string $link, string $address): void {
     expect(References::address($link))->toBe($address);
 })->with([
     ['https://drive.google.com/file/d/AbC_1-2/view?usp=sharing', 'https://drive.usercontent.google.com/download?id=AbC_1-2&export=download'],
@@ -23,7 +23,7 @@ it('downloads the file behind a sharing link', function (string $link, string $a
     ['//cdn.test/a b.png', 'https://cdn.test/a%20b.png'],
 ]);
 
-it('never calls an address that is not public or not plain', function (string $url) {
+it('never calls an address that is not public or not plain', function (string $url): void {
     $downloader = new class extends Downloader
     {
         protected function request(string $url, array $pin): array
@@ -43,7 +43,7 @@ it('never calls an address that is not public or not plain', function (string $u
     'file:///etc/passwd',
 ]);
 
-it('checks the address a redirect leads to', function () {
+it('checks the address a redirect leads to', function (): void {
     $downloader = new class extends Downloader
     {
         public int $calls = 0;
@@ -60,7 +60,7 @@ it('checks the address a redirect leads to', function () {
         ->and($downloader->calls)->toBe(1);
 });
 
-it('connects straight to the address it checked, never through a proxy of the environment', function () {
+it('connects straight to the address it checked, never through a proxy of the environment', function (): void {
     $downloader = new class extends Downloader
     {
         public function sent(string $url): array
@@ -77,7 +77,7 @@ it('connects straight to the address it checked, never through a proxy of the en
         ->toHaveKey(CURLOPT_RESOLVE, ['cdn.test:443:93.184.216.34']);
 });
 
-it('tells image columns from columns about images', function (string $column, array $samples, bool $isMedia) {
+it('tells image columns from columns about images', function (string $column, array $samples, bool $isMedia): void {
     expect(resolve(NameSource::class)->isMedia($column, $samples))->toBe($isMedia);
 })->with([
     ['Picture', ['https://a.test/1'], true],

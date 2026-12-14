@@ -4,6 +4,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Reader\Xls;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Webkul\SmartImport\Analysis\TableDetector;
 use Webkul\SmartImport\Analysis\TableRows;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
@@ -12,6 +13,7 @@ use Webkul\SmartImport\Readers\ReaderFactory;
 use Webkul\SmartImport\Readers\WorkbookGuard;
 use Webkul\SmartImport\Readers\XlsReader;
 use Webkul\SmartImport\Readers\XlsxReader;
+use Webkul\SmartImport\Recipe\SourceRow;
 
 function smartImportTable(string $path): array
 {
@@ -23,7 +25,7 @@ function smartImportTable(string $path): array
 
 function smartImportValues(string $path): array
 {
-    return array_map(fn ($row): array => $row->values, smartImportTable($path)[1]);
+    return array_map(fn (SourceRow $row): array => $row->values, smartImportTable($path)[1]);
 }
 
 /**
@@ -103,11 +105,11 @@ it('is not misled by decimal commas when choosing the delimiter', function (): v
 it('keeps reading after a blank row and keeps the original row numbers', function (string $type): void {
     $path = $type === 'Csv'
         ? ($this->csv)("sku;name\nA1;Shirt\n\nA2;Hat\n")
-        : ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], [null, null], ['A2', 'Hat']]));
+        : ($this->workbook)($type, fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], [null, null], ['A2', 'Hat']]));
 
     [, $rows] = smartImportTable($path);
 
-    expect(array_map(fn ($row): array => [$row->number, $row->values['sku']], $rows))->toBe([[2, 'A1'], [4, 'A2']]);
+    expect(array_map(fn (SourceRow $row): array => [$row->number, $row->values['sku']], $rows))->toBe([[2, 'A1'], [4, 'A2']]);
 })->with(['Csv', 'Xlsx', 'Xls']);
 
 it('keeps every column when headers repeat', function (): void {
@@ -205,7 +207,7 @@ it('refuses text whose characters it cannot tell', function (): void {
 })->throws(UnreadableFileException::class);
 
 it('reads a workbook saved under a csv name', function (): void {
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $workbook) => $workbook->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $workbook): Worksheet => $workbook->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     rename($path, $this->directory.'/file.csv');
 
@@ -259,7 +261,7 @@ it('finds the header when some columns have no name', function (): void {
 it('refuses an old workbook wider than the mapping can take before loading it', function (string $type): void {
     config(['smart_import.limits.columns' => 3]);
 
-    $path = ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
+    $path = ($this->workbook)($type, fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
 
     smartImportTable($path);
 })->with(['Xls', 'Ods'])->throws(UnreadableFileException::class);
@@ -267,13 +269,13 @@ it('refuses an old workbook wider than the mapping can take before loading it', 
 it('refuses a workbook held in memory whose rows times columns exceed the cell budget, though neither does alone', function (string $type): void {
     config(['smart_import.limits.memory_cells' => 7]);
 
-    $path = ($this->workbook)($type, fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
+    $path = ($this->workbook)($type, fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name', 'price', 'cost'], ['A1', 'Shirt', '9', '5']]));
 
     expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 })->with(['Xls', 'Ods']);
 
 it('measures an OpenDocument sheet before the library inflates it', function (): void {
-    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -303,7 +305,7 @@ it('refuses a row longer than a reader may hold, as an unclosed quote makes', fu
 it('stops walking a streamed workbook once it has read its budget of cells', function (): void {
     config(['smart_import.limits.stream_cells' => 5]);
 
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']]));
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']]));
 
     expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
@@ -367,7 +369,7 @@ it('counts the style records of an old workbook before the library keeps an obje
 });
 
 it('counts the cells of an OpenDocument sheet as the library makes them, whatever the file calls them', function (): void {
-    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $rows = '<t:table-row xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0" t:number-rows-repeated="1000">'
         .'<t:table-cell office:value-type="string" t:number-columns-repeated="1000"><text:p>x</text:p></t:table-cell></t:table-row>';
@@ -383,7 +385,7 @@ it('counts the cells of an OpenDocument sheet as the library makes them, whateve
 it('measures the part that tells an OpenDocument file apart before the library inflates it', function (): void {
     config(['smart_import.limits.xml_tags' => 2000]);
 
-    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -396,7 +398,7 @@ it('measures the part that tells an OpenDocument file apart before the library i
 it('counts the attributes of a workbook part against what a parser may build', function (): void {
     config(['smart_import.limits.xml_tags' => 2000]);
 
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -409,7 +411,7 @@ it('counts the attributes of a workbook part against what a parser may build', f
 it('charges every element of an OpenDocument sheet to what a parser may build, cell or not', function (): void {
     config(['smart_import.limits.xml_tags' => 2000]);
 
-    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -434,14 +436,14 @@ it('refuses a workbook listing more sheets than a reader may open', function (st
 it('charges every read of a streamed workbook to the one budget of the file', function (): void {
     config(['smart_import.limits.stream_cells' => 12]);
 
-    $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']])));
+    $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt'], ['A2', 'Hat'], ['A3', 'Sock']])));
 
     expect(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(4)
         ->and(fn () => iterator_to_array($reader->rows('Worksheet'), false))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
 it('reads a streamed workbook again within its budget', function (): void {
-    $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']])));
+    $reader = resolve(ReaderFactory::class)->make(($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']])));
 
     expect(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(2)
         ->and(iterator_to_array($reader->rows('Worksheet'), false))->toHaveCount(2)
@@ -449,7 +451,7 @@ it('reads a streamed workbook again within its budget', function (): void {
 });
 
 it('refuses a streamed workbook that inflates to more than a reader may go through, whatever its parts hold', function (): void {
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -477,7 +479,7 @@ it('refuses a streamed workbook whose sheets share one part', function (): void 
 });
 
 it('still reads a streamed workbook whose archive lists its folders', function (): void {
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -518,7 +520,7 @@ it('counts the cells an old workbook packs into one record', function (int $code
 ]);
 
 it('counts the columns an OpenDocument sheet declares, which the library keeps one by one', function (): void {
-    $path = ($this->workbook)('Ods', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Ods', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);
@@ -530,8 +532,8 @@ it('counts the columns an OpenDocument sheet declares, which the library keeps o
     expect(fn () => smartImportTable($path))->toThrow(UnreadableFileException::class, trans('smart-import::app.errors.too-much-data'));
 });
 
-it('measures a workbook once however often its slices open it', function () {
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+it('measures a workbook once however often its slices open it', function (): void {
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $guard = Mockery::mock(WorkbookGuard::class)->makePartial();
     $guard->shouldReceive('fits')->once()->andReturnTrue();
@@ -542,7 +544,7 @@ it('measures a workbook once however often its slices open it', function () {
     resolve(XlsxReader::class)->open($path);
 });
 
-it('reads the styles and sheet list of a workbook once for all its sheets', function () {
+it('reads the styles and sheet list of a workbook once for all its sheets', function (): void {
     $path = ($this->workbook)('Xlsx', function (Spreadsheet $book): void {
         $book->getActiveSheet()->fromArray([['sku'], ['007']]);
         $book->getActiveSheet()->getStyle('A2')->getNumberFormat()->setFormatCode('000');
@@ -568,7 +570,7 @@ it('reads the styles and sheet list of a workbook once for all its sheets', func
 });
 
 it('refuses a workbook keeping a sheet outside xl/worksheets, where the geometry scan never looks', function (string $part, string $target): void {
-    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book) => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
+    $path = ($this->workbook)('Xlsx', fn (Spreadsheet $book): Worksheet => $book->getActiveSheet()->fromArray([['sku', 'name'], ['A1', 'Shirt']]));
 
     $zip = new ZipArchive;
     $zip->open($path);

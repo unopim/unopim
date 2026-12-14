@@ -20,7 +20,7 @@ use Webkul\SmartImport\Sources\NameSource;
 use Webkul\SmartImport\Transforms\ListTransform;
 use Webkul\SmartImport\Transforms\NumberTransform;
 
-it('drops the empty list entries an export leaves at the end of a value', function (string $value, string $expected) {
+it('drops the empty list entries an export leaves at the end of a value', function (string $value, string $expected): void {
     expect(Text::tidy($value))->toBe($expected);
 })->with([
     'pipes'           => ['Nicaraguan|||||||', 'Nicaraguan'],
@@ -29,13 +29,13 @@ it('drops the empty list entries an export leaves at the end of a value', functi
     'only separators' => ['|||', ''],
 ]);
 
-it('tidies a cell with a long run of blanks inside without backtracking', function () {
+it('tidies a cell with a long run of blanks inside without backtracking', function (): void {
     $cell = 'Shirt'.str_repeat(' ', 50000).'blue|;';
 
     expect(Text::tidy($cell))->toBe('Shirt'.str_repeat(' ', 50000).'blue');
 });
 
-it('counts numbers typed as text in a csv file', function () {
+it('counts numbers typed as text in a csv file', function (): void {
     $rows = [
         new SourceRow(2, ['Retail' => '155.4', 'Ring' => '55', 'Length' => '5-1/2']),
         new SourceRow(3, ['Retail' => '159.6', 'Ring' => '60', 'Length' => '6']),
@@ -48,7 +48,7 @@ it('counts numbers typed as text in a csv file', function () {
         ->and($profiles['Length']->plainNumbers)->toBe(1);
 });
 
-it('reads a price word inside a joined column name', function () {
+it('reads a price word inside a joined column name', function (): void {
     $creator = app(AttributeCreator::class);
 
     expect($creator->type(['column' => 'RetailPrice', 'filled' => 75, 'distinct' => 45, 'samples' => ['155.4', '159.6']], 'USD'))->toBe('price')
@@ -56,7 +56,7 @@ it('reads a price word inside a joined column name', function () {
         ->and($creator->type(['column' => 'Ring', 'filled' => 75, 'distinct' => 8, 'samples' => ['55', '60']], 'USD'))->not->toBe('price');
 });
 
-it('gives a csv number column a number check', function () {
+it('gives a csv number column a number check', function (): void {
     $run = SmartImportRun::query()->create([
         'file_name'  => 'export.csv',
         'state'      => RunState::NeedsReview,
@@ -67,7 +67,7 @@ it('gives a csv number column a number check', function () {
     expect(app(AttributeCreator::class)->preview($run, 'default', null, 'en_US')[0]['type'] ?? null)->toBe('number');
 });
 
-it('keeps barcodes and zero-led codes out of the number check', function (string $column, array $samples) {
+it('keeps barcodes and zero-led codes out of the number check', function (string $column, array $samples): void {
     $run = SmartImportRun::query()->create([
         'file_name'  => 'export.csv',
         'state'      => RunState::NeedsReview,
@@ -82,19 +82,19 @@ it('keeps barcodes and zero-led codes out of the number check', function (string
     'long digit run' => ['Supplier XML Code', ['150640112', '132437142']],
 ]);
 
-it('matches the product type field only when the values are product types', function () {
+it('matches the product type field only when the values are product types', function (): void {
     $names = app(NameSource::class);
 
     expect($names->fits('type', ['simple', 'configurable']))->toBeTrue()
         ->and($names->fits('type', ['ITEM_SKU', 'ITEM_GROUP']))->toBeFalse();
 });
 
-it('matches a column named after a category list to the categories', function () {
+it('matches a column named after a category list to the categories', function (): void {
     expect(NameSource::key('CategoryList'))->toBe(NameSource::key('category list'))
         ->and(config('smart_import.synonyms.categories'))->toContain('category list');
 });
 
-it('builds each missing level of a category path once', function () {
+it('builds each missing level of a category path once', function (): void {
     $run = SmartImportRun::query()->create([
         'file_name'  => 'export.csv',
         'state'      => RunState::NeedsReview,
@@ -115,7 +115,7 @@ it('builds each missing level of a category path once', function () {
         ->and(app(CategoryCreator::class)->create($run))->toBe(0);
 });
 
-it('prefers the option labelled like the value over another option with that code', function () {
+it('prefers the option labelled like the value over another option with that code', function (): void {
     $attribute = Attribute::factory()->create(['code' => 'wrapper_test', 'type' => 'select']);
 
     $attribute->options()->create(['code' => 'nicaraguan', 'en_US' => ['label' => 'Nicaraguan|||']]);
@@ -125,7 +125,7 @@ it('prefers the option labelled like the value over another option with that cod
         ->and(app(Catalog::class)->optionCode($attribute->fresh(), 'nicaraguan_2'))->toBe('nicaraguan_2');
 });
 
-it('treats placeholder cells as empty', function (string $value, bool $isPlaceholder) {
+it('treats placeholder cells as empty', function (string $value, bool $isPlaceholder): void {
     expect(Text::isPlaceholder($value))->toBe($isPlaceholder);
 })->with([
     'n/a'       => ['N/A', true],
@@ -134,14 +134,14 @@ it('treats placeholder cells as empty', function (string $value, bool $isPlaceho
     'country'   => ['NA', false],
 ]);
 
-it('matches option spellings that differ only in case, spacing or punctuation', function () {
+it('matches option spellings that differ only in case, spacing or punctuation', function (): void {
     expect(Catalog::looseKey('Fabrica A.B. Mills Tools S.A.'))->toBe(Catalog::looseKey('Fabrica AB Mills Tools SA'))
         ->and(Catalog::looseKey('Medium-Full'))->toBe(Catalog::looseKey('medium full'))
         ->and(Catalog::looseKey('7.5'))->toBeNull()
         ->and(Catalog::looseKey('...'))->toBeNull();
 });
 
-it('reads SKU lists from a packed list', function (string $target, array $samples, array $transform) {
+it('reads SKU lists from a packed list', function (string $target, array $samples, array $transform): void {
     expect(app(Targets::class)->transforms('default', $target, null, $samples))->toBe([$transform]);
 })->with([
     'shift4shop variants' => ['children', ['ABC-04-Red_Sm~False~0~False|ABC-04-Red_Lg~False~0~False'], ['name' => 'list', 'separator' => '|', 'before' => '~']],
@@ -150,12 +150,12 @@ it('reads SKU lists from a packed list', function (string $target, array $sample
     'semicolon up-sells'  => ['up_sells', ['B-1;B-2'], ['name' => 'list', 'separator' => ';']],
 ]);
 
-it('turns a packed variant list into the SKUs it names', function () {
+it('turns a packed variant list into the SKUs it names', function (): void {
     expect((new ListTransform)->apply('ABC-04-Red_Sm~False~0~False~0~|ABC-04-Red_Lg~False~0~False~0~', ['separator' => '|', 'before' => '~']))
         ->toBe('ABC-04-Red_Sm,ABC-04-Red_Lg');
 });
 
-it('reads fractions only when they convert exactly', function (string $value, ?string $number) {
+it('reads fractions only when they convert exactly', function (string $value, ?string $number): void {
     $read = fn (): string => app(NumberTransform::class)->apply($value, []);
 
     $number === null
@@ -170,7 +170,7 @@ it('reads fractions only when they convert exactly', function (string $value, ?s
     'date-like'         => ['12/05', null],
 ]);
 
-it('names the shared gallery without the number of the first image column', function () {
+it('names the shared gallery without the number of the first image column', function (): void {
     $images = fn (string $column): array => ['column' => $column, 'filled' => 2, 'distinct' => 2, 'samples' => ['https://cdn.example.test/a.jpg', 'https://cdn.example.test/b.jpg'], 'numbers' => 0, 'plainNumbers' => 0];
 
     $run = SmartImportRun::query()->create([
@@ -186,7 +186,7 @@ it('names the shared gallery without the number of the first image column', func
         ->and($plan[0]['name'])->not->toContain('2');
 });
 
-it('creates the families a file names as copies of the chosen family', function () {
+it('creates the families a file names as copies of the chosen family', function (): void {
     $run = SmartImportRun::query()->create([
         'file_name'  => 'export.xlsx',
         'state'      => RunState::NeedsReview,
@@ -209,7 +209,7 @@ it('creates the families a file names as copies of the chosen family', function 
         ->and(app(FamilyCreator::class)->create($run))->toBe(0);
 });
 
-it('writes a value the importer reads back whole and a spreadsheet keeps in one field', function (string $value) {
+it('writes a value the importer reads back whole and a spreadsheet keeps in one field', function (string $value): void {
     $cell = (new ReflectionMethod(Publisher::class, 'cell'))->invoke(app(Publisher::class), $value);
     $file = tmpfile();
 
@@ -231,7 +231,7 @@ it('writes a value the importer reads back whole and a spreadsheet keeps in one 
     'plain text'              => ['Brass padlock; 50mm'],
 ]);
 
-it('answers for every row of a sheet, styled or not, and stops past the cell limit', function () {
+it('answers for every row of a sheet, styled or not, and stops past the cell limit', function (): void {
     $formats = new class extends CellFormats
     {
         public function walk(string $xml, array $styles): array

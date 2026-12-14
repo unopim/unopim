@@ -2,7 +2,7 @@
 
 use Webkul\SmartImport\Recipe\StatedCurrency;
 
-it('tells when an amount names another currency than the one it is saved in', function (string $value, string $currency, bool $differs) {
+it('tells when an amount names another currency than the one it is saved in', function (string $value, string $currency, bool $differs): void {
     expect(StatedCurrency::differs($value, $currency))->toBe($differs);
 })->with([
     'leading code, same'      => ['EUR 12.50', 'EUR', false],
@@ -17,7 +17,7 @@ it('tells when an amount names another currency than the one it is saved in', fu
     'word for a currency'     => ['Rs 24', 'USD', true],
 ]);
 
-it('reads the currency an amount states', function (string $value, ?string $currency) {
+it('reads the currency an amount states', function (string $value, ?string $currency): void {
     expect(StatedCurrency::ofAmount($value))->toBe($currency);
 })->with([
     'code after'           => ['24 INR', 'INR'],
@@ -33,7 +33,7 @@ it('reads the currency an amount states', function (string $value, ?string $curr
     'text around a number' => ['Item 24 INR', null],
 ]);
 
-it('reads the currency a column name states', function (string $name, ?string $currency) {
+it('reads the currency a column name states', function (string $name, ?string $currency): void {
     expect(StatedCurrency::ofName($name))->toBe($currency);
 })->with([
     'code in brackets'           => ['Price (INR)', 'INR'],
@@ -50,7 +50,7 @@ it('reads the currency a column name states', function (string $name, ?string $c
     'no currency'                => ['Weight', null],
 ]);
 
-it('takes the amount out of the currency it states', function (string $value, string $amount) {
+it('takes the amount out of the currency it states', function (string $value, string $amount): void {
     expect(StatedCurrency::strip($value))->toBe($amount);
 })->with([
     ['24 usd', '24'],
@@ -60,7 +60,7 @@ it('takes the amount out of the currency it states', function (string $value, st
     ['24 pcs', '24 pcs'],
 ]);
 
-it('reads only capitals, symbols and currency words where a unit could stand', function (string $value, ?string $currency) {
+it('reads only capitals, symbols and currency words where a unit could stand', function (string $value, ?string $currency): void {
     expect(StatedCurrency::ofAmount($value, anyCase: false))->toBe($currency);
 })->with([
     'a weight'          => ['5 kgs', null],
@@ -71,7 +71,7 @@ it('reads only capitals, symbols and currency words where a unit could stand', f
     'word for currency' => ['Rs 24', 'INR'],
 ]);
 
-it('reads a unit in brackets of a name that is no price as no currency', function (string $name, bool $isPrice, ?string $currency) {
+it('reads a unit in brackets of a name that is no price as no currency', function (string $name, bool $isPrice, ?string $currency): void {
     expect(StatedCurrency::ofName($name, anyCase: $isPrice))->toBe($currency);
 })->with([
     'weight in small letters' => ['Weight (kgs)', false, null],

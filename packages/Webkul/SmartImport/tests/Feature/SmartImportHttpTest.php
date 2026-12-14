@@ -4,6 +4,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Js;
+use Illuminate\Testing\TestResponse;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeGroup;
@@ -43,11 +44,11 @@ beforeEach(function (): void {
     Storage::fake('private');
 });
 
-it('sends a guest to the login page', function () {
+it('sends a guest to the login page', function (): void {
     $this->get(route('admin.smart_imports.index'))->assertRedirect(route('admin.session.create'));
 });
 
-it('lists runs only for an admin allowed to see them', function () {
+it('lists runs only for an admin allowed to see them', function (): void {
     $this->loginWithPermissions(permissions: ['dashboard']);
     $this->get(route('admin.smart_imports.index'))->assertForbidden();
 
@@ -55,7 +56,7 @@ it('lists runs only for an admin allowed to see them', function () {
     $this->get(route('admin.smart_imports.index'))->assertOk();
 });
 
-it('refuses an upload without the create permission', function () {
+it('refuses an upload without the create permission', function (): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
 
@@ -66,7 +67,7 @@ it('refuses an upload without the create permission', function () {
     expect(SmartImportRun::query()->where('admin_id', $admin->id)->count())->toBe(0);
 });
 
-it('stores an upload privately under a generated name and reads it in the background', function () {
+it('stores an upload privately under a generated name and reads it in the background', function (): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
 
@@ -85,7 +86,7 @@ it('stores an upload privately under a generated name and reads it in the backgr
     Bus::assertDispatched(AnalyseRun::class);
 });
 
-it('refuses files that are not spreadsheets or archives', function (string $name) {
+it('refuses files that are not spreadsheets or archives', function (string $name): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
 
@@ -96,7 +97,7 @@ it('refuses files that are not spreadsheets or archives', function (string $name
     expect(SmartImportRun::query()->where('admin_id', $admin->id)->count())->toBe(0);
 })->with(['shell.php', 'page.html', 'logo.svg', 'data.csv.php', 'macro.xlsm', 'no-extension']);
 
-it('refuses a file over the size limit', function () {
+it('refuses a file over the size limit', function (): void {
     config(['smart_import.limits.file_kilobytes' => 1]);
     $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
 
@@ -105,7 +106,7 @@ it('refuses a file over the size limit', function () {
         ->assertJsonValidationErrors('file');
 });
 
-it('hides a run from another admin on every route', function (string $method, string $route, array $data) {
+it('hides a run from another admin on every route', function (string $method, string $route, array $data): void {
     Bus::fake();
     $owner = $this->createAdminWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
     $run = smartImportRun($owner);
@@ -132,7 +133,7 @@ it('hides a run from another admin on every route', function (string $method, st
     'delete'  => ['DELETE', 'admin.smart_imports.delete', []],
 ]);
 
-it('lets an admin with full access open any run', function () {
+it('lets an admin with full access open any run', function (): void {
     $owner = $this->createAdminWithPermissions(permissions: SMART_IMPORT_VIEW);
     $run = smartImportRun($owner);
 
@@ -141,7 +142,7 @@ it('lets an admin with full access open any run', function () {
     $this->getJson(route('admin.smart_imports.status', $run->id))->assertOk()->assertJsonPath('busy', false);
 });
 
-it('needs the matching permission for each change', function (string $method, string $route, array $data, array $granted) {
+it('needs the matching permission for each change', function (string $method, string $route, array $data, array $granted): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, ...$granted]);
     $run = smartImportRun($admin);
@@ -161,7 +162,7 @@ it('needs the matching permission for each change', function (string $method, st
     'new attribute without attribute' => ['PUT', 'admin.smart_imports.mapping', ['columns' => ['+'], 'create_attributes' => true], ['data_transfer.smart_imports.create']],
 ]);
 
-it('starts one import however often it is asked', function () {
+it('starts one import however often it is asked', function (): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin);
@@ -175,7 +176,7 @@ it('starts one import however often it is asked', function () {
     Bus::assertDispatchedTimes(PublishRun::class, 1);
 });
 
-it('refuses to import a run with nothing ready', function () {
+it('refuses to import a run with nothing ready', function (): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['totals' => ['rows' => 1, 'ready' => 0, 'problems' => []]]);
@@ -187,7 +188,7 @@ it('refuses to import a run with nothing ready', function () {
     Bus::assertNotDispatched(PublishRun::class);
 });
 
-it('leaves the channel alone when the run can no longer change', function () {
+it('leaves the channel alone when the run can no longer change', function (): void {
     Bus::fake();
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create', 'settings.channels.edit']);
     $channel = core()->getDefaultChannel();
@@ -202,7 +203,7 @@ it('leaves the channel alone when the run can no longer change', function () {
     Bus::assertNothingDispatched();
 });
 
-it('takes only a currency a channel has', function () {
+it('takes only a currency a channel has', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
     $run = smartImportRun($admin, ['state' => RunState::NeedsReview]);
 
@@ -216,7 +217,7 @@ it('takes only a currency a channel has', function () {
     ])->assertJsonValidationErrors(['currency']);
 });
 
-it('deletes a run with its file, but not while it imports', function () {
+it('deletes a run with its file, but not while it imports', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.delete']);
     $busy = smartImportRun($admin, ['state' => RunState::Importing]);
     $done = smartImportRun($admin, ['state' => RunState::Completed]);
@@ -229,7 +230,7 @@ it('deletes a run with its file, but not while it imports', function () {
     Storage::disk('private')->assertMissing($done->file_path);
 });
 
-it('reports rows left out with spreadsheet formulas made harmless', function () {
+it('reports rows left out with spreadsheet formulas made harmless', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['state' => RunState::Completed]);
 
@@ -246,7 +247,7 @@ it('reports rows left out with spreadsheet formulas made harmless', function () 
         ->not->toMatch('/^=/m');
 });
 
-it('imports a csv from upload to catalog', function () {
+it('imports a csv from upload to catalog', function (): void {
     $admin = $this->loginWithPermissions('all', []);
     $currencies = core()->getDefaultChannel()->currencies->pluck('code')->all();
     $header = ['SKU', 'Name', 'Short Description', 'Description', ...array_map(fn (string $code): string => "Price ({$code})", $currencies)];
@@ -287,7 +288,7 @@ it('imports a csv from upload to catalog', function () {
         ->and($run->fresh()->admin_id)->toBe($admin->id);
 });
 
-it('creates the family a file names and then imports its rows', function () {
+it('creates the family a file names and then imports its rows', function (): void {
     $admin = $this->loginWithPermissions('all', []);
     $currencies = core()->getDefaultChannel()->currencies->pluck('code')->all();
     $header = ['SKU', 'Name', 'Short Description', 'Description', ...array_map(fn (string $code): string => "Price ({$code})", $currencies), 'Family'];
@@ -332,7 +333,7 @@ it('creates the family a file names and then imports its rows', function () {
     expect(Product::query()->whereIn('sku', ['SI-FM-1', 'SI-FM-2'])->get()->map(fn (Product $product): string => $product->attribute_family->code)->all())->toBe(['zq_gear', 'zq_gear']);
 });
 
-it('links a related product that is already in the catalog', function () {
+it('links a related product that is already in the catalog', function (): void {
     $admin = $this->loginWithPermissions('all', []);
     $currencies = core()->getDefaultChannel()->currencies->pluck('code')->all();
     $header = ['SKU', 'Name', 'Short Description', 'Description', ...array_map(fn (string $code): string => "Price ({$code})", $currencies), 'Related'];
@@ -364,7 +365,7 @@ it('links a related product that is already in the catalog', function () {
     expect(data_get(Product::query()->where('sku', 'SI-RL-2')->first()->values, 'associations.related_products'))->toBe(['SI-RL-1']);
 });
 
-it('leaves images out when importing images is switched off', function () {
+it('leaves images out when importing images is switched off', function (): void {
     $admin = $this->loginWithPermissions('all', []);
 
     $this->postJson(route('admin.smart_imports.store'), [
@@ -373,7 +374,7 @@ it('leaves images out when importing images is switched off', function () {
 
     $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
 
-    $save = fn (int $media) => $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+    $save = fn (int $media): TestResponse => $this->putJson(route('admin.smart_imports.mapping', $run->id), [
         'columns'      => ['sku', 'name', 'image'],
         'matched'      => ['family' => 'default'],
         'family'       => 'default',
@@ -394,7 +395,7 @@ it('leaves images out when importing images is switched off', function () {
         ->and($run->fresh()->definition['options']['media'])->toBeFalse();
 });
 
-it('keeps the import a run publishes from other admins in data transfer', function (string $method, string $route) {
+it('keeps the import a run publishes from other admins in data transfer', function (string $method, string $route): void {
     $permissions = ['dashboard', 'data_transfer', 'data_transfer.imports', 'data_transfer.imports.edit', 'data_transfer.imports.execute', 'data_transfer.imports.delete', 'data_transfer.job_tracker'];
     $owner = $this->loginWithPermissions(permissions: $permissions);
 
@@ -424,7 +425,7 @@ it('keeps the import a run publishes from other admins in data transfer', functi
     'delete'   => ['DELETE', 'admin.settings.data_transfer.imports.delete'],
 ]);
 
-it('gives the owner the uploaded file back under its own name', function () {
+it('gives the owner the uploaded file back under its own name', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin);
 
@@ -438,7 +439,7 @@ it('gives the owner the uploaded file back under its own name', function () {
     $this->get(route('admin.smart_imports.file', $run->id))->assertNotFound();
 });
 
-it('offers the problems download for imported rows that carry warnings', function () {
+it('offers the problems download for imported rows that carry warnings', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $problems = [['code' => 'price_zero', 'rows' => 1, 'level' => 'warn', 'column' => 'price']];
     $run = smartImportRun($admin, ['state' => RunState::Completed, 'totals' => ['rows' => 1, 'ready' => 0, 'imported' => 1, 'problems' => $problems]]);
@@ -448,7 +449,7 @@ it('offers the problems download for imported rows that carry warnings', functio
         ->assertSee(route('admin.smart_imports.file', $run->id));
 });
 
-it('keeps the images imported products use when their run is deleted', function () {
+it('keeps the images imported products use when their run is deleted', function (): void {
     Storage::fake('public');
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.delete']);
 
@@ -466,7 +467,7 @@ it('keeps the images imported products use when their run is deleted', function 
     Storage::disk('public')->assertMissing('import-images/smart-import-b/1/hat.jpg');
 });
 
-it('reports imported rows whose images could not be fetched', function () {
+it('reports imported rows whose images could not be fetched', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['state' => RunState::CompletedWithWarnings]);
 
@@ -478,7 +479,7 @@ it('reports imported rows whose images could not be fetched', function () {
     expect($csv)->toContain('IMG-1')->not->toContain('IMG-2');
 });
 
-it('leaves changes to existing products out of the problems report', function () {
+it('leaves changes to existing products out of the problems report', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $run = smartImportRun($admin, ['state' => RunState::Completed]);
     $change = ['code' => 'value_changes', 'column' => 'name', 'level' => 'note', 'value' => 'Curated shirt', 'new' => 'Fresh shirt'];
@@ -495,7 +496,7 @@ it('leaves changes to existing products out of the problems report', function ()
         ->not->toContain('Fresh shirt');
 });
 
-it('counts a product once per changed column, and in words that fit the number', function () {
+it('counts a product once per changed column, and in words that fit the number', function (): void {
     $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
     $note = ['level' => 'note', 'value' => null, 'examples' => ['A-1']];
 
@@ -516,7 +517,7 @@ it('counts a product once per changed column, and in words that fit the number',
         ->assertSee(trans('smart-import::app.tabs.problems', ['count' => 0]));
 });
 
-it('offers the import on the problems tab to admins who may import', function (bool $mayImport) {
+it('offers the import on the problems tab to admins who may import', function (bool $mayImport): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, ...($mayImport ? ['data_transfer.smart_imports.execute'] : [])]);
     $run = smartImportRun($admin);
 
@@ -529,7 +530,7 @@ it('offers the import on the problems tab to admins who may import', function (b
         : $response->assertDontSee($note);
 })->with(['may import' => true, 'may not import' => false]);
 
-it('lists the rows of a run with option labels and only to its owner', function () {
+it('lists the rows of a run with option labels and only to its owner', function (): void {
     $admin = $this->loginWithPermissions(permissions: SMART_IMPORT_VIEW);
     $brand = Attribute::factory()->create(['type' => 'select']);
 
@@ -556,7 +557,7 @@ it('lists the rows of a run with option labels and only to its owner', function 
     $this->getJson(route('admin.smart_imports.rows', $run->id))->assertNotFound();
 });
 
-it('shows a sheet name from the file as text, never as markup or an attribute of its own', function () {
+it('shows a sheet name from the file as text, never as markup or an attribute of its own', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
     $sheet = 'a" :value="alert(1)" <b>';
 
@@ -571,7 +572,7 @@ it('shows a sheet name from the file as text, never as markup or an attribute of
         ->assertDontSee($sheet, false);
 });
 
-it('drops the match reason of a column the user remapped', function () {
+it('drops the match reason of a column the user remapped', function (): void {
     $admin = $this->loginWithPermissions('all', []);
 
     $this->postJson(route('admin.smart_imports.store'), [
@@ -595,7 +596,7 @@ it('drops the match reason of a column the user remapped', function () {
     expect($run->fresh()->analysis['matches'])->toEqual(['Item Code' => 'synonym', 'Description' => 'name']);
 });
 
-it('shows what a run changes on existing products apart from its problems', function () {
+it('shows what a run changes on existing products apart from its problems', function (): void {
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.execute']);
     $change = ['code' => 'value_changes', 'column' => 'name', 'level' => 'note'];
 
@@ -614,7 +615,7 @@ it('shows what a run changes on existing products apart from its problems', func
         ->toContain('Fresh shirt');
 });
 
-it('passes translations with apostrophes to the mapping scripts as encoded values', function () {
+it('passes translations with apostrophes to the mapping scripts as encoded values', function (): void {
     config(['app.locale' => 'fr_FR']);
 
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
@@ -636,7 +637,7 @@ it('passes translations with apostrophes to the mapping scripts as encoded value
         ->assertDontSee($newOnSave."'.replace", false);
 });
 
-it('renders the singular form of a counted message for a single item', function () {
+it('renders the singular form of a counted message for a single item', function (): void {
     config(['app.locale' => 'fr_FR']);
 
     $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);

@@ -8,6 +8,7 @@ use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Contracts\AttributeFamily;
 use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
+use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Product\Models\Product;
@@ -81,7 +82,7 @@ class Catalog
     public function channels(): array
     {
         return $this->channels ??= $this->channelRepository->with(['locales', 'currencies'])->all()
-            ->mapWithKeys(fn ($channel): array => [$channel->code => [
+            ->mapWithKeys(fn (Channel $channel): array => [$channel->code => [
                 'locales'    => $channel->locales->pluck('code')->all(),
                 'currencies' => $channel->currencies->pluck('code')->all(),
             ]])

@@ -34,7 +34,7 @@ beforeEach(function (): void {
     config(['queue.default' => 'database']);
 });
 
-it('waits while an earlier run imports the same products and keeps showing activity', function () {
+it('waits while an earlier run imports the same products and keeps showing activity', function (): void {
     smartImportImportingRun($this->admin->id, ['SAME-1', 'OTHER-1'], 2);
     $later = smartImportImportingRun($this->admin->id, ['SAME-1', 'OTHER-2']);
     $touched = $later->updated_at;
@@ -51,7 +51,7 @@ it('waits while an earlier run imports the same products and keeps showing activ
     expect($later->refresh()->updated_at->isAfter($touched))->toBeTrue();
 });
 
-it('waits for a run that started importing first even when it was uploaded later', function () {
+it('waits for a run that started importing first even when it was uploaded later', function (): void {
     $older = smartImportImportingRun($this->admin->id, ['SAME-1']);
     smartImportImportingRun($this->admin->id, ['SAME-1'], 5);
 
@@ -62,7 +62,7 @@ it('waits for a run that started importing first even when it was uploaded later
     Bus::assertDispatched(PublishRun::class, fn (PublishRun $job): bool => $job->run->is($older) && $job->waitingSince !== null);
 });
 
-it('does not wait on a queue that runs jobs at once', function () {
+it('does not wait on a queue that runs jobs at once', function (): void {
     config(['queue.default' => 'sync']);
 
     smartImportImportingRun($this->admin->id, ['SAME-1'], 2);
@@ -75,7 +75,7 @@ it('does not wait on a queue that runs jobs at once', function () {
     Bus::assertNotDispatched(PublishRun::class, fn (PublishRun $job): bool => $job->waitingSince !== null);
 });
 
-it('does not wait for a later run, a finished run or a run with other products', function (string $case) {
+it('does not wait for a later run, a finished run or a run with other products', function (string $case): void {
     $first = smartImportImportingRun($this->admin->id, ['SAME-1'], 2);
     $second = smartImportImportingRun($this->admin->id, [$case === 'other products' ? 'OTHER-1' : 'SAME-1']);
 
@@ -90,7 +90,7 @@ it('does not wait for a later run, a finished run or a run with other products',
     Bus::assertNotDispatched(PublishRun::class);
 })->with(['later run', 'finished run', 'other products']);
 
-it('stops waiting once the longest wait has passed', function () {
+it('stops waiting once the longest wait has passed', function (): void {
     smartImportImportingRun($this->admin->id, ['SAME-1'], 2);
     $later = smartImportImportingRun($this->admin->id, ['SAME-1']);
 
