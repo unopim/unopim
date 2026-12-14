@@ -3,7 +3,6 @@
 namespace Webkul\SmartImport\Checks;
 
 use Illuminate\Support\Collection;
-use Webkul\Product\Models\ProductProxy;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Gtin;
 use Webkul\SmartImport\Contracts\RowCheck;
@@ -22,19 +21,9 @@ class UniqueCheck implements RowCheck
 
     public function check(CheckContext $context, Collection $rows): void
     {
-        $wanted = [];
-
         foreach ($rows as $row) {
             foreach ($this->uniqueFields($context, $row) as $field) {
-                $wanted[$field['to']][] = (string) $field['value'];
-            }
-        }
-
-        $owners = $this->owners($wanted);
-
-        foreach ($rows as $row) {
-            foreach ($this->uniqueFields($context, $row) as $field) {
-                $owner = $owners[$field['to']][(string) $field['value']] ?? null;
+                $owner = $this->catalog->owner($field['to'], (string) $field['value']);
 
                 if ($owner !== null && mb_strtolower($owner) !== mb_strtolower((string) $row->sku)) {
                     $context->hold($row, 'value_in_catalog', $field['to'], $owner);
@@ -58,28 +47,5 @@ class UniqueCheck implements RowCheck
             && ! $traits[$field['to']]['per_channel']
             && ! $this->gtin->isGtinAttribute($field['to'])
             && (string) $field['value'] !== ''));
-    }
-
-    /**
-     * SKU holding each value in the catalog.
-     *
-     * @param  array<string, list<string>>  $wanted
-     * @return array<string, array<string, string>>
-     */
-    protected function owners(array $wanted): array
-    {
-        $owners = [];
-
-        foreach ($wanted as $attribute => $values) {
-            $products = (ProductProxy::modelClass())::query()
-                ->whereIn("values->common->{$attribute}", array_values(array_unique($values)))
-                ->get(['id', 'sku', 'values']);
-
-            foreach ($products as $product) {
-                $owners[$attribute][(string) ($product->values['common'][$attribute] ?? '')] = $product->sku;
-            }
-        }
-
-        return $owners;
     }
 }

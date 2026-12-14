@@ -7,12 +7,13 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Contracts\CatalogCreator;
 use Webkul\SmartImport\Models\SmartImportRun;
 
 /**
  * Builds the category paths a file names but the catalog lacks, one level at a time.
  */
-class CategoryCreator
+class CategoryCreator implements CatalogCreator
 {
     /**
      * More paths than this means the column does not hold categories.

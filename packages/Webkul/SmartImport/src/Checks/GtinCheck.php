@@ -3,7 +3,6 @@
 namespace Webkul\SmartImport\Checks;
 
 use Illuminate\Support\Collection;
-use Webkul\Product\Models\ProductProxy;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Gtin;
 use Webkul\SmartImport\Contracts\RowCheck;
@@ -32,8 +31,6 @@ class GtinCheck implements RowCheck
             ->pluck('gtin')
             ->flip();
 
-        $owners = $this->owners($rows);
-
         foreach ($rows as $row) {
             foreach ($row->fields as $field) {
                 if (! $this->gtin->isGtinAttribute($field['to'])) {
@@ -52,46 +49,15 @@ class GtinCheck implements RowCheck
                     $report($row, 'gtin_repeated', $field['to'], $field['value']);
                 }
 
-                $owner = $owners[$field['to']][$field['value']] ?? null;
+                $owner = $field['locale'] === null && $field['channel'] === null
+                    ? $this->catalog->owner($field['to'], (string) $field['value'])
+                    : null;
 
                 if ($owner !== null && $owner !== $row->sku) {
                     $report($row, 'gtin_in_catalog', $field['to'], $owner);
                 }
             }
         }
-    }
-
-    /**
-     * SKU holding each barcode in the catalog.
-     *
-     * @param  Collection<int, SmartImportRow>  $rows
-     * @return array<string, array<string, string>>
-     */
-    protected function owners(Collection $rows): array
-    {
-        $values = [];
-
-        foreach ($rows as $row) {
-            foreach ($row->fields as $field) {
-                if ($this->gtin->isGtinAttribute($field['to']) && $field['locale'] === null && $field['channel'] === null) {
-                    $values[$field['to']][] = (string) $field['value'];
-                }
-            }
-        }
-
-        $owners = [];
-
-        foreach ($values as $attribute => $codes) {
-            $products = (ProductProxy::modelClass())::query()
-                ->whereIn("values->common->{$attribute}", array_values(array_unique($codes)))
-                ->get(['id', 'sku', 'values']);
-
-            foreach ($products as $product) {
-                $owners[$attribute][(string) ($product->values['common'][$attribute] ?? '')] = $product->sku;
-            }
-        }
-
-        return $owners;
     }
 
     protected function isUnique(CheckContext $context, SmartImportRow $row, string $attribute): bool

@@ -19,6 +19,7 @@ use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\ScopedName;
+use Webkul\SmartImport\Contracts\CatalogCreator;
 use Webkul\SmartImport\DataGrids\RowDataGrid;
 use Webkul\SmartImport\DataGrids\SmartImportDataGrid;
 use Webkul\SmartImport\Enums\RowStatus;
@@ -250,7 +251,7 @@ class SmartImportController extends Controller
     /**
      * Apply the fixes the user chose and check the rows again.
      */
-    public function fixes(FixesRequest $request, int $id, DefinitionBuilder $builder, OptionCreator $options, CategoryCreator $categories, FamilyCreator $families): JsonResponse
+    public function fixes(FixesRequest $request, int $id, DefinitionBuilder $builder, OptionCreator $options): JsonResponse
     {
         $run = $this->find($id);
 
@@ -262,16 +263,18 @@ class SmartImportController extends Controller
             $options->create($run, array_values($request->validated('fixes', [])));
         }
 
+        $creators = [];
+
         if ($request->boolean('create_categories')) {
             $this->allow('catalog.categories.create');
 
-            $categories->create($run);
+            $creators[] = CategoryCreator::class;
         }
 
         if ($request->boolean('create_families')) {
             $this->allow('catalog.families.create');
 
-            $families->create($run);
+            $creators[] = FamilyCreator::class;
         }
 
         return $this->check($run, $builder->withFixes(
@@ -279,7 +282,7 @@ class SmartImportController extends Controller
             array_values($request->validated('fixes', [])),
             $request->boolean('leave_empty') && ! $request->boolean('create_options'),
             $request->boolean('include_warnings'),
-        ));
+        ), $creators);
     }
 
     /**
@@ -361,15 +364,16 @@ class SmartImportController extends Controller
     }
 
     /**
-     * Save the definition and check the rows against it.
+     * Save the definition and check the rows against it, first adding the records the creators make.
      *
      * @param  array<string, mixed>  $definition
+     * @param  list<class-string<CatalogCreator>>  $creators
      */
-    protected function check(SmartImportRun $run, array $definition): JsonResponse
+    protected function check(SmartImportRun $run, array $definition, array $creators = []): JsonResponse
     {
         $this->start($run, RunState::Checking, $definition);
 
-        CheckRun::dispatch($run);
+        CheckRun::dispatch($run, creators: $creators);
 
         return new JsonResponse([
             'message'      => trans('smart-import::app.messages.checking'),

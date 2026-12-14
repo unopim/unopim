@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Js;
 use Illuminate\Testing\TestResponse;
@@ -15,9 +16,12 @@ use Webkul\Product\Models\Product;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Jobs\AnalyseRun;
+use Webkul\SmartImport\Jobs\CheckRun;
 use Webkul\SmartImport\Jobs\PublishRun;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
+use Webkul\SmartImport\Services\CategoryCreator;
+use Webkul\SmartImport\Services\FamilyCreator;
 use Webkul\SmartImport\Services\RunPresenter;
 use Webkul\User\Contracts\Admin;
 
@@ -164,6 +168,28 @@ it('needs the matching permission for each change', function (string $method, st
     'channel scope without settings'  => ['PUT', 'admin.smart_imports.scope', ['kind' => 'locale', 'code' => 'el_GR'], ['data_transfer.smart_imports.create']],
     'new attribute without attribute' => ['PUT', 'admin.smart_imports.mapping', ['columns' => ['+'], 'create_attributes' => true], ['data_transfer.smart_imports.create']],
 ]);
+
+it('leaves making categories and families to the check job instead of the request', function (): void {
+    Bus::fake();
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create', 'catalog.categories.create', 'catalog.families.create']);
+    $run = smartImportRun($admin);
+    $categories = DB::table('categories')->count();
+
+    $run->rows()->create([
+        'number'   => 2,
+        'sku'      => 'A-1',
+        'status'   => RowStatus::Held->value,
+        'fields'   => [],
+        'problems' => [['code' => 'unknown_category', 'column' => 'categories', 'value' => 'Zq Garden > Zq Tools']],
+    ]);
+
+    $this->putJson(route('admin.smart_imports.fixes', $run->id), ['create_categories' => true, 'create_families' => true])->assertOk();
+
+    expect(DB::table('categories')->count())->toBe($categories)
+        ->and($run->fresh()->state)->toBe(RunState::Checking);
+
+    Bus::assertDispatched(CheckRun::class, fn (CheckRun $job): bool => $job->creators === [CategoryCreator::class, FamilyCreator::class] && $job->from === null);
+});
 
 it('starts one import however often it is asked', function (): void {
     Bus::fake();

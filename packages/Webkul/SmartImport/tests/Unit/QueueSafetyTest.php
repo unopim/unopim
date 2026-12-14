@@ -20,6 +20,7 @@ use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
 use Webkul\SmartImport\Recipe\RecipeFactory;
+use Webkul\SmartImport\Services\CategoryCreator;
 use Webkul\SmartImport\Services\RunChecker;
 
 function smartImportSafetyRun(RunState $state): SmartImportRun
@@ -335,4 +336,27 @@ it('keeps the base job owning every busy state', function (): void {
     });
 
     expect($states)->toBe([RunState::Uploaded, RunState::Analysing, RunState::Checking, RunState::Importing]);
+});
+
+it('makes the categories the user asked for from the last check before it stages the rows again', function (): void {
+    $run = smartImportSafetyRun(RunState::Checking);
+    $run->rows()->create([
+        'number'   => 2,
+        'sku'      => 'A-1',
+        'status'   => RowStatus::Held->value,
+        'fields'   => [],
+        'problems' => [['code' => 'unknown_category', 'column' => 'categories', 'level' => 'warn', 'value' => 'Zq Yard > Zq Rakes']],
+    ]);
+
+    $checker = $this->mock(RunChecker::class);
+    $checker->shouldReceive('checkSlice')->once()->with(Mockery::type(SmartImportRun::class), null, Mockery::any())->andReturnUsing(function (SmartImportRun $checked): null {
+        expect(DB::table('categories')->whereIn('code', ['zq_yard', 'zq_rakes'])->count())->toBe(2);
+
+        return null;
+    });
+    $checker->shouldReceive('totals')->andReturn(['rows' => 1, 'ready' => 0, 'problems' => []]);
+
+    (new CheckRun($run, creators: [CategoryCreator::class]))->handle();
+
+    expect($run->fresh()->state)->toBe(RunState::Ready);
 });

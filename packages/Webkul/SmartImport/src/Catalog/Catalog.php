@@ -67,6 +67,11 @@ class Catalog
      */
     protected array $units = [];
 
+    /**
+     * @var array<string, array<string, string>>
+     */
+    protected array $owners = [];
+
     public function __construct(
         protected AttributeFamilyRepository $familyRepository,
         protected ChannelRepository $channelRepository,
@@ -165,7 +170,7 @@ class Catalog
      */
     public function forget(): void
     {
-        $this->families = $this->attributes = $this->traits = $this->options = $this->structures = [];
+        $this->families = $this->attributes = $this->traits = $this->options = $this->structures = $this->owners = [];
         $this->media = $this->channels = null;
     }
 
@@ -262,6 +267,32 @@ class Catalog
         }
 
         return $products;
+    }
+
+    /**
+     * SKU of the product holding this value of a common attribute, or null when none does.
+     * Each attribute's values are read once per run in a streamed pass, since a JSON lookup has no index and would scan the catalog for every chunk.
+     */
+    public function owner(string $attribute, string $value): ?string
+    {
+        if (! array_key_exists($attribute, $this->owners)) {
+            $this->owners[$attribute] = [];
+            $path = "values->common->{$attribute}";
+
+            (ProductProxy::modelClass())::query()
+                ->toBase()
+                ->select(['id', 'sku', "{$path} as owned"])
+                ->whereNotNull($path)
+                ->chunkById(5000, function (Collection $products) use ($attribute): void {
+                    foreach ($products as $product) {
+                        if ((string) $product->owned !== '') {
+                            $this->owners[$attribute][(string) $product->owned] = $product->sku;
+                        }
+                    }
+                });
+        }
+
+        return $this->owners[$attribute][$value] ?? null;
     }
 
     /**

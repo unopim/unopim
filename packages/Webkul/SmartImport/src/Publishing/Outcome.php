@@ -15,6 +15,8 @@ use Webkul\SmartImport\Services\RunChecker;
  */
 class Outcome
 {
+    protected const int WINDOW = 1000;
+
     protected const array FINISHED = [Import::STATE_COMPLETED, Import::STATE_FAILED, Import::STATE_CANCELLED];
 
     public function __construct(protected RunChecker $checker) {}
@@ -71,24 +73,71 @@ class Outcome
 
     /**
      * The importer reports rejected lines as "Row(s) 1, 2: reason".
+     * Rows are loaded once for each window of nearby lines rather than once for every line.
      */
     protected function recordRejections(SmartImportRun $run, JobTrack $track): void
     {
+        $reasons = [];
+
         foreach ($track->errors ?? [] as $error) {
             if (! is_string($error) || ! preg_match('/^Row\(s\) ([\d, ]+): (.*)$/s', $error, $match)) {
                 continue;
             }
 
             foreach (array_map(intval(...), explode(',', $match[1])) as $line) {
-                $row = $run->rows()->where('first_line', '<=', $line)->where('last_line', '>=', $line)->first();
-
-                if ($row) {
-                    $row->status = RowStatus::Failed;
-                    $row->problems = [...$row->problems, ['code' => 'import_rejected', 'column' => null, 'value' => mb_substr($match[2], 0, 300)]];
-
-                    $row->save();
-                }
+                $reasons[$line][] = mb_substr($match[2], 0, 300);
             }
         }
+
+        ksort($reasons);
+
+        foreach ($this->windows(array_keys($reasons)) as $lines) {
+            $rows = $run->rows()->where('first_line', '<=', end($lines))->where('last_line', '>=', $lines[0])->get();
+
+            foreach ($rows as $row) {
+                $found = [];
+
+                foreach ($lines as $line) {
+                    if ($line >= $row->first_line && $line <= $row->last_line) {
+                        array_push($found, ...$reasons[$line]);
+                    }
+                }
+
+                if ($found === []) {
+                    continue;
+                }
+
+                $row->status = RowStatus::Failed;
+                $row->problems = [
+                    ...$row->problems,
+                    ...array_map(fn (string $reason): array => ['code' => 'import_rejected', 'column' => null, 'value' => $reason], array_values(array_unique($found))),
+                ];
+
+                $row->save();
+            }
+        }
+    }
+
+    /**
+     * Sorted lines in windows spanning at most a chunk of lines, so one window never loads more rows than that.
+     *
+     * @param  list<int>  $lines
+     * @return list<non-empty-list<int>>
+     */
+    protected function windows(array $lines): array
+    {
+        $windows = [];
+        $window = [];
+
+        foreach ($lines as $line) {
+            if ($window !== [] && $line - $window[0] >= self::WINDOW) {
+                $windows[] = $window;
+                $window = [];
+            }
+
+            $window[] = $line;
+        }
+
+        return $window === [] ? $windows : [...$windows, $window];
     }
 }

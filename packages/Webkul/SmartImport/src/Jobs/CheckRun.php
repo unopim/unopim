@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Jobs;
 
 use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Contracts\CatalogCreator;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\OptionCreator;
@@ -11,19 +12,26 @@ use Webkul\SmartImport\Services\RunChecker;
 
 /**
  * Checks the rows of a run in slices; once options the file needs were added, it checks once more.
+ * Categories, families and other records the user chose to add are made first, from the problems of the last check,
+ * since gathering them reads every row and is too slow for a web request.
  */
 class CheckRun extends RunJob
 {
     /**
      * @param  array{0: string, 1: int, 2?: int}|null  $from
+     * @param  list<class-string<CatalogCreator>>  $creators
      */
-    public function __construct(SmartImportRun $run, public ?array $from = null, public bool $isRepeat = false)
+    public function __construct(SmartImportRun $run, public ?array $from = null, public bool $isRepeat = false, public array $creators = [])
     {
         parent::__construct($run);
     }
 
     protected function work(): void
     {
+        if ($this->from === null && $this->creators !== []) {
+            $this->createMissing();
+        }
+
         $checker = resolve(RunChecker::class);
         $from = $checker->checkSlice($this->run, $this->from, self::SLICE_SECONDS);
 
@@ -52,6 +60,19 @@ class CheckRun extends RunJob
 
             $this->next(new PublishRun($this->run));
         }
+    }
+
+    protected function createMissing(): void
+    {
+        foreach ($this->creators as $creator) {
+            $creator = resolve($creator);
+
+            if ($creator instanceof CatalogCreator) {
+                $creator->create($this->run);
+            }
+        }
+
+        resolve(Catalog::class)->forget();
     }
 
     /**

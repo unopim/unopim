@@ -5,12 +5,13 @@ namespace Webkul\SmartImport\Services;
 use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\SmartImport\Catalog\Catalog;
+use Webkul\SmartImport\Contracts\CatalogCreator;
 use Webkul\SmartImport\Models\SmartImportRun;
 
 /**
  * Adds the attribute families a file names but the catalog lacks, each a copy of the family chosen for the import.
  */
-class FamilyCreator
+class FamilyCreator implements CatalogCreator
 {
     /**
      * More families than this means the column does not hold families.

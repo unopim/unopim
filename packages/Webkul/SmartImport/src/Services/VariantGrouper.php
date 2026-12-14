@@ -10,6 +10,7 @@ use Webkul\SmartImport\Catalog\Gtin;
 use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\Recipe;
 
@@ -39,30 +40,65 @@ class VariantGrouper
 
     /**
      * Rows listing their variants; a list that names no product is not one.
+     * Which listed SKUs exist is looked up once for each chunk of listing rows.
      */
     protected function linkChildren(SmartImportRun $run): void
     {
         $most = (int) config('smart_import.limits.variants') + 1;
 
-        foreach ($run->rows()->where('type', ProductType::Configurable->value)->lazyById(self::CHUNK) as $row) {
-            $children = array_map(trim(...), array_slice(explode(',', (string) $row->value('children'), $most + 1), 0, $most));
+        $run->rows()->where('type', ProductType::Configurable->value)->chunkById(self::CHUNK, function (Collection $parents) use ($run, $most): void {
+            $lists = [];
 
-            $children = array_filter($children, fn (string $sku): bool => $sku !== '' && $sku !== $row->sku);
-            $isKnown = $children === [];
+            foreach ($parents as $row) {
+                $children = array_map(trim(...), array_slice(explode(',', (string) $row->value('children'), $most + 1), 0, $most));
 
-            foreach (array_chunk($children, self::CHUNK) as $skus) {
-                $isKnown = $run->rows()->whereIn('sku', $skus)->exists() || $this->catalog->products($skus) !== [] || $isKnown;
-
-                $run->rows()->whereIn('sku', $skus)->whereNull('parent_sku')->update(['parent_sku' => $row->sku]);
+                $lists[$row->id] = array_values(array_filter($children, fn (string $sku): bool => $sku !== '' && $sku !== $row->sku));
             }
 
-            if (! $isKnown && $row->value('type') === null) {
-                $row->type = ProductType::Simple->value;
-                $row->problems = [...$row->problems, ['code' => 'children_unknown', 'column' => 'children', 'level' => CheckContext::NOTE]];
+            $listed = array_values(array_unique(array_merge(...array_values($lists ?: [[]]))));
+            $inRun = $this->skuKeysInRun($run, $listed);
+            $known = $inRun + array_fill_keys(array_map(SmartImportRow::skuKey(...), $this->catalog->skus($listed)), true);
 
-                $row->save();
+            foreach ($parents as $row) {
+                $children = $lists[$row->id];
+                $isKnown = $children === [];
+
+                foreach (array_chunk($children, self::CHUNK) as $skus) {
+                    $keys = array_map(SmartImportRow::skuKey(...), $skus);
+
+                    $isKnown = $isKnown || array_any($keys, fn (string $key): bool => isset($known[$key]));
+
+                    if (array_any($keys, fn (string $key): bool => isset($inRun[$key]))) {
+                        $run->rows()->whereIn('sku', $skus)->whereNull('parent_sku')->update(['parent_sku' => $row->sku]);
+                    }
+                }
+
+                if (! $isKnown && $row->value('type') === null) {
+                    $row->type = ProductType::Simple->value;
+                    $row->problems = [...$row->problems, ['code' => 'children_unknown', 'column' => 'children', 'level' => CheckContext::NOTE]];
+
+                    $row->save();
+                }
             }
+        });
+    }
+
+    /**
+     * Lower-case keys of those of the given SKUs the run's rows hold.
+     *
+     * @param  iterable<int, string>  $skus
+     * @return array<string, true>
+     */
+    protected function skuKeysInRun(SmartImportRun $run, iterable $skus): array
+    {
+        $keys = array_values(array_unique(array_map(SmartImportRow::skuKey(...), [...$skus])));
+        $found = [];
+
+        foreach (array_chunk($keys, 1000) as $chunk) {
+            $found += array_fill_keys($run->rows()->whereIn('sku_key', $chunk)->distinct()->pluck('sku_key')->all(), true);
         }
+
+        return $found;
     }
 
     /**
@@ -88,9 +124,20 @@ class VariantGrouper
             $products = $this->catalog->products([...$chunk, ...$chunk->map(fn (string $key): string => "{$key}-parent")]);
 
             $rows = $run->rows()->whereIn('group_key', $chunk->values())->whereNotNull('sku')->whereNull('parent_sku')->orderBy('number')->get()->groupBy('group_key');
+            $inRun = $this->skuKeysInRun($run, $chunk);
+            $parents = [];
 
             foreach ($chunk as $key) {
-                $this->buildGroup($run, $recipe, (string) $key, $rows[$key] ?? collect(), $products);
+                $parent = $this->buildGroup($run, $recipe, (string) $key, $rows[$key] ?? collect(), $products, $inRun);
+
+                if ($parent !== null) {
+                    $parents[] = $parent;
+                    $inRun[$parent['sku_key']] = true;
+                }
+            }
+
+            if ($parents !== []) {
+                SmartImportRowProxy::query()->insert($parents);
             }
         }
 
@@ -152,23 +199,27 @@ class VariantGrouper
     }
 
     /**
+     * Link a group's rows to their parent and strip what the parent keeps; the parent row to insert, or null when a row of the group is the parent.
+     *
      * @param  Collection<int, SmartImportRow>  $rows
      * @param  array<string, Product>  $products
+     * @param  array<string, true>  $inRun  Lower-case keys of SKUs the run already holds
+     * @return array<string, mixed>|null
      */
-    protected function buildGroup(SmartImportRun $run, Recipe $recipe, string $key, Collection $rows, array $products): void
+    protected function buildGroup(SmartImportRun $run, Recipe $recipe, string $key, Collection $rows, array $products, array $inRun): ?array
     {
         $inFile = $rows->firstWhere('sku', $key);
 
         if ($inFile && $rows->count() > 1 && $this->lacksAxes($recipe, $inFile)) {
             $run->rows()->whereIn('id', $rows->where('id', '!=', $inFile->id)->pluck('id'))->update(['parent_sku' => $key]);
 
-            return;
+            return null;
         }
 
-        $taken = fn (string $sku): bool => ($products[mb_strtolower($sku)]->type ?? ProductType::Configurable->value) !== ProductType::Configurable->value
-            || $run->rows()->where('sku', $sku)->exists();
+        $isTaken = ($products[mb_strtolower($key)]->type ?? ProductType::Configurable->value) !== ProductType::Configurable->value
+            || isset($inRun[SmartImportRow::skuKey($key)]);
 
-        $sku = $taken($key) ? "{$key}-parent" : $key;
+        $sku = $isTaken ? "{$key}-parent" : $key;
 
         $shared = $this->sharedFields($recipe, $rows);
         $parent = [...$shared, ...$this->sharedNames($recipe, $rows)];
@@ -181,16 +232,18 @@ class VariantGrouper
             $row->save();
         }
 
-        $run->rows()->create([
+        return [
+            'run_id'    => $run->id,
             'number'    => $rows->first()->number,
             'generated' => true,
             'sku'       => $sku,
+            'sku_key'   => SmartImportRow::skuKey($sku),
             'type'      => ProductType::Configurable->value,
             'scope'     => '',
-            'status'    => RowStatus::Held,
-            'problems'  => [],
-            'fields'    => array_values($parent),
-        ]);
+            'status'    => RowStatus::Held->value,
+            'problems'  => '[]',
+            'fields'    => json_encode(array_values($parent), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+        ];
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Product\Models\Product;
@@ -154,4 +156,34 @@ it('holds a group with more rows than a product may have variants', function ():
         ->and(array_column($parent->problems, 'code'))->toContain('too_many_variants')
         ->and($run->rows()->where('parent_sku', $uid)->count())->toBe(3)
         ->and($run->rows()->where('parent_sku', $uid)->where('status', '!=', 'held')->count())->toBe(0);
+});
+
+it('looks up the skus of every group and variant list once rather than once for each', function (): void {
+    $uid = strtolower(uniqid('zq'));
+
+    $lines = ['sku,type,children,handle'];
+
+    foreach (range(1, 4) as $group) {
+        $lines[] = "{$uid}-g{$group}-s,simple,,{$uid}-g{$group}";
+        $lines[] = "{$uid}-g{$group}-m,simple,,{$uid}-g{$group}";
+    }
+
+    foreach (range(1, 3) as $list) {
+        $lines[] = "{$uid}-p{$list},configurable,\"{$uid}-p{$list}-a,{$uid}-p{$list}-b\",";
+        $lines[] = "{$uid}-p{$list}-a,simple,,";
+        $lines[] = "{$uid}-p{$list}-b,simple,,";
+    }
+
+    $lookups = ['run' => 0, 'catalog' => 0];
+
+    DB::listen(function (QueryExecuted $query) use (&$lookups): void {
+        $lookups['run'] += (int) (preg_match('/select distinct\s+\W?sku_key\W/i', $query->sql) === 1);
+        $lookups['catalog'] += (int) (preg_match('/select\s+\W?sku\W+from\s+\W?'.DB::getTablePrefix().'products\W/i', $query->sql) === 1);
+    });
+
+    $run = smartImportCheckedRun(implode("\n", $lines)."\n", ['sku' => 'sku', 'type' => 'type', 'children' => 'children', 'handle' => 'group']);
+
+    expect($lookups)->toBe(['run' => 2, 'catalog' => 1])
+        ->and($run->rows()->where('generated', true)->orderBy('sku')->pluck('sku')->all())->toBe(array_map(fn (int $group): string => "{$uid}-g{$group}", range(1, 4)))
+        ->and($run->rows()->where('parent_sku', "{$uid}-p2")->orderBy('sku')->pluck('sku')->all())->toBe(["{$uid}-p2-a", "{$uid}-p2-b"]);
 });
