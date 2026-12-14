@@ -1254,6 +1254,10 @@ class Importer extends AbstractImporter
             return true;
         }
 
+        if ($this->skipRowWithInvalidBooleans($rowData, $rowNumber, ['status'])) {
+            return false;
+        }
+
         if (! $this->validChannelsAndLocale($rowData, $rowNumber)) {
             return false;
         }
@@ -2107,11 +2111,9 @@ class Importer extends AbstractImporter
     {
         $status = $rowData['status'] ?? ($isExisting ? $product?->status : 0);
 
-        return match (true) {
-            is_string($status) && strtolower($status) === 'true' => 1,
-            is_bool($status)                                     => (int) $status,
-            default                                              => 0,
-        };
+        $status = filter_var($status, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        return (int) ($status ?? false);
     }
 
     /**
