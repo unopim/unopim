@@ -141,6 +141,8 @@ class AttributeCreator
     }
 
     /**
+     * The "after" events wait for the commit, so listeners never act on an attribute a rollback or the retry removes.
+     *
      * @param  array<string, mixed>  $input
      * @return array{columns: array<int, string|null>, created: list<string>}
      */
@@ -372,7 +374,11 @@ class AttributeCreator
         if (! $this->isPreview) {
             Event::dispatch('catalog.attribute.create.before');
 
-            Event::dispatch('catalog.attribute.create.after', $this->attributes->create($data));
+            $attribute = $this->attributes->create($data);
+
+            DB::afterCommit(function () use ($attribute): void {
+                Event::dispatch('catalog.attribute.create.after', $attribute);
+            });
         }
 
         $this->types[$code] = $type;
@@ -504,6 +510,8 @@ class AttributeCreator
             'retained_group_mappings' => $mappings->pluck('id')->all(),
         ], $family->id);
 
-        Event::dispatch('catalog.attribute_family.update.after', $updated);
+        DB::afterCommit(function () use ($updated): void {
+            Event::dispatch('catalog.attribute_family.update.after', $updated);
+        });
     }
 }

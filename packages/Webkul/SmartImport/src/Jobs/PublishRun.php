@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Jobs;
 use Illuminate\Support\Facades\DB;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Models\SmartImportRunProxy;
 use Webkul\SmartImport\Services\RunChecker;
 
 /**
@@ -73,7 +74,7 @@ class PublishRun extends RunJob
 
         $since = $this->run->importing_since ?? now();
 
-        $earlier = SmartImportRun::query()
+        $earlier = SmartImportRunProxy::query()
             ->where('state', RunState::Importing)
             ->whereKeyNot($this->run->id)
             ->where(fn ($query) => $query->where('importing_since', '<', $since)

@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\SmartImport\Contracts\SmartImportRecipe as SmartImportRecipeContract;
 
 #[Fillable(['name', 'fingerprint', 'definition', 'job_instances_id', 'admin_id'])]
 #[Table(name: 'smart_import_recipes')]
-class SmartImportRecipe extends Model
+class SmartImportRecipe extends Model implements SmartImportRecipeContract
 {
     /**
      * Mappings the signed-in admin saved: another admin's mapping is never applied, least of all by a feed that imports on its own.

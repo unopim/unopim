@@ -5,7 +5,7 @@ namespace Webkul\SmartImport\Sources;
 use Webkul\SmartImport\Analysis\ColumnProfile;
 use Webkul\SmartImport\Analysis\DetectedTable;
 use Webkul\SmartImport\Contracts\RecipeSource;
-use Webkul\SmartImport\Models\SmartImportRecipe;
+use Webkul\SmartImport\Models\SmartImportRecipeProxy;
 
 /**
  * The latest mapping whose columns a file still has, though others were added or left out; columns it never saw are matched by name.
@@ -22,7 +22,7 @@ class SimilarRecipeSource implements RecipeSource
     {
         $columns = array_map(fn (ColumnProfile $profile): string => $profile->column, $profiles);
 
-        foreach (SmartImportRecipe::query()->ownedBySignedIn()->latest('updated_at')->limit(self::RECENT)->get() as $recipe) {
+        foreach (SmartImportRecipeProxy::query()->ownedBySignedIn()->latest('updated_at')->limit(self::RECENT)->get() as $recipe) {
             $used = array_unique(array_column($recipe->definition['targets'], 'from'));
 
             if (count($used) >= self::MIN_COLUMNS && array_diff($used, $columns) === []) {

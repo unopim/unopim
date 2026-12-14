@@ -11,6 +11,7 @@ use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Exceptions\InvalidRecipeException;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Models\SmartImportRunProxy;
 
 /**
  * Work on a run in the name of the admin who owns it.
@@ -95,7 +96,7 @@ abstract class RunJob implements ShouldQueue
         }
 
         if ($this->chain === null) {
-            SmartImportRun::query()->whereKey($this->run->id)->increment('chain');
+            SmartImportRunProxy::query()->whereKey($this->run->id)->increment('chain');
 
             $this->chain = (int) $this->run->refresh()->chain;
 
@@ -127,7 +128,7 @@ abstract class RunJob implements ShouldQueue
             return false;
         }
 
-        return SmartImportRun::query()
+        return SmartImportRunProxy::query()
             ->whereKey($run->id)
             ->when($isRetry, fn (Builder $query): Builder => $query->whereIn('state', $this->states()))
             ->when($this->chain !== null, fn (Builder $query): Builder => $query->where('chain', $this->chain))

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\DataTransfer\Models\JobTrackProxy;
+use Webkul\SmartImport\Contracts\SmartImportRun as SmartImportRunContract;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\User\Models\AdminProxy;
 
@@ -30,14 +31,14 @@ use Webkul\User\Models\AdminProxy;
     'error',
 ])]
 #[Table(name: 'smart_import_runs')]
-class SmartImportRun extends Model
+class SmartImportRun extends Model implements SmartImportRunContract
 {
     /**
      * @return HasMany<SmartImportRow, $this>
      */
     public function rows(): HasMany
     {
-        return $this->hasMany(SmartImportRow::class, 'run_id');
+        return $this->hasMany(SmartImportRowProxy::modelClass(), 'run_id');
     }
 
     /**
@@ -45,7 +46,7 @@ class SmartImportRun extends Model
      */
     public function recipe(): BelongsTo
     {
-        return $this->belongsTo(SmartImportRecipe::class, 'recipe_id');
+        return $this->belongsTo(SmartImportRecipeProxy::modelClass(), 'recipe_id');
     }
 
     public function admin(): BelongsTo

@@ -66,3 +66,41 @@ it('reads the attributes once for repeated previews and again once one is added'
     expect($creator->preview($run, 'default', null, 'en_US')[0])->toMatchArray(['code' => 'zq_fabric', 'exists' => true])
         ->and($reads)->toBe(2);
 });
+
+it('fires the attribute and family after events only once the attributes are saved', function (bool $rollsBack): void {
+    $this->loginAsAdmin();
+
+    $run = SmartImportRun::query()->create([
+        'file_name'  => 'feed.csv',
+        'state'      => RunState::NeedsReview,
+        'definition' => ['targets' => [], 'defaults' => ['family' => 'default', 'locale' => 'en_US']],
+        'analysis'   => ['columns' => [['column' => 'Zq Texture', 'filled' => 2, 'distinct' => 2, 'samples' => ['Soft', 'Rough']]]],
+    ]);
+
+    $fired = [];
+
+    Event::listen('catalog.attribute.create.after', function (Attribute $attribute) use (&$fired): void {
+        $fired[] = $attribute->code;
+    });
+
+    Event::listen('catalog.attribute_family.update.after', function () use (&$fired): void {
+        $fired[] = 'family';
+    });
+
+    Event::listen('catalog.attribute_family.update.before', function () use ($rollsBack): void {
+        if ($rollsBack) {
+            throw new RuntimeException('Family update refused.');
+        }
+    });
+
+    $create = fn (): array => app(AttributeCreator::class)->create($run, ['columns' => [null], 'create_attributes' => true, 'family' => 'default', 'locale' => 'en_US', 'skipped' => []]);
+
+    if ($rollsBack) {
+        expect($create)->toThrow(RuntimeException::class);
+    } else {
+        $create();
+    }
+
+    expect($fired)->toBe($rollsBack ? [] : ['zq_texture', 'family'])
+        ->and(Attribute::query()->where('code', 'zq_texture')->exists())->toBe(! $rollsBack);
+})->with(['rolled back' => [true], 'committed' => [false]]);

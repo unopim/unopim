@@ -9,6 +9,7 @@ use Webkul\Product\Enums\ProductType;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 use Webkul\SmartImport\Publishing\LineBuilder;
 
 /**
@@ -65,7 +66,7 @@ class VariantCheck implements RowCheck
         }
 
         $most = (int) config('smart_import.limits.variants');
-        $rows = fn (): Builder => SmartImportRow::query()->where('run_id', $context->run->id);
+        $rows = fn (): Builder => SmartImportRowProxy::query()->where('run_id', $context->run->id);
 
         $sizes = $rows()
             ->whereIn('parent_sku', $skus)

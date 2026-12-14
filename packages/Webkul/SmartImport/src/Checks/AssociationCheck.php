@@ -7,6 +7,7 @@ use Webkul\Product\Type\AbstractType;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 
 /**
  * The importer drops related products it does not know, so they are reported.
@@ -46,7 +47,7 @@ class AssociationCheck implements RowCheck
         $inFile = [];
 
         foreach ($wanted->chunk(self::LOOKUP) as $skus) {
-            $inFile += SmartImportRow::query()->where('run_id', $context->run->id)->whereIn('sku', $skus)->pluck('sku')->flip()->all();
+            $inFile += SmartImportRowProxy::query()->where('run_id', $context->run->id)->whereIn('sku', $skus)->pluck('sku')->flip()->all();
         }
 
         foreach ($rows as $key => $row) {

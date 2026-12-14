@@ -4,7 +4,7 @@ namespace Webkul\SmartImport\Services;
 
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\SmartImport\Catalog\Catalog;
-use Webkul\SmartImport\Models\SmartImportRecipe;
+use Webkul\SmartImport\Models\SmartImportRecipeProxy;
 use Webkul\SmartImport\Sources\SimilarRecipeSource;
 
 class RunDefaults
@@ -47,7 +47,7 @@ class RunDefaults
      */
     public function recent(array $columns): array
     {
-        $recipes = SmartImportRecipe::query()->ownedBySignedIn()->latest('updated_at')->limit(SimilarRecipeSource::RECENT)->get(['definition']);
+        $recipes = SmartImportRecipeProxy::query()->ownedBySignedIn()->latest('updated_at')->limit(SimilarRecipeSource::RECENT)->get(['definition']);
 
         foreach ($recipes as $recipe) {
             $used = array_unique(array_column($recipe->definition['targets'] ?? [], 'from'));

@@ -6,12 +6,13 @@ use Illuminate\Support\Collection;
 use Webkul\Core\Rules\Sku;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 
 class SkuCheck implements RowCheck
 {
     public function check(CheckContext $context, Collection $rows): void
     {
-        $repeated = SmartImportRow::query()
+        $repeated = SmartImportRowProxy::query()
             ->where('run_id', $context->run->id)
             ->whereIn('sku_key', $rows->pluck('sku')->filter()->map(fn (string $sku): ?string => SmartImportRow::skuKey($sku))->unique()->values())
             ->groupBy('sku_key', 'scope')

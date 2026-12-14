@@ -19,6 +19,7 @@ use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Media\SkuImages;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Readers\ReaderFactory;
 use Webkul\SmartImport\Recipe\ConvertedRow;
@@ -233,7 +234,7 @@ class RunChecker
             $buffer[] = $this->toRecord($run, $recipe, $this->normaliser->normalise($recipe, $converted));
 
             if (count($buffer) === self::CHUNK) {
-                SmartImportRow::query()->insert($buffer);
+                SmartImportRowProxy::query()->insert($buffer);
 
                 $buffer = [];
 
@@ -244,7 +245,7 @@ class RunChecker
         }
 
         if ($buffer !== []) {
-            SmartImportRow::query()->insert($buffer);
+            SmartImportRowProxy::query()->insert($buffer);
         }
 
         return null;
@@ -375,7 +376,7 @@ class RunChecker
 
         DB::transaction(function () use ($changed): void {
             foreach ($changed->groupBy(fn (SmartImportRow $row): string => serialize($row->getDirty())) as $alike) {
-                SmartImportRow::query()->whereKey($alike->modelKeys())->update($alike->first()->getDirty());
+                SmartImportRowProxy::query()->whereKey($alike->modelKeys())->update($alike->first()->getDirty());
             }
         });
     }

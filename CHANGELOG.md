@@ -12,6 +12,7 @@
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
+- Datagrid exports (CSV, XLS and XLSX, including the queued "select all matching" export) escape text cells starting with `=`, `+`, `-` or `@`, so a stored value cannot run as a spreadsheet formula. Upgrade note: such text now exports wrapped in single quotes, for example a SKU `-ABC-1` as `'-ABC-1'`; the UnoPim importer removes them again. Numbers, negative ones included, are unchanged.
 
 ## New features
 
@@ -29,9 +30,13 @@
 - The AI category tree tool can be scoped to a family and ranks categories by relevance at any depth.
 - AI agent extensions can register result cards, composer controls and tool decorators.
 - The Add Attribute modal now collects the measurement family and unit for a measurement type and saves them on create, so the attribute is ready to use without a follow-up edit and no longer flashes the "family and unit required" warning.
+- Smart Import (Data Transfer → Smart Import) imports a supplier spreadsheet as it is: it proposes the column mapping, checks every row against the catalog, holds unclear rows with a reason and imports the rest through the core product importer. It reads CSV, TXT, XLSX, XLS, ODS and ZIP files with images, reuses each admin's saved mappings, can create missing attributes, options, categories, locales and currencies behind their own permissions, and imports scheduled feeds with `unopim:smart-import:feed`.
+- Packages can narrow the import grid, the job tracker grid and the dashboard data transfer card through the `data_transfer.imports.grid.query.after`, `data_transfer.tracker.grid.query.after` and `admin.dashboard.data_transfer.query.after` events, and hide a job instance or job track by answering `false` to `data_transfer.job_instance.visible`.
+- New `x-admin::mapping`, `x-admin::mapping.row` and `x-admin::scope-picker` admin components.
 
 ## Improvements
 
+- `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
 - Admin form labels are linked to their controls, and datagrid filter, toolbar, history and search inputs have accessible names.
 - Admin AJAX navigation replays page scripts through a `<script>` element instead of `new Function()`, so a nonce-based Content Security Policy can apply without `unsafe-eval`.
@@ -40,6 +45,8 @@
 
 ## Bug fixes
 
+- Fixed product imports dropping related, up-sell and cross-sell links to products saved in another batch of the same import or already in the catalog. The importer now loads the linked SKUs, up to 1000 per cell, before saving a batch.
+- Fixed Enter in an admin select picking the previously highlighted option instead of the top search match.
 - Fixed new or changed currencies, channels and locales missing from cached lists (such as the Create Channel currency picker) for up to 7 days under concurrent requests.
 - Fixed the AI agent's generate and edit image tools sending shut down image models (such as `dall-e-3` or `gpt-image-1`) or, for Gemini and xAI, the chat's text model. No model name is hardcoded any more: the tools use only models the provider still lists, read through model discovery and cached per platform for `AI_AGENT_MODEL_CATALOG_CACHE_TTL` seconds (6 hours by default), and pick the configured image generation model, an image chat model, the newest image model saved on the platform, then the newest image model the provider serves. A managed platform stays on its saved models. A failed call refreshes the list, so a model the provider has just shut down is dropped on the next request, and a platform with no image model left reports that instead of calling the provider. The edit image tool now uses the configured image generation platform and model, as the generate image tool does. Both tools now pass the platform's extra provider settings with each call and name the image model they used in their result. Gemini "nano banana" models now count as image models, so the Magic AI platform form no longer pre-selects one as a text model.
 - Fixed a REST API product create or update that failed part way leaving a half-saved product or variant behind, so a retry failed with "SKU already taken". Product, variant and value writes on `products` and `configurable-products` now save as one unit, the save events fire only after it commits, and a variant SKU that is duplicated, already taken or equal to the parent SKU returns 422 instead of 500.

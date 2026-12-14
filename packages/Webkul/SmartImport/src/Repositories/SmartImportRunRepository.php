@@ -3,7 +3,7 @@
 namespace Webkul\SmartImport\Repositories;
 
 use Webkul\Core\Eloquent\Repository;
-use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Contracts\SmartImportRun;
 
 class SmartImportRunRepository extends Repository
 {

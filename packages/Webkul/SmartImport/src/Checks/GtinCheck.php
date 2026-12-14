@@ -8,6 +8,7 @@ use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Gtin;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 
 /**
  * Barcodes must be valid and belong to one product, in the file and in the catalog.
@@ -23,7 +24,7 @@ class GtinCheck implements RowCheck
 
     public function check(CheckContext $context, Collection $rows): void
     {
-        $repeated = SmartImportRow::query()
+        $repeated = SmartImportRowProxy::query()
             ->where('run_id', $context->run->id)
             ->whereIn('gtin', $rows->pluck('gtin')->filter()->unique()->values())
             ->groupBy('gtin')

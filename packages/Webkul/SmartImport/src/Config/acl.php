@@ -22,15 +22,15 @@ return [
         'route' => 'admin.smart_imports.rows',
         'sort'  => 4,
     ], [
-        'key'   => 'data_transfer.smart_imports',
-        'name'  => 'smart-import::app.title',
+        'key'   => 'data_transfer.smart_imports.execute',
+        'name'  => 'smart-import::app.acl.execute',
         'route' => 'admin.smart_imports.report',
-        'sort'  => 4,
+        'sort'  => 3,
     ], [
-        'key'   => 'data_transfer.smart_imports',
-        'name'  => 'smart-import::app.title',
+        'key'   => 'data_transfer.smart_imports.execute',
+        'name'  => 'smart-import::app.acl.execute',
         'route' => 'admin.smart_imports.file',
-        'sort'  => 4,
+        'sort'  => 3,
     ], [
         'key'   => 'data_transfer.smart_imports.create',
         'name'  => 'smart-import::app.acl.create',

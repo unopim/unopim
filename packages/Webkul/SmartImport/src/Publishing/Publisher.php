@@ -17,6 +17,7 @@ use Webkul\DataTransfer\Repositories\JobTrackRepository;
 use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Models\SmartImportRow;
+use Webkul\SmartImport\Models\SmartImportRowProxy;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\RunChecker;
 
@@ -92,7 +93,7 @@ class Publisher
                     $last[$row->id] = $number;
                 }
 
-                SmartImportRow::query()->whereKey($rows->modelKeys())->update([
+                SmartImportRowProxy::query()->whereKey($rows->modelKeys())->update([
                     'first_line' => $this->byId($first),
                     'last_line'  => $this->byId($last),
                 ]);
@@ -253,7 +254,7 @@ class Publisher
         $only = $run->definition['options']['only'] ?? null;
 
         return $query->where('status', RowStatus::Ready->value)
-            ->when($only !== null, fn ($query) => $query->where('is_update', $only === 'existing'));
+            ->when($only !== null, fn (mixed $query): mixed => $query->where('is_update', $only === 'existing'));
     }
 
     /**

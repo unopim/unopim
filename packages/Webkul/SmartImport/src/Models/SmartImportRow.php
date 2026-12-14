@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Models;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\SmartImport\Contracts\SmartImportRow as SmartImportRowContract;
 use Webkul\SmartImport\Enums\RowStatus;
 
 /**
@@ -13,7 +14,7 @@ use Webkul\SmartImport\Enums\RowStatus;
  */
 #[Unguarded]
 #[Table(name: 'smart_import_rows')]
-class SmartImportRow extends Model
+class SmartImportRow extends Model implements SmartImportRowContract
 {
     public $timestamps = false;
 
