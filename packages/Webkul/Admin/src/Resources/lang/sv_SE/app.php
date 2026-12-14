@@ -923,21 +923,23 @@ return [
                 'right-section'          => 'Inställningar',
                 'left-section'           => 'Allmänt',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori skapad',
-            'delete-category-root' => 'Du kan inte ta bort rotkategorin som är kopplad till en kanal.',
-            'delete-failed'        => 'Misslyckades med att ta bort kategori',
-            'delete-success'       => 'Kategori raderad',
-            'update-success'       => 'Kategori uppdaterad',
-            'can-not-update'       => 'Denna rotkategori är kopplad till en kanal och kan inte ha en föräldrakategori.',
-            'invalid-parent'       => 'Den valda överordnade kategorin är ogiltig. En kategori kan inte vara sin egen förälder eller en ättling till sig själv.',
-            'unique-validation'    => 'Detta värde är redan i användning.',
-            'not-found'            => 'Kategori med kod ":code" hittades inte',
-            'unknown-fields'       => 'Okänt fält för kategori med kod ":fields"',
-            'upload-success'       => 'Kategori fil uppladdad',
-            'upload-failure'       => 'Kategorifilen kunde inte laddas upp.',
-            'create-failure'       => 'Kategorin kunde inte skapas.',
-            'update-failure'       => 'Kategorin kunde inte uppdateras.',
+            'category'               => 'Kategori',
+            'create-success'         => 'Kategori skapad',
+            'delete-category-root'   => 'Du kan inte ta bort rotkategorin som är kopplad till en kanal.',
+            'delete-failed'          => 'Misslyckades med att ta bort kategori',
+            'delete-success'         => 'Kategori raderad',
+            'update-success'         => 'Kategori uppdaterad',
+            'can-not-update'         => 'Denna rotkategori är kopplad till en kanal och kan inte ha en föräldrakategori.',
+            'invalid-parent'         => 'Den valda överordnade kategorin är ogiltig. En kategori kan inte vara sin egen förälder eller en ättling till sig själv.',
+            'unique-validation'      => 'Detta värde är redan i användning.',
+            'not-found'              => 'Kategori med kod ":code" hittades inte',
+            'unknown-fields'         => 'Okänt fält för kategori med kod ":fields"',
+            'locale-specific-fields' => 'Kategorifältet ":fields" är språkspecifikt och måste skickas under "locale_specific".',
+            'common-fields'          => 'Kategorifältet ":fields" är inte språkspecifikt och måste skickas under "common".',
+            'upload-success'         => 'Kategori fil uppladdad',
+            'upload-failure'         => 'Kategorifilen kunde inte laddas upp.',
+            'create-failure'         => 'Kategorin kunde inte skapas.',
+            'update-failure'         => 'Kategorin kunde inte uppdateras.',
         ],
         'category_fields' => [
             'index' => [
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hoppa till huvudinnehåll',
+
             'side-rail' => [
                 'collapse' => 'Fäll ihop panelen',
                 'expand'   => 'Expandera panelen',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Stäng',
+
             'confirm' => [
                 'agree-btn'    => 'Håller med',
                 'disagree-btn' => 'Oenig',

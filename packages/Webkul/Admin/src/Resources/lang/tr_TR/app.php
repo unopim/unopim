@@ -923,21 +923,23 @@ return [
                 'right-section'          => 'Ayarlar bölümü',
                 'left-section'           => 'Genel bölüm',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori başarıyla oluşturuldu.',
-            'delete-category-root' => 'Bir kanal ile bağlantılı olan kök kategori silinemez.',
-            'delete-failed'        => 'Kategori silme işlemi başarısız',
-            'delete-success'       => 'Kategori başarıyla silindi.',
-            'update-success'       => 'Kategori başarıyla güncellendi.',
-            'can-not-update'       => 'Bu kök kategori bir kanal ile ilişkilidir ve bir üst kategoriye sahip olamaz.',
-            'invalid-parent'       => 'Seçilen üst kategori geçersiz. Bir kategori kendi üst kategorisi veya kendi alt öğesi olamaz.',
-            'unique-validation'    => 'Bu değer zaten kullanılıyor.',
-            'not-found'            => '":code" koduna sahip kategori bulunamadı',
-            'unknown-fields'       => '":fields" koduna sahip kategori için bilinmeyen alanlar',
-            'upload-success'       => 'Kategori dosyası başarıyla yüklendi.',
-            'upload-failure'       => 'Kategori dosyası yüklenemedi.',
-            'create-failure'       => 'Kategori oluşturulamadı.',
-            'update-failure'       => 'Kategori güncellenemedi.',
+            'category'               => 'Kategori',
+            'create-success'         => 'Kategori başarıyla oluşturuldu.',
+            'delete-category-root'   => 'Bir kanal ile bağlantılı olan kök kategori silinemez.',
+            'delete-failed'          => 'Kategori silme işlemi başarısız',
+            'delete-success'         => 'Kategori başarıyla silindi.',
+            'update-success'         => 'Kategori başarıyla güncellendi.',
+            'can-not-update'         => 'Bu kök kategori bir kanal ile ilişkilidir ve bir üst kategoriye sahip olamaz.',
+            'invalid-parent'         => 'Seçilen üst kategori geçersiz. Bir kategori kendi üst kategorisi veya kendi alt öğesi olamaz.',
+            'unique-validation'      => 'Bu değer zaten kullanılıyor.',
+            'not-found'              => '":code" koduna sahip kategori bulunamadı',
+            'unknown-fields'         => '":fields" koduna sahip kategori için bilinmeyen alanlar',
+            'locale-specific-fields' => '":fields" kategori alanı dile özeldir ve "locale_specific" altında gönderilmelidir.',
+            'common-fields'          => '":fields" kategori alanı dile özel değildir ve "common" altında gönderilmelidir.',
+            'upload-success'         => 'Kategori dosyası başarıyla yüklendi.',
+            'upload-failure'         => 'Kategori dosyası yüklenemedi.',
+            'create-failure'         => 'Kategori oluşturulamadı.',
+            'update-failure'         => 'Kategori güncellenemedi.',
         ],
         'category_fields' => [
             'index' => [
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Ana içeriğe geç',
+
             'side-rail' => [
                 'collapse' => 'Paneli daralt',
                 'expand'   => 'Paneli genişlet',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Kapat',
+
             'confirm' => [
                 'agree-btn'    => 'Onayla',
                 'disagree-btn' => 'Reddet',

@@ -923,21 +923,23 @@ return [
                 'right-section'          => '配置部分',
                 'left-section'           => '一般部分',
             ],
-            'category'             => '类别',
-            'create-success'       => '类别成功创建。',
-            'delete-category-root' => '您无法删除与通道关联的根类别。',
-            'delete-failed'        => '删除类别时遇到的错误',
-            'delete-success'       => '该类别已成功删除。',
-            'update-success'       => '类别成功更新。',
-            'can-not-update'       => '此根类别与通道有关，无法具有父级类别。',
-            'invalid-parent'       => '所选父类别无效。类别不能是其自身的父类别或其自身的后代。',
-            'unique-validation'    => '此值已经采用。',
-            'not-found'            => '找不到代码为“:code”的类别',
-            'unknown-fields'       => '无法找到代码为“:fields”的类别字段',
-            'upload-success'       => '类别文件成功上传。',
-            'upload-failure'       => '无法上传分类文件。',
-            'create-failure'       => '无法创建类别。',
-            'update-failure'       => '无法更新类别。',
+            'category'               => '类别',
+            'create-success'         => '类别成功创建。',
+            'delete-category-root'   => '您无法删除与通道关联的根类别。',
+            'delete-failed'          => '删除类别时遇到的错误',
+            'delete-success'         => '该类别已成功删除。',
+            'update-success'         => '类别成功更新。',
+            'can-not-update'         => '此根类别与通道有关，无法具有父级类别。',
+            'invalid-parent'         => '所选父类别无效。类别不能是其自身的父类别或其自身的后代。',
+            'unique-validation'      => '此值已经采用。',
+            'not-found'              => '找不到代码为“:code”的类别',
+            'unknown-fields'         => '无法找到代码为“:fields”的类别字段',
+            'locale-specific-fields' => '分类字段 ":fields" 按语言区分，必须在 "locale_specific" 下发送。',
+            'common-fields'          => '分类字段 ":fields" 不按语言区分，必须在 "common" 下发送。',
+            'upload-success'         => '类别文件成功上传。',
+            'upload-failure'         => '无法上传分类文件。',
+            'create-failure'         => '无法创建类别。',
+            'update-failure'         => '无法更新类别。',
         ],
         'category_fields' => [
             'index' => [
@@ -2673,6 +2675,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '跳到主要内容',
+
             'side-rail' => [
                 'collapse' => '收起面板',
                 'expand'   => '展开面板',
@@ -2847,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '关闭',
+
             'confirm' => [
                 'agree-btn'    => '同意',
                 'disagree-btn' => '不同意',

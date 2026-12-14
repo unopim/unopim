@@ -923,21 +923,23 @@ return [
                 'right-section'          => 'Määritysosio',
                 'left-section'           => 'Yleinen osio',
             ],
-            'category'             => 'Kategoria',
-            'create-success'       => 'Kategoria luotu onnistuneesti.',
-            'delete-category-root' => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
-            'delete-failed'        => 'Kategorian poisto epäonnistui',
-            'delete-success'       => 'Kategoria poistettiin onnistuneesti.',
-            'update-success'       => 'Kategoria päivitettiin onnistuneesti.',
-            'can-not-update'       => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
-            'invalid-parent'       => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
-            'unique-validation'    => 'Tämä arvo on jo käytössä.',
-            'not-found'            => 'Kategoria koodilla ":code" ei löytynyt',
-            'unknown-fields'       => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
-            'upload-success'       => 'Kategoriatiedosto ladattu onnistuneesti.',
-            'upload-failure'       => 'Luokan tiedostoa ei voitu ladata.',
-            'create-failure'       => 'Kategoriaa ei voitu luoda.',
-            'update-failure'       => 'Kategoriaa ei voitu päivittää.',
+            'category'               => 'Kategoria',
+            'create-success'         => 'Kategoria luotu onnistuneesti.',
+            'delete-category-root'   => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
+            'delete-failed'          => 'Kategorian poisto epäonnistui',
+            'delete-success'         => 'Kategoria poistettiin onnistuneesti.',
+            'update-success'         => 'Kategoria päivitettiin onnistuneesti.',
+            'can-not-update'         => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
+            'invalid-parent'         => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
+            'unique-validation'      => 'Tämä arvo on jo käytössä.',
+            'not-found'              => 'Kategoria koodilla ":code" ei löytynyt',
+            'unknown-fields'         => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
+            'locale-specific-fields' => 'Kategoriakenttä ":fields" on kielikohtainen, ja se on lähetettävä kohdassa "locale_specific".',
+            'common-fields'          => 'Kategoriakenttä ":fields" ei ole kielikohtainen, ja se on lähetettävä kohdassa "common".',
+            'upload-success'         => 'Kategoriatiedosto ladattu onnistuneesti.',
+            'upload-failure'         => 'Luokan tiedostoa ei voitu ladata.',
+            'create-failure'         => 'Kategoriaa ei voitu luoda.',
+            'update-failure'         => 'Kategoriaa ei voitu päivittää.',
         ],
         'category_fields' => [
             'index' => [
@@ -2670,6 +2672,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Siirry pääsisältöön',
+
             'side-rail' => [
                 'collapse' => 'Kutista paneeli',
                 'expand'   => 'Laajenna paneeli',
@@ -2844,6 +2848,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sulje',
+
             'confirm' => [
                 'agree-btn'    => 'Hyväksy',
                 'disagree-btn' => 'Epäile',
