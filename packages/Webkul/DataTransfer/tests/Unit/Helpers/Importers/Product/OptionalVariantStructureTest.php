@@ -173,3 +173,29 @@ it('rejects an explicit unknown variant structure instead of falling back to leg
         ->and(productHeaderErrors($importer)->getAllErrors()[1][0])
         ->toMatchArray(['code' => Importer::ERROR_VARIANT_STRUCTURE_NOT_FOUND, 'column' => 'variant_structure']);
 });
+
+it('reports an invalid product status value as a row error', function (): void {
+    $importer = productHeaderImporter([]);
+
+    expect($importer->validateRow(['sku' => 'invalid-status-product', 'status' => 'enabled'], 1))->toBeFalse()
+        ->and(productHeaderErrors($importer)->getAllErrors()[1][0])
+        ->toMatchArray(['code' => Importer::ERROR_CODE_INVALID_BOOLEAN, 'column' => 'status'])
+        ->and(productHeaderErrors($importer)->getAllErrors()[1][0]['message'])
+        ->toContain('status')->toContain('enabled');
+});
+
+it('normalizes accepted product status boolean values', function (mixed $value, int $expected): void {
+    $importer = productHeaderImporter([]);
+
+    $getProductStatus = new ReflectionMethod(Importer::class, 'getProductStatus');
+
+    expect($getProductStatus->invoke($importer, ['status' => $value], false))->toBe($expected);
+})->with([
+    'true string' => ['true', 1],
+    'uppercase true string' => ['TRUE', 1],
+    'yes string' => ['yes', 1],
+    'one string' => ['1', 1],
+    'false string' => ['false', 0],
+    'no string' => ['no', 0],
+    'zero string' => ['0', 0],
+]);
