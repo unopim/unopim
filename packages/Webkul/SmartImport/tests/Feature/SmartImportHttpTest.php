@@ -116,6 +116,7 @@ it('hides a run from another admin on every route', function (string $method, st
         'data_transfer.smart_imports.create',
         'data_transfer.smart_imports.execute',
         'data_transfer.smart_imports.delete',
+        'settings.channels.edit',
     ]);
 
     $this->json($method, route($route, $run->id), $data)->assertNotFound();
@@ -128,6 +129,8 @@ it('hides a run from another admin on every route', function (string $method, st
     'rows'    => ['GET', 'admin.smart_imports.rows', []],
     'report'  => ['GET', 'admin.smart_imports.report', []],
     'file'    => ['GET', 'admin.smart_imports.file', []],
+    'mapping' => ['PUT', 'admin.smart_imports.mapping', ['columns' => ['sku'], 'matched' => ['family' => 'default'], 'family' => 'default', 'channel' => 'default', 'locale' => 'en_US', 'complete' => 1]],
+    'scope'   => ['PUT', 'admin.smart_imports.scope', ['kind' => 'locale', 'code' => 'fr_FR']],
     'fixes'   => ['PUT', 'admin.smart_imports.fixes', []],
     'import'  => ['POST', 'admin.smart_imports.import', []],
     'delete'  => ['DELETE', 'admin.smart_imports.delete', []],

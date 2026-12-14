@@ -25,6 +25,10 @@
             <directory suffix="Test.php">packages/Webkul/DataTransfer/tests/Unit</directory>
         </testsuite>
 
+        <testsuite name="DataTransfer Feature Test">
+            <directory suffix="Test.php">packages/Webkul/DataTransfer/tests/Feature</directory>
+        </testsuite>
+
         <testsuite name="User Feature Test">
             <directory suffix="Test.php">packages/Webkul/User/tests/Feature</directory>
         </testsuite>
@@ -47,6 +51,10 @@
 
         <testsuite name="Product Unit Test">
             <directory suffix="Test.php">packages/Webkul/Product/tests/Unit</directory>
+        </testsuite>
+
+        <testsuite name="Product Feature Test">
+            <directory suffix="Test.php">packages/Webkul/Product/tests/Feature</directory>
         </testsuite>
 
         <testsuite name="Attribute Unit Test">

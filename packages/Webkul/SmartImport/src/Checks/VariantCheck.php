@@ -185,7 +185,7 @@ class VariantCheck implements RowCheck
         $existing = $context->product($row->sku);
 
         foreach ($parent ? $this->lines->axes($context, $parent) : $product->super_attributes->pluck('code') as $axis) {
-            if ((string) $row->value($axis) === '' && empty($existing?->values['common'][$axis])) {
+            if ((string) $row->value($axis) === '' && (string) ($existing?->values['common'][$axis] ?? '') === '') {
                 $context->hold($row, 'axis_empty', $axis);
             }
         }

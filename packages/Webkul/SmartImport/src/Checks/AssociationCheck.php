@@ -31,6 +31,8 @@ class AssociationCheck implements RowCheck
     }
 
     /**
+     * SKUs are compared exactly, as the importer links them: a case-insensitive database collation would otherwise pass a link it drops.
+     *
      * @param  Collection<int, SmartImportRow>  $rows
      */
     protected function checkGroup(CheckContext $context, Collection $rows): void
@@ -43,7 +45,7 @@ class AssociationCheck implements RowCheck
             return;
         }
 
-        $known = array_fill_keys(array_map(mb_strtolower(...), $this->catalog->skus($wanted->all())), true);
+        $known = array_fill_keys($this->catalog->skus($wanted->all()), true);
         $inFile = [];
 
         foreach ($wanted->chunk(self::LOOKUP) as $skus) {
@@ -53,7 +55,7 @@ class AssociationCheck implements RowCheck
         foreach ($rows as $key => $row) {
             foreach ($related[$key] as $section => $skus) {
                 foreach ($skus as $sku) {
-                    if (! isset($known[mb_strtolower($sku)]) && ! isset($inFile[$sku])) {
+                    if (! isset($known[$sku]) && ! isset($inFile[$sku])) {
                         $context->warn($row, 'related_unknown', $section, $sku);
                     }
                 }

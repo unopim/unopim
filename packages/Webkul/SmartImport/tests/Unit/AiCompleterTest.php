@@ -9,6 +9,7 @@ use Webkul\SmartImport\Analysis\ColumnProfile;
 use Webkul\SmartImport\Analysis\DetectedTable;
 use Webkul\SmartImport\Completers\AiCompleter;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Jobs\AnalyseRun;
 use Webkul\SmartImport\Models\SmartImportRecipe;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\RunAnalyser;
@@ -33,11 +34,16 @@ function magicAiEnabled(bool $enabled): void
     app(RequestMemo::class)->forget('core_config.');
 }
 
-function aiRun(int $adminId, string $csv): SmartImportRun
+function aiUploadedRun(?int $adminId, string $csv): SmartImportRun
 {
     Storage::disk('private')->put($path = 'smart-imports/'.uniqid().'.csv', $csv);
 
-    $run = SmartImportRun::query()->create(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
+    return SmartImportRun::query()->create(['admin_id' => $adminId, 'file_name' => 'erp.csv', 'file_path' => $path, 'state' => RunState::Uploaded]);
+}
+
+function aiRun(int $adminId, string $csv): SmartImportRun
+{
+    $run = aiUploadedRun($adminId, $csv);
 
     app(RunAnalyser::class)->analyse($run);
 
@@ -92,6 +98,30 @@ it('does nothing for an admin without the AI permission', function (): void {
     expect(aiTargets($run))->toBe(['SKU' => 'sku'])
         ->and($run->analysis['matches'])->toBe(['SKU' => 'name']);
 });
+
+it('asks the AI with the permission of the run owner, not of the admin the worker last served', function (?bool $ownerMayUseAi, bool $asked): void {
+    $worker = $this->createAdminWithPermissions(permissions: ['dashboard', ...($asked ? [] : ['ai-agent'])]);
+    $owner = $ownerMayUseAi === null ? null : $this->createAdminWithPermissions(permissions: ['dashboard', ...($ownerMayUseAi ? ['ai-agent'] : [])]);
+
+    $this->actingAs($worker, 'admin');
+
+    if ($asked) {
+        aiAnswers('{"Teile-Bez.":"name"}');
+    } else {
+        MagicAI::shouldReceive('useDefault')->never();
+    }
+
+    $run = aiUploadedRun($owner?->id, "SKU,Teile-Bez.\nA-1,Bohrer\n");
+
+    (new AnalyseRun($run))->handle();
+
+    expect(array_key_exists('Teile-Bez.', aiTargets($run->refresh())))->toBe($asked)
+        ->and(auth()->guard('admin')->id())->toBe($worker->id);
+})->with([
+    'owner without the permission' => [false, false],
+    'owner with the permission'    => [true, true],
+    'run without an owner'         => [null, false],
+]);
 
 it('maps only columns nothing else mapped', function (): void {
     aiAnswers('{"Teile-Bez.":"name","SKU":"price"}');

@@ -408,6 +408,7 @@ class RunChecker
 
     /**
      * Hold a product and all its variants together when the group is unsafe, and variants of a held parent.
+     * A parent the run leaves out holds nothing: with only new products it exists already, with only existing ones its new variants are left out too.
      */
     protected function holdGroups(SmartImportRun $run): void
     {
@@ -429,7 +430,7 @@ class RunChecker
 
         $run->rows()
             ->where('type', ProductType::Configurable->value)
-            ->where('status', '!=', RowStatus::Ready)
+            ->whereNotIn('status', [RowStatus::Ready, RowStatus::Skipped])
             ->select(['id', 'sku'])
             ->chunkById(self::CHUNK, function (Collection $parents) use ($run): void {
                 $this->holdRows($run->rows()->whereIn('parent_sku', $parents->pluck('sku')->filter()), 'parent_held');
