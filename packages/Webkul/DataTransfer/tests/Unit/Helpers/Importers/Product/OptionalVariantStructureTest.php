@@ -191,11 +191,11 @@ it('normalizes accepted product status boolean values', function (mixed $value, 
 
     expect($getProductStatus->invoke($importer, ['status' => $value], false))->toBe($expected);
 })->with([
-    'true string' => ['true', 1],
+    'true string'           => ['true', 1],
     'uppercase true string' => ['TRUE', 1],
-    'yes string' => ['yes', 1],
-    'one string' => ['1', 1],
-    'false string' => ['false', 0],
-    'no string' => ['no', 0],
-    'zero string' => ['0', 0],
+    'yes string'            => ['yes', 1],
+    'one string'            => ['1', 1],
+    'false string'          => ['false', 0],
+    'no string'             => ['no', 0],
+    'zero string'           => ['0', 0],
 ]);
