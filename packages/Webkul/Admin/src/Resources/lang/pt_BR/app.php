@@ -967,10 +967,13 @@ return [
                     'disabled'            => 'Desativado',
                     'update-status'       => 'Atualizar Status',
                     'mass-update-success' => 'Atualizado com sucesso',
+                    'mass-update-failed'  => 'Não foi possível atualizar os campos de categoria selecionados.',
                     'status'              => 'Status',
                     'position'            => 'Posição',
                     'delete-failed'       => 'Este campo de categoria não pode ser excluído.',
                     'mass-delete-failed'  => 'Os campos de categoria selecionados não podem ser excluídos.',
+                    'mass-delete-partial' => 'Os campos de categoria selecionados foram excluídos. Ignorados: :count (protegidos ou já excluídos).',
+                    'mass-update-partial' => 'Os campos de categoria selecionados foram atualizados. Ignorados: :count (já excluídos).',
                 ],
             ],
             'create' => [
@@ -1104,6 +1107,7 @@ return [
             'update-success'    => 'Campo de categoria atualizado com sucesso',
             'user-define-error' => 'Não é possível excluir o campo de categoria do sistema',
             'not-found'         => 'Campo de categoria com o código ":code" não encontrado',
+            'record-not-found'  => 'Campo de categoria não encontrado. Ele pode ter sido excluído, recarregue a página.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
         ],
         'association_types' => [

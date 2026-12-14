@@ -966,10 +966,13 @@ return [
                     'disabled'            => 'Desactivat',
                     'update-status'       => 'Actualitzar Estat',
                     'mass-update-success' => 'Actualitzat amb èxit',
+                    'mass-update-failed'  => 'No s\'han pogut actualitzar els camps de categoria seleccionats.',
                     'status'              => 'Estat',
                     'position'            => 'Posició',
                     'delete-failed'       => 'No es pot eliminar aquest camp de categoria.',
                     'mass-delete-failed'  => 'Els camps de categoria seleccionats no es poden eliminar.',
+                    'mass-delete-partial' => 'S\'han eliminat els camps de categoria seleccionats. Omesos: :count (protegits o ja eliminats).',
+                    'mass-update-partial' => 'S\'han actualitzat els camps de categoria seleccionats. Omesos: :count (ja eliminats).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => 'Camp de Categoria Actualitzat Correctament',
             'user-define-error' => 'No es pot eliminar un Camp de Categoria del sistema',
             'not-found'         => 'No s\'ha trobat el Camp de Categoria amb el codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat el camp de categoria. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
         ],
         'association_types' => [

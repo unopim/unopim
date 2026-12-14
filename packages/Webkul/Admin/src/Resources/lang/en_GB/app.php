@@ -966,10 +966,13 @@ return [
                     'disabled'            => 'Disabled',
                     'update-status'       => 'Update Status',
                     'mass-update-success' => 'Updated Successfully',
+                    'mass-update-failed'  => 'Selected category fields could not be updated.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'This category field cannot be deleted.',
                     'mass-delete-failed'  => 'Selected category fields cannot be deleted.',
+                    'mass-delete-partial' => 'Selected category fields were deleted. Skipped: :count (protected or already deleted).',
+                    'mass-update-partial' => 'Selected category fields were updated. Skipped: :count (already deleted).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => 'Category Field Updated Successfully',
             'user-define-error' => 'Cannot delete system Category Field',
             'not-found'         => 'Category Field with code ":code" not found',
+            'record-not-found'  => 'Category field not found. It may have been deleted, please reload the page.',
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
         ],
         'association_types' => [

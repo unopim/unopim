@@ -966,10 +966,13 @@ return [
                     'disabled'            => 'Na-disable',
                     'update-status'       => 'I-update ang status',
                     'mass-update-success' => 'Matagumpay na na-update.',
+                    'mass-update-failed'  => 'Hindi ma-update ang mga napiling field ng kategorya.',
                     'status'              => 'Katayuan',
                     'position'            => 'Posisyon',
                     'delete-failed'       => 'Ang field ng kategorya na ito ay hindi maaaring tanggalin.',
                     'mass-delete-failed'  => 'Ang mga napiling field ng kategorya ay hindi maaaring tanggalin.',
+                    'mass-delete-partial' => 'Natanggal ang mga napiling field ng kategorya. Nilaktawan: :count (protektado o natanggal na).',
+                    'mass-update-partial' => 'Na-update ang mga napiling field ng kategorya. Nilaktawan: :count (natanggal na).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => 'Matagumpay na na-update ang field ng kategorya',
             'user-define-error' => 'Hindi maaaring tanggalin ang field ng kategorya ng sistema',
             'not-found'         => 'Hindi natagpuan ang field ng kategorya na may code ":code"',
+            'record-not-found'  => 'Hindi nahanap ang field ng kategorya. Maaaring natanggal na ito, pakireload ang pahina.',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
         ],
         'association_types' => [

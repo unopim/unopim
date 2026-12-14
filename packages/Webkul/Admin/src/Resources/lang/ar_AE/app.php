@@ -966,10 +966,13 @@ return [
                     'disabled'            => 'عاجز',
                     'update-status'       => 'تحديث الحالة',
                     'mass-update-success' => 'تم التحديث بنجاح',
+                    'mass-update-failed'  => 'تعذر تحديث حقول الفئات المحددة.',
                     'status'              => 'حالة',
                     'position'            => 'موضع',
                     'delete-failed'       => 'لا يمكن حذف حقل الفئة هذا.',
                     'mass-delete-failed'  => 'لا يمكن حذف حقول الفئة المحددة.',
+                    'mass-delete-partial' => 'تم حذف حقول الفئة المحددة. عدد الحقول التي تم تخطيها: :count (محمية أو محذوفة مسبقًا).',
+                    'mass-update-partial' => 'تم تحديث حقول الفئة المحددة. عدد الحقول التي تم تخطيها: :count (محذوفة مسبقًا).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1106,7 @@ return [
             'update-success'    => 'تحديث حقل الفئة بنجاح',
             'user-define-error' => 'لا يمكن حذف حقل فئة النظام',
             'not-found'         => 'لم يتم العثور على عائلة السمات برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على حقل الفئة. ربما تم حذفه، يرجى إعادة تحميل الصفحة.',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
         ],
         'association_types' => [
