@@ -69,7 +69,8 @@ class SmartImportServiceProvider extends ServiceProvider
     /**
      * Register services.
      *
-     * Each registry is merged on its own so a package can add one entry without restating the rest.
+     * Each registry is merged on its own so a package can add one entry without restating the rest;
+     * a cached configuration holds them merged already.
      */
     public function register(): void
     {
@@ -79,6 +80,10 @@ class SmartImportServiceProvider extends ServiceProvider
 
         $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
         $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
+
+        if ($this->app->configurationIsCached()) {
+            return;
+        }
 
         $defaults = require __DIR__.'/../Config/smart_import.php';
 
