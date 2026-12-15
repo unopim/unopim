@@ -6,11 +6,12 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Admin\Traits\SearchesJobTypeTitles;
 use Webkul\DataGrid\DataGrid;
 
 class ImportDataGrid extends DataGrid
 {
-    use GatesJobTypes;
+    use GatesJobTypes, SearchesJobTypeTitles;
 
     protected $importers;
 
@@ -71,17 +72,7 @@ class ImportDataGrid extends DataGrid
             'sortable'   => true,
         ]);
 
-        $this->addColumn([
-            'index'      => 'entity_type',
-            'label'      => trans('admin::app.settings.data-transfer.imports.index.datagrid.type'),
-            'type'       => 'text',
-            'searchable' => false,
-            'filterable' => true,
-            'sortable'   => true,
-            'closure'    => function ($row) {
-                return isset($this->importers[$row->entity_type]['title']) ? trans($this->importers[$row->entity_type]['title']) : $row->entity_type;
-            },
-        ]);
+        $this->addJobTypeColumn(trans('admin::app.settings.data-transfer.imports.index.datagrid.type'), 'importers');
 
         $this->addColumn([
             'index'      => 'action',
