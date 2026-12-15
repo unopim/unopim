@@ -2,6 +2,7 @@
 
 namespace Webkul\SmartImport\Services;
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\SmartImport\Catalog\Catalog;
@@ -51,9 +52,17 @@ class FamilyCreator implements CatalogCreator
 
             Event::dispatch('catalog.attribute_family.create.before');
 
-            $family = $this->families->createScaffolded($code, (int) $source->id, [
-                $run->definition['defaults']['locale'] => ['name' => $code],
-            ]);
+            try {
+                $family = $this->families->createScaffolded($code, (int) $source->id, [
+                    $run->definition['defaults']['locale'] => ['name' => $code],
+                ]);
+            } catch (UniqueConstraintViolationException $exception) {
+                if (! $this->families->getModel()->newQuery()->useWritePdo()->where('code', $code)->exists()) {
+                    throw $exception;
+                }
+
+                continue;
+            }
 
             Event::dispatch('catalog.attribute_family.create.after', $family);
 

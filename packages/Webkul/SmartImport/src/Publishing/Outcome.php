@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Publishing;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataTransfer\Contracts\JobTrack;
 use Webkul\DataTransfer\Helpers\Import;
+use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
@@ -51,6 +52,7 @@ class Outcome
             $run->rows()->whereNotNull('first_line')->update(['status' => $completed ? RowStatus::Imported->value : RowStatus::Failed->value]);
 
             $this->recordRejections($run, $track);
+            $this->recordLinkIssues($run, $track);
 
             $totals = $this->checker->totals($run);
 
@@ -91,7 +93,7 @@ class Outcome
      */
     protected function recordRejections(SmartImportRun $run, JobTrack $track): void
     {
-        $reasons = [];
+        $problems = [];
 
         foreach ($track->errors ?? [] as $error) {
             if (! is_string($error) || ! preg_match('/^Row\(s\) ([\d, ]+): (.*)$/s', $error, $match)) {
@@ -99,13 +101,45 @@ class Outcome
             }
 
             foreach (array_map(intval(...), explode(',', $match[1])) as $line) {
-                $reasons[$line][] = mb_substr($match[2], 0, 300);
+                $problems[$line][] = ['code' => 'import_rejected', 'column' => null, 'value' => mb_substr($match[2], 0, 300)];
             }
         }
 
-        ksort($reasons);
+        $this->applyLineProblems($run, $problems);
+    }
 
-        foreach ($this->windows(array_keys($reasons)) as $lines) {
+    /**
+     * Associate link outcomes with their original published lines, reading only affected batch summaries.
+     */
+    protected function recordLinkIssues(SmartImportRun $run, JobTrack $track): void
+    {
+        foreach ($track->batches()->whereNotNull('summary->link_issues')->select(['id', 'summary'])->lazyById(10) as $batch) {
+            $problems = [];
+            foreach ($batch->summary['link_issues'] as $issue) {
+                if (! is_int($issue['line'] ?? null)) {
+                    continue;
+                }
+                if ($issue['source_missing'] ?? false) {
+                    $message = ($issue['parent_missing'] ?? false)
+                        ? trans('data_transfer::app.importers.products.validation.errors.parent-not-exist')
+                        : sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.sku-not-found'), $issue['sku']);
+                    $problem = ['code' => 'import_rejected', 'column' => null, 'value' => $message];
+                } else {
+                    $problem = ['code' => 'related_unknown', 'column' => $issue['section'], 'value' => $issue['missing'], 'level' => CheckContext::WARN];
+                }
+                $problems[$issue['line']][] = $problem;
+            }
+            $this->applyLineProblems($run, $problems);
+        }
+    }
+
+    /**
+     * Apply diagnostics to supplier rows in bounded line ranges, including rows expanded into several products.
+     */
+    protected function applyLineProblems(SmartImportRun $run, array $problems): void
+    {
+        ksort($problems);
+        foreach ($this->windows(array_keys($problems)) as $lines) {
             $rows = $run->rows()->where('first_line', '<=', end($lines))->where('last_line', '>=', $lines[0])->lockForUpdate()->get();
             $changes = [];
 
@@ -114,7 +148,7 @@ class Outcome
 
                 foreach ($lines as $line) {
                     if ($line >= $row->first_line && $line <= $row->last_line) {
-                        array_push($found, ...$reasons[$line]);
+                        array_push($found, ...$problems[$line]);
                     }
                 }
 
@@ -122,11 +156,10 @@ class Outcome
                     continue;
                 }
 
-                $row->status = RowStatus::Failed;
-                $row->problems = [
-                    ...$row->problems,
-                    ...array_map(fn (string $reason): array => ['code' => 'import_rejected', 'column' => null, 'value' => $reason], array_values(array_unique($found))),
-                ];
+                if (array_any($found, fn (array $problem): bool => $problem['code'] === 'import_rejected')) {
+                    $row->status = RowStatus::Failed;
+                }
+                $row->problems = array_values(array_unique([...$row->problems, ...$found], SORT_REGULAR));
 
                 $changes[] = $row->getAttributes();
             }

@@ -54,7 +54,7 @@
 
 ## Bug fixes
 
-- Fixed product imports dropping related, up-sell and cross-sell links to products saved in another batch of the same import or already in the catalog. The importer now loads the linked SKUs, up to 1000 per cell, before saving a batch.
+- Fixed product imports dropping related, up-sell and cross-sell links to products saved in another batch of the same import or already in the catalog. The importer looks up linked SKUs in groups of up to 1000 and resolves forward references after the product batches finish.
 - Fixed Enter in an admin select picking the previously highlighted option instead of the top search match.
 - Fixed the category field API returning a 500 when `enable_wysiwyg` was left out of a textarea update. `enable_wysiwyg` must now be a boolean, and only textarea fields can enable it. Each category value must be sent under the section that matches the field's `value_per_locale` setting (`common` or `locale_specific`); a misplaced value now returns a 422 instead of being saved unsanitized. Values saved under the wrong section earlier need a one-time cleanup, see [UPGRADE.md](UPGRADE.md#clean-up-misplaced-category-values).
 - Fixed new or changed currencies, channels and locales missing from cached lists (such as the Create Channel currency picker) for up to 7 days under concurrent requests.

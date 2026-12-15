@@ -3,6 +3,7 @@
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataTransfer\Models\JobTrack;
+use Webkul\DataTransfer\Models\JobTrackBatch;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRow;
@@ -64,6 +65,21 @@ it('shows a completed tracker with a linking error as completed with errors', fu
     app(Outcome::class)->record($run);
 
     expect($run->fresh()->state)->toBe(RunState::CompletedWithErrors);
+});
+
+it('attaches a missing association to the imported supplier row across multiple generated lines', function (): void {
+    $track = JobTrack::factory()->create(['state' => 'completed', 'errors_count' => 1]);
+    $run = SmartImportRun::query()->create(['file_name' => 'links.csv', 'state' => RunState::Importing, 'job_track_id' => $track->id]);
+    $row = $run->rows()->create(['number' => 1, 'sku' => 'source', 'status' => RowStatus::Ready,
+        'fields'                          => [], 'problems' => [], 'first_line' => 2, 'last_line' => 4]);
+    JobTrackBatch::factory()->create(['job_track_id' => $track->id, 'summary' => [
+        'link_issues' => [['line' => 3, 'section' => 'up_sells', 'missing' => 'unknown']],
+    ]]);
+
+    app(Outcome::class)->record($run);
+
+    expect($row->refresh()->status)->toBe(RowStatus::Imported)
+        ->and($row->problems[0])->toMatchArray(['code' => 'related_unknown', 'column' => 'up_sells', 'value' => 'unknown']);
 });
 
 it('ignores a finished tracker from the previous attempt before updating any rows', function (): void {

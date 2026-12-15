@@ -434,6 +434,15 @@ it('links a related product that is already in the catalog', function (): void {
     $import('second.csv', $line('SI-RL-2', 'SI-RL-1~False~0|SI-RL-GONE~False~0'));
 
     expect(data_get(Product::query()->where('sku', 'SI-RL-2')->first()->values, 'associations.related_products'))->toBe(['SI-RL-1']);
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->latest('id')->firstOrFail();
+    $row = $run->rows()->where('sku', 'SI-RL-2')->sole();
+    $batch = $run->jobTrack->batches()->sole();
+
+    expect($batch->summary['source_lines'])->toBe([$row->first_line])
+        ->and($batch->summary['link_issues'][0]['line'])->toBe($row->first_line)
+        ->and($row->status)->toBe(RowStatus::Imported);
+
 });
 
 it('leaves images out when importing images is switched off', function (): void {

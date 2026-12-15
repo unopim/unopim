@@ -4,11 +4,13 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\AttributeCreator;
+use Webkul\SmartImport\Services\FamilyCreator;
 
 it('names a generated gallery in each requested locale and keeps its code stable', function (): void {
     $this->loginAsAdmin();
@@ -120,3 +122,19 @@ it('fires the attribute and family after events only once the attributes are sav
     expect($fired)->toBe($rollsBack ? [] : ['zq_texture', 'family'])
         ->and(Attribute::query()->where('code', 'zq_texture')->exists())->toBe(! $rollsBack);
 })->with(['rolled back' => [true], 'committed' => [false]]);
+
+it('reuses the family created between the lookup and the scaffold insert', function (): void {
+    $run = SmartImportRun::query()->create(['file_name' => 'families.csv', 'state' => RunState::NeedsReview,
+        'definition'                                    => ['defaults' => ['family' => 'default', 'locale' => 'en_US']]]);
+    $run->rows()->create(['number' => 1, 'status' => 'held', 'fields' => [], 'problems' => [
+        ['code' => 'family_unknown', 'value' => 'racing_family'],
+    ]]);
+    Event::listen('catalog.attribute_family.create.before', function (): void {
+        app(AttributeFamilyRepository::class)->createScaffolded('racing_family');
+    });
+    Event::fake(['catalog.attribute_family.create.after']);
+
+    expect(app(FamilyCreator::class)->create($run))->toBe(0);
+    Event::assertNotDispatched('catalog.attribute_family.create.after');
+    $this->assertDatabaseHas('attribute_families', ['code' => 'racing_family']);
+});

@@ -1,45 +1,74 @@
 <?php
 
+use Webkul\DataTransfer\Helpers\Importers\Product\AssociationTargets;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
-use Webkul\DataTransfer\Helpers\Importers\Product\SKUStorage;
 use Webkul\DataTransfer\Models\JobTrackBatch;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductAssociation;
+use Webkul\Product\Repositories\ProductRepository;
 
-/**
- * The SKU storage the importer resolves links against, after it loaded the SKUs the given rows link to.
- *
- * @param  array<int, array<string, mixed>>  $rows
- */
-function linkedSkuStorage(array $rows): SKUStorage
-{
+it('keeps forward references beyond the first lookup window without growing source SKU storage', function (): void {
+    $source = Product::factory()->simple()->create();
+    $target = Product::factory()->simple()->create();
+    $cell = implode(',', [...array_map(fn (int $i): string => "missing-{$i}", range(1, 1000)), $target->sku]);
+    $batch = JobTrackBatch::factory()->create([
+        'summary' => ['source_lines' => [7]],
+        'data'    => [['sku' => $source->sku, 'related_products' => $cell]],
+    ]);
     $importer = app(Importer::class);
+    $importer->linkBatch($batch);
 
-    (new ReflectionMethod($importer, 'loadAssociatedSkus'))->invoke($importer, $rows);
-
-    return (new ReflectionProperty($importer, 'skuStorage'))->getValue($importer);
-}
-
-it('loads the catalog products a batch links to before it saves the batch', function (): void {
-    $related = Product::factory()->simple()->create();
-    $upSell = Product::factory()->simple()->create();
-
-    $storage = linkedSkuStorage([['sku' => 'LINK-NEW-1', 'related_products' => " {$related->sku} ,", 'up_sells' => $upSell->sku]]);
-
-    expect($storage->has($related->sku))->toBeTrue()
-        ->and($storage->has($upSell->sku))->toBeTrue();
+    $storage = (new ReflectionProperty($importer, 'skuStorage'))->getValue($importer);
+    expect($storage->has($target->sku))->toBeFalse()
+        ->and($source->fresh()->values['associations']['related_products'])->toBe([$target->sku])
+        ->and($batch->fresh()->summary['link_issues'][0])->toMatchArray(['line' => 7, 'missing' => 'missing-1']);
 });
 
-it('loads linked SKUs beyond the first thousand entries in a cell', function (): void {
-    $first = Product::factory()->simple()->create();
-    $beyond = Product::factory()->simple()->create();
+it('releases each window of disjoint catalog targets and caps the lookup parameters', function (): void {
+    $resolver = new class(app(ProductRepository::class)) extends AssociationTargets
+    {
+        public int $largestLookup = 0;
 
-    $cell = implode(',', [$first->sku, ...array_map(fn (int $number): string => "LINK-MISSING-{$number}", range(1, 999)), $beyond->sku]);
+        protected function catalogAssociationSkus(array $pending): array
+        {
+            $this->largestLookup = max($this->largestLookup, count($pending));
 
-    $storage = linkedSkuStorage([['sku' => 'LINK-NEW-2', 'cross_sells' => $cell]]);
+            return $pending;
+        }
+    };
+    $rows = [];
+    foreach (range(1, 4) as $number) {
+        $skus = array_map(fn (int $i): string => str_repeat('X', 64)."-{$number}-{$i}", range(1, 1100));
+        $rows[] = ['sku' => "parent-{$number}", 'related_products' => implode(',', $skus)];
+    }
 
-    expect($storage->has($first->sku))->toBeTrue()
-        ->and($storage->has($beyond->sku))->toBeTrue();
+    $processed = 0;
+    foreach ($resolver->rows($rows) as [$row, $known]) {
+        expect(count($known))->toBe(1100)
+            ->and(array_keys($known))->toBe(explode(',', $row['related_products']));
+        $processed++;
+    }
+    expect($processed)->toBe(4)->and($resolver->largestLookup)->toBe(1000);
+});
+
+it('continues linking after an absent source and records its original line once across retries', function (): void {
+    $saved = Product::factory()->simple()->create();
+    $target = Product::factory()->simple()->create();
+    $batch = JobTrackBatch::factory()->create([
+        'summary' => ['source_lines' => [9, 3]],
+        'data'    => [
+            ['sku' => 'skipped-variant', 'related_products' => $target->sku],
+            ['sku' => $saved->sku, 'cross_sells' => $target->sku],
+        ],
+    ]);
+
+    $importer = app(Importer::class);
+    $importer->linkBatch($batch);
+    $importer->linkBatch($batch->fresh());
+    expect($saved->fresh()->values['associations']['cross_sells'])->toBe([$target->sku])
+        ->and($batch->fresh()->summary['link_issues'])->toHaveCount(1)
+        ->and($batch->fresh()->summary['link_issues'][0])->toMatchArray(['line' => 9, 'source_missing' => true])
+        ->and($batch->jobTrack->fresh()->errors_count)->toBe(1);
 });
 
 it('links a target inserted by a later batch and preserves links when a target stays missing', function (): void {
@@ -62,4 +91,9 @@ it('links a target inserted by a later batch and preserves links when a target s
     expect($source->refresh()->values['associations']['related_products'])->toBe([$later])
         ->and($batch->jobTrack->fresh()->errors_count)->toBeGreaterThan(0);
     $this->assertDatabaseHas('product_associations', ['product_id' => $source->id, 'related_product_id' => $target->id]);
+    Product::factory()->simple()->create(['sku' => 'UNKNOWN']);
+    $importer->linkBatch($batch->fresh());
+    expect($batch->refresh()->summary['link_issues'])->toBe([])
+        ->and($batch->jobTrack->fresh()->errors_count)->toBe(0);
+
 });
