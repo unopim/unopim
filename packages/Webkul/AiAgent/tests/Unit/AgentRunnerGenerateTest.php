@@ -4,9 +4,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\AnonymousAgent;
 use Laravel\Ai\Responses\Data\Meta;
-use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\Data\ToolCall as ToolCallData;
 use Laravel\Ai\Responses\Data\ToolResult;
+use Laravel\Ai\Responses\Data\Usage;
 use Laravel\Ai\Responses\StreamableAgentResponse;
 use Laravel\Ai\Streaming\Events\StreamEnd;
 use Laravel\Ai\Streaming\Events\TextDelta;
@@ -88,7 +88,7 @@ it('reports and records the cached input tokens of a generated reply', function 
     $context = generateContext();
     $runner = replayingRunner([
         new TextDelta('text-1', 'reply', 'Done.', time()),
-        new StreamEnd('end-1', 'stop', new TextUsage(40, 10, cacheReadInputTokens: 1500), time()),
+        new StreamEnd('end-1', 'stop', new Usage(40, 10, cacheReadInputTokens: 1500), time()),
     ]);
 
     DB::table('ai_agent_token_usage')->where('user_id', $context->user->id)->delete();

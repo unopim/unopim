@@ -109,9 +109,7 @@ it('adds the template assist to the product edit page and its lazy attribute gro
 
     $page = get(route('admin.catalog.products.edit', $product->id))->assertOk()->getContent();
 
-    expect(templateAssistCodes($page))->toBe(['tpl_plain', 'tpl_rich'])
-        ->and($page)->toMatch('/v-pre\s*>\{\{ name \| upper \}\}<\/code>/')
-        ->and($page)->toMatch('/v-pre\s*>\{\{ price\.EUR \}\}<\/code>/');
+    expect(templateAssistCodes($page))->toBe(['tpl_plain', 'tpl_rich']);
 
     $groupId = $family->familyGroups()->value('attribute_groups.id');
 

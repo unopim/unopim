@@ -71,7 +71,7 @@ class AgentRunner
         );
 
         $usage = $response->usage;
-        $tokensUsed = $usage->inputTokens + $usage->outputTokens;
+        $tokensUsed = $usage->promptTokens + $usage->completionTokens;
 
         $result = [
             'reply' => app(ReplyGuard::class)->apply(
@@ -171,7 +171,7 @@ class AgentRunner
 
                 foreach ($stream as $event) {
                     if ($event instanceof ToolResultEvent
-                        && $event->successful && ! $event->preliminary
+                        && $event->successful
                         && ! $event->toolResult->failed && ! $event->toolResult->denied) {
                         $raw = $event->toolResult->result;
                         $partial = [];
@@ -208,7 +208,7 @@ class AgentRunner
                 }
 
                 $usage = $stream->usage;
-                $tokensUsed = ($usage?->inputTokens ?? 0) + ($usage?->outputTokens ?? 0);
+                $tokensUsed = ($usage?->promptTokens ?? 0) + ($usage?->completionTokens ?? 0);
                 $cachedTokens = $usage?->cacheReadInputTokens ?? 0;
 
                 $this->recordStreamingTokens($context, $tokensUsed, $cachedTokens);

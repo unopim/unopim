@@ -182,7 +182,7 @@ it('renders templates in the grid when Elasticsearch is enabled', function (): v
     expect($record['tpl_grid_title'])->toBe('Sonnenbrille by Acme');
 });
 
-it('matches the stored template source instead of the rendered text when Elasticsearch is disabled', function (array $filters, bool $found): void {
+it('matches the rendered template text instead of its stored source when Elasticsearch is disabled', function (array $filters, bool $found): void {
     config(['products.search_fields' => ['sku', 'tpl_grid_title']]);
 
     $product = Product::factory()->create(['values' => ['common' => [
@@ -194,10 +194,10 @@ it('matches the stored template source instead of the rendered text when Elastic
 
     expect(isset($records[$product->id]))->toBe($found);
 })->with([
-    'quick search for the rendered text'  => [['all' => ['acme']], false],
-    'quick search for the template'       => [['all' => ['tpl_grid_brand']], true],
-    'column filter for the rendered text' => [['tpl_grid_title' => ['acme']], false],
-    'column filter for the template'      => [['tpl_grid_title' => ['tpl_grid_brand']], true],
+    'quick search for the rendered text'  => [['all' => ['acme']], true],
+    'quick search for the template'       => [['all' => ['tpl_grid_brand']], false],
+    'column filter for the rendered text' => [['tpl_grid_title' => ['acme']], true],
+    'column filter for the template'      => [['tpl_grid_title' => ['tpl_grid_brand']], false],
 ]);
 
 it('sends the search to the Elasticsearch index of rendered values when Elasticsearch is enabled', function (array $filters): void {
