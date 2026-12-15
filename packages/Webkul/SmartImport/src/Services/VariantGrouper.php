@@ -55,7 +55,7 @@ class VariantGrouper
             foreach ($parents as $row) {
                 $children = array_map(trim(...), array_slice(explode(',', (string) $row->value('children'), $most + 1), 0, $most));
 
-                $lists[$row->id] = array_values(array_filter($children, fn (string $sku): bool => $sku !== '' && $sku !== $row->sku));
+                $lists[$row->id] = array_values(array_filter($children, fn (string $sku): bool => $sku !== '' && SmartImportRow::skuKey($sku) !== $row->sku_key));
             }
 
             $listed = array_values(array_unique(array_merge(...array_values($lists ?: [[]]))));
@@ -72,7 +72,7 @@ class VariantGrouper
                     $isKnown = $isKnown || array_any($keys, fn (string $key): bool => isset($known[$key]));
 
                     if (array_any($keys, fn (string $key): bool => isset($inRun[$key]))) {
-                        $run->rows()->whereIn('sku', $skus)->whereNull('parent_sku')->update(['parent_sku' => $row->sku]);
+                        $run->rows()->whereIn('sku_key', $keys)->whereNull('parent_sku')->update(['parent_sku' => $row->sku]);
                     }
                 }
 
@@ -393,7 +393,7 @@ class VariantGrouper
         foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
             $variants = $run->rows()->whereIn('parent_sku', $chunk->values())->select(['id', 'parent_sku', 'fields'])->get()->groupBy('parent_sku');
 
-            foreach ($run->rows()->whereIn('sku', $chunk->values())->get() as $parent) {
+            foreach ($run->rows()->whereIn('sku', $chunk->values())->lazyById(self::CHUNK) as $parent) {
                 $used = array_filter($axes, fn (string $axis): bool => ($variants[$parent->sku] ?? collect())
                     ->contains(fn (SmartImportRow $variant): bool => (string) $variant->value($axis) !== ''));
 

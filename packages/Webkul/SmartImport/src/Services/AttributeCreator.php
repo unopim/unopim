@@ -125,6 +125,7 @@ class AttributeCreator
      * Without "create_attributes", only the columns listed in "create_indexes" get one.
      *
      * When another admin creates the same attribute at that moment, the work runs once more and uses theirs.
+     * Before listeners run inside each attempt and may run twice. Defer external side effects until after commit.
      *
      * @param  array<string, mixed>  $input
      * @return array{columns: array<int, string|null>, created: list<string>}

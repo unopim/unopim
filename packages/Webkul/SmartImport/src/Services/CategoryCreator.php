@@ -15,6 +15,8 @@ use Webkul\SmartImport\Models\SmartImportRun;
  */
 class CategoryCreator implements CatalogCreator
 {
+    public const string PERMISSION = 'catalog.categories.create';
+
     /**
      * More paths than this means the column does not hold categories.
      */

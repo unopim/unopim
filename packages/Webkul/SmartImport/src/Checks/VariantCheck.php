@@ -32,7 +32,7 @@ class VariantCheck implements RowCheck
      */
     public function check(CheckContext $context, Collection $rows): void
     {
-        $variants = $this->variantsOf($context, $rows->where('type', ProductType::Configurable->value)->pluck('sku')->filter()->unique()->values());
+        $variants = $this->variantsOf($context, $rows->where('type', ProductType::Configurable->value)->pluck('sku')->whereNotNull()->uniqueStrict()->values());
 
         foreach ($rows as $row) {
             if ($row->type === ProductType::Configurable->value) {
@@ -93,7 +93,7 @@ class VariantCheck implements RowCheck
             } elseif ($size['skus'] > $most) {
                 $variants[mb_strtolower($sku)] = null;
             } else {
-                $variants[mb_strtolower($sku)] = $rows()->where('parent_sku', $sku)->limit($most + 1)->get(['id', 'run_id', 'sku', 'fields'])->unique('sku');
+                $variants[mb_strtolower($sku)] = $rows()->where('parent_sku', $sku)->limit($most + 1)->get(['id', 'run_id', 'sku', 'fields'])->uniqueStrict('sku');
             }
 
             if ($loaded >= self::LOADED_VARIANTS) {
@@ -126,7 +126,7 @@ class VariantCheck implements RowCheck
         foreach ($skus as $sku) {
             $key = mb_strtolower($sku);
 
-            $loaded[$key] = ($grouped[$key] ?? collect())->unique('sku')->values();
+            $loaded[$key] = ($grouped[$key] ?? collect())->uniqueStrict('sku')->values();
         }
 
         return $loaded;

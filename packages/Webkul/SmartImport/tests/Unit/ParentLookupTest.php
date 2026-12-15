@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Enums\RowStatus;
 use Webkul\SmartImport\Enums\RunState;
@@ -8,6 +9,7 @@ use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Repositories\SmartImportRowRepository;
 use Webkul\SmartImport\Services\RunChecker;
+use Webkul\SmartImport\Services\StructureCreator;
 
 function parentLookupRun(): SmartImportRun
 {
@@ -56,6 +58,21 @@ it('keeps the parent lookup of another run out', function (): void {
     expect(app(SmartImportRowRepository::class)->firstBySku(parentLookupRun()->id, ['TEE']))->toBeEmpty();
 });
 
+it('keeps distinct numeric SKU strings when looking up staged parents', function (): void {
+    $run = parentLookupRun();
+    $skus = ['01', '1', '0'];
+
+    foreach ($skus as $index => $sku) {
+        parentLookupRow($run, $index + 2, $sku);
+    }
+
+    $parents = app(SmartImportRowRepository::class)->firstBySku($run->id, $skus);
+
+    foreach ($skus as $sku) {
+        expect($parents->get($sku)?->sku)->toBe($sku);
+    }
+});
+
 it('gives each chunk one parent row per sku', function (): void {
     $run = parentLookupRun();
 
@@ -72,4 +89,21 @@ it('gives each chunk one parent row per sku', function (): void {
     });
 
     expect($seen)->toBe([['TEE' => $parent->id]]);
+});
+
+it('loads the first staged parent once when assigning variant fields', function (): void {
+    $run = parentLookupRun();
+    $first = parentLookupRow($run, 2, 'TEE');
+    parentLookupRow($run, 3, 'TEE');
+    parentLookupRow($run, 4, 'TEE-BLUE', 'TEE');
+
+    $loaded = [];
+    Event::listen('eloquent.retrieved: '.SmartImportRow::class, function (SmartImportRow $row) use (&$loaded): void {
+        if ($row->sku === 'TEE') {
+            $loaded[] = $row->id;
+        }
+    });
+    (new ReflectionMethod(StructureCreator::class, 'variantFields'))->invoke(app(StructureCreator::class), $run, 'default', []);
+
+    expect($loaded)->toBe([$first->id]);
 });

@@ -58,15 +58,17 @@ abstract class RunJob implements ShouldQueue
             return;
         }
 
-        $guard = auth()->guard('admin');
+        $owner = $this->run->admin;
 
-        $previous = $guard->user();
+        if (! $owner?->status) {
+            $this->failed(new RunFailureException('admin::app.common.unauthorized'));
 
-        $guard->forgetUser();
-
-        if ($this->run->admin) {
-            $guard->setUser($this->run->admin);
+            return;
         }
+
+        $guard = auth()->guard('admin');
+        $previous = $guard->user();
+        $guard->setUser($owner);
 
         try {
             $this->work();

@@ -115,8 +115,15 @@ it('asks the AI with the permission of the run owner, not of the admin the worke
 
     (new AnalyseRun($run))->handle();
 
-    expect(array_key_exists('Teile-Bez.', aiTargets($run->refresh())))->toBe($asked)
-        ->and(auth()->guard('admin')->id())->toBe($worker->id);
+    expect(auth()->guard('admin')->id())->toBe($worker->id);
+    $run->refresh();
+
+    if ($owner === null) {
+        expect($run->state)->toBe(RunState::Failed)
+            ->and($run->definition)->toBeNull();
+    } else {
+        expect(array_key_exists('Teile-Bez.', aiTargets($run)))->toBe($asked);
+    }
 })->with([
     'owner without the permission' => [false, false],
     'owner with the permission'    => [true, true],

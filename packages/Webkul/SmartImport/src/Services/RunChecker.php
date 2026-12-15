@@ -198,7 +198,7 @@ class RunChecker
         $recipe = $this->recipes->make($run->definition ?? []);
 
         $run->rows()->when($scope !== null, $scope)->chunkById(self::CHUNK, function (Collection $rows) use ($run, $recipe, $callback): bool {
-            $parentSkus = $rows->pluck('parent_sku')->filter()->unique();
+            $parentSkus = $rows->pluck('parent_sku')->whereNotNull()->uniqueStrict();
 
             return $callback($rows, new CheckContext(
                 $run,
@@ -418,7 +418,7 @@ class RunChecker
                 $skus = $held
                     ->filter(fn (SmartImportRow $row): bool => array_intersect(array_column($row->problems, 'code'), self::GROUP_PROBLEMS) !== [])
                     ->map(fn (SmartImportRow $row): string => (string) ($row->parent_sku ?? $row->sku))
-                    ->unique()
+                    ->uniqueStrict()
                     ->values()
                     ->all();
 
@@ -433,7 +433,7 @@ class RunChecker
             ->whereNotIn('status', [RowStatus::Ready, RowStatus::Skipped])
             ->select(['id', 'sku'])
             ->chunkById(self::CHUNK, function (Collection $parents) use ($run): void {
-                $this->holdRows($run->rows()->whereIn('parent_sku', $parents->pluck('sku')->filter()), 'parent_held');
+                $this->holdRows($run->rows()->whereIn('parent_sku', $parents->pluck('sku')->whereNotNull()), 'parent_held');
             });
 
         $this->holdEmptyParents($run);

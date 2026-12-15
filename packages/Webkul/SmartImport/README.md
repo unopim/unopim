@@ -87,7 +87,7 @@ php artisan unopim:smart-import:feed supplier   # one feed
 
 A file that has not changed since the last run is not imported again. The feed creates a run that you review and publish on the Smart Import screen. The scheduler must be running (`php artisan schedule:run` every minute) for `at` and `cron`.
 
-Uploaded files of old runs are removed daily after `smart_import.limits.keep_days` days (14 by default). Run `php artisan unopim:smart-import:clean` to do it now.
+The daily cleanup removes uploaded files from inactive runs after `smart_import.limits.keep_days` days (14 by default). Run `php artisan unopim:smart-import:clean` to run cleanup immediately. Run history and staged rows, including supplier values, remain available until an admin deletes the run.
 
 ## AI option
 

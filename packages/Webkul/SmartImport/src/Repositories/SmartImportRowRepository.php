@@ -24,7 +24,7 @@ class SmartImportRowRepository extends Repository
      */
     public function firstBySku(int $runId, iterable $skus): Collection
     {
-        $skus = collect($skus)->filter()->unique()->values();
+        $skus = collect($skus)->filter(fn (?string $sku): bool => $sku !== null && $sku !== '')->uniqueStrict()->values();
 
         if ($skus->isEmpty()) {
             return new Collection;

@@ -13,6 +13,7 @@ use Webkul\SmartImport\Catalog\Targets;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\Recipe;
+use Webkul\SmartImport\Repositories\SmartImportRowRepository;
 
 /**
  * Gives the family a variant structure for the axes of a file when it has none, so imported products with variants open on the variant screen.
@@ -91,8 +92,9 @@ class StructureCreator
             }
         }
 
-        $run->rows()->whereNotNull('parent_sku')->chunkById(self::CHUNK, function (Collection $variants) use ($run, &$own): void {
-            $parents = $run->rows()->whereIn('sku', $variants->pluck('parent_sku')->unique()->values())->get()->keyBy('sku');
+        $rows = resolve(SmartImportRowRepository::class);
+        $run->rows()->whereNotNull('parent_sku')->chunkById(self::CHUNK, function (Collection $variants) use ($run, $rows, &$own): void {
+            $parents = $rows->firstBySku($run->id, $variants->pluck('parent_sku'));
 
             foreach ($variants as $variant) {
                 $shared = $this->values($parents->get($variant->parent_sku));

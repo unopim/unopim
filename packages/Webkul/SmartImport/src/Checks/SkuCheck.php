@@ -17,7 +17,7 @@ class SkuCheck implements RowCheck
     {
         $repeated = SmartImportRowProxy::query()
             ->where('run_id', $context->run->id)
-            ->whereIn('sku_key', $rows->pluck('sku')->filter()->map(fn (string $sku): ?string => SmartImportRow::skuKey($sku))->unique()->values())
+            ->whereIn('sku_key', $rows->pluck('sku')->map(SmartImportRow::skuKey(...))->whereNotNull()->uniqueStrict()->values())
             ->groupBy('sku_key', 'scope')
             ->havingRaw('count(*) > 1')
             ->pluck('sku_key')

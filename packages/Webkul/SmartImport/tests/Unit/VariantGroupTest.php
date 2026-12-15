@@ -61,6 +61,13 @@ it('links the variants a parent row lists', function (): void {
         ->and($run->rows()->where('generated', true)->exists())->toBeFalse();
 });
 
+it('matches listed children case insensitively and excludes the parent itself', function (): void {
+    $run = smartImportCheckedRun("sku,type,children\nTEE,configurable,\"tee,tee-blue\"\nTEE-BLUE,simple,\n", ['sku' => 'sku', 'type' => 'type', 'children' => 'children']);
+
+    expect($run->rows()->where('sku', 'TEE-BLUE')->value('parent_sku'))->toBe('TEE')
+        ->and($run->rows()->where('sku', 'TEE')->value('parent_sku'))->toBeNull();
+});
+
 it('names the parent apart when a simple product already has the group value as its sku', function (): void {
     $uid = strtolower(uniqid('zq'));
 

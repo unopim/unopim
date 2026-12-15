@@ -265,13 +265,13 @@ class SmartImportController extends Controller
         $creators = [];
 
         if ($request->boolean('create_categories')) {
-            $this->allow('catalog.categories.create');
+            $this->allow(CategoryCreator::PERMISSION);
 
             $creators[] = CategoryCreator::class;
         }
 
         if ($request->boolean('create_families')) {
-            $this->allow('catalog.families.create');
+            $this->allow(FamilyCreator::PERMISSION);
 
             $creators[] = FamilyCreator::class;
         }
@@ -296,9 +296,16 @@ class SmartImportController extends Controller
         abort_unless(($run->totals['ready'] ?? 0) > 0, $this->refuse(422, 'smart-import::app.errors.nothing-to-import'));
         abort_unless($this->move($run, [RunState::Ready], RunState::Importing), $this->refuse(409, 'smart-import::app.errors.busy'));
 
-        $keeper->keep($run->refresh());
+        $chain = (int) $run->chain;
 
-        PublishRun::dispatch($run);
+        try {
+            $keeper->keep($run->refresh());
+            PublishRun::dispatch($run);
+        } catch (\Throwable $exception) {
+            $this->runs->releaseUnclaimedImport($run->id, $chain);
+
+            throw $exception;
+        }
 
         return new JsonResponse(['message' => trans('smart-import::app.messages.importing')]);
     }

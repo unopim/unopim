@@ -28,7 +28,7 @@ class GtinCheck implements RowCheck
     {
         $repeated = SmartImportRowProxy::query()
             ->where('run_id', $context->run->id)
-            ->whereIn('gtin', $rows->pluck('gtin')->filter()->unique()->values())
+            ->whereIn('gtin', $rows->pluck('gtin')->whereNotNull()->uniqueStrict()->values())
             ->groupBy('gtin')
             ->havingRaw('count(distinct sku) > 1')
             ->pluck('gtin')

@@ -22,6 +22,7 @@ use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 use Webkul\SmartImport\Services\CategoryCreator;
+use Webkul\SmartImport\Services\FamilyCreator;
 use Webkul\SmartImport\Services\RunChecker;
 
 function smartImportSafetyRun(RunState $state): SmartImportRun
@@ -57,6 +58,38 @@ function smartImportReadyRows(SmartImportRun $run, int $count): string
 beforeEach(function (): void {
     $this->loginAsAdmin();
 });
+
+it('stops a queued slice when its owner has been deactivated', function (): void {
+    $run = smartImportSafetyRun(RunState::Checking);
+    $job = new CheckRun($run);
+    $job->chain = $run->refresh()->chain;
+    $run->admin()->update(['status' => 0]);
+    $this->mock(RunChecker::class)->shouldNotReceive('checkSlice');
+    Bus::fake();
+
+    $job->handle();
+
+    expect($run->refresh()->state)->toBe(RunState::Failed)
+        ->and($run->errorMessage())->toBe(trans('admin::app.common.unauthorized'));
+    Bus::assertNothingDispatched();
+});
+
+it('checks all requested catalog permissions again before creating any records', function (string $revoked): void {
+    $permissions = ['data_transfer.smart_imports.create', 'catalog.categories.create', 'catalog.families.create'];
+    $owner = $this->loginWithPermissions(permissions: $permissions);
+    $run = smartImportSafetyRun(RunState::Checking);
+    $job = new CheckRun($run, creators: [CategoryCreator::class, FamilyCreator::class]);
+
+    $owner->role->update(['permissions' => array_values(array_diff($permissions, [$revoked]))]);
+    $this->mock(CategoryCreator::class)->shouldNotReceive('create');
+    $this->mock(FamilyCreator::class)->shouldNotReceive('create');
+    $this->mock(RunChecker::class)->shouldNotReceive('checkSlice');
+
+    $job->handle();
+
+    expect($run->refresh()->state)->toBe(RunState::Failed)
+        ->and($run->errorMessage())->toBe(trans('admin::app.common.unauthorized'));
+})->with(['data_transfer.smart_imports.create', 'catalog.categories.create', 'catalog.families.create']);
 
 it('leaves a run alone when a second worker reports the job failed after the run moved on', function (string $job, RunState $state): void {
     $run = smartImportSafetyRun($state);
@@ -340,6 +373,7 @@ it('keeps the base job owning every busy state', function (): void {
 });
 
 it('makes the categories the user asked for from the last check before it stages the rows again', function (): void {
+    $this->loginWithPermissions(permissions: ['data_transfer.smart_imports.create', 'catalog.categories.create']);
     $run = smartImportSafetyRun(RunState::Checking);
     $run->rows()->create([
         'number'   => 2,

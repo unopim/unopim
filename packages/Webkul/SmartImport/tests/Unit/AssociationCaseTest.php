@@ -9,8 +9,10 @@ use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 
-it('warns about a related sku written in another letter case, which the importer would drop', function (string $related, array $expected): void {
-    Product::factory()->simple()->create(['sku' => 'ZQ-REL-1']);
+it('recognizes only the exact related SKUs that the importer can link', function (array $known, string $related, array $expected): void {
+    foreach ($known as $sku) {
+        Product::factory()->simple()->create(['sku' => $sku]);
+    }
 
     $run = SmartImportRun::query()->create(['file_name' => 'feed.csv', 'state' => RunState::Checking]);
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default']]);
@@ -30,6 +32,7 @@ it('warns about a related sku written in another letter case, which the importer
 
     expect(array_column($context->problemsOf($row), 'value', 'code'))->toBe($expected);
 })->with([
-    'same letter case'  => ['ZQ-REL-1', []],
-    'other letter case' => ['zq-rel-1', ['related_unknown' => 'zq-rel-1']],
+    'same letter case'  => [['ZQ-REL-1'], 'ZQ-REL-1', []],
+    'other letter case' => [['ZQ-REL-1'], 'zq-rel-1', ['related_unknown' => 'zq-rel-1']],
+    'numeric SKUs'      => [['01', '1'], '01,1', []],
 ]);

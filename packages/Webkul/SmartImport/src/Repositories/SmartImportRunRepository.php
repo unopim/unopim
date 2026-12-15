@@ -46,4 +46,16 @@ class SmartImportRunRepository extends Repository
             ...($to === RunState::Importing ? ['importing_since' => now()] : []),
         ]) === 1;
     }
+
+    /**
+     * Allow a retry only while no publication worker has claimed this run.
+     */
+    public function releaseUnclaimedImport(int $id, int $chain): void
+    {
+        $this->getModel()->newQuery()
+            ->whereKey($id)
+            ->where('state', RunState::Importing)
+            ->where('chain', $chain)
+            ->update(['state' => RunState::Ready, 'importing_since' => null]);
+    }
 }

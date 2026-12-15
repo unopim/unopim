@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Storage;
 use Webkul\DataTransfer\Models\JobInstances;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Jobs\PublishRun;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Publisher;
+use Webkul\SmartImport\Services\RecipeKeeper;
 use Webkul\User\Contracts\Admin;
 
 beforeEach(function (): void {
@@ -42,6 +44,27 @@ it('gives the downloads of a run to an admin who can execute imports', function 
 
     $this->get(route($route, $run->id))->assertOk();
 })->with(['admin.smart_imports.report', 'admin.smart_imports.file']);
+
+it('can retry an import when saving the mapping or dispatching publication fails', function (string $failure): void {
+    $run = hardeningRun($this->loginWithPermissions('all'));
+    $run->update(['fingerprint' => sha1('sku')]);
+    $url = route('admin.smart_imports.import', $run->id);
+
+    if ($failure === 'recipe') {
+        $this->mock(RecipeKeeper::class)->shouldReceive('keep')->once()->andThrow(new RuntimeException('unavailable'));
+    } else {
+        Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('unavailable'));
+    }
+
+    $this->postJson($url)->assertServerError();
+    expect($run->refresh()->state)->toBe(RunState::Ready)
+        ->and($run->importing_since)->toBeNull();
+
+    app()->forgetInstance(RecipeKeeper::class);
+    Bus::fake();
+    $this->postJson($url)->assertOk();
+    Bus::assertDispatched(PublishRun::class);
+})->with(['recipe', 'queue']);
 
 it('shows the download links only to an admin who can execute imports', function (bool $mayExecute): void {
     $admin = $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports', ...($mayExecute ? ['data_transfer.smart_imports.execute'] : [])]);

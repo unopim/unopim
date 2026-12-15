@@ -42,7 +42,7 @@ class AssociationCheck implements RowCheck
     {
         $related = $rows->map(fn (SmartImportRow $row): array => $this->related($row));
 
-        $wanted = $related->flatten()->unique()->values();
+        $wanted = $related->flatten()->uniqueStrict()->values();
 
         if ($wanted->isEmpty()) {
             return;

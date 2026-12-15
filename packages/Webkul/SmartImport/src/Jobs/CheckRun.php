@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Jobs;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Contracts\CatalogCreator;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Exceptions\RunFailureException;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\OptionCreator;
 use Webkul\SmartImport\Services\RecipeKeeper;
@@ -29,6 +30,12 @@ class CheckRun extends RunJob
     protected function work(): void
     {
         if ($this->from === null && $this->creators !== []) {
+            if (! $this->canCreateMissing()) {
+                $this->failed(new RunFailureException('admin::app.common.unauthorized'));
+
+                return;
+            }
+
             $this->createMissing();
         }
 
@@ -60,6 +67,16 @@ class CheckRun extends RunJob
 
             $this->next(new PublishRun($this->run));
         }
+    }
+
+    /**
+     * Check every requested write before any creator starts.
+     */
+    protected function canCreateMissing(): bool
+    {
+        return bouncer()->hasPermission(CatalogCreator::PERMISSION)
+            && array_all($this->creators, fn (string $creator): bool => is_a($creator, CatalogCreator::class, true)
+                && bouncer()->hasPermission($creator::PERMISSION));
     }
 
     protected function createMissing(): void

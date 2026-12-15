@@ -13,6 +13,8 @@ use Webkul\SmartImport\Models\SmartImportRun;
  */
 class FamilyCreator implements CatalogCreator
 {
+    public const string PERMISSION = 'catalog.families.create';
+
     /**
      * More families than this means the column does not hold families.
      */
