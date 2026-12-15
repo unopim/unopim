@@ -56,8 +56,11 @@
             field.select();
 
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(field.value).then(showCopied);
-
+                navigator.clipboard.writeText(field.value).then(showCopied).catch(() => {
+                    if (document.execCommand('copy')) {
+                        showCopied();
+                    }
+                });
                 return;
             }
 
