@@ -29,6 +29,12 @@ test.describe('Smart Import review', () => {
 
       await waitForSmartImportText(adminPage, 'Match your columns');
 
+      const form = adminPage.locator('#smart-import-form');
+      const submitted = await form.evaluate(element => Object.fromEntries(new FormData(element)));
+      expect(submitted.complete).toBe('1');
+      expect(submitted.only_existing).toBe('0');
+      expect(submitted.import_media).toBe('1');
+
       await expect(adminPage.getByText('Usual name for this field').first()).toBeVisible();
       await expect(adminPage.getByText('Check this').first()).toBeVisible();
 

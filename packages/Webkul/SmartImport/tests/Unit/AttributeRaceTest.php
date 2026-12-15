@@ -6,8 +6,24 @@ use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\SmartImport\Enums\RunState;
+use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Services\AttributeCreator;
+
+it('names a generated gallery in each requested locale and keeps its code stable', function (): void {
+    $this->loginAsAdmin();
+    app()->setLocale('en_US');
+    Attribute::query()->whereIn('type', ['image', 'gallery'])->update(['type' => 'text']);
+
+    $run = SmartImportRun::query()->create(['file_name' => 'pictures.zip', 'state' => RunState::NeedsReview]);
+    $this->mock(MediaLibrary::class)->shouldReceive('files')->andReturn([['name' => 'product.jpg']]);
+    $result = app(AttributeCreator::class)->create($run, ['columns' => [], 'family' => 'default', 'locale' => 'de_DE', 'skipped' => []]);
+
+    expect($result['created'])->toBe(['images']);
+    $attribute = Attribute::query()->where('code', 'images')->sole();
+    expect($attribute->translate('de_DE')->name)->toBe('Bilder')
+        ->and($attribute->translate('en_US')->name)->toBe('Images');
+});
 
 it('uses the attribute another admin created a moment earlier instead of failing', function (): void {
     $this->loginAsAdmin();

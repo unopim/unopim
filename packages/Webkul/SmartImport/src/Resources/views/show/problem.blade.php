@@ -3,10 +3,10 @@
         {{ $problem['label'] }}{{ isset($problem['rows']) ? ' ('.trans('smart-import::app.review.rows').': '.$problem['rows'].')' : '' }}
     </x-admin::form.control-group.label>
 
-    <input type="hidden" name="fixes[{{ $index }}][column]" value="{{ $problem['column'] }}" />
+    <x-admin::form.control-group.control type="hidden" name="fixes[{{ $index }}][column]" :value="$problem['column']" unbound />
 
     @if ($problem['solution'] === 'option')
-        <input type="hidden" name="fixes[{{ $index }}][value]" value="{{ $problem['value'] ?? '' }}" />
+        <x-admin::form.control-group.control type="hidden" name="fixes[{{ $index }}][value]" :value="$problem['value'] ?? ''" unbound />
 
         <x-admin::form.control-group.control
             type="select"

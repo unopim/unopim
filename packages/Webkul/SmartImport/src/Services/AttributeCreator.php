@@ -175,7 +175,7 @@ class AttributeCreator
             }
 
             if ($this->needsMedia($run, $input['family']) && array_intersect(['image', 'gallery'], array_map(fn (string $code): string => $this->types[$code] ?? '', array_keys($this->taken))) === []) {
-                $used[] = $this->forMedia('Images', $input, $created);
+                $used[] = $this->forMedia('', $input, $created);
             }
 
             $this->addToFamily($family, array_unique($used));
@@ -358,7 +358,14 @@ class AttributeCreator
     protected function add(string $name, string $type, string $locale, array &$created, ?string $validation = null): string
     {
         $name = NameSource::withoutDates($name) ?: $name;
-        $code = $this->code($name);
+        $defaultGallery = $type === 'gallery' && $name === '';
+        $code = $this->code($defaultGallery ? 'images' : $name);
+        $translations = [];
+
+        foreach (array_unique([$locale, app()->getLocale()]) as $language) {
+            $label = $defaultGallery ? trans('admin::app.catalog.products.edit.images.title', [], $language) : $name;
+            $translations[$language] = ['name' => mb_substr($label, 0, 191)];
+        }
 
         $data = [
             'code'              => $code,
@@ -369,7 +376,7 @@ class AttributeCreator
             'value_per_locale'  => 0,
             'value_per_channel' => 0,
             ...$type === 'select' ? ['swatch_type' => 'text'] : [],
-            ...array_fill_keys(array_unique([$locale, app()->getLocale()]), ['name' => mb_substr($name, 0, 191)]),
+            ...$translations,
         ];
 
         if (! $this->isPreview) {
@@ -383,6 +390,7 @@ class AttributeCreator
         }
 
         $this->types[$code] = $type;
+        $name = $defaultGallery ? $translations[app()->getLocale()]['name'] : $name;
         $this->labels[$code] = $name;
         $this->known['codes'][NameSource::key($code)] = $code;
         $this->known['names'][NameSource::key($name)][$code] = true;

@@ -33,10 +33,11 @@
 
             @if ($column['createOption'])
                 <template v-if="isNew">
-                    <input
+                    <x-admin::form.control-group.control
                         type="hidden"
+                        unbound
                         name="columns[{{ $index }}]"
-                        value="{{ \Webkul\SmartImport\Http\Requests\MappingRequest::CREATE }}"
+                        :value="\Webkul\SmartImport\Http\Requests\MappingRequest::CREATE"
                     />
 
                     <p
@@ -80,8 +81,9 @@
                     <x-admin::form.control-group.error control-name="scopes[{{ $index }}][{{ $kind }}]" />
                 @endforeach
 
-                <input
+                <x-admin::form.control-group.control
                     type="hidden"
+                    unbound
                     name="scopes[{{ $index }}][shown]"
                     value="1"
                 />

@@ -23,10 +23,11 @@
         type="text/x-template"
         id="v-scope-picker-template"
     >
-        <input
+        <x-admin::form.control-group.control
             type="hidden"
-            :name="name"
-            :value="selected"
+            unbound
+            ::name="name"
+            ::value="selected"
         />
 
         <x-admin::dropdown position="bottom-left">

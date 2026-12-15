@@ -41,7 +41,7 @@ class FamilyCreator implements CatalogCreator
 
         $made = 0;
 
-        foreach (array_slice($this->missing($run), 0, self::MAX_FAMILIES) as $code) {
+        foreach ($this->missing($run) as $code) {
             if ($this->families->findOneByField('code', $code) !== null) {
                 continue;
             }
@@ -75,6 +75,10 @@ class FamilyCreator implements CatalogCreator
 
                 if ($problem['code'] === 'family_unknown' && preg_match('/^\w{1,191}$/', $code) === 1) {
                     $codes[$code] = true;
+
+                    if (count($codes) === self::MAX_FAMILIES) {
+                        break 2;
+                    }
                 }
             }
         }

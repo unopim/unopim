@@ -45,6 +45,10 @@ class CategoryCreator implements CatalogCreator
             foreach ($row->problems as $problem) {
                 if ($problem['code'] === 'unknown_category' && trim((string) ($problem['value'] ?? '')) !== '') {
                     $paths[mb_strtolower($problem['value'])] = $problem['value'];
+
+                    if (count($paths) === self::MAX_PATHS) {
+                        break 2;
+                    }
                 }
             }
         }
@@ -54,7 +58,7 @@ class CategoryCreator implements CatalogCreator
         $root = $this->catalog->categoryRoot($channel);
         $made = 0;
 
-        foreach (array_slice($paths, 0, self::MAX_PATHS) as $path) {
+        foreach ($paths as $path) {
             $made += $this->path($path, $root, $channel, $run->definition['defaults']['locale']);
         }
 

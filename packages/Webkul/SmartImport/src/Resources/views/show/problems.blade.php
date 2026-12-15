@@ -165,7 +165,7 @@
                                     @lang("smart-import::app.{$label}")
                                 </x-admin::form.control-group.label>
 
-                                <input type="hidden" name="{{ $switch }}" value="0" />
+                                <x-admin::form.control-group.control type="hidden" :name="$switch" value="0" unbound />
 
                                 <x-admin::form.control-group.control
                                     type="switch"

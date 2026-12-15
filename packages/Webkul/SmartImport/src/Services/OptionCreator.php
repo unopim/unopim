@@ -66,14 +66,20 @@ class OptionCreator
 
         foreach ($run->rows()->whereJsonLength('problems', '>', 0)->select(['id', 'problems'])->lazyById(500) as $row) {
             foreach ($row->problems as $problem) {
-                if ($problem['code'] === 'unknown_option' && isset($ids[$problem['column']]) && mb_strlen($problem['value']) <= 191) {
-                    $wanted[$ids[$problem['column']]][Catalog::looseKey($problem['value']) ?? mb_strtolower($problem['value'])] ??= $problem['value'];
+                if ($problem['code'] !== 'unknown_option' || ! isset($ids[$problem['column']]) || mb_strlen($problem['value']) > 191) {
+                    continue;
+                }
+
+                $id = $ids[$problem['column']];
+
+                if (count($wanted[$id] ?? []) < self::MAX_NEW_OPTIONS) {
+                    $wanted[$id][Catalog::looseKey($problem['value']) ?? mb_strtolower($problem['value'])] ??= $problem['value'];
                 }
             }
         }
 
         foreach ($wanted as $attributeId => $labels) {
-            foreach (array_slice($labels, 0, self::MAX_NEW_OPTIONS) as $label) {
+            foreach ($labels as $label) {
                 $this->add($attributeId, $label, $run->definition['defaults']['locale']);
             }
         }

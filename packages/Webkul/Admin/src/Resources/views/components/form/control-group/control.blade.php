@@ -34,6 +34,17 @@
 
 @switch($type)
     @case('hidden')
+        @if ($attributes->has('unbound'))
+            <input
+                type="hidden"
+                @if ($name !== '') name="{{ $name }}" @endif
+                @if ($controlId !== '') id="{{ $controlId }}" @endif
+                {{ $attributes->except('unbound') }}
+            />
+
+            @break
+        @endif
+
     @case('text')
     @case('email')
     @case('password')

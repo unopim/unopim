@@ -1,9 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Category\Models\Category;
+use Webkul\DataTransfer\Helpers\Import;
+use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\SmartImport\Analysis\ColumnProfiler;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Catalog\Targets;
@@ -216,6 +220,21 @@ it('names the shared gallery without the number of the first image column', func
         ->and($plan[0]['name'])->not->toContain('2');
 });
 
+it('collects only the first hundred distinct missing family codes', function (): void {
+    $run = SmartImportRun::query()->create(['file_name' => 'families.csv', 'state' => RunState::NeedsReview]);
+    $codes = array_map(fn (int $n): string => 'family_'.$n, range(1, 101));
+    $run->rows()->create([
+        'number'   => 1,
+        'status'   => 'held',
+        'fields'   => [],
+        'problems' => array_map(fn (string $code): array => ['code' => 'family_unknown', 'value' => $code], [$codes[0], ...$codes]),
+    ]);
+
+    $missing = (new ReflectionMethod(FamilyCreator::class, 'missing'))->invoke(app(FamilyCreator::class), $run);
+
+    expect($missing)->toBe(array_slice($codes, 0, 100));
+});
+
 it('creates the families a file names as copies of the chosen family', function (): void {
     $run = SmartImportRun::query()->create([
         'file_name'  => 'export.xlsx',
@@ -240,19 +259,23 @@ it('creates the families a file names as copies of the chosen family', function 
 });
 
 it('writes a value the importer reads back whole and a spreadsheet keeps in one field', function (string $value): void {
-    $cell = (new ReflectionMethod(Publisher::class, 'cell'))->invoke(app(Publisher::class), $value);
-    $file = tmpfile();
+    Bus::fake();
+    $this->loginAsAdmin();
+    $disk = Storage::fake('private');
+    $run = SmartImportRun::query()->forceCreate(['file_name' => 'supplier.csv', 'state' => RunState::Importing, 'admin_id' => auth('admin')->id()]);
+    $row = ['name' => $value, 'sku' => 'SKU-1'];
+    $disk->put("smart-imports/publishing/{$run->id}/0.jsonl", json_encode($row, JSON_THROW_ON_ERROR)."\n");
+    $track = app(Publisher::class)->handOver($run, [0, 0, 1, 1]);
+    $source = app(Import::class)->setImport($track)->getSource();
+    $source->rewind();
 
-    fputcsv($file, [$cell, 'next'], ';', '"', '');
-    rewind($file);
+    $stream = $disk->readStream($track->file_path);
+    fgetcsv($stream, separator: ';', escape: '');
+    $fields = fgetcsv($stream, separator: ';', escape: '');
+    fclose($stream);
 
-    $line = (string) stream_get_contents($file);
-
-    rewind($file);
-
-    expect(fgetcsv($file, 0, ';', '"', '\\'))->toBe([$cell, 'next'])
-        ->and(str_getcsv(trim($line), ';', '"', ''))->toBe([$cell, 'next'])
-        ->and(str_replace(' ', '', $cell))->toBe(str_replace(' ', '', $value));
+    expect($source->current())->toBe($row)
+        ->and($fields)->toBe(array_values($row));
 })->with([
     'quote after a backslash' => ['X\\";1+1;Z'],
     'backslash at the end'    => ['C:\\dir;\\'],
@@ -260,6 +283,16 @@ it('writes a value the importer reads back whole and a spreadsheet keeps in one 
     'quoted speech'           => ['he said "hi\\" ok'],
     'plain text'              => ['Brass padlock; 50mm'],
 ]);
+
+it('keeps the existing CSV escape convention for other files on an import profile', function (array $filters): void {
+    $disk = Storage::fake('private');
+    $disk->put('replacement.csv', "sku;name\n".'A-1;"Frame \"wide\""'."\n");
+    $track = new JobTrack(['file_path' => 'replacement.csv', 'field_separator' => ';', 'meta' => ['filters' => $filters]]);
+    $source = app(Import::class)->setImport($track)->getSource();
+    $source->rewind();
+
+    expect($source->current())->toBe(['sku' => 'A-1', 'name' => 'Frame \"wide\"']);
+})->with(['existing profile' => [[]], 'replaced file' => [['rfc4180_file' => 'original.csv']]]);
 
 it('answers for every row of a sheet, styled or not, and stops past the cell limit', function (): void {
     $formats = new class extends CellFormats

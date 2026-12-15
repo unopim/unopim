@@ -9,16 +9,18 @@
     method="PUT"
     :action="route('admin.smart_imports.mapping', $run->id)"
 >
-    <input
+    <x-admin::form.control-group.control
         type="hidden"
+        unbound
         name="matched[family]"
-        value="{{ $run->definition['defaults']['family'] }}"
+        :value="$run->definition['defaults']['family']"
     />
 
-    <input
+    <x-admin::form.control-group.control
         type="hidden"
+        unbound
         name="matched[sheet]"
-        value="{{ $run->definition['source']['sheet'] ?? '' }}"
+        :value="$run->definition['source']['sheet'] ?? ''"
     />
 
     <div class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
@@ -141,7 +143,7 @@
                             @lang('smart-import::app.settings.only-existing')
                         </x-admin::form.control-group.label>
 
-                        <input type="hidden" name="only_existing" value="0" />
+                        <x-admin::form.control-group.control type="hidden" name="only_existing" value="0" unbound />
 
                         <x-admin::form.control-group.control
                             type="switch"
@@ -157,7 +159,7 @@
                             @lang('smart-import::app.settings.import-media')
                         </x-admin::form.control-group.label>
 
-                        <input type="hidden" name="import_media" value="0" />
+                        <x-admin::form.control-group.control type="hidden" name="import_media" value="0" unbound />
 
                         <x-admin::form.control-group.control
                             type="switch"
@@ -201,7 +203,7 @@
                                 @lang('smart-import::app.settings.fill-group')
                             </x-admin::form.control-group.label>
 
-                            <input type="hidden" name="fill_group" value="0" />
+                            <x-admin::form.control-group.control type="hidden" name="fill_group" value="0" unbound />
 
                             <x-admin::form.control-group.control
                                 type="switch"
@@ -217,7 +219,7 @@
         </div>
     </div>
 
-    <input type="hidden" name="complete" value="1" />
+    <x-admin::form.control-group.control type="hidden" name="complete" value="1" unbound />
 </x-admin::form>
 
 @if ($channelNotices)

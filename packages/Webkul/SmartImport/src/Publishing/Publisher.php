@@ -284,15 +284,11 @@ class Publisher
     }
 
     /**
-     * The file is written with doubled quotes, as spreadsheets read it, and read back by an importer that takes a
-     * backslash for an escape. A backslash right before a quote or at the end of a value would hide that quote from
-     * the importer, so a space is put after it.
+     * Protect spreadsheet formula cells before CSV quoting.
      */
     protected function cell(string $value): string
     {
-        $value = (string) preg_replace('/\\\\(?=")/', '\\\\ ', (string) EscapeFormulaOperators::escapeValue($value));
-
-        return str_ends_with($value, '\\') ? $value.' ' : $value;
+        return (string) EscapeFormulaOperators::escapeValue($value);
     }
 
     /**
@@ -313,9 +309,10 @@ class Publisher
             'images_directory_path' => $run->media_path,
         ];
 
+        $profileSettings = [...$settings, 'filters' => [...($profile?->filters ?? []), 'rfc4180_file' => $path]];
         $profile = $profile
-            ? $this->jobInstances->update($settings, $profile->id)
-            : $this->jobInstances->create([...$settings, 'code' => $this->code($run)]);
+            ? $this->jobInstances->update($profileSettings, $profile->id)
+            : $this->jobInstances->create([...$profileSettings, 'code' => $this->code($run)]);
 
         $profile->forceFill(['updated_by' => $run->admin_id, 'file_uploaded_by' => $run->admin_id])->saveQuietly();
 

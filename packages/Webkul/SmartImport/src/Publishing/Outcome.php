@@ -92,7 +92,8 @@ class Outcome
         ksort($reasons);
 
         foreach ($this->windows(array_keys($reasons)) as $lines) {
-            $rows = $run->rows()->where('first_line', '<=', end($lines))->where('last_line', '>=', $lines[0])->get();
+            $rows = $run->rows()->where('first_line', '<=', end($lines))->where('last_line', '>=', $lines[0])->lockForUpdate()->get();
+            $changes = [];
 
             foreach ($rows as $row) {
                 $found = [];
@@ -113,7 +114,11 @@ class Outcome
                     ...array_map(fn (string $reason): array => ['code' => 'import_rejected', 'column' => null, 'value' => $reason], array_values(array_unique($found))),
                 ];
 
-                $row->save();
+                $changes[] = $row->getAttributes();
+            }
+
+            foreach (array_chunk($changes, 100) as $batch) {
+                $run->rows()->upsert($batch, ['id'], ['status', 'problems']);
             }
         }
     }
