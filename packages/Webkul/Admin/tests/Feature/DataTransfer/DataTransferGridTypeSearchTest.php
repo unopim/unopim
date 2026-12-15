@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid;
 use Webkul\Core\Models\Locale;
 use Webkul\Core\Tests\Concerns\InteractsWithPlatformModules;
 use Webkul\DataTransfer\Models\JobInstances;
@@ -158,7 +159,7 @@ it('shows the translated title in the data transfer grid type column', function 
 })->with('data transfer grids');
 
 it('uses a subclass job type label override when rendering the type column', function (): void {
-    $grid = new class extends \Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid
+    $grid = new class extends ImportDataGrid
     {
         public function __construct()
         {
@@ -197,11 +198,11 @@ it('searches a data transfer grid by the type title in the locale of the admin',
 it('searches the job tracker by the titles of import and export job types', function (): void {
     config([
         'importers.type_search_shared'  => ['title' => 'Inbound Ledger'],
-        'exporters.type_search_shared' => ['title' => 'Outbound Ledger'],
+        'exporters.type_search_shared'  => ['title' => 'Outbound Ledger'],
     ]);
 
     $this->gridIds['tracker'] = [
-        'product-associations'    => createDataTransferGridRow('tracker', 'product-associations', 'import'),
+        'product-associations'      => createDataTransferGridRow('tracker', 'product-associations', 'import'),
         'type_search_shared_import' => createDataTransferGridRow('tracker', 'type_search_shared', 'import'),
         'type_search_shared_export' => createDataTransferGridRow('tracker', 'type_search_shared', 'export'),
     ];
