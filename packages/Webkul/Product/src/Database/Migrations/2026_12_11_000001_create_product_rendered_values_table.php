@@ -27,7 +27,7 @@ return new class extends Migration
 
             $table->timestamp('stale_since')->nullable()->index();
 
-            $table->unique(['product_id', 'channel_id', 'locale_id']);
+            $table->unique(['product_id', 'channel_id', 'locale_id'], 'product_rendered_values_scope_unique');
 
             $table->timestamps();
         });
