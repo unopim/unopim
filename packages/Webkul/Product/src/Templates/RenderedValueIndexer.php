@@ -43,14 +43,10 @@ class RenderedValueIndexer
     ) {}
 
     /**
-     * Keep the stored template values of the products and their variants current while Elasticsearch is off, rendering them now up to the inline limit and queueing the rest.
+     * Keep the stored template values of the products and their variants current, rendering them now up to the inline limit and queueing the rest.
      */
     public function sync(array $productIds, bool $inline = false): void
     {
-        if (config('elasticsearch.enabled')) {
-            return;
-        }
-
         try {
             $productIds = $this->productsToRender($this->withDescendants($productIds));
 

@@ -16,10 +16,11 @@ use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 use Webkul\User\Models\Admin;
+use Webkul\User\Models\Role;
 
 uses(InteractsWithTemplates::class);
 
-function templateRenderChatContext(string $locale = 'en_US', string $channel = 'default'): ChatContext
+function templateRenderChatContext(string $locale = 'en_US', string $channel = 'default', ?Admin $user = null): ChatContext
 {
     return new ChatContext(
         message: 'Show the product',
@@ -31,7 +32,9 @@ function templateRenderChatContext(string $locale = 'en_US', string $channel = '
         channel: $channel,
         platform: new MagicAIPlatform(['provider' => 'openai', 'models' => 'gpt-4o']),
         model: 'gpt-4o',
-        user: Admin::query()->firstOrFail(),
+        user: $user ?? Admin::factory()->create([
+            'role_id' => Role::factory()->create(['permission_type' => 'all'])->id,
+        ]),
     );
 }
 
@@ -121,6 +124,12 @@ it('leaves the product details without template sources when no value holds a te
     $product = Product::factory()->simple()->create(['values' => ['common' => ['tpl_ai_name' => 'Lamp']]]);
 
     expect(templateRenderProductDetails($product))->not->toHaveKey('template_sources');
+});
+
+it('denies permissions to an admin without a role', function (): void {
+    $admin = Admin::factory()->create(['role_id' => null]);
+
+    expect(templateRenderChatContext(user: $admin)->hasPermission('catalog.products'))->toBeFalse();
 });
 
 it('writes the rendered description into the chat export rows', function (): void {

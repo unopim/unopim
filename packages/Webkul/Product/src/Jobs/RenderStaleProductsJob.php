@@ -28,10 +28,6 @@ class RenderStaleProductsJob implements ShouldBeUniqueUntilProcessing, ShouldQue
      */
     public function handle(RenderedValueIndexer $indexer): void
     {
-        if (config('elasticsearch.enabled')) {
-            return;
-        }
-
         for ($chunk = 1; $chunk <= self::MAX_CHUNKS; $chunk++) {
             $productIds = $indexer->staleProductIds(RenderedValueIndexer::CHUNK_SIZE);
 

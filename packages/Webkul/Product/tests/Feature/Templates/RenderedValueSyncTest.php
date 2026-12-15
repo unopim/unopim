@@ -109,7 +109,7 @@ it('leaves the stored values alone when a save only reorders the value keys', fu
     expect(($this->renderedTitle)($product->id))->toBe('Untouched');
 });
 
-it('keeps the table untouched while Elasticsearch is on', function (): void {
+it('keeps the stored values current while Elasticsearch is on', function (): void {
     $productId = Product::factory()->create(['values' => ['common' => ['rs_color' => 'Red']]])->id;
 
     DB::table('products')->where('id', $productId)->update(['values' => json_encode(($this->templated)('Red'))]);
@@ -118,7 +118,9 @@ it('keeps the table untouched while Elasticsearch is on', function (): void {
 
     app(RenderedValueIndexer::class)->sync([$productId]);
 
-    expect(DB::table('product_rendered_values')->where('product_id', $productId)->exists())->toBeFalse();
+    config(['elasticsearch.enabled' => false]);
+
+    expect(($this->renderedTitle)($productId))->toBe('Red edition');
 });
 
 it('marks the rows stale and queues the job when more products than the inline limit change', function (): void {
@@ -142,12 +144,14 @@ it('marks the rows stale and queues the job when more products than the inline l
     Queue::assertPushedOn('system', RenderStaleProductsJob::class);
 });
 
-it('renders the stale products through the job and clears their stale mark', function (): void {
+it('renders stale products through the job while Elasticsearch is on', function (): void {
     $product = Product::factory()->create(['values' => ($this->templated)('Red')]);
 
     DB::table('products')->where('id', $product->id)->update(['values' => json_encode(($this->templated)('Green'))]);
 
     app(RenderedValueIndexer::class)->markStale([$product->id]);
+
+    config(['elasticsearch.enabled' => true]);
 
     app()->call([new RenderStaleProductsJob, 'handle']);
 

@@ -147,7 +147,7 @@
 
             data() {
                 return {
-                    showRendered: false,
+                    showRendered: this.templated && ! this.wysiwyg,
 
                     rawContent: null,
 
@@ -200,6 +200,10 @@
                 this.formElement?.addEventListener('submit', this.restoreBeforeSubmit, true);
 
                 this.$emitter.on('unsaved-changes:reset', this.refreshRendered);
+
+                if (this.showRendered) {
+                    this.$nextTick(() => this.refresh());
+                }
             },
 
             beforeUnmount() {

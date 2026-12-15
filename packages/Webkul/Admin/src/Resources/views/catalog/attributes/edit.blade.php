@@ -596,7 +596,6 @@
 
                                     <x-admin::form.control-group
                                         class="flex gap-2.5 items-center !mb-2 select-none"
-                                        v-if="templatesSupported"
                                     >
                                         <x-admin::form.control-group.control
                                             type="checkbox"
@@ -818,21 +817,10 @@
                     },
                     swatchType(value) {
                         this.selectedSwatchType = this.parseValue(value)?.id;
-                    },
-                    templatesSupported(supported) {
-                        if (! supported) {
-                            this.enableTemplates = false;
-                        }
                     }
                 },
 
                 computed: {
-                    templatesSupported() {
-                        return ['text', 'textarea'].includes(this.selectedAttributeType)
-                            && ['', 'none', null, undefined].includes(this.selectedValidationType)
-                            && ! this.isUnique;
-                    },
-
                     isSortable() {
                         return this.$refs.optionsDataGrid.applied.filters.columns.filter(
                             item => item.index === 'all' && item.value == ''
