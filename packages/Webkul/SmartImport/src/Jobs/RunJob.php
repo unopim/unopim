@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\PendingDispatch;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\MaxAttemptsExceededException;
+use Webkul\Core\Platform\Module;
+use Webkul\Core\Platform\ModuleGate;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Exceptions\InvalidRecipeException;
-use Webkul\SmartImport\Exceptions\UnreadableFileException;
+use Webkul\SmartImport\Exceptions\RunFailureException;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Models\SmartImportRunProxy;
 
@@ -47,6 +49,12 @@ abstract class RunJob implements ShouldQueue
     public function handle(): void
     {
         if (! $this->claim()) {
+            return;
+        }
+
+        if (! resolve(ModuleGate::class)->enabled(Module::Pim)) {
+            $this->failed(new RunFailureException('data_transfer::app.job.module-disabled', ['type' => 'products']));
+
             return;
         }
 
@@ -159,7 +167,7 @@ abstract class RunJob implements ShouldQueue
     protected function message(?\Throwable $exception): string
     {
         return match (true) {
-            $exception instanceof UnreadableFileException => SmartImportRun::failure($exception->key, $exception->replace),
+            $exception instanceof RunFailureException     => SmartImportRun::failure($exception->key, $exception->replace),
             $exception instanceof InvalidRecipeException  => $exception->getMessage(),
             default                                       => SmartImportRun::failure('smart-import::app.errors.unexpected'),
         };

@@ -275,12 +275,13 @@ it('refuses a variant axis no column is mapped to instead of dropping it', funct
     $run = smartImportRun($admin, ['state' => RunState::NeedsReview]);
 
     $this->putJson(route('admin.smart_imports.mapping', $run->id), [
-        'columns' => ['sku'],
-        'matched' => ['family' => 'default'],
-        'family'  => 'default',
-        'channel' => 'default',
-        'locale'  => 'en_US',
-        'axes'    => 'color',
+        'columns'  => ['sku'],
+        'matched'  => ['family' => 'default'],
+        'family'   => 'default',
+        'channel'  => 'default',
+        'locale'   => 'en_US',
+        'axes'     => 'color',
+        'complete' => '1',
     ])->assertJsonValidationErrors(['axes']);
 
     expect($run->fresh()->state)->toBe(RunState::NeedsReview);

@@ -2,18 +2,8 @@
 
 namespace Webkul\SmartImport\Exceptions;
 
-class UnreadableFileException extends \RuntimeException
+class UnreadableFileException extends RunFailureException
 {
-    /**
-     * The message is kept as a key too, so a run that failed shows it in the language of whoever reads it.
-     *
-     * @param  array<string, mixed>  $replace
-     */
-    public function __construct(public readonly string $key, public readonly array $replace = [])
-    {
-        parent::__construct(trans($key, $replace));
-    }
-
     /**
      * The file cannot be opened as the type its name claims.
      */

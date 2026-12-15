@@ -5,6 +5,8 @@ namespace Webkul\SmartImport\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Webkul\Core\Platform\Module;
+use Webkul\Core\Platform\ModuleGate;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Http\Requests\UploadRequest;
 use Webkul\SmartImport\Jobs\AnalyseRun;
@@ -21,6 +23,12 @@ class RunFeed extends Command
      */
     public function handle(FeedFetcher $fetcher, SmartImportRunRepository $runs): int
     {
+        if (! resolve(ModuleGate::class)->enabled(Module::Pim)) {
+            $this->error(trans('data_transfer::app.job.module-disabled', ['type' => 'products']));
+
+            return self::FAILURE;
+        }
+
         $feeds = config('smart_import.feeds', []);
         $only = $this->argument('feed');
 

@@ -6,6 +6,8 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Core\Platform\Module;
+use Webkul\Core\Platform\ModuleGate;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Console\Commands\CleanRuns;
 use Webkul\SmartImport\Console\Commands\RunFeed;
@@ -62,7 +64,7 @@ class SmartImportServiceProvider extends ServiceProvider
                 default              => null,
             };
 
-            $event?->withoutOverlapping();
+            $event?->when(fn (): bool => resolve(ModuleGate::class)->enabled(Module::Pim))->withoutOverlapping();
         }
     }
 

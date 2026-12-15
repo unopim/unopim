@@ -114,7 +114,8 @@ class RunPresenter
     {
         $targets = array_column($this->targets($run), null, 'id');
         $labels = array_column($targets, 'label', 'id');
-        $hasAxis = array_intersect($this->definitions->axes($run->definition['defaults']['family']), array_column($run->definition['targets'], 'to')) !== [];
+        $mapped = array_column($run->definition['targets'] ?? [], 'to');
+        $hasAxis = $mapped !== [] && array_intersect($mapped, $this->definitions->axes($run->definition['defaults']['family'] ?? '')) !== [];
 
         return array_map(function (array $problem) use ($run, $targets, $labels, $hasAxis): array {
             $target = $targets[explode(' (', (string) ($problem['column'] ?? ''), 2)[0]] ?? null;
@@ -323,7 +324,7 @@ class RunPresenter
         $currency = $currency === null ? null : rtrim($currency, ')');
 
         return array_any(
-            $run->definition['targets'],
+            $run->definition['targets'] ?? [],
             fn (array $target): bool => $target['to'] === $code && ($currency === null || ($target['currency'] ?? $run->definition['defaults']['currency'] ?? null) === $currency),
         );
     }

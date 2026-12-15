@@ -2,10 +2,11 @@
 
 return [
     [
-        'key'   => 'data_transfer.smart_imports',
-        'name'  => 'smart-import::app.title',
-        'route' => 'admin.smart_imports.index',
-        'sort'  => 4,
+        'key'    => 'data_transfer.smart_imports',
+        'module' => 'pim',
+        'name'   => 'smart-import::app.title',
+        'route'  => 'admin.smart_imports.index',
+        'sort'   => 4,
     ], [
         'key'   => 'data_transfer.smart_imports',
         'name'  => 'smart-import::app.title',
