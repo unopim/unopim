@@ -8,6 +8,8 @@ namespace Webkul\SmartImport\Media;
 class References
 {
     /**
+     * Split a cell into the references to be resolved for its product.
+     *
      * @return list<string>
      */
     public static function in(string $value): array

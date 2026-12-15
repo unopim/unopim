@@ -27,6 +27,8 @@ class CheckContext
     protected array $problems = [];
 
     /**
+     * Share the products and parents loaded for one staging chunk across its checks.
+     *
      * @param  array<string, Product>  $products  Existing products and parents by lower-case SKU
      * @param  array<string, SmartImportRow>  $parents  Parent rows in the file by SKU
      */
@@ -72,6 +74,8 @@ class CheckContext
     }
 
     /**
+     * Return the holds, warnings and notes accumulated for this row in the current chunk.
+     *
      * @return list<array<string, mixed>>
      */
     public function problemsOf(SmartImportRow $row): array

@@ -26,6 +26,9 @@ class VariantGrouper
      */
     protected const array OWN_FIELDS = ['sku', 'parent', 'group', 'children', 'type', 'locale', 'channel', 'status'];
 
+    /**
+     * Use existing products and barcode data when grouping staged variants.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected Gtin $gtin,
@@ -125,6 +128,7 @@ class VariantGrouper
 
         foreach ($this->pieces($sizes->filter(fn (int $total): bool => $total <= $most)) as $chunk) {
             $rows = $run->rows()->whereIn('group_key', $chunk->values())->whereNotNull('sku')->whereNull('parent_sku')->orderBy('number')->get()->groupBy('group_key');
+            $this->preloadAxisLabels($recipe, $rows->collapse());
             $names = $chunk->mapWithKeys(fn (string $key): array => [$key => isset($rows[$key]) ? $this->groupName($rows[$key]->first(), $key) : $key]);
             $products = $this->catalog->products([...$names->values(), ...$names->map(fn (string $name): string => "{$name}-parent")->values()]);
             $inRun = $this->skuKeysInRun($run, $names->values());
@@ -146,6 +150,26 @@ class VariantGrouper
 
         foreach ($sizes->filter(fn (int $total): bool => $total > $most)->keys() as $key) {
             $this->linkGroup($run, (string) $key);
+        }
+    }
+
+    /**
+     * Load the axis labels used to form parent names in this group of rows.
+     *
+     * @param  Collection<int, SmartImportRow>  $rows
+     */
+    protected function preloadAxisLabels(Recipe $recipe, Collection $rows): void
+    {
+        $this->catalog->resetValueLookups();
+        $families = $rows->groupBy(fn (SmartImportRow $row): string => $row->value('attribute_family') ?? $recipe->defaults['family'] ?? '');
+        foreach ($families as $family => $members) {
+            $attributes = $this->catalog->attributes((string) $family);
+            foreach ($recipe->variants['axes'] ?? [] as $axis) {
+                if (isset($attributes[$axis])) {
+                    $codes = $members->map(fn (SmartImportRow $row): ?string => $row->value($axis))->filter(fn (?string $code): bool => $code !== null && $code !== '');
+                    $this->catalog->loadOptionLabels($attributes[$axis], $codes->uniqueStrict()->values()->all());
+                }
+            }
         }
     }
 

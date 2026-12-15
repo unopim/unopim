@@ -8,6 +8,9 @@ use Webkul\SmartImport\Exceptions\InvalidRecipeException;
 
 class RecipeFactory
 {
+    /**
+     * Validate submitted definitions against the registered recipe operations.
+     */
     public function __construct(
         protected OperationRegistry $operations,
         protected ValidationFactory $validation,

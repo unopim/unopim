@@ -26,6 +26,9 @@ use Webkul\SmartImport\Sources\SavedRecipeSource;
  */
 class RunAnalyser
 {
+    /**
+     * Analyse supported file formats with the registered recipe operations and catalog defaults.
+     */
     public function __construct(
         protected ReaderFactory $readers,
         protected TableDetector $detector,
@@ -39,7 +42,7 @@ class RunAnalyser
     ) {}
 
     /**
-     * Read the file, find its table and propose a mapping for its columns.
+     * Persist the detected table, column profiles and proposed mapping for the selected sheet.
      */
     public function analyse(SmartImportRun $run, ?string $sheet = null): void
     {

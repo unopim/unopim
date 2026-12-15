@@ -16,6 +16,9 @@ use Webkul\SmartImport\Sources\NameSource;
  */
 class DefinitionBuilder
 {
+    /**
+     * Translate mapping choices and scoped column names into a validated recipe.
+     */
     public function __construct(
         protected Targets $targets,
         protected RecipeFactory $recipes,

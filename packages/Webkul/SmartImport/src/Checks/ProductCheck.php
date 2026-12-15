@@ -11,10 +11,13 @@ use Webkul\SmartImport\Contracts\RowCheck;
  */
 class ProductCheck implements RowCheck
 {
+    /**
+     * Use the catalog to resolve the family chosen for a new or existing product.
+     */
     public function __construct(protected Catalog $catalog) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Check the product parent, family, type and permission to create or edit it.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

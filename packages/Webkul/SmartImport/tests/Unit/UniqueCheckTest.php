@@ -39,7 +39,7 @@ it('holds a row whose unique value another product of the catalog already has', 
         ->and($context->problemsOf($free))->toBe([]);
 });
 
-it('reads the catalog values of a unique attribute once for every chunk of the run', function (): void {
+it('restricts catalog owner queries to the values in each staging chunk', function (): void {
     DB::table('attributes')->where('code', 'url_key')->update(['is_unique' => 1, 'value_per_locale' => 0, 'value_per_channel' => 0]);
 
     Product::factory()->simple()->create(['sku' => 'OWNER-1', 'values' => ['common' => ['sku' => 'OWNER-1', 'url_key' => 'duffle-bag']]]);
@@ -56,11 +56,11 @@ it('reads the catalog values of a unique attribute once for every chunk of the r
     ]);
 
     $chunks = [[$row('NEW-1', 'duffle-bag')], [$row('NEW-2', 'duffle-bag'), $row('NEW-3', 'other-bag')]];
-    $catalogReads = 0;
+    $catalogReads = [];
 
     DB::listen(function (QueryExecuted $query) use (&$catalogReads): void {
         if (preg_match('/from\s+\W?'.DB::getTablePrefix().'products\W/i', $query->sql) === 1) {
-            $catalogReads++;
+            $catalogReads[] = $query->bindings;
         }
     });
 
@@ -75,10 +75,35 @@ it('reads the catalog values of a unique attribute once for every chunk of the r
         }
     }
 
-    expect($catalogReads)->toBe(1)
+    expect($catalogReads)->toHaveCount(2)
+        ->and($catalogReads[0])->toContain('duffle-bag')->not->toContain('other-bag')
+        ->and($catalogReads[1])->toContain('duffle-bag', 'other-bag')
         ->and($held)->toBe([
             'NEW-1' => ['value_in_catalog' => 'OWNER-1'],
             'NEW-2' => ['value_in_catalog' => 'OWNER-1'],
             'NEW-3' => [],
         ]);
+});
+
+it('holds both owners of a scoped value across chunks while allowing the same value in another locale', function (): void {
+    DB::table('attributes')->where('code', 'url_key')->update(['is_unique' => 1, 'value_per_locale' => 1, 'value_per_channel' => 0]);
+    $run = SmartImportRun::query()->create(['file_name' => 'localized.csv', 'state' => RunState::Checking]);
+    $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [], 'defaults' => ['family' => 'default']]);
+    $context = new CheckContext($run, $recipe, [], []);
+    $checker = app(UniqueCheck::class);
+    $items = [];
+    foreach (['en_US', 'fr_FR', 'en_US'] as $index => $locale) {
+        $row = $run->rows()->create([
+            'number' => $index + 1, 'sku' => "SCOPED-{$index}", 'status' => RowStatus::Ready,
+            'fields' => [['to' => 'url_key', 'channel' => null, 'locale' => $locale, 'value' => 'same-key']], 'problems' => [],
+        ]);
+        $checker->index($context, collect([$row]));
+        $items[] = $row;
+    }
+    foreach ($items as $row) {
+        $checker->check($context, collect([$row]));
+    }
+    expect(array_column($context->problemsOf($items[0]), 'value'))->toBe(['SCOPED-2'])
+        ->and($context->problemsOf($items[1]))->toBe([])
+        ->and(array_column($context->problemsOf($items[2]), 'value'))->toBe(['SCOPED-0']);
 });

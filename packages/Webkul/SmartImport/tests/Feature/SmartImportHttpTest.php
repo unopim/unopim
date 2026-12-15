@@ -726,3 +726,51 @@ it('renders the singular form of a counted message for a single item', function 
     $this->get(route('admin.smart_imports.show', ['id' => $run->id, 'columns' => 1]))->assertOk()
         ->assertSee($one);
 });
+
+it('leaves the mapping editable when its check or worksheet cannot be queued', function (bool $changeSheet): void {
+    $run = smartImportRun($this->loginWithPermissions('all'));
+    $url = route('admin.smart_imports.mapping', $run->id);
+    $input = [
+        'columns' => ['sku'], 'family' => 'default', 'channel' => 'default', 'locale' => 'en_US',
+        'matched' => ['family' => 'default'], 'complete' => 1,
+        ...($changeSheet ? ['sheet' => 'csv'] : []),
+    ];
+    Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('unavailable'));
+
+    $this->putJson($url, $input)->assertServerError();
+
+    expect($run->refresh()->state)->toBe(RunState::NeedsReview)
+        ->and($run->isEditable())->toBeTrue();
+    Bus::fake();
+    $this->putJson($url, $input)->assertOk();
+    Bus::assertDispatched($changeSheet ? AnalyseRun::class : CheckRun::class);
+})->with([false, true]);
+
+it('retains the uploaded file and releases the busy state when analysis cannot be queued', function (): void {
+    $admin = $this->loginWithPermissions('all');
+    Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('unavailable'));
+
+    $this->postJson(route('admin.smart_imports.store'), [
+        'file' => UploadedFile::fake()->createWithContent('queue.csv', "sku,name\nA-1,Shirt\n"),
+    ])->assertServerError();
+
+    $run = SmartImportRun::query()->where('admin_id', $admin->id)->sole();
+    expect($run->state)->toBe(RunState::Failed);
+    Storage::disk('private')->assertExists($run->file_path);
+});
+
+it('preserves a review already claimed by a worker when the queue acknowledgement fails', function (): void {
+    $run = smartImportRun($this->loginWithPermissions('all'));
+    Bus::shouldReceive('dispatch')->once()->andReturnUsing(function (CheckRun $job): never {
+        $job->run->increment('chain');
+
+        throw new RuntimeException('unavailable');
+    });
+
+    $this->putJson(route('admin.smart_imports.mapping', $run->id), [
+        'columns' => ['sku'], 'family' => 'default', 'channel' => 'default', 'locale' => 'en_US',
+        'matched' => ['family' => 'default'], 'complete' => 1,
+    ])->assertServerError();
+
+    expect($run->refresh()->state)->toBe(RunState::Checking);
+});

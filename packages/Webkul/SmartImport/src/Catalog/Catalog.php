@@ -2,6 +2,7 @@
 
 namespace Webkul\SmartImport\Catalog;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Contracts\Attribute;
@@ -18,7 +19,7 @@ use Webkul\Product\Models\VariantStructureProxy;
 use Webkul\SmartImport\Media\MediaStores;
 
 /**
- * Catalog lookups for one run, each loaded once.
+ * Catalog metadata and batch lookups used to stage and check an import.
  */
 class Catalog
 {
@@ -52,8 +53,11 @@ class Catalog
      */
     protected array $options = [];
 
+    /** @var array<int, array<string, list<string>>> */
+    protected array $axisLabels = [];
+
     /**
-     * @var array{codes: array<string, string>, paths: array<string, string|null>, rooted: array<int, array<string, string|null>>}|null
+     * @var array{codes: array<string, string|null>, paths: array<string, string|null>, rooted: array<int, array<string, string|null>>}|null
      */
     protected ?array $categories = null;
 
@@ -61,6 +65,8 @@ class Catalog
      * @var array<string, int|null>
      */
     protected array $roots = [];
+
+    protected ?array $localeCodes = null;
 
     /**
      * @var array<string, VariantStructure|null>
@@ -73,10 +79,8 @@ class Catalog
     protected array $units = [];
 
     /**
-     * @var array<string, array<string, string>>
+     * Resolve catalog metadata through the configured repositories and registered media stores.
      */
-    protected array $owners = [];
-
     public function __construct(
         protected AttributeFamilyRepository $familyRepository,
         protected ChannelRepository $channelRepository,
@@ -109,6 +113,30 @@ class Catalog
         }
 
         return $this->families[$code];
+    }
+
+    /**
+     * Check an import scope against configured codes before using it in a catalog lookup.
+     */
+    public function hasScope(?string $channel, ?string $locale): bool
+    {
+        if ($channel !== null) {
+            $channels = $this->channels();
+
+            return isset($channels[$channel]) && ($locale === null || in_array($locale, $channels[$channel]['locales'], true));
+        }
+
+        return $locale === null || in_array($locale, $this->locales(), true);
+    }
+
+    /**
+     * Configured locale codes used by catalog value and category lookups.
+     *
+     * @return list<string>
+     */
+    protected function locales(): array
+    {
+        return $this->localeCodes ??= DB::table('locales')->pluck('code')->all();
     }
 
     /**
@@ -178,7 +206,7 @@ class Catalog
      */
     public function forget(): void
     {
-        $this->families = $this->attributes = $this->traits = $this->options = $this->structures = $this->owners = [];
+        $this->families = $this->attributes = $this->traits = $this->axisLabels = $this->options = $this->structures = [];
         $this->media = $this->channels = null;
     }
 
@@ -199,10 +227,13 @@ class Catalog
      */
     public function optionCode(Attribute $attribute, string $value): ?string
     {
-        $lookup = $this->optionLookup($attribute);
-        $loose = self::looseKey($value);
+        $key = mb_strtolower(trim($value));
+        $id = (int) $attribute->getAttributes()['id'];
+        if (! array_key_exists($key, $this->options[$id] ?? [])) {
+            $this->loadOptions($attribute, [$value]);
+        }
 
-        return $lookup[mb_strtolower(trim($value))] ?? ($loose === null ? null : $lookup["\0".$loose] ?? null);
+        return $this->options[$id][$key];
     }
 
     /**
@@ -226,10 +257,39 @@ class Catalog
      */
     public function optionLabels(Attribute $attribute, string $code): array
     {
-        return array_values(array_filter(
-            array_map(strval(...), array_keys($this->optionLookup($attribute), $code, true)),
-            fn (string $name): bool => ! str_starts_with($name, "\0"),
-        ));
+        $id = $attribute->getAttributes()['id'];
+        if (! isset($this->axisLabels[$id][$code])) {
+            $this->loadOptionLabels($attribute, [$code]);
+        }
+
+        return $this->axisLabels[$id][$code];
+    }
+
+    /**
+     * Resolve labels for the distinct axis codes of a group of staged variants.
+     *
+     * @param  list<string>  $codes
+     */
+    public function loadOptionLabels(Attribute $attribute, array $codes): void
+    {
+        $id = $attribute->getAttributes()['id'];
+        foreach (array_chunk(array_unique($codes), 500) as $chunk) {
+            $labels = DB::table('attribute_options')
+                ->leftJoin('attribute_option_translations', 'attribute_option_translations.attribute_option_id', '=', 'attribute_options.id')
+                ->where('attribute_options.attribute_id', $id)->whereIn('attribute_options.code', $chunk)
+                ->get(['attribute_options.code', 'attribute_option_translations.label'])->groupBy('code');
+
+            $names = [];
+            foreach ($chunk as $code) {
+                $names[$code] = array_values(array_unique(array_map(mb_strtolower(...), array_filter(
+                    [...($labels->get($code)?->pluck('label')->all() ?? []), $code], 'is_string'
+                ))));
+            }
+            $this->loadOptions($attribute, array_merge([], ...array_values($names)));
+            foreach ($names as $code => $aliases) {
+                $this->axisLabels[$id][$code] = array_values(array_filter($aliases, fn (string $name): bool => $name !== '' && $this->optionCode($attribute, $name) === (string) $code));
+            }
+        }
     }
 
     /**
@@ -246,7 +306,11 @@ class Catalog
      */
     public function categoryCode(string $value, ?string $channel = null): ?string
     {
-        $lookup = $this->categories ??= $this->categoryLookup();
+        if (! array_key_exists($value, $this->categories['codes'] ?? [])) {
+            $this->loadCategories([$value]);
+        }
+
+        $lookup = $this->categories;
         $key = $this->pathKey($value);
         $tree = $channel === null ? [] : $lookup['rooted'][$this->categoryRoot($channel)] ?? [];
 
@@ -258,7 +322,11 @@ class Catalog
      */
     public function channelCategoryCode(string $value, string $channel): ?string
     {
-        $lookup = $this->categories ??= $this->categoryLookup();
+        if (! array_key_exists($value, $this->categories['codes'] ?? [])) {
+            $this->loadCategories([$value]);
+        }
+
+        $lookup = $this->categories;
 
         return $lookup['rooted'][$this->categoryRoot($channel)][$this->pathKey($value)] ?? null;
     }
@@ -305,28 +373,62 @@ class Catalog
 
     /**
      * SKU of the product holding this value of a common attribute, or null when none does.
-     * Each attribute's values are read once per run in a streamed pass, since a JSON lookup has no index and would scan the catalog for every chunk.
      */
     public function owner(string $attribute, string $value): ?string
     {
-        if (! array_key_exists($attribute, $this->owners)) {
-            $this->owners[$attribute] = [];
-            $path = "values->common->{$attribute}";
+        return $this->ownersFor([$attribute => [$value]])[$attribute][$value] ?? null;
+    }
 
-            (ProductProxy::modelClass())::query()
-                ->toBase()
-                ->select(['id', 'sku', "{$path} as owned"])
-                ->whereNotNull($path)
-                ->chunkById(5000, function (Collection $products) use ($attribute): void {
-                    foreach ($products as $product) {
-                        if ((string) $product->owned !== '') {
-                            $this->owners[$attribute][(string) $product->owned] = $product->sku;
-                        }
-                    }
-                });
+    /**
+     * Match the common attribute values in a staging chunk to their catalog SKUs.
+     *
+     * @param  array<string, list<string>>  $values
+     * @return array<string, array<string, string>>
+     */
+    public function ownersFor(array $values): array
+    {
+        $paths = [];
+        foreach ($values as $code => $wanted) {
+            $paths["common->{$code}"] = $wanted;
         }
 
-        return $this->owners[$attribute][$value] ?? null;
+        $owners = [];
+        foreach ($this->ownersAtPaths($paths) as $path => $found) {
+            $owners[substr($path, strlen('common->'))] = $found;
+        }
+
+        return $owners;
+    }
+
+    /**
+     * Return catalog owners for the attribute paths and values in one staging chunk.
+     *
+     * @param  array<string, list<string>>  $values
+     * @return array<string, array<string, string>>
+     */
+    public function ownersAtPaths(array $values): array
+    {
+        $owners = [];
+
+        foreach ($values as $attribute => $wanted) {
+            $path = "values->{$attribute}";
+
+            foreach (array_chunk(array_unique($wanted), 1000) as $chunk) {
+                $requested = array_fill_keys($chunk, true);
+                $products = (ProductProxy::modelClass())::query()->toBase()
+                    ->select(['id', 'sku', "{$path} as owned"])->whereIn($path, $chunk)->lazyById(1000);
+
+                foreach ($products as $product) {
+                    $value = (string) $product->owned;
+
+                    if ($value !== '' && isset($requested[$value])) {
+                        $owners[$attribute][$value] = $product->sku;
+                    }
+                }
+            }
+        }
+
+        return $owners;
     }
 
     /**
@@ -372,21 +474,42 @@ class Catalog
     /**
      * A label naming one option wins over another option whose code is spelled the same.
      *
-     * @return array<string, string|null>
+     * @param  list<string>  $values
      */
-    protected function optionLookup(Attribute $attribute): array
+    public function loadOptions(Attribute $attribute, array $values): void
     {
         $id = (int) $attribute->getAttributes()['id'];
-
-        if (isset($this->options[$id])) {
-            return $this->options[$id];
+        $keys = array_unique(array_map(fn (string $value): string => mb_strtolower(trim($value)), $values));
+        foreach (array_chunk($keys, 250) as $chunk) {
+            $loose = array_values(array_filter(array_map(self::looseKey(...), $chunk), fn (?string $key): bool => $key !== null));
+            $rows = DB::table('attribute_options')
+                ->leftJoin('attribute_option_translations', 'attribute_option_translations.attribute_option_id', '=', 'attribute_options.id')
+                ->where('attribute_options.attribute_id', $id)
+                ->where(function (Builder $query) use ($chunk, $loose): void {
+                    $grammar = $query->getGrammar();
+                    $global = $query->getConnection()->getDriverName() === 'pgsql' ? ", 'g'" : '';
+                    foreach (['attribute_options.code', 'attribute_option_translations.label'] as $column) {
+                        $column = $grammar->wrap($column);
+                        $query->orWhereIn(DB::raw("lower({$column})"), $chunk);
+                        if ($loose !== []) {
+                            $query->orWhereIn(DB::raw("regexp_replace(lower({$column}), '[^[:alpha:]]+', ''{$global})"), $loose);
+                        }
+                    }
+                })
+                ->get(['attribute_options.code', 'attribute_option_translations.label']);
+            $lookup = $this->optionNames($rows);
+            foreach ($chunk as $key) {
+                $looseKey = self::looseKey($key);
+                $this->options[$id][$key] = $lookup[$key] ?? ($looseKey === null ? null : $lookup["\0".$looseKey] ?? null);
+            }
         }
+    }
 
-        $rows = DB::table('attribute_options')
-            ->leftJoin('attribute_option_translations', 'attribute_option_translations.attribute_option_id', '=', 'attribute_options.id')
-            ->where('attribute_options.attribute_id', $id)
-            ->get(['attribute_options.code', 'attribute_option_translations.label']);
-
+    /**
+     * Prefer unambiguous labels, then exact codes, then loose spellings.
+     */
+    protected function optionNames(Collection $rows): array
+    {
         $labels = [];
 
         foreach ($rows as $row) {
@@ -415,39 +538,85 @@ class Catalog
 
         $lookup += array_map(fn (array $codes): ?string => count($codes) === 1 ? (string) array_key_first($codes) : null, $loose);
 
-        return $this->options[$id] = $lookup;
+        return $lookup;
     }
 
     /**
-     * @return array{codes: array<string, string>, paths: array<string, string|null>, rooted: array<int, array<string, string|null>>}
+     * Clear value lookups when staging starts another chunk.
      */
-    protected function categoryLookup(): array
+    public function resetValueLookups(): void
     {
-        $categories = DB::table('categories')->get(['id', 'code', 'parent_id', 'additional_data'])->keyBy('id');
+        $this->axisLabels = $this->options = [];
+        $this->forgetCategories();
+    }
 
-        $codes = [];
-        $paths = [];
-        $rooted = [];
+    /**
+     * Resolve requested leaf names and codes with only their ancestor chains.
+     *
+     * @param  list<string>  $values
+     */
+    public function loadCategories(array $values): void
+    {
+        $columns = ['id', 'code', 'parent_id', 'additional_data'];
+        $this->categories ??= ['codes' => [], 'paths' => [], 'rooted' => []];
+        foreach (array_chunk(array_unique($values), 100) as $chunk) {
+            $wanted = array_fill_keys(array_map($this->pathKey(...), $chunk), true);
+            $leaves = array_unique(array_map(fn (string $path): string => (string) str($path)->afterLast('>'), array_keys($wanted)));
+            $query = DB::table('categories')->whereIn('code', $chunk);
+            foreach ($this->locales() as $locale) {
+                $name = $query->getGrammar()->wrap("additional_data->locale_specific->{$locale}->name");
+                $query->orWhereIn(DB::raw("lower(trim({$name}))"), $leaves);
+            }
 
-        foreach ($categories as $category) {
-            $codes[$category->code] = $category->code;
-            $root = $this->treeRoot($category, $categories);
-
-            foreach ($this->categoryNames($category) as $locale => $name) {
-                foreach ($this->pathEndings($category, $locale, $categories) as $path) {
-                    $paths[$path][$category->code] = true;
-                    $rooted[$root][$path][$category->code] = true;
+            foreach ($chunk as $value) {
+                $this->categories['codes'][$value] = null;
+            }
+            $paths = $rooted = [];
+            $query->select($columns)->chunkById(250, function (Collection $matches) use ($columns, $wanted, &$paths, &$rooted): void {
+                $categories = $matches->keyBy('id');
+                $level = $categories;
+                for ($depth = 0; $depth < 20; $depth++) {
+                    $parents = $level->pluck('parent_id')->filter()->unique()->diff($categories->keys());
+                    if ($parents->isEmpty()) {
+                        break;
+                    }
+                    $level = DB::table('categories')->whereIn('id', $parents)->get($columns)->keyBy('id');
+                    $categories = $categories->union($level);
                 }
+
+                foreach ($matches as $category) {
+                    if (array_key_exists($category->code, $this->categories['codes'])) {
+                        $this->categories['codes'][$category->code] = $category->code;
+                    }
+                    $root = $this->treeRoot($category, $categories);
+                    foreach (array_keys($this->categoryNames($category)) as $locale) {
+                        foreach ($this->pathEndings($category, $locale, $categories) as $path) {
+                            if (isset($wanted[$path])) {
+                                $this->recordCategory($paths, $path, $category->code);
+                                $rooted[$root] ??= [];
+                                $this->recordCategory($rooted[$root], $path, $category->code);
+                            }
+                        }
+                    }
+                }
+            });
+            $this->categories['paths'] = array_replace($this->categories['paths'], $paths);
+            foreach ($rooted as $root => $tree) {
+                $this->categories['rooted'][$root] = array_replace($this->categories['rooted'][$root] ?? [], $tree);
             }
         }
+    }
 
-        $unique = fn (array $found): ?string => count($found) === 1 ? (string) array_key_first($found) : null;
-
-        return [
-            'codes'  => $codes,
-            'paths'  => array_map($unique, $paths),
-            'rooted' => array_map(fn (array $tree): array => array_map($unique, $tree), $rooted),
-        ];
+    /**
+     * A path shared by different categories stays ambiguous.
+     */
+    protected function recordCategory(array &$paths, string $path, string $code): void
+    {
+        if (! array_key_exists($path, $paths)) {
+            $paths[$path] = $code;
+        } elseif ($paths[$path] !== $code) {
+            $paths[$path] = null;
+        }
     }
 
     /**

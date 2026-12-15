@@ -5,6 +5,8 @@ namespace Webkul\SmartImport\Recipe;
 final readonly class ConvertedRow
 {
     /**
+     * Keep mapped fields and conversion problems tied to their source row number.
+     *
      * @param  int  $number  Row number in the uploaded file
      * @param  list<array{to: string, locale: string|null, channel: string|null, currency: string|null, stated?: bool, value: string}>  $fields  "stated" marks a currency the amount itself names, until the catalog checks it
      * @param  list<array{code: string, column: string|null}>  $problems

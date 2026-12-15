@@ -31,6 +31,7 @@ use Webkul\SmartImport\Http\Requests\UploadRequest;
 use Webkul\SmartImport\Jobs\AnalyseRun;
 use Webkul\SmartImport\Jobs\CheckRun;
 use Webkul\SmartImport\Jobs\PublishRun;
+use Webkul\SmartImport\Jobs\RunJob;
 use Webkul\SmartImport\Media\MediaLibrary;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Outcome;
@@ -46,6 +47,9 @@ use Webkul\SmartImport\Services\RunPresenter;
 
 class SmartImportController extends Controller
 {
+    /**
+     * Use the run repository for owned uploads and conditional state transitions.
+     */
     public function __construct(
         protected SmartImportRunRepository $runs,
     ) {}
@@ -77,7 +81,7 @@ class SmartImportController extends Controller
             'state'     => RunState::Uploaded,
         ]);
 
-        AnalyseRun::dispatch($run);
+        $this->queueReview(new AnalyseRun($run), RunState::Failed);
 
         return new JsonResponse(['redirect_url' => route('admin.smart_imports.show', $run->id)]);
     }
@@ -379,7 +383,7 @@ class SmartImportController extends Controller
     {
         $this->start($run, RunState::Checking, $definition);
 
-        CheckRun::dispatch($run, creators: $creators);
+        $this->queueReview(new CheckRun($run, creators: $creators), RunState::NeedsReview);
 
         return new JsonResponse([
             'message'      => trans('smart-import::app.messages.checking'),
@@ -396,15 +400,33 @@ class SmartImportController extends Controller
 
         $this->start($run, RunState::Uploaded, $run->definition);
 
-        $run->rows()->delete();
-        $run->update(['totals' => null]);
-
-        AnalyseRun::dispatch($run, $sheet);
+        $this->queueReview(new AnalyseRun($run, $sheet), RunState::NeedsReview);
 
         return new JsonResponse([
             'message'      => $message ?? trans('smart-import::app.messages.reading'),
             'redirect_url' => route('admin.smart_imports.show', $run->id),
         ]);
+    }
+
+    /**
+     * Restore a retryable state only while the worker has yet to claim the review.
+     */
+    protected function queueReview(RunJob $job, RunState $fallback): void
+    {
+        $run = $job->run;
+        $chain = (int) $run->chain;
+        $state = $run->state;
+
+        try {
+            dispatch($job);
+        } catch (\Throwable $exception) {
+            $run->newQuery()->whereKey($run->id)->where('chain', $chain)->where('state', $state)->update([
+                'state' => $fallback,
+                'error' => SmartImportRun::failure('smart-import::app.errors.unexpected'),
+            ]);
+
+            throw $exception;
+        }
     }
 
     /**

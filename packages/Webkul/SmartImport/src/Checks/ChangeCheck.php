@@ -40,13 +40,16 @@ class ChangeCheck implements RowCheck
      */
     protected const int VALUE_LENGTH = 200;
 
+    /**
+     * Use the publication line builder so the preview compares the values that will be written.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected LineBuilder $lines,
     ) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Record the existing values each accepted row would replace.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

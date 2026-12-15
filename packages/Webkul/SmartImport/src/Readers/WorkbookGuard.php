@@ -22,6 +22,9 @@ class WorkbookGuard extends Excel
      */
     protected const string SHEET_PART = '#^xl/worksheets/[^/]+\.xml$#i';
 
+    /**
+     * Inspect workbook geometry without opening the import source in the parent constructor.
+     */
     public function __construct() {}
 
     /**

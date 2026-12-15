@@ -5,6 +5,8 @@ namespace Webkul\SmartImport\Readers;
 final readonly class RawRow
 {
     /**
+     * Keep source positions and numeric cell types alongside the displayed text.
+     *
      * @param  int  $number  Row number as the user sees it in a spreadsheet
      * @param  list<string|null>  $cells
      * @param  array<int, string>  $problems  Problem codes keyed by cell index

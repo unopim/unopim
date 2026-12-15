@@ -27,6 +27,8 @@ class PublishRun extends RunJob
     protected const int MAX_WAIT_SECONDS = 1800;
 
     /**
+     * Preserve the check cursor and original wait time across queued publication attempts.
+     *
      * @param  array{0: string, 1: int, 2?: int}|null  $from
      */
     public function __construct(SmartImportRun $run, public ?array $from = null, public ?int $waitingSince = null)

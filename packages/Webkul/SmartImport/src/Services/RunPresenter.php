@@ -29,6 +29,9 @@ class RunPresenter
      */
     public const array CHANGE_PROBLEMS = ChangeCheck::CODES;
 
+    /**
+     * Resolve mapping targets and saved answers for the review screens and reports.
+     */
     public function __construct(
         protected Targets $targets,
         protected DefinitionBuilder $definitions,
@@ -67,6 +70,8 @@ class RunPresenter
     }
 
     /**
+     * Index the current family's display labels by mapping target.
+     *
      * @return array<string, string>
      */
     public function labels(SmartImportRun $run): array
@@ -75,6 +80,8 @@ class RunPresenter
     }
 
     /**
+     * Format a staged problem or value change for the admin reviewing the run.
+     *
      * @param  array<string, mixed>  $problem
      * @param  array<string, string>  $labels
      */

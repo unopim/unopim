@@ -16,6 +16,8 @@ class UploadRequest extends FormRequest
     }
 
     /**
+     * Apply the upload size and file type rules for the submitted extension.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -34,6 +36,8 @@ class UploadRequest extends FormRequest
     }
 
     /**
+     * Use the translated upload field name in validation errors.
+     *
      * @return array<string, string>
      */
     public function attributes(): array

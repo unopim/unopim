@@ -5,6 +5,8 @@ namespace Webkul\SmartImport\Analysis;
 final readonly class DetectedTable
 {
     /**
+     * Keep the sheet, header position and column order used when reading table rows.
+     *
      * @param  int  $headerRow  Row number holding the column names
      * @param  list<string>  $columns  Unique column names, by cell index
      */

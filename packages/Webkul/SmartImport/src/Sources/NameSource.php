@@ -18,6 +18,9 @@ class NameSource implements RecipeSource
 {
     protected const array NUMBER_WORDS = ['no', 'nr', 'num', 'number', 'nummer', 'numéro', 'numero', '#', '№'];
 
+    /**
+     * Use catalog targets and scope suffixes to map supplier column names.
+     */
     public function __construct(
         protected Targets $targets,
         protected RunDefaults $defaults,

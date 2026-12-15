@@ -199,7 +199,7 @@ class ProductAssociationRepository extends Repository
                     continue;
                 }
 
-                $links[] = [
+                $links[$relatedProductId] = [
                     'related_product_id'  => $relatedProductId,
                     'position'            => null,
                     'additional_data'     => null,
@@ -207,7 +207,7 @@ class ProductAssociationRepository extends Repository
             }
         }
 
-        $this->syncLinks($productId, $associationType->id, $links, preserveAdditionalData: true);
+        $this->syncLinks($productId, $associationType->id, array_values($links), preserveAdditionalData: true);
     }
 
     /**

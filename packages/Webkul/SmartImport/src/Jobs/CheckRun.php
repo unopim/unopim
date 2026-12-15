@@ -7,6 +7,7 @@ use Webkul\SmartImport\Contracts\CatalogCreator;
 use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Exceptions\RunFailureException;
 use Webkul\SmartImport\Models\SmartImportRun;
+use Webkul\SmartImport\Repositories\SmartImportRunRepository;
 use Webkul\SmartImport\Services\OptionCreator;
 use Webkul\SmartImport\Services\RecipeKeeper;
 use Webkul\SmartImport\Services\RunChecker;
@@ -19,6 +20,8 @@ use Webkul\SmartImport\Services\RunChecker;
 class CheckRun extends RunJob
 {
     /**
+     * Resume a check slice with its pending catalog writes and repeat-pass state.
+     *
      * @param  array{0: string, 1: int, 2?: int}|null  $from
      * @param  list<class-string<CatalogCreator>>  $creators
      */
@@ -61,7 +64,11 @@ class CheckRun extends RunJob
         $this->run->update(['state' => RunState::Ready, 'totals' => $checker->totals($this->run), 'error' => null]);
 
         if ($this->run->importsItself() && ($this->run->totals['ready'] ?? 0) > 0) {
-            $this->run->update(['state' => RunState::Importing, 'importing_since' => now(), 'staged_at' => null]);
+            if (! resolve(SmartImportRunRepository::class)->move($this->run->id, [RunState::Ready], RunState::Importing)) {
+                return;
+            }
+
+            $this->run->refresh();
 
             resolve(RecipeKeeper::class)->keep($this->run);
 

@@ -117,12 +117,21 @@ it('retries the same feed version after a failure', function (): void {
     config(['smart_import.feeds.erp' => ['disk' => 'erp', 'path' => 'out', 'pattern' => 'stock-*', 'user' => $admin->email]]);
     $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
     SmartImportRun::query()->where('feed', 'erp')->update(['state' => RunState::Failed]);
+    $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
+    Queue::assertPushed(AnalyseRun::class, 1);
+    $this->travel(1)->hours();
 
     $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
     $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
 
     Queue::assertPushed(AnalyseRun::class, 2);
     expect(SmartImportRun::query()->where('feed', 'erp')->where('state', RunState::Uploaded)->count())->toBe(1);
+
+    config(['smart_import.limits.feed_attempts' => 2]);
+    SmartImportRun::query()->where('feed', 'erp')->update(['state' => RunState::Failed]);
+    $this->travel(1)->days();
+    $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
+    Queue::assertPushed(AnalyseRun::class, 2);
 });
 
 it('imports a feed run on its own only when a saved mapping read the file', function (?string $feed, string $source, bool $imports): void {

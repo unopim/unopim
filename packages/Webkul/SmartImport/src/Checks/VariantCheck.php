@@ -23,13 +23,16 @@ class VariantCheck implements RowCheck
      */
     protected const int LOADED_VARIANTS = 5000;
 
+    /**
+     * Use catalog attribute metadata and the axes that publication would apply.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected LineBuilder $lines,
     ) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Check parent references and whether the configured axes distinguish the variants.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

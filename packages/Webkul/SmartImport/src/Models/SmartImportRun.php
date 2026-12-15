@@ -36,6 +36,8 @@ use Webkul\User\Models\AdminProxy;
 class SmartImportRun extends Model implements SmartImportRunContract
 {
     /**
+     * The supplier and generated product rows staged for this run.
+     *
      * @return HasMany<SmartImportRow, $this>
      */
     public function rows(): HasMany
@@ -44,6 +46,8 @@ class SmartImportRun extends Model implements SmartImportRunContract
     }
 
     /**
+     * The saved mapping associated with this run.
+     *
      * @return BelongsTo<SmartImportRecipe, $this>
      */
     public function recipe(): BelongsTo
@@ -52,6 +56,8 @@ class SmartImportRun extends Model implements SmartImportRunContract
     }
 
     /**
+     * The admin whose permissions apply when workers process the run.
+     *
      * @return BelongsTo<Admin, $this>
      */
     public function admin(): BelongsTo
@@ -60,6 +66,8 @@ class SmartImportRun extends Model implements SmartImportRunContract
     }
 
     /**
+     * The Data Transfer job whose outcome is recorded on the run.
+     *
      * @return BelongsTo<JobTrack, $this>
      */
     public function jobTrack(): BelongsTo

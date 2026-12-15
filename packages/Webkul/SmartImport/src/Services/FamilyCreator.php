@@ -20,6 +20,9 @@ class FamilyCreator implements CatalogCreator
      */
     protected const int MAX_FAMILIES = 100;
 
+    /**
+     * Use the selected family as the template for missing families named in the file.
+     */
     public function __construct(
         protected AttributeFamilyRepository $families,
         protected Catalog $catalog,

@@ -8,6 +8,7 @@ use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRow;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Publishing\Outcome;
+use Webkul\SmartImport\Repositories\SmartImportRunRepository;
 
 it('fails the rows of rejected lines, loading rows once for each window of nearby lines', function (): void {
     $run = SmartImportRun::query()->create(['file_name' => 'feed.csv', 'state' => RunState::Importing]);
@@ -54,4 +55,36 @@ it('fails the rows of rejected lines, loading rows once for each window of nearb
         ->and($rejected($far))->toBe(['import_rejected' => 'Name is required.'])
         ->and($clean->fresh()->status)->toBe(RowStatus::Imported)
         ->and($run->fresh()->state)->toBe(RunState::CompletedWithErrors);
+});
+
+it('shows a completed tracker with a linking error as completed with errors', function (): void {
+    $track = JobTrack::factory()->create(['state' => 'completed', 'errors_count' => 1]);
+    $run = SmartImportRun::query()->create(['file_name' => 'links.csv', 'state' => RunState::Importing, 'job_track_id' => $track->id]);
+
+    app(Outcome::class)->record($run);
+
+    expect($run->fresh()->state)->toBe(RunState::CompletedWithErrors);
+});
+
+it('ignores a finished tracker from the previous attempt before updating any rows', function (): void {
+    $track = JobTrack::factory()->create(['state' => 'failed']);
+    $run = SmartImportRun::query()->create([
+        'file_name'    => 'retry.csv',
+        'state'        => RunState::Importing,
+        'job_track_id' => $track->id,
+    ]);
+    $row = $run->rows()->create([
+        'number' => 1, 'sku' => 'SKU-1', 'first_line' => 2, 'last_line' => 2,
+        'status' => RowStatus::Ready, 'fields' => [], 'problems' => [],
+    ]);
+    $stalePoll = $run->fresh('jobTrack');
+    $run->update(['state' => RunState::Ready]);
+    $runs = app(SmartImportRunRepository::class);
+    expect($runs->move($run->id, [RunState::Ready], RunState::Importing))->toBeTrue();
+
+    app(Outcome::class)->record($stalePoll);
+
+    expect($run->refresh()->job_track_id)->toBeNull()
+        ->and($run->state)->toBe(RunState::Importing)
+        ->and($row->refresh()->status)->toBe(RowStatus::Ready);
 });

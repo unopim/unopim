@@ -8,6 +8,9 @@ use Webkul\SmartImport\Publishing\Outcome;
 
 class RecordOutcome
 {
+    /**
+     * Record import completion against the Smart Import run linked to the job.
+     */
     public function __construct(protected Outcome $outcome) {}
 
     /**

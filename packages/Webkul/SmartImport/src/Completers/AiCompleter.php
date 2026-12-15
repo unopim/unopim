@@ -20,6 +20,9 @@ class AiCompleter implements RecipeCompleter
 
     protected const int HEADER_LENGTH = 120;
 
+    /**
+     * Use known targets and detected defaults to constrain mapping suggestions.
+     */
     public function __construct(
         protected Targets $targets,
         protected NameSource $names,

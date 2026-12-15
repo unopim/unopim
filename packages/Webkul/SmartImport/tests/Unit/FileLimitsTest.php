@@ -139,7 +139,7 @@ it('looks at no more references of a cell than a gallery may hold', function ():
     expect(array_column($row->fresh()->problems, 'value'))->toBe(['a.png', 'b.png']);
 });
 
-it('reads as many related products from a cell as the importer does, and knows them without loading them', function (): void {
+it('checks every linked SKU even when a cell exceeds one lookup chunk', function (): void {
     config(['smart_import.limits.related_skus' => 3]);
 
     Product::factory()->simple()->create(['sku' => 'KNOWN-1']);
@@ -162,6 +162,6 @@ it('reads as many related products from a cell as the importer does, and knows t
 
     app(AssociationCheck::class)->check($context, $rows);
 
-    expect($context->problemsOf($rows->first()))->toBe([['code' => 'related_unknown', 'column' => $section, 'level' => 'warn', 'value' => 'GONE-2']])
-        ->and($context->problemsOf($rows->last()))->toBe([['code' => 'related_unknown', 'column' => $section, 'level' => 'warn', 'value' => 'GONE-31']]);
+    expect(array_column($context->problemsOf($rows->first()), 'value'))->toBe(['GONE-2', 'GONE-PAST-THE-LIMIT'])
+        ->and(array_column($context->problemsOf($rows->last()), 'value'))->toBe(['GONE-31', 'GONE-PAST-THE-LIMIT']);
 });

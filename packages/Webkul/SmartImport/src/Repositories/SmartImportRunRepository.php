@@ -35,11 +35,17 @@ class SmartImportRunRepository extends Repository
     }
 
     /**
-     * A failed delivery leaves its version eligible for another attempt.
+     * Whether this version already has a delivery or must wait before another attempt.
      */
     public function hasFeedVersion(string $feed, string $version): bool
     {
-        return $this->getModel()->newQuery()->where('feed', mb_substr($feed, 0, 100))->where('feed_version', $version)->where('state', '!=', RunState::Failed)->exists();
+        $attempts = max(1, (int) config('smart_import.limits.feed_attempts', 3));
+        $recent = $this->getModel()->newQuery()->where('feed', mb_substr($feed, 0, 100))->where('feed_version', $version)
+            ->latest('id')->limit($attempts)->get(['state', 'updated_at']);
+
+        return $recent->count() >= $attempts
+            || $recent->contains(fn ($run): bool => $run->state !== RunState::Failed)
+            || $recent->first()?->updated_at?->gt(now()->subMinutes((int) config('smart_import.limits.feed_retry_minutes', 5))) === true;
     }
 
     /**
@@ -76,7 +82,7 @@ class SmartImportRunRepository extends Repository
     {
         return $this->getModel()->newQuery()->whereKey($id)->whereIn('state', $from)->update([
             'state' => $to,
-            ...($to === RunState::Importing ? ['importing_since' => now(), 'staged_at' => null, 'error' => null] : []),
+            ...($to === RunState::Importing ? ['importing_since' => now(), 'staged_at' => null, 'job_track_id' => null, 'error' => null] : []),
         ]) === 1;
     }
 

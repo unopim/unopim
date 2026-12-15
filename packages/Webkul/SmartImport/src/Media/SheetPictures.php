@@ -19,6 +19,9 @@ class SheetPictures
 
     protected const string MAIN = 'http://schemas.openxmlformats.org/drawingml/2006/main';
 
+    /**
+     * Store worksheet pictures with their row positions in the run's media library.
+     */
     public function __construct(protected MediaLibrary $library) {}
 
     /**

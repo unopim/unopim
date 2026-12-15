@@ -28,6 +28,8 @@ final readonly class Recipe
     ) {}
 
     /**
+     * Return the versioned definition stored with a run or saved mapping.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array

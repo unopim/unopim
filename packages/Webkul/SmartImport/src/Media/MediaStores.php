@@ -23,6 +23,8 @@ class MediaStores
     }
 
     /**
+     * List the attribute types handled by installed media stores.
+     *
      * @return list<string>
      */
     public function types(): array

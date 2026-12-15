@@ -6,6 +6,9 @@ use Webkul\SmartImport\Exceptions\CannotTransformException;
 
 class RecipeEngine
 {
+    /**
+     * Apply the steps and transforms registered for use in mapping recipes.
+     */
     public function __construct(protected OperationRegistry $operations) {}
 
     /**

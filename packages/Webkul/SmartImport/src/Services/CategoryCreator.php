@@ -29,6 +29,9 @@ class CategoryCreator implements CatalogCreator
      */
     protected array $known = [];
 
+    /**
+     * Resolve missing path segments within the channel tree before creating categories.
+     */
     public function __construct(
         protected CategoryRepository $categories,
         protected Catalog $catalog,

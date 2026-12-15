@@ -24,13 +24,16 @@ class ValueCheck implements RowCheck
      */
     protected array $validators = [];
 
+    /**
+     * Validate publication lines against the attributes of their destination family.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected LineBuilder $lines,
     ) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Report attribute validation failures after accounting for values held by the parent or variants.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

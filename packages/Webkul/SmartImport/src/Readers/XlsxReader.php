@@ -39,6 +39,9 @@ class XlsxReader implements TableReader
      */
     protected int $budget = 0;
 
+    /**
+     * Use the workbook guard and number formats when streaming worksheet cells.
+     */
     public function __construct(
         protected WorkbookGuard $guard,
         protected CellFormats $formats,

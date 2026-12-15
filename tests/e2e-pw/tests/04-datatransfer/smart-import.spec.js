@@ -129,3 +129,26 @@ test.describe('Smart Import', () => {
     await expect(adminPage.locator('.text-red-600, [role="alert"]').first()).toBeVisible();
   });
 });
+
+test('selects a mapped column locale and restores its fallback with the keyboard', async ({ adminPage }) => {
+  await uploadSmartImport(adminPage, productFile(generateUid()));
+  await waitForSmartImportText(adminPage, 'Match your columns');
+  const field = adminPage.locator('input[type="hidden"][name^="scopes["][name$="[locale]"]').first();
+  const picker = field.locator('xpath=following-sibling::*[1]');
+  const toggle = picker.getByTestId('dropdown-toggle').getByRole('button');
+  const panel = picker.getByTestId('dropdown-panel');
+
+  await toggle.focus();
+  await adminPage.keyboard.press('Enter');
+  await adminPage.keyboard.press('Tab');
+  await adminPage.keyboard.press('Tab');
+  await expect(panel.getByRole('button').nth(1)).toBeFocused();
+  await adminPage.keyboard.press('Enter');
+  await expect(field).not.toHaveValue('');
+  await expect(toggle).toBeFocused();
+  await adminPage.keyboard.press('Enter');
+  await adminPage.keyboard.press('Tab');
+  await adminPage.keyboard.press('Space');
+  await expect(field).toHaveValue('');
+  await expect(toggle).toBeFocused();
+});

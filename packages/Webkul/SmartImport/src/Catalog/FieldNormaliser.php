@@ -19,10 +19,55 @@ class FieldNormaliser
      */
     protected const int PROBLEMS = 20;
 
+    /**
+     * Use catalog metadata and barcode rules to prepare converted cells for staging.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected Gtin $gtin,
     ) {}
+
+    /**
+     * Load the option and category candidates used by a chunk of converted rows.
+     *
+     * @param  list<ConvertedRow>  $rows
+     */
+    public function preload(Recipe $recipe, array $rows): void
+    {
+        $this->catalog->resetValueLookups();
+        $attributes = $options = $categories = [];
+        foreach ($rows as $row) {
+            $traits = $this->catalog->traits($this->family($recipe, $row));
+            foreach ($row->fields as $field) {
+                $code = $field['to'];
+                $value = (string) $field['value'];
+                if ($code === 'categories') {
+                    foreach ([$value, ...explode(',', $value)] as $part) {
+                        $categories[trim($part)] = true;
+                    }
+                } elseif (in_array($traits[$code]['type'] ?? null, self::OPTION_TYPES, true)) {
+                    $attribute = $traits[$code]['attribute'];
+                    $id = $attribute->getAttributes()['id'];
+                    $attributes[$id] = $attribute;
+                    $names = [$value];
+                    foreach (ColumnProfiler::SEPARATORS as $separator) {
+                        if (str_contains($value, $separator)) {
+                            array_push($names, ...explode($separator, $value));
+                        }
+                    }
+                    foreach ($names as $part) {
+                        $name = trim($part);
+                        $options[$id][$name] = true;
+                        $options[$id][$recipe->values[$code][$name] ?? $name] = true;
+                    }
+                }
+            }
+        }
+        foreach ($options as $id => $names) {
+            $this->catalog->loadOptions($attributes[$id], array_map(strval(...), array_keys($names)));
+        }
+        $this->catalog->loadCategories(array_map(strval(...), array_keys($categories)));
+    }
 
     /**
      * Fields of a family that does not exist are not reported one by one: the missing family is the problem of the row.

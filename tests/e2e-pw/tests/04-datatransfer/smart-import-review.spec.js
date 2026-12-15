@@ -55,3 +55,43 @@ test.describe('Smart Import review', () => {
     }
   });
 });
+
+test('publishes two reviewed updates, reports both in Job Tracker and preserves their URL keys', async ({ adminPage }) => {
+  test.setTimeout(240000);
+  const { uploadSmartImport } = require('../../utils/smart-import-helpers');
+  const uid = generateUid();
+  const products = [];
+
+  try {
+    for (const suffix of ['a', 'b']) {
+      const sku = `SI-UPDATE-${uid}-${suffix}`;
+      const id = await createEditableSimpleProduct(adminPage, sku, `Old ${suffix}`);
+      products.push({ sku, id, name: `Updated ${suffix} ${uid}` });
+    }
+
+    const header = `SKU,Name,Batch ${uid}`;
+    const csv = [header, ...products.map(({ sku, name }) => `${sku},${name},test`)].join('\n');
+    await uploadSmartImport(adminPage, { name: `updates-${uid}.csv`, mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await waitForSmartImportText(adminPage, 'Match your columns');
+    await adminPage.getByRole('button', { name: 'Check products', exact: true }).click();
+    await waitForSmartImportText(adminPage, 'Changes to existing products');
+    await adminPage.getByRole('button', { name: 'Import 2 products' }).click();
+    await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
+    await waitForSmartImportText(adminPage, 'Completed', 180000);
+
+    await adminPage.getByRole('link', { name: 'Open Job Tracker', exact: true }).click();
+    await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/job-tracker\/track\/\d+/);
+    await expect(adminPage.getByText('Records Updated', { exact: true }).locator('..').locator('p').last()).toHaveText('2');
+    await expect(adminPage.getByText('Records Created', { exact: true }).locator('..').locator('p').last()).toHaveText('0');
+
+    for (const { id, sku, name } of products) {
+      await adminPage.goto(`/admin/catalog/products/edit/${id}`);
+      await expect(adminPage.locator('#name')).toHaveValue(name);
+      await expect(adminPage.locator('#url_key')).toHaveValue(sku);
+    }
+  } finally {
+    for (const { sku } of products) {
+      await deleteProductBySku(adminPage, sku);
+    }
+  }
+});

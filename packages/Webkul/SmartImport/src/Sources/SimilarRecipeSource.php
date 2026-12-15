@@ -16,6 +16,9 @@ class SimilarRecipeSource implements RecipeSource
 
     public const int MIN_COLUMNS = 3;
 
+    /**
+     * Map additional columns by name when adapting a previously saved recipe.
+     */
     public function __construct(protected NameSource $names) {}
 
     /**

@@ -18,6 +18,9 @@ class OptionCreator
      */
     protected const int MAX_NEW_OPTIONS = 1000;
 
+    /**
+     * Use review answers and staged problems to determine which option labels need creating.
+     */
     public function __construct(
         protected AttributeOptionRepository $options,
         protected RunPresenter $presenter,

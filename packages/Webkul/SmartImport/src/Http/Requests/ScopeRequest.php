@@ -17,6 +17,8 @@ class ScopeRequest extends FormRequest
     }
 
     /**
+     * Validate the channel and the requested scope change.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array

@@ -9,6 +9,9 @@ use Webkul\SmartImport\Sources\SimilarRecipeSource;
 
 class RunDefaults
 {
+    /**
+     * Resolve initial family, channel and currency choices from the installation.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected AttributeFamilyRepository $families,

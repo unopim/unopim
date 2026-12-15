@@ -121,7 +121,9 @@ it('keeps a published run of another admin out of the dashboard data transfers',
         $this->loginWithPermissions(permissions: ['dashboard']);
     }
 
-    $ids = array_column($this->getJson(route('admin.dashboard.stats', ['type' => 'data-transfer-status']))->assertOk()->json('statistics.recentJobs'), 'id');
+    $stats = $this->getJson(route('admin.dashboard.stats', ['type' => 'data-transfer-status']))->assertOk()->json('statistics');
+    $ids = array_column($stats['recentJobs'], 'id');
+    expect((int) ($stats['jobSummary']['completed'] ?? 0))->toBe($isOwner ? 1 : 0);
 
     $isOwner ? expect($ids)->toContain($track->id) : expect($ids)->not->toContain($track->id);
 })->with(['owner' => [true], 'other admin' => [false]]);

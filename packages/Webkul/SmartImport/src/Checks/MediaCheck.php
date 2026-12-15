@@ -13,13 +13,16 @@ use Webkul\SmartImport\Media\References;
  */
 class MediaCheck implements RowCheck
 {
+    /**
+     * Use catalog media types and the files attached to this run to resolve references.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected MediaLibrary $library,
     ) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Warn when a media reference cannot be matched to a link or stored file.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

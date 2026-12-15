@@ -14,6 +14,8 @@ use Webkul\SmartImport\Publishing\Publisher;
 class FetchMedia extends RunJob
 {
     /**
+     * Resume media collection or CSV publication from the previous slice.
+     *
      * @param  array{0: int, 1: int, 2: int, 3: int}|null  $writing  Where writing the import file goes on, once all images are fetched
      */
     public function __construct(SmartImportRun $run, public int $after = 0, public ?array $writing = null)

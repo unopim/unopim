@@ -19,6 +19,9 @@ class Outcome
 
     protected const array FINISHED = [Import::STATE_COMPLETED, Import::STATE_FAILED, Import::STATE_CANCELLED];
 
+    /**
+     * Recalculate review totals after applying the importer result to staged rows.
+     */
     public function __construct(protected RunChecker $checker) {}
 
     /**
@@ -33,6 +36,16 @@ class Outcome
         }
 
         DB::transaction(function () use ($run, $track): void {
+            $attempt = $run->newQuery()->whereKey($run->id)
+                ->where('state', RunState::Importing)
+                ->where('job_track_id', $track->id)
+                ->where('chain', $run->chain)
+                ->lockForUpdate()->first(['id']);
+
+            if ($attempt === null) {
+                return;
+            }
+
             $completed = $track->state === Import::STATE_COMPLETED;
 
             $run->rows()->whereNotNull('first_line')->update(['status' => $completed ? RowStatus::Imported->value : RowStatus::Failed->value]);
@@ -45,6 +58,7 @@ class Outcome
                 'totals' => $totals,
                 'state'  => match (true) {
                     ! $completed                                                 => RunState::Failed,
+                    $track->errors_count > 0                                     => RunState::CompletedWithErrors,
                     $totals['held'] + $totals['failed'] + $totals['warning'] > 0 => RunState::CompletedWithErrors,
                     $this->missesMedia($totals)                                  => RunState::CompletedWithWarnings,
                     default                                                      => RunState::Completed,

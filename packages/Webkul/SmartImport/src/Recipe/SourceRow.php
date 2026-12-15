@@ -5,6 +5,8 @@ namespace Webkul\SmartImport\Recipe;
 final readonly class SourceRow
 {
     /**
+     * Keep named source values with their original row number and reader diagnostics.
+     *
      * @param  int  $number  Row number in the uploaded file
      * @param  array<string, string|null>  $values  Keyed by column name
      * @param  list<array{code: string, column: string|null}>  $problems

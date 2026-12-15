@@ -17,6 +17,9 @@ class ChannelScope
 {
     public const array KINDS = ['locale', 'currency'];
 
+    /**
+     * Resolve channel membership and check whether existing products permit a currency replacement.
+     */
     public function __construct(
         protected ChannelRepository $channels,
         protected LocaleRepository $locales,

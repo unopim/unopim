@@ -10,6 +10,9 @@ use Webkul\SmartImport\Repositories\SmartImportRecipeRepository;
  */
 class RecipeKeeper
 {
+    /**
+     * Find saved mappings by file fingerprint when recording the choices for a run.
+     */
     public function __construct(protected SmartImportRecipeRepository $recipes) {}
 
     /**

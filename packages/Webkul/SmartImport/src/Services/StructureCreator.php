@@ -22,6 +22,9 @@ class StructureCreator
 {
     protected const int CHUNK = 500;
 
+    /**
+     * Use the variant structure writer when the family's existing structures cannot supply the staged axes.
+     */
     public function __construct(
         protected VariantStructureWriter $writer,
         protected VariantStructureRepository $structures,
@@ -60,21 +63,32 @@ class StructureCreator
             return false;
         }
 
+        $fields = $this->variantFields($run, $code, $axes);
+
         try {
-            $this->writer->create($family, [
-                'code'       => $this->code($family->id, $axes),
-                'name'       => implode(' / ', array_map(fn (string $axis): string => (string) ($this->catalog->attributes($code)[$axis]->name ?? $axis), $axes)),
-                'levels'     => 1,
-                'axes'       => ['level_1' => $axes],
-                'placements' => [VariantLevel::Variant->value => $this->variantFields($run, $code, $axes)],
-            ]);
+            return $family->getConnection()->transaction(function () use ($family, $code, $axes, $fields): bool {
+                $family->newQuery()->whereKey($family->id)->lockForUpdate()->firstOrFail(['id']);
+                $this->catalog->forget();
+
+                if ($this->catalog->structure($code, $axes) !== null) {
+                    return false;
+                }
+
+                $this->writer->create($family, [
+                    'code'       => $this->code($family->id, $axes),
+                    'name'       => implode(' / ', array_map(fn (string $axis): string => (string) ($this->catalog->attributes($code)[$axis]->name ?? $axis), $axes)),
+                    'levels'     => 1,
+                    'axes'       => ['level_1' => $axes],
+                    'placements' => [VariantLevel::Variant->value => $fields],
+                ]);
+
+                return true;
+            });
         } catch (ValidationException) {
             return false;
+        } finally {
+            $this->catalog->forget();
         }
-
-        $this->catalog->forget();
-
-        return true;
     }
 
     /**

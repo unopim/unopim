@@ -39,6 +39,9 @@ class Targets
      */
     protected const array MADE_UP = ['url_key'];
 
+    /**
+     * Build mapping choices from the selected family's attributes and the structural product fields.
+     */
     public function __construct(protected Catalog $catalog) {}
 
     /**

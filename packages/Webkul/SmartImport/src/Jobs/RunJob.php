@@ -38,6 +38,9 @@ abstract class RunJob implements ShouldQueue
      */
     public ?int $chain = null;
 
+    /**
+     * Bind a slice to its run and apply the configured worker timeout.
+     */
     public function __construct(public SmartImportRun $run)
     {
         $this->timeout = (int) config('smart_import.limits.job_seconds');
@@ -106,9 +109,16 @@ abstract class RunJob implements ShouldQueue
         }
 
         if ($this->chain === null) {
-            SmartImportRunProxy::query()->whereKey($this->run->id)->increment('chain');
+            $chain = (int) $this->run->chain;
+            $claimed = SmartImportRunProxy::query()->whereKey($this->run->id)
+                ->where('chain', $chain)->where('state', $this->run->state)->increment('chain');
 
-            $this->chain = (int) $this->run->refresh()->chain;
+            if ($claimed !== 1) {
+                return false;
+            }
+
+            $this->chain = $chain + 1;
+            $this->run->refresh();
 
             return true;
         }

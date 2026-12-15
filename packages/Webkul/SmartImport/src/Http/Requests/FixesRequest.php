@@ -15,6 +15,8 @@ class FixesRequest extends FormRequest
     }
 
     /**
+     * Validate review answers and the requested catalog creation options.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array

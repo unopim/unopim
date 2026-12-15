@@ -10,6 +10,9 @@ use Webkul\SmartImport\Services\RunAnalyser;
 
 class AnalyseRun extends RunJob
 {
+    /**
+     * Analyse a requested worksheet or let table detection choose one.
+     */
     public function __construct(SmartImportRun $run, public ?string $sheet = null)
     {
         parent::__construct($run);
@@ -17,7 +20,11 @@ class AnalyseRun extends RunJob
 
     protected function work(): void
     {
-        $this->run->update(['state' => RunState::Analysing, 'error' => null]);
+        if ($this->sheet !== null) {
+            $this->run->rows()->delete();
+        }
+
+        $this->run->update(['state' => RunState::Analysing, 'totals' => null, 'error' => null]);
 
         if (str_ends_with((string) $this->run->file_path, '.zip')) {
             resolve(Archive::class)->unpack($this->run, $this->run->file_path);

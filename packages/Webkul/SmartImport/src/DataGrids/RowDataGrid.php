@@ -49,6 +49,9 @@ class RowDataGrid extends DataGrid
      */
     protected array $optionLabels = [];
 
+    /**
+     * Present the staged rows and their review outcomes for a run.
+     */
     public function __construct(
         protected RunPresenter $presenter,
         protected SmartImportRowRepository $rowRepository,

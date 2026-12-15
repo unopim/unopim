@@ -14,8 +14,10 @@ use Webkul\SmartImport\Catalog\FieldNormaliser;
 use Webkul\SmartImport\Catalog\Gtin;
 use Webkul\SmartImport\Checks\ChangeCheck;
 use Webkul\SmartImport\Checks\CheckContext;
+use Webkul\SmartImport\Checks\UniqueCheck;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Enums\RowStatus;
+use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Exceptions\UnreadableFileException;
 use Webkul\SmartImport\Media\SkuImages;
 use Webkul\SmartImport\Models\SmartImportRow;
@@ -39,6 +41,8 @@ class RunChecker
     protected const string STAGING = 'stage';
 
     protected const string GROUPING = 'group';
+
+    protected const string INDEXING = 'unique';
 
     protected const string CHECKING = 'check';
 
@@ -74,6 +78,9 @@ class RunChecker
      */
     protected const array DERIVED_PROBLEMS = ['group_held', 'parent_held'];
 
+    /**
+     * Stage converted rows and validate them against a shared catalog context.
+     */
     public function __construct(
         protected ReaderFactory $readers,
         protected TableDetector $detector,
@@ -130,6 +137,7 @@ class RunChecker
                     $run->update(['staged_at' => null]);
                 }
 
+                DB::table('smart_import_unique_values')->where('run_id', $run->id)->delete();
                 $run->rows()->delete();
             }
 
@@ -152,15 +160,44 @@ class RunChecker
             }
 
             $this->grouper->group($run, $recipe);
-            $this->structures->ensure($run, $recipe);
+            if ($run->state === RunState::Importing && bouncer()->hasPermission('data_transfer.smart_imports.execute')) {
+                $this->structures->ensure($run, $recipe);
+            }
             $run->update(['staged_at' => now()]);
 
             $after = 0;
 
             if (microtime(true) >= $deadline) {
-                return [self::CHECKING, 0];
+                return [self::INDEXING, 0];
             }
 
+            $phase = self::INDEXING;
+        }
+
+        if ($phase === self::INDEXING) {
+            $unique = resolve(UniqueCheck::class);
+            $reached = null;
+            $this->chunks($run, function (Collection $rows, CheckContext $context) use ($unique, $recipe, $deadline, &$reached): bool {
+                $wanted = $rows->filter(function (SmartImportRow $row) use ($context, $recipe): bool {
+                    $row->is_update = $context->product($row->sku) !== null;
+
+                    return $this->isWanted($row, $recipe);
+                });
+                $unique->index($context, $wanted);
+                if (microtime(true) >= $deadline) {
+                    $reached = (int) $rows->last()->id;
+
+                    return false;
+                }
+
+                return true;
+            }, fn (mixed $query): mixed => $query->where('id', '>', $after));
+
+            if ($reached !== null) {
+                return [self::INDEXING, $reached];
+            }
+
+            $after = 0;
             $phase = self::CHECKING;
         }
 
@@ -238,10 +275,10 @@ class RunChecker
                 continue;
             }
 
-            $buffer[] = $this->toRecord($run, $recipe, $this->normaliser->normalise($recipe, $converted));
+            $buffer[] = $converted;
 
             if (count($buffer) === self::CHUNK) {
-                SmartImportRowProxy::query()->insert($buffer);
+                $this->stageChunk($run, $recipe, $buffer);
 
                 $buffer = [];
 
@@ -252,10 +289,24 @@ class RunChecker
         }
 
         if ($buffer !== []) {
-            SmartImportRowProxy::query()->insert($buffer);
+            $this->stageChunk($run, $recipe, $buffer);
         }
 
         return null;
+    }
+
+    /**
+     * Normalize the chunk against its catalog candidates and store the resulting rows.
+     *
+     * @param  list<ConvertedRow>  $rows
+     */
+    protected function stageChunk(SmartImportRun $run, Recipe $recipe, array $rows): void
+    {
+        $this->normaliser->preload($recipe, $rows);
+        SmartImportRowProxy::query()->insert(array_map(
+            fn (ConvertedRow $row): array => $this->toRecord($run, $recipe, $this->normaliser->normalise($recipe, $row)),
+            $rows,
+        ));
     }
 
     /**

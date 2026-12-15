@@ -9,6 +9,9 @@ class ScopedName
 {
     public const array KINDS = ['locale', 'channel', 'currency'];
 
+    /**
+     * Recognise scope suffixes using the channels, currencies and locales in the catalog.
+     */
     public function __construct(protected Catalog $catalog) {}
 
     /**

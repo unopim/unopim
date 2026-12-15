@@ -19,6 +19,9 @@ class MediaCollector
      */
     protected array $failed = [];
 
+    /**
+     * Resolve references against the run's library and the configured media stores.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected MediaLibrary $library,

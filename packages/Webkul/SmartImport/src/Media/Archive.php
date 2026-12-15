@@ -26,6 +26,9 @@ class Archive
      */
     protected ?array $table = null;
 
+    /**
+     * Store supported pictures extracted alongside the supplier spreadsheet in the run's library.
+     */
     public function __construct(protected MediaLibrary $library) {}
 
     /**

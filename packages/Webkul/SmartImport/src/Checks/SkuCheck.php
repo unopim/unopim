@@ -11,7 +11,7 @@ use Webkul\SmartImport\Models\SmartImportRowProxy;
 class SkuCheck implements RowCheck
 {
     /**
-     * Report problems of a chunk of rows on the context.
+     * Report missing, invalid or repeated SKUs and differences in catalog letter case.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

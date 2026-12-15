@@ -40,6 +40,9 @@ class Publisher
      */
     protected const array PASSES = ['=', '!='];
 
+    /**
+     * Use staged row checks and the line builder to prepare the Data Transfer job.
+     */
     public function __construct(
         protected RunChecker $checker,
         protected LineBuilder $lines,

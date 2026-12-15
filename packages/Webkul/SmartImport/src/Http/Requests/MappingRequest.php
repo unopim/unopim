@@ -69,6 +69,8 @@ class MappingRequest extends FormRequest
     }
 
     /**
+     * Use translated mapping labels in validation errors.
+     *
      * @return array<string, string>
      */
     public function attributes(): array
@@ -85,6 +87,8 @@ class MappingRequest extends FormRequest
     }
 
     /**
+     * Explain a missing form completion marker as a truncated mapping submission.
+     *
      * @return array<string, string>
      */
     public function messages(): array
@@ -93,6 +97,8 @@ class MappingRequest extends FormRequest
     }
 
     /**
+     * Check that the selected scopes and variant axes are compatible with the mapping.
+     *
      * @return list<callable(Validator): void>
      */
     public function after(): array
@@ -127,6 +133,8 @@ class MappingRequest extends FormRequest
     }
 
     /**
+     * Convert validated form selections to the options expected by the definition builder.
+     *
      * @return array<string, mixed>
      */
     public function mapping(): array

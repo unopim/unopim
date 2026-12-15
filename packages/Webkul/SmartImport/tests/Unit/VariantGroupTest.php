@@ -92,7 +92,10 @@ it('gives the family a variant structure for the axes when it has none', functio
     $csv = "sku,name,color,handle\n{$uid}-r,Tee red,Red,{$uid}\n{$uid}-b,Tee blue,Blue,{$uid}\n";
     $targets = ['sku' => 'sku', 'name' => 'name', 'color' => 'color', 'handle' => 'group'];
 
-    smartImportCheckedRun($csv, $targets, ['color']);
+    $run = smartImportCheckedRun($csv, $targets, ['color']);
+    expect(app(Catalog::class)->structure('default', ['color']))->toBeNull();
+    $run->update(['state' => RunState::Importing]);
+    app(RunChecker::class)->check($run);
 
     $structure = app(Catalog::class)->structure('default', ['color']);
 
@@ -101,7 +104,7 @@ it('gives the family a variant structure for the axes when it has none', functio
         ->and($structure->placements->where('level', 'variant')->pluck('attribute.code')->all())->toContain('name')
         ->and($structure->placements->pluck('attribute.code')->all())->not->toContain('color');
 
-    smartImportCheckedRun($csv, $targets, ['color']);
+    app(RunChecker::class)->check($run);
 
     expect(VariantStructure::query()->where('attribute_family_id', $family->id)->where('code', 'like', 'by_color%')->count())->toBe(1);
 });

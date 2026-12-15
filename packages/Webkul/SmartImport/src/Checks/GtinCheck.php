@@ -16,13 +16,16 @@ use Webkul\SmartImport\Models\SmartImportRowProxy;
  */
 class GtinCheck implements RowCheck
 {
+    /**
+     * Use the same barcode rules as staging when comparing codes across products.
+     */
     public function __construct(
         protected Gtin $gtin,
         protected Catalog $catalog,
     ) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Report invalid barcodes and codes shared with another SKU.
      */
     public function check(CheckContext $context, Collection $rows): void
     {
@@ -33,6 +36,18 @@ class GtinCheck implements RowCheck
             ->havingRaw('count(distinct sku) > 1')
             ->pluck('gtin')
             ->flip();
+
+        $values = [];
+
+        foreach ($rows as $row) {
+            foreach ($row->fields as $field) {
+                if ($this->gtin->isGtinAttribute($field['to']) && $field['locale'] === null && $field['channel'] === null && $this->gtin->isValid($field['value'])) {
+                    $values[$field['to']][] = (string) $field['value'];
+                }
+            }
+        }
+
+        $owners = $this->catalog->ownersFor($values);
 
         foreach ($rows as $row) {
             foreach ($row->fields as $field) {
@@ -53,7 +68,7 @@ class GtinCheck implements RowCheck
                 }
 
                 $owner = $field['locale'] === null && $field['channel'] === null
-                    ? $this->catalog->owner($field['to'], (string) $field['value'])
+                    ? ($owners[$field['to']][$field['value']] ?? null)
                     : null;
 
                 if ($owner !== null && $owner !== $row->sku) {

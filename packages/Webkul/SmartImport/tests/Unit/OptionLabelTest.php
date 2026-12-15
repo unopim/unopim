@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
@@ -69,3 +71,17 @@ it('tells a single choice holding several known options from an unknown option',
     'one of them unknown'     => ['Red, Purple', 'unknown_option'],
     'a single unknown option' => ['Purple', 'unknown_option'],
 ]);
+
+it('binds option and category candidates to the names in the batch', function (): void {
+    $tone = Attribute::factory()->create(['type' => 'select']);
+    AttributeOption::query()->create(['attribute_id' => $tone->id, 'code' => 'purple', 'en_US' => ['label' => 'Deep Purple']]);
+    $queries = [];
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
+        $queries[] = $query->bindings;
+    });
+    $catalog = app(Catalog::class);
+    expect($catalog->optionCode($tone, 'Deep Purple'))->toBe('purple');
+    $catalog->categoryCode('Root > Test leaf');
+
+    expect(collect($queries)->flatten()->all())->toContain('deep purple', 'test leaf');
+});

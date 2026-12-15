@@ -16,6 +16,9 @@ class SkuImages
 {
     protected const int CHUNK = 500;
 
+    /**
+     * Match the run's stored images to staged products and their media attributes.
+     */
     public function __construct(
         protected Catalog $catalog,
         protected MediaLibrary $library,

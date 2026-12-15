@@ -60,6 +60,9 @@ class AttributeCreator
      */
     protected bool $isPreview = false;
 
+    /**
+     * Match columns and uploaded media against existing attributes before extending a family.
+     */
     public function __construct(
         protected AttributeRepository $attributes,
         protected AttributeFamilyRepository $families,

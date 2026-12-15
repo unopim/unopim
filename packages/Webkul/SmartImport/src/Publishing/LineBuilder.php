@@ -21,9 +21,14 @@ class LineBuilder
 {
     protected const array DESCRIPTIVE = ['group', 'children'];
 
+    /**
+     * Use the catalog to determine which fields each product and variant can receive.
+     */
     public function __construct(protected Catalog $catalog) {}
 
     /**
+     * Build one importer line per applicable channel and locale.
+     *
      * @return list<array<string, string>>
      */
     public function build(CheckContext $context, SmartImportRow $row): array

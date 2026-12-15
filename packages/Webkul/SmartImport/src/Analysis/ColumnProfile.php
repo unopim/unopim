@@ -5,6 +5,8 @@ namespace Webkul\SmartImport\Analysis;
 final readonly class ColumnProfile
 {
     /**
+     * Keep the sampled values and inferred formats used to propose a column mapping.
+     *
      * @param  int  $distinct  Distinct values, counted up to the tracking limit
      * @param  list<string>  $samples
      * @param  int  $numbers  Filled cells the file stored as numbers

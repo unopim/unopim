@@ -27,6 +27,8 @@ class MediaLibrary
     protected array $index = [];
 
     /**
+     * Read the saved list of media files associated with this run.
+     *
      * @return list<array{name: string, path: string, row: int|null}>
      */
     public function files(SmartImportRun $run): array

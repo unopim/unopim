@@ -113,7 +113,7 @@ class Importer extends AbstractImporter
     protected const ASSOCIATED_SKUS_CHUNK = 1000;
 
     /**
-     * Linked SKUs read from one cell before a batch is saved; a cell naming more is not a list of products.
+     * @deprecated Linked SKU lists are processed in lookup chunks without truncating the cell.
      */
     protected const ASSOCIATED_SKUS_PER_CELL = 1000;
 
@@ -2959,10 +2959,7 @@ class Importer extends AbstractImporter
                 if ($value === '') {
                     continue;
                 }
-                if ($value === '0') {
-                    continue;
-                }
-                if ($value == $rowData['sku']) {
+                if ($value === (string) $rowData['sku']) {
                     continue;
                 }
 
@@ -2974,7 +2971,7 @@ class Importer extends AbstractImporter
              */
             $associationProducts = array_filter($filteredAssociation, $this->skuStorage->has(...));
 
-            if ($associationProducts === []) {
+            if ($associationProducts === [] || count($associationProducts) !== count($filteredAssociation)) {
                 continue;
             }
 
@@ -3133,9 +3130,7 @@ class Importer extends AbstractImporter
 
         foreach ($rows as $row) {
             foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
-                $cell = array_slice(explode(',', (string) ($row[$section] ?? ''), self::ASSOCIATED_SKUS_PER_CELL + 1), 0, self::ASSOCIATED_SKUS_PER_CELL);
-
-                foreach ($cell as $sku) {
+                foreach (explode(',', (string) ($row[$section] ?? '')) as $sku) {
                     if (($sku = trim($sku)) !== '') {
                         $skus[$sku] = true;
                     }
@@ -3150,6 +3145,76 @@ class Importer extends AbstractImporter
         }
 
         $this->loadUnloadedSKUs(array_map(strval(...), array_keys($skus)));
+    }
+
+    /**
+     * Schedule link resolution after every product batch has finished.
+     */
+    protected function shouldLinkBatch(JobTrackBatchContract $batch): bool
+    {
+        return parent::shouldLinkBatch($batch) || ($this->import->action !== Import::ACTION_DELETE
+            && array_any($batch->data, fn (array $row): bool => array_any(AbstractType::ASSOCIATION_SECTIONS, fn (string $section): bool => filled($row[$section] ?? null))));
+    }
+
+    /**
+     * Resolve forward references and report missing targets without partially replacing a link set.
+     */
+    public function linkBatch(JobTrackBatchContract $batch): void
+    {
+        $this->loadAssociatedSkus($batch->data);
+        $errors = [];
+
+        foreach ($batch->data as $row) {
+            $sections = [];
+            foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
+                $wanted = array_values(array_unique(array_filter(array_map(trim(...), explode(',', (string) ($row[$section] ?? ''))),
+                    fn (string $sku): bool => $sku !== '' && $sku !== (string) $row['sku'])));
+                if ($wanted === []) {
+                    continue;
+                }
+
+                $missing = array_find($wanted, fn (string $sku): bool => ! $this->skuStorage->has($sku));
+                if ($missing !== null) {
+                    $errors[] = $row['sku'].': '.sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.related-sku-not-found'), $missing);
+                } else {
+                    $sections[$section] = $wanted;
+                }
+            }
+
+            if ($sections !== []) {
+                $this->writeAssociationSections((string) $row['sku'], $sections);
+            }
+        }
+
+        if ($errors !== []) {
+            DB::transaction(function () use ($batch, $errors): void {
+                $track = $batch->jobTrack()->lockForUpdate()->firstOrFail();
+                $previous = $track->errors ?? [];
+                $new = array_values(array_diff(array_unique($errors), $previous));
+                $track->update(['errors' => [...$previous, ...$new], 'errors_count' => $track->errors_count + count($new)]);
+            });
+        }
+    }
+
+    /**
+     * Update the product JSON and its mirrored links together without overwriting unrelated values.
+     *
+     * @param  array<string, list<string>>  $sections
+     */
+    protected function writeAssociationSections(string $sku, array $sections): void
+    {
+        DB::transaction(function () use ($sku, $sections): void {
+            $product = $this->productRepository->getModel()->newQuery()->where('sku', $sku)->lockForUpdate()->firstOrFail();
+            $values = $product->values ?? [];
+            $links = resolve(ProductAssociationRepository::class);
+            foreach ($sections as $section => $targets) {
+                $values[AbstractType::ASSOCIATION_VALUES_KEY][$section] = $targets;
+                $links->syncFromSkuList($product->id, $section, $targets);
+            }
+            if ($product->values !== $values) {
+                $product->newQuery()->whereKey($product->id)->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
+            }
+        });
     }
 
     /**

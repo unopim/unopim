@@ -21,10 +21,13 @@ class AssociationCheck implements RowCheck
 
     protected const int LOOKUP = 1000;
 
+    /**
+     * Use the catalog to resolve target SKUs that are absent from the upload.
+     */
     public function __construct(protected Catalog $catalog) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Check association targets against staged and existing products.
      */
     public function check(CheckContext $context, Collection $rows): void
     {
@@ -51,7 +54,7 @@ class AssociationCheck implements RowCheck
         $known = array_fill_keys($this->catalog->skus($wanted->all()), true);
         $inFile = [];
 
-        foreach ($wanted->chunk(self::LOOKUP) as $skus) {
+        foreach ($wanted->chunk(max(1, min(self::LOOKUP, (int) config('smart_import.limits.related_skus', self::LOOKUP)))) as $skus) {
             $inFile += SmartImportRowProxy::query()->where('run_id', $context->run->id)->whereIn('sku', $skus)->pluck('sku')->flip()->all();
         }
 
@@ -73,11 +76,10 @@ class AssociationCheck implements RowCheck
      */
     protected function related(SmartImportRow $row): array
     {
-        $most = (int) config('smart_import.limits.related_skus');
         $related = [];
 
         foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
-            $skus = array_map(trim(...), array_slice(explode(',', (string) $row->value($section), $most + 1), 0, $most));
+            $skus = array_map(trim(...), explode(',', (string) $row->value($section)));
 
             $related[$section] = array_values(array_filter($skus, fn (string $sku): bool => $sku !== ''));
         }

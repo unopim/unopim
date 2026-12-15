@@ -8,10 +8,13 @@ use Webkul\SmartImport\Contracts\RowCheck;
 
 class PriceCheck implements RowCheck
 {
+    /**
+     * Use family metadata to identify price attributes independently of their codes.
+     */
     public function __construct(protected Catalog $catalog) {}
 
     /**
-     * Report problems of a chunk of rows on the context.
+     * Warn on nonpositive prices and selling prices below cost in the same currency.
      */
     public function check(CheckContext $context, Collection $rows): void
     {

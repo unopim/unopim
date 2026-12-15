@@ -197,6 +197,8 @@ return [
         'stream_cells'       => 50000000,
         'record_kilobytes'   => 1024,
         'xml_tags'           => 500000,
+        'feed_attempts'      => 3,
+        'feed_retry_minutes' => 5,
         'keep_days'          => 14,
         'slow_minutes'       => 10,
     ],

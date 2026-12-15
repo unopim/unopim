@@ -17,6 +17,9 @@ class ScopeDetector
      */
     protected const float SCRIPT_SHARE = 0.3;
 
+    /**
+     * Limit currency and locale suggestions to values available in the installation.
+     */
     public function __construct(
         protected CurrencyRepository $currencies,
         protected LocaleRepository $locales,

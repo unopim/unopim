@@ -400,7 +400,7 @@ class Dashboard
 
         Event::dispatch('admin.dashboard.data_transfer.query.after', $query);
 
-        $recentJobs = $query
+        $recentJobs = (clone $query)
             ->orderByDesc('job_track.created_at')
             ->limit(10)
             ->get()
@@ -415,9 +415,9 @@ class Dashboard
                 return $job;
             });
 
-        $jobSummary = DB::table('job_track')
-            ->select('state', DB::raw('COUNT(*) as count'))
-            ->groupBy('state')
+        $jobSummary = $query->reorder()
+            ->select('job_track.state', DB::raw('COUNT(*) as count'))
+            ->groupBy('job_track.state')
             ->pluck('count', 'state')
             ->toArray();
 
