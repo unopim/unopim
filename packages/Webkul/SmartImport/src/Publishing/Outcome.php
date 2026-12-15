@@ -39,7 +39,7 @@ class Outcome
             $attempt = $run->newQuery()->whereKey($run->id)
                 ->where('state', RunState::Importing)
                 ->where('job_track_id', $track->id)
-                ->where('chain', $run->chain)
+                ->where('chain', (int) $run->chain)
                 ->lockForUpdate()->first(['id']);
 
             if ($attempt === null) {

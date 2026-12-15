@@ -12,7 +12,7 @@ use Webkul\SmartImport\Recipe\RecipeFactory;
 it('warns about a barcode two rows share unless the attribute is unique', function (bool $unique, string $level): void {
     $catalog = $this->mock(Catalog::class);
     $catalog->shouldReceive('attributes')->andReturn(['ean' => (object) ['is_unique' => $unique ? 1 : 0]]);
-    $catalog->shouldReceive('owner')->andReturnNull();
+    $catalog->shouldReceive('ownersFor')->once()->with(['ean' => ['6411501111166', '6411501111166']])->andReturn([]);
 
     $run = SmartImportRun::query()->create(['file_name' => 'supplier.xlsx', 'state' => RunState::Checking]);
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'EAN', 'to' => 'ean']], 'defaults' => ['family' => 'default']]);
@@ -42,7 +42,8 @@ it('warns about a barcode two rows share unless the attribute is unique', functi
 it('reports a barcode another product holds, looking up only values every channel and locale share', function (): void {
     $catalog = $this->mock(Catalog::class);
     $catalog->shouldReceive('attributes')->andReturn(['ean' => (object) ['is_unique' => 0]]);
-    $catalog->shouldReceive('owner')->once()->with('ean', '6411501111166')->andReturn('OWNER-1');
+    $catalog->shouldReceive('ownersFor')->once()->with(['ean' => ['6411501111166']])
+        ->andReturn(['ean' => ['6411501111166' => 'OWNER-1']]);
 
     $run = SmartImportRun::query()->create(['file_name' => 'supplier.xlsx', 'state' => RunState::Checking]);
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'EAN', 'to' => 'ean']], 'defaults' => ['family' => 'default']]);

@@ -3166,6 +3166,7 @@ class Importer extends AbstractImporter
 
         foreach ($batch->data as $row) {
             $sections = [];
+            $incomplete = [];
             foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
                 $wanted = array_values(array_unique(array_filter(array_map(trim(...), explode(',', (string) ($row[$section] ?? ''))),
                     fn (string $sku): bool => $sku !== '' && $sku !== (string) $row['sku'])));
@@ -3176,13 +3177,16 @@ class Importer extends AbstractImporter
                 $missing = array_find($wanted, fn (string $sku): bool => ! $this->skuStorage->has($sku));
                 if ($missing !== null) {
                     $errors[] = $row['sku'].': '.sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.related-sku-not-found'), $missing);
-                } else {
+                    $incomplete[$section] = true;
+                    $wanted = array_values(array_filter($wanted, $this->skuStorage->has(...)));
+                }
+                if ($wanted !== []) {
                     $sections[$section] = $wanted;
                 }
             }
 
             if ($sections !== []) {
-                $this->writeAssociationSections((string) $row['sku'], $sections);
+                $this->writeAssociationSections((string) $row['sku'], $sections, $incomplete);
             }
         }
 
@@ -3200,14 +3204,19 @@ class Importer extends AbstractImporter
      * Update the product JSON and its mirrored links together without overwriting unrelated values.
      *
      * @param  array<string, list<string>>  $sections
+     * @param  array<string, true>  $incomplete
      */
-    protected function writeAssociationSections(string $sku, array $sections): void
+    protected function writeAssociationSections(string $sku, array $sections, array $incomplete = []): void
     {
-        DB::transaction(function () use ($sku, $sections): void {
+        DB::transaction(function () use ($sku, $sections, $incomplete): void {
             $product = $this->productRepository->getModel()->newQuery()->where('sku', $sku)->lockForUpdate()->firstOrFail();
             $values = $product->values ?? [];
             $links = resolve(ProductAssociationRepository::class);
             foreach ($sections as $section => $targets) {
+                if (isset($incomplete[$section]) && ! empty($values[AbstractType::ASSOCIATION_VALUES_KEY][$section])) {
+                    continue;
+                }
+
                 $values[AbstractType::ASSOCIATION_VALUES_KEY][$section] = $targets;
                 $links->syncFromSkuList($product->id, $section, $targets);
             }
