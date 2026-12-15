@@ -33,7 +33,7 @@ const fieldGroup = (page, code) => page
 
 const renderedText = (page, code) => fieldGroup(page, code).locator('.whitespace-pre-wrap');
 
-const renderedHtml = (page, code) => fieldGroup(page, code).locator('.rich-content-preview');
+const renderedEditorBody = (page, code) => page.frameLocator(`#${code}_ifr`).locator('body');
 
 const tributeMenu = (page) => page.locator('.tribute-container:visible');
 
@@ -411,7 +411,7 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
 
     await showRendered(adminPage, RICH);
 
-    await expect(renderedHtml(adminPage, RICH).locator('strong')).toHaveText(shared.name.toUpperCase());
+    await expect(renderedEditorBody(adminPage, RICH).locator('strong')).toHaveText(shared.name.toUpperCase());
 
     await showTemplate(adminPage, RICH);
 
@@ -420,8 +420,8 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
 
     await showRendered(adminPage, RICH);
 
-    await expect(renderedHtml(adminPage, RICH)).toContainText('<img src=x');
-    await expect(renderedHtml(adminPage, RICH).locator('img')).toHaveCount(0);
+    await expect(renderedEditorBody(adminPage, RICH)).toContainText('<img src=x');
+    await expect(renderedEditorBody(adminPage, RICH).locator('img')).toHaveCount(0);
 
     expect(await adminPage.evaluate(() => window.__templateXss)).toBeUndefined();
     expect(errors).toEqual([]);
