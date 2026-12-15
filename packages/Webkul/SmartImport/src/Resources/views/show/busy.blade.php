@@ -45,6 +45,7 @@
                     text: this.label,
                     isSlow: false,
                     timer: null,
+                    active: true,
                 };
             },
 
@@ -53,6 +54,7 @@
             },
 
             beforeUnmount() {
+                this.active = false;
                 clearTimeout(this.timer);
             },
 
@@ -60,8 +62,12 @@
                 load() {
                     this.$axios.get("{{ route('admin.smart_imports.status', $run->id) }}")
                         .then(({ data }) => {
+                            if (! this.active) {
+                                return;
+                            }
+
                             if (! data.busy) {
-                                window.location.href = "{{ route('admin.smart_imports.show', $run->id) }}";
+                                this.$navigate("{{ route('admin.smart_imports.show', $run->id) }}");
 
                                 return;
                             }
@@ -70,7 +76,11 @@
                             this.isSlow = data.slow;
                             this.timer = setTimeout(this.load, 2000);
                         })
-                        .catch(() => this.timer = setTimeout(this.load, 5000));
+                        .catch(() => {
+                            if (this.active) {
+                                this.timer = setTimeout(this.load, 5000);
+                            }
+                        });
                 },
             },
         });

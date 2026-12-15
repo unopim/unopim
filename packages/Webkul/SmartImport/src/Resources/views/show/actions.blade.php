@@ -16,14 +16,26 @@
                 data() {
                     return {
                         isSending: false,
+                        headerObserver: null,
                     };
                 },
 
                 mounted() {
                     this.$emitter.on('smart-import:import', this.confirm);
+
+                    this.headerObserver = new MutationObserver(() => {
+                        const headerSave = document.querySelector('.js-sticky-header button[type="submit"][form="smart-import-form"]');
+
+                        if (headerSave) {
+                            headerSave.style.display = document.body.classList.contains('unsaved-bar-open') ? 'none' : '';
+                        }
+                    });
+
+                    this.headerObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
                 },
 
                 beforeUnmount() {
+                    this.headerObserver.disconnect();
                     this.$emitter.off('smart-import:import', this.confirm);
                 },
 
@@ -31,7 +43,7 @@
                     confirm() {
                         this.$emitter.emit('open-confirm-modal', {
                             ...@json($import),
-                            agree: () => this.send("{{ route('admin.smart_imports.import', $run->id) }}", {}, () => window.location.reload()),
+                            agree: () => this.send("{{ route('admin.smart_imports.import', $run->id) }}", {}, () => this.$navigate(window.location.href)),
                         });
                     },
 

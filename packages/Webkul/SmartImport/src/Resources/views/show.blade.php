@@ -124,16 +124,4 @@
     </div>
 
     @include('smart-import::show.actions')
-
-    @pushOnce('scripts')
-        <script type="module">
-            new MutationObserver(() => {
-                const headerSave = document.querySelector('.js-sticky-header button[type="submit"][form="smart-import-form"]');
-
-                if (headerSave) {
-                    headerSave.style.display = document.body.classList.contains('unsaved-bar-open') ? 'none' : '';
-                }
-            }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-        </script>
-    @endPushOnce
 </x-admin::layouts>

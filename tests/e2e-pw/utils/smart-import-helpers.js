@@ -7,20 +7,17 @@ const SMART_IMPORT_LIST = '/admin/data-transfer/smart-imports';
  */
 async function uploadSmartImport(page, file) {
   await page.goto(SMART_IMPORT_LIST);
+  const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await page.getByRole('button', { name: 'Upload file' }).click();
   await page.locator('input[type="file"]').setInputFiles(file);
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
   await page.waitForURL(/\/admin\/data-transfer\/smart-imports\/\d+/, { timeout: 30000 });
+
+  return timeOrigin;
 }
 
-/**
- * Reload the run page until the text shows; runs are read and checked by the queue.
- */
 async function waitForSmartImportText(page, text, timeout = 90000) {
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout, intervals: [1000, 2000, 3000] });
+  await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout });
 }
 
 module.exports = {

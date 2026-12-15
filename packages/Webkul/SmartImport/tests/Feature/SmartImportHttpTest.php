@@ -87,6 +87,10 @@ it('stores an upload privately under a generated name and reads it in the backgr
         ->and($run->state)->toBe(RunState::Uploaded)
         ->and($run->file_path)->toMatch('#^smart-imports/[0-9a-f-]{36}\.csv$#');
 
+    $this->get(route('admin.smart_imports.show', $run->id))
+        ->assertOk()
+        ->assertSee('this.$navigate("'.route('admin.smart_imports.show', $run->id).'")', false);
+
     Storage::disk('private')->assertExists($run->file_path);
     Bus::assertDispatched(AnalyseRun::class);
 });

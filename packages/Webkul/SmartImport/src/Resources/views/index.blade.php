@@ -94,7 +94,7 @@
                         this.isUploading = true;
 
                         this.$axios.post("{{ route('admin.smart_imports.store') }}", new FormData(this.$refs.uploadForm))
-                            .then((response) => window.location.href = response.data.redirect_url)
+                            .then((response) => this.$navigate(response.data.redirect_url))
                             .catch((error) => {
                                 this.isUploading = false;
 

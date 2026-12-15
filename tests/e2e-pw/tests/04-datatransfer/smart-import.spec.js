@@ -20,17 +20,20 @@ test.describe('Smart Import', () => {
   test('imports a product file from upload to catalog, then reuses its mapping', async ({ adminPage }) => {
     const uid = generateUid();
 
-    await uploadSmartImport(adminPage, productFile(uid));
+    const timeOrigin = await uploadSmartImport(adminPage, productFile(uid));
     await waitForSmartImportText(adminPage, 'Match your columns');
+    expect(await adminPage.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
 
     await expect(adminPage.getByText('Pack Size').first()).toBeVisible();
     await adminPage.getByRole('button', { name: 'Check products', exact: true }).click();
 
     await waitForSmartImportText(adminPage, 'Import 2 products');
+    expect(await adminPage.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
     await adminPage.getByRole('button', { name: 'Import 2 products' }).click();
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
 
     await waitForSmartImportText(adminPage, 'Completed', 180000);
+    expect(await adminPage.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
 
     await adminPage.goto('/admin/catalog/products');
     await adminPage.getByRole('textbox', { name: 'Search', exact: true }).fill(`SI-${uid}`);

@@ -284,7 +284,7 @@
                             .then(({ data }) => {
                                 this.$emitter.emit('add-flash', { type: 'success', message: data.message });
 
-                                window.location.href = data.redirect_url;
+                                this.$navigate(data.redirect_url);
                             })
                             .catch(({ response }) => {
                                 this.$emitter.emit('add-flash', { type: 'error', message: response?.data?.message ?? response?.data?.description });
