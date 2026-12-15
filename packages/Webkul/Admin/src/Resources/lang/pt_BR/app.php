@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de modelos',
-                    'title'    => 'Modelos dinâmicos',
-                    'info'     => 'Digite @ para inserir outro atributo deste produto. As variáveis são substituídas pelos valores do produto na exportação.',
-                    'example'  => 'Exemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Preço em uma única moeda',
-
-                    'preview'  => [
-                        'button'       => 'Pré-visualizar modelo',
-                        'title'        => 'Pré-visualização do modelo',
-                        'refresh'      => 'Atualizar',
-                        'empty'        => 'O modelo gera um valor vazio.',
-                        'failed'       => 'Não foi possível carregar a pré-visualização. Tente novamente.',
-                        'saved-values' => 'Usa os valores não salvos das seções carregadas nesta página. Os demais valores vêm do último salvamento.',
+                    'preview' => [
+                        'show-template' => 'Mostrar modelo',
+                        'show-rendered' => 'Mostrar valor gerado',
+                        'empty'         => 'O modelo gera um valor vazio.',
+                        'failed'        => 'Não foi possível carregar a pré-visualização. Tente novamente.',
                     ],
                 ],
 
@@ -701,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Usável na grade',
                 'is-filterable'          => 'É filtrável',
                 'ai-translate'           => 'Tradução IA',
-                'enable-templates'       => 'Habilitar modelos',
+                'dynamic-references'     => 'Permitir referências dinâmicas a atributos',
+                'references-hint'        => 'Permite inserir referências dinâmicas a outros atributos do produto usando @ no modelo. Os valores referenciados são atualizados automaticamente quando os valores do atributo de origem mudam.',
                 'templates-unsupported'  => 'Os modelos só podem ser habilitados em atributos de texto e área de texto que não tenham validação de entrada e não sejam únicos.',
                 'invalid-swatch-type'    => 'O :attribute não é permitido para o tipo de atributo :type com o tipo de amostra :swatch_type.',
                 'single-object-only'     => 'Cada requisição de criação deve enviar um único objeto de atributo.',
@@ -791,6 +783,7 @@ return [
             'user-define-error' => 'Não é possível excluir atributo do sistema',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
             'not-found'         => 'Atributo com o código ":code" não encontrado',
+            'record-not-found'  => 'Atributo não encontrado. Ele pode ter sido excluído, recarregue a página.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opção de atributo excluída com sucesso',
@@ -838,6 +831,7 @@ return [
             'user-define-error'     => 'Você não pode excluir grupos de atributos do sistema',
             'attribute-group-error' => 'Grupo está sendo usado nas famílias.',
             'not-found'             => 'Grupo de atributos com código ":code" não encontrado',
+            'record-not-found'      => 'Grupo de atributos não encontrado. Ele pode ter sido excluído, recarregue a página.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +960,13 @@ return [
                     'disabled'            => 'Desativado',
                     'update-status'       => 'Atualizar Status',
                     'mass-update-success' => 'Atualizado com sucesso',
+                    'mass-update-failed'  => 'Não foi possível atualizar os campos de categoria selecionados.',
                     'status'              => 'Status',
                     'position'            => 'Posição',
                     'delete-failed'       => 'Este campo de categoria não pode ser excluído.',
                     'mass-delete-failed'  => 'Os campos de categoria selecionados não podem ser excluídos.',
+                    'mass-delete-partial' => 'Os campos de categoria selecionados foram excluídos. Ignorados: :count (protegidos ou já excluídos).',
+                    'mass-update-partial' => 'Os campos de categoria selecionados foram atualizados. Ignorados: :count (já excluídos).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1100,7 @@ return [
             'update-success'    => 'Campo de categoria atualizado com sucesso',
             'user-define-error' => 'Não é possível excluir o campo de categoria do sistema',
             'not-found'         => 'Campo de categoria com o código ":code" não encontrado',
+            'record-not-found'  => 'Campo de categoria não encontrado. Ele pode ter sido excluído, recarregue a página.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1354,8 @@ return [
             'update-success'                  => 'Família atualizada com sucesso.',
             'user-define-error'               => 'Você não pode excluir uma família de atributos do sistema.',
             'not-found'                       => 'Família de atributos com o código ":code" não encontrada.',
+            'record-not-found'                => 'Família de atributos não encontrada. Ela pode ter sido excluída, recarregue a página.',
+            'variant-structure-not-found'     => 'Estrutura de variantes não encontrada. Ela pode ter sido excluída, recarregue a página.',
             'can-not-update-variant-options'  => 'Não é possível atualizar as opções de configuração, pois esta família já possui variantes de produtos.',
             'variant-axis-attribute-required' => 'O atributo ":attributes" não pode ser removido porque é usado como eixo de variação nesta família.',
         ],
@@ -2750,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Você deve selecionar uma ação em massa.',
                 'link-copied'                      => 'Link copiado para a área de transferência.',
                 'copy-failed'                      => 'Falha ao copiar. Por favor, copie o link manualmente.',
+                'action-failed'                    => 'Não foi possível concluir a ação. Tente novamente.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',
@@ -3271,7 +3272,7 @@ return [
         'disable'           => 'Desativado',
         'no-match-found'    => 'Nenhum resultado encontrado!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'O arquivo enviado excede o tamanho máximo permitido de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

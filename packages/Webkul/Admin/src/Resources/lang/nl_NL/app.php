@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hulp bij sjablonen',
-                    'title'    => 'Dynamische sjablonen',
-                    'info'     => 'Typ @ om een ander attribuut van dit product in te voegen. Variabelen worden bij export vervangen door de productwaarden.',
-                    'example'  => 'Voorbeeld',
-                    'filters'  => 'Filters',
-                    'currency' => 'Prijs in één valuta',
-
-                    'preview'  => [
-                        'button'       => 'Sjabloon bekijken',
-                        'title'        => 'Sjabloonvoorbeeld',
-                        'refresh'      => 'Vernieuwen',
-                        'empty'        => 'Het sjabloon levert een lege waarde op.',
-                        'failed'       => 'Het voorbeeld kon niet worden geladen. Probeer het opnieuw.',
-                        'saved-values' => 'Gebruikt de niet-opgeslagen waarden van de secties die op deze pagina zijn geladen. Andere waarden komen uit de laatste opslag.',
+                    'preview' => [
+                        'show-template' => 'Sjabloon tonen',
+                        'show-rendered' => 'Gegenereerde waarde tonen',
+                        'empty'         => 'Het sjabloon levert een lege waarde op.',
+                        'failed'        => 'Het voorbeeld kon niet worden geladen. Probeer het opnieuw.',
                     ],
                 ],
 
@@ -701,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Bruikbaar in het raster',
                 'is-filterable'          => 'Filterbaar',
                 'ai-translate'           => 'AI-vertaling',
-                'enable-templates'       => 'Sjablonen inschakelen',
+                'dynamic-references'     => 'Dynamische attribuutverwijzingen toestaan',
+                'references-hint'        => 'Hiermee voegt u met @ in het sjabloon dynamische verwijzingen naar andere productattributen in. Verwezen waarden worden automatisch bijgewerkt wanneer de waarden van het bronattribuut veranderen.',
                 'templates-unsupported'  => 'Sjablonen kunnen alleen worden ingeschakeld voor tekst- en textarea-attributen die geen invoervalidatie hebben en niet uniek zijn.',
                 'invalid-swatch-type'    => 'De :attribute is niet toegestaan voor attribuuttype :type met staaltype :swatch_type.',
                 'single-object-only'     => 'Per aanvraag mag slechts één attribuutobject worden aangemaakt.',
@@ -791,6 +783,7 @@ return [
             'user-define-error' => 'Kan het systeemattribuut niet verwijderen.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
             'not-found'         => 'Attribuut met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Attribuut niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribuutoptie succesvol verwijderd',
@@ -838,6 +831,7 @@ return [
             'user-define-error'     => 'Kan de systeemattribuutgroep niet verwijderen.',
             'attribute-group-error' => 'Deze attribuutgroep wordt gebruikt in attribuutsets.',
             'not-found'             => 'Attribuutgroep met code ":code" kon niet worden gevonden.',
+            'record-not-found'      => 'Attribuutgroep niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +960,13 @@ return [
                     'disabled'            => 'Uitgeschakeld',
                     'update-status'       => 'Status bijwerken',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
+                    'mass-update-failed'  => 'De geselecteerde categorievelden konden niet worden bijgewerkt.',
                     'status'              => 'Status',
                     'position'            => 'Positie',
                     'delete-failed'       => 'Dit categorieveld kan niet worden verwijderd.',
                     'mass-delete-failed'  => 'Geselecteerde categorievelden kunnen niet worden verwijderd.',
+                    'mass-delete-partial' => 'De geselecteerde categorievelden zijn verwijderd. Overgeslagen: :count (beveiligd of al verwijderd).',
+                    'mass-update-partial' => 'De geselecteerde categorievelden zijn bijgewerkt. Overgeslagen: :count (al verwijderd).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1100,7 @@ return [
             'update-success'    => 'Categorieveld succesvol bijgewerkt.',
             'user-define-error' => 'Kan het systeemcategorieveld niet verwijderen.',
             'not-found'         => 'Categorieveld met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Categorieveld niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1354,8 @@ return [
             'update-success'                  => 'Attribuutset succesvol bijgewerkt.',
             'user-define-error'               => 'Kan de systeemattribuutset niet verwijderen.',
             'not-found'                       => 'Attribuutset met code ":code" kon niet worden gevonden.',
+            'record-not-found'                => 'Attribuutfamilie niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
+            'variant-structure-not-found'     => 'Variantstructuur niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
             'can-not-update-variant-options'  => 'Kan configureerbare opties niet bijwerken, omdat deze attribuutset al variantproducten heeft.',
             'variant-axis-attribute-required' => 'Het attribuut ":attributes" kan niet worden verwijderd omdat het als variantas in deze familie wordt gebruikt.',
         ],
@@ -2750,6 +2750,7 @@ return [
                 'must-select-a-mass-action'        => 'Je moet een bulkactie selecteren.',
                 'link-copied'                      => 'Link gekopieerd naar het klembord.',
                 'copy-failed'                      => 'Kopiëren mislukt. Kopieer de link handmatig.',
+                'action-failed'                    => 'De actie kon niet worden voltooid. Probeer het opnieuw.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanaal',

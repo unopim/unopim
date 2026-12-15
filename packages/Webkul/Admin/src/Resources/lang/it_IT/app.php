@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Guida ai modelli',
-                    'title'    => 'Modelli dinamici',
-                    'info'     => 'Digita @ per inserire un altro attributo di questo prodotto. Le variabili vengono sostituite con i valori del prodotto durante l\'esportazione.',
-                    'example'  => 'Esempio',
-                    'filters'  => 'Filtri',
-                    'currency' => 'Prezzo in una sola valuta',
-
-                    'preview'  => [
-                        'button'       => 'Anteprima modello',
-                        'title'        => 'Anteprima del modello',
-                        'refresh'      => 'Aggiorna',
-                        'empty'        => 'Il modello genera un valore vuoto.',
-                        'failed'       => 'Impossibile caricare l\'anteprima. Riprova.',
-                        'saved-values' => 'Usa i valori non salvati delle sezioni caricate in questa pagina. Gli altri valori provengono dall\'ultimo salvataggio.',
+                    'preview' => [
+                        'show-template' => 'Mostra modello',
+                        'show-rendered' => 'Mostra valore generato',
+                        'empty'         => 'Il modello genera un valore vuoto.',
+                        'failed'        => 'Impossibile caricare l\'anteprima. Riprova.',
                     ],
                 ],
 
@@ -700,7 +691,8 @@ return [
                 'usable-in-grid'         => 'Usabile nella griglia',
                 'is-filterable'          => 'È filtrabile',
                 'ai-translate'           => 'Traduzione IA',
-                'enable-templates'       => 'Abilita modelli',
+                'dynamic-references'     => 'Consenti riferimenti dinamici agli attributi',
+                'references-hint'        => 'Consente di inserire riferimenti dinamici ad altri attributi del prodotto usando @ nel modello. I valori referenziati si aggiornano automaticamente quando cambiano i valori dell\'attributo di origine.',
                 'templates-unsupported'  => 'I modelli possono essere abilitati solo sugli attributi di tipo testo e area di testo che non hanno una validazione dell\'input e non sono unici.',
                 'invalid-swatch-type'    => 'L\'attributo :attribute non è consentito per il tipo di attributo :type con il tipo di campione :swatch_type.',
                 'single-object-only'     => 'Ogni richiesta di creazione deve inviare un solo oggetto attributo.',
@@ -790,6 +782,7 @@ return [
             'user-define-error' => 'Non è possibile eliminare un attributo di sistema',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
             'not-found'         => 'Attributo con codice ":code" non trovato',
+            'record-not-found'  => 'Attributo non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opzione attributo eliminata con successo',
@@ -837,6 +830,7 @@ return [
             'user-define-error'     => 'Impossibile eliminare il gruppo di attributi di sistema',
             'attribute-group-error' => 'Il gruppo è utilizzato nelle famiglie.',
             'not-found'             => 'Gruppo di attributi con codice ":code" non trovato',
+            'record-not-found'      => 'Gruppo di attributi non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'categories' => [
             'index' => [
@@ -965,10 +959,13 @@ return [
                     'disabled'            => 'Disabilitato',
                     'update-status'       => 'Aggiorna stato',
                     'mass-update-success' => 'Aggiornamento riuscito',
+                    'mass-update-failed'  => 'Impossibile aggiornare i campi categoria selezionati.',
                     'status'              => 'Stato',
                     'position'            => 'Posizione',
                     'delete-failed'       => 'Impossibile eliminare questo campo',
                     'mass-delete-failed'  => 'Impossibile eliminare i campi selezionati',
+                    'mass-delete-partial' => 'I campi categoria selezionati sono stati eliminati. Ignorati: :count (protetti o già eliminati).',
+                    'mass-update-partial' => 'I campi categoria selezionati sono stati aggiornati. Ignorati: :count (già eliminati).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1099,7 @@ return [
             'update-success'    => 'Campo Categoria Aggiornato con Successo',
             'user-define-error' => 'Non puoi eliminare il campo categoria di sistema',
             'not-found'         => 'Campo Categoria con codice ":code" non trovato',
+            'record-not-found'  => 'Campo categoria non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
         ],
         'association_types' => [
@@ -1355,6 +1353,8 @@ return [
             'update-success'                  => 'Famiglia aggiornata con successo.',
             'user-define-error'               => 'Non puoi eliminare una famiglia di attributi di sistema',
             'not-found'                       => 'Famiglia di attributi con codice ":code" non trovata',
+            'record-not-found'                => 'Famiglia di attributi non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
+            'variant-structure-not-found'     => 'Struttura delle varianti non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
             'can-not-update-variant-options'  => 'Impossibile aggiornare le opzioni di configurazione poiché questa famiglia ha già varianti di prodotto.',
             'variant-axis-attribute-required' => 'L\'attributo ":attributes" non può essere rimosso perché è usato come asse di variante in questa famiglia.',
         ],
@@ -2747,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'È necessario selezionare un\'azione in massa.',
                 'link-copied'                      => 'Link copiato negli appunti.',
                 'copy-failed'                      => 'Copia non riuscita. Si prega di copiare il link manualmente.',
+                'action-failed'                    => 'Impossibile completare l\'azione. Riprova.',
             ],
             'toolbar' => [
                 'channel'             => 'Canale',
@@ -3267,7 +3268,7 @@ return [
         'disable'           => 'Disabilitato',
         'no-match-found'    => 'Nessun risultato trovato!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Il file caricato supera la dimensione massima consentita di :max.',
     ],
     'default-prompt' => [
         'detailed' => [

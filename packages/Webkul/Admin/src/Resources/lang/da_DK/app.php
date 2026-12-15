@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjælp til skabeloner',
-                    'title'    => 'Dynamiske skabeloner',
-                    'info'     => 'Skriv @ for at indsætte en anden egenskab fra dette produkt. Variabler erstattes med produktets værdier ved eksport.',
-                    'example'  => 'Eksempel',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Pris i én valuta',
-
-                    'preview'  => [
-                        'button'       => 'Forhåndsvis skabelon',
-                        'title'        => 'Forhåndsvisning af skabelon',
-                        'refresh'      => 'Opdater',
-                        'empty'        => 'Skabelonen giver en tom værdi.',
-                        'failed'       => 'Forhåndsvisningen kunne ikke indlæses. Prøv igen.',
-                        'saved-values' => 'Bruger de ikke-gemte værdier fra de sektioner, der er indlæst på denne side. Andre værdier kommer fra den seneste gemning.',
+                    'preview' => [
+                        'show-template' => 'Vis skabelon',
+                        'show-rendered' => 'Vis genereret værdi',
+                        'empty'         => 'Skabelonen giver en tom værdi.',
+                        'failed'        => 'Forhåndsvisningen kunne ikke indlæses. Prøv igen.',
                     ],
                 ],
 
@@ -700,7 +691,8 @@ return [
                 'usable-in-grid'         => 'Brugbar i gitter',
                 'is-filterable'          => 'Er filtrerbar',
                 'ai-translate'           => 'AI Oversæt',
-                'enable-templates'       => 'Aktivér skabeloner',
+                'dynamic-references'     => 'Tillad dynamiske attributreferencer',
+                'references-hint'        => 'Gør det muligt at indsætte dynamiske referencer til andre produktattributter med @ i skabelonen. Refererede værdier opdateres automatisk, når kildeattributtens værdier ændres.',
                 'templates-unsupported'  => 'Skabeloner kan kun aktiveres på tekst- og tekstområdeattributter, der ikke har indtastningsvalidering og ikke er unikke.',
                 'invalid-swatch-type'    => 'Attributten :attribute er ikke tilladt for attributtype :type med swatchtype :swatch_type.',
                 'single-object-only'     => 'Hver oprettelsesanmodning må kun indeholde ét attributobjekt.',
@@ -790,6 +782,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattribut',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
             'not-found'         => 'Attribut med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Attributten blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributindstilling slettet',
@@ -837,6 +830,7 @@ return [
             'user-define-error'     => 'Kan ikke slette systemattributgruppe',
             'attribute-group-error' => 'Gruppen er i brug i familier.',
             'not-found'             => 'Attributgruppen med kode ":code" kunne ikke findes',
+            'record-not-found'      => 'Attributgruppen blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
         ],
         'categories' => [
             'index' => [
@@ -965,10 +959,13 @@ return [
                     'disabled'            => 'Deaktiveret',
                     'update-status'       => 'Opdater Status',
                     'mass-update-success' => 'Opdateret Med Succes',
+                    'mass-update-failed'  => 'De valgte kategorifelter kunne ikke opdateres.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Dette kategori felt kan ikke slettes.',
                     'mass-delete-failed'  => 'Valgte kategori felter kan ikke slettes.',
+                    'mass-delete-partial' => 'De valgte kategorifelter blev slettet. Sprunget over: :count (beskyttet eller allerede slettet).',
+                    'mass-update-partial' => 'De valgte kategorifelter blev opdateret. Sprunget over: :count (allerede slettet).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1099,7 @@ return [
             'update-success'    => 'Kategori Felt Opdateret Med Succes',
             'user-define-error' => 'Kan ikke slette system Kategori Felt',
             'not-found'         => 'Kategori Felt med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Kategorifeltet blev ikke fundet. Det kan være slettet, genindlæs venligst siden.',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
         ],
         'association_types' => [
@@ -1355,6 +1353,8 @@ return [
             'update-success'                  => 'Familie opdateret korrekt.',
             'user-define-error'               => 'Kan ikke slette systemattributfamilie',
             'not-found'                       => 'Attributfamilie med kode ":code" kunne ikke findes',
+            'record-not-found'                => 'Attributfamilien blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
+            'variant-structure-not-found'     => 'Variantstrukturen blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
             'can-not-update-variant-options'  => 'Kan ikke opdatere konfigurerbare muligheder, da denne familie allerede har variantprodukter.',
             'variant-axis-attribute-required' => 'Attributten ":attributes" kan ikke fjernes, da den bruges som variantakse i denne familie.',
         ],
@@ -2747,6 +2747,7 @@ return [
                 'must-select-a-mass-action'        => 'Du skal vælge en massehandling.',
                 'link-copied'                      => 'Linket er kopieret til udklipsholderen.',
                 'copy-failed'                      => 'Kopiering mislykkedes. Kopier venligst linket manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke gennemføres. Prøv igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
@@ -3267,7 +3268,7 @@ return [
         'disable'           => 'Deaktiveret',
         'no-match-found'    => 'Ingen match fundet!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Den uploadede fil overskrider den maksimalt tilladte størrelse på :max.',
     ],
     'default-prompt' => [
         'detailed' => [

@@ -26,6 +26,7 @@ it('should return the list of all attributes', function () {
         'value_per_locale'  => $attribute->value_per_locale,
         'value_per_channel' => $attribute->value_per_channel,
         'enable_wysiwyg'    => $attribute->enable_wysiwyg,
+        'enable_templates'  => $attribute->enable_templates,
         'labels'            => $attribute->translations->pluck('name', 'locale')->filter()->toArray(),
     ];
 
