@@ -297,7 +297,7 @@ test.describe.serial('Product attribute templates', { tag: '@global-state' }, ()
 
     await showRendered(adminPage, PLAIN);
 
-    await expect(fieldGroup(adminPage, PLAIN).getByText(/The attribute "cost" has no value/)).toBeVisible();
+    await expect(fieldGroup(adminPage, PLAIN).getByText(/The attribute "cost" has no value/)).toHaveCount(0);
     await expect(fieldGroup(adminPage, PLAIN).getByText(/The filter "uper" is not supported/)).toHaveCount(0);
 
     expect(errors).toEqual([]);

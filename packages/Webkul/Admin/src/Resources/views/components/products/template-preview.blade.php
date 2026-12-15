@@ -50,12 +50,12 @@
 
             <div
                 ref="control"
-                v-show="! showRendered"
+                v-show="! showRendered || wysiwyg"
             >
                 <slot></slot>
             </div>
 
-            <template v-if="showRendered">
+            <template v-if="showRendered && ! wysiwyg">
                 <div
                     class="product-template-preview-output w-full max-h-[50vh] overflow-y-auto py-2.5 px-3 border rounded-md text-sm text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 dark:bg-cherry-900 dark:hover:border-slate-300 dark:border-gray-600 cursor-pointer"
                     @click="edit"
@@ -147,7 +147,11 @@
 
             data() {
                 return {
-                    showRendered: this.templated,
+                    showRendered: false,
+
+                    rawContent: null,
+
+                    formElement: null,
 
                     toggleTarget: null,
 
@@ -191,19 +195,27 @@
                     .closest('[data-control-group]')
                     ?.querySelector('[data-template-preview-toggle]') ?? null;
 
-                if (this.showRendered) {
-                    this.refresh();
-                }
+                this.formElement = this.$el.closest('form');
+
+                this.formElement?.addEventListener('submit', this.restoreBeforeSubmit, true);
 
                 this.$emitter.on('unsaved-changes:reset', this.refreshRendered);
             },
 
             beforeUnmount() {
+                this.formElement?.removeEventListener('submit', this.restoreBeforeSubmit, true);
+
                 this.$emitter.off('unsaved-changes:reset', this.refreshRendered);
             },
 
             methods: {
                 toggle() {
+                    if (this.wysiwyg) {
+                        this.toggleEditorPreview();
+
+                        return;
+                    }
+
                     if (this.showRendered) {
                         this.showRendered = false;
 
@@ -213,6 +225,83 @@
                     this.showRendered = true;
 
                     this.refresh();
+                },
+
+                editorField() {
+                    return this.$refs.control?.querySelector('textarea, input:not([type="hidden"])') ?? null;
+                },
+
+                editorInstance() {
+                    const field = this.editorField();
+
+                    return field ? window.tinymce?.get(field.id) ?? null : null;
+                },
+
+                toggleEditorPreview() {
+                    const editor = this.editorInstance();
+
+                    if (! editor) {
+                        return;
+                    }
+
+                    if (this.showRendered) {
+                        this.leaveEditorPreview();
+
+                        return;
+                    }
+
+                    this.rawContent = editor.getContent();
+
+                    this.showRendered = true;
+
+                    this.refresh();
+                },
+
+                leaveEditorPreview() {
+                    const editor = this.editorInstance();
+
+                    if (editor) {
+                        editor.mode.set('design');
+
+                        editor.setContent(this.rawContent ?? '');
+                    }
+
+                    this.rawContent = null;
+
+                    this.showRendered = false;
+                },
+
+                applyEditorPreview(output) {
+                    const editor = this.editorInstance();
+
+                    if (! editor) {
+                        return;
+                    }
+
+                    let html = output ?? '';
+
+                    if (typeof window.DOMPurify !== 'undefined') {
+                        html = window.DOMPurify.sanitize(html, {
+                            FORBID_TAGS: ['style'],
+                            FORBID_ATTR: ['style', 'class'],
+                        });
+                    } else {
+                        const container = document.createElement('div');
+
+                        container.textContent = html;
+
+                        html = container.innerHTML;
+                    }
+
+                    editor.setContent(html);
+
+                    editor.mode.set('readonly');
+                },
+
+                restoreBeforeSubmit() {
+                    if (this.wysiwyg && this.showRendered) {
+                        this.leaveEditorPreview();
+                    }
                 },
 
                 edit() {
@@ -228,6 +317,20 @@
                 },
 
                 refreshRendered() {
+                    if (this.wysiwyg) {
+                        if (this.showRendered) {
+                            const editor = this.editorInstance();
+
+                            editor?.mode.set('design');
+
+                            this.rawContent = null;
+
+                            this.showRendered = false;
+                        }
+
+                        return;
+                    }
+
                     if (this.showRendered) {
                         this.$nextTick(() => this.refresh());
                     }
@@ -244,10 +347,30 @@
 
                     this.loading = true;
 
+                    const payload = this.payload(form);
+
+                    const field = this.editorField();
+
+                    const editor = this.editorInstance();
+
+                    if (editor && field?.name) {
+                        payload.set(field.name, this.rawContent ?? editor.getContent());
+                    }
+
                     this.$axios
-                        .post(this.previewUrl, this.payload(form))
+                        .post(this.previewUrl, payload)
                         .then(({ data }) => {
                             if (request !== this.request) {
+                                return;
+                            }
+
+                            if (this.wysiwyg) {
+                                if (this.showRendered) {
+                                    this.applyEditorPreview(data.output);
+                                }
+
+                                this.failed = false;
+
                                 return;
                             }
 
@@ -262,8 +385,14 @@
                             this.failed = false;
                         })
                         .catch(() => {
-                            if (request === this.request) {
-                                this.failed = true;
+                            if (request !== this.request) {
+                                return;
+                            }
+
+                            this.failed = true;
+
+                            if (this.wysiwyg && this.showRendered) {
+                                this.leaveEditorPreview();
                             }
                         })
                         .finally(() => {
