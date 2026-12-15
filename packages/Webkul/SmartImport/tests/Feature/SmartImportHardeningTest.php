@@ -38,6 +38,22 @@ it('keeps the downloads of a run from an admin who cannot execute imports', func
     $this->get(route($route, $run->id))->assertForbidden();
 })->with(['admin.smart_imports.report', 'admin.smart_imports.file']);
 
+it('preserves supplier text inside the hidden option value on the Problems tab', function (): void {
+    $value = 'Shelf "A" & <medium>';
+    $html = view('smart-import::show.problem', [
+        'index'   => 0,
+        'problem' => ['label' => 'Size', 'column' => 'size', 'value' => $value, 'solution' => 'option', 'attribute_id' => 1],
+    ])->render();
+
+    $dom = new DOMDocument;
+    $dom->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $fields = (new DOMXPath($dom))->query('//input[@name="fixes[0][value]"]');
+
+    expect($html)->toContain('value="'.e($value).'"')
+        ->and($fields->length)->toBe(1)
+        ->and($fields->item(0)->getAttribute('value'))->toBe($value);
+});
+
 it('gives the downloads of a run to an admin who can execute imports', function (string $route): void {
     $admin = $this->loginWithPermissions(permissions: ['dashboard', 'data_transfer', 'data_transfer.smart_imports', 'data_transfer.smart_imports.execute']);
     $run = hardeningRun($admin);

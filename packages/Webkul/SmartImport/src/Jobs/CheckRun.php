@@ -61,7 +61,7 @@ class CheckRun extends RunJob
         $this->run->update(['state' => RunState::Ready, 'totals' => $checker->totals($this->run), 'error' => null]);
 
         if ($this->run->importsItself() && ($this->run->totals['ready'] ?? 0) > 0) {
-            $this->run->update(['state' => RunState::Importing, 'importing_since' => now()]);
+            $this->run->update(['state' => RunState::Importing, 'importing_since' => now(), 'staged_at' => null]);
 
             resolve(RecipeKeeper::class)->keep($this->run);
 

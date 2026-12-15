@@ -35,6 +35,39 @@ class SmartImportRunRepository extends Repository
     }
 
     /**
+     * A failed delivery leaves its version eligible for another attempt.
+     */
+    public function hasFeedVersion(string $feed, string $version): bool
+    {
+        return $this->getModel()->newQuery()->where('feed', mb_substr($feed, 0, 100))->where('feed_version', $version)->where('state', '!=', RunState::Failed)->exists();
+    }
+
+    /**
+     * The feed's primary key serializes the version check and run creation, even for its first delivery.
+     */
+    public function claimFeed(int $adminId, string $feed, string $version, array $file): ?SmartImportRun
+    {
+        $feed = mb_substr($feed, 0, 100);
+        $connection = $this->getModel()->getConnection();
+
+        return $connection->transaction(function () use ($connection, $adminId, $feed, $version, $file): ?SmartImportRun {
+            $connection->table('smart_import_feed_claims')->upsert([['feed' => $feed]], ['feed'], ['feed']);
+
+            if ($this->hasFeedVersion($feed, $version)) {
+                return null;
+            }
+
+            return $this->createFor($adminId, [
+                'feed'         => $feed,
+                'feed_version' => $version,
+                'file_name'    => $file['name'],
+                'file_path'    => $file['path'],
+                'state'        => RunState::Uploaded,
+            ]);
+        });
+    }
+
+    /**
      * Move a run to a state only from one of the given ones, in one statement, so two requests cannot both move it.
      *
      * @param  array<int, RunState>  $from
@@ -43,7 +76,7 @@ class SmartImportRunRepository extends Repository
     {
         return $this->getModel()->newQuery()->whereKey($id)->whereIn('state', $from)->update([
             'state' => $to,
-            ...($to === RunState::Importing ? ['importing_since' => now()] : []),
+            ...($to === RunState::Importing ? ['importing_since' => now(), 'staged_at' => null, 'error' => null] : []),
         ]) === 1;
     }
 

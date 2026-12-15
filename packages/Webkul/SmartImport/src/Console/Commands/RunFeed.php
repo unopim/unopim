@@ -5,6 +5,7 @@ namespace Webkul\SmartImport\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Platform\Module;
 use Webkul\Core\Platform\ModuleGate;
 use Webkul\SmartImport\Enums\RunState;
@@ -62,7 +63,7 @@ class RunFeed extends Command
                 continue;
             }
 
-            if ($runs->lastFeedVersion((string) $name) === $latest['version']) {
+            if ($runs->hasFeedVersion((string) $name, $latest['version'])) {
                 $this->info(trans('smart-import::app.feeds.unchanged', ['name' => $name, 'file' => basename($latest['file'])]));
 
                 continue;
@@ -79,15 +80,29 @@ class RunFeed extends Command
                 continue;
             }
 
-            $run = $runs->createFor($admin->id, [
-                'feed'         => mb_substr((string) $name, 0, 100),
-                'feed_version' => $latest['version'],
-                'file_name'    => $file['name'],
-                'file_path'    => $file['path'],
-                'state'        => RunState::Uploaded,
-            ]);
+            $run = null;
 
-            AnalyseRun::dispatch($run);
+            try {
+                $run = $runs->claimFeed($admin->id, (string) $name, $latest['version'], $file);
+            } finally {
+                if ($run === null) {
+                    Storage::disk('private')->delete($file['path']);
+                }
+            }
+
+            if ($run === null) {
+                $this->info(trans('smart-import::app.feeds.unchanged', ['name' => $name, 'file' => $file['name']]));
+
+                continue;
+            }
+
+            try {
+                AnalyseRun::dispatch($run);
+            } catch (\Throwable $exception) {
+                $runs->move($run->id, [RunState::Uploaded], RunState::Failed);
+
+                throw $exception;
+            }
 
             $this->info(trans('smart-import::app.feeds.started', ['name' => $name, 'file' => $file['name'], 'id' => $run->id]));
         }

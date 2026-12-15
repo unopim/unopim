@@ -18,6 +18,7 @@ function smartImportImportingRun(int $adminId, array $skus, int $startedMinutesA
         'file_path'       => $path,
         'state'           => RunState::Importing,
         'importing_since' => now()->subMinutes($startedMinutesAgo),
+        'staged_at'       => now(),
         'definition'      => ['version' => 1, 'targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default', 'channel' => 'default', 'locale' => 'en_US']],
     ]);
 
@@ -62,6 +63,20 @@ it('waits for a run that started importing first even when it was uploaded later
     Bus::assertDispatched(PublishRun::class, fn (PublishRun $job): bool => $job->run->is($older) && $job->waitingSince !== null);
 });
 
+it('waits while the earlier run is rebuilding its staged rows', function (): void {
+    $earlier = smartImportImportingRun($this->admin->id, ['SAME-1'], 2);
+    $later = smartImportImportingRun($this->admin->id, ['SAME-1']);
+    $earlier->update(['staged_at' => null]);
+    $earlier->rows()->delete();
+
+    Bus::fake();
+
+    (new PublishRun($later))->handle();
+
+    Bus::assertDispatched(PublishRun::class, fn (PublishRun $job): bool => $job->run->is($later) && $job->waitingSince !== null);
+    Bus::assertNotDispatched(FetchMedia::class);
+});
+
 it('does not wait on a queue that runs jobs at once', function (): void {
     config(['queue.default' => 'sync']);
 
@@ -73,6 +88,8 @@ it('does not wait on a queue that runs jobs at once', function (): void {
     (new PublishRun($later))->handle();
 
     Bus::assertNotDispatched(PublishRun::class, fn (PublishRun $job): bool => $job->waitingSince !== null);
+    Bus::assertNotDispatched(FetchMedia::class);
+    expect($later->fresh()->state)->toBe(RunState::Ready);
 });
 
 it('does not wait for a later run, a finished run or a run with other products', function (string $case): void {
@@ -99,4 +116,6 @@ it('stops waiting once the longest wait has passed', function (): void {
     (new PublishRun($later, null, now()->subHour()->getTimestamp()))->handle();
 
     Bus::assertNotDispatched(PublishRun::class);
+    Bus::assertNotDispatched(FetchMedia::class);
+    expect($later->fresh()->state)->toBe(RunState::Ready);
 });

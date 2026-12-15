@@ -126,6 +126,10 @@ class RunChecker
 
         if ($phase === self::STAGING) {
             if ($from === null) {
+                if ($run->staged_at !== null) {
+                    $run->update(['staged_at' => null]);
+                }
+
                 $run->rows()->delete();
             }
 
@@ -149,6 +153,7 @@ class RunChecker
 
             $this->grouper->group($run, $recipe);
             $this->structures->ensure($run, $recipe);
+            $run->update(['staged_at' => now()]);
 
             $after = 0;
 

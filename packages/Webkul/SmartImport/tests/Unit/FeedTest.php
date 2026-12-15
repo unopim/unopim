@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Webkul\SmartImport\Enums\RunState;
@@ -85,6 +86,43 @@ it('refuses a feed without an active user', function (): void {
     $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertFailed();
 
     expect(SmartImportRun::query()->where('feed', 'erp')->exists())->toBeFalse();
+});
+
+it('queues one copy when two commands fetch the same version', function (): void {
+    Queue::fake();
+    $admin = Admin::factory()->create(['status' => 1]);
+    config(['smart_import.feeds.erp' => ['disk' => 'erp', 'path' => 'out', 'pattern' => 'stock-*', 'user' => $admin->email]]);
+
+    $fetcher = new FeedFetcher;
+    $overlapped = false;
+    $this->partialMock(FeedFetcher::class)->shouldReceive('copy')->andReturnUsing(function (array $feed, string $path) use ($fetcher, &$overlapped): ?array {
+        if (! $overlapped) {
+            $overlapped = true;
+            Artisan::call('unopim:smart-import:feed', ['feed' => 'erp']);
+        }
+
+        return $fetcher->copy($feed, $path);
+    });
+
+    $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
+
+    Queue::assertPushed(AnalyseRun::class, 1);
+    expect(SmartImportRun::query()->where('feed', 'erp')->count())->toBe(1)
+        ->and(Storage::disk('private')->allFiles())->toHaveCount(1);
+});
+
+it('retries the same feed version after a failure', function (): void {
+    Queue::fake();
+    $admin = Admin::factory()->create(['status' => 1]);
+    config(['smart_import.feeds.erp' => ['disk' => 'erp', 'path' => 'out', 'pattern' => 'stock-*', 'user' => $admin->email]]);
+    $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
+    SmartImportRun::query()->where('feed', 'erp')->update(['state' => RunState::Failed]);
+
+    $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
+    $this->artisan('unopim:smart-import:feed', ['feed' => 'erp'])->assertSuccessful();
+
+    Queue::assertPushed(AnalyseRun::class, 2);
+    expect(SmartImportRun::query()->where('feed', 'erp')->where('state', RunState::Uploaded)->count())->toBe(1);
 });
 
 it('imports a feed run on its own only when a saved mapping read the file', function (?string $feed, string $source, bool $imports): void {
