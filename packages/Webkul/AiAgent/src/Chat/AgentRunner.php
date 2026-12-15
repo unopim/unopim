@@ -71,7 +71,7 @@ class AgentRunner
         );
 
         $usage = $response->usage;
-        $tokensUsed = $usage->promptTokens + $usage->completionTokens;
+        $tokensUsed = $usage->inputTokens + $usage->outputTokens;
 
         $result = [
             'reply' => app(ReplyGuard::class)->apply(
@@ -208,7 +208,7 @@ class AgentRunner
                 }
 
                 $usage = $stream->usage;
-                $tokensUsed = ($usage?->promptTokens ?? 0) + ($usage?->completionTokens ?? 0);
+                $tokensUsed = ($usage?->inputTokens ?? 0) + ($usage?->outputTokens ?? 0);
                 $cachedTokens = $usage?->cacheReadInputTokens ?? 0;
 
                 $this->recordStreamingTokens($context, $tokensUsed, $cachedTokens);

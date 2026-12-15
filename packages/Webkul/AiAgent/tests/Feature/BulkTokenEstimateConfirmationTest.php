@@ -5,8 +5,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Laravel\Ai\Responses\AgentResponse;
 use Laravel\Ai\Responses\Data\Meta;
+use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\Data\ToolResult;
-use Laravel\Ai\Responses\Data\Usage;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\AgentRunner;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -222,7 +222,7 @@ it('omits the confirmation estimate when the user cannot edit products', functio
 });
 
 it('carries the estimate into the blocking chat reply payload', function (): void {
-    $response = (new AgentResponse('invocation', 'Shall I proceed?', new Usage, new Meta))
+    $response = (new AgentResponse('invocation', 'Shall I proceed?', new TextUsage, new Meta))
         ->withToolCallsAndResults(collect(), collect([bulkEstimateToolResult(['token_estimate' => validBulkTokenEstimate()])]));
 
     $runner = new AgentRunner(app(ToolRegistry::class));
