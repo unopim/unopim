@@ -790,6 +790,7 @@ return [
             'user-define-error' => 'システム属性を削除できません',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
             'not-found'         => 'コード ":code" の属性が見つかりませんでした',
+            'record-not-found'  => '属性が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'attribute-options' => [
             'delete-success'       => '属性オプションが正常に削除されました',
@@ -837,6 +838,7 @@ return [
             'user-define-error'     => 'システム属性グループを削除できません',
             'attribute-group-error' => 'グループはファミリで使用されています。',
             'not-found'             => 'コード ":code" の属性グループが見つかりませんでした',
+            'record-not-found'      => '属性グループが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +925,23 @@ return [
                 'right-section'          => '設定セクション',
                 'left-section'           => '一般セクション',
             ],
-            'category'             => 'カテゴリ',
-            'create-success'       => 'カテゴリが正常に作成されました。',
-            'delete-category-root' => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
-            'delete-failed'        => 'カテゴリの削除中にエラーが発生しました',
-            'delete-success'       => 'カテゴリが正常に削除されました。',
-            'update-success'       => 'カテゴリが正常に更新されました。',
-            'can-not-update'       => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
-            'invalid-parent'       => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
-            'unique-validation'    => 'この値は既に使用されています。',
-            'not-found'            => 'コード ":code" のカテゴリが見つかりませんでした',
-            'unknown-fields'       => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
-            'upload-success'       => 'カテゴリ ファイルが正常にアップロードされました。',
-            'upload-failure'       => 'カテゴリファイルをアップロードできませんでした。',
-            'create-failure'       => 'カテゴリーを作成できませんでした。',
-            'update-failure'       => 'カテゴリーは更新できませんでした。',
+            'category'               => 'カテゴリ',
+            'create-success'         => 'カテゴリが正常に作成されました。',
+            'delete-category-root'   => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
+            'delete-failed'          => 'カテゴリの削除中にエラーが発生しました',
+            'delete-success'         => 'カテゴリが正常に削除されました。',
+            'update-success'         => 'カテゴリが正常に更新されました。',
+            'can-not-update'         => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
+            'invalid-parent'         => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
+            'unique-validation'      => 'この値は既に使用されています。',
+            'not-found'              => 'コード ":code" のカテゴリが見つかりませんでした',
+            'unknown-fields'         => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
+            'locale-specific-fields' => 'カテゴリフィールド ":fields" はロケール固有のため、"locale_specific" で送信する必要があります。',
+            'common-fields'          => 'カテゴリフィールド ":fields" はロケール固有ではないため、"common" で送信する必要があります。',
+            'upload-success'         => 'カテゴリ ファイルが正常にアップロードされました。',
+            'upload-failure'         => 'カテゴリファイルをアップロードできませんでした。',
+            'create-failure'         => 'カテゴリーを作成できませんでした。',
+            'update-failure'         => 'カテゴリーは更新できませんでした。',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +967,13 @@ return [
                     'disabled'            => '無効',
                     'update-status'       => '更新ステータス',
                     'mass-update-success' => '正常に更新されました',
+                    'mass-update-failed'  => '選択したカテゴリフィールドを更新できませんでした。',
                     'status'              => 'ステータス',
                     'position'            => '位置',
                     'delete-failed'       => 'このカテゴリ フィールドは削除できません。',
                     'mass-delete-failed'  => '選択されたカテゴリ フィールドは削除できません。',
+                    'mass-delete-partial' => '選択したカテゴリフィールドを削除しました。スキップ: :count 件（保護されているか、すでに削除済み）。',
+                    'mass-update-partial' => '選択したカテゴリフィールドを更新しました。スキップ: :count 件（すでに削除済み）。',
                 ],
             ],
             'create' => [
@@ -1100,6 +1107,7 @@ return [
             'update-success'    => 'カテゴリ フィールドが正常に更新されました',
             'user-define-error' => 'システム カテゴリ フィールドを削除できません',
             'not-found'         => 'コード ":code" のカテゴリ フィールドが見つかりませんでした',
+            'record-not-found'  => 'カテゴリフィールドが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
         ],
         'association_types' => [
@@ -1353,6 +1361,8 @@ return [
             'update-success'                  => 'ファミリは正常に更新されました。',
             'user-define-error'               => 'システム属性ファミリを削除できません',
             'not-found'                       => 'コード ":code" の属性ファミリが見つかりませんでした',
+            'record-not-found'                => '属性ファミリーが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
+            'variant-structure-not-found'     => 'バリアント構造が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'can-not-update-variant-options'  => 'このファミリにはすでにバリアント製品があるため、構成可能なオプションを更新できません。',
             'variant-axis-attribute-required' => '属性「:attributes」はこのファミリーのバリエーション軸として使用されているため削除できません。',
         ],
@@ -2670,6 +2680,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'メインコンテンツへ移動',
+
             'side-rail' => [
                 'collapse' => 'パネルを折りたたむ',
                 'expand'   => 'パネルを展開する',
@@ -2739,6 +2751,7 @@ return [
                 'must-select-a-mass-action'        => '一括アクションを選択する必要があります。',
                 'link-copied'                      => 'リンクをクリップボードにコピーしました。',
                 'copy-failed'                      => 'コピーに失敗しました。手動でリンクをコピーしてください。',
+                'action-failed'                    => '操作を完了できませんでした。もう一度お試しください。',
             ],
             'toolbar' => [
                 'channel'             => 'チャネル',
@@ -2844,6 +2857,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '閉じる',
+
             'confirm' => [
                 'agree-btn'    => '同意する',
                 'disagree-btn' => '同意しない',

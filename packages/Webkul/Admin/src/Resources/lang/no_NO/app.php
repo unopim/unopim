@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattributt',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
             'not-found'         => 'Fant ikke attributt med kode ":code"',
+            'record-not-found'  => 'Attributtet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributtvalg slettet',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Du kan ikke slette systemattributtgrupper',
             'attribute-group-error' => 'Gruppen er brukt i familier.',
             'not-found'             => 'Attributtgruppe med kode ":code" ble ikke funnet',
+            'record-not-found'      => 'Attributtgruppen ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +926,23 @@ return [
                 'right-section'          => 'Konfigurasjonsseksjon',
                 'left-section'           => 'Generell seksjon',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori opprettet.',
-            'delete-category-root' => 'Du kan ikke slette en rotkategori som er tilknyttet et kanal.',
-            'delete-failed'        => 'Sletting av kategori mislyktes',
-            'delete-success'       => 'Kategori slettet.',
-            'update-success'       => 'Kategori oppdatert.',
-            'can-not-update'       => 'Denne rotkategorien er tilknyttet et kanal og kan ikke ha en overordnet kategori.',
-            'invalid-parent'       => 'Den valgte overordnede kategorien er ugyldig. En kategori kan ikke være sin egen forelder eller en etterkommer av seg selv.',
-            'unique-validation'    => 'Denne verdien er allerede opptatt.',
-            'not-found'            => 'Kategori med kode ":code" ble ikke funnet',
-            'unknown-fields'       => 'Kategori med kode ":fields" ble ikke funnet',
-            'upload-success'       => 'Kategori fil ble lastet opp.',
-            'upload-failure'       => 'Kategorifilen kunne ikke lastes opp.',
-            'create-failure'       => 'Kategorien kunne ikke opprettes.',
-            'update-failure'       => 'Kategorien kunne ikke oppdateres.',
+            'category'               => 'Kategori',
+            'create-success'         => 'Kategori opprettet.',
+            'delete-category-root'   => 'Du kan ikke slette en rotkategori som er tilknyttet et kanal.',
+            'delete-failed'          => 'Sletting av kategori mislyktes',
+            'delete-success'         => 'Kategori slettet.',
+            'update-success'         => 'Kategori oppdatert.',
+            'can-not-update'         => 'Denne rotkategorien er tilknyttet et kanal og kan ikke ha en overordnet kategori.',
+            'invalid-parent'         => 'Den valgte overordnede kategorien er ugyldig. En kategori kan ikke være sin egen forelder eller en etterkommer av seg selv.',
+            'unique-validation'      => 'Denne verdien er allerede opptatt.',
+            'not-found'              => 'Kategori med kode ":code" ble ikke funnet',
+            'unknown-fields'         => 'Kategori med kode ":fields" ble ikke funnet',
+            'locale-specific-fields' => 'Kategorifeltet ":fields" er språkspesifikt og må sendes under "locale_specific".',
+            'common-fields'          => 'Kategorifeltet ":fields" er ikke språkspesifikt og må sendes under "common".',
+            'upload-success'         => 'Kategori fil ble lastet opp.',
+            'upload-failure'         => 'Kategorifilen kunne ikke lastes opp.',
+            'create-failure'         => 'Kategorien kunne ikke opprettes.',
+            'update-failure'         => 'Kategorien kunne ikke oppdateres.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +968,13 @@ return [
                     'disabled'            => 'Deaktivert',
                     'update-status'       => 'Oppdater status',
                     'mass-update-success' => 'Oppdatert suksessfullt',
+                    'mass-update-failed'  => 'De valgte kategorifeltene kunne ikke oppdateres.',
                     'status'              => 'Status',
                     'position'            => 'Posisjon',
                     'delete-failed'       => 'Dette kategorifeltet kan ikke slettes.',
                     'mass-delete-failed'  => 'Valgte kategorifelt kan ikke slettes.',
+                    'mass-delete-partial' => 'De valgte kategorifeltene ble slettet. Hoppet over: :count (beskyttet eller allerede slettet).',
+                    'mass-update-partial' => 'De valgte kategorifeltene ble oppdatert. Hoppet over: :count (allerede slettet).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1108,7 @@ return [
             'update-success'    => 'Kategorifelt Oppdatert',
             'user-define-error' => 'Kan ikke slette system Kategorifelt',
             'not-found'         => 'Kategorifelt med kode ":code" ble ikke funnet',
+            'record-not-found'  => 'Kategorifeltet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
         ],
         'association_types' => [
@@ -1354,6 +1362,8 @@ return [
             'update-success'                  => 'Familie oppdatert.',
             'user-define-error'               => 'Du kan ikke slette en systemattributtfamilie',
             'not-found'                       => 'Attributtfamilie med kode ":code" ble ikke funnet.',
+            'record-not-found'                => 'Attributtfamilien ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
+            'variant-structure-not-found'     => 'Variantstrukturen ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
             'can-not-update-variant-options'  => 'Kan ikke oppdatere konfigurasjonsalternativer, fordi denne familien allerede har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributtet ":attributes" kan ikke fjernes fordi det brukes som variantakse i denne familien.',
         ],
@@ -2673,6 +2683,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hopp til hovedinnhold',
+
             'side-rail' => [
                 'collapse' => 'Skjul panel',
                 'expand'   => 'Vis panel',
@@ -2742,6 +2754,7 @@ return [
                 'must-select-a-mass-action'        => 'Du må velge en mass action.',
                 'link-copied'                      => 'Lenken er kopiert til utklippstavlen.',
                 'copy-failed'                      => 'Kopiering mislyktes. Vennligst kopier lenken manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke fullføres. Prøv igjen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
@@ -2847,6 +2860,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Lukk',
+
             'confirm' => [
                 'agree-btn'    => 'Enig',
                 'disagree-btn' => 'Uenig',

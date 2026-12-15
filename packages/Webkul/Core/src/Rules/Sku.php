@@ -12,6 +12,12 @@ class Sku implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        if (is_array($value)) {
+            $fail('validation.string')->translate();
+
+            return;
+        }
+
         $value = (string) $value;
 
         if (mb_strlen($value) > 255) {
