@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de modelos',
-                    'title'    => 'Modelos dinâmicos',
-                    'info'     => 'Escreva @ para inserir outro atributo deste produto. As variáveis são substituídas pelos valores do produto na exportação.',
-                    'example'  => 'Exemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Preço numa única moeda',
-
-                    'preview'  => [
-                        'button'       => 'Pré-visualizar modelo',
-                        'title'        => 'Pré-visualização do modelo',
-                        'refresh'      => 'Atualizar',
-                        'empty'        => 'O modelo gera um valor vazio.',
-                        'failed'       => 'Não foi possível carregar a pré-visualização. Tente novamente.',
-                        'saved-values' => 'Utiliza os valores não guardados das secções carregadas nesta página. Os restantes valores vêm da última gravação.',
+                    'preview' => [
+                        'show-template' => 'Mostrar modelo',
+                        'show-rendered' => 'Mostrar valor gerado',
+                        'empty'         => 'O modelo gera um valor vazio.',
+                        'failed'        => 'Não foi possível carregar a pré-visualização. Tente novamente.',
                     ],
                 ],
 
@@ -701,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Usável na grade',
                 'is-filterable'          => 'É filtrável',
                 'ai-translate'           => 'Tradução IA',
-                'enable-templates'       => 'Ativar modelos',
+                'dynamic-references'     => 'Permitir referências dinâmicas a atributos',
+                'references-hint'        => 'Permite inserir referências dinâmicas a outros atributos do produto utilizando @ no modelo. Os valores referenciados são atualizados automaticamente quando os valores do atributo de origem mudam.',
                 'templates-unsupported'  => 'Os modelos só podem ser ativados em atributos de texto e área de texto que não tenham validação de entrada e não sejam únicos.',
                 'invalid-swatch-type'    => 'O :attribute não é permitido para o tipo de atributo :type com o tipo de amostra :swatch_type.',
                 'single-object-only'     => 'Cada pedido de criação deve enviar um único objeto de atributo.',
@@ -3276,7 +3268,7 @@ return [
         'disable'           => 'Desativado',
         'no-match-found'    => 'Nenhum resultado encontrado!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'O ficheiro carregado excede o tamanho máximo permitido de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

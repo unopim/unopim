@@ -18,8 +18,6 @@ it('shows field hints through the shared help component instead of hand written 
     'api key password note'      => ['AdminApi/src/Resources/views/integrations/api-keys/edit.blade.php', 'admin::app.configuration.integrations.edit.password-forgot-note', ' v-if="oauth_client_id"'],
     'field translate'            => ['Admin/src/Resources/views/catalog/products/edit/fields/translate-button.blade.php', 'admin::app.catalog.products.edit.translate.overwrite-warning', ''],
     'product translate'          => ['Admin/src/Resources/views/catalog/products/edit/more-actions/translate-action.blade.php', 'admin::app.catalog.products.edit.translate.overwrite-warning', ''],
-    'attribute create templates' => ['Admin/src/Resources/views/catalog/attributes/create.blade.php', 'admin::app.catalog.attributes.create.templates-unsupported', ' v-if="! templatesSupported"'],
-    'attribute edit templates'   => ['Admin/src/Resources/views/catalog/attributes/edit.blade.php', 'admin::app.catalog.attributes.create.templates-unsupported', ' v-if="! templatesSupported"'],
 ]);
 
 it('shows media field instructions through the help component and keeps their line breaks', function (): void {
