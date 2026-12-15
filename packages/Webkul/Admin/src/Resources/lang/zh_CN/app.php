@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '模板帮助',
-                    'title'    => '动态模板',
-                    'info'     => '输入 @ 可插入此产品的其他属性。导出时变量会被替换为产品的值。',
-                    'example'  => '示例',
-                    'filters'  => '过滤器',
-                    'currency' => '单一货币价格',
-
-                    'preview'  => [
-                        'button'       => '预览模板',
-                        'title'        => '模板预览',
-                        'refresh'      => '刷新',
-                        'empty'        => '模板渲染结果为空。',
-                        'failed'       => '无法加载预览，请重试。',
-                        'saved-values' => '使用本页已加载部分中未保存的值，其他值来自上次保存。',
+                    'preview' => [
+                        'show-template' => '显示模板',
+                        'show-rendered' => '显示生成的值',
+                        'empty'         => '模板渲染结果为空。',
+                        'failed'        => '无法加载预览，请重试。',
                     ],
                 ],
 
@@ -700,7 +691,8 @@ return [
                 'usable-in-grid'         => '可在网格中使用',
                 'is-filterable'          => '可筛选',
                 'ai-translate'           => 'AI翻译',
-                'enable-templates'       => '启用模板',
+                'dynamic-references'     => '允许动态属性引用',
+                'references-hint'        => '可在模板中使用 @ 插入对其他产品属性的动态引用。当源属性的值发生变化时，引用的值会自动更新。',
                 'templates-unsupported'  => '只有没有输入验证且非唯一的文本和文本区域属性才能启用模板。',
                 'invalid-swatch-type'    => ':attribute 不允许用于属性类型 :type 和样本类型 :swatch_type。',
                 'single-object-only'     => '每个创建请求只能发送一个属性对象。',

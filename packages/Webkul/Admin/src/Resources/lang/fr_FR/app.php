@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Aide sur les modèles',
-                    'title'    => 'Modèles dynamiques',
-                    'info'     => 'Saisissez @ pour insérer un autre attribut de ce produit. Les variables sont remplacées par les valeurs du produit lors de l\'export.',
-                    'example'  => 'Exemple',
-                    'filters'  => 'Filtres',
-                    'currency' => 'Prix dans une seule devise',
-
-                    'preview'  => [
-                        'button'       => 'Prévisualiser le modèle',
-                        'title'        => 'Aperçu du modèle',
-                        'refresh'      => 'Actualiser',
-                        'empty'        => 'Le modèle produit une valeur vide.',
-                        'failed'       => 'L\'aperçu n\'a pas pu être chargé. Veuillez réessayer.',
-                        'saved-values' => 'Utilise les valeurs non enregistrées des sections chargées sur cette page. Les autres valeurs proviennent du dernier enregistrement.',
+                    'preview' => [
+                        'show-template' => 'Afficher le modèle',
+                        'show-rendered' => 'Afficher la valeur générée',
+                        'empty'         => 'Le modèle produit une valeur vide.',
+                        'failed'        => 'L\'aperçu n\'a pas pu être chargé. Veuillez réessayer.',
                     ],
                 ],
 
@@ -700,7 +691,8 @@ return [
                 'usable-in-grid'         => 'Disponible dans la liste des produits',
                 'is-filterable'          => 'Disponible dans la navigation par filtre',
                 'ai-translate'           => 'Traduction IA',
-                'enable-templates'       => 'Activer les modèles',
+                'dynamic-references'     => 'Autoriser les références dynamiques aux attributs',
+                'references-hint'        => 'Permet d\'insérer des références dynamiques à d\'autres attributs du produit avec @ dans le modèle. Les valeurs référencées sont mises à jour automatiquement lorsque les valeurs de l\'attribut source changent.',
                 'templates-unsupported'  => 'Les modèles ne peuvent être activés que sur les attributs de type texte et zone de texte qui n\'ont pas de validation du champ et qui ne sont pas uniques.',
                 'invalid-swatch-type'    => 'Le :attribute n\'est pas autorisé pour le type d\'attribut :type avec le type d\'échantillon :swatch_type.',
                 'single-object-only'     => 'Chaque requête de création doit contenir un seul objet d\'attribut.',
