@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Hindi ma-delete ang system attribute',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
             'not-found'         => 'Ang katangian na may code ":code" ay hindi natagpuan',
+            'record-not-found'  => 'Hindi nahanap ang attribute. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Matagumpay na natanggal ang opsyon ng attribute',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Hindi mo maaaring tanggalin ang mga system attribute group',
             'attribute-group-error' => 'Ginagamit ang grupo sa mga pamilya.',
             'not-found'             => 'Ang grupo ng attribute na may kode ":code" ay hindi natagpuan',
+            'record-not-found'      => 'Hindi nahanap ang attribute group. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Na-disable',
                     'update-status'       => 'I-update ang status',
                     'mass-update-success' => 'Matagumpay na na-update.',
+                    'mass-update-failed'  => 'Hindi ma-update ang mga napiling field ng kategorya.',
                     'status'              => 'Katayuan',
                     'position'            => 'Posisyon',
                     'delete-failed'       => 'Ang field ng kategorya na ito ay hindi maaaring tanggalin.',
                     'mass-delete-failed'  => 'Ang mga napiling field ng kategorya ay hindi maaaring tanggalin.',
+                    'mass-delete-partial' => 'Natanggal ang mga napiling field ng kategorya. Nilaktawan: :count (protektado o natanggal na).',
+                    'mass-update-partial' => 'Na-update ang mga napiling field ng kategorya. Nilaktawan: :count (natanggal na).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Matagumpay na na-update ang field ng kategorya',
             'user-define-error' => 'Hindi maaaring tanggalin ang field ng kategorya ng sistema',
             'not-found'         => 'Hindi natagpuan ang field ng kategorya na may code ":code"',
+            'record-not-found'  => 'Hindi nahanap ang field ng kategorya. Maaaring natanggal na ito, pakireload ang pahina.',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Matagumpay na na-update ang pamilya.',
             'user-define-error'               => 'Hindi mo maaaring tanggalin ang isang pamilya ng mga system attribute.',
             'not-found'                       => 'Hindi natagpuan ang pamilya ng mga katangian na may kodigo ":code".',
+            'record-not-found'                => 'Hindi nahanap ang attribute family. Maaaring natanggal na ito, pakireload ang pahina.',
+            'variant-structure-not-found'     => 'Hindi nahanap ang variant structure. Maaaring natanggal na ito, pakireload ang pahina.',
             'can-not-update-variant-options'  => 'Hindi ma-update ang mga opsyon ng configuration dahil mayroon nang mga produkto ng variant sa pamilya.',
             'variant-axis-attribute-required' => 'Hindi maaaring alisin ang attribute na ":attributes" dahil ginagamit ito bilang variant axis sa family na ito.',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => 'Dapat kang pumili ng mass action.',
                 'link-copied'                      => 'Nakopya na ang link sa clipboard.',
                 'copy-failed'                      => 'Nabigo ang pagkopya. Mangyaring kopyahin ang link nang manu-mano.',
+                'action-failed'                    => 'Hindi makumpleto ang aksyon. Pakisubukang muli.',
             ],
             'toolbar' => [
                 'channel'             => 'Channel',

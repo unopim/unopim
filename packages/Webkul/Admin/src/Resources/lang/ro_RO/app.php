@@ -792,6 +792,7 @@ return [
             'user-define-error' => 'Nu se poate șterge atributul de sistem',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
             'not-found'         => 'Atributul cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Atributul nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opțiunea de atribut a fost ștearsă cu succes',
@@ -839,6 +840,7 @@ return [
             'user-define-error'     => 'Nu poți șterge grupurile de atribute ale sistemului',
             'attribute-group-error' => 'Grupul este folosit în familii.',
             'not-found'             => 'Grupul de atribute cu codul ":code" nu a fost găsit',
+            'record-not-found'      => 'Grupul de atribute nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'categories' => [
             'index' => [
@@ -967,10 +969,13 @@ return [
                     'disabled'            => 'Dezactivat',
                     'update-status'       => 'Actualizează statutul',
                     'mass-update-success' => 'Actualizat cu succes',
+                    'mass-update-failed'  => 'Câmpurile de categorie selectate nu au putut fi actualizate.',
                     'status'              => 'Statut',
                     'position'            => 'Poziție',
                     'delete-failed'       => 'Acest câmp de categorie nu poate fi șters.',
                     'mass-delete-failed'  => 'Câmpurile de categorie selectate nu pot fi șterse.',
+                    'mass-delete-partial' => 'Câmpurile de categorie selectate au fost șterse. Omise: :count (protejate sau deja șterse).',
+                    'mass-update-partial' => 'Câmpurile de categorie selectate au fost actualizate. Omise: :count (deja șterse).',
                 ],
             ],
             'create' => [
@@ -1104,6 +1109,7 @@ return [
             'update-success'    => 'Câmp de categorie actualizat cu succes',
             'user-define-error' => 'Nu se poate șterge câmpul de categorie sistem',
             'not-found'         => 'Câmp de categorie cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Câmpul de categorie nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
         ],
         'association_types' => [
@@ -1357,6 +1363,8 @@ return [
             'update-success'                  => 'Familia a fost actualizată cu succes.',
             'user-define-error'               => 'Nu poți șterge o familie de atribute de sistem.',
             'not-found'                       => 'Familia de atribute cu codul ":code" nu a fost găsită.',
+            'record-not-found'                => 'Familia de atribute nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
+            'variant-structure-not-found'     => 'Structura de variante nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
             'can-not-update-variant-options'  => 'Nu se pot actualiza opțiunile de configurare deoarece această familie are deja variante de produse.',
             'variant-axis-attribute-required' => 'Atributul ":attributes" nu poate fi eliminat deoarece este folosit ca axă de variantă în această familie.',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => 'Trebuie să selectați o acțiune în masă.',
                 'link-copied'                      => 'Linkul a fost copiat în clipboard.',
                 'copy-failed'                      => 'Copierea a eșuat. Vă rugăm să copiați linkul manual.',
+                'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Încercați din nou.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

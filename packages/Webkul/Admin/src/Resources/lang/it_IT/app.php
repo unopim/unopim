@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Non è possibile eliminare un attributo di sistema',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
             'not-found'         => 'Attributo con codice ":code" non trovato',
+            'record-not-found'  => 'Attributo non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opzione attributo eliminata con successo',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Impossibile eliminare il gruppo di attributi di sistema',
             'attribute-group-error' => 'Il gruppo è utilizzato nelle famiglie.',
             'not-found'             => 'Gruppo di attributi con codice ":code" non trovato',
+            'record-not-found'      => 'Gruppo di attributi non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Disabilitato',
                     'update-status'       => 'Aggiorna stato',
                     'mass-update-success' => 'Aggiornamento riuscito',
+                    'mass-update-failed'  => 'Impossibile aggiornare i campi categoria selezionati.',
                     'status'              => 'Stato',
                     'position'            => 'Posizione',
                     'delete-failed'       => 'Impossibile eliminare questo campo',
                     'mass-delete-failed'  => 'Impossibile eliminare i campi selezionati',
+                    'mass-delete-partial' => 'I campi categoria selezionati sono stati eliminati. Ignorati: :count (protetti o già eliminati).',
+                    'mass-update-partial' => 'I campi categoria selezionati sono stati aggiornati. Ignorati: :count (già eliminati).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Campo Categoria Aggiornato con Successo',
             'user-define-error' => 'Non puoi eliminare il campo categoria di sistema',
             'not-found'         => 'Campo Categoria con codice ":code" non trovato',
+            'record-not-found'  => 'Campo categoria non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Famiglia aggiornata con successo.',
             'user-define-error'               => 'Non puoi eliminare una famiglia di attributi di sistema',
             'not-found'                       => 'Famiglia di attributi con codice ":code" non trovata',
+            'record-not-found'                => 'Famiglia di attributi non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
+            'variant-structure-not-found'     => 'Struttura delle varianti non trovata. Potrebbe essere stata eliminata, ricarica la pagina.',
             'can-not-update-variant-options'  => 'Impossibile aggiornare le opzioni di configurazione poiché questa famiglia ha già varianti di prodotto.',
             'variant-axis-attribute-required' => 'L\'attributo ":attributes" non può essere rimosso perché è usato come asse di variante in questa famiglia.',
         ],
@@ -2744,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'È necessario selezionare un\'azione in massa.',
                 'link-copied'                      => 'Link copiato negli appunti.',
                 'copy-failed'                      => 'Copia non riuscita. Si prega di copiare il link manualmente.',
+                'action-failed'                    => 'Impossibile completare l\'azione. Riprova.',
             ],
             'toolbar' => [
                 'channel'             => 'Canale',

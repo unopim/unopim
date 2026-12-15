@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'No puede eliminar el atributo del sistema',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
             'not-found'         => 'Atributo con el código ":code" no se puede encontrar',
+            'record-not-found'  => 'Atributo no encontrado. Es posible que se haya eliminado, vuelva a cargar la página.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opción de atributo eliminada correctamente',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'No puede eliminar el grupo de atributos del sistema',
             'attribute-group-error' => 'El grupo se usa en familias.',
             'not-found'             => 'Grupo de atributos con código ":code" no se puede encontrar',
+            'record-not-found'      => 'No se ha encontrado el grupo de atributos. Es posible que se haya eliminado, vuelva a cargar la página.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Deshabilitado',
                     'update-status'       => 'Estado de actualización',
                     'mass-update-success' => 'Actualizado con éxito',
+                    'mass-update-failed'  => 'No se pudieron actualizar los campos de categoría seleccionados.',
                     'status'              => 'Estado',
                     'position'            => 'Posición',
                     'delete-failed'       => 'Este campo de categoría no se puede eliminar.',
                     'mass-delete-failed'  => 'No se pueden eliminar los campos de categoría seleccionados.',
+                    'mass-delete-partial' => 'Se eliminaron los campos de categoría seleccionados. Omitidos: :count (protegidos o ya eliminados).',
+                    'mass-update-partial' => 'Se actualizaron los campos de categoría seleccionados. Omitidos: :count (ya eliminados).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Campo de categoría actualizado correctamente',
             'user-define-error' => 'No puede eliminar el campo de categoría del sistema',
             'not-found'         => 'Campo de categoría con código ":code" no se pudo encontrar',
+            'record-not-found'  => 'No se encontró el campo de categoría. Es posible que se haya eliminado, vuelva a cargar la página.',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Familia actualizada con éxito.',
             'user-define-error'               => 'No puede eliminar la familia de atributos del sistema',
             'not-found'                       => 'Familia de atributos con código ":code" No se puede encontrar',
+            'record-not-found'                => 'No se ha encontrado la familia de atributos. Es posible que se haya eliminado, vuelva a cargar la página.',
+            'variant-structure-not-found'     => 'No se ha encontrado la estructura de variantes. Es posible que se haya eliminado, vuelva a cargar la página.',
             'can-not-update-variant-options'  => 'No se puede actualizar opciones configurables ya que esta familia ya tiene productos variantes.',
             'variant-axis-attribute-required' => 'No se puede eliminar el atributo ":attributes" porque se usa como eje de variante en esta familia.',
         ],
@@ -2744,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'Debe seleccionar una acción de masa.',
                 'link-copied'                      => 'Enlace copiado al portapapeles.',
                 'copy-failed'                      => 'Error al copiar. Por favor, copia el enlace manualmente.',
+                'action-failed'                    => 'No se pudo completar la acción. Inténtelo de nuevo.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

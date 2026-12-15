@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattribut',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
             'not-found'         => 'Attribut med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Attributten blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributindstilling slettet',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Kan ikke slette systemattributgruppe',
             'attribute-group-error' => 'Gruppen er i brug i familier.',
             'not-found'             => 'Attributgruppen med kode ":code" kunne ikke findes',
+            'record-not-found'      => 'Attributgruppen blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Deaktiveret',
                     'update-status'       => 'Opdater Status',
                     'mass-update-success' => 'Opdateret Med Succes',
+                    'mass-update-failed'  => 'De valgte kategorifelter kunne ikke opdateres.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Dette kategori felt kan ikke slettes.',
                     'mass-delete-failed'  => 'Valgte kategori felter kan ikke slettes.',
+                    'mass-delete-partial' => 'De valgte kategorifelter blev slettet. Sprunget over: :count (beskyttet eller allerede slettet).',
+                    'mass-update-partial' => 'De valgte kategorifelter blev opdateret. Sprunget over: :count (allerede slettet).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Kategori Felt Opdateret Med Succes',
             'user-define-error' => 'Kan ikke slette system Kategori Felt',
             'not-found'         => 'Kategori Felt med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Kategorifeltet blev ikke fundet. Det kan være slettet, genindlæs venligst siden.',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Familie opdateret korrekt.',
             'user-define-error'               => 'Kan ikke slette systemattributfamilie',
             'not-found'                       => 'Attributfamilie med kode ":code" kunne ikke findes',
+            'record-not-found'                => 'Attributfamilien blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
+            'variant-structure-not-found'     => 'Variantstrukturen blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
             'can-not-update-variant-options'  => 'Kan ikke opdatere konfigurerbare muligheder, da denne familie allerede har variantprodukter.',
             'variant-axis-attribute-required' => 'Attributten ":attributes" kan ikke fjernes, da den bruges som variantakse i denne familie.',
         ],
@@ -2744,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'Du skal vælge en massehandling.',
                 'link-copied'                      => 'Linket er kopieret til udklipsholderen.',
                 'copy-failed'                      => 'Kopiering mislykkedes. Kopier venligst linket manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke gennemføres. Prøv igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

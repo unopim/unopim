@@ -792,6 +792,7 @@ return [
             'user-define-error' => '시스템 속성은 삭제할 수 없습니다',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
             'not-found'         => '코드 ":code"에 해당하는 속성을 찾을 수 없습니다',
+            'record-not-found'  => '속성을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'attribute-options' => [
             'delete-success'       => '속성 옵션이 성공적으로 삭제되었습니다',
@@ -839,6 +840,7 @@ return [
             'user-define-error'     => '시스템 속성 그룹을 삭제할 수 없습니다.',
             'attribute-group-error' => '그룹이 패밀리에서 사용되고 있습니다.',
             'not-found'             => '"코드":code" 속성 그룹을 찾을 수 없습니다.',
+            'record-not-found'      => '속성 그룹을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'categories' => [
             'index' => [
@@ -967,10 +969,13 @@ return [
                     'disabled'            => '비활성화됨',
                     'update-status'       => '상태 업데이트',
                     'mass-update-success' => '성공적으로 업데이트되었습니다.',
+                    'mass-update-failed'  => '선택한 카테고리 필드를 업데이트할 수 없습니다.',
                     'status'              => '상태',
                     'position'            => '위치',
                     'delete-failed'       => '이 카테고리 필드는 삭제할 수 없습니다.',
                     'mass-delete-failed'  => '선택한 카테고리 필드를 삭제할 수 없습니다.',
+                    'mass-delete-partial' => '선택한 카테고리 필드를 삭제했습니다. 건너뜀: :count개 (보호되었거나 이미 삭제됨).',
+                    'mass-update-partial' => '선택한 카테고리 필드를 업데이트했습니다. 건너뜀: :count개 (이미 삭제됨).',
                 ],
             ],
             'create' => [
@@ -1104,6 +1109,7 @@ return [
             'update-success'    => '카테고리 필드 업데이트 성공',
             'user-define-error' => '시스템 카테고리 필드는 삭제할 수 없습니다.',
             'not-found'         => '코드 ":code"의 카테고리 필드를 찾을 수 없습니다.',
+            'record-not-found'  => '카테고리 필드를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
         ],
         'association_types' => [
@@ -1357,6 +1363,8 @@ return [
             'update-success'                  => '가족이 성공적으로 업데이트되었습니다.',
             'user-define-error'               => '시스템 속성 가족은 삭제할 수 없습니다.',
             'not-found'                       => '코드 ":code"에 해당하는 속성 그룹을 찾을 수 없습니다.',
+            'record-not-found'                => '속성 패밀리를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
+            'variant-structure-not-found'     => '변형 구조를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'can-not-update-variant-options'  => '이 가족에는 이미 제품 변형이 있어 구성 옵션을 업데이트할 수 없습니다.',
             'variant-axis-attribute-required' => '":attributes" 속성은 이 패밀리의 variant 축으로 사용 중이므로 제거할 수 없습니다.',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => '대량 작업을 선택해야 합니다.',
                 'link-copied'                      => '링크가 클립보드에 복사되었습니다.',
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
+                'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도하세요.',
             ],
             'toolbar' => [
                 'channel'             => '채널',

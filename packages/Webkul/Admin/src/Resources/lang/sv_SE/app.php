@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Det går inte att ta bort systemattribut',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
             'not-found'         => 'Attributet med koden ":code" hittades inte',
+            'record-not-found'  => 'Attributet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributalternativ har tagits bort',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Du kan inte ta bort systemattributgrupper',
             'attribute-group-error' => 'Gruppen används i familjer.',
             'not-found'             => 'Attributgrupp med kod ":code" hittades inte',
+            'record-not-found'      => 'Attributgruppen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Inaktiverad',
                     'update-status'       => 'Uppdatera status',
                     'mass-update-success' => 'Uppdaterad framgångsrikt',
+                    'mass-update-failed'  => 'De valda kategorifälten kunde inte uppdateras.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Detta kategori fält kan inte raderas.',
                     'mass-delete-failed'  => 'De valda kategori fälten kan inte raderas.',
+                    'mass-delete-partial' => 'De valda kategorifälten har tagits bort. Överhoppade: :count (skyddade eller redan borttagna).',
+                    'mass-update-partial' => 'De valda kategorifälten har uppdaterats. Överhoppade: :count (redan borttagna).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Kategori fält uppdaterades framgångsrikt',
             'user-define-error' => 'Det går inte att radera systemdefinierade fält',
             'not-found'         => 'Kategori fält med kod ":code" kunde inte hittas',
+            'record-not-found'  => 'Kategorifältet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Familjen uppdaterades framgångsrikt.',
             'user-define-error'               => 'Du kan inte ta bort en systemattributfamilj.',
             'not-found'                       => 'Attributfamilj med kod ":code" hittades inte.',
+            'record-not-found'                => 'Attributfamiljen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
+            'variant-structure-not-found'     => 'Variantstrukturen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
             'can-not-update-variant-options'  => 'Kan inte uppdatera konfigurationsalternativ eftersom denna familj redan har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributet ":attributes" kan inte tas bort eftersom det används som variantaxel i den här familjen.',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => 'Du måste välja en massaktion.',
                 'link-copied'                      => 'Länken har kopierats till urklipp.',
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
+                'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

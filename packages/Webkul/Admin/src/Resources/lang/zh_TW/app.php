@@ -791,6 +791,7 @@ return [
             'user-define-error' => '無法刪除系統屬性',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
             'not-found'         => '找不到代碼 ":code" 的屬性',
+            'record-not-found'  => '找不到屬性。它可能已被刪除，請重新載入頁面。',
         ],
         'attribute-options' => [
             'delete-success'       => '屬性選項刪除成功',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => '無法刪除系統屬性組',
             'attribute-group-error' => '該組在某些產品族中已被使用。',
             'not-found'             => '未找到代碼為 ":code" 的屬性組',
+            'record-not-found'      => '找不到屬性群組。它可能已被刪除，請重新載入頁面。',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => '已禁用',
                     'update-status'       => '更新狀態',
                     'mass-update-success' => '更新成功',
+                    'mass-update-failed'  => '無法更新所選的類別欄位。',
                     'status'              => '狀態',
                     'position'            => '位置',
                     'delete-failed'       => '此類別欄位無法刪除。',
                     'mass-delete-failed'  => '選定的類別欄位無法刪除。',
+                    'mass-delete-partial' => '所選的類別欄位已刪除。已略過：:count 個（受保護或已被刪除）。',
+                    'mass-update-partial' => '所選的類別欄位已更新。已略過：:count 個（已被刪除）。',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => '類別欄位更新成功',
             'user-define-error' => '無法刪除系統預設類別欄位',
             'not-found'         => '找不到代碼為 ":code" 的類別欄位',
+            'record-not-found'  => '找不到類別欄位。它可能已被刪除，請重新載入頁面。',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => '家族更新成功。',
             'user-define-error'               => '無法刪除系統屬性家族。',
             'not-found'                       => '找不到代碼 ":code" 的屬性家族。',
+            'record-not-found'                => '找不到屬性族。它可能已被刪除，請重新載入頁面。',
+            'variant-structure-not-found'     => '找不到變體結構。它可能已被刪除，請重新載入頁面。',
             'can-not-update-variant-options'  => '此家族已有產品變體，因此無法更新配置選項。',
             'variant-axis-attribute-required' => '屬性「:attributes」正用作該屬性族的變體軸，無法移除。',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => '必須選擇一個批量操作。',
                 'link-copied'                      => '連結已複製到剪貼簿。',
                 'copy-failed'                      => '複製失敗。請手動複製連結。',
+                'action-failed'                    => '無法完成該操作。請再試一次。',
             ],
             'toolbar' => [
                 'channel'             => '頻道',

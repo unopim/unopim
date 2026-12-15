@@ -26,6 +26,24 @@
 
 Each of these needs a decision or an action **before** you book downtime.
 
+<a name="classify-custom-admin-routes"></a>
+### Custom admin routes must be classified
+
+A route behind the `admin` middleware that no ACL entry names was open to every signed-in user. It now returns 403 to every role without full access. If an extension or customisation adds admin routes, give each one either an entry in its `acl.php` (or `also_authorizes`), or an entry in the `route_access` config:
+
+```php
+// In the package's service provider register()
+$this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
+
+// Config/route-access.php
+return [
+    'acme.widget.options' => ['catalog.products', 'catalog.products.edit'],
+    'acme.widget.ping'    => '*',
+];
+```
+
+`*` opens a route to every signed-in user; a list opens it to a role holding any one of those permissions. Routes without a name cannot be listed, so name them.
+
 ### PHP 8.4.1 is required
 
 The release does not run on PHP 8.3. Upgrade PHP on the server first, or the

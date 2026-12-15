@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'No es pot eliminar un atribut del sistema',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
             'not-found'         => 'No s\'ha trobat l\'atribut amb codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat l\'atribut. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opció d\'atribut eliminada correctament',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'No es pot eliminar el grup d\'atributs del sistema',
             'attribute-group-error' => 'El grup s\'està utilitzant en famílies.',
             'not-found'             => 'No s\'ha pogut trobar el grup d\'atributs amb codi ":code"',
+            'record-not-found'      => 'No s\'ha trobat el grup d\'atributs. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Desactivat',
                     'update-status'       => 'Actualitzar Estat',
                     'mass-update-success' => 'Actualitzat amb èxit',
+                    'mass-update-failed'  => 'No s\'han pogut actualitzar els camps de categoria seleccionats.',
                     'status'              => 'Estat',
                     'position'            => 'Posició',
                     'delete-failed'       => 'No es pot eliminar aquest camp de categoria.',
                     'mass-delete-failed'  => 'Els camps de categoria seleccionats no es poden eliminar.',
+                    'mass-delete-partial' => 'S\'han eliminat els camps de categoria seleccionats. Omesos: :count (protegits o ja eliminats).',
+                    'mass-update-partial' => 'S\'han actualitzat els camps de categoria seleccionats. Omesos: :count (ja eliminats).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Camp de Categoria Actualitzat Correctament',
             'user-define-error' => 'No es pot eliminar un Camp de Categoria del sistema',
             'not-found'         => 'No s\'ha trobat el Camp de Categoria amb el codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat el camp de categoria. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Família actualitzada correctament.',
             'user-define-error'               => 'No es pot eliminar la família d\'atributs del sistema',
             'not-found'                       => 'No s\'ha trobat la família d\'atributs amb el codi ":code"',
+            'record-not-found'                => 'No s\'ha trobat la família d\'atributs. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
+            'variant-structure-not-found'     => 'No s\'ha trobat l\'estructura de variants. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'can-not-update-variant-options'  => 'No es poden actualitzar les opcions configurables ja que aquesta família ja té productes variants.',
             'variant-axis-attribute-required' => 'No es pot eliminar l\'atribut ":attributes" perquè s\'utilitza com a eix de variant en aquesta família.',
         ],
@@ -2744,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'Debes seleccionar una acción masiva.',
                 'link-copied'                      => 'Enllaç copiat al porta-retalls.',
                 'copy-failed'                      => 'La còpia ha fallat. Si us plau, copia l\'enllaç manualment.',
+                'action-failed'                    => 'No s\'ha pogut completar l\'acció. Torneu-ho a provar.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',

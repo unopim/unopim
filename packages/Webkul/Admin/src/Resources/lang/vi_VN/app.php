@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Không thể xoá thuộc tính hệ thống',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
             'not-found'         => 'Không tìm thấy thuộc tính với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy thuộc tính. Thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Đã xóa tùy chọn thuộc tính thành công',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Không thể xóa các nhóm thuộc tính hệ thống',
             'attribute-group-error' => 'Nhóm này đang được sử dụng trong các gia đình.',
             'not-found'             => 'Không tìm thấy nhóm thuộc tính với mã ":code"',
+            'record-not-found'      => 'Không tìm thấy nhóm thuộc tính. Nhóm có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Đã Vô Hiệu Hóa',
                     'update-status'       => 'Cập Nhật Trạng Thái',
                     'mass-update-success' => 'Cập Nhật Thành Công',
+                    'mass-update-failed'  => 'Không thể cập nhật các trường danh mục đã chọn.',
                     'status'              => 'Trạng Thái',
                     'position'            => 'Vị Trí',
                     'delete-failed'       => 'Không thể xóa trường danh mục này.',
                     'mass-delete-failed'  => 'Không thể xóa các trường danh mục đã chọn.',
+                    'mass-delete-partial' => 'Đã xóa các trường danh mục đã chọn. Đã bỏ qua: :count (được bảo vệ hoặc đã bị xóa).',
+                    'mass-update-partial' => 'Đã cập nhật các trường danh mục đã chọn. Đã bỏ qua: :count (đã bị xóa).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Cập Nhật Trường Danh Mục Thành Công',
             'user-define-error' => 'Không thể xóa Trường Danh Mục hệ thống',
             'not-found'         => 'Không tìm thấy Trường Danh Mục với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy trường danh mục. Có thể trường đã bị xóa, vui lòng tải lại trang.',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Gia đình đã được cập nhật thành công.',
             'user-define-error'               => 'Không thể xóa gia đình thuộc tính hệ thống.',
             'not-found'                       => 'Không tìm thấy gia đình thuộc tính với mã ":code".',
+            'record-not-found'                => 'Không tìm thấy họ thuộc tính. Họ thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
+            'variant-structure-not-found'     => 'Không tìm thấy cấu trúc biến thể. Cấu trúc có thể đã bị xóa, vui lòng tải lại trang.',
             'can-not-update-variant-options'  => 'Không thể cập nhật tùy chọn cấu hình vì gia đình này đã có sản phẩm biến thể.',
             'variant-axis-attribute-required' => 'Không thể xóa thuộc tính ":attributes" vì nó đang được dùng làm trục biến thể trong nhóm này.',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => 'Bạn phải chọn một hành động hàng loạt.',
                 'link-copied'                      => 'Đã sao chép liên kết vào bộ nhớ tạm.',
                 'copy-failed'                      => 'Sao chép thất bại. Vui lòng sao chép liên kết theo cách thủ công.',
+                'action-failed'                    => 'Không thể hoàn tất thao tác. Vui lòng thử lại.',
             ],
             'toolbar' => [
                 'channel'             => 'Kênh',

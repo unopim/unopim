@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Sistem öznitelikleri silinemez',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
             'not-found'         => '":code" kodlu öznitelik bulunamadı',
+            'record-not-found'  => 'Nitelik bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Özellik seçeneği başarıyla silindi',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Sistem öznitelik grupları silinemez',
             'attribute-group-error' => 'Bu grup ailelerde kullanılmaktadır.',
             'not-found'             => '":code" koduna sahip öznitelik grubu bulunamadı',
+            'record-not-found'      => 'Nitelik grubu bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Devre Dışı Bırakıldı',
                     'update-status'       => 'Durum Güncelle',
                     'mass-update-success' => 'Başarıyla güncellendi.',
+                    'mass-update-failed'  => 'Seçilen kategori alanları güncellenemedi.',
                     'status'              => 'Durum',
                     'position'            => 'Pozisyon',
                     'delete-failed'       => 'Bu kategori alanı silinemiyor.',
                     'mass-delete-failed'  => 'Seçilen kategori alanları silinemiyor.',
+                    'mass-delete-partial' => 'Seçilen kategori alanları silindi. Atlanan: :count (korumalı veya zaten silinmiş).',
+                    'mass-update-partial' => 'Seçilen kategori alanları güncellendi. Atlanan: :count (zaten silinmiş).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Kategori Alanı başarıyla güncellendi',
             'user-define-error' => 'Sistem tanımlı kategori alanı silinemez',
             'not-found'         => 'Kategori Alanı ":code" bulunamadı',
+            'record-not-found'  => 'Kategori alanı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Aile başarıyla güncellendi.',
             'user-define-error'               => 'Bir sistem özelliği ailesi silinemez.',
             'not-found'                       => '":code" kodlu özellik ailesi bulunamadı.',
+            'record-not-found'                => 'Nitelik ailesi bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
+            'variant-structure-not-found'     => 'Varyant yapısı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'can-not-update-variant-options'  => 'Bu ailede zaten ürün varyantları olduğu için konfigürasyon seçenekleri güncellenemiyor.',
             'variant-axis-attribute-required' => '":attributes" özelliği bu ailede varyant ekseni olarak kullanıldığı için kaldırılamaz.',
         ],
@@ -2747,6 +2755,7 @@ return [
                 'must-select-a-mass-action'        => 'Bir toplu eylem seçmelisiniz.',
                 'link-copied'                      => 'Bağlantı panoya kopyalandı.',
                 'copy-failed'                      => 'Kopyalama başarısız oldu. Lütfen bağlantıyı manuel olarak kopyalayın.',
+                'action-failed'                    => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',

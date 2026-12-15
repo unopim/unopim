@@ -14,6 +14,7 @@
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
+- Admin routes that no ACL entry names are now denied to custom roles instead of open to every signed-in user. Data endpoints behind the selects, category tree, attribute families, completeness, measurements, passport preview and job stats now require a permission of the page that uses them. Extensions must name their routes in `acl` or `route_access`, see [UPGRADE.md](UPGRADE.md#classify-custom-admin-routes).
 
 ## New features
 
@@ -50,15 +51,27 @@
 - Fixed the category API ignoring the parent rules on updates and creates: a PUT or PATCH that did not send `parent` no longer detaches the category to the root, and an unknown parent code now returns 422 on create, PUT and PATCH instead of silently creating or moving the category to the root. A parent that is the category itself or one of its descendants returns 422 with the same message as the admin panel instead of a 500. Clients that sent the string `"null"` as the parent used to get a root category and now get a 422; send JSON `null` to detach a category.
 - Fixed completeness settings being accepted for attributes that are not assigned to the family, on both the single and the mass update. Such a setting could never be satisfied and lowered the completeness score of every product in the family; both requests now answer 422, and removing a whole attribute group from a family now drops the completeness settings of its attributes. A migration deletes the settings saved this way before, in chunks. Scores already stored are not recalculated by it, so run `php artisan unopim:completeness:recalculate --all` afterwards.
 - Magic AI prompts and system prompts have their own create, edit and delete permissions. A migration grants the new create permission to custom roles that already held edit and removes nothing. The generate, execute, credentials, agents and dashboard permissions are no longer assignable in the role form; custom roles that already hold them keep them, and saving the role form keeps them too. Rolling the migration back also removes any create permission granted through the role form since.
+- Fixed the sidebar showing items the role cannot open, which returned 403. `Bouncer::allow()` is deprecated in favour of `canAccessRoute()`.
 - Fixed `php artisan db:seed` deleting custom attributes, attribute groups, options, families, categories, channels, locales, currencies and admin users on an existing install, and failing once products existed. It now keeps existing data: it adds back any missing default attributes, attribute groups, options and default family mappings, fills the other tables only when they are empty, and no longer duplicates the Magic AI prompts or recreates measurement families. Use `unopim:install` to reset to defaults.
+- Fixed creating a product with a deleted or unknown family, an unknown type or a non-text SKU failing with a server error; it now shows a validation message on that field.
+- Fixed the REST API failing with a server error when a product or variant SKU is sent as an array; it now returns 422 with a validation message. Numeric SKUs are still accepted.
 - Fixed saving a new export failing with "The File Format field is required" after changing its job type. Filters that the new job type also supports, such as the file format, are now kept.
 - Fixed exports in the XLS format writing an XLSX workbook with an `.xls` name, which Excel opened with a format warning. The file is now a genuine Excel 97-2003 workbook. An XLS export is rejected before any batch runs when it needs more than 65,536 rows, 256 columns or 500,000 cells, the most that can be converted within a queue worker's timeout and memory, and the export is marked as failed with the reason. Larger product exports, such as about 3,300 products with 150 columns in one channel and locale, that previously produced the mislabelled XLSX file must use the XLSX or CSV format.
 - Fixed saving a product with an unchanged status recording a status change in its history on PostgreSQL. `status` is now cast to a boolean on every database, so code comparing it with `=== 1` or `=== 0` should use a truthy check instead.
 - Fixed the Magic AI system prompt form accepting a Max Tokens value outside the 100 to 5000 range its help text gives; the server allowed 1 to 32768. A saved prompt already outside the range keeps its value and is still used as is when generating content, but its Max Tokens must be brought within 100 to 5000 before the prompt can be saved again.
+- Fixed bulk deleting category fields failing with a server error when a selected field had already been deleted in another tab or by another admin. Fields that no longer exist are skipped and the rest are deleted; when none of the selected fields exists, a "Category field not found" message is shown and the list refreshes.
+- Fixed bulk updating the status of category fields failing with a server error and a raw database message when a selected field had already been deleted. The remaining fields are updated, and a "Category field not found" message is shown when none of them exists.
+- Fixed bulk deleting or updating category fields reporting full success when some of the selected fields were skipped. The message now says how many were skipped because they are protected or already deleted.
+- Fixed opening, saving, deleting or loading the options of a category field that was deleted in another tab showing a raw "No query results for model" message. Opening it now returns to the category fields list with a "Category field not found" message, saving it shows the same message and keeps the page open, and deleting shows the same message and refreshes the list.
 - Fixed Magic AI offering chat models such as `gpt-4o` as image models, and image edits with `chatgpt-image-latest` or `openai/gpt-image-1` failing with "Unknown parameter: 'response_format'". The image model list now offers only models whose names match a known image model (`dall-e`, `gpt-image` or `image` for OpenAI, `imagen` or `image` for Gemini, `image` or `grok…vision` for xAI), and is empty when none match or the platform cannot be found. A platform on a custom API URL, such as a proxy or gateway, still offers its full model list when no name matches.
 - Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
 - Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
 - Fixed false boolean values in imports; invalid boolean values are now reported.
+- Fixed deleting an attribute already deleted in another tab showing a raw database error; it now shows "Attribute not found".
+- Fixed saving an attribute deleted in another tab failing with a server error; it now shows "Attribute not found".
+- Fixed opening the edit link of an attribute deleted in another tab showing a 404 page; it now returns to the attributes list with "Attribute not found".
+- Fixed adding an option to an attribute deleted in another tab failing with a server error and no message; it now shows "Attribute not found".
+- Fixed mass deleting already deleted attributes reporting "can not be deleted"; it now reports "Attribute not found" and still deletes the rest.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
 - Fixed the `variant_structure` header being required in product imports.
@@ -70,6 +83,10 @@
 - Fixed lazily loaded attribute groups on the product edit page rendering and saving under the default channel and locale instead of the selected one.
 - Fixed negative measurement values being rejected, and a comma decimal separator being dropped so `20,5` was saved as `205`.
 - Fixed measurement unit imports matching case-insensitively first, so `MW` became milliwatt and `B` became bit.
+- Fixed opening a measurement family deleted in another tab returning 500. The family edit and units pages now return to the families list with "Measurement family not found."
+- Fixed deleting a measurement family or unit, mass deleting families, or saving a unit that no longer existed reporting success. These actions now report the missing family or unit as an error, and the unit edit window shows that error instead of doing nothing. A mass delete still succeeds when at least one selected family is deleted.
+- Fixed the family edit page staying open with an empty units grid after saving or opening a unit of a family deleted in another tab. The page now returns to the families list with "Measurement family not found."
+- Fixed grids staying on the loading placeholder when their data failed to load. The current rows stay visible and an error message is shown.
 - Fixed catalog grids dropping values that contain a less-than sign, such as `Washer <5mm thick`.
 - Fixed "Select all matching" being lost when a row was unticked or the page changed.
 - Fixed the applied date-range filter pill spanning only half the filter panel.
@@ -95,8 +112,19 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
-- Opening or saving a product that was deleted in the meantime now returns to the product list with a message saying it no longer exists, instead of showing a raw exception message.
-- Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+- Fixed Opening or saving a product that was deleted in the meantime now returns to the product list with a message saying it no longer exists, instead of showing a raw exception message.
+- Fixed opening, saving or deleting an attribute family or group deleted in another tab showing a raw error with the internal model name and id. It now shows an "Attribute family not found" or "Attribute group not found" message.
+- Fixed a failed attribute group deletion showing the raw error text. It now shows a translated message.
+- Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
+- Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
+- Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\Measurement\Http\Controllers\MeasurementFamilyController::destroy()` and `massDelete()`, and `MeasurementUnitsController::units()`, `storeUnit()`, `updateUnit()` and `deleteUnit()`, now declare a return type. Upgrade note: a class that overrides one of them without a return type fails with a fatal error. Add `JsonResponse|RedirectResponse` (`View|JsonResponse|RedirectResponse|BinaryFileResponse` for `units()`), or a narrower type.
+- `MeasurementFamilyController::edit()` and `update()`, and `MeasurementUnitsController::editUnit()`, can now also return `JsonResponse` or `RedirectResponse` when the record no longer exists. Upgrade note: an override that returns the parent's result needs its return type widened to match.
 
 # 3.1.3 — September 29th, 2026
 

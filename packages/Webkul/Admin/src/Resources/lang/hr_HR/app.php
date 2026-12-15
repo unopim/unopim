@@ -791,6 +791,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemski atribut',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
             'not-found'         => 'Atribut s kodom ":code" nije pronađen',
+            'record-not-found'  => 'Atribut nije pronađen. Možda je izbrisan, ponovno učitajte stranicu.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcija atributa uspješno izbrisana',
@@ -838,6 +839,7 @@ return [
             'user-define-error'     => 'Ne možete izbrisati sistemsku grupu atributa',
             'attribute-group-error' => 'Grupa se koristi u obiteljima.',
             'not-found'             => 'Grupa atributa s kodom ":code" nije pronađena',
+            'record-not-found'      => 'Grupa atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +968,13 @@ return [
                     'disabled'            => 'Onemogućeno',
                     'update-status'       => 'Ažuriraj Status',
                     'mass-update-success' => 'Ažurirano Uspješno',
+                    'mass-update-failed'  => 'Odabrana polja kategorije nije moguće ažurirati.',
                     'status'              => 'Status',
                     'position'            => 'Pozicija',
                     'delete-failed'       => 'Ovo polje kategorije ne može biti izbrisano.',
                     'mass-delete-failed'  => 'Odabrana polja kategorije ne mogu biti izbrisana.',
+                    'mass-delete-partial' => 'Odabrana polja kategorije su izbrisana. Preskočeno: :count (zaštićeno ili već izbrisano).',
+                    'mass-update-partial' => 'Odabrana polja kategorije su ažurirana. Preskočeno: :count (već izbrisano).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1108,7 @@ return [
             'update-success'    => 'Polje Kategorije Ažurirano Uspješno',
             'user-define-error' => 'Ne možete obrisati sistemsko Polje Kategorije',
             'not-found'         => 'Polje Kategorije s kodom ":code" nije pronađeno',
+            'record-not-found'  => 'Polje kategorije nije pronađeno. Možda je izbrisano, ponovno učitajte stranicu.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1362,8 @@ return [
             'update-success'                  => 'Obitelj uspješno ažurirana.',
             'user-define-error'               => 'Ne možete izbrisati sustavsku atributnu obitelj',
             'not-found'                       => 'Atributna obitelj s kodom ":code" nije pronađena',
+            'record-not-found'                => 'Obitelj atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
+            'variant-structure-not-found'     => 'Struktura varijanti nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
             'can-not-update-variant-options'  => 'Ne možete ažurirati opcije konfiguracije jer ova obitelj već ima varijante proizvoda.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" nije moguće ukloniti jer se koristi kao os varijante u ovoj obitelji.',
         ],
@@ -2744,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'Morate odabrati masovnu akciju.',
                 'link-copied'                      => 'Veza je kopirana u međuspremnik.',
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
+                'action-failed'                    => 'Radnju nije moguće dovršiti. Pokušajte ponovno.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
