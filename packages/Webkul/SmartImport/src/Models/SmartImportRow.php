@@ -5,6 +5,9 @@ namespace Webkul\SmartImport\Models;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Webkul\Product\Models\Product;
+use Webkul\Product\Models\ProductProxy;
 use Webkul\SmartImport\Contracts\SmartImportRow as SmartImportRowContract;
 use Webkul\SmartImport\Enums\RowStatus;
 
@@ -17,6 +20,16 @@ use Webkul\SmartImport\Enums\RowStatus;
 class SmartImportRow extends Model implements SmartImportRowContract
 {
     public $timestamps = false;
+
+    /**
+     * The catalog product already using this staged SKU.
+     *
+     * @return BelongsTo<Product, $this>
+     */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(ProductProxy::modelClass(), 'sku', 'sku');
+    }
 
     /**
      * The form of a SKU rows are compared by, since SKUs differing only in letter case name one product.

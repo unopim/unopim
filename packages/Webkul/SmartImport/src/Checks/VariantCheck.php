@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
 use Webkul\SmartImport\Catalog\Catalog;
 use Webkul\SmartImport\Contracts\RowCheck;
 use Webkul\SmartImport\Models\SmartImportRow;
@@ -93,7 +94,7 @@ class VariantCheck implements RowCheck
             } elseif ($size['skus'] > $most) {
                 $variants[mb_strtolower($sku)] = null;
             } else {
-                $variants[mb_strtolower($sku)] = $rows()->where('parent_sku', $sku)->limit($most + 1)->get(['id', 'run_id', 'sku', 'fields'])->uniqueStrict('sku');
+                $variants[mb_strtolower($sku)] = $rows()->with('product:sku,values')->where('parent_sku', $sku)->limit($most + 1)->get(['id', 'run_id', 'sku', 'fields'])->uniqueStrict('sku');
             }
 
             if ($loaded >= self::LOADED_VARIANTS) {
@@ -117,7 +118,7 @@ class VariantCheck implements RowCheck
             return [];
         }
 
-        $grouped = $query->whereIn('parent_sku', $skus)
+        $grouped = $query->with('product:sku,values')->whereIn('parent_sku', $skus)
             ->get(['id', 'run_id', 'sku', 'parent_sku', 'fields'])
             ->groupBy(fn (SmartImportRow $variant): string => mb_strtolower((string) $variant->parent_sku));
 
@@ -167,10 +168,18 @@ class VariantCheck implements RowCheck
             $context->hold($row, 'no_variants');
         }
 
-        $combinations = $variants->map(fn (SmartImportRow $variant): string => implode('|', array_map(fn (string $axis): string => (string) $variant->value($axis), $axes)));
+        $seen = [];
 
-        if ($combinations->duplicates()->isNotEmpty()) {
-            $context->hold($row, 'variants_alike', implode(', ', $axes));
+        foreach ($variants as $variant) {
+            $combination = json_encode(array_map(fn (string $axis): string => $this->axisValue($variant, $axis, $variant->product), $axes), JSON_THROW_ON_ERROR);
+
+            if (isset($seen[$combination])) {
+                $context->hold($row, 'variants_alike', implode(', ', $axes));
+
+                return;
+            }
+
+            $seen[$combination] = true;
         }
     }
 
@@ -188,7 +197,7 @@ class VariantCheck implements RowCheck
         $existing = $context->product($row->sku);
 
         foreach ($parent ? $this->lines->axes($context, $parent) : $product->super_attributes->pluck('code') as $axis) {
-            if ((string) $row->value($axis) === '' && (string) ($existing?->values['common'][$axis] ?? '') === '') {
+            if ($this->axisValue($row, $axis, $existing) === '') {
                 $context->hold($row, 'axis_empty', $axis);
             }
         }
@@ -196,5 +205,15 @@ class VariantCheck implements RowCheck
         foreach ($this->lines->misplaced($context, $row) as $code) {
             $context->hold($row, 'wrong_level', $code);
         }
+    }
+
+    /**
+     * An omitted axis on a partial update retains the catalog value.
+     */
+    protected function axisValue(SmartImportRow $row, string $axis, ?Product $product): string
+    {
+        $incoming = (string) $row->value($axis);
+
+        return $incoming === '' ? (string) ($product?->values['common'][$axis] ?? '') : $incoming;
     }
 }

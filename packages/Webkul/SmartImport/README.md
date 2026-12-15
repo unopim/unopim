@@ -5,7 +5,7 @@ Smart Import turns a product file you already have into UnoPim products. You upl
 ## What it accepts
 
 - CSV, TXT and TSV files, and spreadsheets in XLSX, XLS and ODS format.
-- A ZIP with the file and its images. Images are matched by file name, SKU or row.
+- A ZIP with the file and its images. Images are matched by file name, SKU or row. Download file returns the extracted spreadsheet.
 - Pictures placed inside the rows of an XLSX sheet.
 - Image links in a cell are downloaded when the website allows it. When it does not, the screen says how many rows are affected and asks for a ZIP.
 - Exports of platforms such as Shopify, WooCommerce and Magento, supplier price lists, and marketplace flat files. Header rows above the table are skipped, and variants, parent and group columns are recognised.

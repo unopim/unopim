@@ -39,3 +39,29 @@ it('keeps the axis value an existing variant has, a zero option code included', 
     'zero option code' => ['0', false],
     'no value'         => [null, true],
 ]);
+
+it('compares the resulting axis values across partially updated variants', function (?string $incoming, bool $alike): void {
+    $parent = Product::factory()->configurable()->withConfigurableAttributes()->create(['sku' => 'ZQ-PARENT']);
+    $axis = $parent->super_attributes->first()->code;
+    $run = SmartImportRun::query()->create(['file_name' => 'variants.csv', 'state' => RunState::Checking]);
+    $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default']]);
+    $row = $run->rows()->create(['number' => 1, 'sku' => $parent->sku, 'type' => 'configurable', 'status' => RowStatus::Ready, 'fields' => [], 'problems' => []]);
+
+    foreach (['red', '0'] as $index => $stored) {
+        $sku = 'ZQ-VARIANT-'.$index;
+        Product::factory()->simple()->create(['sku' => $sku, 'parent_id' => $parent->id, 'values' => ['common' => [$axis => $stored]]]);
+        $run->rows()->create([
+            'number'     => $index + 2,
+            'sku'        => $sku,
+            'parent_sku' => $parent->sku,
+            'status'     => RowStatus::Ready,
+            'fields'     => $index === 0 && $incoming !== null ? [['to' => $axis, 'value' => $incoming]] : [],
+            'problems'   => [],
+        ]);
+    }
+
+    $context = new CheckContext($run, $recipe, [strtolower($parent->sku) => $parent], []);
+    app(VariantCheck::class)->check($context, collect([$row]));
+
+    expect(in_array('variants_alike', array_column($context->problemsOf($row), 'code'), true))->toBe($alike);
+})->with(['distinct stored values' => [null, false], 'incoming matches stored zero' => ['0', true]]);

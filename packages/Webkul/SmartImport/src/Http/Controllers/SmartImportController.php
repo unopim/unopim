@@ -183,7 +183,7 @@ class SmartImportController extends Controller
     }
 
     /**
-     * The file as it was uploaded, for as long as the run keeps it.
+     * Download the spreadsheet used by the run, including one extracted from a ZIP.
      */
     public function file(int $id): StreamedResponse
     {

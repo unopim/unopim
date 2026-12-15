@@ -3,6 +3,7 @@
 namespace Webkul\SmartImport\Services;
 
 use Illuminate\Support\Facades\Event;
+use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\CurrencyRepository;
 use Webkul\Core\Repositories\LocaleRepository;
@@ -69,21 +70,24 @@ class ChannelScope
         $channel = $this->channels->findOneByField('code', $channelCode);
         $id = ($kind === 'locale' ? $this->locales : $this->currencies)->findOneByField('code', $code)->id;
 
-        $locales = $channel->locales()->pluck('locales.id')->all();
-        $currencies = $channel->currencies()->pluck('currencies.id')->all();
-
-        if ($kind === 'locale') {
-            $locales[] = $id;
-        } else {
-            $currencies = $replace && $this->replacesCurrency() ? [$id] : [...$currencies, $id];
-        }
-
         Event::dispatch('core.channel.update.before', $channel->id);
 
-        $updated = $this->channels->update([
-            'locales'    => array_values(array_unique($locales)),
-            'currencies' => array_values(array_unique($currencies)),
-        ], $channel->id);
+        $updated = $channel->getConnection()->transaction(function () use ($channel, $id, $kind, $replace): Channel {
+            $locked = $channel->newQuery()->lockForUpdate()->findOrFail($channel->id);
+            $locales = $locked->locales()->pluck('locales.id')->all();
+            $currencies = $locked->currencies()->pluck('currencies.id')->all();
+
+            if ($kind === 'locale') {
+                $locales[] = $id;
+            } else {
+                $currencies = $replace && $this->replacesCurrency() ? [$id] : [...$currencies, $id];
+            }
+
+            return $this->channels->update([
+                'locales'    => array_values(array_unique($locales)),
+                'currencies' => array_values(array_unique($currencies)),
+            ], $locked->id);
+        });
 
         Event::dispatch('core.channel.update.after', $updated);
 

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
 use Webkul\Core\Models\Channel;
@@ -129,6 +130,24 @@ it('keeps the currencies a catalog with products already prices in', function ()
     app(ChannelScope::class)->add('default', 'currency', $code);
 
     expect($channel->fresh()->currencies->pluck('code')->all())->toEqualCanonicalizing([...$before, $code]);
+});
+
+it('preserves both additions when another channel update completes before the first write', function (): void {
+    $channel = Channel::query()->where('code', 'default')->firstOrFail();
+    $existing = $channel->currencies->pluck('code')->all();
+    [$first, $second] = Currency::query()->whereNotIn('code', $existing)->orderBy('id')->limit(2)->pluck('code')->all();
+    $scope = resolve(ChannelScope::class);
+    $started = false;
+    Event::listen('core.channel.update.before', function (int $id) use ($channel, $scope, $second, &$started): void {
+        if ($id === $channel->id && ! $started) {
+            $started = true;
+            $scope->add('default', 'currency', $second);
+        }
+    });
+
+    $scope->add('default', 'currency', $first);
+
+    expect($channel->fresh()->currencies->pluck('code')->all())->toEqualCanonicalizing([...$existing, $first, $second]);
 });
 
 it('counts rows imported without their images', function (): void {
