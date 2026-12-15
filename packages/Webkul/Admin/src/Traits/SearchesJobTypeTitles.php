@@ -68,9 +68,13 @@ trait SearchesJobTypeTitles
      */
     private function orWhereJobTypeMatches(Builder|EloquentBuilder $query, string $column, string $value): void
     {
-        $query->orWhereLike($column, '%'.$value.'%', false);
-
         $needle = trim($value);
+
+        if ($needle === '') {
+            return;
+        }
+
+        $query->orWhereLike($column, '%'.$needle.'%', false);
 
         $matchedTypes = array_keys(array_filter(
             $this->jobTypeTitles(),
