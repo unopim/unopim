@@ -2,6 +2,8 @@
 
 namespace Webkul\DataTransfer\Helpers\Importers\Product;
 
+use Elastic\Elasticsearch\Exception\ElasticsearchException;
+use Elastic\Transport\Exception\TransportException;
 use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -81,6 +83,11 @@ class Importer extends AbstractImporter
      * Product type grouped
      */
     public const PRODUCT_TYPE_GROUPED = 'grouped';
+
+    /**
+     * Documents sent per bulk request when removing deleted products from the index.
+     */
+    protected const INDEX_DELETE_CHUNK_SIZE = 500;
 
     /**
      * Error code for invalid product type
@@ -1932,7 +1939,11 @@ class Importer extends AbstractImporter
 
         $this->deletedItemsCount = count($idsToDelete);
 
+        $idsToUnindex = config('elasticsearch.enabled') ? $this->withVariantIds($idsToDelete) : [];
+
         $this->productRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+
+        $this->removeFromIndex($idsToUnindex);
 
         /**
          * Remove product images from the storage
@@ -1948,6 +1959,87 @@ class Importer extends AbstractImporter
         }
 
         return true;
+    }
+
+    /**
+     * Add the ids of every variant below the given products, which the parent_id cascade deletes with them.
+     *
+     * @param  array<int, int>  $productIds
+     * @return array<int, int>
+     */
+    protected function withVariantIds(array $productIds): array
+    {
+        $allIds = $productIds;
+
+        $parentIds = $productIds;
+
+        while ($parentIds !== []) {
+            $childIds = [];
+
+            foreach (array_chunk($parentIds, 1000) as $parentIdChunk) {
+                $childIds = [...$childIds, ...DB::table('products')->whereIn('parent_id', $parentIdChunk)->pluck('id')->map(fn (int|string $id): int => (int) $id)->all()];
+            }
+
+            $parentIds = array_values(array_diff($childIds, $allIds));
+
+            $allIds = [...$allIds, ...$parentIds];
+        }
+
+        return $allIds;
+    }
+
+    /**
+     * Remove the given products from the elasticsearch products index.
+     *
+     * The bulk query delete fires no model events, so the index observer never sees these rows go.
+     *
+     * @param  array<int, int>  $productIds
+     */
+    protected function removeFromIndex(array $productIds): void
+    {
+        if ($productIds === [] || ! config('elasticsearch.enabled')) {
+            return;
+        }
+
+        $productIndex = strtolower(config('elasticsearch.prefix').'_products');
+
+        $sentCount = 0;
+
+        try {
+            foreach (array_chunk($productIds, static::INDEX_DELETE_CHUNK_SIZE) as $productIdChunk) {
+                $body = array_map(fn (int $productId): array => ['delete' => ['_index' => $productIndex, '_id' => $productId]], $productIdChunk);
+
+                $response = ElasticSearch::bulk(['body' => $body]);
+
+                $sentCount += count($productIdChunk);
+
+                if (empty($response['errors'])) {
+                    continue;
+                }
+
+                $failedCount = 0;
+
+                foreach ($response['items'] ?? [] as $result) {
+                    if (isset($result['delete']['error'])) {
+                        $failedCount++;
+
+                        Log::channel('elasticsearch')->error('Error while deleting product id: '.$result['delete']['_id'].' from '.$productIndex.' index: ', [
+                            'error' => $result['delete']['error'],
+                        ]);
+                    }
+                }
+
+                if ($failedCount > 0) {
+                    $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => $failedCount]));
+                }
+            }
+        } catch (ElasticsearchException|TransportException $e) {
+            Log::channel('elasticsearch')->error('Exception while deleting imported products from '.$productIndex.' index: ', [
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => count($productIds) - $sentCount]));
+        }
     }
 
     /**
