@@ -157,6 +157,27 @@ it('shows the translated title in the data transfer grid type column', function 
     expect($record['entity_type'])->toBe('Category Fields');
 })->with('data transfer grids');
 
+it('uses a subclass job type label override when rendering the type column', function (): void {
+    $grid = new class extends \Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->importers['products']['title'] = 'Custom Product Label';
+        }
+
+        public function prepareColumns(): void
+        {
+            $this->addJobTypeColumn('Type', 'importers');
+        }
+    };
+
+    $grid->prepareColumns();
+    $column = collect($grid->getColumns())->firstWhere('index', 'entity_type');
+
+    expect(($column->closure)((object) ['entity_type' => 'products']))->toBe('Custom Product Label');
+});
+
 it('searches a data transfer grid by the type title in the locale of the admin', function (string $grid): void {
     $germanLocale = Locale::query()->where('code', 'de_DE')->first()
         ?? Locale::factory()->create(['code' => 'de_DE']);
@@ -175,25 +196,25 @@ it('searches a data transfer grid by the type title in the locale of the admin',
 
 it('searches the job tracker by the titles of import and export job types', function (): void {
     config([
-        'importers.type_search_inbound'  => ['title' => 'Inbound Ledger'],
-        'exporters.type_search_outbound' => ['title' => 'Outbound Ledger'],
+        'importers.type_search_shared'  => ['title' => 'Inbound Ledger'],
+        'exporters.type_search_shared' => ['title' => 'Outbound Ledger'],
     ]);
 
     $this->gridIds['tracker'] = [
-        'product-associations' => createDataTransferGridRow('tracker', 'product-associations', 'import'),
-        'type_search_inbound'  => createDataTransferGridRow('tracker', 'type_search_inbound', 'import'),
-        'type_search_outbound' => createDataTransferGridRow('tracker', 'type_search_outbound', 'export'),
+        'product-associations'    => createDataTransferGridRow('tracker', 'product-associations', 'import'),
+        'type_search_shared_import' => createDataTransferGridRow('tracker', 'type_search_shared', 'import'),
+        'type_search_shared_export' => createDataTransferGridRow('tracker', 'type_search_shared', 'export'),
     ];
 
     expect(dataTransferGridTypesMatching('tracker', ['all' => ['product associations']]))->toBe(['product-associations'])
-        ->and(dataTransferGridTypesMatching('tracker', ['entity_type' => ['Inbound Ledger']]))->toBe(['type_search_inbound'])
-        ->and(dataTransferGridTypesMatching('tracker', ['all' => ['outbound ledger']]))->toBe(['type_search_outbound'])
-        ->and(dataTransferGridTypesMatching('tracker', ['entity_type' => ['Ledger']]))->toBe(['type_search_inbound', 'type_search_outbound']);
+        ->and(dataTransferGridTypesMatching('tracker', ['entity_type' => ['Inbound Ledger']]))->toBe(['type_search_shared_import'])
+        ->and(dataTransferGridTypesMatching('tracker', ['all' => ['outbound ledger']]))->toBe(['type_search_shared_export'])
+        ->and(dataTransferGridTypesMatching('tracker', ['entity_type' => ['Ledger']]))->toBe(['type_search_shared_export', 'type_search_shared_import']);
 
     $records = collect(fetchDataTransferGrid('tracker', ['entity_type' => ['Ledger']])['records'])->keyBy('id');
 
-    expect($records[$this->gridIds['tracker']['type_search_inbound']]['entity_type'])->toBe('Inbound Ledger')
-        ->and($records[$this->gridIds['tracker']['type_search_outbound']]['entity_type'])->toBe('Outbound Ledger');
+    expect($records[$this->gridIds['tracker']['type_search_shared_import']]['entity_type'])->toBe('Inbound Ledger')
+        ->and($records[$this->gridIds['tracker']['type_search_shared_export']]['entity_type'])->toBe('Outbound Ledger');
 });
 
 it('does not find a job type of a switched-off module by its title', function (string $grid): void {

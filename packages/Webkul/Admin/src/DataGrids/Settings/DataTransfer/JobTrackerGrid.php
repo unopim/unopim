@@ -15,12 +15,15 @@ class JobTrackerGrid extends DataGrid
 
     protected $importers;
 
+    protected $exporters;
+
     /**
      * Initialize the importers
      */
     public function __construct()
     {
         $this->importers = $this->visibleJobTypes('importers');
+        $this->exporters = $this->visibleJobTypes('exporters');
     }
 
     /**

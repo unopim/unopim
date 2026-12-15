@@ -25,7 +25,7 @@ trait SearchesJobTypeTitles
     private array $jobTypeRegistries = [];
 
     /**
-     * Translated titles of the visible job types, keyed by entity type.
+     * Translated titles of the visible job types, keyed by registry and entity type.
      *
      * @var array<string, list<string>>|null
      */
@@ -45,7 +45,7 @@ trait SearchesJobTypeTitles
             'searchable' => true,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => fn (object $row): ?string => $this->jobTypeTitles()[(string) $row->entity_type][0] ?? $row->entity_type,
+            'closure'    => fn (object $row): ?string => $this->jobTypeTitles()[$this->registryForRow($row)][$row->entity_type][0] ?? $row->entity_type,
         ]);
     }
 
@@ -76,20 +76,29 @@ trait SearchesJobTypeTitles
 
         $query->orWhereLike($column, '%'.$needle.'%', false);
 
-        $matchedTypes = array_keys(array_filter(
-            $this->jobTypeTitles(),
-            fn (array $titles): bool => collect($titles)->contains(fn (string $title): bool => mb_stripos($title, $needle) !== false),
-        ));
+        foreach ($this->jobTypeTitles() as $registry => $types) {
+            $matchedTypes = array_keys(array_filter(
+                $types,
+                fn (array $titles): bool => collect($titles)->contains(fn (string $title): bool => mb_stripos($title, $needle) !== false),
+            ));
 
-        if ($matchedTypes !== []) {
-            $query->orWhereIn($column, $matchedTypes);
+            if ($matchedTypes === []) {
+                continue;
+            }
+
+            if (count($this->jobTypeRegistries) > 1) {
+                $jobType = $this->jobTypeValueForRegistry($registry);
+                $query->orWhere(fn ($nested) => $nested->whereIn($column, $matchedTypes)->where('job.type', $jobType));
+            } else {
+                $query->orWhereIn($column, $matchedTypes);
+            }
         }
     }
 
     /**
-     * Translated titles of the visible job types of the grid's registries, keyed by entity type.
+     * Translated titles of the grid's configured job types, keyed by registry and entity type.
      *
-     * @return array<string, list<string>>
+     * @return array<string, array<string, list<string>>>
      */
     private function jobTypeTitles(): array
     {
@@ -100,13 +109,32 @@ trait SearchesJobTypeTitles
         $titles = [];
 
         foreach ($this->jobTypeRegistries as $registry) {
-            foreach ($this->visibleJobTypes($registry) as $entityType => $jobType) {
+            $property = $registry === 'importers' ? 'importers' : 'exporters';
+
+            foreach ($this->{$property} ?? [] as $entityType => $jobType) {
                 if (! empty($jobType['title'])) {
-                    $titles[$entityType][] = trans($jobType['title']);
+                    $titles[$registry][$entityType][] = trans($jobType['title']);
                 }
             }
         }
 
-        return $this->jobTypeTitles = array_map(fn (array $list): array => array_values(array_unique($list)), $titles);
+        return $this->jobTypeTitles = array_map(
+            fn (array $types): array => array_map(fn (array $list): array => array_values(array_unique($list)), $types),
+            $titles,
+        );
+    }
+
+    private function registryForRow(object $row): string
+    {
+        if (count($this->jobTypeRegistries) > 1 && isset($row->type)) {
+            return $row->type === 'export' ? 'exporters' : 'importers';
+        }
+
+        return $this->jobTypeRegistries[0] ?? 'importers';
+    }
+
+    private function jobTypeValueForRegistry(string $registry): string
+    {
+        return $registry === 'exporters' ? 'export' : 'import';
     }
 }
