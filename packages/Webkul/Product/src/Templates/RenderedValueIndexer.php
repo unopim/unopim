@@ -276,7 +276,7 @@ class RenderedValueIndexer
     {
         $grammar = DB::rawQueryGrammar();
 
-        $holdsTemplate = fn (string $table): string => $grammar->castToText(DB::getTablePrefix().$table.'.values').' LIKE ?';
+        $holdsTemplate = fn (string $table): string => $grammar->castToText(DB::getQueryGrammar()->wrap($table.'.values')).' LIKE ?';
 
         return $query
             ->whereRaw($holdsTemplate('products'), ['%{{%'])
