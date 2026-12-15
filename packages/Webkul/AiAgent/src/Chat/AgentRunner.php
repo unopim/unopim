@@ -123,7 +123,7 @@ class AgentRunner
                 });
 
                 if ($actionPayloadSent) {
-                    unset($result['presentation'], $result['result'], $result['token_estimate'], $result['product_url'], $result['download_url']);
+                    $result = $this->removeEmittedActionPayload($result);
                 }
 
                 $this->sendSSE('complete', $result);
@@ -136,6 +136,19 @@ class AgentRunner
             'Connection'        => 'keep-alive',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /**
+     * Remove action fields already delivered in a tool_result event.
+     *
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
+    protected function removeEmittedActionPayload(array $result): array
+    {
+        unset($result['presentation'], $result['result'], $result['token_estimate'], $result['product_url'], $result['download_url']);
+
+        return $result;
     }
 
     /**
