@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -327,7 +328,11 @@ class CategoryController extends Controller
      */
     public function update(CategoryRequest $categoryRequest, int $id): RedirectResponse
     {
-        $category = $this->categoryRepository->findOrFail($id);
+        try {
+            $category = $this->categoryRepository->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            abort(404, trans('admin::app.catalog.categories.not-found', ['code' => $id]));
+        }
 
         Event::dispatch('catalog.category.update.before', $id);
 
