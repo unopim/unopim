@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjälp för mallar',
-                    'title'    => 'Dynamiska mallar',
-                    'info'     => 'Skriv @ för att infoga ett annat attribut från den här produkten. Variabler ersätts med produktens värden vid export.',
-                    'example'  => 'Exempel',
-                    'filters'  => 'Filter',
-                    'currency' => 'Pris i en valuta',
-
-                    'preview'  => [
-                        'button'       => 'Förhandsgranska mall',
-                        'title'        => 'Förhandsgranskning av mall',
-                        'refresh'      => 'Uppdatera',
-                        'empty'        => 'Mallen ger ett tomt värde.',
-                        'failed'       => 'Förhandsgranskningen kunde inte läsas in. Försök igen.',
-                        'saved-values' => 'Använder de osparade värdena från avsnitten som har lästs in på den här sidan. Övriga värden kommer från den senaste sparningen.',
+                    'preview' => [
+                        'show-template' => 'Visa mall',
+                        'show-rendered' => 'Visa genererat värde',
+                        'empty'         => 'Mallen ger ett tomt värde.',
+                        'failed'        => 'Förhandsgranskningen kunde inte läsas in. Försök igen.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Ändra',
                     'overwrite-warning'           => 'Befintligt innehåll i de valda målspråken kommer att ersättas.',
                     'incomplete-source'           => 'Välj en källkanal, ett språk och minst ett attribut för att fortsätta.',
+                    'model-required'              => 'Välj en AI-modell innan du översätter, eller ange en standardmodell för översättning i Magic AI-konfigurationen.',
                 ],
                 'product-info' => [
                     'title'        => 'Produktinformation',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'Gör om',
                 'shortcuts-help'               => 'Visa/dölj tangentbordsgenvägar',
             ],
-            'create-success'                  => 'Produkten skapades framgångsrikt',
-            'delete-failed'                   => 'Fel vid radering av produkt',
-            'delete-success'                  => 'Produkten raderades framgångsrikt',
-            'product-copied'                  => 'Produkten har duplicerats',
-            'saved-inventory-message'         => 'Produkten sparades framgångsrikt',
-            'update-success'                  => 'Produkten uppdaterades framgångsrikt',
-            'unique-validation'               => 'Detta värde används redan.',
-            'invalid-type'                    => 'Produkttypen ":type" hittades inte',
-            'product-not-found'               => 'Produkten med SKU ":sku" hittades inte',
-            'parent-not-found'                => 'Föräldern med SKU ":sku" hittades inte',
-            'upload-success'                  => 'Produktfilen laddades upp framgångsrikt.',
-            'update-failure'                  => 'Produkten kunde inte uppdateras.',
-            'immutable-fields'                => 'Följande fält kan inte ändras: :fields.',
-            'variant-structure-not-found'     => 'Variantstrukturen med koden ":code" hittades inte i familjen ":family"',
-            'variant-structure-axis-mismatch' => 'De angivna superattributen matchar inte axlarna i variantstrukturen ":code". Förväntat: :axes',
+            'create-success'                         => 'Produkten skapades framgångsrikt',
+            'delete-failed'                          => 'Fel vid radering av produkt',
+            'delete-success'                         => 'Produkten raderades framgångsrikt',
+            'product-copied'                         => 'Produkten har duplicerats',
+            'saved-inventory-message'                => 'Produkten sparades framgångsrikt',
+            'update-success'                         => 'Produkten uppdaterades framgångsrikt',
+            'unique-validation'                      => 'Detta värde används redan.',
+            'invalid-type'                           => 'Produkttypen ":type" hittades inte',
+            'product-not-found'                      => 'Produkten med SKU ":sku" hittades inte',
+            'parent-not-found'                       => 'Föräldern med SKU ":sku" hittades inte',
+            'upload-success'                         => 'Produktfilen laddades upp framgångsrikt.',
+            'update-failure'                         => 'Produkten kunde inte uppdateras.',
+            'no-longer-exists'                       => 'Produkten du försöker uppdatera finns inte längre. Den kan ha tagits bort.',
+            'immutable-fields'                       => 'Följande fält kan inte ändras: :fields.',
+            'variant-structure-not-found'            => 'Variantstrukturen med koden ":code" hittades inte i familjen ":family"',
+            'variant-structure-axis-mismatch'        => 'De angivna superattributen matchar inte axlarna i variantstrukturen ":code". Förväntat: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Kan användas i rutnät',
                 'is-filterable'          => 'Är filtrerbar',
                 'ai-translate'           => 'AI Översättning',
-                'enable-templates'       => 'Aktivera mallar',
+                'dynamic-references'     => 'Tillåt dynamiska attributreferenser',
+                'references-hint'        => 'Låter dig infoga dynamiska referenser till andra produktattribut med @ i mallen. Refererade värden uppdateras automatiskt när källattributets värden ändras.',
                 'templates-unsupported'  => 'Mallar kan endast aktiveras för text- och textområdesattribut som saknar inmatningsvalidering och inte är unika.',
                 'invalid-swatch-type'    => 'Attributet :attribute är inte tillåtet för attributtyp :type med swatchtyp :swatch_type.',
                 'single-object-only'     => 'Varje skapandeförfrågan får endast innehålla ett attributobjekt.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Det går inte att ta bort systemattribut',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
             'not-found'         => 'Attributet med koden ":code" hittades inte',
+            'record-not-found'  => 'Attributet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributalternativ har tagits bort',
@@ -2613,6 +2608,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standard',
+        ],
+
         'accordion' => [
             'expand'   => 'Expandera',
             'collapse' => 'Fäll ihop',
@@ -3275,7 +3274,7 @@ return [
         'disable'           => 'Inaktiverad',
         'no-match-found'    => 'Ingen matchning hittades!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Den uppladdade filen överskrider den högsta tillåtna storleken på :max.',
     ],
     'default-prompt' => [
         'detailed' => [

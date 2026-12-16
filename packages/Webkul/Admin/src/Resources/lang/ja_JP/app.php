@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'テンプレートのヘルプ',
-                    'title'    => '動的テンプレート',
-                    'info'     => '@ を入力すると、この商品の別の属性を挿入できます。変数はエクスポート時に商品の値に置き換えられます。',
-                    'example'  => '例',
-                    'filters'  => 'フィルター',
-                    'currency' => '単一通貨での価格',
-
-                    'preview'  => [
-                        'button'       => 'テンプレートをプレビュー',
-                        'title'        => 'テンプレートのプレビュー',
-                        'refresh'      => '更新',
-                        'empty'        => 'テンプレートの出力は空です。',
-                        'failed'       => 'プレビューを読み込めませんでした。もう一度お試しください。',
-                        'saved-values' => 'このページで読み込まれたセクションの未保存の値を使用します。その他の値は最後に保存された内容から取得されます。',
+                    'preview' => [
+                        'show-template' => 'テンプレートを表示',
+                        'show-rendered' => '生成された値を表示',
+                        'empty'         => 'テンプレートの出力は空です。',
+                        'failed'        => 'プレビューを読み込めませんでした。もう一度お試しください。',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => '変更',
                     'overwrite-warning'           => '選択したターゲットロケールの既存のコンテンツは置き換えられます。',
                     'incomplete-source'           => '続行するには、ソースチャンネル、ロケール、少なくとも1つの属性を選択してください。',
+                    'model-required'              => '翻訳する前に AI モデルを選択するか、Magic AI の設定でデフォルトの翻訳モデルを設定してください。',
                 ],
                 'product-info' => [
                     'title'        => '製品情報',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'やり直し',
                 'shortcuts-help'               => 'キーボードショートカットの表示切替',
             ],
-            'create-success'                  => '製品が正常に作成されました',
-            'delete-failed'                   => '製品の削除に失敗しました',
-            'delete-success'                  => '製品の削除に成功しました',
-            'product-copied'                  => '製品を複製しました',
-            'saved-inventory-message'         => '製品の保存に成功しました',
-            'update-success'                  => '製品の更新に成功しました',
-            'unique-validation'               => 'この値は既に使用されています。',
-            'invalid-type'                    => '値「:type」の製品タイプが見つかりませんでした',
-            'product-not-found'               => 'SKU「:sku」の製品が見つかりませんでした',
-            'parent-not-found'                => 'SKU「:sku」の親が見つかりませんでした',
-            'upload-success'                  => '製品ファイルが正常にアップロードされました。',
-            'update-failure'                  => '商品は更新できませんでした。',
-            'immutable-fields'                => '次のフィールドは変更できません: :fields。',
-            'variant-structure-not-found'     => 'コード「:code」のバリアント構造はファミリー「:family」に見つかりませんでした',
-            'variant-structure-axis-mismatch' => '指定されたスーパー属性はバリアント構造「:code」の軸と一致しません。期待される値: :axes',
+            'create-success'                         => '製品が正常に作成されました',
+            'delete-failed'                          => '製品の削除に失敗しました',
+            'delete-success'                         => '製品の削除に成功しました',
+            'product-copied'                         => '製品を複製しました',
+            'saved-inventory-message'                => '製品の保存に成功しました',
+            'update-success'                         => '製品の更新に成功しました',
+            'unique-validation'                      => 'この値は既に使用されています。',
+            'invalid-type'                           => '値「:type」の製品タイプが見つかりませんでした',
+            'product-not-found'                      => 'SKU「:sku」の製品が見つかりませんでした',
+            'parent-not-found'                       => 'SKU「:sku」の親が見つかりませんでした',
+            'upload-success'                         => '製品ファイルが正常にアップロードされました。',
+            'update-failure'                         => '商品は更新できませんでした。',
+            'no-longer-exists'                       => '更新しようとしている商品は存在しません。削除された可能性があります。',
+            'immutable-fields'                       => '次のフィールドは変更できません: :fields。',
+            'variant-structure-not-found'            => 'コード「:code」のバリアント構造はファミリー「:family」に見つかりませんでした',
+            'variant-structure-axis-mismatch'        => '指定されたスーパー属性はバリアント構造「:code」の軸と一致しません。期待される値: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'グリッドで使用可能',
                 'is-filterable'          => 'フィルタリング可能',
                 'ai-translate'           => 'AI翻訳',
-                'enable-templates'       => 'テンプレートを有効にする',
+                'dynamic-references'     => '動的な属性参照を許可',
+                'references-hint'        => 'テンプレートで @ を使うと、ほかの商品属性への動的な参照を挿入できます。参照した値は、元の属性の値が変わると自動的に更新されます。',
                 'templates-unsupported'  => 'テンプレートは、入力検証がなく、一意ではないテキストおよびテキストエリア属性でのみ有効にできます。',
                 'invalid-swatch-type'    => ':attribute は、スウォッチタイプ :swatch_type の属性タイプ :type には許可されていません。',
                 'single-object-only'     => '属性の作成リクエストには属性オブジェクトを1つだけ送信してください。',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'システム属性を削除できません',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
             'not-found'         => 'コード ":code" の属性が見つかりませんでした',
+            'record-not-found'  => '属性が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'attribute-options' => [
             'delete-success'       => '属性オプションが正常に削除されました',
@@ -2610,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'デフォルト',
+        ],
+
         'accordion' => [
             'expand'   => '展開',
             'collapse' => '折りたたむ',
@@ -3271,7 +3270,7 @@ return [
         'disable'           => '無効',
         'no-match-found'    => '一致するものが見つかりません！',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'アップロードされたファイルが許可されている最大サイズ（:max）を超えています。',
     ],
     'default-prompt' => [
         'detailed' => [

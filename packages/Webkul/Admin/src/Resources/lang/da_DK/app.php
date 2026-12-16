@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjælp til skabeloner',
-                    'title'    => 'Dynamiske skabeloner',
-                    'info'     => 'Skriv @ for at indsætte en anden egenskab fra dette produkt. Variabler erstattes med produktets værdier ved eksport.',
-                    'example'  => 'Eksempel',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Pris i én valuta',
-
-                    'preview'  => [
-                        'button'       => 'Forhåndsvis skabelon',
-                        'title'        => 'Forhåndsvisning af skabelon',
-                        'refresh'      => 'Opdater',
-                        'empty'        => 'Skabelonen giver en tom værdi.',
-                        'failed'       => 'Forhåndsvisningen kunne ikke indlæses. Prøv igen.',
-                        'saved-values' => 'Bruger de ikke-gemte værdier fra de sektioner, der er indlæst på denne side. Andre værdier kommer fra den seneste gemning.',
+                    'preview' => [
+                        'show-template' => 'Vis skabelon',
+                        'show-rendered' => 'Vis genereret værdi',
+                        'empty'         => 'Skabelonen giver en tom værdi.',
+                        'failed'        => 'Forhåndsvisningen kunne ikke indlæses. Prøv igen.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Skift',
                     'overwrite-warning'           => 'Eksisterende indhold i de valgte målsprog bliver erstattet.',
                     'incomplete-source'           => 'Vælg en kildekanal, et sprog og mindst én attribut for at fortsætte.',
+                    'model-required'              => 'Vælg en AI-model, før du oversætter, eller angiv en standardmodel til oversættelse i Magic AI-konfigurationen.',
                 ],
                 'product-info' => [
                     'title'        => 'Produktinformation',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'Gentag',
                 'shortcuts-help'               => 'Vis/skjul tastaturgenveje',
             ],
-            'create-success'                  => 'Produkt oprettet med succes',
-            'delete-failed'                   => 'Produkt sletning mislykkedes',
-            'delete-success'                  => 'Produkt slettet med succes',
-            'product-copied'                  => 'Produktet er duplikeret',
-            'saved-inventory-message'         => 'Produkt gemt med succes',
-            'update-success'                  => 'Produkt opdateret med succes',
-            'unique-validation'               => 'Denne værdi er allerede taget.',
-            'invalid-type'                    => 'Produkttypen med værdien ":type" kunne ikke findes',
-            'product-not-found'               => 'Produkt med SKU ":sku" kunne ikke findes',
-            'parent-not-found'                => 'Forælder med SKU ":sku" kunne ikke findes',
-            'upload-success'                  => 'Produktfil uploadet med succes.',
-            'update-failure'                  => 'Produktet kunne ikke opdateres.',
-            'immutable-fields'                => 'Følgende felter kan ikke ændres: :fields.',
-            'variant-structure-not-found'     => 'Variantstrukturen med koden ":code" blev ikke fundet i familien ":family"',
-            'variant-structure-axis-mismatch' => 'De angivne superattributter passer ikke til akserne i variantstrukturen ":code". Forventet: :axes',
+            'create-success'                         => 'Produkt oprettet med succes',
+            'delete-failed'                          => 'Produkt sletning mislykkedes',
+            'delete-success'                         => 'Produkt slettet med succes',
+            'product-copied'                         => 'Produktet er duplikeret',
+            'saved-inventory-message'                => 'Produkt gemt med succes',
+            'update-success'                         => 'Produkt opdateret med succes',
+            'unique-validation'                      => 'Denne værdi er allerede taget.',
+            'invalid-type'                           => 'Produkttypen med værdien ":type" kunne ikke findes',
+            'product-not-found'                      => 'Produkt med SKU ":sku" kunne ikke findes',
+            'parent-not-found'                       => 'Forælder med SKU ":sku" kunne ikke findes',
+            'upload-success'                         => 'Produktfil uploadet med succes.',
+            'update-failure'                         => 'Produktet kunne ikke opdateres.',
+            'no-longer-exists'                       => 'Produktet, du forsøger at opdatere, findes ikke længere. Det kan være blevet slettet.',
+            'immutable-fields'                       => 'Følgende felter kan ikke ændres: :fields.',
+            'variant-structure-not-found'            => 'Variantstrukturen med koden ":code" blev ikke fundet i familien ":family"',
+            'variant-structure-axis-mismatch'        => 'De angivne superattributter passer ikke til akserne i variantstrukturen ":code". Forventet: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Brugbar i gitter',
                 'is-filterable'          => 'Er filtrerbar',
                 'ai-translate'           => 'AI Oversæt',
-                'enable-templates'       => 'Aktivér skabeloner',
+                'dynamic-references'     => 'Tillad dynamiske attributreferencer',
+                'references-hint'        => 'Gør det muligt at indsætte dynamiske referencer til andre produktattributter med @ i skabelonen. Refererede værdier opdateres automatisk, når kildeattributtens værdier ændres.',
                 'templates-unsupported'  => 'Skabeloner kan kun aktiveres på tekst- og tekstområdeattributter, der ikke har indtastningsvalidering og ikke er unikke.',
                 'invalid-swatch-type'    => 'Attributten :attribute er ikke tilladt for attributtype :type med swatchtype :swatch_type.',
                 'single-object-only'     => 'Hver oprettelsesanmodning må kun indeholde ét attributobjekt.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattribut',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
             'not-found'         => 'Attribut med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Attributten blev ikke fundet. Den kan være blevet slettet, genindlæs venligst siden.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributindstilling slettet',
@@ -2610,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standard',
+        ],
+
         'accordion' => [
             'expand'   => 'Udvid',
             'collapse' => 'Skjul',
@@ -3271,7 +3270,7 @@ return [
         'disable'           => 'Deaktiveret',
         'no-match-found'    => 'Ingen match fundet!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Den uploadede fil overskrider den maksimalt tilladte størrelse på :max.',
     ],
     'default-prompt' => [
         'detailed' => [

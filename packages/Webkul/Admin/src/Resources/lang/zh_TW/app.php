@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '範本說明',
-                    'title'    => '動態範本',
-                    'info'     => '輸入 @ 可插入此產品的其他屬性。匯出時變數會被替換為產品的值。',
-                    'example'  => '範例',
-                    'filters'  => '篩選器',
-                    'currency' => '單一貨幣價格',
-
-                    'preview'  => [
-                        'button'       => '預覽範本',
-                        'title'        => '範本預覽',
-                        'refresh'      => '重新整理',
-                        'empty'        => '範本轉譯結果為空。',
-                        'failed'       => '無法載入預覽，請再試一次。',
-                        'saved-values' => '使用本頁已載入區段中未儲存的值，其他值來自上次儲存。',
+                    'preview' => [
+                        'show-template' => '顯示範本',
+                        'show-rendered' => '顯示產生的值',
+                        'empty'         => '範本轉譯結果為空。',
+                        'failed'        => '無法載入預覽，請再試一次。',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => '變更',
                     'overwrite-warning'           => '所選目標語系中的現有內容將被取代。',
                     'incomplete-source'           => '請選擇來源管道、語系和至少一個屬性以繼續。',
+                    'model-required'              => '請在翻譯前選擇一個 AI 模型，或在 Magic AI 設定中設定預設翻譯模型。',
                 ],
                 'product-info' => [
                     'title'        => '產品資訊',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => '取消復原',
                 'shortcuts-help'               => '顯示/隱藏鍵盤快捷鍵',
             ],
-            'create-success'                  => '產品創建成功',
-            'delete-failed'                   => '刪除產品時出錯',
-            'delete-success'                  => '產品已成功刪除',
-            'product-copied'                  => '產品副本已建立',
-            'saved-inventory-message'         => '產品已成功保存',
-            'update-success'                  => '產品已成功更新',
-            'unique-validation'               => '此值已經存在。',
-            'invalid-type'                    => '找不到產品類型 ":type"',
-            'product-not-found'               => '未找到 SKU 為 ":sku" 的產品',
-            'parent-not-found'                => '未找到 SKU 為 ":sku" 的父級產品',
-            'upload-success'                  => '產品文件已成功上傳。',
-            'update-failure'                  => '無法更新產品。',
-            'immutable-fields'                => '以下欄位無法修改：:fields。',
-            'variant-structure-not-found'     => '在產品族 ":family" 中找不到代碼為 ":code" 的變體結構',
-            'variant-structure-axis-mismatch' => '所提供的超級屬性與變體結構 ":code" 的軸不相符。預期值：:axes',
+            'create-success'                         => '產品創建成功',
+            'delete-failed'                          => '刪除產品時出錯',
+            'delete-success'                         => '產品已成功刪除',
+            'product-copied'                         => '產品副本已建立',
+            'saved-inventory-message'                => '產品已成功保存',
+            'update-success'                         => '產品已成功更新',
+            'unique-validation'                      => '此值已經存在。',
+            'invalid-type'                           => '找不到產品類型 ":type"',
+            'product-not-found'                      => '未找到 SKU 為 ":sku" 的產品',
+            'parent-not-found'                       => '未找到 SKU 為 ":sku" 的父級產品',
+            'upload-success'                         => '產品文件已成功上傳。',
+            'update-failure'                         => '無法更新產品。',
+            'no-longer-exists'                       => '您嘗試更新的產品已不存在,可能已被刪除。',
+            'immutable-fields'                       => '以下欄位無法修改：:fields。',
+            'variant-structure-not-found'            => '在產品族 ":family" 中找不到代碼為 ":code" 的變體結構',
+            'variant-structure-axis-mismatch'        => '所提供的超級屬性與變體結構 ":code" 的軸不相符。預期值：:axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => '可在網格中使用',
                 'is-filterable'          => '可篩選',
                 'ai-translate'           => '人工智慧翻譯',
-                'enable-templates'       => '啟用範本',
+                'dynamic-references'     => '允許動態屬性參照',
+                'references-hint'        => '可在範本中使用 @ 插入對其他產品屬性的動態參照。當來源屬性的值變更時，參照的值會自動更新。',
                 'templates-unsupported'  => '只有沒有輸入驗證且非唯一的文本和文本區屬性才能啟用範本。',
                 'invalid-swatch-type'    => ':attribute 不允許用於屬性類型 :type，搭配色板類型 :swatch_type。',
                 'single-object-only'     => '每個建立請求只能傳送一個屬性物件。',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => '無法刪除系統屬性',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
             'not-found'         => '找不到代碼 ":code" 的屬性',
+            'record-not-found'  => '找不到屬性。它可能已被刪除，請重新載入頁面。',
         ],
         'attribute-options' => [
             'delete-success'       => '屬性選項刪除成功',
@@ -2613,6 +2608,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => '預設',
+        ],
+
         'accordion' => [
             'expand'   => '展開',
             'collapse' => '收合',
@@ -3275,7 +3274,7 @@ return [
         'disable'           => '停用',
         'no-match-found'    => '未找到匹配項！',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => '上傳的檔案超過允許的最大大小 :max。',
     ],
     'default-prompt' => [
         'detailed' => [

@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Bantuan templat',
-                    'title'    => 'Templat dinamis',
-                    'info'     => 'Ketik @ untuk menyisipkan atribut lain dari produk ini. Variabel diganti dengan nilai produk saat ekspor.',
-                    'example'  => 'Contoh',
-                    'filters'  => 'Filter',
-                    'currency' => 'Harga dalam satu mata uang',
-
-                    'preview'  => [
-                        'button'       => 'Pratinjau templat',
-                        'title'        => 'Pratinjau templat',
-                        'refresh'      => 'Muat ulang',
-                        'empty'        => 'Templat menghasilkan nilai kosong.',
-                        'failed'       => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
-                        'saved-values' => 'Menggunakan nilai yang belum disimpan dari bagian yang dimuat di halaman ini. Nilai lainnya berasal dari penyimpanan terakhir.',
+                    'preview' => [
+                        'show-template' => 'Tampilkan templat',
+                        'show-rendered' => 'Tampilkan nilai yang dihasilkan',
+                        'empty'         => 'Templat menghasilkan nilai kosong.',
+                        'failed'        => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Ubah',
                     'overwrite-warning'           => 'Konten yang ada pada bahasa tujuan terpilih akan diganti.',
                     'incomplete-source'           => 'Pilih saluran sumber, bahasa, dan minimal satu atribut untuk melanjutkan.',
+                    'model-required'              => 'Pilih model AI sebelum menerjemahkan, atau atur model terjemahan default di konfigurasi Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informasi Produk',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'Ulangi',
                 'shortcuts-help'               => 'Tampilkan/sembunyikan pintasan keyboard',
             ],
-            'create-success'                  => 'Produk berhasil dibuat',
-            'delete-failed'                   => 'Produk dihapus gagal',
-            'delete-success'                  => 'Produk berhasil dihapus',
-            'product-copied'                  => 'Produk berhasil diduplikasi',
-            'saved-inventory-message'         => 'Produk disimpan dengan sukses',
-            'update-success'                  => 'Produk diperbarui dengan sukses',
-            'unique-validation'               => 'Nilai ini sudah diambil.',
-            'invalid-type'                    => 'Jenis produk dengan nilai ":type" tidak dapat ditemukan',
-            'product-not-found'               => 'Produk dengan SKU ":sku" tidak dapat ditemukan',
-            'parent-not-found'                => 'Orang tua dengan sku ":sku" tidak dapat ditemukan',
-            'upload-success'                  => 'File produk berhasil diunggah.',
-            'update-failure'                  => 'Produk gagal diperbarui.',
-            'immutable-fields'                => 'Field berikut tidak dapat diubah: :fields.',
-            'variant-structure-not-found'     => 'Struktur varian dengan kode ":code" tidak ditemukan pada famili ":family"',
-            'variant-structure-axis-mismatch' => 'Atribut super yang diberikan tidak cocok dengan sumbu struktur varian ":code". Diharapkan: :axes',
+            'create-success'                         => 'Produk berhasil dibuat',
+            'delete-failed'                          => 'Produk dihapus gagal',
+            'delete-success'                         => 'Produk berhasil dihapus',
+            'product-copied'                         => 'Produk berhasil diduplikasi',
+            'saved-inventory-message'                => 'Produk disimpan dengan sukses',
+            'update-success'                         => 'Produk diperbarui dengan sukses',
+            'unique-validation'                      => 'Nilai ini sudah diambil.',
+            'invalid-type'                           => 'Jenis produk dengan nilai ":type" tidak dapat ditemukan',
+            'product-not-found'                      => 'Produk dengan SKU ":sku" tidak dapat ditemukan',
+            'parent-not-found'                       => 'Orang tua dengan sku ":sku" tidak dapat ditemukan',
+            'upload-success'                         => 'File produk berhasil diunggah.',
+            'update-failure'                         => 'Produk gagal diperbarui.',
+            'no-longer-exists'                       => 'Produk yang Anda coba perbarui tidak lagi ada. Produk tersebut mungkin telah dihapus.',
+            'immutable-fields'                       => 'Field berikut tidak dapat diubah: :fields.',
+            'variant-structure-not-found'            => 'Struktur varian dengan kode ":code" tidak ditemukan pada famili ":family"',
+            'variant-structure-axis-mismatch'        => 'Atribut super yang diberikan tidak cocok dengan sumbu struktur varian ":code". Diharapkan: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Dapat digunakan dalam grid',
                 'is-filterable'          => 'Dapat difilter',
                 'ai-translate'           => 'AI Terjemahan',
-                'enable-templates'       => 'Aktifkan Templat',
+                'dynamic-references'     => 'Izinkan Referensi Atribut Dinamis',
+                'references-hint'        => 'Memungkinkan Anda menyisipkan referensi dinamis ke atribut produk lain menggunakan @ di templat. Nilai yang direferensikan diperbarui secara otomatis saat nilai atribut sumber berubah.',
                 'templates-unsupported'  => 'Templat hanya dapat diaktifkan pada atribut teks dan textarea yang tidak memiliki validasi input dan tidak unik.',
                 'invalid-swatch-type'    => 'Atribut :attribute tidak diperbolehkan untuk tipe atribut :type dengan tipe swatch :swatch_type.',
                 'single-object-only'     => 'Setiap permintaan pembuatan harus mengirim satu objek atribut.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Tidak dapat menghapus atribut sistem',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
             'not-found'         => 'Atribut dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Atribut tidak ditemukan. Atribut mungkin telah dihapus, silakan muat ulang halaman.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opsi atribut berhasil dihapus',
@@ -2610,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Bawaan',
+        ],
+
         'accordion' => [
             'expand'   => 'Perluas',
             'collapse' => 'Ciutkan',
@@ -3271,7 +3270,7 @@ return [
         'disable'           => 'Dengan disabilitas',
         'no-match-found'    => 'Tidak ditemukan kecocokan!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'File yang diunggah melebihi ukuran maksimum yang diizinkan sebesar :max.',
     ],
     'default-prompt' => [
         'detailed' => [

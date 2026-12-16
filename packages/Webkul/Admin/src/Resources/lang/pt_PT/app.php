@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de modelos',
-                    'title'    => 'Modelos dinâmicos',
-                    'info'     => 'Escreva @ para inserir outro atributo deste produto. As variáveis são substituídas pelos valores do produto na exportação.',
-                    'example'  => 'Exemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Preço numa única moeda',
-
-                    'preview'  => [
-                        'button'       => 'Pré-visualizar modelo',
-                        'title'        => 'Pré-visualização do modelo',
-                        'refresh'      => 'Atualizar',
-                        'empty'        => 'O modelo gera um valor vazio.',
-                        'failed'       => 'Não foi possível carregar a pré-visualização. Tente novamente.',
-                        'saved-values' => 'Utiliza os valores não guardados das secções carregadas nesta página. Os restantes valores vêm da última gravação.',
+                    'preview' => [
+                        'show-template' => 'Mostrar modelo',
+                        'show-rendered' => 'Mostrar valor gerado',
+                        'empty'         => 'O modelo gera um valor vazio.',
+                        'failed'        => 'Não foi possível carregar a pré-visualização. Tente novamente.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Alterar',
                     'overwrite-warning'           => 'O conteúdo existente nos idiomas de destino selecionados será substituído.',
                     'incomplete-source'           => 'Selecione um canal de origem, um idioma e pelo menos um atributo para continuar.',
+                    'model-required'              => 'Selecione um modelo de IA antes de traduzir ou defina um modelo de tradução predefinido na configuração do Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informações do Produto',
@@ -600,21 +592,22 @@ return [
                 'shortcuts-redo'               => 'Refazer',
                 'shortcuts-help'               => 'Mostrar/ocultar atalhos de teclado',
             ],
-            'create-success'                  => 'Produto criado com sucesso',
-            'delete-failed'                   => 'Falha ao excluir o produto',
-            'delete-success'                  => 'Produto excluído com sucesso',
-            'product-copied'                  => 'Produto duplicado com sucesso',
-            'saved-inventory-message'         => 'Produto salvo com sucesso',
-            'update-success'                  => 'Produto atualizado com sucesso',
-            'unique-validation'               => 'Este valor já está em uso.',
-            'invalid-type'                    => 'Tipo de produto ":type" não encontrado',
-            'product-not-found'               => 'Produto com SKU ":sku" não encontrado',
-            'parent-not-found'                => 'Pai com SKU ":sku" não encontrado',
-            'upload-success'                  => 'Arquivo do produto carregado com sucesso.',
-            'update-failure'                  => 'O produto não pôde ser atualizado.',
-            'immutable-fields'                => 'Os seguintes campos não podem ser modificados: :fields.',
-            'variant-structure-not-found'     => 'A estrutura de variantes com o código ":code" não foi encontrada na família ":family"',
-            'variant-structure-axis-mismatch' => 'Os superatributos indicados não correspondem aos eixos da estrutura de variantes ":code". Esperado: :axes',
+            'create-success'                         => 'Produto criado com sucesso',
+            'delete-failed'                          => 'Falha ao excluir o produto',
+            'delete-success'                         => 'Produto excluído com sucesso',
+            'product-copied'                         => 'Produto duplicado com sucesso',
+            'saved-inventory-message'                => 'Produto salvo com sucesso',
+            'update-success'                         => 'Produto atualizado com sucesso',
+            'unique-validation'                      => 'Este valor já está em uso.',
+            'invalid-type'                           => 'Tipo de produto ":type" não encontrado',
+            'product-not-found'                      => 'Produto com SKU ":sku" não encontrado',
+            'parent-not-found'                       => 'Pai com SKU ":sku" não encontrado',
+            'upload-success'                         => 'Arquivo do produto carregado com sucesso.',
+            'update-failure'                         => 'O produto não pôde ser atualizado.',
+            'no-longer-exists'                       => 'O produto que está a tentar atualizar já não existe. Pode ter sido eliminado.',
+            'immutable-fields'                       => 'Os seguintes campos não podem ser modificados: :fields.',
+            'variant-structure-not-found'            => 'A estrutura de variantes com o código ":code" não foi encontrada na família ":family"',
+            'variant-structure-axis-mismatch'        => 'Os superatributos indicados não correspondem aos eixos da estrutura de variantes ":code". Esperado: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -701,7 +694,8 @@ return [
                 'usable-in-grid'         => 'Usável na grade',
                 'is-filterable'          => 'É filtrável',
                 'ai-translate'           => 'Tradução IA',
-                'enable-templates'       => 'Ativar modelos',
+                'dynamic-references'     => 'Permitir referências dinâmicas a atributos',
+                'references-hint'        => 'Permite inserir referências dinâmicas a outros atributos do produto utilizando @ no modelo. Os valores referenciados são atualizados automaticamente quando os valores do atributo de origem mudam.',
                 'templates-unsupported'  => 'Os modelos só podem ser ativados em atributos de texto e área de texto que não tenham validação de entrada e não sejam únicos.',
                 'invalid-swatch-type'    => 'O :attribute não é permitido para o tipo de atributo :type com o tipo de amostra :swatch_type.',
                 'single-object-only'     => 'Cada pedido de criação deve enviar um único objeto de atributo.',
@@ -791,6 +785,7 @@ return [
             'user-define-error' => 'Não é possível excluir atributo do sistema',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
             'not-found'         => 'Atributo com o código ":code" não encontrado',
+            'record-not-found'  => 'Atributo não encontrado. Pode ter sido eliminado, recarregue a página.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opção de atributo excluída com sucesso',
@@ -2613,6 +2608,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Predefinição',
+        ],
+
         'accordion' => [
             'expand'   => 'Expandir',
             'collapse' => 'Recolher',
@@ -3275,7 +3274,7 @@ return [
         'disable'           => 'Desativado',
         'no-match-found'    => 'Nenhum resultado encontrado!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'O ficheiro carregado excede o tamanho máximo permitido de :max.',
     ],
     'default-prompt' => [
         'detailed' => [
