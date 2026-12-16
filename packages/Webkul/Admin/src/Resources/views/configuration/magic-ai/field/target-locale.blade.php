@@ -73,31 +73,52 @@
                 });
                 
                 this.$emitter.on('source-channel-changed', (data) => {
-                    if (data) {
-                        this.sourceChannel = JSON.parse(data).id;
+                    this.sourceChannel = this.parseId(data);
+
+                    if (this.$refs['localeRef']) {
                         this.$refs['localeRef'].selectedValue = null;
                     }
                 });
                 this.$emitter.on('source-locale-changed', (data) => {
-                    if (data) {
-                        this.localeSource = JSON.parse(data).id;
+                    const localeSource = this.parseId(data);
+
+                    if (localeSource === this.localeSource) {
+                        return;
+                    }
+
+                    this.localeSource = localeSource;
+
+                    if (this.channelTarget) {
                         this.fetchlocales(true);
                     }
                 });
                 this.$emitter.on('config-target-channel-changed', (data) => {
-                    if (data) {
-                        const parsedData = JSON.parse(data).id;
-                        this.channelTarget = parsedData;
-                        this.fetchlocales(true);
+                    this.channelTarget = this.parseId(data);
+
+                    if (! this.channelTarget) {
+                        this.localeOption = null;
+                        this.selectedTargets = '';
+
+                        return;
                     }
+
+                    this.fetchlocales(true);
                 });
 
             },
 
             methods: {
+                parseId(data) {
+                    try {
+                        return data ? JSON.parse(data)?.id ?? null : null;
+                    } catch (error) {
+                        return null;
+                    }
+                },
+
                 fetchlocales(resetSelection = false) {
                     if (! this.channelTarget) {
-                        this.localeOption = '[]';
+                        this.localeOption = null;
 
                         return;
                     }
@@ -114,6 +135,10 @@
                             }
                         })
                         .then((response) => {
+                            if (channelId !== this.channelTarget) {
+                                return;
+                            }
+
                             let options = [];
                             if (this.sourceChannel === this.channelTarget) {
                                 options = response.data?.locales.filter(option => option.id != this.localeSource);

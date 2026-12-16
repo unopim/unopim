@@ -4,6 +4,7 @@ namespace Webkul\MagicAI\Services;
 
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
+use Webkul\MagicAI\Support\ModelRecommender;
 
 class AIModel
 {
@@ -71,21 +72,10 @@ class AIModel
             return [];
         }
 
-        $imagePatterns = match ($provider) {
-            AiProvider::OpenAI  => ['/dall-e/i', '/gpt-image/i', '/image/i'],
-            AiProvider::Gemini  => ['/imagen/i', '/image/i'],
-            AiProvider::XAI     => ['/image/i', '/grok.*vision/i'],
-            default             => [],
-        };
-
-        if ($imagePatterns === []) {
-            return $models;
-        }
-
-        $filtered = array_filter($models, function (string|array $model) use ($imagePatterns): bool {
+        $filtered = array_filter($models, function (string|array $model): bool {
             $id = is_array($model) ? ($model['id'] ?? '') : $model;
 
-            return array_any($imagePatterns, fn (string $pattern): int|false => preg_match($pattern, $id));
+            return ModelRecommender::isImageModel($id);
         });
 
         if ($filtered === [] && $platform->usesCustomApiUrl()) {

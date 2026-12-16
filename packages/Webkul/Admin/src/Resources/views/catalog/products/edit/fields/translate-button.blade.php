@@ -243,11 +243,9 @@
                                                 <div class="h-10 w-full animate-pulse rounded-md bg-gray-200 dark:bg-cherry-700"></div>
                                             </div>
 
-                                            <p class="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                                <span class="icon-information text-base leading-none"></span>
-
+                                            <x-admin::form.control-group.help>
                                                 @lang('admin::app.catalog.products.edit.translate.overwrite-warning')
-                                            </p>
+                                            </x-admin::form.control-group.help>
                                         </div>
 
                                     </template>
@@ -747,9 +745,17 @@
                                         this.currentStep += 1;
                                     })
                                     .catch((error) => {
+                                        this.isLoading = false;
                                         console.error("Error in translation request:", error);
                                         if (setErrors) {
                                             setErrors(error.response?.data?.errors || {});
+                                        }
+
+                                        if (error.response?.data?.message) {
+                                            this.$emitter.emit('add-flash', {
+                                                type: 'error',
+                                                message: error.response.data.message,
+                                            });
                                         }
                                     });
                             } else {
@@ -762,6 +768,7 @@
                             }
                         })
                         .catch((error) => {
+                            this.isLoading = false;
                             console.error("Error in translation check request:", error);
                         });
                 },
