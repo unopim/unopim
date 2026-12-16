@@ -164,6 +164,19 @@ return [
                 'default_value' => '0',
                 'placeholder'   => '0 = unlimited, e.g. 500000',
             ], [
+                'name'          => 'bulk_estimate_enabled',
+                'title'         => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-enabled',
+                'type'          => 'boolean',
+                'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-enabled-info',
+                'default_value' => '1',
+            ], [
+                'name'          => 'bulk_estimate_threshold',
+                'title'         => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-threshold',
+                'type'          => 'number',
+                'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-threshold-info',
+                'default_value' => '10',
+                'validation'    => ['nullable', 'integer', 'min:1', 'max:1000'],
+            ], [
                 'name'  => 'auto_enrichment',
                 'title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.auto-enrichment',
                 'type'  => 'boolean',

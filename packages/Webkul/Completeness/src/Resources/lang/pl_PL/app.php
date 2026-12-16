@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Kolory wyniku kompletności',
+            'title'           => 'Kompletność',
             'info'            => 'Ustaw wyniki, przy których wskaźniki kompletności zmieniają kolor na zielony lub czerwony.',
             'green-from'      => 'Zielony od (%)',
             'green-from-info' => 'Wyniki równe tej wartości lub wyższe są wyświetlane na zielono.',

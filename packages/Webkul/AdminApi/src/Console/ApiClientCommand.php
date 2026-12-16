@@ -83,7 +83,12 @@ class ApiClientCommand extends Passport
 
         $this->components->info('Password grant client created successfully.');
 
-        $this->outputClientDetails($client);
+        $this->components->twoColumnDetail(trans('admin::app.configuration.integrations.edit.client-id'), $client->getKey());
+
+        if ($client->confidential()) {
+            $this->components->twoColumnDetail(trans('admin::app.configuration.integrations.edit.secret-key'), $client->plainSecret);
+            $this->components->warn(trans('admin::app.configuration.integrations.secret-shown-once'));
+        }
 
         return $client;
     }

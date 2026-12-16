@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Màu điểm mức độ hoàn thiện',
+            'title'           => 'Mức độ hoàn thiện',
             'info'            => 'Đặt mức điểm mà tại đó chỉ báo mức độ hoàn thiện chuyển sang xanh lá hoặc đỏ.',
             'green-from'      => 'Xanh lá từ (%)',
             'green-from-info' => 'Điểm bằng hoặc cao hơn giá trị này được hiển thị màu xanh lá.',

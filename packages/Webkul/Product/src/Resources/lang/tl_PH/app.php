@@ -13,6 +13,12 @@ return [
     'response' => [
         'product-can-not-be-copied' => 'Ang mga produkto ng uri ng :type ay hindi maaaring kopyahin',
     ],
+
+    'identifier' => [
+        'code' => 'Kodigo',
+        'sku'  => 'SKU',
+    ],
+
     'type' => [
         'configurable'  => 'Nakokontrol',
         'simple'        => 'Simple',

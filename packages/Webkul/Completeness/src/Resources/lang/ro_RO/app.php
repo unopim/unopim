@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Culorile scorului de completitudine',
+            'title'           => 'Completitudine',
             'info'            => 'Setați scorurile la care indicatorii de completitudine devin verzi sau roșii.',
             'green-from'      => 'Verde de la (%)',
             'green-from-info' => 'Scorurile egale cu această valoare sau mai mari sunt afișate cu verde.',

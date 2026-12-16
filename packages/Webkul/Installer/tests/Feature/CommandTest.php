@@ -208,7 +208,7 @@ it('should validate database prefix in unopim:install command', function () {
             { --skip-env-check : Skip env check. }
             { --skip-admin-creation : Skip admin creation. }
             { --with-demo-data : Seed sample products and demo data. }
-            { --with-packages= : Comma-separated optional packages to install (dam, shopify, bagisto). }')] class extends Installer
+            { --with-packages= : Comma-separated optional packages to install (dam). }')] class extends Installer
         {
             public function call($command, array $arguments = [], $output = null)
             {

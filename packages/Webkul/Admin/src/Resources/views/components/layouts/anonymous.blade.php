@@ -1,5 +1,5 @@
 @php
-    $darkModePreference = request()->cookie('dark_mode', 'auto');
+    $darkModePreference = request()->cookie('dark_mode', 'light');
 @endphp
 <!DOCTYPE html>
 <html
@@ -17,7 +17,6 @@
     <meta name="base-url" content="{{ rtrim(config('app.url'), '/') }}">
     <meta http-equiv="content-language" content="{{ str_replace('_', '-', app()->getLocale()) }}">
 
-    {{-- Mirror the admin layout: honour the saved preference; only 'auto' falls back to the OS setting. --}}
     <script>
         (() => {
             const getCookie = (name) => {
@@ -27,7 +26,7 @@
                 return parts.length === 2 ? parts.pop().split(';').shift() : null;
             };
 
-            const preference = getCookie('dark_mode') || 'auto';
+            const preference = getCookie('dark_mode') || 'light';
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             const shouldUseDark = preference === 'dark' || preference === '1' || (preference === 'auto' && prefersDark);
 

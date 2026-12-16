@@ -4,6 +4,7 @@ namespace Tests\Webkul\DataTransfer\Unit\Helpers\Importers\Category;
 
 use ReflectionClass;
 use Webkul\Category\Models\CategoryField;
+use Webkul\Core\Models\Locale;
 use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Importers\Attribute\Importer as AttributeImporter;
@@ -48,6 +49,8 @@ it('validates a formula-escaped negative category field value as the number it w
 });
 
 /**
+ * Prepare the importer with two unique category fields.
+ *
  * @param  array<string, mixed>  $attributes
  * @return array{0: Importer, 1: CategoryField, 2: CategoryField}
  */
@@ -64,6 +67,8 @@ function categoryImporterWithTwoUniqueFields(array $attributes = []): array
 }
 
 /**
+ * Build a category row with field overrides.
+ *
  * @param  array<string, string>  $values
  * @return array<string, string>
  */
@@ -96,4 +101,21 @@ it('accepts the same unique category field value on another row of the same cate
 
     expect($importer->validateRow($row, 1))->toBeTrue()
         ->and($importer->validateRow($row, 2))->toBeTrue();
+});
+
+it('compares unique category values and codes as strings', function (array $scope): void {
+    [$importer, $first] = categoryImporterWithTwoUniqueFields($scope);
+
+    expect($importer->validateRow(uniqueCategoryRow(['code' => '00123', $first->code => '0']), 1))->toBeTrue()
+        ->and($importer->validateRow(uniqueCategoryRow(['code' => '123', $first->code => '0']), 2))->toBeFalse()
+        ->and($importer->validateRow(uniqueCategoryRow([$first->code => '0123']), 3))->toBeTrue()
+        ->and($importer->validateRow(uniqueCategoryRow([$first->code => '123']), 4))->toBeTrue();
+})->with([[[]], [['value_per_locale' => 1]]]);
+
+it('allows the same localized category value in another locale', function (): void {
+    $locale = Locale::factory()->create(['status' => 1]);
+    [$importer, $first] = categoryImporterWithTwoUniqueFields(['value_per_locale' => 1]);
+
+    expect($importer->validateRow(uniqueCategoryRow([$first->code => 'same']), 1))->toBeTrue()
+        ->and($importer->validateRow(uniqueCategoryRow(['locale' => $locale->code, $first->code => 'same']), 2))->toBeTrue();
 });

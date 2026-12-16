@@ -7,7 +7,7 @@
 ])
 
 @php
-    $darkModePreference = request()->cookie('dark_mode', 'auto');
+    $darkModePreference = request()->cookie('dark_mode', 'light');
 @endphp
 
 <!DOCTYPE html>
@@ -32,7 +32,7 @@
                     return parts.length === 2 ? parts.pop().split(';').shift() : null;
                 };
 
-                const preference = getCookie('dark_mode') || 'auto';
+                const preference = getCookie('dark_mode') || 'light';
                 const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const shouldUseDark = preference === 'dark' || preference === '1' || (preference === 'auto' && prefersDark);
 
@@ -61,6 +61,8 @@
     <body class="h-screen overflow-hidden dark:bg-cherry-800">
         {!! view_render_event('unopim.admin.layout.body.before') !!}
 
+        <x-admin::layouts.skip-link />
+
         <div id="app" class="flex flex-col h-screen">
             <x-admin::flash-group />
 
@@ -78,7 +80,7 @@
             >
                 <x-admin::layouts.sidebar />
 
-                <main id="main-content" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-3 pb-6 bg-transparent dark:bg-cherry-800 transition-all duration-300">
+                <main id="main-content" tabindex="-1" class="outline-none flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-3 pb-6 bg-transparent dark:bg-cherry-800 transition-all duration-300">
                     @php
                         $hasPermission = bouncer()->hasPermission('history');
 
