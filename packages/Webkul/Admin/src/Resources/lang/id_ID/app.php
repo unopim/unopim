@@ -604,6 +604,7 @@ return [
             'parent-not-found'                => 'Orang tua dengan sku ":sku" tidak dapat ditemukan',
             'upload-success'                  => 'File produk berhasil diunggah.',
             'update-failure'                  => 'Produk gagal diperbarui.',
+            'no-longer-exists'                => 'Produk yang Anda coba perbarui tidak lagi ada. Produk tersebut mungkin telah dihapus.',
             'immutable-fields'                => 'Field berikut tidak dapat diubah: :fields.',
             'variant-structure-not-found'     => 'Struktur varian dengan kode ":code" tidak ditemukan pada famili ":family"',
             'variant-structure-axis-mismatch' => 'Atribut super yang diberikan tidak cocok dengan sumbu struktur varian ":code". Diharapkan: :axes',
@@ -2605,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Bawaan',
+        ],
+
         'accordion' => [
             'expand'   => 'Perluas',
             'collapse' => 'Ciutkan',

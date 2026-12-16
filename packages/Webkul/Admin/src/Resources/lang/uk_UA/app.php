@@ -604,6 +604,7 @@ return [
             'parent-not-found'                => 'Продукт із SKU ":sku" не знайдено',
             'upload-success'                  => 'Файл продукту успішно завантажено.',
             'update-failure'                  => 'Продукт не вдалося оновити.',
+            'no-longer-exists'                => 'Продукт, який ви намагаєтеся оновити, більше не існує. Можливо, його видалено.',
             'immutable-fields'                => 'Наступні поля не можна змінювати: :fields.',
             'variant-structure-not-found'     => 'Структуру варіантів із кодом ":code" не знайдено в родині ":family"',
             'variant-structure-axis-mismatch' => 'Указані супер-атрибути не відповідають осям структури варіантів ":code". Очікувалося: :axes',
@@ -2608,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'За замовчуванням',
+        ],
+
         'accordion' => [
             'expand'   => 'Розгорнути',
             'collapse' => 'Згорнути',

@@ -605,6 +605,7 @@ return [
             'parent-not-found'                => '":sku" sku-тай эцэг эх олдсонгүй',
             'upload-success'                  => 'Бүтээгдэхүүний файлыг амжилттай байршуулсан.',
             'update-failure'                  => 'Бүтээгдэхүүнийг шинэчилж чадаагүй.',
+            'no-longer-exists'                => 'Таны шинэчлэхийг оролдож буй бүтээгдэхүүн байхгүй болсон байна. Устгагдсан байж магадгүй.',
             'immutable-fields'                => 'Дараах талбаруудыг өөрчлөх боломжгүй: :fields.',
             'variant-structure-not-found'     => '":code" кодтой хувилбарын бүтэц ":family" бүлэгт олдсонгүй',
             'variant-structure-axis-mismatch' => 'Өгсөн супер шинжүүд ":code" хувилбарын бүтцийн тэнхлэгүүдтэй таарахгүй байна. Хүлээгдэж буй: :axes',
@@ -2608,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Үндсэн',
+        ],
+
         'accordion' => [
             'expand'   => 'Дэлгэх',
             'collapse' => 'Хураах',

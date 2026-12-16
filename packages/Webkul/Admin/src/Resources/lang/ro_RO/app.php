@@ -605,6 +605,7 @@ return [
             'parent-not-found'                => 'Părintele cu SKU ":sku" nu a fost găsit',
             'upload-success'                  => 'Fișierul produsului a fost încărcat cu succes.',
             'update-failure'                  => 'Produsul nu a putut fi actualizat.',
+            'no-longer-exists'                => 'Produsul pe care încercați să îl actualizați nu mai există. Este posibil să fi fost șters.',
             'immutable-fields'                => 'Următoarele câmpuri nu pot fi modificate: :fields.',
             'variant-structure-not-found'     => 'Structura de variante cu codul ":code" nu a fost găsită în familia ":family"',
             'variant-structure-axis-mismatch' => 'Superatributele furnizate nu corespund axelor structurii de variante ":code". Așteptat: :axes',
@@ -2608,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Implicit',
+        ],
+
         'accordion' => [
             'expand'   => 'Extinde',
             'collapse' => 'Restrânge',

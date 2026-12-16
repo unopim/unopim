@@ -605,6 +605,7 @@ return [
             'parent-not-found'                => 'Pai com SKU ":sku" não encontrado',
             'upload-success'                  => 'Arquivo do produto carregado com sucesso.',
             'update-failure'                  => 'O produto não pôde ser atualizado.',
+            'no-longer-exists'                => 'O produto que está a tentar atualizar já não existe. Pode ter sido eliminado.',
             'immutable-fields'                => 'Os seguintes campos não podem ser modificados: :fields.',
             'variant-structure-not-found'     => 'A estrutura de variantes com o código ":code" não foi encontrada na família ":family"',
             'variant-structure-axis-mismatch' => 'Os superatributos indicados não correspondem aos eixos da estrutura de variantes ":code". Esperado: :axes',
@@ -2608,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Predefinição',
+        ],
+
         'accordion' => [
             'expand'   => 'Expandir',
             'collapse' => 'Recolher',

@@ -604,6 +604,7 @@ return [
             'parent-not-found'                => 'Föräldern med SKU ":sku" hittades inte',
             'upload-success'                  => 'Produktfilen laddades upp framgångsrikt.',
             'update-failure'                  => 'Produkten kunde inte uppdateras.',
+            'no-longer-exists'                => 'Produkten du försöker uppdatera finns inte längre. Den kan ha tagits bort.',
             'immutable-fields'                => 'Följande fält kan inte ändras: :fields.',
             'variant-structure-not-found'     => 'Variantstrukturen med koden ":code" hittades inte i familjen ":family"',
             'variant-structure-axis-mismatch' => 'De angivna superattributen matchar inte axlarna i variantstrukturen ":code". Förväntat: :axes',
@@ -2608,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standard',
+        ],
+
         'accordion' => [
             'expand'   => 'Expandera',
             'collapse' => 'Fäll ihop',
