@@ -298,13 +298,13 @@ class InstallerController extends Controller
 
         $environmentSummary = [
             'credentials_complete' => $this->hasRequiredDatabaseSettings(),
-            'app_url'    => (string) config('app.url'),
-            'connection' => $connection,
-            'host'       => (string) config("database.connections.{$connection}.host"),
-            'port'       => (string) config("database.connections.{$connection}.port"),
-            'database'   => (string) config("database.connections.{$connection}.database"),
-            'username'   => (string) config("database.connections.{$connection}.username"),
-            'prefix'     => (string) config("database.connections.{$connection}.prefix"),
+            'app_url'              => (string) config('app.url'),
+            'connection'           => $connection,
+            'host'                 => (string) config("database.connections.{$connection}.host"),
+            'port'                 => (string) config("database.connections.{$connection}.port"),
+            'database'             => (string) config("database.connections.{$connection}.database"),
+            'username'             => (string) config("database.connections.{$connection}.username"),
+            'prefix'               => (string) config("database.connections.{$connection}.prefix"),
         ];
 
         $mode = config('elasticsearch.connection');
@@ -632,12 +632,12 @@ class InstallerController extends Controller
                     'locale'   => strip_tags((string) ($admin['locale'] ?? 'en_US')),
                 ],
                 'enable_elasticsearch' => $enableElasticsearch,
-                'sample'             => $request->boolean('sample'),
-                'packages'           => $packages,
-                'app_locale'         => strip_tags((string) $request->input('app_locale', 'en_US')),
-                'app_currency'       => strip_tags((string) $request->input('app_currency', 'USD')),
-                'allowed_locales'    => array_map(fn ($v): string => strip_tags((string) $v), $allowedLocales),
-                'allowed_currencies' => array_map(fn ($v): string => strip_tags((string) $v), $allowedCurrencies),
+                'sample'               => $request->boolean('sample'),
+                'packages'             => $packages,
+                'app_locale'           => strip_tags((string) $request->input('app_locale', 'en_US')),
+                'app_currency'         => strip_tags((string) $request->input('app_currency', 'USD')),
+                'allowed_locales'      => array_map(fn ($v): string => strip_tags((string) $v), $allowedLocales),
+                'allowed_currencies'   => array_map(fn ($v): string => strip_tags((string) $v), $allowedCurrencies),
             ])
         );
 

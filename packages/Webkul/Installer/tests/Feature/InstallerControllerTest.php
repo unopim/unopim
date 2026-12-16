@@ -54,9 +54,9 @@ afterEach(function () {
 it('requires database settings before advancing or preparing the installation', function (string $missing) {
     $connection = config('database.default');
     config([
-        "database.connections.{$connection}.database" => 'installer_test',
-        "database.connections.{$connection}.username" => 'installer_user',
-        "database.connections.{$connection}.password" => 'test-password',
+        "database.connections.{$connection}.database"   => 'installer_test',
+        "database.connections.{$connection}.username"   => 'installer_user',
+        "database.connections.{$connection}.password"   => 'test-password',
         "database.connections.{$connection}.{$missing}" => '',
     ]);
 
