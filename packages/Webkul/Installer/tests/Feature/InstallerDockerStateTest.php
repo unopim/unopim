@@ -50,3 +50,14 @@ it('allows initial migration of an empty schema and propagates inspection errors
 
     expect(fn () => $manager->canStartMigration())->toThrow(RuntimeException::class);
 });
+
+it('seals externally managed databases only after an administrator exists', function (): void {
+    DB::table('core_config')->where('code', DatabaseManager::INSTALLED_CONFIG_CODE)->delete();
+    Schema::shouldReceive('hasTable')->with('admins')->twice()->andReturn(false, true);
+
+    $this->artisan('unopim:install:mark-complete', ['--if-populated' => true])->assertSuccessful();
+    expect(DB::table('core_config')->where('code', DatabaseManager::INSTALLED_CONFIG_CODE)->exists())->toBeFalse();
+
+    $this->artisan('unopim:install:mark-complete', ['--if-populated' => true])->assertSuccessful();
+    expect(DB::table('core_config')->where('code', DatabaseManager::INSTALLED_CONFIG_CODE)->exists())->toBeTrue();
+});

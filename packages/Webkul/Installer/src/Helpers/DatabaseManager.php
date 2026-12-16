@@ -49,7 +49,7 @@ class DatabaseManager
         }
     }
 
-    private function hasAdministrators(): bool
+    public function hasAdministrators(): bool
     {
         return Schema::hasTable('admins') && DB::table('admins')->exists();
     }
@@ -60,6 +60,13 @@ class DatabaseManager
     public function canStartMigration(): bool
     {
         return ! $this->hasAdministrators() && ! $this->hasInstalledFlag();
+    }
+
+    public function isWebInstallerClosed(): bool
+    {
+        return config('installer.externally_managed')
+            || file_exists(storage_path('installed'))
+            || $this->isMarkedInstalled();
     }
 
     /**

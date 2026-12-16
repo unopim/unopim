@@ -94,11 +94,7 @@ class InstallerController extends Controller
      */
     protected function abortIfInstalled(): void
     {
-        abort_if(
-            file_exists(storage_path('installed'))
-                || $this->databaseManager->isMarkedInstalled(),
-            403
-        );
+        abort_if($this->databaseManager->isWebInstallerClosed(), 403);
     }
 
     /**
