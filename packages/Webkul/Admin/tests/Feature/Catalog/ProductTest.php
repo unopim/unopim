@@ -27,38 +27,35 @@ it('should return validation errors for certain fields when creating', function 
         ->assertInvalid('sku');
 });
 
-it('should return the product datagrid', function () {
+it('should return the product datagrid', function (): void {
     $this->loginAsAdmin();
 
-    $product = Product::factory()->create();
-
+    $productIndex = null;
     if (config('elasticsearch.enabled')) {
-        try {
-            $indexPrefix = config('elasticsearch.prefix');
-            $productIndex = strtolower($indexPrefix.'_products');
-
-            Artisan::call('unopim:product:index');
-
-            ElasticSearch::indices()->refresh(['index' => $productIndex]);
-        } catch (Exception $e) {
-        }
+        $indexPrefix = 'product-grid-test-'.Str::lower(Str::random(12));
+        config(['elasticsearch.prefix' => $indexPrefix]);
+        $productIndex = $indexPrefix.'_products';
     }
 
-    $response = $this->withHeaders([
-        'X-Requested-With' => 'XMLHttpRequest',
-    ])->json('GET', route('admin.catalog.products.index'));
+    try {
+        $product = Product::factory()->withInitialValues()->create();
 
-    $response->assertStatus(200);
+        if ($productIndex !== null) {
+            $this->assertSame(0, Artisan::call('unopim:product:index'));
+            ElasticSearch::indices()->refresh(['index' => $productIndex]);
+        }
 
-    $data = $response->json();
-
-    $this->assertArrayHasKey('records', $data);
-    $this->assertArrayHasKey('columns', $data);
-    $this->assertNotEmpty($data['records']);
-
-    $this->assertDatabaseHas($this->getFullTableName(Product::class), [
-        'sku' => $data['records'][0]['sku'],
-    ]);
+        $this->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->json('GET', route('admin.catalog.products.index'), ['filters' => ['sku' => [$product->sku]]])
+            ->assertOk()
+            ->assertJsonStructure(['columns', 'records'])
+            ->assertJsonCount(1, 'records')
+            ->assertJsonPath('records.0.sku', $product->sku);
+    } finally {
+        if ($productIndex !== null && ElasticSearch::indices()->exists(['index' => $productIndex])->asBool()) {
+            ElasticSearch::indices()->delete(['index' => $productIndex]);
+        }
+    }
 });
 
 it('should return unique validation for product sku while creating', function () {
