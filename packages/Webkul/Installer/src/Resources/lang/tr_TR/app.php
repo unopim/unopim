@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Parolayı gizle',
                 'title'                   => 'Yönetici Oluştur',
                 'seed-sample-data'        => 'Örnek ürünleri ve demo verileri kur',
-                'seeding-sample-data'     => 'Örnek ürünler ve demo veriler oluşturuluyor, bu işlem birkaç dakika sürebilir...',
-                'seed-sample-data-failed' => 'Örnek veriler oluşturulamadı. Daha sonra `php artisan unopim:install:demo-data` komutuyla kurabilirsiniz.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

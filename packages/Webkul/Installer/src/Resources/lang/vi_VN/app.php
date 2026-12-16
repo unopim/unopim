@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Ẩn mật khẩu',
                 'title'                   => 'Tạo quản trị viên',
                 'seed-sample-data'        => 'Cài đặt sản phẩm mẫu và dữ liệu demo',
-                'seeding-sample-data'     => 'Đang tạo sản phẩm mẫu và dữ liệu demo, quá trình này có thể mất vài phút...',
-                'seed-sample-data-failed' => 'Không thể tạo dữ liệu mẫu. Bạn có thể cài đặt sau qua lệnh `php artisan unopim:install:demo-data`.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

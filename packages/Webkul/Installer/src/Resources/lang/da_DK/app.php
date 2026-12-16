@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Skjul adgangskode',
                 'title'                   => 'Opret administrator',
                 'seed-sample-data'        => 'Installer demoprodukter og demodata',
-                'seeding-sample-data'     => 'Indlæser demoprodukter og demodata, dette kan tage et par minutter...',
-                'seed-sample-data-failed' => 'Demodata kunne ikke indlæses. Du kan installere dem senere via `php artisan unopim:install:demo-data`.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

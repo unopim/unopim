@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Wachtwoord verbergen',
                 'title'                   => 'Beheerder aanmaken',
                 'seed-sample-data'        => 'Voorbeeldproducten en demogegevens installeren',
-                'seeding-sample-data'     => 'Voorbeeldproducten en demogegevens worden geladen, dit kan enkele minuten duren...',
-                'seed-sample-data-failed' => 'Demogegevens konden niet worden geladen. U kunt ze later installeren via `php artisan unopim:install:demo-data`.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

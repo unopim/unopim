@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Ascunde parola',
                 'title'                   => 'Creare Administrator',
                 'seed-sample-data'        => 'Instalează produse de eșantion și date demo',
-                'seeding-sample-data'     => 'Se inserează produse de eșantion și date demo, această operațiune poate dura câteva minute...',
-                'seed-sample-data-failed' => 'Datele de eșantion nu au putut fi inserate. Le poți instala mai târziu prin `php artisan unopim:install:demo-data`.',
             ],
 
             'cloud-bar' => [

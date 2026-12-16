@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Installer\Helpers\DatabaseManager;
-use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Controllers\InstallerController;
@@ -104,39 +103,6 @@ it('rejects an unusable Elasticsearch connection before starting installation', 
     ])->assertUnprocessable()->assertJsonPath('step', 'envConfiguration');
 
     expect(config('elasticsearch.enabled'))->toBeFalse();
-});
-
-describe('InstallerController::seedSampleData (issue #794)', function () {
-    it('returns success: true when the demo data installer reports success', function () {
-        app()->instance(DemoDataInstaller::class, new class extends DemoDataInstaller
-        {
-            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
-            {
-                return ['success' => true];
-            }
-        });
-
-        $this->postJson('/install/api/seed-sample-data')
-            ->assertOk()
-            ->assertJson(['success' => true]);
-    });
-
-    it('returns 500 and forwards the seeder error message on failure', function () {
-        app()->instance(DemoDataInstaller::class, new class extends DemoDataInstaller
-        {
-            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
-            {
-                return ['success' => false, 'error' => 'demo_extras.json missing'];
-            }
-        });
-
-        $this->postJson('/install/api/seed-sample-data')
-            ->assertStatus(500)
-            ->assertJson([
-                'success' => false,
-                'error'   => 'demo_extras.json missing',
-            ]);
-    });
 });
 
 describe('InstallerController::resolveComposerBinary', function () {

@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Ocultar contraseña',
                 'title'                   => 'Crear Administrador',
                 'seed-sample-data'        => 'Instalar productos de muestra y datos de demostración',
-                'seeding-sample-data'     => 'Sembrando productos de muestra y datos de demostración, esto puede tardar unos minutos...',
-                'seed-sample-data-failed' => 'No se pudieron sembrar los datos de muestra. Puede instalarlos más tarde mediante `php artisan unopim:install:demo-data`.',
             ],
 
             'cloud-bar' => [

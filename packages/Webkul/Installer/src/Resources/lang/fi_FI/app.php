@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Piilota salasana',
                 'title'                   => 'Luo Ylläpitäjä',
                 'seed-sample-data'        => 'Asenna esimerkkituotteet ja demodata',
-                'seeding-sample-data'     => 'Esimerkkituotteita ja demodataa luodaan, tämä voi kestää muutaman minuutin...',
-                'seed-sample-data-failed' => 'Demodataa ei voitu luoda. Voit asentaa sen myöhemmin komennolla `php artisan unopim:install:demo-data`.',
             ],
 
             'cloud-bar' => [

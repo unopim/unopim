@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Ukryj hasło',
                 'title'                   => 'Utwórz Administratora',
                 'seed-sample-data'        => 'Zainstaluj przykładowe produkty i dane demonstracyjne',
-                'seeding-sample-data'     => 'Ładowanie przykładowych produktów i danych demonstracyjnych, może to potrwać kilka minut...',
-                'seed-sample-data-failed' => 'Nie udało się załadować danych przykładowych. Możesz je zainstalować później poleceniem `php artisan unopim:install:demo-data`.',
             ],
 
             'cloud-bar' => [

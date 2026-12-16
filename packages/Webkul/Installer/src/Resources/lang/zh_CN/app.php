@@ -244,8 +244,6 @@ return [
                 'hide-password'           => '隐藏密码',
                 'title'                   => '创建管理员',
                 'seed-sample-data'        => '安装示例产品和演示数据',
-                'seeding-sample-data'     => '正在生成示例产品和演示数据，这可能需要几分钟...',
-                'seed-sample-data-failed' => '无法生成示例数据。您可以稍后通过 `php artisan unopim:install:demo-data` 安装。',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

@@ -244,8 +244,6 @@ return [
                 'hide-password'           => '비밀번호 숨기기',
                 'title'                   => '관리자 생성',
                 'seed-sample-data'        => '샘플 제품 및 데모 데이터 설치',
-                'seeding-sample-data'     => '샘플 제품 및 데모 데이터를 생성 중입니다. 몇 분 정도 걸릴 수 있습니다...',
-                'seed-sample-data-failed' => '샘플 데이터를 생성하지 못했습니다. 나중에 `php artisan unopim:install:demo-data` 명령으로 설치할 수 있습니다.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

@@ -25,7 +25,7 @@ class CanInstall
      * Considered complete when either the `storage/installed` marker exists or
      * the persistent `installer.installed` DB flag is set — both written only at
      * the true end of the install flow ({@see InstallerController::adminConfigSetup()},
-     * or {@see InstallerController::seedSampleData()} when demo data is requested).
+     * or {@see InstallerController::processInstall()} for the web wizard).
      * The DB flag seals the installer even if the ephemeral marker is lost, while
      * a merely populated `admins` table is intentionally not enough: the seeder
      * inserts the default admin (id 1) *before* those steps run.

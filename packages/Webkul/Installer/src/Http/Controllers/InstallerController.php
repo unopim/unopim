@@ -504,36 +504,7 @@ class InstallerController extends Controller
             ], 500);
         }
 
-        if (! $request->boolean('seed_sample_data')) {
-            $this->markInstalled();
-        }
-    }
-
-    /**
-     * Run the demo extras, demo categories, and sample product seeders.
-     *
-     * Invoked from the UI installer when the operator opts into sample
-     * data on the create-admin step. Returns 200 with `success: true`
-     * on success, 500 with the seeder error message otherwise.
-     */
-    public function seedSampleData(DemoDataInstaller $installer): JsonResponse
-    {
-        $this->abortIfInstalled();
-
-        $this->reloadDatabaseConfigFromEnv();
-
-        $result = $installer->seed();
-
         $this->markInstalled();
-
-        if (! ($result['success'] ?? false)) {
-            return new JsonResponse([
-                'success' => false,
-                'error'   => $result['error'] ?? 'Failed to seed sample data.',
-            ], 500);
-        }
-
-        return new JsonResponse(['success' => true]);
     }
 
     /**

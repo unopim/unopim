@@ -200,10 +200,9 @@ describe('Installer endpoints sealed once installed', function () {
             ->assertForbidden();
     });
 
-    it('forbids seed-sample-data once installed', function () {
-        $this->withoutMiddleware()
-            ->postJson('/install/api/seed-sample-data')
-            ->assertForbidden();
+    it('does not register a standalone sample-data seeding route', function () {
+        expect(app('router')->has('installer.seed_sample_data'))->toBeFalse();
+        $this->withoutMiddleware()->postJson('/install/api/seed-sample-data')->assertNotFound();
     });
 });
 
@@ -235,7 +234,7 @@ describe('Installer completion marker', function () {
         expect(file_exists($this->marker))->toBeTrue();
     });
 
-    it('defers sealing past admin setup when demo data is requested', function () {
+    it('seals legacy admin setup even when demo data is requested', function () {
         DB::table('admins')->where('id', 1)->update(['created_at' => now()]);
 
         $this->withoutMiddleware()
@@ -249,8 +248,7 @@ describe('Installer completion marker', function () {
             ])
             ->assertSuccessful();
 
-        // Not sealed yet — the demo-data step still needs to run.
-        expect(file_exists($this->marker))->toBeFalse();
+        expect(file_exists($this->marker))->toBeTrue();
     });
 });
 

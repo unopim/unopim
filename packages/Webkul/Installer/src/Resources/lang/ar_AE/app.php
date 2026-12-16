@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'إخفاء كلمة المرور',
                 'title'                   => 'إنشاء المسؤول',
                 'seed-sample-data'        => 'تثبيت منتجات وبيانات تجريبية',
-                'seeding-sample-data'     => 'جارٍ إنشاء منتجات العينة وبيانات التجريب، قد يستغرق ذلك بضع دقائق...',
-                'seed-sample-data-failed' => 'تعذر تثبيت البيانات التجريبية. يمكنك تثبيتها لاحقًا عبر `php artisan unopim:install:demo-data`.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

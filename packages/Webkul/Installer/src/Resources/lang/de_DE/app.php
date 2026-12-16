@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Passwort verbergen',
                 'title'                   => 'Erstellen Sie einen Administrator',
                 'seed-sample-data'        => 'Beispielprodukte und Demodaten installieren',
-                'seeding-sample-data'     => 'Beispielprodukte und Demodaten werden geladen, dies kann einige Minuten dauern...',
-                'seed-sample-data-failed' => 'Demodaten konnten nicht geladen werden. Sie können sie später über `php artisan unopim:install:demo-data` installieren.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

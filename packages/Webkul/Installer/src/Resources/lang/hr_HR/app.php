@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'Sakrij lozinku',
                 'title'                   => 'Kreiraj Administratora',
                 'seed-sample-data'        => 'Instaliraj ogledne proizvode i demo podatke',
-                'seeding-sample-data'     => 'Stvaranje oglednih proizvoda i demo podataka, ovo može potrajati nekoliko minuta...',
-                'seed-sample-data-failed' => 'Demo podaci nisu mogli biti učitani. Možete ih instalirati kasnije putem `php artisan unopim:install:demo-data`.',
             ],
             'cloud-bar' => [
                 'tag'     => 'Cloud',

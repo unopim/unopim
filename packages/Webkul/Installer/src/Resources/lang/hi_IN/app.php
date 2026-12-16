@@ -244,8 +244,6 @@ return [
                 'hide-password'           => 'पासवर्ड छिपाएँ',
                 'title'                   => 'व्यवस्थापक बनाएँ',
                 'seed-sample-data'        => 'नमूना उत्पाद और डेमो डेटा स्थापित करें',
-                'seeding-sample-data'     => 'नमूना उत्पाद और डेमो डेटा बनाया जा रहा है, इसमें कुछ मिनट लग सकते हैं...',
-                'seed-sample-data-failed' => 'नमूना डेटा सीड नहीं हो सका। आप इसे बाद में `php artisan unopim:install:demo-data` के माध्यम से स्थापित कर सकते हैं।',
             ],
 
             'cloud-bar' => [

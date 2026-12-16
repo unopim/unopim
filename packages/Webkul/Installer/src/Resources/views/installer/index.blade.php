@@ -956,13 +956,6 @@
                                                     @lang('installer::app.installer.index.add-ons.sample-data-label')
                                                 </span>
                                             </label>
-
-                                            <p
-                                                class="text-[12px] text-gray-600 mt-1"
-                                                v-if="seedSampleDataMessage"
-                                            >
-                                                @{{ seedSampleDataMessage }}
-                                            </p>
                                         </div>
                                     </div>
 
@@ -1183,8 +1176,6 @@
                             revealed: {},
 
                             seedSampleData: false,
-
-                            seedSampleDataMessage: '',
 
                             terminalLines: [],
 
@@ -1543,22 +1534,6 @@
 
                                 this.installing = false;
                             };
-                        },
-
-                        runSampleDataSeeder() {
-                            this.seedSampleDataMessage = "@lang('installer::app.installer.index.create-administrator.seeding-sample-data')";
-
-                            this.$axios.post(this.resolveInstallerUrl("{{ route('installer.seed_sample_data', [], false) }}"))
-                                .then(() => {
-                                    this.seedSampleDataMessage = '';
-                                    this.currentStep = 'installationCompleted';
-                                })
-                                .catch(error => {
-                                    this.seedSampleDataMessage = (error.response && error.response.data && error.response.data.error)
-                                        ? error.response.data.error
-                                        : "@lang('installer::app.installer.index.create-administrator.seed-sample-data-failed')";
-                                    this.currentStep = 'installationCompleted';
-                                });
                         },
 
                         setLocale(params) {
