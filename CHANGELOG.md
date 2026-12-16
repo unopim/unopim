@@ -70,7 +70,9 @@
 - Fixed the REST API failing with a server error when a product or variant SKU is sent as an array; it now returns 422 with a validation message. Numeric SKUs are still accepted.
 - Fixed saving a new export failing with "The File Format field is required" after changing its job type. Filters that the new job type also supports, such as the file format, are now kept.
 - Fixed updating a nonexistent or deleted category returning a 500; it now returns 404.
+- Fixed the product grid sorting text attributes with number or decimal validation alphabetically when Elasticsearch is enabled, so `100` came before `9`. They now sort by value, with empty and non-numeric values last in both directions.
 - Fixed exports in the XLS format writing an XLSX workbook with an `.xls` name, which Excel opened with a format warning. The file is now a genuine Excel 97-2003 workbook. An XLS export is rejected before any batch runs when it needs more than 65,536 rows, 256 columns or 500,000 cells, the most that can be converted within a queue worker's timeout and memory, and the export is marked as failed with the reason. Larger product exports, such as about 3,300 products with 150 columns in one channel and locale, that previously produced the mislabelled XLSX file must use the XLSX or CSV format.
+- Fixed the copy icon next to the Microsoft SSO Redirect URI doing nothing on installations served over plain HTTP.
 - Fixed saving a product with an unchanged status recording a status change in its history on PostgreSQL. `status` is now cast to a boolean on every database, so code comparing it with `=== 1` or `=== 0` should use a truthy check instead.
 - Fixed the Magic AI system prompt form accepting a Max Tokens value outside the 100 to 5000 range its help text gives; the server allowed 1 to 32768. A saved prompt already outside the range keeps its value and is still used as is when generating content, but its Max Tokens must be brought within 100 to 5000 before the prompt can be saved again.
 - Fixed bulk deleting category fields failing with a server error when a selected field had already been deleted in another tab or by another admin. Fields that no longer exist are skipped and the rest are deleted; when none of the selected fields exists, a "Category field not found" message is shown and the list refreshes.
@@ -127,11 +129,12 @@
 - Fixed quoted `.env` values breaking the Elasticsearch index prefix during install.
 - Fixed re-seeding the demo catalog failing once a publication release existed.
 - Fixed the install tracker always reporting the country as India; it is now derived from the admin timezone.
+- Fixed Opening or saving a product that was deleted in the meantime now returns to the product list with a message saying it no longer exists, instead of showing a raw exception message.
 - Fixed opening, saving or deleting an attribute family or group deleted in another tab showing a raw error with the internal model name and id. It now shows an "Attribute family not found" or "Attribute group not found" message.
 - Fixed a failed attribute group deletion showing the raw error text. It now shows a translated message.
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
-- Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+- Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 
 ## BC Breaks
 
