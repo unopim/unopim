@@ -17,7 +17,7 @@ Route::group(['middleware' => ['web', 'admin'], 'prefix' => 'admin/measurement']
         Route::post('/mass-delete', 'massDelete')->name('admin.measurement.families.mass_delete');
     });
 
-    Route::controller(MeasurementUnitsController::class)->group(function (): void {
+    Route::controller(MeasurementUnitsController::class)->whereNumber(['id', 'familyId'])->group(function (): void {
 
         Route::get('measurement-families/{id}/units', 'units')
             ->name('admin.measurement.families.units');

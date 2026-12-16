@@ -20,6 +20,7 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CheckVariantUniquenessForm;
 use Webkul\Admin\Http\Requests\ProductAttributeForm;
 use Webkul\Admin\Http\Requests\ProductAttributeGroupsForm;
+use Webkul\Admin\Http\Requests\ProductCreateForm;
 use Webkul\Admin\Http\Requests\ProductForm;
 use Webkul\Admin\Http\Requests\QueueQuickExportRequest;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
@@ -36,11 +37,11 @@ use Webkul\Attribute\Models\AttributeOptionProxy;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Jobs\ProductCompletenessJob;
 use Webkul\Core\Repositories\ChannelRepository;
-use Webkul\Core\Rules\Sku;
 use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductAssociation as ProductAssociationContract;
 use Webkul\Product\Contracts\VariantStructurePlanner;
+use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Facades\ProductValueMapper as ProductValueMapperFacade;
@@ -49,6 +50,7 @@ use Webkul\Product\Jobs\MassDeleteProducts;
 use Webkul\Product\Jobs\MassUpdateProductsStatus;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Repositories\AssociationTypeRepository;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
@@ -165,17 +167,9 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): JsonResponse
+    public function store(ProductCreateForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'type'                => 'required',
-            'attribute_family_id' => 'required',
-            'sku'                 => ['required', 'unique:products,sku', new Sku],
-        ], [], [
-            'sku' => ProductTypeHelper::identifierLabel(request()->string('type')->toString()),
-        ]);
-
-        $data = request()->only([
+        $data = $request->only([
             'type',
             'attribute_family_id',
             'sku',
@@ -183,12 +177,12 @@ class ProductController extends Controller
             'variant_structure_id',
         ]);
 
-        $data['variant_structure_id'] = request()->input('variant_structure_id');
+        $data['variant_structure_id'] = $request->input('variant_structure_id');
 
         if (ProductTypeHelper::hasVariants($data['type'])) {
             $structures = $this->variantStructureRepository->findWhere([
                 'attribute_family_id' => $data['attribute_family_id'],
-            ])->filter(fn ($structure) => $structure->hasAllAxisAttributesInFamily())->values();
+            ])->filter(fn (VariantStructure $structure): bool => $structure->hasAllAxisAttributesInFamily())->values();
 
             if (! empty($data['variant_structure_id'])) {
                 $structure = $structures->firstWhere('id', (int) $data['variant_structure_id']);
@@ -214,11 +208,11 @@ class ProductController extends Controller
 
                 return new JsonResponse([
                     'data' => [
-                        'variant_structures' => $structures->map(fn ($s) => [
-                            'id'     => $s->id,
-                            'name'   => $s->name ?: $s->code,
-                            'code'   => $s->code,
-                            'levels' => $s->levels,
+                        'variant_structures' => $structures->map(fn (VariantStructure $structure): array => [
+                            'id'     => $structure->id,
+                            'name'   => $structure->name ?: $structure->code,
+                            'code'   => $structure->code,
+                            'levels' => $structure->levels,
                         ])->values(),
                     ],
                 ]);
@@ -607,6 +601,10 @@ class ProductController extends Controller
 
         $headerImage = $this->headerImage($product);
 
+        $headerTitle = $this->headerTitle($product);
+
+        $headerTitleField = $this->headerTitleField($product);
+
         $productLevel = $this->productLevel($product);
 
         $family = $product->attribute_family;
@@ -642,6 +640,8 @@ class ProductController extends Controller
             'variantTree',
             'variantFieldLocks',
             'headerImage',
+            'headerTitle',
+            'headerTitleField',
             'productLevel',
             'lazyGroups',
             'renderGroups',
@@ -1025,6 +1025,38 @@ class ProductController extends Controller
         }
 
         return $labels;
+    }
+
+    /**
+     * Resolve the value of the family's title attribute in the edited scope, or null to show the SKU.
+     */
+    protected function headerTitle(Product $product): ?string
+    {
+        $attribute = $product->attribute_family?->titleAttribute;
+
+        if (! $attribute || ! in_array($attribute->type, AttributeFamily::TITLE_ATTRIBUTE_TYPES, true)) {
+            return null;
+        }
+
+        $values = $product->parent_id ? app(VariantValueResolver::class)->resolve($product) : ($product->values ?? []);
+
+        $title = $attribute->getValueFromProductValues($values, core()->getRequestedChannelCode(), core()->getRequestedLocaleCode());
+
+        return is_string($title) && trim($title) !== '' ? trim($title) : null;
+    }
+
+    /**
+     * Return the input name of the family's title attribute in the edited scope, so the header can follow edits to it.
+     */
+    protected function headerTitleField(Product $product): ?string
+    {
+        $attribute = $product->attribute_family?->titleAttribute;
+
+        if (! $attribute || ! in_array($attribute->type, AttributeFamily::TITLE_ATTRIBUTE_TYPES, true)) {
+            return null;
+        }
+
+        return AbstractType::PRODUCT_VALUES_KEY.$attribute->getAttributeInputFieldName(core()->getRequestedChannelCode(), core()->getRequestedLocaleCode());
     }
 
     /**

@@ -94,6 +94,11 @@ it('lets a package replace how the image that stands for a product is picked', f
     {
         public function __construct(protected ProductDisplayImage $default) {}
 
+        public function types(): array
+        {
+            return $this->default->types();
+        }
+
         public function attributes(Product $product): Collection
         {
             return $this->default->attributes($product);

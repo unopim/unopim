@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'テンプレートのヘルプ',
-                    'title'    => '動的テンプレート',
-                    'info'     => '@ を入力すると、この商品の別の属性を挿入できます。変数はエクスポート時に商品の値に置き換えられます。',
-                    'example'  => '例',
-                    'filters'  => 'フィルター',
-                    'currency' => '単一通貨での価格',
-
-                    'preview'  => [
-                        'button'       => 'テンプレートをプレビュー',
-                        'title'        => 'テンプレートのプレビュー',
-                        'refresh'      => '更新',
-                        'empty'        => 'テンプレートの出力は空です。',
-                        'failed'       => 'プレビューを読み込めませんでした。もう一度お試しください。',
-                        'saved-values' => 'このページで読み込まれたセクションの未保存の値を使用します。その他の値は最後に保存された内容から取得されます。',
+                    'preview' => [
+                        'show-template' => 'テンプレートを表示',
+                        'show-rendered' => '生成された値を表示',
+                        'empty'         => 'テンプレートの出力は空です。',
+                        'failed'        => 'プレビューを読み込めませんでした。もう一度お試しください。',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => '変更',
                     'overwrite-warning'           => '選択したターゲットロケールの既存のコンテンツは置き換えられます。',
                     'incomplete-source'           => '続行するには、ソースチャンネル、ロケール、少なくとも1つの属性を選択してください。',
+                    'model-required'              => '翻訳する前に AI モデルを選択するか、Magic AI の設定でデフォルトの翻訳モデルを設定してください。',
                 ],
                 'product-info' => [
                     'title'        => '製品情報',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => 'グリッドで使用可能',
                 'is-filterable'          => 'フィルタリング可能',
                 'ai-translate'           => 'AI翻訳',
-                'enable-templates'       => 'テンプレートを有効にする',
+                'dynamic-references'     => '動的な属性参照を許可',
+                'references-hint'        => 'テンプレートで @ を使うと、ほかの商品属性への動的な参照を挿入できます。参照した値は、元の属性の値が変わると自動的に更新されます。',
                 'templates-unsupported'  => 'テンプレートは、入力検証がなく、一意ではないテキストおよびテキストエリア属性でのみ有効にできます。',
                 'invalid-swatch-type'    => ':attribute は、スウォッチタイプ :swatch_type の属性タイプ :type には許可されていません。',
                 'single-object-only'     => '属性の作成リクエストには属性オブジェクトを1つだけ送信してください。',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => 'システム属性を削除できません',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
             'not-found'         => 'コード ":code" の属性が見つかりませんでした',
+            'record-not-found'  => '属性が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'attribute-options' => [
             'delete-success'       => '属性オプションが正常に削除されました',
@@ -837,6 +831,7 @@ return [
             'user-define-error'     => 'システム属性グループを削除できません',
             'attribute-group-error' => 'グループはファミリで使用されています。',
             'not-found'             => 'コード ":code" の属性グループが見つかりませんでした',
+            'record-not-found'      => '属性グループが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +918,23 @@ return [
                 'right-section'          => '設定セクション',
                 'left-section'           => '一般セクション',
             ],
-            'category'             => 'カテゴリ',
-            'create-success'       => 'カテゴリが正常に作成されました。',
-            'delete-category-root' => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
-            'delete-failed'        => 'カテゴリの削除中にエラーが発生しました',
-            'delete-success'       => 'カテゴリが正常に削除されました。',
-            'update-success'       => 'カテゴリが正常に更新されました。',
-            'can-not-update'       => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
-            'invalid-parent'       => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
-            'unique-validation'    => 'この値は既に使用されています。',
-            'not-found'            => 'コード ":code" のカテゴリが見つかりませんでした',
-            'unknown-fields'       => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
-            'upload-success'       => 'カテゴリ ファイルが正常にアップロードされました。',
-            'upload-failure'       => 'カテゴリファイルをアップロードできませんでした。',
-            'create-failure'       => 'カテゴリーを作成できませんでした。',
-            'update-failure'       => 'カテゴリーは更新できませんでした。',
+            'category'               => 'カテゴリ',
+            'create-success'         => 'カテゴリが正常に作成されました。',
+            'delete-category-root'   => 'チャンネルに関連付けられているルート カテゴリは削除できません。',
+            'delete-failed'          => 'カテゴリの削除中にエラーが発生しました',
+            'delete-success'         => 'カテゴリが正常に削除されました。',
+            'update-success'         => 'カテゴリが正常に更新されました。',
+            'can-not-update'         => 'このルート カテゴリはチャンネルに関連付けられているため、親カテゴリを持つことはできません。',
+            'invalid-parent'         => '選択した親カテゴリは無効です。カテゴリは自身の親やその子孫にすることはできません。',
+            'unique-validation'      => 'この値は既に使用されています。',
+            'not-found'              => 'コード ":code" のカテゴリが見つかりませんでした',
+            'unknown-fields'         => 'コード ":fields" のカテゴリ フィールドが見つかりませんでした',
+            'locale-specific-fields' => 'カテゴリフィールド ":fields" はロケール固有のため、"locale_specific" で送信する必要があります。',
+            'common-fields'          => 'カテゴリフィールド ":fields" はロケール固有ではないため、"common" で送信する必要があります。',
+            'upload-success'         => 'カテゴリ ファイルが正常にアップロードされました。',
+            'upload-failure'         => 'カテゴリファイルをアップロードできませんでした。',
+            'create-failure'         => 'カテゴリーを作成できませんでした。',
+            'update-failure'         => 'カテゴリーは更新できませんでした。',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +960,13 @@ return [
                     'disabled'            => '無効',
                     'update-status'       => '更新ステータス',
                     'mass-update-success' => '正常に更新されました',
+                    'mass-update-failed'  => '選択したカテゴリフィールドを更新できませんでした。',
                     'status'              => 'ステータス',
                     'position'            => '位置',
                     'delete-failed'       => 'このカテゴリ フィールドは削除できません。',
                     'mass-delete-failed'  => '選択されたカテゴリ フィールドは削除できません。',
+                    'mass-delete-partial' => '選択したカテゴリフィールドを削除しました。スキップ: :count 件（保護されているか、すでに削除済み）。',
+                    'mass-update-partial' => '選択したカテゴリフィールドを更新しました。スキップ: :count 件（すでに削除済み）。',
                 ],
             ],
             'create' => [
@@ -1100,6 +1100,7 @@ return [
             'update-success'    => 'カテゴリ フィールドが正常に更新されました',
             'user-define-error' => 'システム カテゴリ フィールドを削除できません',
             'not-found'         => 'コード ":code" のカテゴリ フィールドが見つかりませんでした',
+            'record-not-found'  => 'カテゴリフィールドが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
         ],
         'association_types' => [
@@ -1281,6 +1282,15 @@ return [
                 'variant-levels'                   => 'バリエーションレベル',
                 'variants'                         => 'バリエーション',
                 'variant-structure'                => 'バリエーション構造',
+                'product-display'                  => [
+                    'title'                => '商品の表示',
+                    'title-attribute'      => 'タイトル属性',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => '編集ページで商品タイトルとして表示されます。空の場合は SKU を表示します。',
+                    'image-attribute'      => 'メイン画像属性',
+                    'first-image'          => 'フォームの最初の画像',
+                    'image-attribute-info' => '商品タイトルの横に表示されます。空の場合はフォームの最初の画像を使用します。',
+                ],
                 'assign-group-btn'                 => '属性グループの割り当て',
                 'assign-group-title'               => '属性グループの割り当て',
                 'back-btn'                         => '戻る',
@@ -1344,6 +1354,8 @@ return [
             'update-success'                  => 'ファミリは正常に更新されました。',
             'user-define-error'               => 'システム属性ファミリを削除できません',
             'not-found'                       => 'コード ":code" の属性ファミリが見つかりませんでした',
+            'record-not-found'                => '属性ファミリーが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
+            'variant-structure-not-found'     => 'バリアント構造が見つかりません。削除された可能性があります。ページを再読み込みしてください。',
             'can-not-update-variant-options'  => 'このファミリにはすでにバリアント製品があるため、構成可能なオプションを更新できません。',
             'variant-axis-attribute-required' => '属性「:attributes」はこのファミリーのバリエーション軸として使用されているため削除できません。',
         ],
@@ -2592,6 +2604,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'デフォルト',
+        ],
+
         'accordion' => [
             'expand'   => '展開',
             'collapse' => '折りたたむ',
@@ -2661,6 +2677,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'メインコンテンツへ移動',
+
             'side-rail' => [
                 'collapse' => 'パネルを折りたたむ',
                 'expand'   => 'パネルを展開する',
@@ -2730,6 +2748,7 @@ return [
                 'must-select-a-mass-action'        => '一括アクションを選択する必要があります。',
                 'link-copied'                      => 'リンクをクリップボードにコピーしました。',
                 'copy-failed'                      => 'コピーに失敗しました。手動でリンクをコピーしてください。',
+                'action-failed'                    => '操作を完了できませんでした。もう一度お試しください。',
             ],
             'toolbar' => [
                 'channel'             => 'チャネル',
@@ -2835,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '閉じる',
+
             'confirm' => [
                 'agree-btn'    => '同意する',
                 'disagree-btn' => '同意しない',
@@ -3248,7 +3269,7 @@ return [
         'disable'           => '無効',
         'no-match-found'    => '一致するものが見つかりません！',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'アップロードされたファイルが許可されている最大サイズ（:max）を超えています。',
     ],
     'default-prompt' => [
         'detailed' => [
