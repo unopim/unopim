@@ -2697,8 +2697,8 @@ return [
                 'notifications' => 'अधिसूचना',
                 'visit-shop'    => 'यात्रा दुकान',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'गहरे रंग की थीम पर स्विच करें',
+                'theme-light'   => 'हल्के रंग की थीम पर स्विच करें',
             ],
             'sidebar' => [
                 'attribute-families' => 'विशेषण परिवार',

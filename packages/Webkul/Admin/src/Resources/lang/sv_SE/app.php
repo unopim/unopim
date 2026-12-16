@@ -2700,8 +2700,8 @@ return [
                 'notifications' => 'Meddelanden',
                 'visit-shop'    => 'Besök Butik',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Byt till mörkt tema',
+                'theme-light'   => 'Byt till ljust tema',
             ],
             'sidebar' => [
                 'attribute-families' => 'Attributfamiljer',

@@ -2700,8 +2700,8 @@ return [
                 'notifications' => 'Powiadomienia',
                 'visit-shop'    => 'Odwiedź Sklep',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Przełącz na ciemny motyw',
+                'theme-light'   => 'Przełącz na jasny motyw',
             ],
             'sidebar' => [
                 'attribute-families' => 'Rodziny Atrybutów',

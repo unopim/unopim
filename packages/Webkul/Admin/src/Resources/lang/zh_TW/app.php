@@ -2700,8 +2700,8 @@ return [
                 'notifications' => '通知',
                 'visit-shop'    => '訪問商店',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => '切換至深色主題',
+                'theme-light'   => '切換至淺色主題',
             ],
             'sidebar' => [
                 'attribute-families' => '屬性族群',

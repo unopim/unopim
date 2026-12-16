@@ -2700,8 +2700,8 @@ return [
                 'notifications' => 'Thông báo',
                 'visit-shop'    => 'Thăm cửa hàng',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Chuyển sang giao diện tối',
+                'theme-light'   => 'Chuyển sang giao diện sáng',
             ],
             'sidebar' => [
                 'attribute-families' => 'Nhóm thuộc tính',

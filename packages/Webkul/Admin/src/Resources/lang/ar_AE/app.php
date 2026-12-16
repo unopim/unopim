@@ -2697,8 +2697,8 @@ return [
                 'notifications' => 'إشعارات',
                 'visit-shop'    => 'زيارة متجر',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'التبديل إلى المظهر الداكن',
+                'theme-light'   => 'التبديل إلى المظهر الفاتح',
             ],
             'sidebar' => [
                 'attribute-families' => 'عائلات السمات',

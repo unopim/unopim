@@ -2697,8 +2697,8 @@ return [
                 'notifications' => 'Notificaciones',
                 'visit-shop'    => 'Visitar tienda',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Canvia al tema fosc',
+                'theme-light'   => 'Canvia al tema clar',
             ],
             'sidebar' => [
                 'attribute-families' => 'Familias de atributos',

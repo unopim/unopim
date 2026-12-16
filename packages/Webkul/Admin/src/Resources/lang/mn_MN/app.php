@@ -2700,8 +2700,8 @@ return [
                 'notifications' => 'Мэдэгдэл',
                 'visit-shop'    => 'Дэлгүүр',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Бараан загварт шилжих',
+                'theme-light'   => 'Цайвар загварт шилжих',
             ],
             'sidebar' => [
                 'attribute-families' => 'Аттригийн гэр бүлүүд',

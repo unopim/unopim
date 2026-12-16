@@ -2697,8 +2697,8 @@ return [
                 'notifications' => 'Ilmoitukset',
                 'visit-shop'    => 'Vierailu Kaupassa',
                 'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Vaihda tummaan teemaan',
+                'theme-light'   => 'Vaihda vaaleaan teemaan',
             ],
             'sidebar' => [
                 'attribute-families' => 'Attribuuttiperheet',
