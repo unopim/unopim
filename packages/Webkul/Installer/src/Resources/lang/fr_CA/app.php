@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex est ignoré : :count produit(s) dépasse la limite de :limit produits pour une reconstruction immédiate.',
-            'deferred'  => 'Elasticsearch n\'a pas été réindexé. Avec :count produit(s), cette opération dure plus longtemps que la mise à niveau elle-même, et la recherche s\'appuie sur la base de données en attendant. Exécutez ceci une fois le site de nouveau en ligne :',
+            'too-large'       => '--with-reindex est ignoré : :count produit(s) dépasse la limite de :limit produits pour une reconstruction immédiate.',
+            'deferred'        => 'Elasticsearch n\'a pas été réindexé. Avec :count produit(s), cette opération dure plus longtemps que la mise à niveau elle-même, et la recherche s\'appuie sur la base de données en attendant. Exécutez ceci une fois le site de nouveau en ligne :',
+            'render-deferred' => 'Les valeurs des modèles n\'ont pas été générées pour la recherche en base de données. Avec :count produit(s) contenant des modèles, cette opération dure plus longtemps que la mise à niveau elle-même, et la recherche correspond au texte du modèle en attendant. Exécutez ceci une fois le site de nouveau en ligne :',
+            'render-failed'   => 'La génération des valeurs des modèles pour la recherche en base de données a échoué : :error. La recherche correspond au texte du modèle jusqu\'à ce que vous exécutiez :',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Supprimer ces tables et réinstaller ?',
             'drop-aborted'        => 'Installation annulée. Aucune table n\'a été supprimée.',
+            'invalid-modules'     => 'Modules de plateforme invalides « :modules ». Valeurs autorisées : :allowed.',
+            'select-modules'      => 'Quels modules de la plateforme voulez-vous activer?',
             'force-required'      => 'Aucun préfixe de table n\'est défini, donc toutes les tables qu\'aucune autre installation ne revendique seraient supprimées. Relancez avec --force pour les supprimer, ou définissez DB_PREFIX.',
             'outside-references'  => 'Des tables en dehors du préfixe de table référencent les tables à supprimer : :references. Supprimez d\'abord ces clés étrangères.',
             'tables-to-drop'      => 'Ces :count tables seront supprimées : :tables',
@@ -257,14 +261,6 @@ return [
                     'dam' => [
                         'label'        => 'Gestion des actifs numériques (DAM)',
                         'description'  => 'Centralisez, organisez et réutilisez les images de vos produits et vos ressources multimédias.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Connecteur Shopify',
-                        'description'  => 'Synchronisez les produits, les catégories et l\'inventaire entre UnoPim et Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Connecteur Bagisto',
-                        'description'  => 'Transférez votre catalogue enrichi depuis UnoPim vers votre boutique Bagisto.',
                     ],
                 ],
                 'title-step' => 'Modules complémentaires',

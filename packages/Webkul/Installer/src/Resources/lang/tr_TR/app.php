@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex yok sayılıyor: :count ürün, anında yeniden oluşturma için :limit ürün sınırının üzerinde.',
-            'deferred'  => 'Elasticsearch yeniden dizinlenmedi. :count ürünle bu işlem yükseltmenin kendisinden uzun sürer ve tamamlanana kadar arama veritabanına geri düşer. Site yeniden açıldığında şunları çalıştırın:',
+            'too-large'       => '--with-reindex yok sayılıyor: :count ürün, anında yeniden oluşturma için :limit ürün sınırının üzerinde.',
+            'deferred'        => 'Elasticsearch yeniden dizinlenmedi. :count ürünle bu işlem yükseltmenin kendisinden uzun sürer ve tamamlanana kadar arama veritabanına geri düşer. Site yeniden açıldığında şunları çalıştırın:',
+            'render-deferred' => 'Şablon değerleri veritabanı araması için oluşturulmadı. Şablon içeren :count ürünle bu işlem yükseltmenin kendisinden uzun sürer ve bitene kadar arama şablon metniyle eşleşir. Site yeniden çevrimiçi olduğunda bunu çalıştırın:',
+            'render-failed'   => 'Veritabanı araması için şablon değerleri oluşturulamadı: :error. Siz şunu çalıştırana kadar arama şablon metniyle eşleşir:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Bu tablolar silinip yeniden kurulsun mu?',
             'drop-aborted'        => 'Kurulum iptal edildi. Hiçbir tablo silinmedi.',
+            'invalid-modules'     => 'Geçersiz platform modülleri ":modules". İzin verilen değerler: :allowed.',
+            'select-modules'      => 'Hangi platform modüllerini etkinleştirmek istiyorsunuz?',
             'force-required'      => 'Tablo öneki ayarlanmadığından, başka hiçbir kurulumun sahiplenmediği tüm tablolar silinecek. Silmek için --force ile yeniden çalıştırın veya DB_PREFIX ayarlayın.',
             'outside-references'  => 'Tablo önekinin dışındaki tablolar silinecek tablolara başvuruyor: :references. Önce bu yabancı anahtarları kaldırın.',
             'tables-to-drop'      => 'Bu :count tablo silinecek: :tables',
@@ -256,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Ürün görsellerinizi ve medya varlıklarınızı merkezileştirin, düzenleyin ve yeniden kullanın.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Bağlayıcı',
-                        'description'  => 'Ürünleri, kategorileri ve envanteri UnoPim ile Shopify arasında senkronize edin.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Bağlayıcı',
-                        'description'  => 'Zenginleştirilmiş kataloğunuzu UnoPim\'den Bagisto mağazanıza aktarın.',
                     ],
                 ],
                 'title-step' => 'Eklentiler',

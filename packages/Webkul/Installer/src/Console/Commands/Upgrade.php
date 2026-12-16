@@ -12,6 +12,7 @@ use Webkul\Installer\Helpers\Upgrade\DriftReporter;
 use Webkul\Installer\Helpers\Upgrade\MigrationSizer;
 use Webkul\Installer\Helpers\Upgrade\PostUpgradeVerifier;
 use Webkul\Installer\Helpers\Upgrade\PreflightChecker;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 /**
  * Upgrades an existing installation to the release this command ships in.
@@ -272,6 +273,8 @@ class Upgrade extends Command
     protected function reportReindex(): void
     {
         if (! filter_var(config('elasticsearch.enabled'), FILTER_VALIDATE_BOOLEAN)) {
+            $this->renderTemplates();
+
             return;
         }
 
@@ -300,6 +303,32 @@ class Upgrade extends Command
 
         foreach (['unopim:elastic:clear', 'unopim:category:index', 'unopim:product:index'] as $command) {
             $this->line('  php artisan '.$command);
+        }
+    }
+
+    /**
+     * Render the template values for database search inline up to the product limit, deferring them past it or when rendering fails.
+     */
+    protected function renderTemplates(): void
+    {
+        try {
+            $products = resolve(RenderedValueIndexer::class)->countTemplatedProducts();
+
+            if ($products > (int) config('upgrade.inline_reindex_product_limit')) {
+                $this->newLine();
+                $this->warn(trans('installer::app.upgrade.reindex.render-deferred', ['count' => number_format($products)]));
+                $this->line('  php artisan unopim:product:render-templates');
+
+                return;
+            }
+
+            $this->call('unopim:product:render-templates');
+        } catch (\Throwable $e) {
+            report($e);
+
+            $this->newLine();
+            $this->warn(trans('installer::app.upgrade.reindex.render-failed', ['error' => $e->getMessage()]));
+            $this->line('  php artisan unopim:product:render-templates');
         }
     }
 

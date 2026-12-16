@@ -11,6 +11,7 @@ module.exports = {
         "./src/Resources/**/*.js",
         "../*/src/Resources/**/*.blade.php",
         "../*/src/Resources/**/*.js",
+        "./src/Helpers/BadgeVariants.php",
     ],
 
     theme: {

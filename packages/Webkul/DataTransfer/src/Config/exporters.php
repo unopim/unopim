@@ -29,6 +29,7 @@ use Webkul\User\Repositories\RoleRepository;
 
 return [
     'products' => [
+        'module'      => 'pim',
         'title'       => 'data_transfer::app.exporters.products.title',
         'exporter'    => Exporter::class,
         'source'      => ProductRepository::class,
@@ -270,6 +271,7 @@ return [
     ],
 
     'categories' => [
+        'module'      => 'pim',
         'title'       => 'data_transfer::app.exporters.categories.title',
         'exporter'    => Webkul\DataTransfer\Helpers\Exporters\Category\Exporter::class,
         'source'      => CategoryRepository::class,
@@ -306,6 +308,7 @@ return [
     ],
 
     'category-fields' => [
+        'module'      => 'pim',
         'title'       => 'data_transfer::app.exporters.category-fields.title',
         'exporter'    => Webkul\DataTransfer\Helpers\Exporters\CategoryField\Exporter::class,
         'source'      => CategoryFieldRepository::class,
@@ -368,6 +371,7 @@ return [
     ],
 
     'product-associations' => [
+        'module'      => 'pim',
         'title'       => 'data_transfer::app.exporters.product-associations.title',
         'exporter'    => 'Webkul\DataTransfer\Helpers\Exporters\ProductAssociation\Exporter',
         'source'      => 'Webkul\Product\Repositories\ProductAssociationRepository',
@@ -430,6 +434,7 @@ return [
     ],
 
     'attribute-families' => [
+        'module'      => 'pim',
         'title'       => 'data_transfer::app.exporters.attribute-families.title',
         'exporter'    => Webkul\DataTransfer\Helpers\Exporters\AttributeFamily\Exporter::class,
         'source'      => AttributeFamilyRepository::class,

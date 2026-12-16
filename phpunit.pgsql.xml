@@ -8,6 +8,8 @@
     executionOrder="depends,defects"
     failOnRisky="true"
     failOnWarning="true"
+    failOnDeprecation="true"
+    displayDetailsOnTestsThatTriggerDeprecations="true"
 >
     <testsuites>
 
@@ -21,6 +23,10 @@
 
         <testsuite name="DataTransfer Unit Test">
             <directory suffix="Test.php">packages/Webkul/DataTransfer/tests/Unit</directory>
+        </testsuite>
+
+        <testsuite name="DataTransfer Feature Test">
+            <directory suffix="Test.php">packages/Webkul/DataTransfer/tests/Feature</directory>
         </testsuite>
 
         <testsuite name="User Feature Test">
@@ -47,6 +53,10 @@
             <directory suffix="Test.php">packages/Webkul/Product/tests/Unit</directory>
         </testsuite>
 
+        <testsuite name="Product Feature Test">
+            <directory suffix="Test.php">packages/Webkul/Product/tests/Feature</directory>
+        </testsuite>
+
         <testsuite name="Attribute Unit Test">
             <directory suffix="Test.php">packages/Webkul/Attribute/tests/Unit</directory>
         </testsuite>
@@ -55,13 +65,20 @@
             <directory suffix="Test.php">packages/Webkul/Category/tests/Unit</directory>
         </testsuite>
 
+        <testsuite name="SmartImport Unit Test">
+            <directory suffix="Test.php">packages/Webkul/SmartImport/tests/Unit</directory>
+        </testsuite>
+        <testsuite name="SmartImport Feature Test">
+            <directory suffix="Test.php">packages/Webkul/SmartImport/tests/Feature</directory>
+        </testsuite>
+
         <testsuite name="Measurement Feature Test">
             <directory suffix="Test.php">packages/Webkul/Measurement/tests/Feature</directory>
         </testsuite>
 
     </testsuites>
 
-    <source>
+    <source ignoreIndirectDeprecations="true">
         <include>
             <directory suffix=".php">app</directory>
             <directory suffix=".php">packages</directory>

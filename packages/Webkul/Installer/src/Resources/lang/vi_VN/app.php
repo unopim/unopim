@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Bỏ qua --with-reindex: :count sản phẩm vượt quá giới hạn :limit sản phẩm để lập chỉ mục lại ngay.',
-            'deferred'  => 'Elasticsearch chưa được lập chỉ mục lại. Với :count sản phẩm, việc này lâu hơn cả quá trình nâng cấp, và tìm kiếm sẽ dùng cơ sở dữ liệu cho đến khi hoàn tất. Hãy chạy các lệnh sau khi trang web hoạt động trở lại:',
+            'too-large'       => 'Bỏ qua --with-reindex: :count sản phẩm vượt quá giới hạn :limit sản phẩm để lập chỉ mục lại ngay.',
+            'deferred'        => 'Elasticsearch chưa được lập chỉ mục lại. Với :count sản phẩm, việc này lâu hơn cả quá trình nâng cấp, và tìm kiếm sẽ dùng cơ sở dữ liệu cho đến khi hoàn tất. Hãy chạy các lệnh sau khi trang web hoạt động trở lại:',
+            'render-deferred' => 'Giá trị mẫu chưa được tạo cho tìm kiếm cơ sở dữ liệu. Với :count sản phẩm có mẫu, việc này mất nhiều thời gian hơn chính bản nâng cấp, và tìm kiếm khớp với văn bản mẫu cho đến khi hoàn tất. Hãy chạy lệnh này khi trang web hoạt động trở lại:',
+            'render-failed'   => 'Tạo giá trị mẫu cho tìm kiếm cơ sở dữ liệu thất bại: :error. Tìm kiếm khớp với văn bản mẫu cho đến khi bạn chạy:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Xóa các bảng này và cài đặt lại?',
             'drop-aborted'        => 'Đã hủy cài đặt. Không có bảng nào bị xóa.',
+            'invalid-modules'     => 'Mô-đun nền tảng không hợp lệ ":modules". Giá trị cho phép: :allowed.',
+            'select-modules'      => 'Bạn muốn bật những mô-đun nền tảng nào?',
             'force-required'      => 'Chưa đặt tiền tố bảng, nên mọi bảng không thuộc bản cài đặt nào khác sẽ bị xóa. Chạy lại với --force để xóa chúng, hoặc đặt DB_PREFIX.',
             'outside-references'  => 'Các bảng ngoài tiền tố bảng tham chiếu đến các bảng cần xóa: :references. Hãy gỡ các khóa ngoại này trước.',
             'tables-to-drop'      => ':count bảng sau sẽ bị xóa: :tables',
@@ -256,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Tập trung, sắp xếp và tái sử dụng hình ảnh sản phẩm cùng các tài nguyên media của bạn.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'Đồng bộ sản phẩm, danh mục và tồn kho giữa UnoPim và Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Đẩy danh mục đã được làm giàu từ UnoPim sang gian hàng Bagisto của bạn.',
                     ],
                 ],
                 'title-step' => 'Tiện ích bổ sung',

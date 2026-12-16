@@ -5,16 +5,15 @@ namespace Webkul\Product\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Core\Eloquent\TranslatableModel;
+use Webkul\Core\Helpers\ClientValidationRules;
 use Webkul\Core\Rules\Decimal;
 use Webkul\Core\Rules\FileOrImageValidValue;
-use Webkul\Core\Traits\HasCatalogFieldClientValidations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Product\Contracts\AssociationTypeField as AssociationTypeFieldContract;
 
 class AssociationTypeField extends TranslatableModel implements AssociationTypeFieldContract, HistoryContract
 {
-    use HasCatalogFieldClientValidations;
     use HistoryTrait;
 
     /** Tags for History */
@@ -112,6 +111,20 @@ class AssociationTypeField extends TranslatableModel implements AssociationTypeF
     protected function getColumnNameField(): string
     {
         return $this->associationTypeFields[$this->type];
+    }
+
+    /**
+     * Returns the client-side validation rules as a JSON object literal for a Vue `:rules` binding.
+     */
+    public function getValidationsField(): string
+    {
+        $uploadKilobytes = match ($this->type) {
+            'file'  => (int) (core()->getConfigData('catalog.categories.fields.file_attribute_upload_size') ?? 2048),
+            'image' => (int) (core()->getConfigData('catalog.categories.fields.image_attribute_upload_size') ?? 2048),
+            default => 0,
+        };
+
+        return ClientValidationRules::forField((bool) $this->is_required, $this->type, $uploadKilobytes, $this->validation, $this->regex_pattern);
     }
 
     /**

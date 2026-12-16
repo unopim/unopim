@@ -235,8 +235,10 @@ return [
         ],
 
         'reindex' => [
-            'too-large' => 'Ignoring --with-reindex: :count product(s) is above the :limit product limit for an inline rebuild.',
-            'deferred'  => 'Elasticsearch was not reindexed. With :count product(s) this runs longer than the upgrade itself, and search falls back to the database until it finishes. Run these once the site is back up:',
+            'too-large'       => 'Ignoring --with-reindex: :count product(s) is above the :limit product limit for an inline rebuild.',
+            'deferred'        => 'Elasticsearch was not reindexed. With :count product(s) this runs longer than the upgrade itself, and search falls back to the database until it finishes. Run these once the site is back up:',
+            'render-deferred' => 'Template values were not rendered for database search. With :count product(s) holding templates this runs longer than the upgrade itself, and search matches the template text until it finishes. Run this once the site is back up:',
+            'render-failed'   => 'Rendering template values for database search failed: :error. Search matches the template text until you run:',
         ],
     ],
 
@@ -244,6 +246,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Drop these tables and reinstall?',
             'drop-aborted'        => 'Installation aborted. No tables were dropped.',
+            'invalid-modules'     => 'Invalid platform modules ":modules". Allowed values: :allowed.',
+            'select-modules'      => 'Which platform modules do you want to enable?',
             'force-required'      => 'No table prefix is set, so every table that no other install claims would be dropped. Re-run with --force to drop them, or set DB_PREFIX.',
             'outside-references'  => 'Tables outside the table prefix reference the tables to drop: :references. Remove these foreign keys first.',
             'tables-to-drop'      => 'These :count tables will be dropped: :tables',
@@ -279,14 +283,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Centralize, organize, and reuse your product images and media assets.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'Sync products, categories, and inventory between UnoPim and Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Push your enriched catalog from UnoPim to your Bagisto storefront.',
                     ],
                 ],
                 'title-step' => 'Add-ons',

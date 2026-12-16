@@ -7,11 +7,11 @@
 ])
 
 @php
-    $darkModePreference = request()->cookie('dark_mode', 'auto');
+    $darkModePreference = request()->cookie('dark_mode', 'light');
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ar_AE']) ? 'rtl' : 'ltr' }}" class="{{ $darkModePreference === 'dark' || $darkModePreference === '1' ? 'dark' : '' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar_AE']) ? 'rtl' : 'ltr' }}" class="{{ $darkModePreference === 'dark' || $darkModePreference === '1' ? 'dark' : '' }}">
     <head>
         <title>{{ $title ?? '' }}</title>
 
@@ -21,7 +21,7 @@
         <meta name="base-url" content="{{ rtrim(config('app.url'), '/') }}">
         <meta name="admin-url" content="{{ trim(parse_url(url(config('app.admin_url')), PHP_URL_PATH), '/') }}">
         <meta name="currency-code" content="{{ core()->getBaseCurrencyCode() }}">
-        <meta http-equiv="content-language" content="{{ app()->getLocale() }}">
+        <meta http-equiv="content-language" content="{{ str_replace('_', '-', app()->getLocale()) }}">
 
         <script>
             (() => {
@@ -32,7 +32,7 @@
                     return parts.length === 2 ? parts.pop().split(';').shift() : null;
                 };
 
-                const preference = getCookie('dark_mode') || 'auto';
+                const preference = getCookie('dark_mode') || 'light';
                 const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const shouldUseDark = preference === 'dark' || preference === '1' || (preference === 'auto' && prefersDark);
 
@@ -47,21 +47,7 @@
         @unoPimVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
 
 
-        @if ($favicon = core()->getConfigData('general.design.admin_logo.favicon'))
-            <link
-                type="image/x-icon"
-                href="{{ Storage::url($favicon) }}"
-                rel="shortcut icon"
-                sizes="16x16"
-            >
-        @else
-            <link
-                type="image/x-icon"
-                href="{{ unopim_asset('images/favicon.svg') }}"
-                rel="shortcut icon"
-                sizes="16x16"
-            />
-        @endif
+        <x-admin::layouts.favicon />
 
         @stack('styles')
 
@@ -74,6 +60,8 @@
 
     <body class="h-screen overflow-hidden dark:bg-cherry-800">
         {!! view_render_event('unopim.admin.layout.body.before') !!}
+
+        <x-admin::layouts.skip-link />
 
         <div id="app" class="flex flex-col h-screen">
             <x-admin::flash-group />
@@ -92,7 +80,7 @@
             >
                 <x-admin::layouts.sidebar />
 
-                <main id="main-content" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-3 pb-6 bg-transparent dark:bg-cherry-800 transition-all duration-300">
+                <main id="main-content" tabindex="-1" class="outline-none flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-3 pb-6 bg-transparent dark:bg-cherry-800 transition-all duration-300">
                     @php
                         $hasPermission = bouncer()->hasPermission('history');
 

@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Zanemarujem --with-reindex: :count proizvoda premašuje ograničenje od :limit proizvoda za izravnu ponovnu izgradnju.',
-            'deferred'  => 'Elasticsearch nije ponovno indeksiran. Uz :count proizvoda to traje dulje od same nadogradnje, a pretraga se do završetka oslanja na bazu podataka. Pokrenite ovo kada stranica ponovno bude dostupna:',
+            'too-large'       => 'Zanemarujem --with-reindex: :count proizvoda premašuje ograničenje od :limit proizvoda za izravnu ponovnu izgradnju.',
+            'deferred'        => 'Elasticsearch nije ponovno indeksiran. Uz :count proizvoda to traje dulje od same nadogradnje, a pretraga se do završetka oslanja na bazu podataka. Pokrenite ovo kada stranica ponovno bude dostupna:',
+            'render-deferred' => 'Vrijednosti predložaka nisu generirane za pretraživanje baze podataka. S :count proizvod(a) s predlošcima to traje dulje od same nadogradnje, a pretraživanje pronalazi tekst predloška dok ne završi. Pokrenite ovo kada stranica ponovno bude dostupna:',
+            'render-failed'   => 'Generiranje vrijednosti predložaka za pretraživanje baze podataka nije uspjelo: :error. Pretraživanje pronalazi tekst predloška dok ne pokrenete:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Izbrisati ove tablice i ponovno instalirati?',
             'drop-aborted'        => 'Instalacija je prekinuta. Nijedna tablica nije izbrisana.',
+            'invalid-modules'     => 'Nevažeći moduli platforme ":modules". Dopuštene vrijednosti: :allowed.',
+            'select-modules'      => 'Koje module platforme želite omogućiti?',
             'force-required'      => 'Prefiks tablica nije postavljen, pa bi se izbrisale sve tablice koje nijedna druga instalacija ne potražuje. Ponovno pokrenite s --force za brisanje ili postavite DB_PREFIX.',
             'outside-references'  => 'Tablice izvan prefiksa tablica upućuju na tablice koje treba izbrisati: :references. Najprije uklonite ove strane ključeve.',
             'tables-to-drop'      => 'Ove tablice (:count) bit će izbrisane: :tables',
@@ -256,14 +260,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centralizirajte, organizirajte i ponovno koristite slike proizvoda i medijske resurse.',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify Konektor',
-                        'description' => 'Sinkronizirajte proizvode, kategorije i zalihe između UnoPim-a i Shopify-ja.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto Konektor',
-                        'description' => 'Prenesite svoj obogaćeni katalog iz UnoPim-a u svoju Bagisto trgovinu.',
                     ],
                 ],
                 'title-step' => 'Dodatni Paketi',

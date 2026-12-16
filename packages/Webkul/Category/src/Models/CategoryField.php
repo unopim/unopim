@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Category\Contracts\CategoryField as CategoryFieldContract;
 use Webkul\Category\Database\Factories\CategoryFieldFactory;
 use Webkul\Core\Eloquent\TranslatableModel;
+use Webkul\Core\Helpers\ClientValidationRules;
 use Webkul\Core\Rules\Decimal;
 use Webkul\Core\Rules\FileOrImageValidValue;
-use Webkul\Core\Traits\HasCatalogFieldClientValidations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 
@@ -30,7 +30,6 @@ use Webkul\HistoryControl\Traits\HistoryTrait;
 ])]
 class CategoryField extends TranslatableModel implements CategoryFieldContract, HistoryContract
 {
-    use HasCatalogFieldClientValidations;
     use HasFactory;
     use HistoryTrait;
 
@@ -90,6 +89,20 @@ class CategoryField extends TranslatableModel implements CategoryFieldContract, 
     protected function getColumnNameField(): string
     {
         return $this->categoryTypeFields[$this->type];
+    }
+
+    /**
+     * Returns the client-side validation rules as a JSON object literal for a Vue `:rules` binding.
+     */
+    public function getValidationsField(): string
+    {
+        $uploadKilobytes = match ($this->type) {
+            'file'  => (int) (core()->getConfigData('catalog.categories.fields.file_attribute_upload_size') ?? 2048),
+            'image' => (int) (core()->getConfigData('catalog.categories.fields.image_attribute_upload_size') ?? 2048),
+            default => 0,
+        };
+
+        return ClientValidationRules::forField((bool) $this->is_required, $this->type, $uploadKilobytes, $this->validation, $this->regex_pattern);
     }
 
     /**

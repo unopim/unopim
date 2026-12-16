@@ -96,7 +96,7 @@
                                     input-type="checkbox"
                                     value-field="key"
                                     id-field="key"
-                                    :items="json_encode($acl->items)"
+                                    :items="json_encode(app(\Webkul\Core\Platform\ModuleGate::class)->pruneTree($acl->items))"
                                     :value="json_encode($apiKey->permissions)"
                                     :fallback-locale="config('app.fallback_locale')"
                                 />
@@ -228,9 +228,9 @@
                                     </div>
                                 </div>
 
-                                <p v-if="oauth_client_id" class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                                <x-admin::form.control-group.help v-if="oauth_client_id">
                                     @lang('admin::app.configuration.integrations.edit.password-forgot-note')
-                                </p>
+                                </x-admin::form.control-group.help>
                             </x-slot>
                         </x-admin::accordion>
 

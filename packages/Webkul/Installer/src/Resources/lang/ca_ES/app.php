@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'S\'ignora --with-reindex: :count producte(s) supera el límit de :limit productes per a una reconstrucció en línia.',
-            'deferred'  => 'L\'Elasticsearch no s\'ha reindexat. Amb :count producte(s) això triga més que la mateixa actualització, i mentrestant la cerca recorre a la base de dades. Executeu això quan el lloc torni a estar en línia:',
+            'too-large'       => 'S\'ignora --with-reindex: :count producte(s) supera el límit de :limit productes per a una reconstrucció en línia.',
+            'deferred'        => 'L\'Elasticsearch no s\'ha reindexat. Amb :count producte(s) això triga més que la mateixa actualització, i mentrestant la cerca recorre a la base de dades. Executeu això quan el lloc torni a estar en línia:',
+            'render-deferred' => 'Els valors de les plantilles no s\'han generat per a la cerca a la base de dades. Amb :count producte(s) amb plantilles això triga més que la mateixa actualització, i la cerca coincideix amb el text de la plantilla fins que acabi. Executeu això quan el lloc torni a estar en línia:',
+            'render-failed'   => 'No s\'han pogut generar els valors de les plantilles per a la cerca a la base de dades: :error. La cerca coincideix amb el text de la plantilla fins que executeu:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Voleu eliminar aquestes taules i reinstal·lar?',
             'drop-aborted'        => 'Instal·lació cancel·lada. No s\'ha eliminat cap taula.',
+            'invalid-modules'     => 'Mòduls de plataforma no vàlids ":modules". Valors permesos: :allowed.',
+            'select-modules'      => 'Quins mòduls de la plataforma voleu activar?',
             'force-required'      => 'No s\'ha definit cap prefix de taula, per la qual cosa s\'eliminarien totes les taules que cap altra instal·lació no reclami. Torneu a executar amb --force per eliminar-les, o definiu DB_PREFIX.',
             'outside-references'  => 'Hi ha taules fora del prefix de taula que fan referència a les taules que s\'han d\'eliminar: :references. Elimineu primer aquestes claus foranes.',
             'tables-to-drop'      => 'S\'eliminaran aquestes :count taules: :tables',
@@ -256,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Gestió d’actius digitals (DAM)',
                         'description'  => 'Centralitza, organitza i reutilitza les imatges i els recursos multimèdia dels teus productes.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Connector de Shopify',
-                        'description'  => 'Sincronitza productes, categories i inventari entre UnoPim i Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Connector de Bagisto',
-                        'description'  => 'Envia el teu catàleg enriquit des d’UnoPim a la teva botiga de Bagisto.',
                     ],
                 ],
                 'title-step' => 'Complements',
