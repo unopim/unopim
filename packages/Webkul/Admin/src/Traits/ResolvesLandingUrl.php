@@ -2,7 +2,11 @@
 
 namespace Webkul\Admin\Traits;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Webkul\Core\Platform\ModuleGate;
 
 trait ResolvesLandingUrl
@@ -22,6 +26,22 @@ trait ResolvesLandingUrl
      */
     protected function firstAllowedUrl(): string
     {
+        if (($url = $this->findAllowedLandingUrl()) !== null) {
+            return $url;
+        }
+
+        auth()->guard('admin')->logout();
+
+        session()->flash('error', trans('admin::app.errors.403.message'));
+
+        return route('admin.session.create');
+    }
+
+    /**
+     * Find a reachable landing page without changing the admin session.
+     */
+    protected function findAllowedLandingUrl(): ?string
+    {
         $items = array_filter(config('menu.admin') ?? [], fn (array $item): bool => ! empty($item['key']));
 
         usort($items, fn (array $a, array $b): int => [substr_count($a['key'], '.'), $a['sort'] ?? 0] <=> [substr_count($b['key'], '.'), $b['sort'] ?? 0]);
@@ -40,11 +60,51 @@ trait ResolvesLandingUrl
             }
         }
 
-        auth()->guard('admin')->logout();
+        return null;
+    }
 
-        session()->flash('error', trans('admin::app.errors.403.message'));
+    /**
+     * Consume the return URL and fall back when the user cannot open that page.
+     */
+    protected function postLoginUrl(): string
+    {
+        $intended = session()->pull('url.intended');
+        $fallback = $this->firstAllowedUrl();
 
-        return route('admin.session.create');
+        if (is_string($intended) && auth()->guard('admin')->check()) {
+            $routeName = $this->adminPageRoute($intended);
+
+            if ($routeName !== null && bouncer()->canAccessRoute($routeName)) {
+                return $intended;
+            }
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * Resolve a local URL to an enabled admin GET route.
+     */
+    protected function adminPageRoute(string $url): ?string
+    {
+        $baseUrl = rtrim(url('/'), '/');
+
+        if (! str_starts_with($url, $baseUrl.'/')) {
+            return null;
+        }
+
+        try {
+            $origin = Request::create($baseUrl)->getSchemeAndHttpHost();
+            $route = Route::getRoutes()->match(Request::create($origin.substr($url, strlen($baseUrl))));
+        } catch (BadRequestException|NotFoundHttpException|MethodNotAllowedHttpException) {
+            return null;
+        }
+
+        $name = $route->getName();
+
+        return $name !== null && in_array('admin', $route->middleware(), true) && resolve(ModuleGate::class)->allowsRoute($name)
+            ? $name
+            : null;
     }
 
     /**

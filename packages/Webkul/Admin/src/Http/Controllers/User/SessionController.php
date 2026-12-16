@@ -27,17 +27,9 @@ class SessionController extends Controller
         }
 
         $previous = url()->previous();
-        $appHost = parse_url(config('app.url'), PHP_URL_HOST);
-        $previousHost = parse_url($previous, PHP_URL_HOST);
 
-        if ($previousHost === $appHost && str_contains($previous, 'admin')) {
-            $intendedUrl = $previous;
-        } else {
-            $intendedUrl = null;
-        }
-
-        if ($intendedUrl) {
-            session()->put('url.intended', $intendedUrl);
+        if (! session()->has('url.intended') && $this->adminPageRoute($previous) !== null) {
+            session()->put('url.intended', $previous);
         }
 
         return view('admin::users.sessions.create', [
@@ -99,13 +91,15 @@ class SessionController extends Controller
             return redirect()->route('admin.session.create')->withInput(request()->only('email'));
         }
 
+        $redirectUrl = $this->postLoginUrl();
+
         if ($wantsJson) {
             return response()->json([
-                'redirect_url' => session()->pull('url.intended', $this->firstAllowedUrl()),
+                'redirect_url' => $redirectUrl,
             ]);
         }
 
-        return redirect()->intended($this->firstAllowedUrl());
+        return redirect()->to($redirectUrl);
     }
 
     /**
