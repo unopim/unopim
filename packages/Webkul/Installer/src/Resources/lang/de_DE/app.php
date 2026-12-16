@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex wird ignoriert: :count Produkt(e) überschreiten das Limit von :limit Produkten für eine sofortige Neuindexierung.',
-            'deferred'  => 'Elasticsearch wurde nicht neu indexiert. Bei :count Produkt(en) dauert das länger als das Upgrade selbst, und die Suche greift bis zum Abschluss auf die Datenbank zurück. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'too-large'       => '--with-reindex wird ignoriert: :count Produkt(e) überschreiten das Limit von :limit Produkten für eine sofortige Neuindexierung.',
+            'deferred'        => 'Elasticsearch wurde nicht neu indexiert. Bei :count Produkt(en) dauert das länger als das Upgrade selbst, und die Suche greift bis zum Abschluss auf die Datenbank zurück. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'render-deferred' => 'Vorlagenwerte wurden für die Datenbanksuche nicht generiert. Bei :count Produkt(en) mit Vorlagen dauert das länger als das Upgrade selbst, und die Suche findet bis zum Abschluss den Vorlagentext. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'render-failed'   => 'Das Generieren der Vorlagenwerte für die Datenbanksuche ist fehlgeschlagen: :error. Die Suche findet den Vorlagentext, bis Sie Folgendes ausführen:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Diese Tabellen löschen und neu installieren?',
             'drop-aborted'        => 'Installation abgebrochen. Es wurden keine Tabellen gelöscht.',
+            'invalid-modules'     => 'Ungültige Plattformmodule ":modules". Zulässige Werte: :allowed.',
+            'select-modules'      => 'Welche Plattformmodule möchten Sie aktivieren?',
             'force-required'      => 'Es ist kein Tabellenpräfix festgelegt, daher würde jede Tabelle gelöscht, die keine andere Installation beansprucht. Führen Sie den Befehl erneut mit --force aus, um sie zu löschen, oder legen Sie DB_PREFIX fest.',
             'outside-references'  => 'Tabellen außerhalb des Tabellenpräfixes verweisen auf die zu löschenden Tabellen: :references. Entfernen Sie zuerst diese Fremdschlüssel.',
             'tables-to-drop'      => 'Diese :count Tabellen werden gelöscht: :tables',
@@ -256,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Zentralisieren, organisieren und nutzen Sie Ihre Produktbilder und Medien-Assets wieder.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-Connector',
-                        'description'  => 'Synchronisieren Sie Produkte, Kategorien und Bestände zwischen UnoPim und Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-Connector',
-                        'description'  => 'Übertragen Sie Ihren angereicherten Katalog von UnoPim in Ihren Bagisto-Shop.',
                     ],
                 ],
                 'title-step' => 'Add-ons',

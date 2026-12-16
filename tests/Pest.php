@@ -3,9 +3,12 @@
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Webkul\Admin\Tests\AdminTestCase;
 use Webkul\AdminApi\Tests\ApiTestCase;
+use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\Attribute\Tests\AttributeTestCase;
 use Webkul\Category\Tests\CategoryTestCase;
 use Webkul\Completeness\Tests\CompletenessTestCase;
@@ -13,12 +16,15 @@ use Webkul\Core\Models\Channel;
 use Webkul\Core\Tests\CoreTestCase;
 use Webkul\DataGrid\Tests\DataGridTestCase;
 use Webkul\Installer\Tests\UserCreateCommandTestCase;
+use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\Measurement\Tests\MeasurementTestCase;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\ProductTestCase;
 use Webkul\ProductPassport\Tests\ProductPassportTestCase;
 use Webkul\Publication\Tests\PublicationTestCase;
 use Webkul\Resource\Tests\ResourceTestCase;
+use Webkul\User\Models\Admin;
+use Webkul\User\Models\Role;
 use Webkul\User\Tests\UserTestCase;
 
 ini_set('memory_limit', getenv('PEST_MEMORY_LIMIT') ?: '1024M');
@@ -51,6 +57,7 @@ uses(CoreTestCase::class)->in('../packages/Webkul/AiAgent/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/MagicAI/tests');
 uses(CoreTestCase::class)->in('../packages/Webkul/Webhook/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/AppUrlGuard/tests');
+uses(AdminTestCase::class)->in('../packages/Webkul/SmartImport/tests');
 uses(ResourceTestCase::class)->in('../packages/Webkul/Resource/tests/Feature');
 uses(PublicationTestCase::class)->in('../packages/Webkul/Publication/tests');
 uses(ProductPassportTestCase::class)->in('../packages/Webkul/ProductPassport/tests');
@@ -166,4 +173,45 @@ function submitMultipartForm(string $uri, string $method, array $parameters, arr
     $kernel->terminate($request, $response);
 
     return $response;
+}
+
+/**
+ * Build an AI agent chat context for an admin whose custom role holds only the given permissions.
+ *
+ * @param  array<int, string>  $permissions
+ */
+function aiAgentToolContext(array $permissions): ChatContext
+{
+    $role = Role::factory()->create([
+        'permission_type' => 'custom',
+        'permissions'     => $permissions,
+    ]);
+
+    return new ChatContext(
+        message: 'Run the tool',
+        history: [],
+        productId: null,
+        productSku: null,
+        productName: null,
+        locale: 'en_US',
+        channel: 'default',
+        platform: new MagicAIPlatform(['provider' => 'openai', 'models' => 'gpt-4o']),
+        model: 'gpt-4o',
+        uploadedImagePaths: [],
+        uploadedFilePaths: [],
+        currentPage: null,
+        user: Admin::factory()->create(['role_id' => $role->id]),
+    );
+}
+
+/**
+ * Keep pull request runs reproducible without changing the process-wide RNG.
+ *
+ * @return array{int, Randomizer}
+ */
+function fuzzGenerator(): array
+{
+    $seed = (int) (getenv('FUZZ_SEED') ?: 1096);
+
+    return [$seed, new Randomizer(new Mt19937($seed))];
 }

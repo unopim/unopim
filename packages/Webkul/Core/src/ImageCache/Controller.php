@@ -151,6 +151,7 @@ class Controller extends BaseController
      * The route pattern permits "." and "/", so an unconstrained join would let
      * "../../.env" escape the media roots and serve any file the process can read.
      * Every candidate is therefore resolved and confirmed to sit inside its root.
+     * Hidden files and directories are never served.
      */
     protected function getImagePath(string $filename): string
     {
@@ -161,7 +162,7 @@ class Controller extends BaseController
 
         $relative = ltrim(str_replace('\\', '/', $filename), '/');
 
-        if (in_array('..', explode('/', $relative), true)) {
+        if (array_any(explode('/', $relative), fn (string $segment): bool => str_starts_with($segment, '.'))) {
             return '';
         }
 

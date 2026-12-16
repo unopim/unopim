@@ -75,14 +75,73 @@ it('keeps only image capable models for an image capable provider', function () 
         ->toBe(['dall-e-3', 'gpt-image-1']);
 });
 
+it('keeps the image models the recommender knows for every image capable provider', function (AiProvider $provider, array $models, array $expected): void {
+    $platform = MagicAIPlatform::factory()->provider($provider)->create();
+
+    expect(AIModel::filterImageModels($models, $platform->id))->toBe($expected);
+})->with([
+    'gemini nano banana' => [AiProvider::Gemini, ['gemini-2.5-flash', 'nano-banana-pro-preview', 'gemini-2.5-flash-image', 'imagen-4.0-generate-001'], ['nano-banana-pro-preview', 'gemini-2.5-flash-image', 'imagen-4.0-generate-001']],
+    'xai image model'    => [AiProvider::XAI, ['grok-4', 'grok-2-image-1212'], ['grok-2-image-1212']],
+]);
+
+it('leaves video models out of the image models', function (): void {
+    $platform = MagicAIPlatform::factory()->provider(AiProvider::Gemini)->create();
+
+    expect(AIModel::filterImageModels(['veo-3.0-generate-001', 'imagen-4.0-generate-001'], $platform->id))
+        ->toBe(['imagen-4.0-generate-001']);
+});
+
 it('offers no image models at all for a provider without an image endpoint', function () {
     $platform = MagicAIPlatform::factory()->provider(AiProvider::Anthropic)->create();
 
     expect(AIModel::filterImageModels(['claude-sonnet-4-5'], $platform->id))->toBe([]);
 });
 
-it('keeps the full list when an image capable provider exposes no image-named model', function () {
-    $platform = MagicAIPlatform::factory()->provider(AiProvider::XAI)->create();
+it('offers no image models when an image capable provider exposes only chat models', function (AiProvider $provider, array $models): void {
+    $platform = MagicAIPlatform::factory()->provider($provider)->create();
 
-    expect(AIModel::filterImageModels(['grok-4'], $platform->id))->toBe(['grok-4']);
+    expect(AIModel::filterImageModels($models, $platform->id))->toBe([]);
+})->with([
+    'openai chat models' => [AiProvider::OpenAI, ['gpt-4o', 'gpt-5-mini']],
+    'xai chat model'     => [AiProvider::XAI, ['grok-4']],
+]);
+
+it('offers no image models for an unknown platform id', function (): void {
+    expect(AIModel::filterImageModels(['gpt-4o'], 999999))->toBe([]);
+});
+
+it('offers no image models when no platform id is given and no platform is active', function (): void {
+    MagicAIPlatform::query()->delete();
+
+    expect(AIModel::filterImageModels(['gpt-4o', 'dall-e-3']))->toBe([]);
+});
+
+it('keeps prefixed and chatgpt image models for an openai platform', function (): void {
+    $platform = MagicAIPlatform::factory()->provider(AiProvider::OpenAI)->create();
+
+    expect(AIModel::filterImageModels(['gpt-4o', 'chatgpt-image-latest', 'openai/gpt-image-1'], $platform->id))
+        ->toBe(['chatgpt-image-latest', 'openai/gpt-image-1']);
+});
+
+it('keeps the full model list for an image capable platform on a custom api url when no name matches', function (): void {
+    $platform = MagicAIPlatform::factory()->provider(AiProvider::OpenAI)->create(['api_url' => 'https://gateway.example.test/v1']);
+
+    expect(AIModel::filterImageModels(['gpt-4o', 'house-renderer'], $platform->id))
+        ->toBe(['gpt-4o', 'house-renderer']);
+});
+
+it('filters strictly for an image capable platform on its stock api url', function (?string $apiUrl): void {
+    $platform = MagicAIPlatform::factory()->provider(AiProvider::OpenAI)->create(['api_url' => $apiUrl]);
+
+    expect(AIModel::filterImageModels(['gpt-4o', 'house-renderer'], $platform->id))->toBe([]);
+})->with([
+    'no api url'          => [null],
+    'stock api url'       => ['https://api.openai.com/v1'],
+    'stock with trailing' => ['https://api.openai.com/v1/'],
+]);
+
+it('still filters by name for a platform on a custom api url when image models match', function (): void {
+    $platform = MagicAIPlatform::factory()->provider(AiProvider::OpenAI)->create(['api_url' => 'https://gateway.example.test/v1']);
+
+    expect(AIModel::filterImageModels(['gpt-4o', 'dall-e-3'], $platform->id))->toBe(['dall-e-3']);
 });

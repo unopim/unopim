@@ -14,6 +14,11 @@ class Column
     public $databaseColumnName;
 
     /**
+     * Form input type exposed to the datagrid filters.
+     */
+    public ?string $input_type = null;
+
+    /**
      * Form input type.
      */
     protected ?string $formInputType = null;
@@ -43,6 +48,7 @@ class Column
         public ?string $filter_label = null,
         public bool $default_filter = true,
         public bool $removable_filter = false,
+        public ?string $scope = null,
     ) {
         $this->init();
     }

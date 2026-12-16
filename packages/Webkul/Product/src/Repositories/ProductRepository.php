@@ -85,9 +85,6 @@ class ProductRepository extends Repository
 
     /**
      * Updates the status of product.
-     *
-     * Dirty state is compared as booleans because PostgreSQL hydrates the
-     * status column as true/false while MySQL hydrates 1/0.
      */
     public function updateStatus(bool $status, int $id): Product
     {
@@ -195,8 +192,8 @@ class ProductRepository extends Repository
             $query = $query->where('type', $type);
         }
 
-        $query = $query->where(function ($subQuery) use ($configAttributes, $sku) {
-            $subQuery->where(function ($attrQuery) use ($configAttributes) {
+        $query = $query->where(function ($subQuery) use ($configAttributes, $sku): void {
+            $subQuery->where(function ($attrQuery) use ($configAttributes): void {
                 foreach ($configAttributes as $variantAttribute => $value) {
                     $attrQuery->where('values->common->'.$variantAttribute, $value);
                 }

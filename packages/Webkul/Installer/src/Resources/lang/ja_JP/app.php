@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex を無視します: 商品 :count 件はインライン再構築の上限 :limit 件を超えています。',
-            'deferred'  => 'Elasticsearch の再インデックスは実行していません。商品 :count 件ではアップグレード本体より時間がかかり、完了するまで検索はデータベースにフォールバックします。サイト復帰後に次を実行してください:',
+            'too-large'       => '--with-reindex を無視します: 商品 :count 件はインライン再構築の上限 :limit 件を超えています。',
+            'deferred'        => 'Elasticsearch の再インデックスは実行していません。商品 :count 件ではアップグレード本体より時間がかかり、完了するまで検索はデータベースにフォールバックします。サイト復帰後に次を実行してください:',
+            'render-deferred' => 'データベース検索用のテンプレート値は生成していません。テンプレートを含む商品 :count 件ではアップグレード本体より時間がかかり、完了するまで検索はテンプレートの文字列に一致します。サイト復帰後に次を実行してください:',
+            'render-failed'   => 'データベース検索用のテンプレート値の生成に失敗しました: :error。次を実行するまで、検索はテンプレートの文字列に一致します:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'これらのテーブルを削除して再インストールしますか?',
             'drop-aborted'        => 'インストールを中止しました。テーブルは削除されていません。',
+            'invalid-modules'     => '無効なプラットフォームモジュール「:modules」です。使用できる値: :allowed。',
+            'select-modules'      => '有効にするプラットフォームモジュールを選択してください。',
             'force-required'      => 'テーブルプレフィックスが設定されていないため、他のインストールが使用していないすべてのテーブルが削除されます。削除するには --force を付けて再実行するか、DB_PREFIX を設定してください。',
             'outside-references'  => 'テーブルプレフィックス外のテーブルが、削除対象のテーブルを参照しています: :references。先にこれらの外部キーを削除してください。',
             'tables-to-drop'      => '次の :count 個のテーブルが削除されます: :tables',
@@ -256,14 +260,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => '商品画像やメディアアセットを一元管理、整理、再利用できます。',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify コネクタ',
-                        'description' => 'UnoPim と Shopify の間で商品、カテゴリ、在庫を同期します。',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto コネクタ',
-                        'description' => '充実したカタログを UnoPim から Bagisto ストアフロントへ送信します。',
                     ],
                 ],
                 'title-step' => 'アドオン',

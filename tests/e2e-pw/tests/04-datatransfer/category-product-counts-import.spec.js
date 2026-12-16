@@ -1,7 +1,7 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { test, expect } = require('../../utils/fixtures');
-const { navigateTo, generateUid, clickSaveAndExpect } = require('../../utils/helpers');
+const { navigateTo, generateUid, createCsvImportJob } = require('../../utils/helpers');
 
 const FIXTURE = path.join(__dirname, '../../assets/categories-with-product-counts.csv');
 const APP_ROOT = path.join(__dirname, '../../../..');
@@ -24,14 +24,7 @@ test.describe('Category Import - Exported productCounts Column (#1019)', () => {
   test('should accept a category file carrying the exported productCounts column', async ({ adminPage }) => {
     const code = `cat_pc_${generateUid()}`;
 
-    await navigateTo(adminPage, 'imports');
-    await adminPage.getByRole('link', { name: 'Create Import' }).click();
-    await adminPage.getByRole('textbox', { name: 'Code' }).fill(code);
-    await adminPage.getByRole('textbox', { name: 'Field Separator' }).fill(',');
-
-    await adminPage.locator('input[type="file"][name="file"]').setInputFiles(FIXTURE);
-
-    await clickSaveAndExpect(adminPage, 'Save changes', /Import created successfully/i);
+    await createCsvImportJob(adminPage, code, FIXTURE);
 
     await adminPage.getByRole('button', { name: 'Import Now' }).click();
     await adminPage.waitForTimeout(2000);

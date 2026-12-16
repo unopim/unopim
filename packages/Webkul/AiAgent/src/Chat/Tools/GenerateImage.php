@@ -7,20 +7,19 @@ use Illuminate\Http\File;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Image;
-use Laravel\Ai\Responses\ImageResponse;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
+use Webkul\AiAgent\Chat\Concerns\RequestsImageModel;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\Core\Filesystem\FileStorer;
 use Webkul\MagicAI\Enums\AiProvider;
-use Webkul\MagicAI\Models\MagicAIPlatform;
-use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
-use Webkul\MagicAI\Services\ScopedProviderConfig;
 use Webkul\Product\Repositories\ProductRepository;
 
 class GenerateImage implements PimTool
 {
+    use RequestsImageModel;
+
     public function register(ChatContext $context): Tool
     {
         $outer = $this;
@@ -73,31 +72,19 @@ class GenerateImage implements PimTool
                     ]);
                 }
 
-                $overrides = ['key' => $platform->api_key];
-
-                if ($platform->api_url) {
-                    $overrides['url'] = $platform->api_url;
+                try {
+                    $imageModel = $this->outer->resolveImageModel($this->context, $platform);
+                } catch (\RuntimeException $e) {
+                    return json_encode(['error' => $e->getMessage()]);
                 }
 
                 try {
-                    $imageModel = $this->outer->resolveImageModel($this->context, $platform);
-
-                    $sizeMap = [
-                        '1024x1024' => '1:1',
-                        '1024x1792' => '2:3',
-                        '1792x1024' => '3:2',
-                    ];
-
-                    $response = ScopedProviderConfig::run(
-                        $aiProvider->configKey(),
-                        $overrides,
-                        fn (): ImageResponse => Image::of($prompt)
-                            ->size($sizeMap[$size] ?? '1:1')
-                            ->quality('high')
-                            ->generate(
-                                provider: $aiProvider->toLab(),
-                                model: $imageModel,
-                            ),
+                    $response = $this->outer->requestImage(
+                        $platform,
+                        $aiProvider,
+                        Image::of($prompt),
+                        $size,
+                        $imageModel,
                     );
 
                     if (empty($response->images)) {
@@ -128,6 +115,7 @@ class GenerateImage implements PimTool
 
                     $result = [
                         'generated'    => true,
+                        'model'        => $imageModel,
                         'filename'     => $filename,
                         'download_url' => asset('storage/'.$storagePath),
                     ];
@@ -169,103 +157,6 @@ class GenerateImage implements PimTool
                     return json_encode(['error' => 'Image generation failed: '.$e->getMessage()]);
                 }
             }
-        };
-    }
-
-    /**
-     * Resolve the platform that should serve image generation.
-     *
-     * The admin can point image generation at a dedicated platform, which is
-     * often not the text platform the conversation runs on. That setting wins
-     * whenever it names an enabled, image-capable platform.
-     */
-    public function resolveImagePlatform(ChatContext $context): MagicAIPlatform
-    {
-        $platformId = (int) core()->getConfigData('general.magic_ai.image_generation.ai_platform');
-
-        if ($platformId === 0) {
-            return $context->platform;
-        }
-
-        $platform = resolve(MagicAIPlatformRepository::class)->find($platformId);
-
-        if (! $platform instanceof MagicAIPlatform || ! $platform->status) {
-            return $context->platform;
-        }
-
-        if (! AiProvider::tryFrom($platform->provider)?->supportsImages()) {
-            return $context->platform;
-        }
-
-        return $platform->apiKeyError() ? $context->platform : $platform;
-    }
-
-    /**
-     * Resolve an image-generation capable model for the provider.
-     *
-     * Priority: user-selected model (if image-capable) → known valid models
-     * from the platform list → fallback defaults.
-     */
-    public function resolveImageModel(ChatContext $context, ?MagicAIPlatform $platform = null): string
-    {
-        $platform ??= $context->platform;
-
-        $provider = $platform->provider;
-
-        $configuredModel = (string) core()->getConfigData('general.magic_ai.image_generation.ai_model');
-
-        if ($configuredModel !== '' && in_array($configuredModel, $platform->model_list ?? [], true)) {
-            return $configuredModel;
-        }
-
-        $imageModelPatterns = match ($provider) {
-            'openai'  => ['dall-e', 'gpt-image'],
-            'gemini'  => ['gemini-2', 'imagen'],
-            'xai'     => ['grok'],
-            default   => [],
-        };
-
-        // 1. If the user explicitly selected an image-capable model, use it
-        if ($context->model !== '' && $context->model !== '0') {
-            foreach ($imageModelPatterns as $pattern) {
-                if (stripos($context->model, $pattern) !== false) {
-                    return $context->model;
-                }
-            }
-        }
-
-        // 2. Scan the platform's model list — prefer known valid image models
-        $knownImageModels = match ($provider) {
-            'openai'  => ['gpt-image-1', 'gpt-image-1-mini', 'gpt-image-1.5', 'dall-e-3', 'dall-e-2'],
-            'gemini'  => ['gemini-2.0-flash-preview-image-generation', 'gemini-2.5-flash-image'],
-            'xai'     => ['grok-2-image'],
-            default   => [],
-        };
-
-        $models = $platform->model_list ?? [];
-
-        // First pass: prefer known valid models
-        foreach ($knownImageModels as $known) {
-            if (in_array($known, $models, true)) {
-                return $known;
-            }
-        }
-
-        // Second pass: any model matching image patterns
-        foreach ($models as $model) {
-            foreach ($imageModelPatterns as $pattern) {
-                if (stripos((string) $model, $pattern) !== false) {
-                    return $model;
-                }
-            }
-        }
-
-        // 3. Fallback defaults
-        return match ($provider) {
-            'openai'  => 'gpt-image-1',
-            'gemini'  => 'gemini-2.0-flash-preview-image-generation',
-            'xai'     => 'grok-2-image',
-            default   => $context->model,
         };
     }
 }

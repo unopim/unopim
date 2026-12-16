@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Se ignoră --with-reindex: :count produs(e) depășește limita de :limit produse pentru o reconstrucție imediată.',
-            'deferred'  => 'Elasticsearch nu a fost reindexat. Cu :count produs(e) această operație durează mai mult decât actualizarea în sine, iar căutarea revine la baza de date până la finalizare. Rulați acestea după ce site-ul revine online:',
+            'too-large'       => 'Se ignoră --with-reindex: :count produs(e) depășește limita de :limit produse pentru o reconstrucție imediată.',
+            'deferred'        => 'Elasticsearch nu a fost reindexat. Cu :count produs(e) această operație durează mai mult decât actualizarea în sine, iar căutarea revine la baza de date până la finalizare. Rulați acestea după ce site-ul revine online:',
+            'render-deferred' => 'Valorile șabloanelor nu au fost generate pentru căutarea în baza de date. Cu :count produs(e) cu șabloane, aceasta durează mai mult decât actualizarea în sine, iar căutarea potrivește textul șablonului până la final. Rulați aceasta după ce site-ul revine online:',
+            'render-failed'   => 'Generarea valorilor șabloanelor pentru căutarea în baza de date a eșuat: :error. Căutarea potrivește textul șablonului până când rulați:',
         ],
     ],
 
@@ -222,6 +224,8 @@ return [
         'console' => [
             'confirm-drop'        => 'Ștergeți aceste tabele și reinstalați?',
             'drop-aborted'        => 'Instalare anulată. Nu a fost ștearsă nicio tabelă.',
+            'invalid-modules'     => 'Module de platformă nevalide ":modules". Valori permise: :allowed.',
+            'select-modules'      => 'Ce module ale platformei doriți să activați?',
             'force-required'      => 'Nu este setat niciun prefix de tabel, deci ar fi șterse toate tabelele pe care nicio altă instalare nu le revendică. Rulați din nou cu --force pentru a le șterge sau setați DB_PREFIX.',
             'outside-references'  => 'Tabelele din afara prefixului de tabel fac referire la tabelele de șters: :references. Eliminați mai întâi aceste chei străine.',
             'tables-to-drop'      => 'Aceste :count tabele vor fi șterse: :tables',
@@ -257,14 +261,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centralizează, organizează și reutilizează imaginile produselor și resursele media.',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify Connector',
-                        'description' => 'Sincronizează produsele, categoriile și stocul între UnoPim și Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto Connector',
-                        'description' => 'Trimite catalogul tău îmbogățit din UnoPim către magazinul tău Bagisto.',
                     ],
                 ],
                 'title-step' => 'Suplimente',

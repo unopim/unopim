@@ -5,6 +5,7 @@ namespace Webkul\Admin\Traits;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Admin\Filters\ProductFilterOperators;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Measurement\Helpers\MeasurementHelper;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 
 trait AttributeColumnTrait
@@ -36,9 +37,23 @@ trait AttributeColumnTrait
             'operators'      => ProductFilterOperators::optionsForType($attributeType),
 
             'removable_filter' => true,
+            'scope'            => $this->attributeValueScope($attribute),
         ];
 
         return $this->applyFilterTypeOptions($column, $attribute);
+    }
+
+    /**
+     * Name what an attribute's values vary by, so the grid can show which channel and locale a column reads.
+     */
+    protected function attributeValueScope(object $attribute): ?string
+    {
+        return match (true) {
+            (bool) $attribute->value_per_channel && (bool) $attribute->value_per_locale => 'channel_locale',
+            (bool) $attribute->value_per_channel                                        => 'channel',
+            (bool) $attribute->value_per_locale                                         => 'locale',
+            default                                                                     => null,
+        };
     }
 
     /**
@@ -113,8 +128,12 @@ trait AttributeColumnTrait
 
         $locale = core()->getRequestedLocaleCode();
 
+        $measurementHelper = resolve(MeasurementHelper::class);
+
+        $displayUnitSymbol = $measurementHelper->displaysUnitSymbol();
+
         return collect($measurement->family->units ?? [])
-            ->map(function ($unit) use ($locale): array {
+            ->map(function ($unit) use ($locale, $measurementHelper, $displayUnitSymbol): array {
                 $label = $unit['labels'][$locale] ?? null;
 
                 if (empty($label)) {
@@ -122,7 +141,7 @@ trait AttributeColumnTrait
                 }
 
                 return [
-                    'label' => $label,
+                    'label' => $measurementHelper->formatUnitLabel($unit, $label, $displayUnitSymbol),
                     'value' => $unit['code'] ?? '',
                 ];
             })
