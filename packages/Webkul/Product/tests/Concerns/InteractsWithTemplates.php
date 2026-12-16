@@ -49,7 +49,7 @@ trait InteractsWithTemplates
         ));
 
         $channel->locales()->sync(array_map(
-            fn (string $code): int => Locale::query()->firstOrCreate(['code' => $code], ['status' => 1])->id,
+            fn (string $code): int => Locale::query()->updateOrCreate(['code' => $code], ['status' => 1])->id,
             $locales,
         ));
 
