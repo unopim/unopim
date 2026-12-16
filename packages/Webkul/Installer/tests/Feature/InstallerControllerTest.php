@@ -51,6 +51,20 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
+it('rejects an unusable Elasticsearch connection before starting installation', function () {
+    config([
+        'elasticsearch.enabled'    => false,
+        'elasticsearch.connection' => 'missing',
+    ]);
+
+    $this->postJson('/install/api/prepare', [
+        'enable_elasticsearch' => true,
+        'admin'                => ['password' => 'test password 123'],
+    ])->assertUnprocessable()->assertJsonPath('step', 'envConfiguration');
+
+    expect(config('elasticsearch.enabled'))->toBeFalse();
+});
+
 describe('InstallerController::seedSampleData (issue #794)', function () {
     it('returns success: true when the demo data installer reports success', function () {
         app()->instance(DemoDataInstaller::class, new class extends DemoDataInstaller

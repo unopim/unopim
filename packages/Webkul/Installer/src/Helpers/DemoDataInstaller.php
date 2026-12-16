@@ -50,6 +50,11 @@ class DemoDataInstaller
      */
     public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
     {
+        return $this->seedCatalog($reporter, $force, $large);
+    }
+
+    public function seedCatalog(?Closure $reporter = null, bool $force = false, bool $large = false, bool $deferSearchIndex = false): array
+    {
         $report = $reporter ?? static fn (string $message): null => null;
 
         if (! $force && $this->isAlreadySeeded()) {
@@ -99,19 +104,9 @@ class DemoDataInstaller
 
             if (config('elasticsearch.enabled') == 'true') {
                 try {
-                    // These indexers are only auto-registered in the console, so
-                    // register them for the web installer. Indexing is an
-                    // optimization — never fail the whole seed if it errors
-                    // (e.g. Elasticsearch unreachable); the data is already in
-                    // the database and can be re-indexed later.
-                    Artisan::registerCommand(resolve(CategoryIndexer::class));
-                    Artisan::registerCommand(resolve(ProductIndexer::class));
-
-                    $report('Re-indexing categories to Elasticsearch...');
-                    Artisan::call('unopim:category:index');
-
-                    $report('Re-indexing products to Elasticsearch...');
-                    Artisan::call('unopim:product:index');
+                    if (! $deferSearchIndex) {
+                        $this->indexElasticsearch($report);
+                    }
                 } catch (Throwable $e) {
                     $report('Elasticsearch re-indexing skipped: '.$e->getMessage());
                 }
@@ -141,6 +136,18 @@ class DemoDataInstaller
             return ['success' => true];
         } catch (Throwable $e) {
             return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    public function indexElasticsearch(Closure $report): void
+    {
+        foreach (['categories' => CategoryIndexer::class, 'products' => ProductIndexer::class] as $label => $class) {
+            $command = resolve($class);
+            Artisan::registerCommand($command);
+            $report("Indexing {$label} in Elasticsearch...");
+            if (Artisan::call($command->getName()) !== 0) {
+                throw new \RuntimeException("Elasticsearch indexing failed for {$label}.");
+            }
         }
     }
 

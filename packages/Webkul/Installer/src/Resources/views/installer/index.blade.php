@@ -485,6 +485,14 @@
                                                     @lang('installer::app.installer.index.environment-configuration.warning-message')
                                                 </div>
 
+                                                <label class="flex items-center gap-2 text-sm font-semibold">
+                                                    <input type="checkbox" v-model="enableElasticsearch" @disabled(config('elasticsearch.enabled'))>
+                                                    @lang('installer::app.installer.index.environment-configuration.elasticsearch-enable')
+                                                </label>
+                                                <p class="text-sm text-gray-600">
+                                                    @lang('installer::app.installer.index.environment-configuration.elasticsearch-info')
+                                                </p>
+
                                                 <div class="flex gap-2.5">
                                                     <!-- Application Default Locale -->
                                                     <x-installer::form.control-group class="w-full">
@@ -1112,6 +1120,8 @@
 
                             envConfigData: {},
 
+                            enableElasticsearch: @json((bool) config('elasticsearch.enabled')),
+
                             installStage: '',
 
                             seedSampleData: false,
@@ -1177,7 +1187,9 @@
 
                     mounted() {
                         this.preventUnload = (event) => {
-                            event.preventDefault();
+                            if (this.currentStep !== 'start') {
+                                event.preventDefault();
+                            }
                         };
 
                         window.addEventListener('beforeunload', this.preventUnload);
@@ -1323,6 +1335,7 @@
                                 allowed_currencies: this.currencies.allowed,
                                 admin: this.adminParams,
                                 sample: this.seedSampleData,
+                                enable_elasticsearch: this.enableElasticsearch,
                                 packages: this.selectedPackages,
                             };
 
@@ -1355,8 +1368,7 @@
 
                                     alert('Installation failed at the ' + this.installStage + ' step: ' + detail);
 
-                                    // Return to the install step so the user can retry.
-                                    this.currentStep = 'readyForInstallation';
+                                    this.currentStep = data.step === 'envConfiguration' ? 'envConfiguration' : 'readyForInstallation';
 
                                     if (data.errors && setErrors) {
                                         setErrors(data.errors);

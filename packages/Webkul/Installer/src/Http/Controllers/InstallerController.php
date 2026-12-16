@@ -5,6 +5,7 @@ namespace Webkul\Installer\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Webkul\Core\ElasticSearch;
 use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
@@ -496,6 +498,25 @@ class InstallerController extends Controller
             return $invalid;
         }
 
+        $alreadyEnabled = config('elasticsearch.enabled');
+        $enableElasticsearch = $alreadyEnabled || $request->boolean('enable_elasticsearch');
+
+        if ($enableElasticsearch) {
+            config(['elasticsearch.enabled' => true]);
+            try {
+                $connected = ElasticSearch::testConnection();
+            } finally {
+                config(['elasticsearch.enabled' => $alreadyEnabled]);
+            }
+
+            if (! $connected) {
+                return response()->json([
+                    'step'  => 'envConfiguration',
+                    'error' => 'Elasticsearch connection failed. Check the server connection settings and retry.',
+                ], 422);
+            }
+        }
+
         $admin = $request->input('admin', []);
 
         $allowedLocales = (array) $request->input('allowed_locales', []);
@@ -524,6 +545,7 @@ class InstallerController extends Controller
                     'timezone' => strip_tags((string) ($admin['timezone'] ?? 'UTC')),
                     'locale'   => strip_tags((string) ($admin['locale'] ?? 'en_US')),
                 ],
+                'enable_elasticsearch' => $enableElasticsearch,
                 'sample'             => $request->boolean('sample'),
                 'packages'           => $packages,
                 'app_locale'         => strip_tags((string) $request->input('app_locale', 'en_US')),
@@ -569,6 +591,7 @@ class InstallerController extends Controller
         $statePath = $this->installerStatePath();
         $state = file_exists($statePath) ? (json_decode(File::get($statePath), true) ?: []) : [];
 
+        $enableElasticsearch = $state['enable_elasticsearch'] ?? config('elasticsearch.enabled');
         $admin = (array) ($state['admin'] ?? []);
         $sample = (bool) ($state['sample'] ?? false);
         $packages = (array) ($state['packages'] ?? []);
@@ -579,6 +602,7 @@ class InstallerController extends Controller
 
         $response = new StreamedResponse(function () use (
             $statePath,
+            $enableElasticsearch,
             $admin,
             $sample,
             $packages,
@@ -621,6 +645,16 @@ class InstallerController extends Controller
             $administratorCreated = false;
 
             try {
+                if ($enableElasticsearch && ! config('elasticsearch.enabled')) {
+                    // Only the enable flag comes from the wizard. Cluster addresses
+                    // and credentials always come from server configuration.
+                    Env::writeVariable('ELASTICSEARCH_ENABLED', 'true', app()->environmentFilePath(), true);
+                    if (app()->configurationIsCached()) {
+                        Artisan::call('config:clear');
+                    }
+                    config(['elasticsearch.enabled' => true]);
+                }
+
                 // a. Database
                 $this->reloadDatabaseConfigFromEnv();
                 $emit(trans('installer::app.installer.index.terminal.preparing-database'));
@@ -671,7 +705,7 @@ class InstallerController extends Controller
                 if ($sample) {
                     $emit(trans('installer::app.installer.index.terminal.installing-sample'));
 
-                    $result = resolve(DemoDataInstaller::class)->seed();
+                    $result = resolve(DemoDataInstaller::class)->seedCatalog(deferSearchIndex: true);
 
                     if (! ($result['success'] ?? false)) {
                         $emit(trans('installer::app.installer.index.terminal.sample-failed', [
@@ -691,6 +725,10 @@ class InstallerController extends Controller
                     $package = $this->optionalPackages()[$key];
 
                     $this->installPackageStreamed($package, $emit, $emitLines);
+                }
+
+                if ($enableElasticsearch) {
+                    resolve(DemoDataInstaller::class)->indexElasticsearch($emit);
                 }
 
                 // g. Seal the installation.
