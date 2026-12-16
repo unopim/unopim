@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Pomoć za predloške',
-                    'title'    => 'Dinamički predlošci',
-                    'info'     => 'Upišite @ za umetanje drugog atributa ovog proizvoda. Varijable se pri izvozu zamjenjuju vrijednostima proizvoda.',
-                    'example'  => 'Primjer',
-                    'filters'  => 'Filtri',
-                    'currency' => 'Cijena u jednoj valuti',
-
-                    'preview'  => [
-                        'button'       => 'Pregledaj predložak',
-                        'title'        => 'Pregled predloška',
-                        'refresh'      => 'Osvježi',
-                        'empty'        => 'Predložak daje praznu vrijednost.',
-                        'failed'       => 'Pregled nije moguće učitati. Pokušajte ponovno.',
-                        'saved-values' => 'Koristi nespremljene vrijednosti odjeljaka učitanih na ovoj stranici. Ostale vrijednosti dolaze iz posljednjeg spremanja.',
+                    'preview' => [
+                        'show-template' => 'Prikaži predložak',
+                        'show-rendered' => 'Prikaži generiranu vrijednost',
+                        'empty'         => 'Predložak daje praznu vrijednost.',
+                        'failed'        => 'Pregled nije moguće učitati. Pokušajte ponovno.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Promijeni',
                     'overwrite-warning'           => 'Postojeći sadržaj na odabranim ciljnim jezicima bit će zamijenjen.',
                     'incomplete-source'           => 'Odaberite izvorni kanal, jezik i barem jedan atribut za nastavak.',
+                    'model-required'              => 'Odaberite AI model prije prevođenja ili postavite zadani model za prijevod u konfiguraciji Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informacije o proizvodu',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'Ponovi',
                 'shortcuts-help'               => 'Uključi/isključi tipkovničke prečace',
             ],
-            'create-success'                  => 'Proizvod uspješno stvoren',
-            'delete-failed'                   => 'Brisanje proizvoda nije uspjelo',
-            'delete-success'                  => 'Proizvod uspješno obrisan',
-            'product-copied'                  => 'Proizvod je uspješno dupliciran',
-            'saved-inventory-message'         => 'Proizvod uspješno spremljen',
-            'update-success'                  => 'Proizvod uspješno ažuriran',
-            'unique-validation'               => 'Ova vrijednost je već zauzeta.',
-            'invalid-type'                    => 'Vrsta proizvoda s vrijednošću ":type" nije pronađena',
-            'product-not-found'               => 'Proizvod s SKU-om ":sku" nije pronađen',
-            'parent-not-found'                => 'Roditelj s SKU-om ":sku" nije pronađen',
-            'upload-success'                  => 'Datoteka proizvoda uspješno učitana.',
-            'update-failure'                  => 'Proizvod nije mogao biti ažuriran.',
-            'immutable-fields'                => 'Sljedeća polja ne mogu se mijenjati: :fields.',
-            'variant-structure-not-found'     => 'Struktura varijanti s oznakom ":code" nije pronađena u obitelji ":family"',
-            'variant-structure-axis-mismatch' => 'Navedeni super atributi ne odgovaraju osima strukture varijanti ":code". Očekivano: :axes',
+            'create-success'                         => 'Proizvod uspješno stvoren',
+            'delete-failed'                          => 'Brisanje proizvoda nije uspjelo',
+            'delete-success'                         => 'Proizvod uspješno obrisan',
+            'product-copied'                         => 'Proizvod je uspješno dupliciran',
+            'saved-inventory-message'                => 'Proizvod uspješno spremljen',
+            'update-success'                         => 'Proizvod uspješno ažuriran',
+            'unique-validation'                      => 'Ova vrijednost je već zauzeta.',
+            'invalid-type'                           => 'Vrsta proizvoda s vrijednošću ":type" nije pronađena',
+            'product-not-found'                      => 'Proizvod s SKU-om ":sku" nije pronađen',
+            'parent-not-found'                       => 'Roditelj s SKU-om ":sku" nije pronađen',
+            'upload-success'                         => 'Datoteka proizvoda uspješno učitana.',
+            'update-failure'                         => 'Proizvod nije mogao biti ažuriran.',
+            'no-longer-exists'                       => 'Proizvod koji pokušavate ažurirati više ne postoji. Možda je izbrisan.',
+            'immutable-fields'                       => 'Sljedeća polja ne mogu se mijenjati: :fields.',
+            'variant-structure-not-found'            => 'Struktura varijanti s oznakom ":code" nije pronađena u obitelji ":family"',
+            'variant-structure-axis-mismatch'        => 'Navedeni super atributi ne odgovaraju osima strukture varijanti ":code". Očekivano: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Upotrebljivo u mreži',
                 'is-filterable'          => 'Je filtrabilno',
                 'ai-translate'           => 'AI Prevod',
-                'enable-templates'       => 'Omogući predloške',
+                'dynamic-references'     => 'Dopusti dinamičke reference na atribute',
+                'references-hint'        => 'Omogućuje umetanje dinamičkih referenci na druge atribute proizvoda pomoću @ u predlošku. Referencirane vrijednosti automatski se ažuriraju kada se promijene vrijednosti izvornog atributa.',
                 'templates-unsupported'  => 'Predlošci se mogu omogućiti samo za tekstualne atribute i atribute tekstualnog polja koji nemaju validaciju unosa i nisu jedinstveni.',
                 'invalid-swatch-type'    => ':attribute nije dozvoljen za tip atributa :type s tipom uzorka :swatch_type.',
                 'single-object-only'     => 'Svaki zahtjev za stvaranje mora sadržavati samo jedan objekt atributa.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemski atribut',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
             'not-found'         => 'Atribut s kodom ":code" nije pronađen',
+            'record-not-found'  => 'Atribut nije pronađen. Možda je izbrisan, ponovno učitajte stranicu.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcija atributa uspješno izbrisana',
@@ -2610,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Zadano',
+        ],
+
         'accordion' => [
             'expand'   => 'Proširi',
             'collapse' => 'Sažmi',
@@ -3271,7 +3270,7 @@ return [
         'disable'           => 'Onemogućeno',
         'no-match-found'    => 'Nije pronađeno podudaranje!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Učitana datoteka premašuje najveću dopuštenu veličinu od :max.',
     ],
     'default-prompt' => [
         'detailed' => [

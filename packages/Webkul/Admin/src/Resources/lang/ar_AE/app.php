@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'مساعدة القوالب',
-                    'title'    => 'القوالب الديناميكية',
-                    'info'     => 'اكتب @ لإدراج سمة أخرى من هذا المنتج. يتم استبدال المتغيرات بقيم المنتج عند التصدير.',
-                    'example'  => 'مثال',
-                    'filters'  => 'المرشحات',
-                    'currency' => 'السعر بعملة واحدة',
-
-                    'preview'  => [
-                        'button'       => 'معاينة القالب',
-                        'title'        => 'معاينة القالب',
-                        'refresh'      => 'تحديث',
-                        'empty'        => 'ينتج القالب قيمة فارغة.',
-                        'failed'       => 'تعذر تحميل المعاينة. يرجى المحاولة مرة أخرى.',
-                        'saved-values' => 'تستخدم القيم غير المحفوظة للأقسام المحمّلة في هذه الصفحة. تأتي القيم الأخرى من آخر حفظ.',
+                    'preview' => [
+                        'show-template' => 'عرض القالب',
+                        'show-rendered' => 'عرض القيمة الناتجة',
+                        'empty'         => 'ينتج القالب قيمة فارغة.',
+                        'failed'        => 'تعذر تحميل المعاينة. يرجى المحاولة مرة أخرى.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'تغيير',
                     'overwrite-warning'           => 'سيتم استبدال المحتوى الحالي في اللغات المستهدفة المحددة.',
                     'incomplete-source'           => 'اختر قناة مصدر ولغة وسمة واحدة على الأقل للمتابعة.',
+                    'model-required'              => 'اختر نموذج ذكاء اصطناعي قبل الترجمة، أو عيّن نموذج ترجمة افتراضيًا في إعدادات Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'معلومات المنتج',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'إعادة',
                 'shortcuts-help'               => 'تبديل اختصارات لوحة المفاتيح',
             ],
-            'create-success'                  => 'تم إنشاء المنتج بنجاح',
-            'delete-failed'                   => 'فشل حذف المنتج',
-            'delete-success'                  => 'تم حذف المنتج بنجاح',
-            'product-copied'                  => 'تم تكرار المنتج بنجاح',
-            'saved-inventory-message'         => 'تم حفظ المنتج بنجاح',
-            'update-success'                  => 'تم تحديث المنتج بنجاح',
-            'unique-validation'               => 'هذه القيمة مأخوذة بالفعل.',
-            'invalid-type'                    => 'لم يتم العثور على نوع المنتج بقيمة ":type"',
-            'product-not-found'               => 'تعذر العثور على المنتج ذو SKU ":sku"',
-            'parent-not-found'                => 'تعذر العثور على الأصل ذو SKU ":sku"',
-            'upload-success'                  => 'تم تحميل ملف المنتج بنجاح.',
-            'update-failure'                  => 'تعذر تحديث المنتج.',
-            'immutable-fields'                => 'لا يمكن تعديل الحقول التالية: :fields.',
-            'variant-structure-not-found'     => 'لم يتم العثور على بنية المتغيرات بالرمز ":code" في العائلة ":family"',
-            'variant-structure-axis-mismatch' => 'السمات الفائقة المحددة لا تطابق محاور بنية المتغيرات ":code". المتوقع: :axes',
+            'create-success'                         => 'تم إنشاء المنتج بنجاح',
+            'delete-failed'                          => 'فشل حذف المنتج',
+            'delete-success'                         => 'تم حذف المنتج بنجاح',
+            'product-copied'                         => 'تم تكرار المنتج بنجاح',
+            'saved-inventory-message'                => 'تم حفظ المنتج بنجاح',
+            'update-success'                         => 'تم تحديث المنتج بنجاح',
+            'unique-validation'                      => 'هذه القيمة مأخوذة بالفعل.',
+            'invalid-type'                           => 'لم يتم العثور على نوع المنتج بقيمة ":type"',
+            'product-not-found'                      => 'تعذر العثور على المنتج ذو SKU ":sku"',
+            'parent-not-found'                       => 'تعذر العثور على الأصل ذو SKU ":sku"',
+            'upload-success'                         => 'تم تحميل ملف المنتج بنجاح.',
+            'update-failure'                         => 'تعذر تحديث المنتج.',
+            'no-longer-exists'                       => 'المنتج الذي تحاول تحديثه لم يعد موجودًا. قد يكون تم حذفه.',
+            'immutable-fields'                       => 'لا يمكن تعديل الحقول التالية: :fields.',
+            'variant-structure-not-found'            => 'لم يتم العثور على بنية المتغيرات بالرمز ":code" في العائلة ":family"',
+            'variant-structure-axis-mismatch'        => 'السمات الفائقة المحددة لا تطابق محاور بنية المتغيرات ":code". المتوقع: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'قابلة للاستخدام في الشبكة',
                 'is-filterable'          => 'قابل للتصفية',
                 'ai-translate'           => 'ترجمة الذكاء الاصطناعي',
-                'enable-templates'       => 'تفعيل القوالب',
+                'dynamic-references'     => 'السماح بالمراجع الديناميكية للسمات',
+                'references-hint'        => 'يتيح لك إدراج مراجع ديناميكية إلى سمات المنتج الأخرى باستخدام @ في القالب. يتم تحديث القيم المشار إليها تلقائيًا عند تغيير قيم السمة المصدر.',
                 'templates-unsupported'  => 'يمكن تفعيل القوالب فقط على سمات النص ومنطقة النص التي لا تحتوي على تحقق من صحة المدخلات وليست فريدة.',
                 'invalid-swatch-type'    => 'ال:attribute غير مسموح به لنوع السمة :type مع نوع العينة :swatch_type.',
                 'single-object-only'     => 'يجب إرسال كائن سمة واحد فقط لكل طلب إنشاء.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'لا يمكن حذف سمة النظام',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
             'not-found'         => 'لم يتم العثور على السمة برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على السمة. ربما تم حذفها، يرجى إعادة تحميل الصفحة.',
         ],
         'attribute-options' => [
             'delete-success'       => 'تم حذف خيار السمة بنجاح',
@@ -2610,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'افتراضي',
+        ],
+
         'accordion' => [
             'expand'   => 'توسيع',
             'collapse' => 'طي',
@@ -3270,7 +3269,7 @@ return [
         'disable'           => 'عاجز',
         'no-match-found'    => 'لم يتم العثور على تطابق!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'يتجاوز الملف الذي تم رفعه الحجم الأقصى المسموح به وهو :max.',
     ],
     'default-prompt' => [
         'detailed' => [

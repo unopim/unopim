@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\LazyCollection;
 use Webkul\Admin\Filters\ProductPropertyFilters;
 use Webkul\Admin\Traits\AttributeColumnTrait;
+use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\Attribute as AttributeModel;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -23,7 +24,7 @@ use Webkul\DataGrid\Contracts\ExportableInterface;
 use Webkul\DataGrid\DataGrid;
 use Webkul\ElasticSearch\Cursor\MatchingIdCursor;
 use Webkul\ElasticSearch\Enums\FilterOperators;
-use Webkul\Product\Contracts\TemplateRenderer;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Factories\ElasticSearch\Cursor\ResultCursorFactory;
 use Webkul\Product\Factories\ProductQueryBuilderFactory;
@@ -31,11 +32,13 @@ use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Normalizer\ProductAttributeValuesNormalizer;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Services\AttributeValueNormalizer;
+use Webkul\Product\Traits\ReadsRenderedTemplateValues;
 use Webkul\Product\Type\AbstractType;
 
 class ProductDataGrid extends DataGrid implements ExportableInterface
 {
     use AttributeColumnTrait;
+    use ReadsRenderedTemplateValues;
 
     /**
      * Fallback quick-search fields.
@@ -78,7 +81,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
     protected ?array $variantStructureCodes = null;
 
-    protected ?TemplateRenderer $templateRenderer = null;
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
+
+    protected int $remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
 
     protected $productQueryBuilder;
 
@@ -715,25 +720,21 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         if ($attributePath = $this->getAttributePathForSort($sortColumn)) {
             $attribute = $this->attributeService->findAttributeByCode($sortColumn);
 
-            $castType = $attribute && (
-                $attribute->type === 'price'
-                || $attribute->type === AttributeModel::MEASUREMENT_FIELD_TYPE
-                || in_array($attribute->validation, ['numeric', 'number', 'decimal'], true)
-            )
+            $castType = $attribute?->type === 'price' || $this->isNumericColumn($sortColumn)
                 ? 'DECIMAL(30,10)'
                 : null;
 
-            $jsonCondition = $this->inheritedJsonExtract($attributePath);
+            $jsonCondition = $this->inheritedJsonExtract($attributePath, $attribute);
 
             if ($castType) {
                 return $this->queryBuilder->orderByRaw(
                     $this->numericSortExpression($jsonCondition, $castType)." $sortOrder",
-                );
+                )->orderBy('products.id', $sortOrder);
             }
 
             return $this->queryBuilder->orderByRaw(
                 "LOWER($jsonCondition) $sortOrder",
-            );
+            )->orderBy('products.id', $sortOrder);
         }
 
         return $this->queryBuilder->orderBy($sortColumn, $sortOrder);
@@ -745,8 +746,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
      * Variants do not store values they inherit, so the product's own JSON is NULL for them and
      * ordering by it alone leaves those rows in arbitrary order. The nearest non-null value up
      * the parent chain (own, parent, grandparent) is used instead, matching VariantValueResolver.
+     * A template attribute is read from its rendered value first, which already holds what it inherits.
      */
-    protected function inheritedJsonExtract(array $attributePath): string
+    protected function inheritedJsonExtract(array $attributePath, ?Attribute $attribute = null): string
     {
         $grammar = DB::rawQueryGrammar();
         $prefix = DB::getTablePrefix();
@@ -757,6 +759,10 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             fn (string $table): string => $grammar->jsonExtract($prefix.$table.'.values', ...$attributePath),
             ['products', 'parent_products', 'grandparent_products']
         );
+
+        if ($attribute?->canHoldTemplate() && $this->joinRenderedTemplateValues($this->queryBuilder, core()->getRequestedChannelCode(), core()->getRequestedLocaleCode())) {
+            array_unshift($extracts, $this->renderedTemplateValueExpression($attributePath));
+        }
 
         return 'COALESCE('.implode(', ', $extracts).')';
     }
@@ -1019,7 +1025,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $sortOrder = strtolower($params['order'] ?? $this->sortOrder) === 'asc' ? 'asc' : 'desc';
 
-        if ($this->isMeasurementColumn($params['column'] ?? $this->elasticSearchSortColumn)) {
+        if ($this->isNumericColumn($params['column'] ?? $this->elasticSearchSortColumn)) {
             $this->prepareQuery->orderBy(['_script' => $this->numericScriptSort($sort, $sortOrder)]);
 
             return;
@@ -1034,15 +1040,21 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         ]);
     }
 
-    protected function isMeasurementColumn(?string $code): bool
+    /**
+     * Whether the column holds a measurement or a number validated attribute.
+     */
+    protected function isNumericColumn(?string $code): bool
     {
-        return $code
-            && $this->attributeService->findAttributeByCode($code)?->type === AttributeModel::MEASUREMENT_FIELD_TYPE;
+        $attribute = $code ? $this->attributeService->findAttributeByCode($code) : null;
+
+        return $attribute && (
+            $attribute->type === AttributeModel::MEASUREMENT_FIELD_TYPE
+            || in_array($attribute->validation, ['numeric', 'number', 'decimal'], true)
+        );
     }
 
     /**
-     * `base_data` is indexed as a keyword, so a plain sort is alphabetical ("18.5" before "2.1").
-     * Sort on its numeric value instead, keeping rows without a value last in both directions.
+     * Sort a keyword field by its numeric value, keeping rows without a number last in both directions.
      */
     protected function numericScriptSort(string $field, string $order): array
     {
@@ -1051,7 +1063,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             'order'  => $order,
             'script' => [
                 'lang'   => 'painless',
-                'source' => 'doc[params.field].size() == 0 ? params.missing : Double.parseDouble(doc[params.field].value)',
+                'source' => 'if (! doc.containsKey(params.field) || doc[params.field].size() == 0) { return params.missing; } '
+                    .'try { return Double.parseDouble(doc[params.field].value); } '
+                    .'catch (NumberFormatException e) { return params.missing; }',
                 'params' => [
                     'field'   => $field,
                     'missing' => $order === 'asc' ? PHP_FLOAT_MAX : -PHP_FLOAT_MAX,
@@ -1156,6 +1170,8 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $templateContexts = $this->resolveTemplateContexts($gridData, $inheritedValues);
 
+        $remainingBytes = null;
+
         foreach ($gridData as $product) {
             $productArray = (array) $product;
             if (! empty($productArray['values']) && is_string($productArray['values'])) {
@@ -1173,7 +1189,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
                 $scopedValues = $templateContext === null
                     ? $productValues
-                    : $this->renderTemplateValues($productValues, $templateContext, $channelCode, $localeCode);
+                    : $this->productValuesRenderer()->renderOwnScope($productValues, $templateContext, $channelCode, $localeCode, $remainingBytes);
 
                 $data += $this->formatProductColumnsData($productArray);
                 $data += $this->formatProductValues($scopedValues, $localeCode, $channelCode);
@@ -1211,46 +1227,11 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Replace the template sources in the product values with their rendered output for the channel and locale.
+     * Get the product values renderer instance.
      */
-    protected function renderTemplateValues(array $productValues, array $context, string $channel, string $locale): array
+    protected function productValuesRenderer(): ProductValuesRenderer
     {
-        $scopes = [
-            [AbstractType::COMMON_VALUES_KEY],
-            [AbstractType::LOCALE_VALUES_KEY, $locale],
-            [AbstractType::CHANNEL_VALUES_KEY, $channel],
-            [AbstractType::CHANNEL_LOCALE_VALUES_KEY, $channel, $locale],
-        ];
-
-        foreach ($scopes as $scope) {
-            $values = data_get($productValues, $scope);
-
-            if (! is_array($values)) {
-                continue;
-            }
-
-            foreach ($values as $code => $source) {
-                $attribute = is_string($source) && str_contains($source, '{{')
-                    ? $this->attributeService->findAttributeByCode((string) $code)
-                    : null;
-
-                if ($attribute !== null) {
-                    $values[$code] = $this->templateRenderer()->render($source, $attribute, $context, $channel, $locale)->output;
-                }
-            }
-
-            data_set($productValues, $scope, $values);
-        }
-
-        return $productValues;
-    }
-
-    /**
-     * Get the template renderer instance.
-     */
-    protected function templateRenderer(): TemplateRenderer
-    {
-        return $this->templateRenderer ??= app(TemplateRenderer::class);
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
     }
 
     /**
@@ -1390,8 +1371,20 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $mergedValuesByProductId = $this->resolveMergedValuesForPage($paginator['data']);
 
+        $this->remainingRenderedBytes = ProductValuesRenderer::MAX_READ_RENDERED_BYTES;
+
+        $valuesByProductId = collect($paginator['data'])
+            ->mapWithKeys(fn (object $record): array => [
+                $record->product_id => $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record),
+            ])
+            ->all();
+
+        if ($this->attributeColumns !== []) {
+            $this->productValuesRenderer()->preloadOptionLabels($valuesByProductId);
+        }
+
         foreach ($paginator['data'] as $record) {
-            $values = $mergedValuesByProductId[$record->product_id] ?? $this->decodeRawValues($record);
+            $values = $valuesByProductId[$record->product_id];
 
             $record = $this->sanitizeRow($record);
 
@@ -1509,10 +1502,18 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             return;
         }
 
+        $locale = core()->getRequestedLocaleCode();
+        $channel = core()->getRequestedChannelCode();
+
         $rawValues = $mergedValues ?? json_decode($record->raw_values ?? '', true);
+
+        if (is_array($rawValues)) {
+            $rawValues = $this->productValuesRenderer()->renderScope($rawValues, $channel, $locale, $this->remainingRenderedBytes);
+        }
+
         $values = $this->attributeValueNormalizer->normalize($rawValues, [
-            'locale'                 => core()->getRequestedLocaleCode(),
-            'channel'                => core()->getRequestedChannelCode(),
+            'locale'                 => $locale,
+            'channel'                => $channel,
             'format'                 => 'datagrid',
             'processed_on_attribute' => ! empty($this->attributeColumns) ?? false,
             'attribute_codes'        => array_keys($this->attributeColumns),

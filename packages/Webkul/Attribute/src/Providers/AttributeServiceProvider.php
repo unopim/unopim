@@ -17,7 +17,7 @@ class AttributeServiceProvider extends ServiceProvider
 
         $this->registerConfig();
 
-        $this->app->singleton(AttributeService::class, fn ($app): AttributeService => new AttributeService(
+        $this->app->scoped(AttributeService::class, fn ($app): AttributeService => new AttributeService(
             $app->make(AttributeRepository::class)
         ));
     }

@@ -6,6 +6,7 @@ use Webkul\Core\Models\Locale;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 beforeEach(function () {
     MagicAIPlatform::query()->delete();
@@ -45,4 +46,18 @@ it('names each target locale in the prompt without querying a locales.name colum
 
     expect($prompts)->toHaveCount(1)
         ->and($prompts[0])->toContain('to fr_FR (French (France))');
+});
+
+it('syncs the stored template values of the translated product', function () {
+    $product = Product::factory()->simple()->create();
+
+    MagicAI::shouldReceive('usePlatform')->andReturnSelf();
+    MagicAI::shouldReceive('setTemperature')->andReturnSelf();
+    MagicAI::shouldReceive('setMaxTokens')->andReturnSelf();
+    MagicAI::shouldReceive('setPrompt')->andReturnSelf();
+    MagicAI::shouldReceive('ask')->andReturn('{"name": "Chaussure"}');
+
+    $this->mock(RenderedValueIndexer::class)->shouldReceive('sync')->once()->with([$product->id], true);
+
+    app()->call([new TranslateProductValuesJob($product->id, 'en_US', ['name' => 'Shoe']), 'handle']);
 });

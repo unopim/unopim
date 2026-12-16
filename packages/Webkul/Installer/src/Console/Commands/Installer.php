@@ -193,6 +193,9 @@ class Installer extends Command
 
             $this->warn('Step: Indexing products to Elasticsearch...');
             $this->call('unopim:product:index');
+        } else {
+            $this->warn('Step: Rendering product template values...');
+            $this->call('unopim:product:render-templates');
         }
 
         $this->warn('Step: Clearing cached bootstrap files...');
