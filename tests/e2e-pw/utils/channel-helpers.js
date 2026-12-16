@@ -5,6 +5,7 @@ const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''
 
 const CHANNELS_PATH = '/admin/settings/channels';
 
+/** Build authenticated headers for the admin JSON endpoints. */
 async function jsonHeaders(page) {
   return {
     Accept: 'application/json',
@@ -69,4 +70,4 @@ async function createChannelRecord(page, { code, name, rootCategoryId, locales, 
   return id;
 }
 
-module.exports = { channelIdByCode, createChannelRecord, defaultChannelForm };
+module.exports = { channelIdByCode, createChannelRecord, defaultChannelForm, jsonHeaders };

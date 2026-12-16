@@ -59,7 +59,7 @@ it('builds platform overrides from its key, url and extras', function () {
     ]);
 });
 
-it('leaves the provider default url in place when the platform has none', function () {
+it('leaves the provider default url in place when the platform has none', function (): void {
     $platform = new MagicAIPlatform(['provider' => 'openai', 'api_key' => 'sk-real', 'api_url' => null]);
 
     expect($platform->providerOverrides())->toBe(['key' => 'sk-real']);

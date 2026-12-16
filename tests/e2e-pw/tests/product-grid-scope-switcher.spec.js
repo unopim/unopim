@@ -1,7 +1,6 @@
 const { test, expect, HIDE_WIDGET_SCRIPT } = require('../utils/fixtures');
-const { xsrfToken } = require('../utils/category-field-helpers');
 const { createSimpleProductRecord, deleteProductBySku } = require('../utils/product-helpers');
-const { channelIdByCode, createChannelRecord, defaultChannelForm } = require('../utils/channel-helpers');
+const { channelIdByCode, createChannelRecord, defaultChannelForm, jsonHeaders } = require('../utils/channel-helpers');
 
 /**
  * The product grid reads channel and locale specific values from the scope
@@ -24,12 +23,6 @@ const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 
 const CHANNEL_CODE = `e2e_scope_${suffix}`;
 
 const SKU = `e2e-scope-${suffix}`;
-
-const jsonHeaders = async (page) => ({
-  Accept: 'application/json',
-  'X-Requested-With': 'XMLHttpRequest',
-  'X-XSRF-TOKEN': await xsrfToken(page.context()),
-});
 
 /** Wait for the grid listing request an action triggers and return its query. */
 const gridRequest = async (page, action) => {

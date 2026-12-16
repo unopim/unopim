@@ -2,8 +2,7 @@ const { randomInt } = require('crypto');
 const { test, expect, HIDE_WIDGET_SCRIPT } = require('../../utils/fixtures');
 const { clickSave, clickSaveAndExpect, generateUid, gotoPage } = require('../../utils/helpers');
 const { fillRequiredProductFields } = require('../../utils/gallery-helpers');
-const { xsrfToken } = require('../../utils/category-field-helpers');
-const { createChannelRecord, defaultChannelForm } = require('../../utils/channel-helpers');
+const { createChannelRecord, defaultChannelForm, jsonHeaders } = require('../../utils/channel-helpers');
 
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const adminUrl = (path) => `${BASE}${path}`;
@@ -25,14 +24,6 @@ function codeWithoutLocaleSymbol() {
   } while (isoCodes.has(code));
 
   return code;
-}
-
-async function jsonHeaders(page) {
-  return {
-    Accept: 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    'X-XSRF-TOKEN': await xsrfToken(page.context()),
-  };
 }
 
 async function gridRecords(page, path, params) {
