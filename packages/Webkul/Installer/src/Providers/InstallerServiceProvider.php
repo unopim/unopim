@@ -26,6 +26,7 @@ class InstallerServiceProvider extends ServiceProvider
         $this->app['router']->middlewareGroup('install', [RedirectIfInstalled::class]);
 
         RateLimiter::for('installer-connection', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('installer-prepare', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
         $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
 

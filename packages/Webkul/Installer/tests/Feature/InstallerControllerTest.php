@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Installer\Helpers\DatabaseManager;
@@ -70,12 +72,29 @@ it('requires database settings before advancing or preparing the installation', 
     }
 })->with(['database', 'username', 'password']);
 
-it('throttles all connection checks and preparation before probing the database', function () {
+it('runs CSRF protection before consuming the installer rate limit', function (string $name, string $limiter) {
+    $router = app('router');
+    $middleware = $router->gatherRouteMiddleware($router->getRoutes()->getByName($name));
+    $csrf = array_search(PreventRequestForgery::class, $middleware, true);
+    $throttle = array_search(ThrottleRequests::class.':'.$limiter, $middleware, true);
+
+    expect($csrf)->toBeInt()->and($throttle)->toBeInt()->toBeGreaterThan($csrf);
+})->with([
+    ['installer.prepare', 'installer-prepare'],
+    ['installer.check_database', 'installer-connection'],
+    ['installer.check_elasticsearch', 'installer-connection'],
+]);
+
+it('limits preparation independently from the connection checks before probing the database', function () {
     $this->withMiddleware();
     config(['elasticsearch.connection' => 'missing']);
 
     for ($i = 0; $i < 5; $i++) {
         $this->postJson('/install/api/check-elasticsearch')->assertUnprocessable();
+    }
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->postJson('/install/api/prepare')->assertUnprocessable();
     }
 
     $database = $this->mock(DatabaseManager::class);
