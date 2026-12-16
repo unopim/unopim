@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Şablon yardımı',
-                    'title'    => 'Dinamik şablonlar',
-                    'info'     => 'Bu ürünün başka bir niteliğini eklemek için @ yazın. Değişkenler dışa aktarma sırasında ürün değerleriyle değiştirilir.',
-                    'example'  => 'Örnek',
-                    'filters'  => 'Filtreler',
-                    'currency' => 'Tek para biriminde fiyat',
-
-                    'preview'  => [
-                        'button'       => 'Şablonu önizle',
-                        'title'        => 'Şablon önizlemesi',
-                        'refresh'      => 'Yenile',
-                        'empty'        => 'Şablon boş bir değer üretiyor.',
-                        'failed'       => 'Önizleme yüklenemedi. Lütfen tekrar deneyin.',
-                        'saved-values' => 'Bu sayfada yüklenen bölümlerin kaydedilmemiş değerlerini kullanır. Diğer değerler son kayıttan gelir.',
+                    'preview' => [
+                        'show-template' => 'Şablonu göster',
+                        'show-rendered' => 'Oluşturulan değeri göster',
+                        'empty'         => 'Şablon boş bir değer üretiyor.',
+                        'failed'        => 'Önizleme yüklenemedi. Lütfen tekrar deneyin.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Değiştir',
                     'overwrite-warning'           => 'Seçili hedef dillerdeki mevcut içerik değiştirilecek.',
                     'incomplete-source'           => 'Devam etmek için bir kaynak kanal, dil ve en az bir nitelik seçin.',
+                    'model-required'              => 'Çeviri yapmadan önce bir yapay zekâ modeli seçin veya Magic AI yapılandırmasında varsayılan bir çeviri modeli belirleyin.',
                 ],
                 'product-info' => [
                     'title'        => 'Ürün Bilgisi',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Izgarada Kullanılabilir',
                 'is-filterable'          => 'Filtrelenebilir',
                 'ai-translate'           => 'AI Çeviri',
-                'enable-templates'       => 'Şablonları Etkinleştir',
+                'dynamic-references'     => 'Dinamik Öznitelik Referanslarına İzin Ver',
+                'references-hint'        => 'Şablonda @ kullanarak diğer ürün özniteliklerine dinamik referanslar eklemenizi sağlar. Başvurulan değerler, kaynak özniteliğin değerleri değiştiğinde otomatik olarak güncellenir.',
                 'templates-unsupported'  => 'Şablonlar yalnızca girdi doğrulaması olmayan ve benzersiz olmayan metin ve metin alanı özniteliklerinde etkinleştirilebilir.',
                 'invalid-swatch-type'    => ':attribute, :type türü için :swatch_type swatch türü ile kullanılamaz.',
                 'single-object-only'     => 'Her oluşturma isteği yalnızca bir öznitelik nesnesi göndermelidir.',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => 'Sistem öznitelikleri silinemez',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
             'not-found'         => '":code" kodlu öznitelik bulunamadı',
+            'record-not-found'  => 'Nitelik bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Özellik seçeneği başarıyla silindi',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => 'Pasif',
         'no-match-found'    => 'Eşleşme bulunamadı!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Yüklenen dosya izin verilen en büyük boyut olan :max değerini aşıyor.',
     ],
     'default-prompt' => [
         'detailed' => [

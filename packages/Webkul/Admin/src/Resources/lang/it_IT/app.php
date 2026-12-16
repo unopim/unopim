@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Guida ai modelli',
-                    'title'    => 'Modelli dinamici',
-                    'info'     => 'Digita @ per inserire un altro attributo di questo prodotto. Le variabili vengono sostituite con i valori del prodotto durante l\'esportazione.',
-                    'example'  => 'Esempio',
-                    'filters'  => 'Filtri',
-                    'currency' => 'Prezzo in una sola valuta',
-
-                    'preview'  => [
-                        'button'       => 'Anteprima modello',
-                        'title'        => 'Anteprima del modello',
-                        'refresh'      => 'Aggiorna',
-                        'empty'        => 'Il modello genera un valore vuoto.',
-                        'failed'       => 'Impossibile caricare l\'anteprima. Riprova.',
-                        'saved-values' => 'Usa i valori non salvati delle sezioni caricate in questa pagina. Gli altri valori provengono dall\'ultimo salvataggio.',
+                    'preview' => [
+                        'show-template' => 'Mostra modello',
+                        'show-rendered' => 'Mostra valore generato',
+                        'empty'         => 'Il modello genera un valore vuoto.',
+                        'failed'        => 'Impossibile caricare l\'anteprima. Riprova.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Modifica',
                     'overwrite-warning'           => 'Il contenuto esistente nelle lingue di destinazione selezionate verrà sostituito.',
                     'incomplete-source'           => 'Seleziona un canale di origine, una lingua e almeno un attributo per continuare.',
+                    'model-required'              => 'Seleziona un modello di IA prima di tradurre oppure imposta un modello di traduzione predefinito nella configurazione di Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informazioni sul prodotto',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Usabile nella griglia',
                 'is-filterable'          => 'È filtrabile',
                 'ai-translate'           => 'Traduzione IA',
-                'enable-templates'       => 'Abilita modelli',
+                'dynamic-references'     => 'Consenti riferimenti dinamici agli attributi',
+                'references-hint'        => 'Consente di inserire riferimenti dinamici ad altri attributi del prodotto usando @ nel modello. I valori referenziati si aggiornano automaticamente quando cambiano i valori dell\'attributo di origine.',
                 'templates-unsupported'  => 'I modelli possono essere abilitati solo sugli attributi di tipo testo e area di testo che non hanno una validazione dell\'input e non sono unici.',
                 'invalid-swatch-type'    => 'L\'attributo :attribute non è consentito per il tipo di attributo :type con il tipo di campione :swatch_type.',
                 'single-object-only'     => 'Ogni richiesta di creazione deve inviare un solo oggetto attributo.',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => 'Non è possibile eliminare un attributo di sistema',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
             'not-found'         => 'Attributo con codice ":code" non trovato',
+            'record-not-found'  => 'Attributo non trovato. Potrebbe essere stato eliminato, ricarica la pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opzione attributo eliminata con successo',
@@ -3271,7 +3265,7 @@ return [
         'disable'           => 'Disabilitato',
         'no-match-found'    => 'Nessun risultato trovato!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Il file caricato supera la dimensione massima consentita di :max.',
     ],
     'default-prompt' => [
         'detailed' => [

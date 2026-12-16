@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Tulong sa template',
-                    'title'    => 'Mga dynamic na template',
-                    'info'     => 'I-type ang @ para maglagay ng ibang attribute ng produktong ito. Papalitan ang mga variable ng mga value ng produkto sa pag-export.',
-                    'example'  => 'Halimbawa',
-                    'filters'  => 'Mga filter',
-                    'currency' => 'Presyo sa iisang currency',
-
-                    'preview'  => [
-                        'button'       => 'I-preview ang template',
-                        'title'        => 'Preview ng template',
-                        'refresh'      => 'I-refresh',
-                        'empty'        => 'Walang laman ang resulta ng template.',
-                        'failed'       => 'Hindi ma-load ang preview. Pakisubukang muli.',
-                        'saved-values' => 'Ginagamit ang mga hindi pa naka-save na value ng mga seksyong naka-load sa pahinang ito. Ang ibang value ay mula sa huling pag-save.',
+                    'preview' => [
+                        'show-template' => 'Ipakita ang template',
+                        'show-rendered' => 'Ipakita ang nabuong value',
+                        'empty'         => 'Walang laman ang resulta ng template.',
+                        'failed'        => 'Hindi ma-load ang preview. Pakisubukang muli.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Baguhin',
                     'overwrite-warning'           => 'Papalitan ang kasalukuyang nilalaman sa mga napiling target na lokal.',
                     'incomplete-source'           => 'Pumili ng pinagmulang channel, lokal, at kahit isang katangian upang magpatuloy.',
+                    'model-required'              => 'Pumili ng AI model bago magsalin, o magtakda ng default na translation model sa configuration ng Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Impormasyon ng Produkto',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Magagamit sa grid',
                 'is-filterable'          => 'Nafifilter',
                 'ai-translate'           => 'AI Pagsasalin',
-                'enable-templates'       => 'I-enable ang mga Template',
+                'dynamic-references'     => 'Payagan ang Mga Dynamic na Reference ng Katangian',
+                'references-hint'        => 'Hinahayaan kang magpasok ng mga dynamic na reference sa ibang katangian ng produkto gamit ang @ sa template. Awtomatikong nag-a-update ang mga value na tinutukoy kapag nagbago ang mga value ng pinagmulang katangian.',
                 'templates-unsupported'  => 'Maaari lamang i-enable ang mga template sa mga katangiang text at textarea na walang pag-validate ng input at hindi natatangi.',
                 'invalid-swatch-type'    => 'Ang :attribute ay hindi pinapayagan para sa uri ng katangian :type na may uri ng swatch :swatch_type.',
                 'single-object-only'     => 'Ang bawat create request ay dapat magpadala ng iisang attribute object.',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => 'Hindi ma-delete ang system attribute',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
             'not-found'         => 'Ang katangian na may code ":code" ay hindi natagpuan',
+            'record-not-found'  => 'Hindi nahanap ang attribute. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Matagumpay na natanggal ang opsyon ng attribute',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => 'Walang Bisa',
         'no-match-found'    => 'Walang nahanap na tugma!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Ang na-upload na file ay lumampas sa pinakamataas na pinapayagang laki na :max.',
     ],
     'default-prompt' => [
         'detailed' => [

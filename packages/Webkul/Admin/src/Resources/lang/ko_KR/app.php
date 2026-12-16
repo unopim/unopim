@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '템플릿 도움말',
-                    'title'    => '동적 템플릿',
-                    'info'     => '@를 입력하여 이 상품의 다른 속성을 삽입하세요. 변수는 내보내기 시 상품 값으로 대체됩니다.',
-                    'example'  => '예시',
-                    'filters'  => '필터',
-                    'currency' => '단일 통화 가격',
-
-                    'preview'  => [
-                        'button'       => '템플릿 미리보기',
-                        'title'        => '템플릿 미리보기',
-                        'refresh'      => '새로고침',
-                        'empty'        => '템플릿 결과가 비어 있습니다.',
-                        'failed'       => '미리보기를 불러올 수 없습니다. 다시 시도해 주세요.',
-                        'saved-values' => '이 페이지에 로드된 섹션의 저장되지 않은 값을 사용합니다. 나머지 값은 마지막으로 저장된 내용에서 가져옵니다.',
+                    'preview' => [
+                        'show-template' => '템플릿 표시',
+                        'show-rendered' => '생성된 값 표시',
+                        'empty'         => '템플릿 결과가 비어 있습니다.',
+                        'failed'        => '미리보기를 불러올 수 없습니다. 다시 시도해 주세요.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => '변경',
                     'overwrite-warning'           => '선택한 대상 로케일의 기존 콘텐츠가 대체됩니다.',
                     'incomplete-source'           => '계속하려면 소스 채널, 로케일 및 하나 이상의 속성을 선택하세요.',
+                    'model-required'              => '번역하기 전에 AI 모델을 선택하거나 Magic AI 구성에서 기본 번역 모델을 설정하세요.',
                 ],
                 'product-info' => [
                     'title'        => '제품 정보',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => '그리드에서 사용 가능',
                 'is-filterable'          => '필터링 가능',
                 'ai-translate'           => 'AI 번역',
-                'enable-templates'       => '템플릿 활성화',
+                'dynamic-references'     => '동적 속성 참조 허용',
+                'references-hint'        => '템플릿에서 @를 사용해 다른 제품 속성에 대한 동적 참조를 넣을 수 있습니다. 참조된 값은 원본 속성 값이 바뀌면 자동으로 업데이트됩니다.',
                 'templates-unsupported'  => '템플릿은 입력 유효성 검사가 없고 고유하지 않은 텍스트 및 텍스트 영역 속성에서만 활성화할 수 있습니다.',
                 'invalid-swatch-type'    => ':attribute는 스와치 유형 :swatch_type의 속성 유형 :type에 대해 허용되지 않습니다.',
                 'single-object-only'     => '각 생성 요청은 속성 객체를 하나만 보내야 합니다.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => '시스템 속성은 삭제할 수 없습니다',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
             'not-found'         => '코드 ":code"에 해당하는 속성을 찾을 수 없습니다',
+            'record-not-found'  => '속성을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'attribute-options' => [
             'delete-success'       => '속성 옵션이 성공적으로 삭제되었습니다',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => '사용 안함',
         'no-match-found'    => '일치하는 항목을 찾을 수 없습니다!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => '업로드한 파일이 허용된 최대 크기(:max)를 초과합니다.',
     ],
     'default-prompt' => [
         'detailed' => [

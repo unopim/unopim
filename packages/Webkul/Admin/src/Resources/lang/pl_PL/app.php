@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Pomoc dotycząca szablonów',
-                    'title'    => 'Szablony dynamiczne',
-                    'info'     => 'Wpisz @, aby wstawić inny atrybut tego produktu. Zmienne są zastępowane wartościami produktu podczas eksportu.',
-                    'example'  => 'Przykład',
-                    'filters'  => 'Filtry',
-                    'currency' => 'Cena w jednej walucie',
-
-                    'preview'  => [
-                        'button'       => 'Podgląd szablonu',
-                        'title'        => 'Podgląd szablonu',
-                        'refresh'      => 'Odśwież',
-                        'empty'        => 'Szablon daje pustą wartość.',
-                        'failed'       => 'Nie udało się wczytać podglądu. Spróbuj ponownie.',
-                        'saved-values' => 'Używa niezapisanych wartości z sekcji wczytanych na tej stronie. Pozostałe wartości pochodzą z ostatniego zapisu.',
+                    'preview' => [
+                        'show-template' => 'Pokaż szablon',
+                        'show-rendered' => 'Pokaż wygenerowaną wartość',
+                        'empty'         => 'Szablon daje pustą wartość.',
+                        'failed'        => 'Nie udało się wczytać podglądu. Spróbuj ponownie.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Zmień',
                     'overwrite-warning'           => 'Istniejąca treść w wybranych językach docelowych zostanie zastąpiona.',
                     'incomplete-source'           => 'Wybierz kanał źródłowy, język i co najmniej jeden atrybut, aby kontynuować.',
+                    'model-required'              => 'Wybierz model AI przed tłumaczeniem lub ustaw domyślny model tłumaczenia w konfiguracji Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informacje o produkcie',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Można używać w siatce',
                 'is-filterable'          => 'Jest filtrowalne',
                 'ai-translate'           => 'Tłumaczenie SI',
-                'enable-templates'       => 'Włącz szablony',
+                'dynamic-references'     => 'Zezwalaj na dynamiczne odwołania do atrybutów',
+                'references-hint'        => 'Umożliwia wstawianie dynamicznych odwołań do innych atrybutów produktu za pomocą @ w szablonie. Wartości, do których się odwołujesz, aktualizują się automatycznie, gdy zmienią się wartości atrybutu źródłowego.',
                 'templates-unsupported'  => 'Szablony można włączyć tylko dla atrybutów typu tekst i pole tekstowe, które nie mają weryfikacji danych wejściowych i nie są unikalne.',
                 'invalid-swatch-type'    => 'Atrybut :attribute nie jest dozwolony dla typu atrybutu :type z typem próbki :swatch_type.',
                 'single-object-only'     => 'Każde żądanie tworzenia musi zawierać tylko jeden obiekt atrybutu.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Nie można usunąć atrybutu systemowego',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
             'not-found'         => 'Nie znaleziono atrybutu o kodzie ":code"',
+            'record-not-found'  => 'Nie znaleziono atrybutu. Mógł zostać usunięty, odśwież stronę.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcja atrybutu została pomyślnie usunięta',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => 'Wyłączony',
         'no-match-found'    => 'Nie znaleziono dopasowania!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Przesłany plik przekracza maksymalny dozwolony rozmiar :max.',
     ],
     'default-prompt' => [
         'detailed' => [

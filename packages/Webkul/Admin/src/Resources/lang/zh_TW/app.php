@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '範本說明',
-                    'title'    => '動態範本',
-                    'info'     => '輸入 @ 可插入此產品的其他屬性。匯出時變數會被替換為產品的值。',
-                    'example'  => '範例',
-                    'filters'  => '篩選器',
-                    'currency' => '單一貨幣價格',
-
-                    'preview'  => [
-                        'button'       => '預覽範本',
-                        'title'        => '範本預覽',
-                        'refresh'      => '重新整理',
-                        'empty'        => '範本轉譯結果為空。',
-                        'failed'       => '無法載入預覽，請再試一次。',
-                        'saved-values' => '使用本頁已載入區段中未儲存的值，其他值來自上次儲存。',
+                    'preview' => [
+                        'show-template' => '顯示範本',
+                        'show-rendered' => '顯示產生的值',
+                        'empty'         => '範本轉譯結果為空。',
+                        'failed'        => '無法載入預覽，請再試一次。',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => '變更',
                     'overwrite-warning'           => '所選目標語系中的現有內容將被取代。',
                     'incomplete-source'           => '請選擇來源管道、語系和至少一個屬性以繼續。',
+                    'model-required'              => '請在翻譯前選擇一個 AI 模型，或在 Magic AI 設定中設定預設翻譯模型。',
                 ],
                 'product-info' => [
                     'title'        => '產品資訊',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => '可在網格中使用',
                 'is-filterable'          => '可篩選',
                 'ai-translate'           => '人工智慧翻譯',
-                'enable-templates'       => '啟用範本',
+                'dynamic-references'     => '允許動態屬性參照',
+                'references-hint'        => '可在範本中使用 @ 插入對其他產品屬性的動態參照。當來源屬性的值變更時，參照的值會自動更新。',
                 'templates-unsupported'  => '只有沒有輸入驗證且非唯一的文本和文本區屬性才能啟用範本。',
                 'invalid-swatch-type'    => ':attribute 不允許用於屬性類型 :type，搭配色板類型 :swatch_type。',
                 'single-object-only'     => '每個建立請求只能傳送一個屬性物件。',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => '無法刪除系統屬性',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
             'not-found'         => '找不到代碼 ":code" 的屬性',
+            'record-not-found'  => '找不到屬性。它可能已被刪除，請重新載入頁面。',
         ],
         'attribute-options' => [
             'delete-success'       => '屬性選項刪除成功',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => '停用',
         'no-match-found'    => '未找到匹配項！',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => '上傳的檔案超過允許的最大大小 :max。',
     ],
     'default-prompt' => [
         'detailed' => [

@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajutor pentru șabloane',
-                    'title'    => 'Șabloane dinamice',
-                    'info'     => 'Tastați @ pentru a insera un alt atribut al acestui produs. Variabilele sunt înlocuite cu valorile produsului la export.',
-                    'example'  => 'Exemplu',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Preț într-o singură monedă',
-
-                    'preview'  => [
-                        'button'       => 'Previzualizează șablonul',
-                        'title'        => 'Previzualizare șablon',
-                        'refresh'      => 'Reîmprospătează',
-                        'empty'        => 'Șablonul generează o valoare goală.',
-                        'failed'       => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
-                        'saved-values' => 'Folosește valorile nesalvate ale secțiunilor încărcate pe această pagină. Celelalte valori provin din ultima salvare.',
+                    'preview' => [
+                        'show-template' => 'Afișează șablonul',
+                        'show-rendered' => 'Afișează valoarea generată',
+                        'empty'         => 'Șablonul generează o valoare goală.',
+                        'failed'        => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Modifică',
                     'overwrite-warning'           => 'Conținutul existent în limbile țintă selectate va fi înlocuit.',
                     'incomplete-source'           => 'Selectați un canal sursă, o limbă și cel puțin un atribut pentru a continua.',
+                    'model-required'              => 'Selectați un model AI înainte de a traduce sau setați un model de traducere implicit în configurația Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informații Produs',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Utilizabil în grilă',
                 'is-filterable'          => 'Este filtrabil',
                 'ai-translate'           => 'Traducere IA',
-                'enable-templates'       => 'Activează șabloanele',
+                'dynamic-references'     => 'Permite referințe dinamice la atribute',
+                'references-hint'        => 'Vă permite să inserați referințe dinamice la alte atribute ale produsului folosind @ în șablon. Valorile referite se actualizează automat când se schimbă valorile atributului sursă.',
                 'templates-unsupported'  => 'Șabloanele pot fi activate doar pentru atributele de tip text și câmp text care nu au validare a intrării și nu sunt unice.',
                 'invalid-swatch-type'    => 'Atributul :attribute nu este permis pentru tipul de atribut :type cu tipul de eșantion :swatch_type.',
                 'single-object-only'     => 'Fiecare cerere de creare trebuie să trimită un singur obiect de atribut.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Nu se poate șterge atributul de sistem',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
             'not-found'         => 'Atributul cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Atributul nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opțiunea de atribut a fost ștearsă cu succes',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => 'Dezactivat',
         'no-match-found'    => 'Nu s-a găsit nicio potrivire!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Fișierul încărcat depășește dimensiunea maximă permisă de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

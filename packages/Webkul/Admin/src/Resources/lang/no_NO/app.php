@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjelp for maler',
-                    'title'    => 'Dynamiske maler',
-                    'info'     => 'Skriv @ for å sette inn et annet attributt fra dette produktet. Variabler erstattes med produktverdiene ved eksport.',
-                    'example'  => 'Eksempel',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Pris i én valuta',
-
-                    'preview'  => [
-                        'button'       => 'Forhåndsvis mal',
-                        'title'        => 'Forhåndsvisning av mal',
-                        'refresh'      => 'Oppdater',
-                        'empty'        => 'Malen gir en tom verdi.',
-                        'failed'       => 'Forhåndsvisningen kunne ikke lastes inn. Prøv igjen.',
-                        'saved-values' => 'Bruker de ulagrede verdiene fra seksjonene som er lastet inn på denne siden. Andre verdier kommer fra siste lagring.',
+                    'preview' => [
+                        'show-template' => 'Vis mal',
+                        'show-rendered' => 'Vis generert verdi',
+                        'empty'         => 'Malen gir en tom verdi.',
+                        'failed'        => 'Forhåndsvisningen kunne ikke lastes inn. Prøv igjen.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Endre',
                     'overwrite-warning'           => 'Eksisterende innhold i de valgte målspråkene blir erstattet.',
                     'incomplete-source'           => 'Velg en kildekanal, et språk og minst ett attributt for å fortsette.',
+                    'model-required'              => 'Velg en AI-modell før du oversetter, eller angi en standard oversettelsesmodell i Magic AI-konfigurasjonen.',
                 ],
                 'product-info' => [
                     'title'        => 'Produktinformasjon',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Brukes i rutenett',
                 'is-filterable'          => 'Er filtrerbar',
                 'ai-translate'           => 'AI Oversettelse',
-                'enable-templates'       => 'Aktiver maler',
+                'dynamic-references'     => 'Tillat dynamiske attributtreferanser',
+                'references-hint'        => 'Lar deg sette inn dynamiske referanser til andre produktattributter med @ i malen. Refererte verdier oppdateres automatisk når verdiene til kildeattributtet endres.',
                 'templates-unsupported'  => 'Maler kan bare aktiveres for tekst- og tekstområdeattributter som ikke har inndatavalidering og ikke er unike.',
                 'invalid-swatch-type'    => ':attribute er ikke tillatt for attributttype :type med fargeprøvetype :swatch_type.',
                 'single-object-only'     => 'Hver opprettelsesforespørsel må inneholde kun ett attributtobjekt.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Kan ikke slette systemattributt',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
             'not-found'         => 'Fant ikke attributt med kode ":code"',
+            'record-not-found'  => 'Attributtet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributtvalg slettet',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => 'Deaktivert',
         'no-match-found'    => 'Ingen treff funnet!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Den opplastede filen overskrider den maksimalt tillatte størrelsen på :max.',
     ],
     'default-prompt' => [
         'detailed' => [

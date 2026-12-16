@@ -67,6 +67,8 @@
 
     <script type="module">
         app.component('v-datagrid', {
+            emits: ['load-error'],
+
             template: '#v-datagrid-template',
 
             props: ['src', 'filterAttributesSrc', 'viewsSrc', 'scopeChannel', 'scopeLocale', 'scopeChannels', 'compact', 'stickyHeader', 'storageKey'],
@@ -685,6 +687,25 @@
                             });
 
                             this.isLoading = false;
+                        })
+                        .catch((error) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
+                            this.isLoading = false;
+
+                            this.$emit('load-error', error);
+
+                            if (error.code === 'ECONNABORTED') {
+                                return;
+                            }
+
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('admin::app.export.error')),
+                            });
                         });
                 },
 

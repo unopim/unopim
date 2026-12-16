@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de plantilles',
-                    'title'    => 'Plantilles dinàmiques',
-                    'info'     => 'Escriu @ per inserir un altre atribut d\'aquest producte. Les variables se substitueixen pels valors del producte en exportar.',
-                    'example'  => 'Exemple',
-                    'filters'  => 'Filtres',
-                    'currency' => 'Preu en una sola moneda',
-
-                    'preview'  => [
-                        'button'       => 'Previsualitza la plantilla',
-                        'title'        => 'Previsualització de la plantilla',
-                        'refresh'      => 'Actualitza',
-                        'empty'        => 'La plantilla genera un valor buit.',
-                        'failed'       => 'No s\'ha pogut carregar la previsualització. Torneu-ho a provar.',
-                        'saved-values' => 'Utilitza els valors no desats de les seccions carregades en aquesta pàgina. La resta de valors provenen de l\'últim desament.',
+                    'preview' => [
+                        'show-template' => 'Mostra la plantilla',
+                        'show-rendered' => 'Mostra el valor generat',
+                        'empty'         => 'La plantilla genera un valor buit.',
+                        'failed'        => 'No s\'ha pogut carregar la previsualització. Torneu-ho a provar.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Canvia',
                     'overwrite-warning'           => 'El contingut existent als idiomes de destinació seleccionats se substituirà.',
                     'incomplete-source'           => 'Selecciona un canal d\'origen, un idioma i com a mínim un atribut per continuar.',
+                    'model-required'              => 'Selecciona un model d\'IA abans de traduir o defineix un model de traducció predeterminat a la configuració de Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informació del producte',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Útil a la graella',
                 'is-filterable'          => 'És filtrable',
                 'ai-translate'           => 'Traducció IA',
-                'enable-templates'       => 'Habilitar plantilles',
+                'dynamic-references'     => 'Permetre referències dinàmiques a atributs',
+                'references-hint'        => 'Permet inserir referències dinàmiques a altres atributs del producte amb @ a la plantilla. Els valors referenciats s\'actualitzen automàticament quan canvien els valors de l\'atribut d\'origen.',
                 'templates-unsupported'  => 'Les plantilles només es poden habilitar en atributs de text i àrea de text que no tinguin validació d\'entrada i no siguin únics.',
                 'invalid-swatch-type'    => 'L\':attribute no està permès per al tipus d\'atribut :type amb el tipus de mostra :swatch_type.',
                 'single-object-only'     => 'Cada sol·licitud de creació ha d\'enviar només un objecte d\'atribut.',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => 'No es pot eliminar un atribut del sistema',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
             'not-found'         => 'No s\'ha trobat l\'atribut amb codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat l\'atribut. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opció d\'atribut eliminada correctament',
@@ -3271,7 +3265,7 @@ return [
         'disable'           => 'Desactivat',
         'no-match-found'    => 'No s\'ha trobat cap coincidència!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'El fitxer pujat supera la mida màxima permesa de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

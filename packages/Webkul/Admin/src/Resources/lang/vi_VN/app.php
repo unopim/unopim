@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Trợ giúp mẫu',
-                    'title'    => 'Mẫu động',
-                    'info'     => 'Nhập @ để chèn một thuộc tính khác của sản phẩm này. Các biến được thay bằng giá trị của sản phẩm khi xuất.',
-                    'example'  => 'Ví dụ',
-                    'filters'  => 'Bộ lọc',
-                    'currency' => 'Giá theo một loại tiền tệ',
-
-                    'preview'  => [
-                        'button'       => 'Xem trước mẫu',
-                        'title'        => 'Xem trước mẫu',
-                        'refresh'      => 'Làm mới',
-                        'empty'        => 'Mẫu tạo ra giá trị trống.',
-                        'failed'       => 'Không thể tải bản xem trước. Vui lòng thử lại.',
-                        'saved-values' => 'Sử dụng các giá trị chưa lưu của những phần đã tải trên trang này. Các giá trị khác lấy từ lần lưu gần nhất.',
+                    'preview' => [
+                        'show-template' => 'Hiển thị mẫu',
+                        'show-rendered' => 'Hiển thị giá trị đã tạo',
+                        'empty'         => 'Mẫu tạo ra giá trị trống.',
+                        'failed'        => 'Không thể tải bản xem trước. Vui lòng thử lại.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Thay đổi',
                     'overwrite-warning'           => 'Nội dung hiện có ở các ngôn ngữ đích đã chọn sẽ bị thay thế.',
                     'incomplete-source'           => 'Chọn kênh nguồn, ngôn ngữ và ít nhất một thuộc tính để tiếp tục.',
+                    'model-required'              => 'Hãy chọn một mô hình AI trước khi dịch, hoặc đặt mô hình dịch mặc định trong cấu hình Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Thông tin sản phẩm',
@@ -700,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Có thể sử dụng trong lưới',
                 'is-filterable'          => 'Có thể lọc',
                 'ai-translate'           => 'Dịch thuật AI',
-                'enable-templates'       => 'Bật mẫu',
+                'dynamic-references'     => 'Cho phép tham chiếu thuộc tính động',
+                'references-hint'        => 'Cho phép bạn chèn tham chiếu động đến các thuộc tính sản phẩm khác bằng @ trong mẫu. Các giá trị được tham chiếu tự động cập nhật khi giá trị của thuộc tính nguồn thay đổi.',
                 'templates-unsupported'  => 'Chỉ có thể bật mẫu cho các thuộc tính văn bản và văn bản lớn không có xác thực nhập liệu và không phải là duy nhất.',
                 'invalid-swatch-type'    => ':attribute không được phép cho loại thuộc tính :type với loại mẫu :swatch_type.',
                 'single-object-only'     => 'Mỗi yêu cầu tạo chỉ được gửi một đối tượng thuộc tính.',
@@ -790,6 +783,7 @@ return [
             'user-define-error' => 'Không thể xoá thuộc tính hệ thống',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
             'not-found'         => 'Không tìm thấy thuộc tính với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy thuộc tính. Thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Đã xóa tùy chọn thuộc tính thành công',
@@ -3275,7 +3269,7 @@ return [
         'disable'           => 'Tắt',
         'no-match-found'    => 'Không tìm thấy kết quả!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Tệp đã tải lên vượt quá kích thước tối đa cho phép là :max.',
     ],
     'default-prompt' => [
         'detailed' => [

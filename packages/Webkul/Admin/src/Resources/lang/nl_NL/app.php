@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hulp bij sjablonen',
-                    'title'    => 'Dynamische sjablonen',
-                    'info'     => 'Typ @ om een ander attribuut van dit product in te voegen. Variabelen worden bij export vervangen door de productwaarden.',
-                    'example'  => 'Voorbeeld',
-                    'filters'  => 'Filters',
-                    'currency' => 'Prijs in één valuta',
-
-                    'preview'  => [
-                        'button'       => 'Sjabloon bekijken',
-                        'title'        => 'Sjabloonvoorbeeld',
-                        'refresh'      => 'Vernieuwen',
-                        'empty'        => 'Het sjabloon levert een lege waarde op.',
-                        'failed'       => 'Het voorbeeld kon niet worden geladen. Probeer het opnieuw.',
-                        'saved-values' => 'Gebruikt de niet-opgeslagen waarden van de secties die op deze pagina zijn geladen. Andere waarden komen uit de laatste opslag.',
+                    'preview' => [
+                        'show-template' => 'Sjabloon tonen',
+                        'show-rendered' => 'Gegenereerde waarde tonen',
+                        'empty'         => 'Het sjabloon levert een lege waarde op.',
+                        'failed'        => 'Het voorbeeld kon niet worden geladen. Probeer het opnieuw.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Wijzigen',
                     'overwrite-warning'           => 'Bestaande inhoud in de geselecteerde doeltalen wordt vervangen.',
                     'incomplete-source'           => 'Selecteer een bronkanaal, een taal en minstens één kenmerk om door te gaan.',
+                    'model-required'              => 'Selecteer een AI-model voordat u vertaalt, of stel een standaard vertaalmodel in bij de Magic AI-configuratie.',
                 ],
                 'product-info' => [
                     'title'        => 'Productinformatie',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Bruikbaar in het raster',
                 'is-filterable'          => 'Filterbaar',
                 'ai-translate'           => 'AI-vertaling',
-                'enable-templates'       => 'Sjablonen inschakelen',
+                'dynamic-references'     => 'Dynamische attribuutverwijzingen toestaan',
+                'references-hint'        => 'Hiermee voegt u met @ in het sjabloon dynamische verwijzingen naar andere productattributen in. Verwezen waarden worden automatisch bijgewerkt wanneer de waarden van het bronattribuut veranderen.',
                 'templates-unsupported'  => 'Sjablonen kunnen alleen worden ingeschakeld voor tekst- en textarea-attributen die geen invoervalidatie hebben en niet uniek zijn.',
                 'invalid-swatch-type'    => 'De :attribute is niet toegestaan voor attribuuttype :type met staaltype :swatch_type.',
                 'single-object-only'     => 'Per aanvraag mag slechts één attribuutobject worden aangemaakt.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Kan het systeemattribuut niet verwijderen.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
             'not-found'         => 'Attribuut met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Attribuut niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribuutoptie succesvol verwijderd',
