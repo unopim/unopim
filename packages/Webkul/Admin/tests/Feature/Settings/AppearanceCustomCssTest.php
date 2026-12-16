@@ -6,6 +6,9 @@ use Webkul\Core\Models\CoreConfig;
 use function Pest\Laravel\get;
 use function Pest\Laravel\put;
 
+/**
+ * Read the global appearance stylesheet.
+ */
 function storedCustomCss(): ?string
 {
     return CoreConfig::query()
@@ -15,7 +18,7 @@ function storedCustomCss(): ?string
         ->value('value');
 }
 
-it('shows the custom css field on the appearance page', function () {
+it('shows the custom css field on the appearance page', function (): void {
     $this->loginAsAdmin();
 
     get(route('admin.settings.appearance.index'))
@@ -24,7 +27,7 @@ it('shows the custom css field on the appearance page', function () {
         ->assertSeeText(trans('admin::app.settings.appearance.custom-css'));
 });
 
-it('saves custom css to the existing config key and renders it on admin pages', function () {
+it('saves custom css to the existing config key and renders it on admin pages', function (): void {
     $this->loginAsAdmin();
 
     put(route('admin.settings.appearance.update'), [
@@ -39,7 +42,7 @@ it('saves custom css to the existing config key and renders it on admin pages', 
         ->assertSee('<style id="unopim-custom-css">'.PHP_EOL.'.box-shadow { border-radius: 12px; }'.PHP_EOL.'</style>', false);
 });
 
-it('renders custom css on the anonymous login page', function () {
+it('renders custom css on the anonymous login page', function (): void {
     CoreConfig::query()->create([
         'code'  => CustomCss::CONFIG_CODE,
         'value' => '.login-card { color: red; }',
@@ -50,7 +53,7 @@ it('renders custom css on the anonymous login page', function () {
         ->assertSee('.login-card { color: red; }', false);
 });
 
-it('keeps child combinators intact', function () {
+it('keeps child combinators intact', function (): void {
     $this->loginAsAdmin();
 
     put(route('admin.settings.appearance.update'), [
@@ -60,7 +63,7 @@ it('keeps child combinators intact', function () {
     expect(storedCustomCss())->toBe('nav > a { color: red; }');
 });
 
-it('neutralises a style breakout attempt on save and on render', function () {
+it('neutralises a style breakout attempt on save and on render', function (): void {
     $this->loginAsAdmin();
 
     put(route('admin.settings.appearance.update'), [
@@ -78,7 +81,7 @@ it('neutralises a style breakout attempt on save and on render', function () {
         ->assertDontSee('</style><script>', false);
 });
 
-it('neutralises a breakout written into the config directly', function () {
+it('neutralises a breakout written into the config directly', function (): void {
     CoreConfig::query()->create([
         'code'  => CustomCss::CONFIG_CODE,
         'value' => 'a{}</STYLE ><img src=x onerror=alert(1)>',
@@ -90,7 +93,7 @@ it('neutralises a breakout written into the config directly', function () {
         ->assertDontSee('</STYLE >', false);
 });
 
-it('unwraps a legacy value that carries its own style tags', function () {
+it('unwraps a legacy value that carries its own style tags', function (): void {
     CoreConfig::query()->create([
         'code'  => CustomCss::CONFIG_CODE,
         'value' => '<style type="text/css">body { margin: 0; }</style>',
@@ -102,13 +105,13 @@ it('unwraps a legacy value that carries its own style tags', function () {
         ->assertDontSee('<style type="text/css">', false);
 });
 
-it('omits the style element when no custom css is stored', function () {
+it('omits the style element when no custom css is stored', function (): void {
     get(route('admin.session.create'))
         ->assertOk()
         ->assertDontSee('unopim-custom-css', false);
 });
 
-it('clears the stored custom css when the field is emptied', function () {
+it('clears the stored custom css when the field is emptied', function (): void {
     $this->loginAsAdmin();
 
     CoreConfig::query()->create([
@@ -121,7 +124,7 @@ it('clears the stored custom css when the field is emptied', function () {
     expect(storedCustomCss())->toBeNull();
 });
 
-it('leaves stored custom css untouched when the field is not submitted', function () {
+it('leaves stored custom css untouched when the field is not submitted', function (): void {
     $this->loginAsAdmin();
 
     CoreConfig::query()->create([
@@ -134,7 +137,7 @@ it('leaves stored custom css untouched when the field is not submitted', functio
     expect(storedCustomCss())->toBe('body { margin: 0; }');
 });
 
-it('rejects custom css longer than the maximum length', function () {
+it('rejects custom css longer than the maximum length', function (): void {
     $this->loginAsAdmin();
 
     put(route('admin.settings.appearance.update'), [
@@ -144,7 +147,7 @@ it('rejects custom css longer than the maximum length', function () {
     expect(storedCustomCss())->toBeNull();
 });
 
-it('denies saving custom css without the appearance permission', function () {
+it('denies saving custom css without the appearance permission', function (): void {
     $this->loginWithPermissions(permissions: ['dashboard', 'configuration']);
 
     put(route('admin.settings.appearance.update'), [
@@ -154,7 +157,7 @@ it('denies saving custom css without the appearance permission', function () {
     expect(storedCustomCss())->toBeNull();
 });
 
-it('renders custom css through the shared component on every admin layout', function (string $layout) {
+it('renders custom css through the shared component on every admin layout', function (string $layout): void {
     $source = file_get_contents(base_path('packages/Webkul/Admin/src/Resources/views/components/layouts/'.$layout));
 
     expect($source)->toContain('<x-admin::layouts.custom-css />')
@@ -165,12 +168,13 @@ it('renders custom css through the shared component on every admin layout', func
     'anonymous.blade.php',
 ]);
 
-it('blocks external resource loading in custom css', function (string $css, string $forbidden) {
+it('blocks external resource loading in custom css', function (string $css, string $forbidden): void {
     $this->loginAsAdmin();
 
-    put(route('admin.settings.appearance.update'), ['custom_css' => $css])->assertRedirect();
+    put(route('admin.settings.appearance.update'), ['custom_css' => $css])->assertSessionHasErrors('custom_css');
 
-    expect(strtolower((string) storedCustomCss()))->not->toContain($forbidden);
+    expect(storedCustomCss())->toBeNull()
+        ->and(app(CustomCss::class)->sanitize($css))->toBe('');
 
     get(route('admin.dashboard.index'))
         ->assertOk()
@@ -186,7 +190,7 @@ it('blocks external resource loading in custom css', function (string $css, stri
     'webkit image-set' => ['a{background:-webkit-image-set("https://evil.test/x.png" 1x)}', 'image-set('],
 ]);
 
-it('keeps unrelated css and escapes intact when blocking external resources', function () {
+it('keeps unrelated css and escapes intact when blocking external resources', function (): void {
     $this->loginAsAdmin();
 
     put(route('admin.settings.appearance.update'), [
@@ -196,21 +200,23 @@ it('keeps unrelated css and escapes intact when blocking external resources', fu
     expect(storedCustomCss())->toBe('.a::before { content: "\\2022"; } .b { color: red; }');
 });
 
-it('blocks escaped resource loaders terminated by any line break', function (string $css) {
+it('blocks escaped resource loaders terminated by any line break', function (string $css): void {
     $this->loginAsAdmin();
 
-    put(route('admin.settings.appearance.update'), ['custom_css' => $css])->assertRedirect();
+    put(route('admin.settings.appearance.update'), ['custom_css' => $css])->assertSessionHasErrors('custom_css');
 
-    expect((string) storedCustomCss())->not->toContain('\\');
+    expect(storedCustomCss())->toBeNull()
+        ->and(app(CustomCss::class)->sanitize($css))->toBe('');
 
     get(route('admin.dashboard.index'))
         ->assertOk()
         ->assertDontSee('\\75', false)
         ->assertDontSee('\\69', false);
 })->with([
-    'url crlf'    => ["a{background:\\75\r\nrl(https://evil.test/x.png)}"],
-    'url cr'      => ["a{background:\\75\rrl(https://evil.test/x.png)}"],
-    'url lf'      => ["a{background:\\75\nrl(https://evil.test/x.png)}"],
-    'url ff'      => ["a{background:\\75\frl(https://evil.test/x.png)}"],
-    'import crlf' => ["@\\69\r\nmport \"https://evil.test/a.css\";"],
+    'invalid bytes' => ["a{background:\\75 rl(image.png)}\xff"],
+    'url crlf'      => ["a{background:\\75\r\nrl(https://evil.test/x.png)}"],
+    'url cr'        => ["a{background:\\75\rrl(https://evil.test/x.png)}"],
+    'url lf'        => ["a{background:\\75\nrl(https://evil.test/x.png)}"],
+    'url ff'        => ["a{background:\\75\frl(https://evil.test/x.png)}"],
+    'import crlf'   => ["@\\69\r\nmport \"https://evil.test/a.css\";"],
 ]);

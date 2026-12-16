@@ -33,13 +33,11 @@ class CustomCss
      * Legacy values were stored with their own style wrapper, so those tags are
      * dropped. Any remaining "<" is replaced with its CSS escape, which renders
      * the same inside CSS strings but can never open "</style" in HTML.
-     * Constructs that fetch external resources (@import, url(), src(,
-     * image-set() are renamed so the browser ignores them; CSS escapes that
-     * spell those names are removed first so they cannot dodge the check.
+     * Reject the whole stylesheet if it can load an external resource.
      */
     public function sanitize(mixed $css): string
     {
-        if (! is_string($css)) {
+        if (! is_string($css) || ! mb_check_encoding($css, 'UTF-8')) {
             return '';
         }
 
@@ -47,15 +45,11 @@ class CustomCss
 
         $css = str_replace("\0", '', $css);
 
-        if (preg_match(self::EXTERNAL_PATTERN, $this->decodeEscapes($css))) {
-            $css = str_replace('\\', '', $css);
-        }
+        $decoded = $this->decodeEscapes($css);
 
-        $css = preg_replace_callback(
-            self::EXTERNAL_PATTERN,
-            fn (array $m): string => str_starts_with($m[0], '@') ? '@blocked' : 'blocked',
-            $css
-        ) ?? '';
+        if (preg_match(self::EXTERNAL_PATTERN, $css) !== 0 || $decoded === '' || preg_match(self::EXTERNAL_PATTERN, $decoded) !== 0) {
+            return '';
+        }
 
         return trim(str_replace('<', '\3c ', $css));
     }

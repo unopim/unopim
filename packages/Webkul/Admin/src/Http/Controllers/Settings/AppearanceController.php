@@ -34,13 +34,17 @@ class AppearanceController extends Controller
     }
 
     /**
-     * Update logo, favicon and custom CSS.
+     * Update admin branding and custom CSS.
      */
     public function update(AppearanceForm $request): RedirectResponse
     {
         $this->handleUpload($request, 'logo_image', 'general.design.admin_logo.logo_image');
 
+        $this->handleUpload($request, 'logo_image_dark', 'general.design.admin_logo.logo_image_dark');
+
         $this->handleUpload($request, 'favicon', 'general.design.admin_logo.favicon');
+
+        $this->handleUpload($request, 'favicon_dark', 'general.design.admin_logo.favicon_dark');
 
         $this->handleCustomCss($request);
 

@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex 를 무시합니다: 상품 :count개는 즉시 재구성 한도인 :limit개를 초과합니다.',
-            'deferred'  => 'Elasticsearch 색인을 다시 만들지 않았습니다. 상품 :count개 규모에서는 업그레이드 자체보다 오래 걸리며, 완료될 때까지 검색은 데이터베이스로 대체됩니다. 사이트가 복구되면 다음을 실행하세요:',
+            'too-large'       => '--with-reindex 를 무시합니다: 상품 :count개는 즉시 재구성 한도인 :limit개를 초과합니다.',
+            'deferred'        => 'Elasticsearch 색인을 다시 만들지 않았습니다. 상품 :count개 규모에서는 업그레이드 자체보다 오래 걸리며, 완료될 때까지 검색은 데이터베이스로 대체됩니다. 사이트가 복구되면 다음을 실행하세요:',
+            'render-deferred' => '데이터베이스 검색용 템플릿 값을 생성하지 않았습니다. 템플릿이 있는 상품 :count개에서는 업그레이드 자체보다 오래 걸리며, 완료될 때까지 검색은 템플릿 텍스트와 일치합니다. 사이트가 다시 온라인 상태가 되면 다음을 실행하세요:',
+            'render-failed'   => '데이터베이스 검색용 템플릿 값 생성에 실패했습니다: :error. 다음을 실행할 때까지 검색은 템플릿 텍스트와 일치합니다:',
         ],
     ],
 
@@ -258,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => '제품 이미지와 미디어 자산을 중앙에서 관리하고 정리하며 재사용하세요.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'UnoPim과 Shopify 간에 제품, 카테고리, 재고를 동기화합니다.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => '강화된 카탈로그를 UnoPim에서 Bagisto 스토어프론트로 전송합니다.',
                     ],
                 ],
                 'title-step' => '추가 기능',

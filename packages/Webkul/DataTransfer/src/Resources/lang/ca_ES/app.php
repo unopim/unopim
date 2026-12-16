@@ -61,6 +61,7 @@ return [
                     'duplicate-code'                       => 'El codi d\'atribut :code ja està en ús.',
                     'code_not_found_to_delete'             => 'Codi d\'atribut no trobat per a supressió.',
                     'code_is_system_and_cannot_be_deleted' => 'L\'atribut del sistema no es pot eliminar.',
+                    'templates-unsupported'                => 'Les plantilles només es poden habilitar en atributs de text i àrea de text que no tinguin validació d\'entrada i no siguin únics.',
                 ],
             ],
         ],
@@ -176,8 +177,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Aquesta exportació és massa gran per executar-se: s\'estimen :rows files × :columns columnes (~:estimated), que superen l\'espai disponible (~:available). Reduïu l\'exportació seleccionant menys canals/idiomes (i atributs) i torneu-ho a provar.',
-        'fields'           => [
+        'export-too-large'      => 'Aquesta exportació és massa gran per executar-se: s\'estimen :rows files × :columns columnes (~:estimated), que superen l\'espai disponible (~:available). Reduïu l\'exportació seleccionant menys canals/idiomes (i atributs) i torneu-ho a provar.',
+        'xls-too-many-columns'  => 'Aquesta exportació té més de :limit columnes, el màxim que pot contenir un fitxer XLS. Trieu XLSX o CSV, o seleccioneu menys atributs, i torneu-ho a provar.',
+        'xls-too-many-rows'     => 'Aquesta exportació té més de :limit files, el màxim que pot contenir un fitxer XLS. Trieu XLSX o CSV, o reduïu l\'exportació, i torneu-ho a provar.',
+        'xls-too-large'         => 'Aquesta exportació és massa gran per convertir-la a XLS: :rows files × :columns columnes supera les :limit cel·les que aquest servidor pot convertir. Trieu XLSX o CSV, o reduïu l\'exportació, i torneu-ho a provar.',
+        'xls-conversion-failed' => 'No s\'ha pogut substituir el fitxer d\'exportació per la seva versió XLS. Torneu-ho a provar o trieu XLSX o CSV.',
+        'fields'                => [
             'file-format'            => 'Format de fitxer',
             'with-media'             => 'Amb mèdia',
             'with-associations'      => 'Amb associacions',
@@ -310,11 +315,14 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Inici de l\'execució de la feina',
-        'completed'       => 'Finalització de l\'execució de la feina',
-        'stalled'         => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
-        'reaped'          => 'S\'han marcat :count tasques aturades com a fallides.',
-        'stopped'         => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
-        'module-disabled' => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
+        'started'                  => 'Inici de l\'execució de la feina',
+        'completed'                => 'Finalització de l\'execució de la feina',
+        'stalled'                  => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
+        'reaped'                   => 'S\'han marcat :count tasques aturades com a fallides.',
+        'stopped'                  => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
+        'rows-skipped'             => ':count de :total files no han superat la validació i s\'han omès. Baixeu l\'informe d\'errors per veure les files afectades.',
+        'trailing-rows-ignored'    => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
+        'module-disabled'          => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
+        'search-index-out-of-sync' => 'No s’ha pogut actualitzar l’índex de cerca per a :count productes eliminats. Executeu la reindexació de productes per treure’ls de la cerca.',
     ],
 ];

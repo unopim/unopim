@@ -31,7 +31,10 @@
             class="relative"
             :persist-key="'product-attribute-group.' . $group->code"
         >
-            <x-slot:header class="!p-4">
+            <x-slot:header
+                class="!p-4 sticky top-[var(--product-group-top,0px)] z-[996] rounded-t bg-white dark:bg-cherry-900"
+                data-attribute-group-header
+            >
                 <p class="text-base text-gray-800 dark:text-white font-semibold">
                     {{ $groupLabel }}
                 </p>
@@ -48,6 +51,7 @@
                     :completeness-attributes="$requiredAttributes"
                     :requirement-indicators="$attributeRequirements ?? []"
                     :locked-fields="($variantFieldLocks['locks'] ?? [])"
+                    :template-product-id="$product->id"
                     fieldsWrapper="values"
                 >
                 </x-admin::products.dynamic-attribute-fields>

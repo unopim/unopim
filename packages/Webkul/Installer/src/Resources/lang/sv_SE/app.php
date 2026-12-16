@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ignorerar --with-reindex: :count produkt(er) överstiger gränsen på :limit produkter för en direkt ombyggnad.',
-            'deferred'  => 'Elasticsearch omindexerades inte. Med :count produkt(er) tar det längre tid än själva uppgraderingen, och sökningen faller tillbaka på databasen tills den är klar. Kör detta när webbplatsen är online igen:',
+            'too-large'       => 'Ignorerar --with-reindex: :count produkt(er) överstiger gränsen på :limit produkter för en direkt ombyggnad.',
+            'deferred'        => 'Elasticsearch omindexerades inte. Med :count produkt(er) tar det längre tid än själva uppgraderingen, och sökningen faller tillbaka på databasen tills den är klar. Kör detta när webbplatsen är online igen:',
+            'render-deferred' => 'Mallvärden genererades inte för databassökning. Med :count produkt(er) med mallar tar detta längre tid än själva uppgraderingen, och sökningen matchar malltexten tills det är klart. Kör detta när webbplatsen är uppe igen:',
+            'render-failed'   => 'Det gick inte att generera mallvärden för databassökning: :error. Sökningen matchar malltexten tills du kör:',
         ],
     ],
 
@@ -258,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Centralisera, organisera och återanvänd dina produktbilder och mediafiler.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-koppling',
-                        'description'  => 'Synkronisera produkter, kategorier och lager mellan UnoPim och Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-koppling',
-                        'description'  => 'Skicka din berikade katalog från UnoPim till din Bagisto-butik.',
                     ],
                 ],
                 'title-step' => 'Tillägg',
