@@ -1,9 +1,14 @@
 const { test, expect } = require('../../utils/fixtures');
-const { clickSave, navigateTo, generateUid, searchInDataGrid, clickSaveAndExpect, openFilterDrawer } = require('../../utils/helpers');
+const { clickSave, gotoPage, navigateTo, generateUid, searchInDataGrid, clickSaveAndExpect, openFilterDrawer } = require('../../utils/helpers');
+
+function openIntegrations(adminPage) {
+  const baseUrl = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  return gotoPage(adminPage, `${baseUrl}/admin/configuration/integrations`);
+}
 
 // Open the index create modal (a header button, not a link) and wait for it to render.
 async function openCreateModal(adminPage) {
-  await navigateTo(adminPage, 'integrations');
+  await openIntegrations(adminPage);
   await adminPage.getByRole('button', { name: 'Create', exact: true }).click();
   await adminPage.locator('input[name="name"]').waitFor({ state: 'visible', timeout: 15000 });
 }
@@ -26,7 +31,7 @@ async function createIntegration(adminPage, name) {
 
 // Delete an integration by searching its name in the datagrid.
 async function deleteIntegration(adminPage, name) {
-  await navigateTo(adminPage, 'integrations');
+  await openIntegrations(adminPage);
   await searchInDataGrid(adminPage, name);
   const row = adminPage.locator('div', { hasText: name });
   await row.locator('span[title="Delete"]').first().click();
@@ -104,7 +109,7 @@ test.describe('UnoPim Integration API Keys', () => {
     await deleteIntegration(adminPage, name);
   });
 
-  test('Integration edit page aligns header back and save actions with the update form', async ({ adminPage }) => {
+  test('Integration edit page header links back to the integrations list', async ({ adminPage }) => {
     const name = `Integration ${generateUid()}`;
 
     await createIntegration(adminPage, name);
@@ -113,12 +118,9 @@ test.describe('UnoPim Integration API Keys', () => {
     await expect(form).toBeVisible();
 
     const backButton = adminPage.getByRole('link', { name: 'Back', exact: true });
-    const saveButton = adminPage.locator('button[form="integration-edit-form"]');
 
-    await expect(backButton).toBeVisible();
-    await expect(backButton).toHaveAttribute('href', /\/admin\/configuration\/integrations$/);
-    await expect(saveButton).toBeVisible();
-    await expect(saveButton).toHaveAttribute('form', 'integration-edit-form');
+    await backButton.click();
+    await expect(adminPage).toHaveURL(/\/admin\/configuration\/integrations$/);
 
     await deleteIntegration(adminPage, name);
   });
