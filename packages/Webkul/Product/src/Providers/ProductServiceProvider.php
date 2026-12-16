@@ -121,7 +121,7 @@ class ProductServiceProvider extends ServiceProvider
         $this->app->bind(TemplateValidatorContract::class, TemplateValidator::class);
         $this->app->bind(ProductValuesRendererContract::class, ProductValuesRenderer::class);
         $this->app->singleton(FilterRegistry::class);
-        $this->app->singleton(ListingViewRegistry::class);
+        $this->app->scoped(ListingViewRegistry::class);
     }
 
     /**

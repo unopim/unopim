@@ -91,7 +91,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     /**
      * Variant counts of the current page's models and sub-models, keyed by product id.
      *
-     * @var array<int, array{sku: string, total: int, complete: int, scored: int}>
+     * @var array<int, array{url: string, total: int, complete: int, scored: int}>
      */
     protected array $variantSummaries = [];
 
@@ -1518,7 +1518,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     /**
      * Load the variant counts of the page's models and sub-models in one batch.
      *
-     * @return array<int, array{sku: string, total: int, complete: int, scored: int}>
+     * @return array<int, array{url: string, total: int, complete: int, scored: int}>
      */
     protected function resolveVariantSummariesForPage(iterable $records): array
     {

@@ -10,6 +10,7 @@ use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Completeness\Services\ScoreThresholds;
 use Webkul\Product\Contracts\ListingView;
 use Webkul\Product\Enums\ProductType;
+use Webkul\Product\ListingViews\ListingViewRegistry;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Repositories\ProductRepository;
@@ -39,7 +40,7 @@ class VariantLevelsSubModelView implements ListingView
     }
 
     /**
-     * Restrict the database query to disabled products.
+     * Restrict the database query to variant groups.
      */
     public function applyToDatabase(Builder $query, string $table): void
     {
@@ -47,7 +48,7 @@ class VariantLevelsSubModelView implements ListingView
     }
 
     /**
-     * Match disabled products in Elasticsearch.
+     * Match variant groups in Elasticsearch.
      */
     public function elasticSearchClause(): array
     {
@@ -494,4 +495,17 @@ it('lists the variants column in manage columns', function (): void {
             'code'  => 'variant_count',
             'label' => trans('admin::app.catalog.products.index.datagrid.variants'),
         ]);
+});
+
+it('keeps plugin listing views within one request scope', function (): void {
+    config(['product_listing_views.sub_models' => VariantLevelsSubModelView::class]);
+
+    $first = app(ListingViewRegistry::class)->get('sub_models');
+
+    expect($first)->toBeInstanceOf(VariantLevelsSubModelView::class)
+        ->and(app(ListingViewRegistry::class)->get('sub_models'))->toBe($first);
+
+    app()->forgetScopedInstances();
+
+    expect(app(ListingViewRegistry::class)->get('sub_models'))->not->toBe($first);
 });
