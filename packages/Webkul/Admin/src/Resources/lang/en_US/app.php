@@ -306,20 +306,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Template help',
-                    'title'    => 'Dynamic templates',
-                    'info'     => 'Type @ to insert another attribute of this product. Variables are replaced with the product values on export.',
-                    'example'  => 'Example',
-                    'filters'  => 'Filters',
-                    'currency' => 'Price in one currency',
-
-                    'preview'  => [
-                        'button'       => 'Preview template',
-                        'title'        => 'Template preview',
-                        'refresh'      => 'Refresh',
-                        'empty'        => 'The template renders an empty value.',
-                        'failed'       => 'The preview could not be loaded. Please try again.',
-                        'saved-values' => 'Uses the unsaved values of the sections loaded on this page. Other values come from the last save.',
+                    'preview' => [
+                        'show-template' => 'Show template',
+                        'show-rendered' => 'Show rendered value',
+                        'empty'         => 'The template renders an empty value.',
+                        'failed'        => 'The preview could not be loaded. Please try again.',
                     ],
                 ],
 
@@ -515,6 +506,7 @@ return [
                     'change'                      => 'Change',
                     'overwrite-warning'           => 'Existing content in the selected target locales will be replaced.',
                     'incomplete-source'           => 'Select a source channel, a locale and at least one attribute to continue.',
+                    'model-required'              => 'Select an AI model before translating, or set a default translation model in the Magic AI configuration.',
                 ],
 
                 'product-info' => [
@@ -744,7 +736,8 @@ return [
                 'usable-in-grid'         => 'Usable in grid',
                 'is-filterable'          => 'Is Filterable',
                 'ai-translate'           => 'AI Translate',
-                'enable-templates'       => 'Enable Templates',
+                'dynamic-references'     => 'Allow Dynamic Attribute References',
+                'references-hint'        => 'Allows you to insert dynamic references to other product attributes using @ in the template. Referenced values are automatically updated when the source attribute values change.',
                 'templates-unsupported'  => 'Templates can only be enabled on text and textarea attributes that have no input validation and are not unique.',
                 'invalid-swatch-type'    => 'The :attribute is not allowed for attribute type :type with swatch type :swatch_type.',
 
@@ -839,6 +832,7 @@ return [
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
             'not-found'         => 'Attribute with code ":code" could not be found',
+            'record-not-found'  => 'Attribute not found. It may have been deleted, please reload the page.',
         ],
 
         'attribute-options' => [
@@ -892,6 +886,7 @@ return [
             'user-define-error'     => 'Can not delete system Attribute Group',
             'attribute-group-error' => 'group is used in families.',
             'not-found'             => 'Attribute group with code ":code" could not be found',
+            'record-not-found'      => 'Attribute group not found. It may have been deleted, please reload the page.',
         ],
 
         'categories' => [
@@ -983,21 +978,23 @@ return [
                 'left-section'           => 'General Section',
             ],
 
-            'category'             => 'Category',
-            'create-success'       => 'category created successfully.',
-            'delete-category-root' => 'You cannot delete the root category that is associated with a channel.',
-            'delete-failed'        => 'Error encountered while deleting category',
-            'delete-success'       => 'The category has been successfully deleted.',
-            'update-success'       => 'Category updated successfully.',
-            'can-not-update'       => 'This root category is related to a channel and can not have parent category.',
-            'invalid-parent'       => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
-            'unique-validation'    => 'This value is already taken.',
-            'not-found'            => 'Category with code ":code" could not be found',
-            'unknown-fields'       => 'Category Field with code ":fields" could not be found',
-            'upload-success'       => 'Category file uploaded successfully.',
-            'upload-failure'       => 'Category file could not be uploaded.',
-            'create-failure'       => 'Category could not be created.',
-            'update-failure'       => 'Category could not be updated.',
+            'category'               => 'Category',
+            'create-success'         => 'category created successfully.',
+            'delete-category-root'   => 'You cannot delete the root category that is associated with a channel.',
+            'delete-failed'          => 'Error encountered while deleting category',
+            'delete-success'         => 'The category has been successfully deleted.',
+            'update-success'         => 'Category updated successfully.',
+            'can-not-update'         => 'This root category is related to a channel and can not have parent category.',
+            'invalid-parent'         => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
+            'unique-validation'      => 'This value is already taken.',
+            'not-found'              => 'Category with code ":code" could not be found',
+            'unknown-fields'         => 'Category Field with code ":fields" could not be found',
+            'locale-specific-fields' => 'Category field ":fields" is locale specific and must be sent under "locale_specific".',
+            'common-fields'          => 'Category field ":fields" is not locale specific and must be sent under "common".',
+            'upload-success'         => 'Category file uploaded successfully.',
+            'upload-failure'         => 'Category file could not be uploaded.',
+            'create-failure'         => 'Category could not be created.',
+            'update-failure'         => 'Category could not be updated.',
         ],
 
         'category_fields' => [
@@ -1025,10 +1022,13 @@ return [
                     'disabled'            => 'Disabled',
                     'update-status'       => 'Update Status',
                     'mass-update-success' => 'Updated Successfully',
+                    'mass-update-failed'  => 'Selected category fields could not be updated.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'This category field can not be deleted.',
                     'mass-delete-failed'  => 'Selected category fields can not be deleted.',
+                    'mass-delete-partial' => 'Selected category fields were deleted. Skipped: :count (protected or already deleted).',
+                    'mass-update-partial' => 'Selected category fields were updated. Skipped: :count (already deleted).',
                 ],
             ],
 
@@ -1167,6 +1167,7 @@ return [
             'update-success'    => 'Category Field Updated Successfully',
             'user-define-error' => 'Can not delete system Category Field',
             'not-found'         => 'Category Field with code ":code" could not be found',
+            'record-not-found'  => 'Category field not found. It may have been deleted, please reload the page.',
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
         ],
@@ -1428,6 +1429,8 @@ return [
             'update-success'                  => 'Family updated successfully.',
             'user-define-error'               => 'Can not delete system Attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
+            'record-not-found'                => 'Attribute family not found. It may have been deleted, please reload the page.',
+            'variant-structure-not-found'     => 'Variant structure not found. It may have been deleted, please reload the page.',
             'can-not-update-variant-options'  => 'Can not update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],
@@ -2828,6 +2831,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Skip to main content',
+
             'side-rail' => [
                 'collapse' => 'Collapse panel',
                 'expand'   => 'Expand panel',
@@ -2899,6 +2904,7 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
 
             'toolbar' => [
@@ -3018,6 +3024,8 @@ return [
         ],
 
         'modal' => [
+            'close' => 'Close',
+
             'confirm' => [
                 'agree-btn'    => 'Agree',
                 'disagree-btn' => 'Disagree',

@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => '模板帮助',
-                    'title'    => '动态模板',
-                    'info'     => '输入 @ 可插入此产品的其他属性。导出时变量会被替换为产品的值。',
-                    'example'  => '示例',
-                    'filters'  => '过滤器',
-                    'currency' => '单一货币价格',
-
-                    'preview'  => [
-                        'button'       => '预览模板',
-                        'title'        => '模板预览',
-                        'refresh'      => '刷新',
-                        'empty'        => '模板渲染结果为空。',
-                        'failed'       => '无法加载预览，请重试。',
-                        'saved-values' => '使用本页已加载部分中未保存的值，其他值来自上次保存。',
+                    'preview' => [
+                        'show-template' => '显示模板',
+                        'show-rendered' => '显示生成的值',
+                        'empty'         => '模板渲染结果为空。',
+                        'failed'        => '无法加载预览，请重试。',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => '更改',
                     'overwrite-warning'           => '所选目标区域设置中的现有内容将被替换。',
                     'incomplete-source'           => '请选择源渠道、区域设置和至少一个属性以继续。',
+                    'model-required'              => '请在翻译前选择一个 AI 模型，或在 Magic AI 配置中设置默认翻译模型。',
                 ],
                 'product-info' => [
                     'title'        => '产品信息',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => '可在网格中使用',
                 'is-filterable'          => '可筛选',
                 'ai-translate'           => 'AI翻译',
-                'enable-templates'       => '启用模板',
+                'dynamic-references'     => '允许动态属性引用',
+                'references-hint'        => '可在模板中使用 @ 插入对其他产品属性的动态引用。当源属性的值发生变化时，引用的值会自动更新。',
                 'templates-unsupported'  => '只有没有输入验证且非唯一的文本和文本区域属性才能启用模板。',
                 'invalid-swatch-type'    => ':attribute 不允许用于属性类型 :type 和样本类型 :swatch_type。',
                 'single-object-only'     => '每个创建请求只能发送一个属性对象。',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => '无法删除系统属性',
             'immutable-fields'  => '以下字段无法修改：:fields。',
             'not-found'         => '无法找到代码为“:code”的属性',
+            'record-not-found'  => '未找到属性。它可能已被删除，请重新加载页面。',
         ],
         'attribute-options' => [
             'delete-success'       => '属性选项删除成功',
@@ -838,6 +832,7 @@ return [
             'user-define-error'     => '无法删除系统属性组',
             'attribute-group-error' => '小组用于家庭。',
             'not-found'             => '找不到代码为“:code”的属性组',
+            'record-not-found'      => '未找到属性组。它可能已被删除，请重新加载页面。',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +919,23 @@ return [
                 'right-section'          => '配置部分',
                 'left-section'           => '一般部分',
             ],
-            'category'             => '类别',
-            'create-success'       => '类别成功创建。',
-            'delete-category-root' => '您无法删除与通道关联的根类别。',
-            'delete-failed'        => '删除类别时遇到的错误',
-            'delete-success'       => '该类别已成功删除。',
-            'update-success'       => '类别成功更新。',
-            'can-not-update'       => '此根类别与通道有关，无法具有父级类别。',
-            'invalid-parent'       => '所选父类别无效。类别不能是其自身的父类别或其自身的后代。',
-            'unique-validation'    => '此值已经采用。',
-            'not-found'            => '找不到代码为“:code”的类别',
-            'unknown-fields'       => '无法找到代码为“:fields”的类别字段',
-            'upload-success'       => '类别文件成功上传。',
-            'upload-failure'       => '无法上传分类文件。',
-            'create-failure'       => '无法创建类别。',
-            'update-failure'       => '无法更新类别。',
+            'category'               => '类别',
+            'create-success'         => '类别成功创建。',
+            'delete-category-root'   => '您无法删除与通道关联的根类别。',
+            'delete-failed'          => '删除类别时遇到的错误',
+            'delete-success'         => '该类别已成功删除。',
+            'update-success'         => '类别成功更新。',
+            'can-not-update'         => '此根类别与通道有关，无法具有父级类别。',
+            'invalid-parent'         => '所选父类别无效。类别不能是其自身的父类别或其自身的后代。',
+            'unique-validation'      => '此值已经采用。',
+            'not-found'              => '找不到代码为“:code”的类别',
+            'unknown-fields'         => '无法找到代码为“:fields”的类别字段',
+            'locale-specific-fields' => '分类字段 ":fields" 按语言区分，必须在 "locale_specific" 下发送。',
+            'common-fields'          => '分类字段 ":fields" 不按语言区分，必须在 "common" 下发送。',
+            'upload-success'         => '类别文件成功上传。',
+            'upload-failure'         => '无法上传分类文件。',
+            'create-failure'         => '无法创建类别。',
+            'update-failure'         => '无法更新类别。',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +961,13 @@ return [
                     'disabled'            => '禁用',
                     'update-status'       => '更新状态',
                     'mass-update-success' => '更新成功',
+                    'mass-update-failed'  => '无法更新所选的类别字段。',
                     'status'              => '地位',
                     'position'            => '位置',
                     'delete-failed'       => '该类别字段无法删除。',
                     'mass-delete-failed'  => '所选类别字段无法删除。',
+                    'mass-delete-partial' => '所选类别字段已删除。已跳过：:count 个（受保护或已被删除）。',
+                    'mass-update-partial' => '所选类别字段已更新。已跳过：:count 个（已被删除）。',
                 ],
             ],
             'create' => [
@@ -1101,6 +1101,7 @@ return [
             'update-success'    => '类别字段成功更新',
             'user-define-error' => '无法删除系统类别字段',
             'not-found'         => '无法找到代码为“:code”的类别字段',
+            'record-not-found'  => '未找到类别字段。它可能已被删除，请重新加载页面。',
             'immutable-fields'  => '以下字段无法修改：:fields。',
         ],
         'association_types' => [
@@ -1354,6 +1355,8 @@ return [
             'update-success'                  => '家庭成功更新了。',
             'user-define-error'               => '无法删除系统属性家庭',
             'not-found'                       => '无法找到代码为“:code”的属性系列',
+            'record-not-found'                => '未找到属性族。它可能已被删除，请重新加载页面。',
+            'variant-structure-not-found'     => '未找到变体结构。它可能已被删除，请重新加载页面。',
             'can-not-update-variant-options'  => '无法更新可配置的选项，因为该家族已经拥有变体产品。',
             'variant-axis-attribute-required' => '属性“:attributes”正用作该属性族的变体轴，无法移除。',
         ],
@@ -2674,6 +2677,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '跳到主要内容',
+
             'side-rail' => [
                 'collapse' => '收起面板',
                 'expand'   => '展开面板',
@@ -2743,6 +2748,7 @@ return [
                 'must-select-a-mass-action'        => '您必须选择质量行动。',
                 'link-copied'                      => '链接已复制到剪贴板。',
                 'copy-failed'                      => '复制失败。请手动复制链接。',
+                'action-failed'                    => '无法完成该操作。请重试。',
             ],
             'toolbar' => [
                 'channel'             => '渠道',
@@ -2848,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '关闭',
+
             'confirm' => [
                 'agree-btn'    => '同意',
                 'disagree-btn' => '不同意',
@@ -3262,7 +3270,7 @@ return [
         'disable'           => '残疾人',
         'no-match-found'    => '未找到匹配项！',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => '上传的文件超过了允许的最大大小 :max。',
     ],
     'default-prompt' => [
         'detailed' => [

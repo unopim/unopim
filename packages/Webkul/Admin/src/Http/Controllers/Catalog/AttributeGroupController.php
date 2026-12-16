@@ -109,9 +109,13 @@ class AttributeGroupController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|JsonResponse|RedirectResponse
     {
-        $attributeGroup = $this->attributeGroupRepository->findOrFail($id);
+        $attributeGroup = $this->attributeGroupRepository->find($id);
+
+        if (! $attributeGroup) {
+            return $this->groupNotFound();
+        }
 
         $locales = $this->localeRepository->getActiveLocales();
 
@@ -121,8 +125,12 @@ class AttributeGroupController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(int $id): JsonResponse|RedirectResponse
     {
+        if (! $this->attributeGroupRepository->find($id)) {
+            return $this->groupNotFound();
+        }
+
         $this->validate(request(), [
             'code' => ['required', 'unique:attribute_groups,code,'.$id, new Code],
         ]);
@@ -143,9 +151,13 @@ class AttributeGroupController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
-        $attributeGroup = $this->attributeGroupRepository->findOrFail($id);
+        $attributeGroup = $this->attributeGroupRepository->find($id);
+
+        if (! $attributeGroup) {
+            return $this->groupNotFound();
+        }
 
         if ($attributeGroup->groupMappings()->count()) {
             return new JsonResponse([
@@ -166,7 +178,21 @@ class AttributeGroupController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attribute-groups.delete-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    /**
+     * Answer a request for a group that no longer exists, such as one deleted in another tab.
+     */
+    private function groupNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(
+            trans('admin::app.catalog.attribute-groups.record-not-found'),
+            JsonResponse::HTTP_NOT_FOUND,
+            route('admin.catalog.attribute.groups.index')
+        );
     }
 }

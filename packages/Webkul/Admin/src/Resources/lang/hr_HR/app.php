@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Pomoć za predloške',
-                    'title'    => 'Dinamički predlošci',
-                    'info'     => 'Upišite @ za umetanje drugog atributa ovog proizvoda. Varijable se pri izvozu zamjenjuju vrijednostima proizvoda.',
-                    'example'  => 'Primjer',
-                    'filters'  => 'Filtri',
-                    'currency' => 'Cijena u jednoj valuti',
-
-                    'preview'  => [
-                        'button'       => 'Pregledaj predložak',
-                        'title'        => 'Pregled predloška',
-                        'refresh'      => 'Osvježi',
-                        'empty'        => 'Predložak daje praznu vrijednost.',
-                        'failed'       => 'Pregled nije moguće učitati. Pokušajte ponovno.',
-                        'saved-values' => 'Koristi nespremljene vrijednosti odjeljaka učitanih na ovoj stranici. Ostale vrijednosti dolaze iz posljednjeg spremanja.',
+                    'preview' => [
+                        'show-template' => 'Prikaži predložak',
+                        'show-rendered' => 'Prikaži generiranu vrijednost',
+                        'empty'         => 'Predložak daje praznu vrijednost.',
+                        'failed'        => 'Pregled nije moguće učitati. Pokušajte ponovno.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Promijeni',
                     'overwrite-warning'           => 'Postojeći sadržaj na odabranim ciljnim jezicima bit će zamijenjen.',
                     'incomplete-source'           => 'Odaberite izvorni kanal, jezik i barem jedan atribut za nastavak.',
+                    'model-required'              => 'Odaberite AI model prije prevođenja ili postavite zadani model za prijevod u konfiguraciji Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informacije o proizvodu',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Upotrebljivo u mreži',
                 'is-filterable'          => 'Je filtrabilno',
                 'ai-translate'           => 'AI Prevod',
-                'enable-templates'       => 'Omogući predloške',
+                'dynamic-references'     => 'Dopusti dinamičke reference na atribute',
+                'references-hint'        => 'Omogućuje umetanje dinamičkih referenci na druge atribute proizvoda pomoću @ u predlošku. Referencirane vrijednosti automatski se ažuriraju kada se promijene vrijednosti izvornog atributa.',
                 'templates-unsupported'  => 'Predlošci se mogu omogućiti samo za tekstualne atribute i atribute tekstualnog polja koji nemaju validaciju unosa i nisu jedinstveni.',
                 'invalid-swatch-type'    => ':attribute nije dozvoljen za tip atributa :type s tipom uzorka :swatch_type.',
                 'single-object-only'     => 'Svaki zahtjev za stvaranje mora sadržavati samo jedan objekt atributa.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemski atribut',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
             'not-found'         => 'Atribut s kodom ":code" nije pronađen',
+            'record-not-found'  => 'Atribut nije pronađen. Možda je izbrisan, ponovno učitajte stranicu.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcija atributa uspješno izbrisana',
@@ -838,6 +832,7 @@ return [
             'user-define-error'     => 'Ne možete izbrisati sistemsku grupu atributa',
             'attribute-group-error' => 'Grupa se koristi u obiteljima.',
             'not-found'             => 'Grupa atributa s kodom ":code" nije pronađena',
+            'record-not-found'      => 'Grupa atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +919,23 @@ return [
                 'right-section'          => 'Sekcija s konfiguracijama',
                 'left-section'           => 'Opći odjeljak',
             ],
-            'category'             => 'Kategorija',
-            'create-success'       => 'Kategorija uspješno stvorena.',
-            'delete-category-root' => 'Ne možete izbrisati glavnu kategoriju koja je povezana s kanalom.',
-            'delete-failed'        => 'Došlo je do pogreške prilikom brisanja kategorije',
-            'delete-success'       => 'Kategorija uspješno izbrisana.',
-            'update-success'       => 'Kategorija uspješno ažurirana.',
-            'can-not-update'       => 'Ova glavna kategorija je povezana s kanalom i ne može imati roditeljsku kategoriju.',
-            'invalid-parent'       => 'Odabrana nadređena kategorija nije valjana. Kategorija ne može biti vlastiti roditelj niti potomak samog sebe.',
-            'unique-validation'    => 'Ova vrijednost je već zauzeta.',
-            'not-found'            => 'Kategorija s kodom ":code" nije pronađena',
-            'unknown-fields'       => 'Polje kategorije s kodom ":fields" nije pronađeno',
-            'upload-success'       => 'Datoteka kategorije uspješno prenesena.',
-            'upload-failure'       => 'Datoteku kategorije nije moguće učitati.',
-            'create-failure'       => 'Kategorija nije mogla biti stvorena.',
-            'update-failure'       => 'Kategorija nije mogla biti ažurirana.',
+            'category'               => 'Kategorija',
+            'create-success'         => 'Kategorija uspješno stvorena.',
+            'delete-category-root'   => 'Ne možete izbrisati glavnu kategoriju koja je povezana s kanalom.',
+            'delete-failed'          => 'Došlo je do pogreške prilikom brisanja kategorije',
+            'delete-success'         => 'Kategorija uspješno izbrisana.',
+            'update-success'         => 'Kategorija uspješno ažurirana.',
+            'can-not-update'         => 'Ova glavna kategorija je povezana s kanalom i ne može imati roditeljsku kategoriju.',
+            'invalid-parent'         => 'Odabrana nadređena kategorija nije valjana. Kategorija ne može biti vlastiti roditelj niti potomak samog sebe.',
+            'unique-validation'      => 'Ova vrijednost je već zauzeta.',
+            'not-found'              => 'Kategorija s kodom ":code" nije pronađena',
+            'unknown-fields'         => 'Polje kategorije s kodom ":fields" nije pronađeno',
+            'locale-specific-fields' => 'Polje kategorije ":fields" ovisi o jeziku i mora se poslati unutar "locale_specific".',
+            'common-fields'          => 'Polje kategorije ":fields" ne ovisi o jeziku i mora se poslati unutar "common".',
+            'upload-success'         => 'Datoteka kategorije uspješno prenesena.',
+            'upload-failure'         => 'Datoteku kategorije nije moguće učitati.',
+            'create-failure'         => 'Kategorija nije mogla biti stvorena.',
+            'update-failure'         => 'Kategorija nije mogla biti ažurirana.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +961,13 @@ return [
                     'disabled'            => 'Onemogućeno',
                     'update-status'       => 'Ažuriraj Status',
                     'mass-update-success' => 'Ažurirano Uspješno',
+                    'mass-update-failed'  => 'Odabrana polja kategorije nije moguće ažurirati.',
                     'status'              => 'Status',
                     'position'            => 'Pozicija',
                     'delete-failed'       => 'Ovo polje kategorije ne može biti izbrisano.',
                     'mass-delete-failed'  => 'Odabrana polja kategorije ne mogu biti izbrisana.',
+                    'mass-delete-partial' => 'Odabrana polja kategorije su izbrisana. Preskočeno: :count (zaštićeno ili već izbrisano).',
+                    'mass-update-partial' => 'Odabrana polja kategorije su ažurirana. Preskočeno: :count (već izbrisano).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1101,7 @@ return [
             'update-success'    => 'Polje Kategorije Ažurirano Uspješno',
             'user-define-error' => 'Ne možete obrisati sistemsko Polje Kategorije',
             'not-found'         => 'Polje Kategorije s kodom ":code" nije pronađeno',
+            'record-not-found'  => 'Polje kategorije nije pronađeno. Možda je izbrisano, ponovno učitajte stranicu.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
         ],
         'association_types' => [
@@ -1354,6 +1355,8 @@ return [
             'update-success'                  => 'Obitelj uspješno ažurirana.',
             'user-define-error'               => 'Ne možete izbrisati sustavsku atributnu obitelj',
             'not-found'                       => 'Atributna obitelj s kodom ":code" nije pronađena',
+            'record-not-found'                => 'Obitelj atributa nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
+            'variant-structure-not-found'     => 'Struktura varijanti nije pronađena. Možda je izbrisana, ponovno učitajte stranicu.',
             'can-not-update-variant-options'  => 'Ne možete ažurirati opcije konfiguracije jer ova obitelj već ima varijante proizvoda.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" nije moguće ukloniti jer se koristi kao os varijante u ovoj obitelji.',
         ],
@@ -2671,6 +2674,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Prijeđi na glavni sadržaj',
+
             'side-rail' => [
                 'collapse' => 'Sažmi ploču',
                 'expand'   => 'Proširi ploču',
@@ -2740,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Morate odabrati masovnu akciju.',
                 'link-copied'                      => 'Veza je kopirana u međuspremnik.',
                 'copy-failed'                      => 'Kopiranje nije uspjelo. Molimo kopirajte vezu ručno.',
+                'action-failed'                    => 'Radnju nije moguće dovršiti. Pokušajte ponovno.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
@@ -2845,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Zatvori',
+
             'confirm' => [
                 'agree-btn'    => 'Prihvati',
                 'disagree-btn' => 'Odustani',
@@ -3258,7 +3266,7 @@ return [
         'disable'           => 'Onemogućeno',
         'no-match-found'    => 'Nije pronađeno podudaranje!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Učitana datoteka premašuje najveću dopuštenu veličinu od :max.',
     ],
     'default-prompt' => [
         'detailed' => [

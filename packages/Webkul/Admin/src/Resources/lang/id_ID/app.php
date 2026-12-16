@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Bantuan templat',
-                    'title'    => 'Templat dinamis',
-                    'info'     => 'Ketik @ untuk menyisipkan atribut lain dari produk ini. Variabel diganti dengan nilai produk saat ekspor.',
-                    'example'  => 'Contoh',
-                    'filters'  => 'Filter',
-                    'currency' => 'Harga dalam satu mata uang',
-
-                    'preview'  => [
-                        'button'       => 'Pratinjau templat',
-                        'title'        => 'Pratinjau templat',
-                        'refresh'      => 'Muat ulang',
-                        'empty'        => 'Templat menghasilkan nilai kosong.',
-                        'failed'       => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
-                        'saved-values' => 'Menggunakan nilai yang belum disimpan dari bagian yang dimuat di halaman ini. Nilai lainnya berasal dari penyimpanan terakhir.',
+                    'preview' => [
+                        'show-template' => 'Tampilkan templat',
+                        'show-rendered' => 'Tampilkan nilai yang dihasilkan',
+                        'empty'         => 'Templat menghasilkan nilai kosong.',
+                        'failed'        => 'Pratinjau tidak dapat dimuat. Silakan coba lagi.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Ubah',
                     'overwrite-warning'           => 'Konten yang ada pada bahasa tujuan terpilih akan diganti.',
                     'incomplete-source'           => 'Pilih saluran sumber, bahasa, dan minimal satu atribut untuk melanjutkan.',
+                    'model-required'              => 'Pilih model AI sebelum menerjemahkan, atau atur model terjemahan default di konfigurasi Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informasi Produk',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Dapat digunakan dalam grid',
                 'is-filterable'          => 'Dapat difilter',
                 'ai-translate'           => 'AI Terjemahan',
-                'enable-templates'       => 'Aktifkan Templat',
+                'dynamic-references'     => 'Izinkan Referensi Atribut Dinamis',
+                'references-hint'        => 'Memungkinkan Anda menyisipkan referensi dinamis ke atribut produk lain menggunakan @ di templat. Nilai yang direferensikan diperbarui secara otomatis saat nilai atribut sumber berubah.',
                 'templates-unsupported'  => 'Templat hanya dapat diaktifkan pada atribut teks dan textarea yang tidak memiliki validasi input dan tidak unik.',
                 'invalid-swatch-type'    => 'Atribut :attribute tidak diperbolehkan untuk tipe atribut :type dengan tipe swatch :swatch_type.',
                 'single-object-only'     => 'Setiap permintaan pembuatan harus mengirim satu objek atribut.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Tidak dapat menghapus atribut sistem',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
             'not-found'         => 'Atribut dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Atribut tidak ditemukan. Atribut mungkin telah dihapus, silakan muat ulang halaman.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opsi atribut berhasil dihapus',
@@ -838,6 +832,7 @@ return [
             'user-define-error'     => 'Tidak dapat menghapus grup atribut sistem',
             'attribute-group-error' => 'Kelompok digunakan dalam keluarga.',
             'not-found'             => 'Grup atribut dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'      => 'Grup atribut tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +919,23 @@ return [
                 'right-section'          => 'Bagian Konfigurasi',
                 'left-section'           => 'Bagian Umum',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori berhasil dibuat.',
-            'delete-category-root' => 'Anda tidak dapat menghapus kategori root yang terkait dengan saluran.',
-            'delete-failed'        => 'Kesalahan ditemui saat menghapus kategori',
-            'delete-success'       => 'Kategori ini telah berhasil dihapus.',
-            'update-success'       => 'Kategori berhasil diperbarui.',
-            'can-not-update'       => 'Kategori root ini terkait dengan saluran dan tidak dapat memiliki kategori induk.',
-            'invalid-parent'       => 'Kategori induk yang dipilih tidak valid. Kategori tidak dapat menjadi induknya sendiri atau turunan dari dirinya sendiri.',
-            'unique-validation'    => 'Nilai ini sudah diambil.',
-            'not-found'            => 'Kategori dengan kode ":code" tidak dapat ditemukan',
-            'unknown-fields'       => 'Bidang kategori dengan kode ":fields" tidak dapat ditemukan',
-            'upload-success'       => 'File kategori berhasil diunggah.',
-            'upload-failure'       => 'File kategori tidak dapat diunggah.',
-            'create-failure'       => 'Kategori gagal dibuat.',
-            'update-failure'       => 'Kategori gagal diperbarui.',
+            'category'               => 'Kategori',
+            'create-success'         => 'Kategori berhasil dibuat.',
+            'delete-category-root'   => 'Anda tidak dapat menghapus kategori root yang terkait dengan saluran.',
+            'delete-failed'          => 'Kesalahan ditemui saat menghapus kategori',
+            'delete-success'         => 'Kategori ini telah berhasil dihapus.',
+            'update-success'         => 'Kategori berhasil diperbarui.',
+            'can-not-update'         => 'Kategori root ini terkait dengan saluran dan tidak dapat memiliki kategori induk.',
+            'invalid-parent'         => 'Kategori induk yang dipilih tidak valid. Kategori tidak dapat menjadi induknya sendiri atau turunan dari dirinya sendiri.',
+            'unique-validation'      => 'Nilai ini sudah diambil.',
+            'not-found'              => 'Kategori dengan kode ":code" tidak dapat ditemukan',
+            'unknown-fields'         => 'Bidang kategori dengan kode ":fields" tidak dapat ditemukan',
+            'locale-specific-fields' => 'Kolom kategori ":fields" bersifat khusus bahasa dan harus dikirim di bawah "locale_specific".',
+            'common-fields'          => 'Kolom kategori ":fields" tidak bersifat khusus bahasa dan harus dikirim di bawah "common".',
+            'upload-success'         => 'File kategori berhasil diunggah.',
+            'upload-failure'         => 'File kategori tidak dapat diunggah.',
+            'create-failure'         => 'Kategori gagal dibuat.',
+            'update-failure'         => 'Kategori gagal diperbarui.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +961,13 @@ return [
                     'disabled'            => 'Dengan disabilitas',
                     'update-status'       => 'Memperbaharui status',
                     'mass-update-success' => 'Diperbarui dengan sukses',
+                    'mass-update-failed'  => 'Bidang kategori yang dipilih tidak dapat diperbarui.',
                     'status'              => 'Status',
                     'position'            => 'Posisi',
                     'delete-failed'       => 'Bidang kategori ini tidak dapat dihapus.',
                     'mass-delete-failed'  => 'Bidang kategori yang dipilih tidak dapat dihapus.',
+                    'mass-delete-partial' => 'Bidang kategori yang dipilih telah dihapus. Dilewati: :count (dilindungi atau sudah dihapus).',
+                    'mass-update-partial' => 'Bidang kategori yang dipilih telah diperbarui. Dilewati: :count (sudah dihapus).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1101,7 @@ return [
             'update-success'    => 'Bidang kategori berhasil diperbarui',
             'user-define-error' => 'Tidak dapat menghapus bidang kategori sistem',
             'not-found'         => 'Bidang kategori dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Bidang kategori tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
         ],
         'association_types' => [
@@ -1354,6 +1355,8 @@ return [
             'update-success'                  => 'Keluarga berhasil diperbarui.',
             'user-define-error'               => 'Tidak dapat menghapus keluarga atribut sistem',
             'not-found'                       => 'Atribut keluarga dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'                => 'Keluarga atribut tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
+            'variant-structure-not-found'     => 'Struktur varian tidak ditemukan. Mungkin telah dihapus, silakan muat ulang halaman.',
             'can-not-update-variant-options'  => 'Tidak dapat memperbarui opsi yang dapat dikonfigurasi karena keluarga ini sudah memiliki produk varian.',
             'variant-axis-attribute-required' => 'Atribut ":attributes" tidak dapat dihapus karena digunakan sebagai sumbu varian pada famili ini.',
         ],
@@ -2671,6 +2674,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Lompat ke konten utama',
+
             'side-rail' => [
                 'collapse' => 'Ciutkan panel',
                 'expand'   => 'Bentangkan panel',
@@ -2740,6 +2745,7 @@ return [
                 'must-select-a-mass-action'        => 'Anda harus memilih tindakan massa.',
                 'link-copied'                      => 'Tautan disalin ke papan klip.',
                 'copy-failed'                      => 'Penyalinan gagal. Silakan salin tautan secara manual.',
+                'action-failed'                    => 'Tindakan tidak dapat diselesaikan. Silakan coba lagi.',
             ],
             'toolbar' => [
                 'channel'             => 'Saluran',
@@ -2845,6 +2851,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Tutup',
+
             'confirm' => [
                 'agree-btn'    => 'Setuju',
                 'disagree-btn' => 'Tidak setuju',
@@ -3258,7 +3266,7 @@ return [
         'disable'           => 'Dengan disabilitas',
         'no-match-found'    => 'Tidak ditemukan kecocokan!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'File yang diunggah melebihi ukuran maksimum yang diizinkan sebesar :max.',
     ],
     'default-prompt' => [
         'detailed' => [

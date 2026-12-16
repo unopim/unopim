@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjälp för mallar',
-                    'title'    => 'Dynamiska mallar',
-                    'info'     => 'Skriv @ för att infoga ett annat attribut från den här produkten. Variabler ersätts med produktens värden vid export.',
-                    'example'  => 'Exempel',
-                    'filters'  => 'Filter',
-                    'currency' => 'Pris i en valuta',
-
-                    'preview'  => [
-                        'button'       => 'Förhandsgranska mall',
-                        'title'        => 'Förhandsgranskning av mall',
-                        'refresh'      => 'Uppdatera',
-                        'empty'        => 'Mallen ger ett tomt värde.',
-                        'failed'       => 'Förhandsgranskningen kunde inte läsas in. Försök igen.',
-                        'saved-values' => 'Använder de osparade värdena från avsnitten som har lästs in på den här sidan. Övriga värden kommer från den senaste sparningen.',
+                    'preview' => [
+                        'show-template' => 'Visa mall',
+                        'show-rendered' => 'Visa genererat värde',
+                        'empty'         => 'Mallen ger ett tomt värde.',
+                        'failed'        => 'Förhandsgranskningen kunde inte läsas in. Försök igen.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Ändra',
                     'overwrite-warning'           => 'Befintligt innehåll i de valda målspråken kommer att ersättas.',
                     'incomplete-source'           => 'Välj en källkanal, ett språk och minst ett attribut för att fortsätta.',
+                    'model-required'              => 'Välj en AI-modell innan du översätter, eller ange en standardmodell för översättning i Magic AI-konfigurationen.',
                 ],
                 'product-info' => [
                     'title'        => 'Produktinformation',
@@ -701,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Kan användas i rutnät',
                 'is-filterable'          => 'Är filtrerbar',
                 'ai-translate'           => 'AI Översättning',
-                'enable-templates'       => 'Aktivera mallar',
+                'dynamic-references'     => 'Tillåt dynamiska attributreferenser',
+                'references-hint'        => 'Låter dig infoga dynamiska referenser till andra produktattribut med @ i mallen. Refererade värden uppdateras automatiskt när källattributets värden ändras.',
                 'templates-unsupported'  => 'Mallar kan endast aktiveras för text- och textområdesattribut som saknar inmatningsvalidering och inte är unika.',
                 'invalid-swatch-type'    => 'Attributet :attribute är inte tillåtet för attributtyp :type med swatchtyp :swatch_type.',
                 'single-object-only'     => 'Varje skapandeförfrågan får endast innehålla ett attributobjekt.',
@@ -791,6 +784,7 @@ return [
             'user-define-error' => 'Det går inte att ta bort systemattribut',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
             'not-found'         => 'Attributet med koden ":code" hittades inte',
+            'record-not-found'  => 'Attributet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributalternativ har tagits bort',
@@ -838,6 +832,7 @@ return [
             'user-define-error'     => 'Du kan inte ta bort systemattributgrupper',
             'attribute-group-error' => 'Gruppen används i familjer.',
             'not-found'             => 'Attributgrupp med kod ":code" hittades inte',
+            'record-not-found'      => 'Attributgruppen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +919,23 @@ return [
                 'right-section'          => 'Inställningar',
                 'left-section'           => 'Allmänt',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori skapad',
-            'delete-category-root' => 'Du kan inte ta bort rotkategorin som är kopplad till en kanal.',
-            'delete-failed'        => 'Misslyckades med att ta bort kategori',
-            'delete-success'       => 'Kategori raderad',
-            'update-success'       => 'Kategori uppdaterad',
-            'can-not-update'       => 'Denna rotkategori är kopplad till en kanal och kan inte ha en föräldrakategori.',
-            'invalid-parent'       => 'Den valda överordnade kategorin är ogiltig. En kategori kan inte vara sin egen förälder eller en ättling till sig själv.',
-            'unique-validation'    => 'Detta värde är redan i användning.',
-            'not-found'            => 'Kategori med kod ":code" hittades inte',
-            'unknown-fields'       => 'Okänt fält för kategori med kod ":fields"',
-            'upload-success'       => 'Kategori fil uppladdad',
-            'upload-failure'       => 'Kategorifilen kunde inte laddas upp.',
-            'create-failure'       => 'Kategorin kunde inte skapas.',
-            'update-failure'       => 'Kategorin kunde inte uppdateras.',
+            'category'               => 'Kategori',
+            'create-success'         => 'Kategori skapad',
+            'delete-category-root'   => 'Du kan inte ta bort rotkategorin som är kopplad till en kanal.',
+            'delete-failed'          => 'Misslyckades med att ta bort kategori',
+            'delete-success'         => 'Kategori raderad',
+            'update-success'         => 'Kategori uppdaterad',
+            'can-not-update'         => 'Denna rotkategori är kopplad till en kanal och kan inte ha en föräldrakategori.',
+            'invalid-parent'         => 'Den valda överordnade kategorin är ogiltig. En kategori kan inte vara sin egen förälder eller en ättling till sig själv.',
+            'unique-validation'      => 'Detta värde är redan i användning.',
+            'not-found'              => 'Kategori med kod ":code" hittades inte',
+            'unknown-fields'         => 'Okänt fält för kategori med kod ":fields"',
+            'locale-specific-fields' => 'Kategorifältet ":fields" är språkspecifikt och måste skickas under "locale_specific".',
+            'common-fields'          => 'Kategorifältet ":fields" är inte språkspecifikt och måste skickas under "common".',
+            'upload-success'         => 'Kategori fil uppladdad',
+            'upload-failure'         => 'Kategorifilen kunde inte laddas upp.',
+            'create-failure'         => 'Kategorin kunde inte skapas.',
+            'update-failure'         => 'Kategorin kunde inte uppdateras.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +961,13 @@ return [
                     'disabled'            => 'Inaktiverad',
                     'update-status'       => 'Uppdatera status',
                     'mass-update-success' => 'Uppdaterad framgångsrikt',
+                    'mass-update-failed'  => 'De valda kategorifälten kunde inte uppdateras.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Detta kategori fält kan inte raderas.',
                     'mass-delete-failed'  => 'De valda kategori fälten kan inte raderas.',
+                    'mass-delete-partial' => 'De valda kategorifälten har tagits bort. Överhoppade: :count (skyddade eller redan borttagna).',
+                    'mass-update-partial' => 'De valda kategorifälten har uppdaterats. Överhoppade: :count (redan borttagna).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1101,7 @@ return [
             'update-success'    => 'Kategori fält uppdaterades framgångsrikt',
             'user-define-error' => 'Det går inte att radera systemdefinierade fält',
             'not-found'         => 'Kategori fält med kod ":code" kunde inte hittas',
+            'record-not-found'  => 'Kategorifältet hittades inte. Det kan ha tagits bort, läs in sidan igen.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
         ],
         'association_types' => [
@@ -1354,6 +1355,8 @@ return [
             'update-success'                  => 'Familjen uppdaterades framgångsrikt.',
             'user-define-error'               => 'Du kan inte ta bort en systemattributfamilj.',
             'not-found'                       => 'Attributfamilj med kod ":code" hittades inte.',
+            'record-not-found'                => 'Attributfamiljen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
+            'variant-structure-not-found'     => 'Variantstrukturen hittades inte. Den kan ha tagits bort, läs in sidan igen.',
             'can-not-update-variant-options'  => 'Kan inte uppdatera konfigurationsalternativ eftersom denna familj redan har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributet ":attributes" kan inte tas bort eftersom det används som variantaxel i den här familjen.',
         ],
@@ -2674,6 +2677,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hoppa till huvudinnehåll',
+
             'side-rail' => [
                 'collapse' => 'Fäll ihop panelen',
                 'expand'   => 'Expandera panelen',
@@ -2743,6 +2748,7 @@ return [
                 'must-select-a-mass-action'        => 'Du måste välja en massaktion.',
                 'link-copied'                      => 'Länken har kopierats till urklipp.',
                 'copy-failed'                      => 'Kopiering misslyckades. Kopiera länken manuellt.',
+                'action-failed'                    => 'Åtgärden kunde inte slutföras. Försök igen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
@@ -2848,6 +2854,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Stäng',
+
             'confirm' => [
                 'agree-btn'    => 'Håller med',
                 'disagree-btn' => 'Oenig',
@@ -3262,7 +3270,7 @@ return [
         'disable'           => 'Inaktiverad',
         'no-match-found'    => 'Ingen matchning hittades!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Den uppladdade filen överskrider den högsta tillåtna storleken på :max.',
     ],
     'default-prompt' => [
         'detailed' => [

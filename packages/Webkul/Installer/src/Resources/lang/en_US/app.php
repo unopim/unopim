@@ -235,8 +235,10 @@ return [
         ],
 
         'reindex' => [
-            'too-large' => 'Ignoring --with-reindex: :count product(s) is above the :limit product limit for an inline rebuild.',
-            'deferred'  => 'Elasticsearch was not reindexed. With :count product(s) this runs longer than the upgrade itself, and search falls back to the database until it finishes. Run these once the site is back up:',
+            'too-large'       => 'Ignoring --with-reindex: :count product(s) is above the :limit product limit for an inline rebuild.',
+            'deferred'        => 'Elasticsearch was not reindexed. With :count product(s) this runs longer than the upgrade itself, and search falls back to the database until it finishes. Run these once the site is back up:',
+            'render-deferred' => 'Template values were not rendered for database search. With :count product(s) holding templates this runs longer than the upgrade itself, and search matches the template text until it finishes. Run this once the site is back up:',
+            'render-failed'   => 'Rendering template values for database search failed: :error. Search matches the template text until you run:',
         ],
     ],
 
