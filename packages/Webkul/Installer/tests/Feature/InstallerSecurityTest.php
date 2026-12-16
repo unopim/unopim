@@ -168,6 +168,10 @@ describe('Installer endpoints sealed once installed', function () {
         file_put_contents($this->marker, 'installed');
     });
 
+    it('forbids the environment summary even without installer middleware', function () {
+        $this->withoutMiddleware()->get('/install')->assertForbidden();
+    });
+
     it('forbids env-file-setup once installed', function () {
         $this->withoutMiddleware()
             ->postJson('/install/api/env-file-setup', ['db_prefix' => 'ab'])

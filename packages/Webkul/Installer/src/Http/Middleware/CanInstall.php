@@ -4,7 +4,6 @@ namespace Webkul\Installer\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Http\Controllers\InstallerController;
 
@@ -17,7 +16,7 @@ class CanInstall
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Str::contains($request->getPathInfo(), '/install')) {
+        if ($request->is('install', 'install/*')) {
             if ($this->isInstallationCompleted()) {
                 return to_route('admin.dashboard.index');
             }

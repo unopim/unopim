@@ -4,6 +4,7 @@ namespace Webkul\Core;
 
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\ClientBuilder;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -68,6 +69,11 @@ class ElasticSearch
             }
         }
 
+        if (! $configureIndices) {
+            $clientBuilder->setHttpClient(new GuzzleClient)
+                ->setHttpClientOptions(['connect_timeout' => 2, 'timeout' => 5]);
+        }
+
         $client = $clientBuilder->build();
 
         // Now, after establishing the connection, update the index settings
@@ -129,6 +135,7 @@ class ElasticSearch
         try {
             $instance = new self;
             $client = $instance->makeConnection(configureIndices: false);
+            $client->getTransport()->setRetries(0);
             $client->info();
 
             return true;

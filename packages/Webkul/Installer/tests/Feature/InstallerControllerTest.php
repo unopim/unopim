@@ -67,6 +67,17 @@ it('requires database settings before advancing or preparing the installation', 
     }
 })->with(['database', 'username', 'password']);
 
+it('shares the connection check rate limit with install preparation', function () {
+    $this->withMiddleware();
+    config(['elasticsearch.connection' => 'missing']);
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->postJson('/install/api/check-elasticsearch')->assertUnprocessable();
+    }
+
+    $this->postJson('/install/api/prepare')->assertTooManyRequests();
+});
+
 it('rejects an unusable Elasticsearch connection before starting installation', function () {
     config([
         'elasticsearch.enabled'    => false,
