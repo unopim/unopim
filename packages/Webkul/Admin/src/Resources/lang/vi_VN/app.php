@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'sao-chep-tu-:value',
                     'delete'                  => 'Xóa',
                     'edit'                    => 'Chỉnh sửa',
-                    'copy'                    => 'Sao chép',
+                    'copy'                    => 'Nhân bản',
                     'disable'                 => 'Tắt',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,26 +280,24 @@ return [
                 'remove'     => 'Xóa',
                 'save-btn'   => 'Lưu sản phẩm',
                 'title'      => 'Chỉnh sửa sản phẩm',
+
+                'product-level' => [
+                    'simple'    => 'Sản phẩm đơn giản',
+                    'model'     => 'Mẫu sản phẩm',
+                    'sub-model' => 'Mẫu con',
+                    'variant'   => 'Biến thể',
+                ],
                 'categories' => [
                     'title'            => 'Danh mục',
                     'root-not-allowed' => 'Danh mục gốc không thể được gán cho sản phẩm.',
                 ],
 
                 'templates' => [
-                    'help'     => 'Trợ giúp mẫu',
-                    'title'    => 'Mẫu động',
-                    'info'     => 'Nhập @ để chèn một thuộc tính khác của sản phẩm này. Các biến được thay bằng giá trị của sản phẩm khi xuất.',
-                    'example'  => 'Ví dụ',
-                    'filters'  => 'Bộ lọc',
-                    'currency' => 'Giá theo một loại tiền tệ',
-
-                    'preview'  => [
-                        'button'       => 'Xem trước mẫu',
-                        'title'        => 'Xem trước mẫu',
-                        'refresh'      => 'Làm mới',
-                        'empty'        => 'Mẫu tạo ra giá trị trống.',
-                        'failed'       => 'Không thể tải bản xem trước. Vui lòng thử lại.',
-                        'saved-values' => 'Sử dụng các giá trị chưa lưu của những phần đã tải trên trang này. Các giá trị khác lấy từ lần lưu gần nhất.',
+                    'preview' => [
+                        'show-template' => 'Hiển thị mẫu',
+                        'show-rendered' => 'Hiển thị giá trị đã tạo',
+                        'empty'         => 'Mẫu tạo ra giá trị trống.',
+                        'failed'        => 'Không thể tải bản xem trước. Vui lòng thử lại.',
                     ],
                 ],
 
@@ -461,6 +459,7 @@ return [
                     'change'                      => 'Thay đổi',
                     'overwrite-warning'           => 'Nội dung hiện có ở các ngôn ngữ đích đã chọn sẽ bị thay thế.',
                     'incomplete-source'           => 'Chọn kênh nguồn, ngôn ngữ và ít nhất một thuộc tính để tiếp tục.',
+                    'model-required'              => 'Hãy chọn một mô hình AI trước khi dịch, hoặc đặt mô hình dịch mặc định trong cấu hình Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Thông tin sản phẩm',
@@ -595,7 +594,7 @@ return [
             'create-success'                  => 'Sản phẩm đã được tạo thành công',
             'delete-failed'                   => 'Đã có lỗi khi xóa sản phẩm',
             'delete-success'                  => 'Sản phẩm đã được xóa thành công',
-            'product-copied'                  => 'Sản phẩm đã được sao chép thành công',
+            'product-copied'                  => 'Đã nhân bản sản phẩm thành công',
             'saved-inventory-message'         => 'Sản phẩm đã được lưu thành công',
             'update-success'                  => 'Sản phẩm đã được cập nhật thành công',
             'unique-validation'               => 'Giá trị này đã được sử dụng.',
@@ -693,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Có thể sử dụng trong lưới',
                 'is-filterable'          => 'Có thể lọc',
                 'ai-translate'           => 'Dịch thuật AI',
-                'enable-templates'       => 'Bật mẫu',
+                'dynamic-references'     => 'Cho phép tham chiếu thuộc tính động',
+                'references-hint'        => 'Cho phép bạn chèn tham chiếu động đến các thuộc tính sản phẩm khác bằng @ trong mẫu. Các giá trị được tham chiếu tự động cập nhật khi giá trị của thuộc tính nguồn thay đổi.',
                 'templates-unsupported'  => 'Chỉ có thể bật mẫu cho các thuộc tính văn bản và văn bản lớn không có xác thực nhập liệu và không phải là duy nhất.',
                 'invalid-swatch-type'    => ':attribute không được phép cho loại thuộc tính :type với loại mẫu :swatch_type.',
                 'single-object-only'     => 'Mỗi yêu cầu tạo chỉ được gửi một đối tượng thuộc tính.',
@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Không thể xoá thuộc tính hệ thống',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
             'not-found'         => 'Không tìm thấy thuộc tính với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy thuộc tính. Thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Đã xóa tùy chọn thuộc tính thành công',
@@ -830,6 +831,7 @@ return [
             'user-define-error'     => 'Không thể xóa các nhóm thuộc tính hệ thống',
             'attribute-group-error' => 'Nhóm này đang được sử dụng trong các gia đình.',
             'not-found'             => 'Không tìm thấy nhóm thuộc tính với mã ":code"',
+            'record-not-found'      => 'Không tìm thấy nhóm thuộc tính. Nhóm có thể đã bị xóa, vui lòng tải lại trang.',
         ],
         'categories' => [
             'index' => [
@@ -916,21 +918,23 @@ return [
                 'right-section'          => 'Cài đặt',
                 'left-section'           => 'Chung',
             ],
-            'category'             => 'Danh mục',
-            'create-success'       => 'Danh mục đã được tạo thành công.',
-            'delete-category-root' => 'Không thể xóa danh mục gốc đã liên kết với kênh.',
-            'delete-failed'        => 'Xóa danh mục không thành công',
-            'delete-success'       => 'Danh mục đã được xóa thành công.',
-            'update-success'       => 'Danh mục đã được cập nhật thành công.',
-            'can-not-update'       => 'Danh mục gốc này đã liên kết với một kênh và không thể có danh mục cha.',
-            'invalid-parent'       => 'Danh mục cha được chọn không hợp lệ. Một danh mục không thể là cha hoặc con cháu của chính nó.',
-            'unique-validation'    => 'Giá trị này đã được sử dụng.',
-            'not-found'            => 'Không tìm thấy danh mục với mã ":code"',
-            'unknown-fields'       => 'Không tìm thấy trường trong danh mục với mã ":fields"',
-            'upload-success'       => 'Tệp danh mục đã được tải lên thành công.',
-            'upload-failure'       => 'Không thể tải lên tệp danh mục.',
-            'create-failure'       => 'Không thể tạo danh mục.',
-            'update-failure'       => 'Không thể cập nhật danh mục.',
+            'category'               => 'Danh mục',
+            'create-success'         => 'Danh mục đã được tạo thành công.',
+            'delete-category-root'   => 'Không thể xóa danh mục gốc đã liên kết với kênh.',
+            'delete-failed'          => 'Xóa danh mục không thành công',
+            'delete-success'         => 'Danh mục đã được xóa thành công.',
+            'update-success'         => 'Danh mục đã được cập nhật thành công.',
+            'can-not-update'         => 'Danh mục gốc này đã liên kết với một kênh và không thể có danh mục cha.',
+            'invalid-parent'         => 'Danh mục cha được chọn không hợp lệ. Một danh mục không thể là cha hoặc con cháu của chính nó.',
+            'unique-validation'      => 'Giá trị này đã được sử dụng.',
+            'not-found'              => 'Không tìm thấy danh mục với mã ":code"',
+            'unknown-fields'         => 'Không tìm thấy trường trong danh mục với mã ":fields"',
+            'locale-specific-fields' => 'Trường danh mục ":fields" phụ thuộc ngôn ngữ và phải được gửi trong "locale_specific".',
+            'common-fields'          => 'Trường danh mục ":fields" không phụ thuộc ngôn ngữ và phải được gửi trong "common".',
+            'upload-success'         => 'Tệp danh mục đã được tải lên thành công.',
+            'upload-failure'         => 'Không thể tải lên tệp danh mục.',
+            'create-failure'         => 'Không thể tạo danh mục.',
+            'update-failure'         => 'Không thể cập nhật danh mục.',
         ],
         'category_fields' => [
             'index' => [
@@ -956,10 +960,13 @@ return [
                     'disabled'            => 'Đã Vô Hiệu Hóa',
                     'update-status'       => 'Cập Nhật Trạng Thái',
                     'mass-update-success' => 'Cập Nhật Thành Công',
+                    'mass-update-failed'  => 'Không thể cập nhật các trường danh mục đã chọn.',
                     'status'              => 'Trạng Thái',
                     'position'            => 'Vị Trí',
                     'delete-failed'       => 'Không thể xóa trường danh mục này.',
                     'mass-delete-failed'  => 'Không thể xóa các trường danh mục đã chọn.',
+                    'mass-delete-partial' => 'Đã xóa các trường danh mục đã chọn. Đã bỏ qua: :count (được bảo vệ hoặc đã bị xóa).',
+                    'mass-update-partial' => 'Đã cập nhật các trường danh mục đã chọn. Đã bỏ qua: :count (đã bị xóa).',
                 ],
             ],
             'create' => [
@@ -1093,6 +1100,7 @@ return [
             'update-success'    => 'Cập Nhật Trường Danh Mục Thành Công',
             'user-define-error' => 'Không thể xóa Trường Danh Mục hệ thống',
             'not-found'         => 'Không tìm thấy Trường Danh Mục với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy trường danh mục. Có thể trường đã bị xóa, vui lòng tải lại trang.',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
         ],
         'association_types' => [
@@ -1274,6 +1282,15 @@ return [
                 'variant-levels'                   => 'Cấp biến thể',
                 'variants'                         => 'Biến thể',
                 'variant-structure'                => 'Cấu trúc biến thể',
+                'product-display'                  => [
+                    'title'                => 'Hiển thị sản phẩm',
+                    'title-attribute'      => 'Thuộc tính tiêu đề',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Hiển thị làm tiêu đề sản phẩm trên trang chỉnh sửa. Để trống sẽ hiển thị SKU.',
+                    'image-attribute'      => 'Thuộc tính ảnh chính',
+                    'first-image'          => 'Ảnh đầu tiên trong biểu mẫu',
+                    'image-attribute-info' => 'Hiển thị cạnh tiêu đề sản phẩm. Để trống sẽ dùng ảnh đầu tiên trong biểu mẫu.',
+                ],
                 'assign-group-btn'                 => 'Gán nhóm thuộc tính',
                 'assign-group-title'               => 'Gán nhóm thuộc tính',
                 'back-btn'                         => 'Quay lại',
@@ -1337,6 +1354,8 @@ return [
             'update-success'                  => 'Gia đình đã được cập nhật thành công.',
             'user-define-error'               => 'Không thể xóa gia đình thuộc tính hệ thống.',
             'not-found'                       => 'Không tìm thấy gia đình thuộc tính với mã ":code".',
+            'record-not-found'                => 'Không tìm thấy họ thuộc tính. Họ thuộc tính có thể đã bị xóa, vui lòng tải lại trang.',
+            'variant-structure-not-found'     => 'Không tìm thấy cấu trúc biến thể. Cấu trúc có thể đã bị xóa, vui lòng tải lại trang.',
             'can-not-update-variant-options'  => 'Không thể cập nhật tùy chọn cấu hình vì gia đình này đã có sản phẩm biến thể.',
             'variant-axis-attribute-required' => 'Không thể xóa thuộc tính ":attributes" vì nó đang được dùng làm trục biến thể trong nhóm này.',
         ],
@@ -2588,6 +2607,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Mặc định',
+        ],
+
         'accordion' => [
             'expand'   => 'Mở rộng',
             'collapse' => 'Thu gọn',
@@ -2657,6 +2680,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Chuyển đến nội dung chính',
+
             'side-rail' => [
                 'collapse' => 'Thu gọn bảng',
                 'expand'   => 'Mở rộng bảng',
@@ -2726,8 +2751,12 @@ return [
                 'must-select-a-mass-action'        => 'Bạn phải chọn một hành động hàng loạt.',
                 'link-copied'                      => 'Đã sao chép liên kết vào bộ nhớ tạm.',
                 'copy-failed'                      => 'Sao chép thất bại. Vui lòng sao chép liên kết theo cách thủ công.',
+                'action-failed'                    => 'Không thể hoàn tất thao tác. Vui lòng thử lại.',
             ],
             'toolbar' => [
+                'channel'             => 'Kênh',
+                'locale'              => 'Ngôn ngữ',
+                'scope'               => 'Kênh và ngôn ngữ',
                 'length-of'           => ':length của',
                 'of'                  => 'của',
                 'per-page'            => 'Mỗi trang',
@@ -2828,6 +2857,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Đóng',
+
             'confirm' => [
                 'agree-btn'    => 'Đồng ý',
                 'disagree-btn' => 'Không đồng ý',
@@ -3242,7 +3273,7 @@ return [
         'disable'           => 'Tắt',
         'no-match-found'    => 'Không tìm thấy kết quả!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Tệp đã tải lên vượt quá kích thước tối đa cho phép là :max.',
     ],
     'default-prompt' => [
         'detailed' => [

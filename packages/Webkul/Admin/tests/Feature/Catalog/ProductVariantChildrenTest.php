@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
@@ -386,4 +387,32 @@ it('reports a zero variant fraction for a group with no leaves', function () {
         ->assertJsonPath('options.0.completeness', null)
         ->assertJsonPath('options.0.variantTotal', 0)
         ->assertJsonPath('options.0.variantComplete', 0);
+});
+
+it('shows a group child image picked the same way as the edit page header, gallery included', function (): void {
+    [$configurable, $color, , $colorCode] = makeConfigurableForVariantChildren();
+
+    $gallery = Attribute::factory()->create(['code' => 'gal_'.Str::random(8), 'type' => 'gallery', 'value_per_locale' => 0, 'value_per_channel' => 0]);
+
+    AttributeFamily::factory()->linkAttributeGroupToFamily($configurable->attribute_family);
+    AttributeFamily::factory()->linkAttributesToFamily($configurable->attribute_family, collect([$gallery]));
+
+    $optionCode = $color->options->first()->code;
+
+    $group = $configurable->getTypeInstance()->createVariantGroup($configurable, [
+        'group_axis_code'   => $colorCode,
+        'group_axis_option' => $optionCode,
+        'group_values'      => [],
+        'sku'               => $configurable->sku.'-'.$optionCode,
+    ]);
+
+    $group->values = array_replace_recursive($group->values ?? [], ['common' => [$gallery->code => ['product/children/gallery.png']]]);
+    $group->save();
+
+    $options = $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson(route('admin.catalog.products.variant_children', $configurable->id).'?'.http_build_query(['axis' => $colorCode]))
+        ->assertOk()
+        ->json('options');
+
+    expect($options[0]['image'])->toBe(Storage::url('product/children/gallery.png'));
 });

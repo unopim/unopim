@@ -2,6 +2,8 @@
 
 namespace Webkul\DataTransfer\Helpers\Importers\Product;
 
+use Elastic\Elasticsearch\Exception\ElasticsearchException;
+use Elastic\Transport\Exception\TransportException;
 use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -33,10 +35,12 @@ use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Importers\FieldProcessor;
+use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
 use Webkul\ElasticSearch\Observers\Product as ElasticProductObserver;
 use Webkul\Measurement\Helpers\MeasurementHelper;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantStructurePlanner as VariantStructurePlannerContract;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Enums\VariantLevel;
@@ -82,6 +86,11 @@ class Importer extends AbstractImporter
     public const PRODUCT_TYPE_GROUPED = 'grouped';
 
     /**
+     * Documents sent per bulk request when removing deleted products from the index.
+     */
+    protected const INDEX_DELETE_CHUNK_SIZE = 500;
+
+    /**
      * Error code for invalid product type
      */
     public const ERROR_INVALID_TYPE = 'invalid_product_type';
@@ -105,6 +114,22 @@ class Importer extends AbstractImporter
      * Error code for super attribute code not found
      */
     public const ERROR_SUPER_ATTRIBUTE_CODE_NOT_FOUND = 'configurable_attribute_not_in_family';
+
+    /**
+     * Linked SKUs looked up at once before a batch is saved.
+     */
+    protected const ASSOCIATED_SKUS_CHUNK = 1000;
+
+    /** @var array<string, true> */
+    protected array $associationWindow = [];
+
+    /** @var array<string, true> */
+    protected array $skippedParents = [];
+
+    /**
+     * @deprecated Linked SKU lists are processed in lookup chunks without truncating the cell.
+     */
+    protected const ASSOCIATED_SKUS_PER_CELL = 1000;
 
     const ERROR_NO_CONFIGURABLE_ATTRIBUES = 'configurable_attributes_not_found';
 
@@ -721,7 +746,7 @@ class Importer extends AbstractImporter
     /**
      * Validate all rows sequentially (fallback/small import path).
      */
-    protected function sequentialValidateRows($source): void
+    protected function sequentialValidateRows(AbstractSource $source): void
     {
         $source->rewind();
 
@@ -747,12 +772,14 @@ class Importer extends AbstractImporter
      * Splits the CSV into N chunks (one per CPU core), forks child processes
      * that each validate their chunk independently. Children write invalid
      * row numbers to temp files. Parent merges results and re-validates
-     * only the invalid rows (~1% of total) to capture error details.
+     * the invalid rows (~1% of total) to capture error details. A chunk
+     * whose child crashed, failed or read fewer rows than assigned, and any
+     * row past the counted total, is validated in full by the parent.
      *
      * All preloaded caches (SKUs, products, categories, unique values) are
      * inherited by children via copy-on-write — no duplication overhead.
      */
-    protected function parallelValidateRows($source, int $totalRows, int $workerCount): void
+    protected function parallelValidateRows(AbstractSource $source, int $totalRows, int $workerCount): void
     {
         $chunkSize = (int) ceil($totalRows / $workerCount);
         $tempDir = storage_path('app/import_validation_'.$this->import->id.'_'.uniqid());
@@ -787,11 +814,16 @@ class Importer extends AbstractImporter
                  * Reconnect DB (connections can't be shared after fork).
                  * Validate assigned chunk, write results, exit.
                  */
+                $exitCode = 1;
+
                 try {
                     DB::reconnect();
 
+                    $source->reopen();
+
                     $invalidRows = [];
                     $processedCount = 0;
+                    $visitedCount = 0;
 
                     $source->rewind();
                     $idx = 0;
@@ -802,6 +834,8 @@ class Importer extends AbstractImporter
                         }
 
                         if ($idx >= $startIdx) {
+                            $visitedCount++;
+
                             try {
                                 $rowData = $source->current();
                                 $rowNumber = $source->getCurrentRowNumber();
@@ -820,46 +854,61 @@ class Importer extends AbstractImporter
                         $idx++;
                     }
 
-                    file_put_contents(
+                    $written = file_put_contents(
                         $tempDir.'/worker_'.$w.'.json',
-                        json_encode(['invalid' => $invalidRows, 'processed' => $processedCount])
+                        json_encode(['invalid' => $invalidRows, 'processed' => $processedCount, 'visited' => $visitedCount])
                     );
-                } catch (\Throwable $e) {
-                    file_put_contents(
-                        $tempDir.'/worker_'.$w.'.json',
-                        json_encode(['invalid' => [], 'processed' => 0, 'error' => $e->getMessage()])
-                    );
-                }
 
-                exit(0);
+                    if ($written !== false) {
+                        $exitCode = 0;
+                    }
+                } catch (\Throwable $e) {
+                    Log::error('Import validation worker failed.', [
+                        'import_id' => $this->import->id,
+                        'worker'    => $w,
+                        'error'     => $e->getMessage(),
+                    ]);
+                } finally {
+                    exit($exitCode);
+                }
             }
 
-            $children[] = $pid;
+            $children[$w] = $pid;
         }
 
         /**
          * === PARENT: Wait for all children to complete ===
          */
-        foreach ($children as $pid) {
-            pcntl_waitpid($pid, $status);
+        $exitStatuses = [];
+
+        foreach ($children as $w => $pid) {
+            $exitStatuses[$w] = pcntl_waitpid($pid, $status) === $pid ? $status : null;
         }
 
         /**
          * Merge child results: collect invalid row numbers and processed counts.
          */
         $allInvalidRows = [];
+        $verifiedWorkers = [];
 
         for ($w = 0; $w < $workerCount; $w++) {
-            $resultFile = $tempDir.'/worker_'.$w.'.json';
+            $expectedRows = max(0, min(($w + 1) * $chunkSize, $totalRows) - ($w * $chunkSize));
 
-            if (! file_exists($resultFile)) {
+            $result = $this->readWorkerResult($tempDir.'/worker_'.$w.'.json', $exitStatuses[$w] ?? null, $expectedRows);
+
+            if ($result === null) {
+                Log::warning('Import validation worker did not finish its rows; validating them in the import process.', [
+                    'import_id' => $this->import->id,
+                    'worker'    => $w,
+                ]);
+
                 continue;
             }
 
-            $result = json_decode(file_get_contents($resultFile), true);
-            $this->processedRowsCount += ($result['processed'] ?? 0);
+            $verifiedWorkers[$w] = true;
+            $this->processedRowsCount += (int) ($result['processed'] ?? 0);
 
-            foreach ($result['invalid'] ?? [] as $rowNumber) {
+            foreach ($result['invalid'] as $rowNumber) {
                 $allInvalidRows[$rowNumber] = true;
             }
         }
@@ -873,13 +922,19 @@ class Importer extends AbstractImporter
          *   (typically <1% of total rows, so overhead is negligible)
          */
         $source->rewind();
+        $idx = 0;
 
         while ($source->valid()) {
+            $verifiedByWorker = $idx < $totalRows && isset($verifiedWorkers[intdiv($idx, $chunkSize)]);
+
             try {
                 $rowData = $source->current();
                 $rowNumber = $source->getCurrentRowNumber();
 
-                if (isset($allInvalidRows[$rowNumber])) {
+                if (! $verifiedByWorker) {
+                    $this->validateRow($rowData, $rowNumber);
+                    $this->processedRowsCount++;
+                } elseif (isset($allInvalidRows[$rowNumber])) {
                     $this->validateRow($rowData, $rowNumber);
                 } else {
                     $this->validatedRows[$rowNumber] = true;
@@ -888,7 +943,32 @@ class Importer extends AbstractImporter
             }
 
             $source->next();
+            $idx++;
         }
+    }
+
+    /**
+     * Read a worker's result, or null when its exit status, payload or row count can't be trusted.
+     *
+     * @return array{invalid: array<int, int>, processed?: int, visited: int}|null
+     */
+    protected function readWorkerResult(string $resultFile, ?int $exitStatus, int $expectedRows): ?array
+    {
+        if ($exitStatus === null || ! pcntl_wifexited($exitStatus) || pcntl_wexitstatus($exitStatus) !== 0) {
+            return null;
+        }
+
+        if (! is_file($resultFile)) {
+            return null;
+        }
+
+        $result = json_decode((string) file_get_contents($resultFile), true);
+
+        if (! is_array($result) || ! is_array($result['invalid'] ?? null) || ($result['visited'] ?? null) !== $expectedRows) {
+            return null;
+        }
+
+        return $result;
     }
 
     /**
@@ -897,7 +977,7 @@ class Importer extends AbstractImporter
      * Re-reads source and creates DB batch records for all valid rows.
      * Replaces the parent::saveValidatedBatches() call.
      */
-    protected function createBatchesFromValidRows($source): void
+    protected function createBatchesFromValidRows(AbstractSource $source): void
     {
         $batchSize = $this->getEffectiveBatchSize();
 
@@ -909,6 +989,7 @@ class Importer extends AbstractImporter
         ]);
 
         $batchRows = [];
+        $sourceLines = [];
         $this->processedRowsCount = 0;
 
         /**
@@ -937,6 +1018,7 @@ class Importer extends AbstractImporter
 
                 if ($belongsToPass && isset($this->validatedRows[$rowNumber]) && ! $this->errorHelper->isRowInvalid($rowNumber)) {
                     $batchRows[] = $this->prepareRowForDb($rowData);
+                    $sourceLines[] = $rowNumber;
 
                     $this->processedRowsCount++;
 
@@ -944,9 +1026,11 @@ class Importer extends AbstractImporter
                         $this->importBatchRepository->create([
                             'job_track_id' => $this->import->id,
                             'data'         => $batchRows,
+                            'summary'      => ['source_lines' => $sourceLines],
                         ]);
 
                         $batchRows = [];
+                        $sourceLines = [];
                     }
                 }
 
@@ -957,9 +1041,11 @@ class Importer extends AbstractImporter
                 $this->importBatchRepository->create([
                     'job_track_id' => $this->import->id,
                     'data'         => $batchRows,
+                    'summary'      => ['source_lines' => $sourceLines],
                 ]);
 
                 $batchRows = [];
+                $sourceLines = [];
             }
         }
     }
@@ -1768,7 +1854,7 @@ class Importer extends AbstractImporter
      */
     protected function getMeasurementValueValidationRules(array $validations): array
     {
-        $rules = array_values(array_filter($validations, fn ($rule) => $rule !== 'required'));
+        $rules = array_values(array_filter($validations, fn ($rule): bool => $rule !== 'required'));
 
         if (! in_array('nullable', $rules, true)) {
             array_unshift($rules, 'nullable');
@@ -1839,6 +1925,7 @@ class Importer extends AbstractImporter
             'state' => Import::STATE_PROCESSED,
 
             'summary' => [
+                ...($batch->summary ?? []),
                 'created' => $this->getCreatedItemsCount(),
                 'updated' => $this->getUpdatedItemsCount(),
                 'deleted' => $this->getDeletedItemsCount(),
@@ -1876,7 +1963,11 @@ class Importer extends AbstractImporter
 
         $this->deletedItemsCount = count($idsToDelete);
 
+        $idsToUnindex = config('elasticsearch.enabled') ? $this->withVariantIds($idsToDelete) : [];
+
         $this->productRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+
+        $this->removeFromIndex($idsToUnindex);
 
         /**
          * Remove product images from the storage
@@ -1892,6 +1983,87 @@ class Importer extends AbstractImporter
         }
 
         return true;
+    }
+
+    /**
+     * Add the ids of every variant below the given products, which the parent_id cascade deletes with them.
+     *
+     * @param  array<int, int>  $productIds
+     * @return array<int, int>
+     */
+    protected function withVariantIds(array $productIds): array
+    {
+        $allIds = $productIds;
+
+        $parentIds = $productIds;
+
+        while ($parentIds !== []) {
+            $childIds = [];
+
+            foreach (array_chunk($parentIds, 1000) as $parentIdChunk) {
+                $childIds = [...$childIds, ...DB::table('products')->whereIn('parent_id', $parentIdChunk)->pluck('id')->map(fn (int|string $id): int => (int) $id)->all()];
+            }
+
+            $parentIds = array_values(array_diff($childIds, $allIds));
+
+            $allIds = [...$allIds, ...$parentIds];
+        }
+
+        return $allIds;
+    }
+
+    /**
+     * Remove the given products from the elasticsearch products index.
+     *
+     * The bulk query delete fires no model events, so the index observer never sees these rows go.
+     *
+     * @param  array<int, int>  $productIds
+     */
+    protected function removeFromIndex(array $productIds): void
+    {
+        if ($productIds === [] || ! config('elasticsearch.enabled')) {
+            return;
+        }
+
+        $productIndex = strtolower(config('elasticsearch.prefix').'_products');
+
+        $sentCount = 0;
+
+        try {
+            foreach (array_chunk($productIds, static::INDEX_DELETE_CHUNK_SIZE) as $productIdChunk) {
+                $body = array_map(fn (int $productId): array => ['delete' => ['_index' => $productIndex, '_id' => $productId]], $productIdChunk);
+
+                $response = ElasticSearch::bulk(['body' => $body]);
+
+                $sentCount += count($productIdChunk);
+
+                if (empty($response['errors'])) {
+                    continue;
+                }
+
+                $failedCount = 0;
+
+                foreach ($response['items'] ?? [] as $result) {
+                    if (isset($result['delete']['error'])) {
+                        $failedCount++;
+
+                        Log::channel('elasticsearch')->error('Error while deleting product id: '.$result['delete']['_id'].' from '.$productIndex.' index: ', [
+                            'error' => $result['delete']['error'],
+                        ]);
+                    }
+                }
+
+                if ($failedCount > 0) {
+                    $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => $failedCount]));
+                }
+            }
+        } catch (ElasticsearchException|TransportException $e) {
+            Log::channel('elasticsearch')->error('Exception while deleting imported products from '.$productIndex.' index: ', [
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => count($productIds) - $sentCount]));
+        }
     }
 
     /**
@@ -1933,7 +2105,8 @@ class Importer extends AbstractImporter
 
             $products = [];
 
-            foreach ($batch->data as $rowData) {
+            foreach (resolve(AssociationTargets::class)->rows($batch->data) as [$rowData, $known]) {
+                $this->associationWindow = $known;
                 $isExisting = $this->isSKUExist($rowData['sku']);
 
                 /**
@@ -1947,8 +2120,14 @@ class Importer extends AbstractImporter
                 $this->prepareConfigurableAttributes($rowData, $products, $isExisting);
             }
 
+            $this->associationWindow = [];
             $this->saveProducts($products);
+            if ($this->skippedParents !== []) {
+                $batch->summary = [...($batch->summary ?? []), 'skipped_parents' => $this->skippedParents];
+            }
         } finally {
+            $this->skippedParents = [];
+            $this->associationWindow = [];
             if ($useBulkMode) {
                 $this->toggleMysqlBulkMode(true);
             }
@@ -2442,6 +2621,7 @@ class Importer extends AbstractImporter
              * the same way the validator skips a row naming an unknown parent.
              */
             if (! $parentId) {
+                $this->skippedParents[$sku] = true;
                 unset($insertProducts[$sku]);
 
                 if (isset($this->errorHelper)) {
@@ -2882,30 +3062,13 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            $associations = explode(',', $rowData[$section]);
-
-            $filteredAssociation = [];
-
-            foreach ($associations as $value) {
-                $value = is_string($value) ? trim($value) : $value;
-                if ($value === '') {
-                    continue;
+            $associationProducts = [];
+            foreach (AssociationTargets::skus((string) $rowData[$section], (string) $rowData['sku']) as $sku) {
+                if (! isset($this->associationWindow[$sku]) && ! $this->skuStorage->has($sku)) {
+                    continue 2;
                 }
-                if ($value === '0') {
-                    continue;
-                }
-                if ($value == $rowData['sku']) {
-                    continue;
-                }
-
-                $filteredAssociation[] = $value;
+                $associationProducts[] = $sku;
             }
-
-            /**
-             * Use SKUStorage for O(1) lookups instead of per-row DB query
-             */
-            $associationProducts = array_filter($filteredAssociation, $this->skuStorage->has(...));
-
             if ($associationProducts === []) {
                 continue;
             }
@@ -3050,6 +3213,116 @@ class Importer extends AbstractImporter
         $optionLabels = array_unique(Arr::flatten($variants));
 
         return $this->attributeOptionRepository->findWhereIn('code', $optionLabels);
+    }
+
+    /**
+     * Schedule link resolution after every product batch has finished.
+     */
+    protected function shouldLinkBatch(JobTrackBatchContract $batch): bool
+    {
+        return parent::shouldLinkBatch($batch) || ($this->import->action !== Import::ACTION_DELETE
+            && array_any($batch->data, fn (array $row): bool => array_any(AbstractType::ASSOCIATION_SECTIONS, fn (string $section): bool => filled($row[$section] ?? null))));
+    }
+
+    /**
+     * Resolve forward references and report missing targets without partially replacing a link set.
+     */
+    public function linkBatch(JobTrackBatchContract $batch): void
+    {
+        $errors = [];
+        $issues = [];
+        $summary = $batch->summary ?? [];
+
+        foreach (resolve(AssociationTargets::class)->rows($batch->data) as $offset => [$row, $known]) {
+            $sections = [];
+            $incomplete = [];
+            $line = $summary['source_lines'][$offset] ?? null;
+            foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
+                $targets = [];
+                foreach (AssociationTargets::skus((string) ($row[$section] ?? ''), (string) $row['sku']) as $sku) {
+                    if (isset($known[$sku])) {
+                        $targets[$sku] = true;
+                    } else {
+                        $incomplete[$section] ??= $sku;
+                    }
+                }
+                if ($targets !== []) {
+                    $sections[$section] = array_map(strval(...), array_keys($targets));
+                }
+            }
+
+            if ($sections === [] && $incomplete === []) {
+                continue;
+            }
+
+            $parentMissing = isset($summary['skipped_parents'][$row['sku']]);
+            if ($parentMissing || ! $this->writeAssociationSections((string) $row['sku'], $sections, $incomplete)) {
+                $errors[] = $parentMissing ? $row['sku'].': '.trans('data_transfer::app.importers.products.validation.errors.parent-not-exist')
+                    : sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.sku-not-found'), $row['sku']);
+                $issues[] = ['line' => $line, 'source_missing' => true, 'parent_missing' => $parentMissing, 'sku' => $row['sku']];
+
+                continue;
+            }
+
+            foreach ($incomplete as $section => $missing) {
+                $errors[] = $row['sku'].': '.sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.related-sku-not-found'), $missing);
+                $issues[] = ['line' => $line, 'section' => $section, 'missing' => $missing];
+            }
+        }
+
+        if ($issues !== [] || ! empty($summary['link_issues'])) {
+            $this->recordLinkIssues($batch, $issues, $errors);
+        }
+    }
+
+    /**
+     * Replace the diagnostics for this batch without double counting retries or clearing other batches' errors.
+     */
+    protected function recordLinkIssues(JobTrackBatchContract $batch, array $issues, array $errors): void
+    {
+        DB::transaction(function () use ($batch, $issues, $errors): void {
+            $track = $batch->jobTrack()->lockForUpdate()->firstOrFail();
+            $locked = $batch->newQuery()->whereKey($batch->id)->lockForUpdate()->firstOrFail();
+            $summary = $locked->summary ?? [];
+            $prefix = '[#'.$batch->id.'] ';
+            $messages = array_values(array_filter($track->errors ?? [], fn (string $error): bool => ! str_starts_with($error, $prefix)));
+            $count = $track->errors_count - count($summary['link_issues'] ?? []) + count($issues);
+            $track->update(['errors_count' => $count, 'errors' => [
+                ...$messages, ...array_map(fn (string $message): string => $prefix.$message, array_unique($errors)),
+            ]]);
+            $locked->update(['summary' => [...$summary, 'link_issues' => $issues]]);
+        });
+    }
+
+    /**
+     * Update the product JSON and its mirrored links together without overwriting unrelated values.
+     *
+     * @param  array<string, list<string>>  $sections
+     * @param  array<string, string>  $incomplete
+     */
+    protected function writeAssociationSections(string $sku, array $sections, array $incomplete = []): bool
+    {
+        return DB::transaction(function () use ($sku, $sections, $incomplete): bool {
+            $product = $this->productRepository->getModel()->newQuery()->where('sku', $sku)->lockForUpdate()->first();
+            if ($product === null) {
+                return false;
+            }
+            $values = $product->values ?? [];
+            $links = resolve(ProductAssociationRepository::class);
+            foreach ($sections as $section => $targets) {
+                if (isset($incomplete[$section]) && ! empty($values[AbstractType::ASSOCIATION_VALUES_KEY][$section])) {
+                    continue;
+                }
+
+                $values[AbstractType::ASSOCIATION_VALUES_KEY][$section] = $targets;
+                $links->syncFromSkuList($product->id, $section, $targets);
+            }
+            if ($product->values !== $values) {
+                $product->newQuery()->whereKey($product->id)->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
+            }
+
+            return true;
+        });
     }
 
     /**
@@ -3537,17 +3810,14 @@ class Importer extends AbstractImporter
             ->select('id', 'sku', 'type', 'parent_id', 'attribute_family_id', 'values', 'status', 'created_at', 'updated_at')
             ->get();
 
+        $renderedValues = resolve(ProductValuesRenderer::class)->renderRows($products);
+
         $productsToUpdate = [];
 
         foreach ($products as $productDB) {
             $productDB = (array) $productDB;
 
-            /**
-             * Use raw string json_decode only once, and use substr for date
-             * year extraction where applicable — avoid DateTime object creation.
-             */
-            $productDB['values'] = is_string($productDB['values']) ? json_decode($productDB['values'], true) : $productDB['values'];
-            $productDB['values'] = $productIndexingNormalizer->normalize($productDB['values']);
+            $productDB['values'] = $productIndexingNormalizer->normalize($renderedValues[$productDB['id']]);
 
             /**
              * Use substr for ISO date format instead of Carbon::parse()

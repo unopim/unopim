@@ -44,8 +44,8 @@
             @lang('admin::app.configuration.platform.setup.no-platform-hint')
         </p>
     @else
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <x-admin::form.control-group.help>
             @lang('admin::app.configuration.platform.fields.use-default-hint')
-        </p>
+        </x-admin::form.control-group.help>
     @endif
 </x-admin::form.control-group>
