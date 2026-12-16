@@ -104,6 +104,25 @@ test.describe('UnoPim Integration API Keys', () => {
     await deleteIntegration(adminPage, name);
   });
 
+  test('Integration edit page aligns header back and save actions with the update form', async ({ adminPage }) => {
+    const name = `Integration ${generateUid()}`;
+
+    await createIntegration(adminPage, name);
+
+    const form = adminPage.locator('#integration-edit-form');
+    await expect(form).toBeVisible();
+
+    const backButton = adminPage.getByRole('link', { name: 'Back', exact: true });
+    const saveButton = adminPage.getByRole('button', { name: 'Save', exact: true });
+
+    await expect(backButton).toBeVisible();
+    await expect(backButton).toHaveAttribute('href', /\/admin\/configuration\/integrations$/);
+    await expect(saveButton).toBeVisible();
+    await expect(saveButton).toHaveAttribute('form', 'integration-edit-form');
+
+    await deleteIntegration(adminPage, name);
+  });
+
   test('Delete action shows confirmation dialog', async ({ adminPage }) => {
     const name = `Integration ${generateUid()}`;
 
