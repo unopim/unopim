@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Cache;
+use Mockery\MockInterface;
 use Webkul\Admin\Helpers\PromoBanner;
 use Webkul\Admin\Helpers\VersionCheck;
 use Webkul\User\Repositories\AdminPromoDismissalRepository;
@@ -21,6 +22,21 @@ it('reports up to date when cached latest equals current', function () {
 
     expect(app(VersionCheck::class)->isOutdated())->toBeFalse();
 });
+
+it('compares branch builds and released versions', function (string $current, string $latest, bool $outdated): void {
+    $this->partialMock(VersionCheck::class, function (MockInterface $mock) use ($current): void {
+        $mock->shouldReceive('currentVersion')->andReturn($current);
+    });
+
+    seedLatestVersion($latest);
+
+    expect(app(VersionCheck::class)->isOutdated())->toBe($outdated);
+})->with([
+    'same major'    => ['3.x', '3.9.9', false],
+    'new major'     => ['3.x', '4.0.0', true],
+    'patch upgrade' => ['3.1.3', '3.1.4', true],
+    'same patch'    => ['3.1.4', '3.1.4', false],
+]);
 
 it('includes upgrade banner when outdated', function () {
     $this->loginAsAdmin();
