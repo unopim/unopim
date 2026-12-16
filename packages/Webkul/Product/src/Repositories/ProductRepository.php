@@ -355,20 +355,6 @@ class ProductRepository extends Repository
     }
 
     /**
-     * SKUs starting with the prefix, case-insensitively, in id order.
-     *
-     * @return Collection<int, string>
-     */
-    public function skusStartingWith(string $prefix, int $limit): Collection
-    {
-        return $this->getModel()->newQuery()
-            ->whereLike('sku', addcslashes($prefix, '%_\\').'%')
-            ->orderBy('id')
-            ->limit($limit)
-            ->pluck('sku');
-    }
-
-    /**
      * One page of a product's direct variants in id order, narrowed to the
      * given `values->common` option codes and a case-insensitive SKU fragment,
      * leaving out the excluded ids.
@@ -407,6 +393,20 @@ class ProductRepository extends Repository
         }
 
         return $query->orderBy('id')->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
+     * SKUs starting with the prefix, case-insensitively, in id order.
+     *
+     * @return Collection<int, string>
+     */
+    public function skusStartingWith(string $prefix, int $limit): Collection
+    {
+        return $this->getModel()->newQuery()
+            ->whereLike('sku', addcslashes($prefix, '%_\\').'%')
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('sku');
     }
 
     /**
