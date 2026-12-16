@@ -90,7 +90,7 @@ it('keeps a zero value for text attributes', function (string $validation, mixed
     'text'   => ['', '0'],
 ]);
 
-it('shows a numeric zero in the product grid with database and Elasticsearch query results', function (bool $elasticsearchEnabled) {
+it('shows a numeric zero in the product grid with database results or a mocked Elasticsearch response', function (bool $elasticsearchEnabled) {
     config(['elasticsearch.enabled' => false]);
 
     $attribute = Attribute::factory()->create(['type' => 'text', 'validation' => 'number']);
@@ -137,8 +137,8 @@ it('shows a numeric zero in the product grid with database and Elasticsearch que
     expect($record)->not->toBeNull()
         ->and((string) ($record[$attribute->code] ?? null))->toBe('0');
 })->with([
-    'database query path'       => [false],
-    'Elasticsearch result path' => [true],
+    'database query path'           => [false],
+    'mocked Elasticsearch response' => [true],
 ]);
 
 it('keeps a zero price and clears a blank currency over the stored price', function () {

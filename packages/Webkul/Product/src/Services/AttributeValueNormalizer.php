@@ -54,7 +54,9 @@ class AttributeValueNormalizer implements NormalizerContract
                 continue;
             }
 
-            $processedData[$attributeCode] = $value ? $this->getProcessedData($attribute, $value, $options) : $value;
+            $processedData[$attributeCode] = is_filled_value($value)
+                ? $this->getProcessedData($attribute, $value, $options)
+                : $value;
         }
 
         return $processedData;
