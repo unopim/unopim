@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustHosts(at: fn (): array => $toList(config('app.trusted_hosts')));
 
         $middleware->encryptCookies(except: ['sidebar_collapsed', 'dark_mode']);
-        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation']);
+        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation', 'admin.password']);
         $middleware->append([
             SecureHeaders::class,
             NoCacheMiddleware::class,
