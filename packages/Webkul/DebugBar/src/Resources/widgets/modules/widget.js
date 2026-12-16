@@ -1,6 +1,14 @@
 (function () {
     const csscls = PhpDebugBar.utils.makecsscls('phpdebugbar-widgets-');
 
+    function appendMeta(item, key, title, value) {
+        const meta = document.createElement('span');
+        meta.title = title;
+        meta.classList.add(csscls(key));
+        meta.textContent = value;
+        item.append(meta);
+    }
+
     /**
      * Widget for the displaying all modules
      *
@@ -13,23 +21,24 @@
         }
 
         render() {
+            let labels;
+
             this.list = new PhpDebugBar.Widgets.ListWidget({ itemRenderer(li, module) {
                 const name = document.createElement('strong');
                 name.classList.add(csscls('name'));
                 name.textContent = module.name;
                 li.append(name);
 
-                for (const [key, title] of [['queries', 'Queries'], ['views', 'Views'], ['models', 'Models']]) {
-                    const count = document.createElement('span');
-                    count.setAttribute('title', title);
-                    count.classList.add(csscls(key));
-                    count.textContent = module[key].length;
-                    li.append(count);
+                for (const key of ['queries', 'views', 'models']) {
+                    appendMeta(li, key, labels[key], module[key].length);
                 }
 
                 const table = document.createElement('table');
                 table.classList.add(csscls('params'));
-                table.innerHTML = '<thead><tr><th colspan="2">Details</th></tr></thead>';
+                const heading = document.createElement('th');
+                heading.colSpan = 2;
+                heading.textContent = labels.details;
+                table.createTHead().insertRow().append(heading);
                 const tbody = document.createElement('tbody');
                 table.append(tbody);
 
@@ -54,27 +63,22 @@
                     tbody.append(row);
                 };
 
-                addRow('Models', module.models, (item, model) => {
+                addRow(labels.models, module.models, (item, model) => {
                     item.textContent = model;
                 });
 
-                addRow('Views', module.views, (item, view) => {
+                addRow(labels.views, module.views, (item, view) => {
                     item.textContent = view;
                 });
 
-                addRow('Queries', module.queries, (item, query) => {
+                addRow(labels.queries, module.queries, (item, query) => {
                     const sql = document.createElement('code');
                     sql.classList.add(csscls('sql'));
                     sql.innerHTML = PhpDebugBar.Widgets.highlight(query.sql, 'sql');
                     item.append(sql);
 
-                    for (const [key, title, value] of [['database', 'Connection', query.connection], ['duration', 'Duration', query.duration_str]]) {
-                        const meta = document.createElement('span');
-                        meta.setAttribute('title', title);
-                        meta.classList.add(csscls(key));
-                        meta.textContent = value;
-                        item.append(meta);
-                    }
+                    appendMeta(item, 'database', labels.connection, query.connection);
+                    appendMeta(item, 'duration', labels.duration, query.duration_str);
                 });
 
                 table.hidden = true;
@@ -92,7 +96,8 @@
             this.el.append(this.list.el);
 
             this.bindAttr('data', function (data) {
-                this.list.set('data', data.modules);
+                labels = data.labels;
+                this.list.set('data', data.modules ?? []);
             });
         }
     }

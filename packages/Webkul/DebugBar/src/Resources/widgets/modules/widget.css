@@ -54,13 +54,10 @@ div.phpdebugbar-widgets-modules span.phpdebugbar-widgets-duration:before {
 }
 
 div.phpdebugbar-widgets-modules table.phpdebugbar-widgets-params {
-  width: 70%;
-  margin: 10px;
   cursor: auto;
 }
 
 div.phpdebugbar-widgets-modules table.phpdebugbar-widgets-params td.phpdebugbar-widgets-name {
   text-align: right;
-  vertical-align: top;
   white-space: nowrap;
 }

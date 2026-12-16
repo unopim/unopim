@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Binabalewala ang --with-reindex: :count na produkto ay lampas sa limitasyong :limit na produkto para sa agarang muling pagbuo.',
-            'deferred'  => 'Hindi na-reindex ang Elasticsearch. Sa :count na produkto, mas matagal ito kaysa sa mismong pag-upgrade, at aasa muna sa database ang paghahanap hanggang matapos. Patakbuhin ito kapag online na muli ang site:',
+            'too-large'       => 'Binabalewala ang --with-reindex: :count na produkto ay lampas sa limitasyong :limit na produkto para sa agarang muling pagbuo.',
+            'deferred'        => 'Hindi na-reindex ang Elasticsearch. Sa :count na produkto, mas matagal ito kaysa sa mismong pag-upgrade, at aasa muna sa database ang paghahanap hanggang matapos. Patakbuhin ito kapag online na muli ang site:',
+            'render-deferred' => 'Hindi nabuo ang mga template value para sa paghahanap sa database. Sa :count produkto na may template, mas matagal ito kaysa sa mismong upgrade, at tumutugma ang paghahanap sa template text hanggang matapos ito. Patakbuhin ito kapag online na muli ang site:',
+            'render-failed'   => 'Nabigo ang pagbuo ng mga template value para sa paghahanap sa database: :error. Tumutugma ang paghahanap sa template text hanggang patakbuhin mo ang:',
         ],
     ],
 
@@ -258,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Pagsama-samahin, ayusin, at muling gamitin ang iyong mga larawan ng produkto at media asset.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'I-sync ang mga produkto, kategorya, at imbentaryo sa pagitan ng UnoPim at Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Itulak ang iyong pinayamang katalogo mula sa UnoPim patungo sa iyong Bagisto storefront.',
                     ],
                 ],
                 'title-step' => 'Mga Add-on',

@@ -75,6 +75,22 @@ it('keeps only image capable models for an image capable provider', function () 
         ->toBe(['dall-e-3', 'gpt-image-1']);
 });
 
+it('keeps the image models the recommender knows for every image capable provider', function (AiProvider $provider, array $models, array $expected): void {
+    $platform = MagicAIPlatform::factory()->provider($provider)->create();
+
+    expect(AIModel::filterImageModels($models, $platform->id))->toBe($expected);
+})->with([
+    'gemini nano banana' => [AiProvider::Gemini, ['gemini-2.5-flash', 'nano-banana-pro-preview', 'gemini-2.5-flash-image', 'imagen-4.0-generate-001'], ['nano-banana-pro-preview', 'gemini-2.5-flash-image', 'imagen-4.0-generate-001']],
+    'xai image model'    => [AiProvider::XAI, ['grok-4', 'grok-2-image-1212'], ['grok-2-image-1212']],
+]);
+
+it('leaves video models out of the image models', function (): void {
+    $platform = MagicAIPlatform::factory()->provider(AiProvider::Gemini)->create();
+
+    expect(AIModel::filterImageModels(['veo-3.0-generate-001', 'imagen-4.0-generate-001'], $platform->id))
+        ->toBe(['imagen-4.0-generate-001']);
+});
+
 it('offers no image models at all for a provider without an image endpoint', function () {
     $platform = MagicAIPlatform::factory()->provider(AiProvider::Anthropic)->create();
 
