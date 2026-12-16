@@ -152,7 +152,7 @@ function createTempImportFile($testCase, array $rows): string
     $handle = fopen($csvPath, 'w');
 
     foreach ($rows as $row) {
-        fputcsv($handle, $row);
+        fputcsv($handle, $row, escape: '\\');
     }
 
     fclose($handle);

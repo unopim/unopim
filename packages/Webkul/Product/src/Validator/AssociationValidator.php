@@ -94,7 +94,7 @@ class AssociationValidator
 
         if (! empty($unknownFields)) {
             $validator = Validator::make([], []);
-            $validator->after(function ($validator) use ($unknownFields) {
+            $validator->after(function ($validator) use ($unknownFields): void {
                 $validator->errors()->add('additional_data', trans('admin::app.catalog.association_types.unknown-fields', ['fields' => implode(', ', $unknownFields)]));
             });
 

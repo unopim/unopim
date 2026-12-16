@@ -31,7 +31,7 @@ use function Laravel\Prompts\text;
         { --skip-admin-creation : Skip admin creation. }
         { --with-demo-data : Seed sample products and demo data. }
         { --modules= : Comma-separated platform modules to enable, e.g. pim. }
-        { --with-packages= : Comma-separated optional packages to install (dam, shopify, bagisto). }
+        { --with-packages= : Comma-separated optional packages to install (dam). }
         { --force : Drop the existing tables without asking, also when the table prefix is empty. }')]
 class Installer extends Command
 {
@@ -193,6 +193,9 @@ class Installer extends Command
 
             $this->warn('Step: Indexing products to Elasticsearch...');
             $this->call('unopim:product:index');
+        } else {
+            $this->warn('Step: Rendering product template values...');
+            $this->call('unopim:product:render-templates');
         }
 
         $this->warn('Step: Clearing cached bootstrap files...');

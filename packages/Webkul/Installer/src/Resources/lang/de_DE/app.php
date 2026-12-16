@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex wird ignoriert: :count Produkt(e) überschreiten das Limit von :limit Produkten für eine sofortige Neuindexierung.',
-            'deferred'  => 'Elasticsearch wurde nicht neu indexiert. Bei :count Produkt(en) dauert das länger als das Upgrade selbst, und die Suche greift bis zum Abschluss auf die Datenbank zurück. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'too-large'       => '--with-reindex wird ignoriert: :count Produkt(e) überschreiten das Limit von :limit Produkten für eine sofortige Neuindexierung.',
+            'deferred'        => 'Elasticsearch wurde nicht neu indexiert. Bei :count Produkt(en) dauert das länger als das Upgrade selbst, und die Suche greift bis zum Abschluss auf die Datenbank zurück. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'render-deferred' => 'Vorlagenwerte wurden für die Datenbanksuche nicht generiert. Bei :count Produkt(en) mit Vorlagen dauert das länger als das Upgrade selbst, und die Suche findet bis zum Abschluss den Vorlagentext. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'render-failed'   => 'Das Generieren der Vorlagenwerte für die Datenbanksuche ist fehlgeschlagen: :error. Die Suche findet den Vorlagentext, bis Sie Folgendes ausführen:',
         ],
     ],
 
@@ -258,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Zentralisieren, organisieren und nutzen Sie Ihre Produktbilder und Medien-Assets wieder.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-Connector',
-                        'description'  => 'Synchronisieren Sie Produkte, Kategorien und Bestände zwischen UnoPim und Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-Connector',
-                        'description'  => 'Übertragen Sie Ihren angereicherten Katalog von UnoPim in Ihren Bagisto-Shop.',
                     ],
                 ],
                 'title-step' => 'Add-ons',

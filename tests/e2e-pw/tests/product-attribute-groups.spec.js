@@ -5,8 +5,11 @@ const LARGE_FAMILY_PRODUCT = 499;
 // Carries required attributes in groups past the first one.
 const REQUIRED_GAP_PRODUCT = 487;
 
+// Wide screens scroll the form in its own pane; narrower ones scroll the page.
 const scrollToBottom = (page) => page.evaluate(() => {
-    const el = document.querySelector('#main-content');
+    const pane = document.querySelector('[data-product-form-pane]');
+
+    const el = pane && pane.scrollHeight > pane.clientHeight ? pane : document.querySelector('#main-content');
 
     if (el) {
         el.scrollTop = el.scrollHeight;

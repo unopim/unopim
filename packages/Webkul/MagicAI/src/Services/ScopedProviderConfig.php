@@ -24,6 +24,14 @@ use Webkul\MagicAI\Enums\AiProvider;
 class ScopedProviderConfig
 {
     /**
+     * Provider config as it was before the outermost scope of each config key, so a
+     * nested scope without its own url falls back to it instead of the outer platform's host.
+     *
+     * @var array<string, mixed>
+     */
+    protected static array $unscoped = [];
+
+    /**
      * Run the callback with the given provider config overrides applied,
      * restoring the original provider config afterwards. Every provider call
      * made inside it refuses redirects, and a platform base URL is pinned to
@@ -51,6 +59,14 @@ class ScopedProviderConfig
         $prefix = "ai.providers.{$configKey}";
         $original = config($prefix);
 
+        $outermost = ! array_key_exists($configKey, static::$unscoped);
+
+        if ($outermost) {
+            static::$unscoped[$configKey] = $original;
+        } elseif (! array_key_exists('url', $overrides)) {
+            $overrides['url'] = static::$unscoped[$configKey]['url'] ?? null;
+        }
+
         foreach ($overrides as $key => $value) {
             config(["{$prefix}.{$key}" => $value]);
         }
@@ -65,6 +81,10 @@ class ScopedProviderConfig
             Ai::forgetInstance($configKey);
 
             $guard->restore($previousGuard);
+
+            if ($outermost) {
+                unset(static::$unscoped[$configKey]);
+            }
         }
     }
 }

@@ -4,9 +4,8 @@
 # The current release line `3.x` only accepts patch bumps: a minor release can
 # change framework internals the codebase extends (Laravel 13.32 changed the
 # queue worker's protected timeout handler), so minor and major bumps target
-# `master`, the next-major integration branch. The maintained `3.1` line gets
-# patch bumps for Composer, Docker and Actions only. Dependabot reads this file
-# from the default branch only, so every branch it serves is listed here.
+# `master`, the next-major integration branch. Dependabot reads this file from
+# the default branch only.
 
 version: 2
 updates:
@@ -237,7 +236,6 @@ updates:
         update-types:
           - "version-update:semver-patch"
 
-  # composer — maintained 3.1 line: patch only
   - package-ecosystem: "composer"
     directory: "/"
     target-branch: "3.1"
@@ -272,7 +270,6 @@ updates:
       dev-dependencies:
         dependency-type: "development"
 
-  # docker — maintained 3.1 line: patch only
   - package-ecosystem: "docker"
     directory: "/dockerfiles"
     target-branch: "3.1"
@@ -296,7 +293,6 @@ updates:
       prefix: "chore(docker-3.1)"
       include: "scope"
 
-  # github-actions — maintained 3.1 line: patch only
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "3.1"

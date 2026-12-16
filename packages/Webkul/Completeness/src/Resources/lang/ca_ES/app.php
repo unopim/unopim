@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Colors de la puntuació de completesa',
+            'title'           => 'Completesa',
             'info'            => 'Defineix les puntuacions a partir de les quals els indicadors de completesa es mostren en verd o en vermell.',
             'green-from'      => 'Verd a partir de (%)',
             'green-from-info' => 'Les puntuacions iguals o superiors a aquest valor es mostren en verd.',
