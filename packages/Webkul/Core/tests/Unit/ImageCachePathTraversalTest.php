@@ -81,3 +81,11 @@ it('refuses a symlink inside a root that points outside it', function () {
 it('does not treat a dotted filename as traversal', function () {
     expect(resolveImagePath('catalog-item.png'))->toContain('catalog-item.png');
 });
+
+it('refuses to resolve a dotfile from a media root', function (string $filename): void {
+    expect(resolveImagePath($filename))->toBe('');
+})->with([
+    '.user.ini',
+    '.htaccess',
+    'nested/.user.ini',
+]);

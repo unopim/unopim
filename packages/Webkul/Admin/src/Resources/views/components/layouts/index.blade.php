@@ -52,6 +52,8 @@
     <body class="h-screen overflow-hidden bg-unopim-primary-soft bg-primary-50 bg-opacity-30 dark:bg-cherry-800 font-inter" style="font-family: inter;">
         {!! view_render_event('unopim.admin.layout.body.before') !!}
 
+        <x-admin::layouts.skip-link />
+
         <div id="app" class="flex flex-col h-screen">
             <x-admin::flash-group />
 
@@ -69,7 +71,7 @@
             >
                 <x-admin::layouts.sidebar />
 
-                <main id="main-content" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-3 pb-6 bg-transparent dark:bg-cherry-800 transition-all duration-300">
+                <main id="main-content" tabindex="-1" class="outline-none flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-3 pb-6 bg-transparent dark:bg-cherry-800 transition-all duration-300">
                     @if (! request()->routeIs('admin.configuration.index'))
                         <x-admin::layouts.tabs />
                     @endif

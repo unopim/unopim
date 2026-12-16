@@ -416,7 +416,7 @@ class ConfigurableProductController extends ProductController
             [
                 'variants'              => ['array'],
                 'variants.*'            => ['required', 'array'],
-                'variants.*.sku'        => ['required', 'string', new Sku, 'distinct', 'unique:products,sku', Rule::notIn([$parentSku])],
+                'variants.*.sku'        => ['bail', 'required', 'string', new Sku, 'distinct', 'unique:products,sku', Rule::notIn([$parentSku])],
                 'variants.*.attributes' => ['required', 'array'],
             ]
         );
