@@ -3,6 +3,7 @@
 namespace Webkul\DataTransfer\Services;
 
 use Illuminate\Support\Facades\Log;
+use Monolog\Formatter\LineFormatter;
 use Psr\Log\LoggerInterface;
 
 class JobLogger
@@ -15,9 +16,13 @@ class JobLogger
         $path = storage_path("logs/{$folderName}/{$jobId}/{$fileName}.log");
 
         return Log::build([
-            'driver' => 'single',
-            'path'   => $path,
-            'level'  => $level,
+            'driver'         => 'single',
+            'path'           => $path,
+            'level'          => $level,
+            'formatter'      => LineFormatter::class,
+            'formatter_with' => [
+                'allowInlineLineBreaks' => false,
+            ],
         ]);
     }
 

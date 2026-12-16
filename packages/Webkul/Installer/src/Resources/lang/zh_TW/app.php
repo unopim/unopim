@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '已忽略 --with-reindex：:count 項商品超過即時重建的 :limit 項商品上限。',
-            'deferred'  => '未重建 Elasticsearch 索引。在 :count 項商品的規模下，此作業耗時長於升級本身，完成前搜尋會改用資料庫。網站恢復後請執行：',
+            'too-large'       => '已忽略 --with-reindex：:count 項商品超過即時重建的 :limit 項商品上限。',
+            'deferred'        => '未重建 Elasticsearch 索引。在 :count 項商品的規模下，此作業耗時長於升級本身，完成前搜尋會改用資料庫。網站恢復後請執行：',
+            'render-deferred' => '未為資料庫搜尋產生範本值。在 :count 項含範本的商品的規模下，此作業耗時長於升級本身，完成前搜尋會比對範本文字。網站恢復後請執行：',
+            'render-failed'   => '為資料庫搜尋產生範本值失敗：:error。在您執行以下指令之前，搜尋會比對範本文字：',
         ],
     ],
 
