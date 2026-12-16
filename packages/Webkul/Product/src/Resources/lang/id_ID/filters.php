@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Filter atribut produk tidak valid.',
     'unsupported'       => ':attribute (:operator) — Operator tidak didukung',
     'missing'           => ':attribute — Nilai belum diisi',
     'array'             => ':attribute (:operator) — Diperlukan larik',

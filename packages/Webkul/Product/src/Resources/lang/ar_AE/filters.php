@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'عامل تصفية سمة المنتج غير صالح.',
     'unsupported'       => ':attribute (:operator) — عامل غير مدعوم',
     'missing'           => ':attribute — القيمة مفقودة',
     'array'             => ':attribute (:operator) — يجب إدخال مصفوفة',

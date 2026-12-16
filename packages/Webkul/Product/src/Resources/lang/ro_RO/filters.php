@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Filtrul pentru atributul produsului nu este valid.',
     'unsupported'       => ':attribute (:operator) — Operator neacceptat',
     'missing'           => ':attribute — Lipsește valoarea',
     'array'             => ':attribute (:operator) — Este necesar un tablou',

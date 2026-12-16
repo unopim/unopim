@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => '商品属性フィルターが無効です。',
     'unsupported'       => ':attribute (:operator) — 未対応の演算子です',
     'missing'           => ':attribute — 値がありません',
     'array'             => ':attribute (:operator) — 配列が必要です',

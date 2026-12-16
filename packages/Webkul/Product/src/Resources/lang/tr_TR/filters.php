@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Ürün özelliği filtresi geçersiz.',
     'unsupported'       => ':attribute (:operator) — Desteklenmeyen işleç',
     'missing'           => ':attribute — Değer eksik',
     'array'             => ':attribute (:operator) — Dizi gerekli',

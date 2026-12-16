@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Bộ lọc thuộc tính sản phẩm không hợp lệ.',
     'unsupported'       => ':attribute (:operator) — Toán tử không được hỗ trợ',
     'missing'           => ':attribute — Thiếu giá trị',
     'array'             => ':attribute (:operator) — Cần một mảng',

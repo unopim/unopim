@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'El filtre d’atribut del producte no és vàlid.',
     'unsupported'       => ':attribute (:operator) — Operador no admès',
     'missing'           => ':attribute — Falta el valor',
     'array'             => ':attribute (:operator) — Cal una matriu',

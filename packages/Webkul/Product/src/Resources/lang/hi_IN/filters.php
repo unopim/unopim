@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'उत्पाद की विशेषता का फ़िल्टर अमान्य है।',
     'unsupported'       => ':attribute (:operator) — असमर्थित ऑपरेटर',
     'missing'           => ':attribute — मान नहीं दिया गया',
     'array'             => ':attribute (:operator) — ऐरे आवश्यक है',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Virheellinen tuotemääritteen suodatin.',
     'unsupported'       => ':attribute (:operator) — Operaattoria ei tueta',
     'missing'           => ':attribute — Arvo puuttuu',
     'array'             => ':attribute (:operator) — Anna taulukko',

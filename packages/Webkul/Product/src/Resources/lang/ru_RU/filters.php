@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Некорректный фильтр по атрибуту товара.',
     'unsupported'       => ':attribute (:operator) — Оператор не поддерживается',
     'missing'           => ':attribute — Значение отсутствует',
     'array'             => ':attribute (:operator) — Требуется массив',

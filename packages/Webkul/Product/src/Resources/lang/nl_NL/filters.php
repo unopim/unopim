@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Ongeldig filter voor productkenmerken.',
     'unsupported'       => ':attribute (:operator) — Operator niet ondersteund',
     'missing'           => ':attribute — Waarde ontbreekt',
     'array'             => ':attribute (:operator) — Een array is vereist',

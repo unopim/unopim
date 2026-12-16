@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Бүтээгдэхүүний шинж чанарын шүүлтүүр буруу байна.',
     'unsupported'       => ':attribute (:operator) — Дэмжигдээгүй оператор',
     'missing'           => ':attribute — Утга дутуу байна',
     'array'             => ':attribute (:operator) — Массив шаардлагатай',

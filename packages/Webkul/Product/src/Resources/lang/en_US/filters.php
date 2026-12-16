@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Invalid product attribute filter.',
     'unsupported'       => 'Filter on property ":attribute" is not supported or does not support operator ":operator".',
     'missing'           => 'Value is missing for the property ":attribute".',
     'array'             => 'Filter ":attribute" with operator ":operator" expects a array value.',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Filtro per attributo del prodotto non valido.',
     'unsupported'       => ':attribute (:operator) — Operatore non supportato',
     'missing'           => ':attribute — Valore mancante',
     'array'             => ':attribute (:operator) — È richiesto un array',

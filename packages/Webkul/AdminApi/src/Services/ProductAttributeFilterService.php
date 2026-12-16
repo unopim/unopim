@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\Admin\Filters\ProductFilterOperators;
+use Webkul\AdminApi\Http\Middleware\ScopeMiddleware;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Repositories\ChannelRepository;
@@ -83,7 +84,15 @@ class ProductAttributeFilterService
             $attribute = $this->attributeService->findAttributeByCode($code);
 
             foreach ($criteria as $criterion) {
-                $resolved[] = $this->resolveCriterion($code, $attribute, $criterion);
+                try {
+                    $resolved[] = $this->resolveCriterion($code, $attribute, $criterion);
+                } catch (UnprocessableEntityHttpException $exception) {
+                    if (app(ScopeMiddleware::class)->hasPermission('api.catalog.attributes')) {
+                        throw $exception;
+                    }
+
+                    throw new UnprocessableEntityHttpException(trans('product::filters.invalid'));
+                }
             }
         }
 

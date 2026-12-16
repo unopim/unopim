@@ -607,3 +607,38 @@ it('compares measurement amounts in base units for scalar and range filters', fu
         ->and(($this->listSkus)([$attribute->code => [['operator' => 'BETWEEN', 'value' => [6, 8]]]]))
         ->toBe(['LENGTH-7']);
 });
+
+it('uses one validation message for product-only keys while allowing valid filters', function (string $route): void {
+    $headers = $this->getAuthenticationHeaders('custom', ['api.catalog.products']);
+    $localized = ($this->makeAttribute)('text', ['value_per_locale' => true]);
+    $scoped = ($this->makeAttribute)('text', ['value_per_channel' => true]);
+    $price = ($this->makeAttribute)('price');
+    $criterion = ['operator' => '=', 'value' => '5'];
+
+    foreach ([
+        ['no_such_attribute' => [$criterion]],
+        [$localized->code => [$criterion]],
+        [$localized->code => [$criterion + ['locale' => 'missing']]],
+        [$scoped->code => [$criterion + ['channel' => 'missing']]],
+        [$price->code => [$criterion + ['currency' => 'missing']]],
+        [$price->code => [['operator' => '=', 'currency' => $this->currency, 'value' => 'invalid']]],
+    ] as $filters) {
+        $this->withHeaders($headers)->getJson(route($route, ['filters' => json_encode($filters)]))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', trans('product::filters.invalid'));
+    }
+
+    $this->withHeaders($headers)->getJson(route($route, [
+        'filters' => json_encode([$localized->code => [$criterion + ['locale' => $this->locale]]]),
+    ]))->assertOk();
+})->with(['admin.api.products.index', 'admin.api.configurable_products.index', 'admin.api.configrable_products.index']);
+
+it('preserves detailed validation for keys allowed to list attributes', function (): void {
+    $headers = $this->getAuthenticationHeaders('custom', ['api.catalog.products', 'api.catalog.attributes']);
+    $attribute = ($this->makeAttribute)('text', ['value_per_locale' => true]);
+
+    $this->withHeaders($headers)->getJson(route('admin.api.products.index', [
+        'filters' => json_encode([$attribute->code => [['operator' => '=', 'value' => 'x']]]),
+    ]))->assertUnprocessable()
+        ->assertJsonPath('message', trans('product::filters.locale-required', ['attribute' => $attribute->code]));
+});

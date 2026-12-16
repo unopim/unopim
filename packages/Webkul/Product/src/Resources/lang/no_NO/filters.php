@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Ugyldig filter for produktattributter.',
     'unsupported'       => ':attribute (:operator) — Operatoren støttes ikke',
     'missing'           => ':attribute — Verdi mangler',
     'array'             => ':attribute (:operator) — En tabell kreves',

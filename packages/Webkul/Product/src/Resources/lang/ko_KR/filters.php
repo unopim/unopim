@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => '상품 속성 필터가 잘못되었습니다.',
     'unsupported'       => ':attribute (:operator) — 지원하지 않는 연산자입니다',
     'missing'           => ':attribute — 값이 누락되었습니다',
     'array'             => ':attribute (:operator) — 배열이 필요합니다',

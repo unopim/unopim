@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Neispravan filtar atributa proizvoda.',
     'unsupported'       => ':attribute (:operator) — Nepodržan operator',
     'missing'           => ':attribute — Nedostaje vrijednost',
     'array'             => ':attribute (:operator) — Potreban je niz',

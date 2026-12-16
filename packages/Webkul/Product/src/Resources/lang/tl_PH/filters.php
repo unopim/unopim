@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => 'Di-wasto ang filter ng katangian ng produkto.',
     'unsupported'       => ':attribute (:operator) — Hindi suportado ang operator',
     'missing'           => ':attribute — Walang halaga',
     'array'             => ':attribute (:operator) — Kailangan ng array',

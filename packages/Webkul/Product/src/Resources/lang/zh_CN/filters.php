@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'invalid'           => '产品属性筛选条件无效。',
     'unsupported'       => ':attribute (:operator) — 不支持此运算符',
     'missing'           => ':attribute — 缺少值',
     'array'             => ':attribute (:operator) — 需要数组',
