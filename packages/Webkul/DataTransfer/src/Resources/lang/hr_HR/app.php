@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Prikaži predloške',
-            'render-templates-info'  => 'Izvezi prikazane vrijednosti predložaka umjesto izvornog teksta predloška. Ponovni uvoz prikazane datoteke zamjenjuje spremljeni izvorni tekst predloška običnim tekstom.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count od :total redaka nije prošlo provjeru i preskočeno je. Preuzmite izvješće o pogreškama da biste vidjeli zahvaćene retke.',
         'trailing-rows-ignored' => 'Retci od retka :row nadalje nemaju vrijednost ni u jednom od stupaca :columns pa su zanemareni.',
         'module-disabled'       => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
+        'search-index-out-of-sync' => 'Indeks pretraživanja nije moguće ažurirati za :count izbrisanih proizvoda. Pokrenite ponovno indeksiranje proizvoda kako biste ih uklonili iz pretraživanja.',
     ],
 ];

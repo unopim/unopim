@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => '템플릿 렌더링',
-            'render-templates-info'  => '원본 템플릿 소스 대신 렌더링된 템플릿 값을 내보냅니다. 렌더링된 파일을 다시 가져오면 저장된 템플릿 소스가 일반 텍스트로 바뀝니다.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':total개 행 중 :count개 행이 검증에 실패하여 건너뛰었습니다. 해당 행을 확인하려면 오류 보고서를 다운로드하세요.',
         'trailing-rows-ignored' => ':row행부터의 행은 :column 열에 값이 없어 무시되었습니다.',
         'module-disabled'       => '작업 유형 :type은(는) 꺼져 있는 플랫폼 모듈에 속해 있어 실행할 수 없습니다.',
+        'search-index-out-of-sync' => '삭제된 제품 :count개의 검색 인덱스를 업데이트하지 못했습니다. 검색에서 제거하려면 제품 재색인을 실행하세요.',
     ],
 ];

@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Gengiv skabeloner',
-            'render-templates-info'  => 'Eksportér gengivne skabelonværdier i stedet for den rå skabelonkilde. Genimport af en gengivet fil erstatter den gemte skabelonkilde med almindelig tekst.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count af :total rækker fejlede validering og blev sprunget over. Download fejlrapporten for at se de berørte rækker.',
         'trailing-rows-ignored' => 'Rækker fra række :row og frem har ingen værdi i kolonnerne :columns og blev ignoreret.',
         'module-disabled'       => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'search-index-out-of-sync' => 'Søgeindekset kunne ikke opdateres for :count slettede produkter. Kør produktgenindekseringen for at fjerne dem fra søgningen.',
     ],
 ];

@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Gjengi maler',
-            'render-templates-info'  => 'Eksporter gjengitte malverdier i stedet for den rå malkilden. Reimport av en gjengitt fil erstatter den lagrede malkilden med ren tekst.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count av :total rader feilet validering og ble hoppet over. Last ned feilrapporten for å se de berørte radene.',
         'trailing-rows-ignored' => 'Rader fra rad :row og utover har ingen verdi i kolonnene :columns og ble ignorert.',
         'module-disabled'       => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
+        'search-index-out-of-sync' => 'Søkeindeksen kunne ikke oppdateres for :count slettede produkter. Kjør produktreindekseringen for å fjerne dem fra søket.',
     ],
 ];

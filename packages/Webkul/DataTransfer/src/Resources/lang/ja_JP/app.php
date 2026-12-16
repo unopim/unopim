@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'テンプレートをレンダリング',
-            'render-templates-info'  => '生のテンプレートソースではなく、レンダリング後のテンプレート値をエクスポートします。レンダリング済みのファイルを再インポートすると、保存されているテンプレートソースがプレーンテキストに置き換えられます。',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':total 行中 :count 行が検証に失敗したため、スキップされました。対象の行はエラーレポートをダウンロードして確認してください。',
         'trailing-rows-ignored' => ':row 行目以降の行は :columns 列のいずれにも値がないため、無視されました。',
         'module-disabled'       => 'ジョブタイプ :type は無効化されたプラットフォームモジュールに属しているため、実行できません。',
+        'search-index-out-of-sync' => '削除された :count 件の商品について検索インデックスを更新できませんでした。検索から除外するには商品の再インデックスを実行してください。',
     ],
 ];

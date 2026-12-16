@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => '渲染模板',
-            'render-templates-info'  => '导出渲染后的模板值，而不是原始模板源。重新导入渲染后的文件会将已保存的模板源替换为纯文本。',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':total 行中有 :count 行未通过验证，已被跳过。请下载错误报告查看受影响的行。',
         'trailing-rows-ignored' => '从第 :row 行开始的行在 :columns 列中均没有值，已被忽略。',
         'module-disabled'       => ':type 作业类型属于已关闭的平台模块，因此无法运行。',
+        'search-index-out-of-sync' => '无法为 :count 个已删除的产品更新搜索索引。请运行产品重建索引，将其从搜索中移除。',
     ],
 ];

@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Render templat',
-            'render-templates-info'  => 'Ekspor nilai templat yang telah dirender alih-alih sumber templat mentah. Mengimpor ulang file yang telah dirender akan mengganti sumber templat yang tersimpan dengan teks biasa.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count dari :total baris gagal validasi dan dilewati. Unduh laporan kesalahan untuk melihat baris yang terdampak.',
         'trailing-rows-ignored' => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
         'module-disabled'       => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
+        'search-index-out-of-sync' => 'Indeks pencarian tidak dapat diperbarui untuk :count produk yang dihapus. Jalankan pengindeksan ulang produk untuk menghapusnya dari pencarian.',
     ],
 ];

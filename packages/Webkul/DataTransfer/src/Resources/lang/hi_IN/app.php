@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'टेम्पलेट रेंडर करें',
-            'render-templates-info'  => 'कच्चे टेम्पलेट स्रोत के बजाय रेंडर किए गए टेम्पलेट मान निर्यात करें। रेंडर की गई फ़ाइल को दोबारा आयात करने पर सहेजा गया टेम्पलेट स्रोत सादे टेक्स्ट से बदल जाता है।',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':total में से :count पंक्तियाँ सत्यापन में विफल रहीं और छोड़ दी गईं। प्रभावित पंक्तियाँ देखने के लिए त्रुटि रिपोर्ट डाउनलोड करें।',
         'trailing-rows-ignored' => 'पंक्ति :row से आगे की पंक्तियों में :columns कॉलम में से किसी में भी कोई मान नहीं है, इसलिए उन्हें अनदेखा किया गया।',
         'module-disabled'       => 'जॉब प्रकार :type एक ऐसे प्लेटफ़ॉर्म मॉड्यूल का है जो बंद है, इसलिए इसे चलाया नहीं जा सकता।',
+        'search-index-out-of-sync' => ':count हटाए गए उत्पादों के लिए सर्च इंडेक्स अपडेट नहीं हो सका। उन्हें सर्च से हटाने के लिए उत्पाद रीइंडेक्स चलाएँ।',
     ],
 ];

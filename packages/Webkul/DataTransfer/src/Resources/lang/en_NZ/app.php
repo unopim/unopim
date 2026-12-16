@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Render Templates',
-            'render-templates-info'  => 'Export rendered template values instead of the raw template source. Re-importing a rendered file replaces the stored template source with plain text.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count of :total rows failed validation and were skipped. Download the error report to see the affected rows.',
         'trailing-rows-ignored' => 'Rows from row :row onward have no value in any of the columns :columns and were ignored.',
         'module-disabled'       => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
+        'search-index-out-of-sync' => 'Search index could not be updated for :count deleted products. Run the product reindex to remove them from search.',
     ],
 ];

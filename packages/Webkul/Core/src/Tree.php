@@ -23,6 +23,13 @@ class Tree
     public array $alternateRoles = [];
 
     /**
+     * Keys of ACL items flagged `hidden`, which no role form offers.
+     *
+     * @var list<string>
+     */
+    public array $hiddenKeys = [];
+
+    /**
      * Contains current item route
      *
      * @var string
@@ -62,11 +69,15 @@ class Tree
     }
 
     /**
-     * Add a Config item to the item stack
+     * Add a Config item to the item stack.
+     *
+     * An ACL item flagged `hidden` still guards its routes, but is not offered as an assignable
+     * permission checkbox, so no role form can grant it. Custom roles that stored the key before it
+     * was hidden keep it and keep passing its routes.
      *
      * @param  array<string, mixed>  $item
      */
-    public function add(array $item, $type = ''): void
+    public function add(array $item, string $type = ''): void
     {
         $item['children'] = [];
 
@@ -90,6 +101,12 @@ class Tree
 
             foreach ($item['also_authorizes'] ?? [] as $route) {
                 $this->alternateRoles[$route][] = $item['key'];
+            }
+
+            if (! empty($item['hidden'])) {
+                $this->hiddenKeys[] = $item['key'];
+
+                return;
             }
         }
 

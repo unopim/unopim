@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Şablonları oluştur',
-            'render-templates-info'  => 'Ham şablon kaynağı yerine oluşturulmuş şablon değerlerini dışa aktar. Oluşturulmuş bir dosyanın yeniden içe aktarılması, kayıtlı şablon kaynağını düz metinle değiştirir.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':total satırdan :count tanesi doğrulamayı geçemedi ve atlandı. Etkilenen satırları görmek için hata raporunu indirin.',
         'trailing-rows-ignored' => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
         'module-disabled'       => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
+        'search-index-out-of-sync' => 'Silinen :count ürün için arama dizini güncellenemedi. Bunları aramadan kaldırmak için ürün yeniden dizinlemesini çalıştırın.',
     ],
 ];

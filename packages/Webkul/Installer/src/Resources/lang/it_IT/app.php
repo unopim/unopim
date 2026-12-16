@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex ignorato: :count prodotto/i supera il limite di :limit prodotti per una ricostruzione immediata.',
-            'deferred'  => 'Elasticsearch non è stato reindicizzato. Con :count prodotto/i questa operazione dura più dell\'aggiornamento stesso e nel frattempo la ricerca ricade sul database. Esegui questi comandi quando il sito è di nuovo online:',
+            'too-large'       => '--with-reindex ignorato: :count prodotto/i supera il limite di :limit prodotti per una ricostruzione immediata.',
+            'deferred'        => 'Elasticsearch non è stato reindicizzato. Con :count prodotto/i questa operazione dura più dell\'aggiornamento stesso e nel frattempo la ricerca ricade sul database. Esegui questi comandi quando il sito è di nuovo online:',
+            'render-deferred' => 'I valori dei modelli non sono stati generati per la ricerca nel database. Con :count prodotto/i con modelli l\'operazione richiede più tempo dell\'aggiornamento stesso, e la ricerca trova il testo del modello finché non termina. Esegui questo quando il sito è di nuovo online:',
+            'render-failed'   => 'La generazione dei valori dei modelli per la ricerca nel database non è riuscita: :error. La ricerca trova il testo del modello finché non esegui:',
         ],
     ],
 

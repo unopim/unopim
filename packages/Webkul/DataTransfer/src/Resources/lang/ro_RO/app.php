@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Randează șabloanele',
-            'render-templates-info'  => 'Exportă valorile randate ale șabloanelor în locul sursei brute a șablonului. Reimportarea unui fișier randat înlocuiește sursa salvată a șablonului cu text simplu.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count din :total rânduri nu au trecut validarea și au fost omise. Descărcați raportul de erori pentru a vedea rândurile afectate.',
         'trailing-rows-ignored' => 'Rândurile începând cu rândul :row nu au nicio valoare în coloanele :columns și au fost ignorate.',
         'module-disabled'       => 'Tipul de job :type aparține unui modul al platformei care este dezactivat, așa că nu poate rula.',
+        'search-index-out-of-sync' => 'Indexul de căutare nu a putut fi actualizat pentru :count produse șterse. Rulați reindexarea produselor pentru a le elimina din căutare.',
     ],
 ];

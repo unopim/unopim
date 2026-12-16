@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Обробляти шаблони',
-            'render-templates-info'  => 'Експортувати готові значення шаблонів замість вихідного тексту шаблону. Повторний імпорт готового файлу замінює збережений вихідний текст шаблону звичайним текстом.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count з :total рядків не пройшли перевірку й були пропущені. Завантажте звіт про помилки, щоб побачити ці рядки.',
         'trailing-rows-ignored' => 'Рядки починаючи з рядка :row не мають значення в жодному зі стовпців :columns і були пропущені.',
         'module-disabled'       => 'Тип завдання :type належить до вимкненого модуля платформи, тому його не можна запустити.',
+        'search-index-out-of-sync' => 'Не вдалося оновити пошуковий індекс для :count видалених товарів. Запустіть повторне індексування товарів, щоб прибрати їх із пошуку.',
     ],
 ];

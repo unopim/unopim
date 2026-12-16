@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Kết xuất mẫu',
-            'render-templates-info'  => 'Xuất giá trị mẫu đã kết xuất thay vì mã nguồn mẫu gốc. Nhập lại tệp đã kết xuất sẽ thay thế mã nguồn mẫu đã lưu bằng văn bản thuần.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count trên :total dòng không vượt qua xác thực và đã bị bỏ qua. Tải xuống báo cáo lỗi để xem các dòng bị ảnh hưởng.',
         'trailing-rows-ignored' => 'Các dòng từ dòng :row trở đi không có giá trị ở bất kỳ cột nào trong :columns nên đã bị bỏ qua.',
         'module-disabled'       => 'Loại tác vụ :type thuộc về một mô-đun nền tảng đang bị tắt nên không thể chạy.',
+        'search-index-out-of-sync' => 'Không thể cập nhật chỉ mục tìm kiếm cho :count sản phẩm đã xóa. Hãy chạy lập chỉ mục lại sản phẩm để xóa chúng khỏi kết quả tìm kiếm.',
     ],
 ];

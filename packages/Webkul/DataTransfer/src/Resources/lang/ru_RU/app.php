@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Обрабатывать шаблоны',
-            'render-templates-info'  => 'Экспортировать готовые значения шаблонов вместо исходного текста шаблона. Повторный импорт готового файла заменяет сохранённый исходный текст шаблона обычным текстом.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count из :total строк не прошли проверку и были пропущены. Скачайте отчёт об ошибках, чтобы увидеть эти строки.',
         'trailing-rows-ignored' => 'Строки начиная со строки :row не содержат значений ни в одном из столбцов :columns и были пропущены.',
         'module-disabled'       => 'Тип задания :type относится к отключённому модулю платформы, поэтому его нельзя запустить.',
+        'search-index-out-of-sync' => 'Не удалось обновить поисковый индекс для :count удалённых товаров. Запустите переиндексацию товаров, чтобы убрать их из поиска.',
     ],
 ];

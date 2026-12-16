@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Rendera mallar',
-            'render-templates-info'  => 'Exportera renderade mallvärden i stället för den råa mallkällan. Om en renderad fil importeras igen ersätts den sparade mallkällan med vanlig text.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count av :total rader klarade inte valideringen och hoppades över. Ladda ner felrapporten för att se de berörda raderna.',
         'trailing-rows-ignored' => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
         'module-disabled'       => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
+        'search-index-out-of-sync' => 'Sökindexet kunde inte uppdateras för :count borttagna produkter. Kör omindexeringen av produkter för att ta bort dem från sökningen.',
     ],
 ];

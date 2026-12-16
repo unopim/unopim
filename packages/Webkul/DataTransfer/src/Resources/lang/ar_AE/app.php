@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'عرض القوالب',
-            'render-templates-info'  => 'تصدير قيم القوالب المعروضة بدلاً من مصدر القالب الخام. إعادة استيراد ملف معروض تستبدل مصدر القالب المحفوظ بنص عادي.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count من :total صفوف لم تجتز التحقق وتم تخطيها. نزّل تقرير الأخطاء لمعرفة الصفوف المتأثرة.',
         'trailing-rows-ignored' => 'تم تجاهل الصفوف بدءًا من الصف :row لأنها لا تحتوي على أي قيمة في الأعمدة :columns.',
         'module-disabled'       => 'ينتمي نوع المهمة :type إلى وحدة منصة معطّلة، لذا لا يمكن تشغيله.',
+        'search-index-out-of-sync' => 'تعذّر تحديث فهرس البحث لـ :count من المنتجات المحذوفة. شغّل إعادة فهرسة المنتجات لإزالتها من البحث.',
     ],
 ];

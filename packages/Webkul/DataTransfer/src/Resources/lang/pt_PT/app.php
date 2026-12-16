@@ -191,8 +191,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Processar modelos',
-            'render-templates-info'  => 'Exportar os valores processados dos modelos em vez da fonte bruta do modelo. Reimportar um ficheiro processado substitui a fonte guardada do modelo por texto simples.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -325,5 +323,6 @@ return [
         'rows-skipped'          => ':count de :total linhas falharam a validação e foram ignoradas. Transfira o relatório de erros para ver as linhas afetadas.',
         'trailing-rows-ignored' => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
         'module-disabled'       => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, pelo que não pode ser executado.',
+        'search-index-out-of-sync' => 'Não foi possível atualizar o índice de pesquisa para :count produtos eliminados. Execute a reindexação de produtos para os remover da pesquisa.',
     ],
 ];
