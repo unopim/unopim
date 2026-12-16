@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Se ignoră --with-reindex: :count produs(e) depășește limita de :limit produse pentru o reconstrucție imediată.',
-            'deferred'  => 'Elasticsearch nu a fost reindexat. Cu :count produs(e) această operație durează mai mult decât actualizarea în sine, iar căutarea revine la baza de date până la finalizare. Rulați acestea după ce site-ul revine online:',
+            'too-large'       => 'Se ignoră --with-reindex: :count produs(e) depășește limita de :limit produse pentru o reconstrucție imediată.',
+            'deferred'        => 'Elasticsearch nu a fost reindexat. Cu :count produs(e) această operație durează mai mult decât actualizarea în sine, iar căutarea revine la baza de date până la finalizare. Rulați acestea după ce site-ul revine online:',
+            'render-deferred' => 'Valorile șabloanelor nu au fost generate pentru căutarea în baza de date. Cu :count produs(e) cu șabloane, aceasta durează mai mult decât actualizarea în sine, iar căutarea potrivește textul șablonului până la final. Rulați aceasta după ce site-ul revine online:',
+            'render-failed'   => 'Generarea valorilor șabloanelor pentru căutarea în baza de date a eșuat: :error. Căutarea potrivește textul șablonului până când rulați:',
         ],
     ],
 

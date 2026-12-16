@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -327,6 +328,12 @@ class CategoryController extends Controller
      */
     public function update(CategoryRequest $categoryRequest, int $id): RedirectResponse
     {
+        try {
+            $category = $this->categoryRepository->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            abort(404, trans('admin::app.catalog.categories.not-found', ['code' => $id]));
+        }
+
         Event::dispatch('catalog.category.update.before', $id);
 
         $rejected = $this->savedDestination($categoryRequest, $id, 'admin.catalog.categories.edit', ['id' => $id]);
@@ -344,10 +351,9 @@ class CategoryController extends Controller
 
         if (! empty($categoryRequest->input('parent_id'))) {
             $parentId = (int) $categoryRequest->input('parent_id');
-            $category = $this->categoryRepository->find($id);
             $parentCategory = $this->categoryRepository->find($parentId);
 
-            if ($parentId === $id || ($category && $parentCategory && $parentCategory->isDescendantOf($category))) {
+            if ($parentId === $id || ($parentCategory && $parentCategory->isDescendantOf($category))) {
                 session()->flash('error', trans('admin::app.catalog.categories.invalid-parent'));
 
                 return redirect()->route(...$rejected);

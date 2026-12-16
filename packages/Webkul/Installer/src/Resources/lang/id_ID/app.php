@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Mengabaikan --with-reindex: :count produk melebihi batas :limit produk untuk pembangunan ulang langsung.',
-            'deferred'  => 'Elasticsearch tidak diindeks ulang. Dengan :count produk, proses ini lebih lama daripada peningkatannya sendiri, dan pencarian akan bersandar pada basis data sampai selesai. Jalankan ini setelah situs kembali daring:',
+            'too-large'       => 'Mengabaikan --with-reindex: :count produk melebihi batas :limit produk untuk pembangunan ulang langsung.',
+            'deferred'        => 'Elasticsearch tidak diindeks ulang. Dengan :count produk, proses ini lebih lama daripada peningkatannya sendiri, dan pencarian akan bersandar pada basis data sampai selesai. Jalankan ini setelah situs kembali daring:',
+            'render-deferred' => 'Nilai template tidak dibuat untuk pencarian database. Dengan :count produk yang berisi template, proses ini lebih lama daripada upgrade itu sendiri, dan pencarian mencocokkan teks template sampai selesai. Jalankan ini setelah situs kembali aktif:',
+            'render-failed'   => 'Gagal membuat nilai template untuk pencarian database: :error. Pencarian mencocokkan teks template sampai Anda menjalankan:',
         ],
     ],
 

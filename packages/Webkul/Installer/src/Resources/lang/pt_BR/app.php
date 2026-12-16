@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ignorando --with-reindex: :count produto(s) ultrapassa o limite de :limit produtos para uma reconstrução imediata.',
-            'deferred'  => 'O Elasticsearch não foi reindexado. Com :count produto(s) isso demora mais do que a própria atualização, e a busca recorre ao banco de dados até terminar. Execute isto assim que o site voltar ao ar:',
+            'too-large'       => 'Ignorando --with-reindex: :count produto(s) ultrapassa o limite de :limit produtos para uma reconstrução imediata.',
+            'deferred'        => 'O Elasticsearch não foi reindexado. Com :count produto(s) isso demora mais do que a própria atualização, e a busca recorre ao banco de dados até terminar. Execute isto assim que o site voltar ao ar:',
+            'render-deferred' => 'Os valores de modelo não foram gerados para a busca no banco de dados. Com :count produto(s) com modelos isso leva mais tempo que a própria atualização, e a busca corresponde ao texto do modelo até terminar. Execute isto quando o site voltar ao ar:',
+            'render-failed'   => 'Falha ao gerar os valores de modelo para a busca no banco de dados: :error. A busca corresponde ao texto do modelo até você executar:',
         ],
     ],
 
