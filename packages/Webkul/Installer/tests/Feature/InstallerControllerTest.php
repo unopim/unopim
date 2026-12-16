@@ -71,7 +71,7 @@ it('requires database settings before advancing or preparing the installation', 
     }
 })->with(['database', 'username', 'password']);
 
-it('shares the connection check rate limit with install preparation', function () {
+it('throttles all connection checks and preparation before probing the database', function () {
     $this->withMiddleware();
     config(['elasticsearch.connection' => 'missing']);
 
@@ -79,7 +79,14 @@ it('shares the connection check rate limit with install preparation', function (
         $this->postJson('/install/api/check-elasticsearch')->assertUnprocessable();
     }
 
-    $this->postJson('/install/api/prepare')->assertTooManyRequests();
+    $database = $this->mock(DatabaseManager::class);
+    $database->shouldNotReceive('isMarkedInstalled', 'isInstalled');
+
+    foreach (['check-database', 'check-elasticsearch', 'prepare'] as $endpoint) {
+        $this->postJson('/install/api/'.$endpoint)
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
 });
 
 it('rejects an unusable Elasticsearch connection before starting installation', function () {

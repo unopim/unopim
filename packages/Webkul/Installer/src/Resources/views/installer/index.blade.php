@@ -528,7 +528,7 @@
                                                         <span v-if="searchStatus === 'checking'">@lang('installer::app.installer.index.environment-configuration.search-checking')</span>
                                                         <span v-if="searchStatus === 'connected'">@lang('installer::app.installer.index.environment-configuration.search-connected')</span>
                                                         <template v-if="searchStatus === 'failed'">
-                                                            <p class="text-red-600 text-xs italic">@lang('installer::app.installer.index.environment-configuration.search-failed')</p>
+                                                            <p class="text-red-600 text-xs italic">@{{ searchError }}</p>
                                                             <button type="button" class="text-primary-700 underline" @click="checkElasticsearch">
                                                                 @lang('installer::app.installer.index.environment-configuration.search-retry')
                                                             </button>
@@ -1175,6 +1175,7 @@
                             checkingDatabase: false,
 
                             searchStatus: '',
+                            searchError: '',
                             enableElasticsearch: @json((bool) config('elasticsearch.enabled')),
 
                             installStage: '',
@@ -1365,6 +1366,12 @@
                             });
                         },
 
+                        connectionErrorMessage(response, fallback) {
+                            const message = response?.status === 429 ? response.data?.message : response?.data?.error;
+
+                            return message || fallback;
+                        },
+
                         async checkElasticsearch() {
                             if (this.searchStatus === 'checking') {
                                 return;
@@ -1375,7 +1382,11 @@
                             try {
                                 await this.$axios.post(this.resolveInstallerUrl("{{ route('installer.check_elasticsearch', [], false) }}"));
                                 this.searchStatus = 'connected';
-                            } catch {
+                            } catch (error) {
+                                this.searchError = this.connectionErrorMessage(
+                                    error.response,
+                                    @js(trans('installer::app.installer.index.environment-configuration.search-failed'))
+                                );
                                 this.searchStatus = 'failed';
                             }
                         },
@@ -1391,7 +1402,10 @@
                                     this.nextForm();
                                 }
                             } catch (error) {
-                                this.databaseError = error.response?.data?.error || @js(trans('installer::app.installer.index.environment-configuration.database-unavailable'));
+                                this.databaseError = this.connectionErrorMessage(
+                                    error.response,
+                                    @js(trans('installer::app.installer.index.environment-configuration.database-unavailable'))
+                                );
                             } finally {
                                 this.checkingDatabase = false;
                             }

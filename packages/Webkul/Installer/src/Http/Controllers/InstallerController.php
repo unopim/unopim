@@ -292,7 +292,6 @@ class InstallerController extends Controller
         if ($mode === 'cloud') {
             $searchSummary['ELASTICSEARCH_CLOUD_ID'] = filled($settings['id'] ?? null);
         } else {
-            // A host URL may include credentials, query parameters or a fragment.
             $address = $settings['hosts'][0] ?? '';
             $host = parse_url(str_contains($address, '://') ? $address : '//'.$address);
             $searchSummary['ELASTICSEARCH_HOST'] = isset($host['host'])
@@ -368,7 +367,6 @@ class InstallerController extends Controller
         try {
             DB::connection()->getPdo();
         } catch (\PDOException) {
-            // The installer supports a new database as well as a pre-created one.
             try {
                 $this->databaseManager->createDatabaseIfNotExists();
                 DB::connection()->getPdo();
@@ -559,7 +557,7 @@ class InstallerController extends Controller
 
         $this->reloadDatabaseConfigFromEnv();
 
-        if ($error = $this->databaseConfigurationError()) {
+        if (($error = $this->databaseConfigurationError()) instanceof JsonResponse) {
             return $error;
         }
 
@@ -722,8 +720,6 @@ class InstallerController extends Controller
 
             try {
                 if ($enableElasticsearch && ! config('elasticsearch.enabled')) {
-                    // Only the enable flag comes from the wizard. Cluster addresses
-                    // and credentials always come from server configuration.
                     Env::writeVariable('ELASTICSEARCH_ENABLED', 'true', app()->environmentFilePath(), true);
                     if (app()->configurationIsCached()) {
                         Artisan::call('config:clear');

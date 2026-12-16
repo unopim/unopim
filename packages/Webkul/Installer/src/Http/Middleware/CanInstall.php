@@ -4,23 +4,15 @@ namespace Webkul\Installer\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Http\Controllers\InstallerController;
 
 class CanInstall
 {
-    /**
-     * Handles Requests for Installer middleware.
-     *
-     * @return void
-     */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('install', 'install/*')) {
-            if ($this->isInstallationCompleted()) {
-                return to_route('admin.dashboard.index');
-            }
-        } elseif (! $this->isAlreadyInstalled()) {
+        if (! $request->is('install', 'install/*') && ! $this->isAlreadyInstalled()) {
             return to_route('installer.index');
         }
 
