@@ -16,6 +16,7 @@
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
 - Datagrid exports (CSV, XLS and XLSX, including the queued "select all matching" export) escape text cells starting with `=`, `+`, `-` or `@`, so a stored value cannot run as a spreadsheet formula. Upgrade note: such text now exports wrapped in single quotes, for example a SKU `-ABC-1` as `'-ABC-1'`; the UnoPim importer removes them again. Numbers, negative ones included, are unchanged.
 - Admin routes that no ACL entry names are now denied to custom roles instead of open to every signed-in user. Data endpoints behind the selects, category tree, attribute families, completeness, measurements, passport preview and job stats now require a permission of the page that uses them. Extensions must name their routes in `acl` or `route_access`, see [UPGRADE.md](UPGRADE.md#classify-custom-admin-routes).
+- The web installer deletes `storage/app/installer-state.json`, which holds the administrator password in plain text, as soon as the administrator is created instead of at the end of the install. If the file cannot be deleted, the error is reported and the installer asks you to remove it.
 
 ## New features
 
@@ -51,6 +52,7 @@
 - Compatible with `laravel/framework` 13.37 and `laravel/ai` 1.2.
 - Product imports and `php artisan unopim:product:index` index the values a variant inherits from its parent, as saving a product already did, so Elasticsearch search and filters match them. Upgrade note: a normal reindex skips products whose `updated_at` has not changed, so run `php artisan unopim:product:index --fresh` once after upgrading to reindex existing variants and products with templates, and again after turning Allow Dynamic Attribute References on or off for an attribute whose values already hold `{{ }}` text.
 - With Elasticsearch off, the product grid's filters, quick search and sort match the values a variant inherits from its parent and the rendered text of templates. Rendered values are stored in the new `product_rendered_values` table and kept current when products are saved or imported: up to `PRODUCT_RENDERED_VALUES_INLINE_LIMIT` products (default 50) render right away, and larger batches render in the background on the `system` queue. A change that a template reads without the product being saved, such as an option label, a channel or a measurement unit, reaches search after the next `php artisan unopim:product:render-templates` run, which the scheduler runs twice a day while Elasticsearch is off. Sorting by an attribute breaks ties by product id, so rows with the same value no longer move between pages. Upgrade note: the installer and `php artisan unopim:upgrade` render the values when Elasticsearch is off; after turning Elasticsearch off later, run `php artisan unopim:product:render-templates` once.
+- The password and confirm password fields of the web installer each have a button to show or hide what was typed.
 
 ## Bug fixes
 
@@ -135,13 +137,6 @@
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 - Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
-
-## BC Breaks
-
-### Classes
-
-- `Webkul\Measurement\Http\Controllers\MeasurementFamilyController::destroy()` and `massDelete()`, and `MeasurementUnitsController::units()`, `storeUnit()`, `updateUnit()` and `deleteUnit()`, now declare a return type. Upgrade note: a class that overrides one of them without a return type fails with a fatal error. Add `JsonResponse|RedirectResponse` (`View|JsonResponse|RedirectResponse|BinaryFileResponse` for `units()`), or a narrower type.
-- `MeasurementFamilyController::edit()` and `update()`, and `MeasurementUnitsController::editUnit()`, can now also return `JsonResponse` or `RedirectResponse` when the record no longer exists. Upgrade note: an override that returns the parent's result needs its return type widened to match.
 
 # 3.1.3 — September 29th, 2026
 

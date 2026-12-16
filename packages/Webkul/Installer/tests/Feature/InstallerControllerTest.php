@@ -12,6 +12,8 @@ beforeEach(function () {
 
     $this->withoutMiddleware();
 
+    $this->adminCredentials = ['admin' => 'Test Admin', 'email' => 'admin@example.com', 'password' => 'test password 123'];
+
     config(['app.url' => 'http://localhost']);
     URL::forceRootUrl('http://localhost');
 
@@ -61,7 +63,9 @@ it('requires database settings before advancing or preparing the installation', 
     ]);
 
     foreach (['check-database', 'prepare'] as $endpoint) {
-        $this->postJson('/install/api/'.$endpoint)
+        $payload = $endpoint === 'prepare' ? ['admin' => $this->adminCredentials] : [];
+
+        $this->postJson('/install/api/'.$endpoint, $payload)
             ->assertUnprocessable()
             ->assertJsonPath('step', 'envDatabase');
     }
@@ -89,7 +93,7 @@ it('rejects an unusable Elasticsearch connection before starting installation', 
 
     $this->postJson('/install/api/prepare', [
         'enable_elasticsearch' => true,
-        'admin'                => ['password' => 'test password 123'],
+        'admin'                => $this->adminCredentials,
     ])->assertUnprocessable()->assertJsonPath('step', 'envConfiguration');
 
     expect(config('elasticsearch.enabled'))->toBeFalse();
