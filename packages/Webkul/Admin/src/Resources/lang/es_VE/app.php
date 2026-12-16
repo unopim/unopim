@@ -2604,6 +2604,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Predeterminado',
+        ],
+
         'accordion' => [
             'expand'   => 'Expandir',
             'collapse' => 'Contraer',

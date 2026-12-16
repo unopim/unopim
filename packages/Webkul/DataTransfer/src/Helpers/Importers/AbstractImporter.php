@@ -397,7 +397,7 @@ abstract class AbstractImporter
                     $typeBatches['import'][] = new ImportBatchJob($batch, $this->import->id);
                 }
 
-                if ($this->isLinkingRequired() && in_array($batch->state, [Import::STATE_PENDING, Import::STATE_PROCESSED])) {
+                if ($this->shouldLinkBatch($batch) && in_array($batch->state, [Import::STATE_PENDING, Import::STATE_PROCESSED])) {
                     $typeBatches['link'][] = new LinkBatchJob($batch, $this->import->id);
                 }
 
@@ -576,6 +576,14 @@ abstract class AbstractImporter
     public function getDeletedItemsCount(): int
     {
         return $this->deletedItemsCount;
+    }
+
+    /**
+     * Whether the batch contains work for the post-import linking stage.
+     */
+    protected function shouldLinkBatch(ImportJobBatchContract $batch): bool
+    {
+        return $this->isLinkingRequired();
     }
 
     /**
