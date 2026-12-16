@@ -128,14 +128,14 @@
         <div class="h-[calc(100vh-100px)] overflow-auto journal-scroll">
             <nav class="grid gap-2 w-full">
                 @foreach ($menu->items as $menuItem)
-                    <div class="relative group/item">
+                    <div class="relative group/item {{ $menu->getActive($menuItem) ? 'active' : '' }}">
                         <a
                             href="{{ $menuItem['url'] }}"
-                            class="flex gap-2.5 p-1.5 items-center cursor-pointer {{ $menu->getActive($menuItem) == 'active' ? 'bg-unopim-primary-muted bg-primary-100 rounded-lg' : ' hover:bg-unopim-primary-soft hover:bg-primary-50 dark:hover:bg-cherry-800 ' }} peer"
+                            class="flex gap-2.5 p-1.5 items-center cursor-pointer {{ $menu->getActive($menuItem) == 'active' ? 'bg-unopim-primary-muted bg-primary-100 dark:bg-primary-900/40 rounded-lg' : ' hover:bg-unopim-primary-soft hover:bg-primary-50 dark:hover:bg-cherry-800 ' }} peer"
                         >
-                            <span class="{{ $menuItem['icon'] }} text-2xl {{ $menu->getActive($menuItem) ? 'text-unopim-primary text-primary-700' : ''}}"></span>
+                            <span class="{{ $menuItem['icon'] }} text-2xl {{ $menu->getActive($menuItem) ? 'text-unopim-primary text-primary-700 dark:text-primary-400' : ''}}"></span>
 
-                            <p class="text-gray-600 dark:text-gray-300 font-semibold whitespace-nowrap {{ $menu->getActive($menuItem) ? 'text-unopim-primary text-primary-700' : 'text-gray-600'}}">
+                            <p class="font-semibold whitespace-nowrap {{ $menu->getActive($menuItem) ? 'text-unopim-primary text-primary-700 dark:text-primary-400' : 'text-gray-600 dark:text-gray-300'}}">
                                 @lang($menuItem['name'])
                             </p>
                         </a>
@@ -145,7 +145,7 @@
                                 @foreach ($menuItem['children'] as $subMenuItem)
                                     <a
                                         href="{{ $subMenuItem['url'] }}"
-                                        class="text-sm {{ $menu->getActive($subMenuItem) ? 'text-unopim-primary dark:text-unopim-primary text-primary-700 dark:text-primary-700':'text-gray-600 dark:text-gray-300' }} whitespace-nowrap py-1 hover:text-unopim-primary hover:text-primary-700 hover:bg-gray-950"
+                                        class="text-sm {{ $menu->getActive($subMenuItem) ? 'text-unopim-primary text-primary-700 dark:text-primary-400':'text-gray-600 dark:text-gray-300' }} whitespace-nowrap py-1 hover:text-unopim-primary hover:text-primary-700 dark:hover:text-primary-400"
                                     >
                                         @lang($subMenuItem['name'])
                                     </a>
@@ -311,7 +311,7 @@
 
             data() {
                 return {
-                    darkMode: @json(request()->cookie('dark_mode', 'auto')),
+                    darkMode: @json(request()->cookie('dark_mode', 'light')),
 
                     mediaQuery: null,
                     titleMap: @json($themeToggleTitles),
@@ -328,7 +328,7 @@
                 },
 
                 toggleTitle() {
-                    return this.titleMap[this.darkMode] ?? this.titleMap.auto;
+                    return this.titleMap[this.darkMode] ?? this.titleMap.light;
                 },
             },
 
@@ -374,7 +374,7 @@
                         return 'light';
                     }
 
-                    return ['light', 'dark', 'auto'].includes(mode) ? mode : 'auto';
+                    return ['light', 'dark', 'auto'].includes(mode) ? mode : 'light';
                 },
             },
 

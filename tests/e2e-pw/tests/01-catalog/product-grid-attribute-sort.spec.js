@@ -32,9 +32,22 @@ async function fetchGrid(adminPage, { column, order, columns = [] }) {
   return response.json();
 }
 
+/** Strip markup from a rendered cell, repeating until stable so nested tags cannot survive. */
+function cellText(cell) {
+  let text = String(cell ?? '');
+  let previous;
+
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, '');
+  } while (text !== previous);
+
+  return text;
+}
+
 /** Pull the leading number out of a rendered cell, e.g. "2.20 Kilogram" -> 2.2 */
 function leadingNumber(cell) {
-  const text = String(cell ?? '').replace(/<[^>]*>/g, '').replace(/,/g, '').trim();
+  const text = cellText(cell).replace(/,/g, '').trim();
   const match = text.match(/-?\d+(?:\.\d+)?/);
 
   return match ? parseFloat(match[0]) : null;
@@ -60,7 +73,7 @@ test.describe('Product DataGrid attribute sorting', () => {
 
       expect(withWeight.length, 'Needs at least 3 products with a weight').toBeGreaterThanOrEqual(3);
 
-      const unit = (text) => text.replace(/<[^>]*>/g, '').replace(/[\d.,\s-]/g, '').toLowerCase();
+      const unit = (text) => cellText(text).replace(/[\d.,\s-]/g, '').toLowerCase();
       const sameUnit = withWeight.filter((row) => unit(row.text) === unit(withWeight[0].text));
 
       expect(isSorted(sameUnit.map((row) => row.value), order),

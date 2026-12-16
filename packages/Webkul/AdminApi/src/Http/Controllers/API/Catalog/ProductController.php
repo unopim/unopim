@@ -2,13 +2,16 @@
 
 namespace Webkul\AdminApi\Http\Controllers\API\Catalog;
 
+use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\Http\Controllers\API\ApiController;
 use Webkul\Attribute\Models\AttributeFamily;
@@ -68,20 +71,6 @@ class ProductController extends ApiController
     protected function validateRichAssociationsBeforeCreate(array $data): void
     {
         $this->resolveRichAssociations($data, new Product(['type' => $data['type'] ?? null]));
-    }
-
-    /**
-     * A section absent from the legacy `values.associations` payload must
-     * stay excluded from `syncAssociationLinks()`, or it reads as "no
-     * links" and the section's `product_associations` rows get deleted.
-     *
-     * @return array<int, string>
-     */
-    private function excludedLegacyAssociationSections(array $data): array
-    {
-        $providedSections = array_keys($data[ProductAbstractType::PRODUCT_VALUES_KEY][ProductAbstractType::ASSOCIATION_VALUES_KEY] ?? []);
-
-        return array_diff(ProductAbstractType::ASSOCIATION_SECTIONS, $providedSections);
     }
 
     /**
@@ -189,7 +178,7 @@ class ProductController extends ApiController
             $product->refresh();
 
             if ($product->id) {
-                $excludedSections = $this->excludedLegacyAssociationSections($data);
+                $excludedSections = ProductAbstractType::excludedLegacyAssociationSections($data);
 
                 $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], $excludedSections);
 
@@ -289,7 +278,7 @@ class ProductController extends ApiController
             $product->saveOrFail();
 
             if ($product->id) {
-                $excludedSections = $this->excludedLegacyAssociationSections($data);
+                $excludedSections = ProductAbstractType::excludedLegacyAssociationSections($data);
 
                 $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], $excludedSections);
 
@@ -372,6 +361,31 @@ class ProductController extends ApiController
         foreach ($previousVariantIds as $variantId) {
             $this->productRepository->delete($variantId);
         }
+    }
+
+    /**
+     * Run a product save as one unit and announce it only after every write has committed.
+     *
+     * @param  Closure(): Product  $persist
+     */
+    protected function persistProductAsOneUnit(Closure $persist): Product
+    {
+        return Event::defer(
+            fn (): Product => DB::transaction($persist),
+            ['catalog.product.create.after', 'catalog.product.update.after']
+        );
+    }
+
+    /**
+     * Refuse adding a child to an existing product when the API key lacks the product edit scope.
+     */
+    protected function deniedChildProductWrite(): ?JsonResponse
+    {
+        if ($this->apiKeyAllows('api.catalog.products.edit')) {
+            return null;
+        }
+
+        return response()->json(['error' => trans('admin::app.common.unauthorized')], Response::HTTP_FORBIDDEN);
     }
 
     /**

@@ -17,9 +17,14 @@ test.use({ storageState: { cookies: [], origins: [] } });
  * Submit the logout form directly, bypassing the Vue dropdown.
  * The logout link uses onclick="document.getElementById('adminLogout').submit()"
  * which is unreliable via click() because the dropdown requires Vue to toggle isActive first.
+ *
+ * Wait for the page's own requests to settle first: a dashboard request that
+ * finishes after the logout response sets the old session cookie again, so the
+ * login page redirects straight back to the dashboard.
  */
 async function logout(page) {
   await page.waitForSelector('#adminLogout', { state: 'attached', timeout: 15000 });
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => {
     const form = document.getElementById('adminLogout');
     if (form) form.submit();

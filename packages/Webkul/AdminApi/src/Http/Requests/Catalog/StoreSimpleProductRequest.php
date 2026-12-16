@@ -3,6 +3,7 @@
 namespace Webkul\AdminApi\Http\Requests\Catalog;
 
 use Webkul\AdminApi\Http\Requests\ApiFormRequest;
+use Webkul\Core\Rules\Sku;
 
 class StoreSimpleProductRequest extends ApiFormRequest
 {
@@ -21,7 +22,7 @@ class StoreSimpleProductRequest extends ApiFormRequest
             'family'            => ['required', 'string'],
             'additional'        => ['nullable', 'array'],
             'values'            => ['required', 'array'],
-            'values.common.sku' => ['required', 'unique:products,sku'],
+            'values.common.sku' => ['bail', 'required', new Sku, 'unique:products,sku'],
             'variant'           => ['nullable', 'array'],
             'associations'      => ['nullable', 'array'],
         ];

@@ -62,6 +62,12 @@ describe('PriceNormalizer - datagrid format', function () {
             ->and($result)->toContain(', ');
     });
 
+    it('shows the stored currency symbol in the datagrid format', function (): void {
+        Currency::query()->updateOrCreate(['code' => 'UAH'], ['symbol' => '₴']);
+
+        expect($this->normalizer->normalize(['UAH' => '10'], null, ['format' => 'datagrid']))->toBe('₴ 10');
+    });
+
     it('returns non-array data unchanged in datagrid format', function () {
         $result = $this->normalizer->normalize('simple_string', null, ['format' => 'datagrid']);
 
