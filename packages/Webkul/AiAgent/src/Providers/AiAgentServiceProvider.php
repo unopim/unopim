@@ -2,11 +2,15 @@
 
 namespace Webkul\AiAgent\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Ai\Contracts\Tool;
 use Webkul\AiAgent\Chat\AgentRunner;
+use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\ExtensionRegistry;
+use Webkul\AiAgent\Chat\GovernedWriteTool;
 use Webkul\AiAgent\Chat\ResultRendererRegistry;
 use Webkul\AiAgent\Chat\ToolRegistry;
 use Webkul\AiAgent\Console\Commands\CatalogQualityMonitor;
@@ -17,7 +21,9 @@ use Webkul\AiAgent\Contracts\PromptBuilderContract;
 use Webkul\AiAgent\Listeners\ProductEventListener;
 use Webkul\AiAgent\Observers\AdminMemoryObserver;
 use Webkul\AiAgent\Observers\ProductEmbeddingObserver;
+use Webkul\AiAgent\Repositories\ProposalRepository;
 use Webkul\AiAgent\Services\AgentService;
+use Webkul\AiAgent\Services\ChangesetRecorder;
 use Webkul\AiAgent\Services\EnrichmentService;
 use Webkul\AiAgent\Services\ImageToProductService;
 use Webkul\AiAgent\Services\ProductWriterService;
@@ -47,7 +53,7 @@ class AiAgentServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../../Resources/lang', 'ai-agent');
 
         // Migrations — Database/Migration/ (singular)
-        $this->loadMigrationsFrom(__DIR__.'/../../Database/Migration');
+        $this->loadMigrationsFrom([__DIR__.'/../../Database/Migration', __DIR__.'/../Database/Migrations']);
 
         // Inject the global AI chat widget only when Agentic PIM is enabled
         Event::listen('unopim.admin.layout.content.after', function ($viewRenderEventManager): void {
@@ -71,6 +77,15 @@ class AiAgentServiceProvider extends ServiceProvider
                 CleanupTempFiles::class,
                 IndexProductEmbeddings::class,
             ]);
+
+            $this->app->booted(function (): void {
+                $this->app->make(Schedule::class)
+                    ->command('ai-agent:quality-monitor')
+                    ->dailyAt('03:00')
+                    ->onOneServer()
+                    ->withoutOverlapping()
+                    ->runInBackground();
+            });
         }
     }
 
@@ -129,6 +144,10 @@ class AiAgentServiceProvider extends ServiceProvider
 
                 $registry->register($app->make($class), $metadata);
             }
+
+            $registry->decorate(fn (Tool $tool, ChatContext $context, array $metadata): Tool => $metadata['write']
+                ? new GovernedWriteTool($tool, $context, app(ProposalRepository::class), app(ChangesetRecorder::class))
+                : $tool);
 
             return $registry;
         });

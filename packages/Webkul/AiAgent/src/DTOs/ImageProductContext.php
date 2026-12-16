@@ -2,6 +2,8 @@
 
 namespace Webkul\AiAgent\DTOs;
 
+use Webkul\AiAgent\Support\ConfidenceThreshold;
+
 /**
  * Immutable context DTO that flows through the image→product pipeline.
  *
@@ -206,12 +208,14 @@ final readonly class ImageProductContext
 
     /**
      * Return attribute keys whose confidence score falls below the given
-     * threshold (default: 0.6).
+     * threshold, or the configured one.
      *
      * @return array<string>
      */
-    public function lowConfidenceFields(float $threshold = 0.6): array
+    public function lowConfidenceFields(?float $threshold = null): array
     {
+        $threshold ??= ConfidenceThreshold::fromConfig();
+
         return array_keys(
             array_filter($this->confidence, fn (float $score): bool => $score < $threshold),
         );
@@ -231,7 +235,7 @@ final readonly class ImageProductContext
     /**
      * Determine whether the draft requires manual review.
      */
-    public function requiresReview(float $threshold = 0.6): bool
+    public function requiresReview(?float $threshold = null): bool
     {
         return $this->lowConfidenceFields($threshold) !== [];
     }

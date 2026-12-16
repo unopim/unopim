@@ -36,7 +36,10 @@ function loadComponents(file, globals = {}, values = {}) {
     const {source, javascript} = compileModules(file, values);
     const components = {};
     vm.runInNewContext(javascript, {
-        app: {component: (name, definition) => { components[name] = definition; }},
+        app: {
+            component: (name, definition) => { components[name] = definition; },
+            config: {globalProperties: {$aiRequest: {id: () => webcrypto.randomUUID()}}},
+        },
         crypto: webcrypto, FormData, URL,
         sessionStorage: {getItem: () => null, setItem() {}},
         window: {location: {pathname: '/fixture'}, addEventListener() {}, removeEventListener() {}},

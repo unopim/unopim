@@ -1,5 +1,7 @@
 <v-tinymce {{ $attributes }}></v-tinymce>
 
+<x-admin::magic-ai.request />
+
 @pushOnce('scripts')
     <script src="{{ asset('themes/admin/default/build/tinymce/tinymce.min.js') }}"></script>
 
@@ -212,6 +214,15 @@
 
                             <!-- Action buttons (right side) -->
                             <div class="flex gap-x-2.5 items-center">
+                            <button
+                                v-if="isLoading"
+                                type="button"
+                                class="transparent-button"
+                                @click="cancelGeneration"
+                            >
+                                @lang('admin::app.components.tinymce.ai-generation.cancel')
+                            </button>
+
                             <template v-if="!ai.content">
                                 <button
                                     type="submit"
@@ -282,6 +293,8 @@
                     currentSkin: document.documentElement.classList.contains('dark') ? 'oxide-dark' : 'oxide',
                     currentContentCSS: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
                     isLoading: false,
+
+                    aiRequest: null,
 
                     ai: {
                         enabled: @json(!! core()->getConfigData('general.magic_ai.settings.enabled') && bouncer()->hasPermission('ai-agent')),
@@ -625,7 +638,7 @@
 
                     if (platform && platform.models) {
                         this.aiModels = platform.models.map(m => ({ id: m, label: m }));
-                        this.ai.model = this.aiModels[0]?.id || null;
+                        this.ai.model = platform.default_model ?? this.aiModels[0]?.id ?? null;
                     } else {
                         this.aiModels = [];
                         this.ai.model = null;
@@ -689,6 +702,8 @@
                 }) {
                     this.isLoading = true;
 
+                    this.aiRequest = this.$aiRequest.start();
+
                     this.$axios.post("{{ route('admin.magic_ai.content') }}", {
                             prompt: params['prompt'],
                             model: this.ai.model,
@@ -702,9 +717,10 @@
                             field_type: 'tinymce',
                             locale: "{{ core()->getRequestedLocaleCode() }}",
                             channel: "{{ core()->getRequestedChannelCode() }}",
-                        })
+                        }, { signal: this.aiRequest.signal })
                         .then(response => {
                             this.isLoading = false;
+                            this.aiRequest = null;
 
                             this.ai.content = response.data.content.replace(/<think[^>]*>.*?<\/think>/gs, '');
 
@@ -717,6 +733,11 @@
                         })
                         .catch(error => {
                             this.isLoading = false;
+                            this.aiRequest = null;
+
+                            if (this.$aiRequest.isCancelled(error)) {
+                                return;
+                            }
 
                             if (error.response.status == 422) {
                                 const errors = error.response.data.errors ?? {};
@@ -735,6 +756,10 @@
                                 });
                             }
                         });
+                },
+
+                cancelGeneration() {
+                    this.aiRequest?.cancel();
                 },
 
                 getResourceType() {

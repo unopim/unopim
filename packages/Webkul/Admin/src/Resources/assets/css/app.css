@@ -60,7 +60,7 @@
 
 @font-face {
     font-family: "unopim-admin";
-    src: url("../fonts/unopim-admin.woff?rf93c1") format("woff");
+    src: url("../fonts/unopim-admin.woff?un93d") format("woff");
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -379,6 +379,10 @@
     }
     .icon-view-close:before {
         content: "\e91c";
+    }
+
+    .icon-undo:before {
+        content: "\e93d";
     }
     .icon-calendar:before {
         content: "\e900";
@@ -888,6 +892,10 @@ body .tox .tox-dialog__footer .tox-button--secondary:hover:not(:disabled) {
     height: auto;
     padding: 0 0.5rem;
     width: 2rem;
+}
+
+.multiselect-compact .multiselect__select::before {
+    top: 0;
 }
 
 .multiselect-compact .multiselect__single,

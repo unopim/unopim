@@ -12,7 +12,6 @@ use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\AiAgent\DTOs\CredentialConfig;
 use Webkul\AiAgent\Http\Client\AiApiClient;
 use Webkul\AiAgent\Services\EnrichmentService;
-use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\Product\Repositories\ProductRepository;
 
 class GenerateContent implements PimTool
@@ -77,14 +76,7 @@ class GenerateContent implements PimTool
                 try {
                     // Configure API client with the platform from this chat session
                     $apiClient = resolve(AiApiClient::class);
-                    $apiClient->configure(new CredentialConfig(
-                        id: $this->context->platform->id,
-                        label: $this->context->platform->label,
-                        provider: $this->context->platform->provider,
-                        apiUrl: $this->context->platform->api_url ?: AiProvider::from($this->context->platform->provider)->defaultUrl(),
-                        apiKey: $this->context->platform->api_key,
-                        model: $this->context->model,
-                    ));
+                    $apiClient->configure(CredentialConfig::fromPlatform($this->context->platform, $this->context->model));
 
                     $enriched = $this->enrichmentService->enrich(
                         ctx: $ctx,

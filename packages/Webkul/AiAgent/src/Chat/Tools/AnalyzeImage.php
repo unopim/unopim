@@ -11,7 +11,6 @@ use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\AiAgent\DTOs\CredentialConfig;
 use Webkul\AiAgent\Http\Client\AiApiClient;
 use Webkul\AiAgent\Services\VisionService;
-use Webkul\MagicAI\Enums\AiProvider;
 
 class AnalyzeImage implements PimTool
 {
@@ -72,14 +71,7 @@ class AnalyzeImage implements PimTool
 
                     // Configure the AiApiClient with the platform from this chat session
                     $apiClient = resolve(AiApiClient::class);
-                    $apiClient->configure(new CredentialConfig(
-                        id: $this->context->platform->id,
-                        label: $this->context->platform->label,
-                        provider: $this->context->platform->provider,
-                        apiUrl: $this->context->platform->api_url ?: AiProvider::from($this->context->platform->provider)->defaultUrl(),
-                        apiKey: $this->context->platform->api_key,
-                        model: $this->context->model,
-                    ));
+                    $apiClient->configure(CredentialConfig::fromPlatform($this->context->platform, $this->context->model));
 
                     $ctx = $this->visionService->analyze(
                         imageContent: $dataUri,

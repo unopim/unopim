@@ -26,13 +26,19 @@ class EnrichmentService
         'meta_title',
         'meta_description',
         'meta_keywords',
-        'product_number',
     ];
 
     /**
      * Output budget (maxTokens) of a single enrichment call.
      */
     public const int MAX_OUTPUT_TOKENS = 2048;
+
+    /**
+     * Token usage reported by the last enrich() call.
+     *
+     * @var array{tokensUsed: int, cachedTokens: int}
+     */
+    protected array $lastUsage = ['tokensUsed' => 0, 'cachedTokens' => 0];
 
     public function __construct(
         protected AiApiClient $apiClient,
@@ -67,7 +73,16 @@ class EnrichmentService
         }
 
         $response = $this->apiClient->chat(messages: $messages, maxTokens: self::MAX_OUTPUT_TOKENS, temperature: 0.6);
-        $generated = $this->parseResponse($response['content'] ?? '');
+
+        $this->lastUsage = [
+            'tokensUsed'   => (int) ($response['tokensUsed'] ?? 0),
+            'cachedTokens' => (int) ($response['cachedTokens'] ?? 0),
+        ];
+
+        $generated = array_intersect_key(
+            array_filter($this->parseResponse($response['content'] ?? ''), fn (mixed $value): bool => is_string($value) && trim($value) !== ''),
+            array_flip($this->missingTargets($ctx, $options)),
+        );
 
         // Score: AI-generated fields get medium confidence
         $confidence = [];
@@ -91,6 +106,10 @@ class EnrichmentService
      * Build the messages an enrichment call would send, without calling the provider.
      * Returns an empty array when every target attribute is already filled.
      *
+     * Options: `locale`, `instruction`, `common` (reference values), `targets`
+     * (attribute codes to fill instead of the default content fields) and
+     * `hints` (a short description per target code, such as its label).
+     *
      * Completeness is checked against the locale-specific attributes only; the
      * product-level `common` values are passed as reference so content present
      * in another locale does not suppress generation here.
@@ -100,25 +119,60 @@ class EnrichmentService
      */
     public function previewMessages(ImageProductContext $ctx, array $options = []): array
     {
-        $existing = array_merge($ctx->enrichment, $ctx->attributes);
-
-        $missing = array_filter(
-            self::TARGETS,
-            fn (string $key): bool => empty($existing[$key]),
-        );
+        $missing = $this->missingTargets($ctx, $options);
 
         if ($missing === []) {
             return [];
         }
 
         return $this->buildMessages(
-            $existing,
-            array_values($missing),
+            array_merge($ctx->enrichment, $ctx->attributes),
+            $missing,
             $options['locale'] ?? 'en',
             $options['instruction'] ?? '',
             $ctx,
             $options['common'] ?? [],
+            is_array($options['hints'] ?? null) ? $options['hints'] : [],
         );
+    }
+
+    /**
+     * The content fields filled when the caller names no targets.
+     *
+     * @return list<string>
+     */
+    public static function defaultTargets(): array
+    {
+        return self::TARGETS;
+    }
+
+    /**
+     * Token usage reported by the last enrich() call.
+     *
+     * @return array{tokensUsed: int, cachedTokens: int}
+     */
+    public function lastUsage(): array
+    {
+        return $this->lastUsage;
+    }
+
+    /**
+     * The target keys still empty in the context: the caller's `targets` option,
+     * or the default content fields.
+     *
+     * @param  array<string, mixed>  $options
+     * @return list<string>
+     */
+    protected function missingTargets(ImageProductContext $ctx, array $options): array
+    {
+        $existing = array_merge($ctx->enrichment, $ctx->attributes);
+
+        $targets = isset($options['targets']) && is_array($options['targets']) ? $options['targets'] : self::TARGETS;
+
+        return array_values(array_filter(
+            $targets,
+            fn (mixed $key): bool => is_string($key) && empty($existing[$key]),
+        ));
     }
 
     /**
@@ -150,6 +204,7 @@ class EnrichmentService
      *
      * @param  array<string, mixed>  $existing
      * @param  array<string>  $missing
+     * @param  array<string, string>  $hints
      * @return array<int, array{role: string, content: string}>
      */
     protected function buildMessages(
@@ -159,6 +214,7 @@ class EnrichmentService
         string $instruction,
         ImageProductContext $ctx,
         array $common = [],
+        array $hints = [],
     ): array {
         // Merge common (product-level) data with locale-specific data so the AI
         // has full product context (e.g. English copy to translate from) while
@@ -166,6 +222,15 @@ class EnrichmentService
         $contextData = $common === [] ? $existing : array_merge($common, $existing);
         $existingJson = json_encode($contextData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         $targetKeys = json_encode($missing);
+
+        $hintLines = '';
+        foreach (array_intersect_key($hints, array_flip($missing)) as $code => $hint) {
+            $hintLines .= "\n- {$code}: {$hint}";
+        }
+
+        if ($hintLines !== '') {
+            $hintLines = "\nWhat each key holds:{$hintLines}";
+        }
 
         $extra = '';
         if ($instruction !== '' && $instruction !== '0') {
@@ -201,6 +266,7 @@ class EnrichmentService
                     $extra
 
                     Generate values for these missing attributes: $targetKeys
+                    $hintLines
 
                     Return ONLY a JSON object with those keys and no other text.
                     USER,

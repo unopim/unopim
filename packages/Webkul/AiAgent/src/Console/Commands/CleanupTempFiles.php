@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Webkul\AiAgent\Chat\Tools\ExportProducts;
 use Webkul\AiAgent\Repositories\ChatReplyRepository;
+use Webkul\AiAgent\Repositories\ProposalRepository;
 
 /**
  * Clean up temporary AI-generated files.
@@ -16,7 +17,7 @@ use Webkul\AiAgent\Repositories\ChatReplyRepository;
  * Run via: php artisan ai-agent:cleanup
  * Recommended: schedule daily in the kernel.
  */
-#[Description('Clean up temporary AI agent files (compressed images, exports, generated images) and old queued chat replies')]
+#[Description('Clean up temporary AI agent files (compressed images, exports, generated images), old queued chat replies and old proposals')]
 #[Signature('ai-agent:cleanup
                             {--days=7 : Delete files older than this many days}
                             {--dry-run : Show what would be deleted without deleting}')]
@@ -79,6 +80,9 @@ class CleanupTempFiles extends Command
         $replies = $this->pruneChatReplies(now()->subDays($days), $dryRun);
         $this->info("{$action} {$replies} queued chat reply row(s) older than {$days} days.");
 
+        $proposals = $this->pruneProposals(now()->subDays($days), $dryRun);
+        $this->info("{$action} {$proposals} proposal(s) older than {$days} days.");
+
         return self::SUCCESS;
     }
 
@@ -95,5 +99,19 @@ class CleanupTempFiles extends Command
         return $dryRun
             ? $chatReplyRepository->countCreatedBefore($cutoff)
             : $chatReplyRepository->pruneCreatedBefore($cutoff);
+    }
+
+    /**
+     * Delete (or, on a dry run, count) proposals created before the cutoff.
+     *
+     * Pending proposals expire after a day, so older ones can no longer be approved.
+     */
+    protected function pruneProposals(\DateTimeInterface $cutoff, bool $dryRun): int
+    {
+        $proposalRepository = app(ProposalRepository::class);
+
+        return $dryRun
+            ? $proposalRepository->countCreatedBefore($cutoff)
+            : $proposalRepository->pruneCreatedBefore($cutoff);
     }
 }

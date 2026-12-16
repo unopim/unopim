@@ -135,6 +135,7 @@ class MagicAIController extends Controller
                     }
 
                     $platform['models'] = $filtered;
+                    $platform['default_model'] = $filtered[0];
 
                     return $platform;
                 }, $platforms)
@@ -157,7 +158,7 @@ class MagicAIController extends Controller
      */
     public function suggestionValues(): JsonResponse
     {
-        if (! bouncer()->hasPermission('ai-agent')) {
+        if (! bouncer()->hasPermission('ai-agent') && ! bouncer()->hasPermission('ai-agent.prompt')) {
             return new JsonResponse(['error' => trans('admin::app.common.unauthorized')], 403);
         }
 
