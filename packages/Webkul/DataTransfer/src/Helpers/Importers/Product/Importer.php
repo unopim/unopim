@@ -2105,15 +2105,17 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Format Product Status
+     * Normalize an explicit status or keep the existing status for a blank cell.
      */
     protected function getProductStatus(array $rowData, bool $isExisting, $product = null): int
     {
-        $status = $rowData['status'] ?? ($isExisting ? $product?->status : 0);
+        $status = $rowData['status'] ?? '';
 
-        $status = filter_var($status, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if ($status === '') {
+            $status = $isExisting ? $product?->status : 0;
+        }
 
-        return (int) ($status ?? false);
+        return (int) filter_var($status, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 
     /**

@@ -65,6 +65,7 @@
 - Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
 - Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
 - Fixed false boolean values in imports; invalid boolean values are now reported.
+- Fixed product imports to normalize valid status values, report invalid statuses as row errors, and preserve an existing product's status when the status cell is blank.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
 - Fixed the `variant_structure` header being required in product imports.
