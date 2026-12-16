@@ -51,11 +51,30 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
+it('requires database settings before advancing or preparing the installation', function (string $missing) {
+    $connection = config('database.default');
+    config([
+        "database.connections.{$connection}.database" => 'installer_test',
+        "database.connections.{$connection}.username" => 'installer_user',
+        "database.connections.{$connection}.password" => 'test-password',
+        "database.connections.{$connection}.{$missing}" => '',
+    ]);
+
+    foreach (['check-database', 'prepare'] as $endpoint) {
+        $this->postJson('/install/api/'.$endpoint)
+            ->assertUnprocessable()
+            ->assertJsonPath('step', 'envDatabase');
+    }
+})->with(['database', 'username', 'password']);
+
 it('rejects an unusable Elasticsearch connection before starting installation', function () {
     config([
         'elasticsearch.enabled'    => false,
         'elasticsearch.connection' => 'missing',
     ]);
+
+    $this->postJson('/install/api/check-elasticsearch')
+        ->assertUnprocessable()->assertJsonPath('step', 'envConfiguration');
 
     $this->postJson('/install/api/prepare', [
         'enable_elasticsearch' => true,

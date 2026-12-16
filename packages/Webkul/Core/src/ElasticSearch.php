@@ -22,7 +22,7 @@ class ElasticSearch
     /**
      * Make a new connection.
      */
-    protected function makeConnection(?string $name = null): Client
+    protected function makeConnection(?string $name = null, bool $configureIndices = true): Client
     {
         throw_unless(config('elasticsearch.enabled'), \Exception::class, 'ElasticSearch is disabled in the env file.');
 
@@ -71,7 +71,9 @@ class ElasticSearch
         $client = $clientBuilder->build();
 
         // Now, after establishing the connection, update the index settings
-        $this->updateMaxResultWindow($client);
+        if ($configureIndices) {
+            $this->updateMaxResultWindow($client);
+        }
 
         return $client;
     }
@@ -126,7 +128,7 @@ class ElasticSearch
     {
         try {
             $instance = new self;
-            $client = $instance->makeConnection();
+            $client = $instance->makeConnection(configureIndices: false);
             $client->info();
 
             return true;

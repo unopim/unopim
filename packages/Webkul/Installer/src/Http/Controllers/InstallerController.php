@@ -202,15 +202,15 @@ class InstallerController extends Controller
 
         $connection = $env['DB_CONNECTION'] ?? config('database.default');
 
-        config([
-            'database.default'                                    => $connection,
-            "database.connections.{$connection}.host"             => $env['DB_HOST'] ?? '127.0.0.1',
-            "database.connections.{$connection}.port"             => $env['DB_PORT'] ?? '3306',
-            "database.connections.{$connection}.database"         => $env['DB_DATABASE'] ?? '',
-            "database.connections.{$connection}.username"         => $env['DB_USERNAME'] ?? '',
-            "database.connections.{$connection}.password"         => $env['DB_PASSWORD'] ?? '',
-            "database.connections.{$connection}.prefix"           => $env['DB_PREFIX'] ?? '',
-        ]);
+        config(['database.default' => $connection]);
+
+        foreach (['host', 'port', 'database', 'username', 'password', 'prefix'] as $field) {
+            $key = 'DB_'.strtoupper($field);
+
+            if (array_key_exists($key, $env)) {
+                config(["database.connections.{$connection}.{$field}" => $env[$key]]);
+            }
+        }
 
         DB::purge($connection);
     }
@@ -297,6 +297,7 @@ class InstallerController extends Controller
         $connection = (string) config('database.default');
 
         $environmentSummary = [
+            'credentials_complete' => $this->hasRequiredDatabaseSettings(),
             'app_url'    => (string) config('app.url'),
             'connection' => $connection,
             'host'       => (string) config("database.connections.{$connection}.host"),
@@ -306,7 +307,102 @@ class InstallerController extends Controller
             'prefix'     => (string) config("database.connections.{$connection}.prefix"),
         ];
 
-        return view('installer::installer.index', ['requirements' => $requirements, 'phpVersion' => $phpVersion, 'optionalPackages' => $optionalPackages, 'cloudHostingUrl' => $cloudHostingUrl, 'environmentSummary' => $environmentSummary]);
+        $mode = config('elasticsearch.connection');
+        $settings = config("elasticsearch.connections.{$mode}", []);
+        $searchSummary = [
+            'ELASTICSEARCH_CONNECTION'   => $mode,
+            'ELASTICSEARCH_INDEX_PREFIX' => config('elasticsearch.prefix'),
+        ];
+
+        if ($mode === 'cloud') {
+            $searchSummary['ELASTICSEARCH_CLOUD_ID'] = filled($settings['id'] ?? null);
+        } else {
+            // A host URL may include credentials, query parameters or a fragment.
+            $address = $settings['hosts'][0] ?? '';
+            $host = parse_url(str_contains($address, '://') ? $address : '//'.$address);
+            $searchSummary['ELASTICSEARCH_HOST'] = isset($host['host'])
+                ? ($host['scheme'] ?? 'http').'://'.$host['host'].(isset($host['port']) ? ':'.$host['port'] : '')
+                : '';
+        }
+
+        if ($mode !== 'api') {
+            $searchSummary['ELASTICSEARCH_USER'] = $settings['user'] ?? '';
+            $searchSummary['ELASTICSEARCH_PASS'] = filled($settings['pass'] ?? null);
+        }
+
+        if ($mode !== 'default') {
+            $searchSummary['ELASTICSEARCH_API_KEY'] = filled($settings['key'] ?? $settings['api_key'] ?? null);
+        }
+
+        return view('installer::installer.index', ['requirements' => $requirements, 'phpVersion' => $phpVersion, 'optionalPackages' => $optionalPackages, 'cloudHostingUrl' => $cloudHostingUrl, 'environmentSummary' => $environmentSummary, 'searchSummary' => $searchSummary]);
+    }
+
+    public function checkElasticsearch(): JsonResponse
+    {
+        $this->abortIfInstalled();
+        $this->abortIfDatabasePopulated();
+
+        return $this->elasticsearchConnectionError() ?? response()->json(['success' => true]);
+    }
+
+    protected function elasticsearchConnectionError(): ?JsonResponse
+    {
+        $alreadyEnabled = config('elasticsearch.enabled');
+        config(['elasticsearch.enabled' => true]);
+
+        try {
+            if (ElasticSearch::testConnection()) {
+                return null;
+            }
+
+            return response()->json([
+                'step'  => 'envConfiguration',
+                'error' => trans('installer::app.installer.index.environment-configuration.search-failed'),
+            ], 422);
+        } finally {
+            config(['elasticsearch.enabled' => $alreadyEnabled]);
+        }
+    }
+
+    public function checkDatabase(): JsonResponse
+    {
+        $this->abortIfInstalled();
+        $this->reloadDatabaseConfigFromEnv();
+        $this->abortIfDatabasePopulated();
+
+        return $this->databaseConfigurationError() ?? response()->json(['success' => true]);
+    }
+
+    protected function hasRequiredDatabaseSettings(): bool
+    {
+        $settings = config('database.connections.'.config('database.default'), []);
+
+        return filled($settings['database'] ?? null)
+            && (($settings['driver'] ?? '') === 'sqlite'
+                || (filled($settings['username'] ?? null) && filled($settings['password'] ?? null)));
+    }
+
+    protected function databaseConfigurationError(): ?JsonResponse
+    {
+        $message = 'installer::app.installer.index.environment-configuration.database-unavailable';
+
+        if (! $this->hasRequiredDatabaseSettings()) {
+            return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
+        }
+
+        try {
+            DB::connection()->getPdo();
+        } catch (\PDOException) {
+            // The installer supports a new database as well as a pre-created one.
+            try {
+                $this->databaseManager->createDatabaseIfNotExists();
+                DB::connection()->getPdo();
+            } catch (\Throwable) {
+                return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -498,23 +594,13 @@ class InstallerController extends Controller
             return $invalid;
         }
 
-        $alreadyEnabled = config('elasticsearch.enabled');
-        $enableElasticsearch = $alreadyEnabled || $request->boolean('enable_elasticsearch');
+        if ($error = $this->databaseConfigurationError()) {
+            return $error;
+        }
 
-        if ($enableElasticsearch) {
-            config(['elasticsearch.enabled' => true]);
-            try {
-                $connected = ElasticSearch::testConnection();
-            } finally {
-                config(['elasticsearch.enabled' => $alreadyEnabled]);
-            }
-
-            if (! $connected) {
-                return response()->json([
-                    'step'  => 'envConfiguration',
-                    'error' => 'Elasticsearch connection failed. Check the server connection settings and retry.',
-                ], 422);
-            }
+        $enableElasticsearch = config('elasticsearch.enabled') || $request->boolean('enable_elasticsearch');
+        if ($enableElasticsearch && ($error = $this->elasticsearchConnectionError())) {
+            return $error;
         }
 
         $admin = $request->input('admin', []);
