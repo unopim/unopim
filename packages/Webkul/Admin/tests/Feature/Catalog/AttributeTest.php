@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
@@ -145,13 +146,13 @@ it('should return the attribute datagrid', function () {
     ]);
 });
 
-it('should show whether each attribute is filterable in the attribute datagrid', function () {
+it('should show whether each attribute is filterable in the attribute datagrid', function (): void {
     $this->loginAsAdmin();
 
     $filterable = Attribute::factory()->create(['is_filterable' => 1]);
     $hidden = Attribute::factory()->create(['is_filterable' => 0]);
 
-    $gridFor = fn (string $code) => $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+    $gridFor = fn (string $code): TestResponse => $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
         ->json('GET', route('admin.catalog.attributes.index', ['filters' => ['code' => [$code]]]))
         ->assertOk();
 

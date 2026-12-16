@@ -189,8 +189,13 @@ test.describe('datagrid filter category tree labels', { tag: '@global-state' }, 
       await expect(folder).toHaveAttribute('title', /^Select .+ and all its subcategories$/);
       await expect(folder).toHaveAttribute('aria-label', /^Select .+ and all its subcategories$/);
 
-      const toggle = page.locator(`${PANEL} i.icon-chevron-down, ${PANEL} i.icon-chevron-right`).first();
+      const toggle = page.locator(PANEL).getByRole('button', { name: 'Show or hide' }).first();
       await expect(toggle).toHaveAttribute('title', 'Show or hide');
+      const expanded = await toggle.getAttribute('aria-expanded');
+      await toggle.press('Enter');
+      await expect(toggle).toHaveAttribute('aria-expanded', String(expanded !== 'true'));
+      await toggle.press('Space');
+      await expect(toggle).toHaveAttribute('aria-expanded', expanded);
 
       await folder.click();
 

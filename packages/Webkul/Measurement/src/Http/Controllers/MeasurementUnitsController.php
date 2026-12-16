@@ -5,15 +5,20 @@ namespace Webkul\Measurement\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\UnitDataGrid;
+use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingFamily;
+use Webkul\Measurement\Models\MeasurementFamily;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
 use Webkul\Measurement\Validation\MeasurementUnitValidator;
 
 class MeasurementUnitsController extends Controller
 {
+    use RespondsToMissingFamily;
+
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -22,12 +27,15 @@ class MeasurementUnitsController extends Controller
 
     /**
      * Display units for a measurement family (DataGrid or view).
-     *
-     * @param  int  $id
-     * @return JsonResponse|View
      */
-    public function units($id)
+    public function units(int $id): View|JsonResponse|RedirectResponse|BinaryFileResponse
     {
+        $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            return $this->familyNotFound();
+        }
+
         if (request()->ajax()) {
             $grid = resolve(UnitDataGrid::class);
             $grid->setFamilyId($id);
@@ -35,7 +43,6 @@ class MeasurementUnitsController extends Controller
             return $grid->toJson();
         }
 
-        $family = $this->measurementFamilyRepository->find($id);
         $locales = $this->localeRepository->getActiveLocales();
 
         $operationOptions = [
@@ -60,18 +67,13 @@ class MeasurementUnitsController extends Controller
 
     /**
      * Store a new unit for the given family.
-     *
-     * @param  int  $id
-     * @return JsonResponse
      */
-    public function storeUnit($id)
+    public function storeUnit(int $id): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
 
         if (! $family) {
-            return response()->json([
-                'message' => trans('measurement::app.messages.unit.not_found'),
-            ], 404);
+            return $this->familyNotFound();
         }
 
         request()->validate(MeasurementUnitValidator::storeRules(), MeasurementUnitValidator::messages());
@@ -131,13 +133,19 @@ class MeasurementUnitsController extends Controller
     /**
      * Return JSON data for editing a single unit.
      */
-    public function editUnit(int $familyId, string $code): JsonResponse
+    public function editUnit(int $familyId, string $code): JsonResponse|RedirectResponse
     {
-        $family = $this->measurementFamilyRepository->findOrFail($familyId);
+        $family = $this->measurementFamilyRepository->find($familyId);
 
-        $unit = collect($family->units)->firstWhere('code', $code);
+        if (! $family) {
+            return $this->familyNotFound();
+        }
 
-        abort_unless($unit, 404, trans('measurement::app.messages.unit.units_not_found'));
+        $unit = collect($family->units)->firstWhere('code', '===', $code);
+
+        if (! $unit) {
+            return $this->unitNotFound($familyId);
+        }
 
         $isStandard = $family->standard_unit === $code;
 
@@ -169,16 +177,18 @@ class MeasurementUnitsController extends Controller
 
     /**
      * Update an existing unit on a measurement family.
-     *
-     * @param  int  $familyId
-     * @param  string  $code
-     * @return JsonResponse|RedirectResponse
      */
-    public function updateUnit($familyId, $code)
+    public function updateUnit(int $familyId, string $code): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($familyId);
 
-        abort_unless($family, 404, trans('measurement::app.messages.family.not_found'));
+        if (! $family) {
+            return $this->familyNotFound();
+        }
+
+        if (! $this->familyHasUnit($family, $code)) {
+            return $this->unitNotFound($familyId);
+        }
 
         request()->validate(
             MeasurementUnitValidator::updateRules(),
@@ -273,14 +283,18 @@ class MeasurementUnitsController extends Controller
 
     /**
      * Delete a unit from a measurement family.
-     *
-     * @param  int  $familyId
-     * @param  string  $code
-     * @return JsonResponse
      */
-    public function deleteUnit($familyId, $code)
+    public function deleteUnit(int $familyId, string $code): JsonResponse|RedirectResponse
     {
-        $family = $this->measurementFamilyRepository->findOrFail($familyId);
+        $family = $this->measurementFamilyRepository->find($familyId);
+
+        if (! $family) {
+            return $this->familyNotFound();
+        }
+
+        if (! $this->familyHasUnit($family, $code)) {
+            return $this->unitNotFound($familyId);
+        }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
 
@@ -307,5 +321,23 @@ class MeasurementUnitsController extends Controller
             'status'  => true,
             'message' => trans('measurement::app.messages.unit.deleted'),
         ]);
+    }
+
+    /**
+     * Answer a request for a unit the family no longer holds: a 404 for JSON callers,
+     * otherwise a redirect to the family's units page with an error flash. The target
+     * is fixed so the request's referer cannot choose it.
+     */
+    private function unitNotFound(int $familyId): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(trans('measurement::app.messages.unit.units_not_found'), JsonResponse::HTTP_NOT_FOUND, route('admin.measurement.families.units', $familyId));
+    }
+
+    /**
+     * Return whether the family still holds a unit with the given code.
+     */
+    private function familyHasUnit(MeasurementFamily $family, string $code): bool
+    {
+        return collect($family->units ?? [])->contains('code', '===', $code);
     }
 }

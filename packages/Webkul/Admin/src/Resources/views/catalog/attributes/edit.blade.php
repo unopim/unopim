@@ -144,37 +144,6 @@
                                         :checked="(bool) $selectedOption"
                                     />
                                 </x-admin::form.control-group>
-
-                                @if (in_array($attribute->type, ['text', 'textarea']))
-                                    <x-admin::form.control-group>
-                                        <x-admin::form.control-group.label>
-                                            @lang('admin::app.catalog.attributes.create.enable-templates')
-                                        </x-admin::form.control-group.label>
-
-                                        <input
-                                            type="hidden"
-                                            name="enable_templates"
-                                            value="0"
-                                        />
-
-                                        <x-admin::form.control-group.control
-                                            type="switch"
-                                            id="enable_templates"
-                                            name="enable_templates"
-                                            :value="1"
-                                            v-model="enableTemplates"
-                                            ::checked="enableTemplates"
-                                            ::disabled="! templatesSupported"
-                                            :label="trans('admin::app.catalog.attributes.create.enable-templates')"
-                                        />
-
-                                        <x-admin::form.control-group.help v-if="! templatesSupported">
-                                            @lang('admin::app.catalog.attributes.create.templates-unsupported')
-                                        </x-admin::form.control-group.help>
-
-                                        <x-admin::form.control-group.error control-name="enable_templates" />
-                                    </x-admin::form.control-group>
-                                @endif
                         </div>
 
                         {!! view_render_event('unopim.admin.catalog.attributes.edit.card.label.after', ['attribute' => $attribute]) !!}
@@ -620,6 +589,42 @@
                                         <span class="icon-information text-base align-middle cursor-help"></span>
                                     </label>
                                 </x-admin::form.control-group>
+
+                                @if (in_array($attribute->type, ['text', 'textarea']))
+                                    <input
+                                        type="hidden"
+                                        name="enable_templates"
+                                        value="0"
+                                    />
+
+                                    <x-admin::form.control-group
+                                        class="flex gap-2.5 items-center !mb-2 select-none"
+                                    >
+                                        <x-admin::form.control-group.control
+                                            type="checkbox"
+                                            id="enable_templates"
+                                            name="enable_templates"
+                                            value="1"
+                                            for="enable_templates"
+                                            ::checked="enableTemplates"
+                                            @change="enableTemplates = $event.target.checked"
+                                        />
+
+                                        <label
+                                            class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer"
+                                            for="enable_templates"
+                                        >
+                                            @lang('admin::app.catalog.attributes.create.dynamic-references')
+
+                                            <span
+                                                class="icon tooltip-icon cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
+                                                title="{{ trans('admin::app.catalog.attributes.create.references-hint') }}"
+                                            >
+                                                &#9432;
+                                            </span>
+                                        </label>
+                                    </x-admin::form.control-group>
+                                @endif
                             </x-slot>
                         </x-admin::accordion>
 
@@ -815,21 +820,10 @@
                     },
                     swatchType(value) {
                         this.selectedSwatchType = this.parseValue(value)?.id;
-                    },
-                    templatesSupported(supported) {
-                        if (! supported) {
-                            this.enableTemplates = false;
-                        }
                     }
                 },
 
                 computed: {
-                    templatesSupported() {
-                        return ['text', 'textarea'].includes(this.selectedAttributeType)
-                            && ['', 'none', null, undefined].includes(this.selectedValidationType)
-                            && ! this.isUnique;
-                    },
-
                     isSortable() {
                         return this.$refs.optionsDataGrid.applied.filters.columns.filter(
                             item => item.index === 'all' && item.value == ''
@@ -895,8 +889,21 @@
                                 resetForm();
                             })
                             .catch(error => {
-                                if (error.response.status === 422) {
+                                if (error.response?.status === 422) {
                                     this.$refs.modelForm.setErrors(error.response.data.errors);
+
+                                    return;
+                                }
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response?.data?.message || @json(trans('admin::app.components.form.ajax-error')),
+                                });
+
+                                if (error.response?.status === 404) {
+                                    this.$refs.addOptionsRow.toggle();
+
+                                    this.$refs.optionsDataGrid.get();
                                 }
                             });
                     },

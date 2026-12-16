@@ -5,13 +5,17 @@
             class="group flex items-center gap-0.5 ltr:pr-1 rtl:pl-1 rounded-md"
             :class="rowClasses"
         >
-            <i
-                :class="toggleIconClasses"
+            <button
+                v-if="toggleLabel"
+                type="button"
                 :title="toggleLabel"
                 :aria-label="toggleLabel"
-                :aria-expanded="toggleLabel ? String(showChildren) : null"
+                :aria-expanded="String(showChildren)"
                 @click="toggleBranch"
-            ></i>
+            >
+                <i :class="toggleIconClasses" aria-hidden="true"></i>
+            </button>
+            <i v-else :class="toggleIconClasses" aria-hidden="true"></i>
 
             <i
                 :class="folderIconClasses"
@@ -226,7 +230,7 @@
                     (this.hasChildren || this.hasFetchedChildren) ? 'icon-folder' : 'icon-attribute',
                     'shrink-0 text-2xl',
                     this.folderLoading ? 'cursor-wait pointer-events-none opacity-50' : 'cursor-pointer',
-                    this.folderInteractive ? 'rounded-md hover:bg-primary-50 dark:hover:bg-cherry-800' : '',
+                    this.folderInteractive ? 'rounded-md hover:bg-primary-50 dark:hover:bg-primary-900' : '',
                 ];
             },
 
