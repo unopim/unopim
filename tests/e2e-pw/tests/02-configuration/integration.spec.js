@@ -113,7 +113,7 @@ test.describe('UnoPim Integration API Keys', () => {
     await expect(form).toBeVisible();
 
     const backButton = adminPage.getByRole('link', { name: 'Back', exact: true });
-    const saveButton = adminPage.getByRole('button', { name: 'Save', exact: true });
+    const saveButton = adminPage.locator('button[form="integration-edit-form"]');
 
     await expect(backButton).toBeVisible();
     await expect(backButton).toHaveAttribute('href', /\/admin\/configuration\/integrations$/);
