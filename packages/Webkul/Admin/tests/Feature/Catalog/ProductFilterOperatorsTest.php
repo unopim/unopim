@@ -220,16 +220,16 @@ describe('operators are config-driven, so packages can extend them without touch
     });
 });
 
-describe('engine values', function () {
+describe('engine values', function (): void {
 
-    it('shapes a price condition as currency, value and upper bound', function () {
+    it('shapes a price condition as currency, value and upper bound', function (): void {
         expect(ProductFilterOperators::engineValue(Attribute::PRICE_FIELD_TYPE, FilterOperators::RANGE, 10, 20, 'USD'))
             ->toBe(['USD', 10, 20])
             ->and(ProductFilterOperators::engineValue(Attribute::PRICE_FIELD_TYPE, FilterOperators::IS_EMPTY, '', '', 'USD'))
             ->toBe(['USD', '']);
     });
 
-    it('shapes list, range and scalar conditions for other types', function () {
+    it('shapes list, range and scalar conditions for other types', function (): void {
         expect(ProductFilterOperators::engineValue('select', FilterOperators::IN, 'a,b'))->toBe(['a', 'b'])
             ->and(ProductFilterOperators::engineValue('select', FilterOperators::NOT_IN, ['x' => 'a']))->toBe(['a'])
             ->and(ProductFilterOperators::engineValue('date', FilterOperators::RANGE, '2026-01-01', '2026-02-01'))->toBe(['2026-01-01', '2026-02-01'])

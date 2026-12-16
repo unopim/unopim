@@ -91,7 +91,7 @@ describe('TextFilter supports the operators offered by the product datagrid', fu
             ->and($queryBuilder->getBindings())->toContain('shirt');
     });
 
-    it('negates the whole match for not in list so every dialect parses it', function () use ($text) {
+    it('negates the whole match for not in list so every dialect parses it', function () use ($text): void {
         $queryBuilder = applyDatabaseFilter(new TextFilter, $text(), FilterOperators::NOT_IN, ['Black']);
 
         expect($queryBuilder->toSql())->toContain('where NOT (COALESCE(')
@@ -99,7 +99,7 @@ describe('TextFilter supports the operators offered by the product datagrid', fu
             ->and($queryBuilder->getBindings())->toContain('(^|,)(Black)(,|$)');
     });
 
-    it('anchors in list values to whole entries and quotes pattern syntax', function () use ($text) {
+    it('anchors in list values to whole entries and quotes pattern syntax', function () use ($text): void {
         $queryBuilder = applyDatabaseFilter(new TextFilter, $text(), FilterOperators::IN, ['red', 'a.b(']);
 
         expect($queryBuilder->getBindings())->toBe(['(^|,)(red|a\.b\()(,|$)']);

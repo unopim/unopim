@@ -592,3 +592,18 @@ it('translates invalid filter messages with the requested attribute code', funct
     expect(trans('product::filters.numeric', ['attribute' => 'poids']))
         ->toContain('poids', 'numérique');
 });
+
+it('compares measurement amounts in base units for scalar and range filters', function (): void {
+    $attribute = ($this->makeAttribute)('measurement');
+
+    foreach ([5, 7] as $amount) {
+        ($this->makeProduct)('LENGTH-'.$amount, ['common' => [
+            $attribute->code => ['unit' => 'meter', 'data' => $amount, 'base_data' => $amount],
+        ]]);
+    }
+
+    expect(($this->listSkus)([$attribute->code => [['operator' => '=', 'value' => 5]]]))
+        ->toBe(['LENGTH-5'])
+        ->and(($this->listSkus)([$attribute->code => [['operator' => 'BETWEEN', 'value' => [6, 8]]]]))
+        ->toBe(['LENGTH-7']);
+});
