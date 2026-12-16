@@ -11,14 +11,14 @@ dataset('select option entities', [
 ]);
 
 it('denies select options to an admin without a matching permission', function (string $entityName): void {
-    $this->loginWithPermissions(permissions: ['dashboard']);
+    $this->loginWithPermissions(permissions: ['dashboard', 'catalog.passport.template.view']);
 
     $this->getJson(route('admin.vue_js_select.select.options', ['entityName' => $entityName]))
         ->assertForbidden();
 })->with('select option entities');
 
-it('allows select options to an admin with the entity permission', function (string $entityName, array $permissions): void {
-    $this->loginWithPermissions(permissions: ['dashboard', ...$permissions]);
+it('allows select options to an admin with page access and the entity permission', function (string $entityName, array $permissions): void {
+    $this->loginWithPermissions(permissions: ['dashboard', 'catalog.passport.template.view', ...$permissions]);
 
     $this->getJson(route('admin.vue_js_select.select.options', ['entityName' => $entityName]))
         ->assertOk()
