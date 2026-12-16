@@ -11,6 +11,7 @@
 - AI agent tools and Magic AI endpoints that write data now require the matching create or edit permission instead of the view permission of the area: creating attributes and families, adding attribute options, rolling back an AI changeset, saving Magic AI translations, the Magic AI settings, export links and memories stored for every user.
 - Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, and role and user imports require role and user rights.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
+- Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
@@ -56,6 +57,7 @@
 
 ## Bug fixes
 
+- Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - Fixed searching the Exports, Imports and Job Tracker grids by job type. The search box and the Type filter now match the title a row shows, such as "Category Fields", as well as its stored key, ignoring case; the Exports and Imports search box did not look at the Type column before. The Job Tracker also shows the title of export job types instead of their key. Grids can search a column their own way by overriding `DataGrid::searchColumn()`.
 - Fixed product imports dropping related, up-sell and cross-sell links to products saved in another batch of the same import or already in the catalog. The importer looks up linked SKUs in groups of up to 1000 and resolves forward references after the product batches finish.
 - Fixed Enter in an admin select picking the previously highlighted option instead of the top search match.
@@ -137,6 +139,12 @@
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 - Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\ProductPassport\Http\Controllers\PublicationController` now takes `PassportPublishGuard` instead of `PassportReadinessService` in its constructor (`PassportFeature $feature, PublicAccessGate $publicAccess, PassportPublishGuard $publishGuard`). Subclasses calling `parent::__construct()` must pass the new arguments.
 
 # 3.1.3 — September 29th, 2026
 

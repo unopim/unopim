@@ -27,7 +27,7 @@
                 title="{{ ! $passportPublicAccess
                     ? trans('passport::app.publications.public-access-disabled')
                     : ($passportOffline
-                        ? trans('passport::app.publications.publish-withdrawn')
+                        ? $passportOfflineMessage
                         : ($passportRows->every('ready')
                             ? trans('passport::app.catalog.products.edit.passport.publish-all')
                             : trans('passport::app.catalog.products.edit.passport.publish-blocked'))) }}"
@@ -76,7 +76,7 @@
                     </x-admin::badge>
 
                     <p class="text-xs text-gray-600 dark:text-gray-300">
-                        @lang('passport::app.publications.publish-withdrawn')
+                        {{ $passportOfflineMessage }}
                     </p>
                 </div>
             @endif
@@ -164,7 +164,7 @@
                                                             title="{{ ! $passportPublicAccess
                                                                 ? trans('passport::app.publications.public-access-disabled')
                                                                 : ($passportOffline
-                                                                    ? trans('passport::app.publications.publish-withdrawn')
+                                                                    ? $passportOfflineMessage
                                                                     : ($row['ready']
                                                                         ? trans('passport::app.catalog.products.edit.passport.publish')
                                                                         : trans('passport::app.catalog.products.edit.passport.publish-blocked'))) }}"
@@ -628,7 +628,7 @@
                 }
 
                 if (data.refused) {
-                    flash('error', @json(trans('passport::app.publications.publish-withdrawn')));
+                    flash('error', data.refused_message);
 
                     return;
                 }
