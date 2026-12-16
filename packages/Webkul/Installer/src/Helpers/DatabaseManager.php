@@ -20,7 +20,7 @@ class DatabaseManager
      * Check Database Connection.
      *
      * `CanInstall` asks on every request and the check costs a schema lookup
-     * plus a count, so a positive answer is memoized for the rest of the
+     * plus an existence check, so a positive answer is memoized for the rest of the
      * request. A negative one is not: the installer turns it positive mid-flow.
      */
     public function isInstalled(): bool
@@ -42,31 +42,24 @@ class DatabaseManager
 
     private function resolveInstalled(): bool
     {
-        if (! file_exists(base_path('.env'))) {
-            return false;
-        }
-
         try {
-            DB::connection()->getPDO();
-
-            $isConnected = (bool) DB::connection()->getDatabaseName();
-
-            if (! $isConnected) {
-                return false;
-            }
-
-            $hasTable = Schema::hasTable('admins');
-
-            if (! $hasTable) {
-                return false;
-            }
-
-            $userCount = DB::table('admins')->count();
-
-            return (bool) $userCount;
+            return $this->hasAdministrators();
         } catch (Exception) {
             return false;
         }
+    }
+
+    private function hasAdministrators(): bool
+    {
+        return Schema::hasTable('admins') && DB::table('admins')->exists();
+    }
+
+    /**
+     * Check the connected migration target. A database error must stop the migration.
+     */
+    public function canStartMigration(): bool
+    {
+        return ! $this->hasAdministrators() && ! $this->hasInstalledFlag();
     }
 
     /**
@@ -81,16 +74,17 @@ class DatabaseManager
     public function isMarkedInstalled(): bool
     {
         try {
-            if (! Schema::hasTable('core_config')) {
-                return false;
-            }
-
-            return DB::table('core_config')
-                ->where('code', self::INSTALLED_CONFIG_CODE)
-                ->exists();
+            return $this->hasInstalledFlag();
         } catch (Exception) {
             return false;
         }
+    }
+
+    private function hasInstalledFlag(): bool
+    {
+        return Schema::hasTable('core_config') && DB::table('core_config')
+            ->where('code', self::INSTALLED_CONFIG_CODE)
+            ->exists();
     }
 
     /**
@@ -125,13 +119,18 @@ class DatabaseManager
                 return;
             }
 
-            DB::table('core_config')->updateOrInsert(
-                ['code' => self::INSTALLED_CONFIG_CODE],
-                ['value' => '1']
-            );
+            $this->persistInstalledFlag();
         } catch (Exception) {
             // Marker persistence is best-effort; the storage marker still applies.
         }
+    }
+
+    public function persistInstalledFlag(): void
+    {
+        DB::table('core_config')->updateOrInsert(
+            ['code' => self::INSTALLED_CONFIG_CODE],
+            ['value' => '1']
+        );
     }
 
     /**

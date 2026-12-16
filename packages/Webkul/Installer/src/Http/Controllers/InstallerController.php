@@ -348,6 +348,8 @@ class InstallerController extends Controller
             return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
         }
 
+        abort_unless($this->databaseManager->canStartMigration(), 403);
+
         return $this->databaseManager->migration();
     }
 
@@ -647,6 +649,7 @@ class InstallerController extends Controller
 
                 // b. Migrate
                 $emit(trans('installer::app.installer.index.terminal.migrating'));
+                abort_unless($this->databaseManager->canStartMigration(), 403);
                 $this->databaseManager->dropCurrentPrefixTables();
                 Artisan::call('migrate', ['--force' => true]);
                 $emitLines(Artisan::output());

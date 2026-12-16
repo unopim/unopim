@@ -23,11 +23,11 @@ setup_app() {
 
     if php artisan migrate:status --no-interaction >/dev/null 2>&1; then
         echo "→ Applying pending migrations..."
-        php artisan migrate --force --no-interaction
+        php artisan migrate --force --no-interaction || return 1
     else
         echo "→ First-time setup — migrating and seeding..."
-        php artisan migrate --force --no-interaction
-        php artisan db:seed --force --no-interaction
+        php artisan migrate --force --no-interaction || return 1
+        php artisan db:seed --force --no-interaction || return 1
     fi
 
     php artisan storage:link --relative --no-interaction >/dev/null 2>&1 || true
@@ -40,6 +40,7 @@ setup_app() {
         php artisan unopim:category:index --no-interaction || true
     fi
 
+    php artisan unopim:install:mark-complete --no-interaction || return 1
     echo 'Your UnoPim App is Successfully Installed' > "${root}/storage/installed"
     touch "$lock_file"
 }
