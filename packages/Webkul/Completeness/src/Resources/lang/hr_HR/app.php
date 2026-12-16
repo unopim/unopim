@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => 'Boje ocjene potpunosti',
+            'title'           => 'Potpunost',
             'info'            => 'Postavite ocjene pri kojima pokazatelji potpunosti postaju zeleni ili crveni.',
             'green-from'      => 'Zeleno od (%)',
             'green-from-info' => 'Ocjene jednake ili veće od ove vrijednosti prikazuju se zeleno.',

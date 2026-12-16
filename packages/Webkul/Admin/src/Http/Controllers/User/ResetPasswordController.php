@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\User;
 
+use Exception;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Contracts\Auth\PasswordBroker;
@@ -13,11 +14,12 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
+use Webkul\Admin\Http\Requests\ResetPasswordForm;
+use Webkul\Admin\Traits\ResolvesLandingUrl;
 
 class ResetPasswordController extends Controller
 {
-    use ResetsPasswords;
+    use ResetsPasswords, ResolvesLandingUrl;
 
     /**
      * Display the password reset view for the given token.
@@ -37,29 +39,27 @@ class ResetPasswordController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(ResetPasswordForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'token'    => 'required',
-            'email'    => 'required|email',
-            'password' => ['required', 'confirmed', 'min:'.config('admin.auth.password_min'), new PasswordWithoutSurroundingWhitespace],
-        ]);
-
-        $wantsJson = request()->wantsJson();
+        $wantsJson = $request->wantsJson();
 
         try {
             $response = $this->broker()->reset(
-                request(['email', 'password', 'password_confirmation', 'token']), function ($admin, $password) {
+                $request->only(['email', 'password', 'password_confirmation', 'token']), function (CanResetPassword $admin, string $password): void {
                     $this->resetPassword($admin, $password);
                 }
             );
 
             if ($response == Password::PASSWORD_RESET) {
+                $redirectUrl = auth()->guard('admin')->check()
+                    ? $this->intendedOrLandingUrl()
+                    : route('admin.session.create');
+
                 if ($wantsJson) {
-                    return response()->json(['redirect_url' => route('admin.dashboard.index')]);
+                    return response()->json(['redirect_url' => $redirectUrl]);
                 }
 
-                return redirect()->route('admin.dashboard.index');
+                return redirect()->to($redirectUrl);
             }
 
             $error = trans('admin::app.users.reset-password.invalid-link');
@@ -73,7 +73,7 @@ class ResetPasswordController extends Controller
                 ->withErrors([
                     'email' => $error,
                 ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             report($e);
 
             $message = trans('admin::app.users.reset-password.invalid-link');

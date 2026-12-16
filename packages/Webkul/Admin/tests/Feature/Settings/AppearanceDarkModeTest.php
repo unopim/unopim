@@ -90,7 +90,7 @@ it('rejects invalid dark mode logo and favicon uploads', function (string $field
     $this->loginAsAdmin();
 
     $this->put(route('admin.settings.appearance.update'), [$field => [$file]])
-        ->assertSessionHasErrors($field.'.0');
+        ->assertSessionHasErrors($field);
 
     $this->put(route('admin.settings.appearance.update'), [$field => $file])
         ->assertSessionHasErrors($field);
@@ -219,6 +219,16 @@ it('shows a dark logo with the default light logo when only the dark logo is set
     expect($login)->toMatch('/class="[^"]*dark:hidden[^"]*"\s+src="[^"]*\/logo[^"]*\.svg"/')
         ->toMatch('/class="[^"]*hidden dark:block[^"]*"\s+src="'.preg_quote(Storage::url('configuration/dark-logo.png'), '/').'"/')
         ->not->toContain('dark_logo');
+});
+
+it('defaults the admin panel to the light theme when no theme preference is saved', function () {
+    $this->loginAsAdmin();
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertDontSee('class="dark"', false)
+        ->assertSee("getCookie('dark_mode') || 'light'", false)
+        ->assertSee('darkMode: "light"', false);
 });
 
 it('serves the favicon matching the admin theme and swaps it when the theme changes', function () {

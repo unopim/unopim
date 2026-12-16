@@ -108,11 +108,11 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->and($messages)->toContain('Recalculating product completeness...');
     });
 
-    it('announces a successful seed so cached dashboard figures are dropped', function () {
+    it('announces a successful seed so cached dashboard figures are dropped', function (): void {
         $calls = [];
         bindDemoSeederSpies($calls);
 
-        Event::fake(['installer.demo_data.seeded']);
+        Event::fake(['installer.demo_data.seed.after']);
 
         config(['elasticsearch.enabled' => 'false']);
         Artisan::shouldReceive('registerCommand')->andReturnNull();
@@ -120,7 +120,7 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
 
         expect(demoInstaller(alreadySeeded: false)->seed())->toBe(['success' => true]);
 
-        Event::assertDispatched('installer.demo_data.seeded');
+        Event::assertDispatched('installer.demo_data.seed.after');
     });
 
     it('reports the seeder failure message instead of bubbling the exception', function () {

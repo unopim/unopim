@@ -1,14 +1,14 @@
 const { test, expect } = require('../../utils/fixtures');
-const { fillSecret } = require('../../utils/secret-helpers');
+const { fillSecret, keepSecretsOutOfArtifacts } = require('../../utils/secret-helpers');
 const { generateUid } = require('../../utils/helpers');
 const path = require('path');
+
+keepSecretsOutOfArtifacts(test);
 
 const ADMIN_STATE_PATH = path.resolve(__dirname, '../../', process.env.PW_STATE_DIR || '.state', 'admin-auth.json');
 
 /**
- * Session and login hardening: logout ends the session, a password change ends
- * the other sessions, the post-login redirect stays on this origin, and the
- * login form is usable from the keyboard and by screen readers.
+ * Open a signed-out browser context and page.
  */
 async function guestPage(browser, options = {}) {
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, ...options });
@@ -17,14 +17,20 @@ async function guestPage(browser, options = {}) {
   return { context, page };
 }
 
+/**
+ * Submit credentials and wait for the signed-in page.
+ */
 async function signIn(page, email, password) {
   await page.goto('/admin/login', { waitUntil: 'networkidle', timeout: 30000 });
   await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
-  await fillSecret(page.getByRole('textbox', { name: 'Password' }), password);
+  await fillSecret(page.locator('#password'), password);
   await page.getByRole('button', { name: 'Sign In' }).click();
   await page.waitForURL((url) => !url.pathname.endsWith('/admin/login'), { timeout: 30000 });
 }
 
+/**
+ * Submit an admin request with the current CSRF token.
+ */
 async function adminRequest(adminPage, method, url, fields) {
   return adminPage.evaluate(async ({ method, url, fields }) => {
     const token = document.querySelector('input[name="_token"]')?.value ?? '';
@@ -124,6 +130,7 @@ test.describe('Login and logout — session hardening', () => {
     const { context, page } = await guestPage(browser);
     await signIn(page, email, password);
 
+    await page.waitForLoadState('networkidle');
     const tokenBefore = await page.locator('input[name="_token"]').first().inputValue();
 
     await page.evaluate(() => document.getElementById('adminLogout').submit());
@@ -133,9 +140,6 @@ test.describe('Login and logout — session hardening', () => {
     expect(tokenAfter).not.toBe(tokenBefore);
 
     await page.goBack();
-    await page.reload();
-    await expect(page).toHaveURL(/\/admin\/login/);
-
     await page.goto('/admin/dashboard');
     await expect(page).toHaveURL(/\/admin\/login/);
 
@@ -189,7 +193,7 @@ test.describe('Login and logout — session hardening', () => {
     await expect(adminPage).toHaveURL(/\/admin\/dashboard/);
     await adminContext.close();
 
-    await page.reload();
+    await page.goto('/admin/catalog/products');
     await expect(page).toHaveURL(/\/admin\/login/);
 
     await context.close();

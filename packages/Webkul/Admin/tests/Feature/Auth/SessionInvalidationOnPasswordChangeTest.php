@@ -8,15 +8,16 @@ use Webkul\Core\Models\Locale;
 use Webkul\User\Models\Admin;
 
 /**
- * A password change must end every other session of that admin. Each session
- * remembers the password hash it was opened with, so a session opened before
- * the change ("another browser") carries the old hash.
+ * Build the session data for a browser signed in with the given password hash.
  */
 function sessionOpenedWith(string $passwordHash): array
 {
     return ['password_hash_admin' => auth()->guard('admin')->hashPasswordForCookie($passwordHash)];
 }
 
+/**
+ * Build a password change request for the signed-in admin.
+ */
 function accountPasswordPayload(Admin $admin, string $password): array
 {
     return [
@@ -30,11 +31,11 @@ function accountPasswordPayload(Admin $admin, string $password): array
     ];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->withoutMiddleware(PreventRequestForgery::class);
 });
 
-it('keeps an untouched session signed in', function () {
+it('keeps an untouched session signed in', function (): void {
     $admin = $this->loginAsAdmin();
 
     $this->withSession(sessionOpenedWith($admin->password))
@@ -42,7 +43,7 @@ it('keeps an untouched session signed in', function () {
         ->assertOk();
 });
 
-it('signs out other sessions when the admin changes their own password', function () {
+it('signs out other sessions when the admin changes their own password', function (): void {
     $admin = $this->loginAsAdmin();
 
     $oldHash = $admin->password;
@@ -62,7 +63,7 @@ it('signs out other sessions when the admin changes their own password', functio
     $this->assertGuest('admin');
 });
 
-it('signs out the sessions of a user whose password another admin changes', function () {
+it('signs out the sessions of a user whose password another admin changes', function (): void {
     $this->loginAsAdmin();
 
     $target = Admin::factory()->create(['name' => 'Password Target', 'password' => Hash::make('password')]);
@@ -96,7 +97,7 @@ it('signs out the sessions of a user whose password another admin changes', func
     $this->assertGuest('admin');
 });
 
-it('signs out the other sessions of an admin who resets a forgotten password', function () {
+it('signs out the other sessions of an admin who resets a forgotten password', function (): void {
     $this->withoutMiddleware(ThrottleRequests::class);
 
     $admin = Admin::factory()->create(['password' => Hash::make('password'), 'status' => 1]);
@@ -122,7 +123,7 @@ it('signs out the other sessions of an admin who resets a forgotten password', f
     $this->assertGuest('admin');
 });
 
-it('answers an ajax request from a stale session with 401', function () {
+it('answers an ajax request from a stale session with 401', function (): void {
     $admin = $this->loginAsAdmin();
 
     $oldHash = $admin->password;

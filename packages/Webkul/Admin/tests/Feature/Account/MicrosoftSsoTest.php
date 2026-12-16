@@ -78,7 +78,7 @@ it('logs in an existing admin via microsoft sso using email match', function () 
     Http::assertSentCount(2);
 });
 
-it('ignores a remembered page on another origin after sso sign in', function () {
+it('ignores a remembered page on another origin after sso sign in', function (): void {
     microsoftSsoConfig();
 
     Admin::factory()->create([

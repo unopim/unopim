@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('ai_agent_conversations', function (Blueprint $table) {
+        Schema::table('ai_agent_conversations', function (Blueprint $table): void {
             $table->string('client_id', 64)->nullable();
             $table->unique(['user_id', 'client_id']);
         });
@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('ai_agent_conversations', function (Blueprint $table) {
+        Schema::table('ai_agent_conversations', function (Blueprint $table): void {
             $table->dropUnique(['user_id', 'client_id']);
             $table->dropColumn('client_id');
         });

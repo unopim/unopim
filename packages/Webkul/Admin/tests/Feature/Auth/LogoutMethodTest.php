@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Hash;
 use Webkul\User\Models\Admin;
 
-it('rejects a GET to the logout route with 405 (why the anchor needs data-no-ajax-nav)', function () {
+it('rejects a GET to the logout route with 405 (why the anchor needs data-no-ajax-nav)', function (): void {
     $admin = Admin::factory()->create([
         'email'    => 'logout-get@example.com',
         'password' => Hash::make('password'),
@@ -16,7 +16,7 @@ it('rejects a GET to the logout route with 405 (why the anchor needs data-no-aja
     $this->assertAuthenticatedAs($admin, 'admin');
 });
 
-it('logs the admin out on a DELETE to the logout route', function () {
+it('logs the admin out on a DELETE to the logout route', function (): void {
     $admin = Admin::factory()->create([
         'email'    => 'logout-delete@example.com',
         'password' => Hash::make('password'),
@@ -29,7 +29,7 @@ it('logs the admin out on a DELETE to the logout route', function () {
     $this->assertGuest('admin');
 });
 
-it('gives the visitor a fresh session id and csrf token on logout', function () {
+it('gives the visitor a fresh session id and csrf token on logout', function (): void {
     $admin = Admin::factory()->create([
         'email'    => 'logout-rotate@example.com',
         'password' => Hash::make('password'),

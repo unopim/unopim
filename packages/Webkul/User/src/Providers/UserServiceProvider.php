@@ -21,8 +21,6 @@ class UserServiceProvider extends ServiceProvider
     {
         include __DIR__.'/../Http/helpers.php';
 
-        $this->app['router']->aliasMiddleware('admin', BouncerMiddleware::class);
-
         $this->app['router']->middlewareGroup('admin', [
             BouncerMiddleware::class,
             AuthenticateSession::class,
@@ -38,6 +36,8 @@ class UserServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
+
         $this->registerBouncer();
     }
 

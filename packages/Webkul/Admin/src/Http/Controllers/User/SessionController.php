@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\LoginForm;
 use Webkul\Admin\Sso\SsoManager;
 use Webkul\Admin\Traits\ResolvesLandingUrl;
 
@@ -38,18 +39,13 @@ class SessionController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(LoginForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'email'    => 'required|email',
-            'password' => 'required',
-        ]);
+        $wantsJson = $request->wantsJson();
 
-        $wantsJson = request()->wantsJson();
+        $remember = $request->boolean('remember');
 
-        $remember = request('remember');
-
-        if (! auth()->guard('admin')->attempt(request(['email', 'password']), $remember)) {
+        if (! auth()->guard('admin')->attempt($request->validated(), $remember)) {
             $message = trans('admin::app.settings.users.login-error');
 
             if ($wantsJson) {
@@ -58,7 +54,7 @@ class SessionController extends Controller
 
             session()->flash('error', $message);
 
-            return redirect()->route('admin.session.create')->withInput(request()->only('email'));
+            return redirect()->route('admin.session.create')->withInput($request->only('email'));
         }
 
         if (auth()->guard('admin')->user()->isApiUser()) {
@@ -72,7 +68,7 @@ class SessionController extends Controller
 
             session()->flash('error', $message);
 
-            return redirect()->route('admin.session.create')->withInput(request()->only('email'));
+            return redirect()->route('admin.session.create')->withInput($request->only('email'));
         }
 
         if (! auth()->guard('admin')->user()->status) {
@@ -86,7 +82,7 @@ class SessionController extends Controller
 
             session()->flash('warning', $message);
 
-            return redirect()->route('admin.session.create')->withInput(request()->only('email'));
+            return redirect()->route('admin.session.create')->withInput($request->only('email'));
         }
 
         $redirectUrl = $this->intendedOrLandingUrl();

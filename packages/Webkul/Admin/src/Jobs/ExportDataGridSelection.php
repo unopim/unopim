@@ -185,7 +185,7 @@ class ExportDataGridSelection implements ShouldQueue
 
     protected function cell(mixed $value): string
     {
-        return is_array($value) ? (string) json_encode($value) : (string) $value;
+        return is_array($value) ? (string) json_encode($value) : (string) DataGridExport::escape($value);
     }
 
     protected function notify(string $description, ?string $file = null): void

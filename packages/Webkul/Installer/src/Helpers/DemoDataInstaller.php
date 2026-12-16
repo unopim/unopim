@@ -22,6 +22,7 @@ use Webkul\Installer\Database\Seeders\Demo\DemoPassportSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoProductSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoScaleSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoWorkspaceSeeder;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 /**
  * Runs the demo extras, demo categories, and sample products seeders
@@ -115,6 +116,13 @@ class DemoDataInstaller
                 } catch (Throwable $e) {
                     $report('Elasticsearch re-indexing skipped: '.$e->getMessage());
                 }
+            } else {
+                try {
+                    $report('Rendering product template values...');
+                    resolve(RenderedValueIndexer::class)->rebuild();
+                } catch (Throwable $e) {
+                    $report('Rendering product template values skipped: '.$e->getMessage());
+                }
             }
 
             $report('Recalculating product completeness...');
@@ -131,7 +139,7 @@ class DemoDataInstaller
                 ];
             }
 
-            Event::dispatch('installer.demo_data.seeded');
+            Event::dispatch('installer.demo_data.seed.after');
 
             return ['success' => true];
         } catch (Throwable $e) {

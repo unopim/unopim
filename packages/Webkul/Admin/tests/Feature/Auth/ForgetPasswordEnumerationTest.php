@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Notification;
 use Webkul\Admin\Mail\Admin\ResetPasswordNotification;
 use Webkul\User\Models\Admin;
 
-it('answers an existing and an unknown email identically', function () {
+it('answers an existing and an unknown email identically', function (): void {
     Notification::fake();
 
     Admin::factory()->create([
@@ -23,7 +23,7 @@ it('answers an existing and an unknown email identically', function () {
     expect($known->json())->toBe($unknown->json());
 });
 
-it('still sends the reset link to an existing account', function () {
+it('still sends the reset link to an existing account', function (): void {
     Notification::fake();
 
     $admin = Admin::factory()->create([
@@ -37,7 +37,7 @@ it('still sends the reset link to an existing account', function () {
     Notification::assertSentTo($admin, ResetPasswordNotification::class);
 });
 
-it('sends the reset link only after the response has been built', function () {
+it('sends the reset link only after the response has been built', function (): void {
     Notification::fake();
 
     $admin = Admin::factory()->create([
@@ -46,7 +46,9 @@ it('sends the reset link only after the response has been built', function () {
         'status'   => 1,
     ]);
 
-    $this->app->terminating(fn () => Notification::assertNothingSentTo($admin));
+    $this->app->terminating(function () use ($admin): void {
+        Notification::assertNothingSentTo($admin);
+    });
 
     $this->postJson(route('admin.forget_password.store'), ['email' => 'after-response@example.com'])->assertOk();
 });

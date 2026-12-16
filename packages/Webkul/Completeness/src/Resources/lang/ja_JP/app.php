@@ -72,7 +72,7 @@ return [
 
     'configuration' => [
         'score-thresholds' => [
-            'title'           => '完成度スコアの色',
+            'title'           => '完全性',
             'info'            => '完成度インジケーターが緑または赤に変わるスコアを設定します。',
             'green-from'      => '緑の下限 (%)',
             'green-from-info' => 'この値以上のスコアは緑で表示されます。',

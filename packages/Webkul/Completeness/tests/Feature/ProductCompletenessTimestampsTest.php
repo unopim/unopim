@@ -13,7 +13,7 @@ use Webkul\Completeness\Models\CompletenessSettingProxy;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Product\Models\ProductProxy;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsAdmin();
 
     $this->channel = ChannelProxy::first();
@@ -45,12 +45,15 @@ beforeEach(function () {
     ]);
 });
 
+/**
+ * Read the recorded scores for a product.
+ */
 function completenessRows(int $productId): Collection
 {
     return DB::table('product_completeness')->where('product_id', $productId)->get();
 }
 
-it('stamps created_at and updated_at on new completeness rows', function () {
+it('stamps created_at and updated_at on new completeness rows', function (): void {
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     $rows = completenessRows($this->product->id);
@@ -63,7 +66,7 @@ it('stamps created_at and updated_at on new completeness rows', function () {
     });
 });
 
-it('keeps updated_at when the score has not changed', function () {
+it('keeps updated_at when the score has not changed', function (): void {
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     $past = Carbon::now()->subDays(30)->startOfSecond();
@@ -77,7 +80,7 @@ it('keeps updated_at when the score has not changed', function () {
     });
 });
 
-it('moves updated_at forward when the score changes', function () {
+it('moves updated_at forward when the score changes', function (): void {
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     $past = Carbon::now()->subDays(30)->startOfSecond();
@@ -94,7 +97,7 @@ it('moves updated_at forward when the score changes', function () {
     });
 });
 
-it('counts a freshly scored product as enriched this week on the dashboard', function () {
+it('counts a freshly scored product as enriched this week on the dashboard', function (): void {
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     Cache::forget('dashboard.product_stats');
@@ -102,10 +105,19 @@ it('counts a freshly scored product as enriched this week on the dashboard', fun
     expect(app(Dashboard::class)->getProductStats()['enrichedThisWeek'])->toBeGreaterThanOrEqual(1);
 });
 
-it('announces the products whose completeness was calculated', function () {
+it('announces the products whose completeness was calculated', function (): void {
     Event::fake(['completeness.product.calculate.after']);
 
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     Event::assertDispatched('completeness.product.calculate.after');
+});
+
+it('does not invalidate the dashboard for an unchanged score', function (): void {
+    ProductCompletenessJob::dispatchSync([$this->product->id]);
+    Event::fake(['completeness.product.calculate.after']);
+
+    ProductCompletenessJob::dispatchSync([$this->product->id]);
+
+    Event::assertNotDispatched('completeness.product.calculate.after');
 });

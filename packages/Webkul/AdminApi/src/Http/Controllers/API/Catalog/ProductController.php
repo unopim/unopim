@@ -2,13 +2,16 @@
 
 namespace Webkul\AdminApi\Http\Controllers\API\Catalog;
 
+use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\Http\Controllers\API\ApiController;
 use Webkul\Attribute\Models\AttributeFamily;
@@ -372,6 +375,31 @@ class ProductController extends ApiController
         foreach ($previousVariantIds as $variantId) {
             $this->productRepository->delete($variantId);
         }
+    }
+
+    /**
+     * Run a product save as one unit and announce it only after every write has committed.
+     *
+     * @param  Closure(): Product  $persist
+     */
+    protected function persistProductAsOneUnit(Closure $persist): Product
+    {
+        return Event::defer(
+            fn (): Product => DB::transaction($persist),
+            ['catalog.product.create.after', 'catalog.product.update.after']
+        );
+    }
+
+    /**
+     * Refuse adding a child to an existing product when the API key lacks the product edit scope.
+     */
+    protected function deniedChildProductWrite(): ?JsonResponse
+    {
+        if ($this->apiKeyAllows('api.catalog.products.edit')) {
+            return null;
+        }
+
+        return response()->json(['error' => trans('admin::app.common.unauthorized')], Response::HTTP_FORBIDDEN);
     }
 
     /**

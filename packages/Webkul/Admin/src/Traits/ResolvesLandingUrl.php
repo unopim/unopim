@@ -24,22 +24,20 @@ trait ResolvesLandingUrl
      */
     protected function firstAllowedUrl(): string
     {
-        $items = array_filter(config('menu.admin') ?? [], fn ($item) => ! empty($item['key']));
+        $items = array_filter(config('menu.admin') ?? [], fn (array $item): bool => ! empty($item['key']));
 
-        usort($items, fn ($a, $b) => [substr_count($a['key'], '.'), $a['sort'] ?? 0] <=> [substr_count($b['key'], '.'), $b['sort'] ?? 0]);
-
-        $aclRoutes = optional(app('acl'))->roles ?? [];
+        usort($items, fn (array $a, array $b): int => [substr_count($a['key'], '.'), $a['sort'] ?? 0] <=> [substr_count($b['key'], '.'), $b['sort'] ?? 0]);
 
         $gate = resolve(ModuleGate::class);
 
         foreach ($items as $item) {
-            if ($this->canLandOn($item, $aclRoutes, $gate)) {
+            if ($this->canLandOn($item, $gate)) {
                 return route($item['route']);
             }
         }
 
         foreach (config('acl') ?? [] as $aclItem) {
-            if (str_ends_with($aclItem['route'] ?? '', '.index') && $this->canLandOn($aclItem, $aclRoutes, $gate)) {
+            if (str_ends_with($aclItem['route'] ?? '', '.index') && $this->canLandOn($aclItem, $gate)) {
                 return route($aclItem['route']);
             }
         }
@@ -53,13 +51,12 @@ trait ResolvesLandingUrl
 
     /**
      * Determine whether the user may be sent to the item's route: it must be
-     * reachable by a redirect and both the item's ACL key and the key gating
-     * the route itself must be granted.
+     * reachable by a redirect and both the item's ACL key and the route's own
+     * permission (or an `also_authorizes` alternate) must be granted.
      *
      * @param  array{key?: string, route?: string}  $item
-     * @param  array<string, string>  $aclRoutes
      */
-    protected function canLandOn(array $item, array $aclRoutes, ModuleGate $gate): bool
+    protected function canLandOn(array $item, ModuleGate $gate): bool
     {
         if (empty($item['key']) || empty($item['route']) || ! $this->isLandableRoute($item['route'])) {
             return false;
@@ -70,7 +67,7 @@ trait ResolvesLandingUrl
         }
 
         return bouncer()->hasPermission($item['key'])
-            && bouncer()->hasPermission($aclRoutes[$item['route']] ?? $item['key']);
+            && bouncer()->canAccessRoute($item['route']);
     }
 
     /**
@@ -96,7 +93,7 @@ trait ResolvesLandingUrl
 
     /**
      * Return the URL when it is safe to send a freshly signed-in admin to it:
-     * same scheme, host and port as the application URL, no credentials, and
+     * same scheme, host and port as the current request, no credentials, and
      * resolving to a GET route behind the admin middleware. Otherwise null.
      */
     protected function safeIntendedUrl(mixed $url): ?string
@@ -106,7 +103,7 @@ trait ResolvesLandingUrl
         }
 
         $target = parse_url($url);
-        $app = parse_url((string) config('app.url'));
+        $app = parse_url(request()->getSchemeAndHttpHost());
 
         if (
             ! is_array($target)
@@ -118,7 +115,7 @@ trait ResolvesLandingUrl
             return null;
         }
 
-        $basePath = rtrim($app['path'] ?? '', '/');
+        $basePath = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/');
         $path = $target['path'] ?? '/';
 
         if ($basePath !== '') {
@@ -135,7 +132,17 @@ trait ResolvesLandingUrl
             return null;
         }
 
-        return in_array('admin', $route->gatherMiddleware(), true) ? $url : null;
+        $name = $route->getName();
+
+        if (! $name || ! in_array('admin', $route->gatherMiddleware(), true) || ! resolve(ModuleGate::class)->allowsRoute($name)) {
+            return null;
+        }
+
+        if (auth()->guard('admin')->check() && ! bouncer()->canAccessRoute($name)) {
+            return null;
+        }
+
+        return $url;
     }
 
     /**

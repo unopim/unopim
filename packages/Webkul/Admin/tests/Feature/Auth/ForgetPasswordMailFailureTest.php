@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Hash;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Webkul\User\Models\Admin;
 
-beforeEach(function () {
+beforeEach(function (): void {
     // Nothing listens on 127.0.0.1:1, so the transport throws on send.
     config([
         'mail.default'      => 'smtp',
@@ -20,7 +20,7 @@ beforeEach(function () {
     Exceptions::fake();
 });
 
-it('gives the generic answer and reports the failure when the reset mail cannot be sent', function () {
+it('gives the generic answer and reports the failure when the reset mail cannot be sent', function (): void {
     Admin::factory()->create([
         'email'    => 'smtp-broken@example.com',
         'password' => Hash::make('password'),
@@ -36,7 +36,7 @@ it('gives the generic answer and reports the failure when the reset mail cannot 
     Exceptions::assertReported(TransportException::class);
 });
 
-it('flashes the generic success on a non-ajax submit when the reset mail cannot be sent', function () {
+it('flashes the generic success on a non-ajax submit when the reset mail cannot be sent', function (): void {
     Admin::factory()->create([
         'email'    => 'smtp-broken-web@example.com',
         'password' => Hash::make('password'),

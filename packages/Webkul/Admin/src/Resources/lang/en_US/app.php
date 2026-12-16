@@ -26,7 +26,6 @@ return [
                 'email-not-exist'        => 'Email Not Exists',
                 'page-title'             => 'Forget Password',
                 'reset-link-sent'        => 'If an account with that email exists, a password reset link has been sent.',
-                'email-settings-error'   => 'Email could not be sent. Please check your email configuration details',
                 'sign-in-link'           => 'Back to Sign In ?',
                 'submit-btn'             => 'Reset',
                 'title'                  => 'Recover Password',
@@ -238,7 +237,7 @@ return [
                     'copy-of-slug'           => 'copy-of-:value',
                     'delete'                 => 'Delete',
                     'edit'                   => 'Edit',
-                    'copy'                   => 'Copy',
+                    'copy'                   => 'Duplicate',
                     'disable'                => 'Disable',
                     'id'                     => 'ID',
                     'id-value'               => 'ID - :id',
@@ -293,26 +292,24 @@ return [
                 'save-btn'   => 'Save Product',
                 'title'      => 'Edit Product',
 
+                'product-level' => [
+                    'simple'    => 'Simple product',
+                    'model'     => 'Product model',
+                    'sub-model' => 'Sub-model',
+                    'variant'   => 'Variant',
+                ],
+
                 'categories' => [
                     'title'            => 'Categories',
                     'root-not-allowed' => 'Root category cannot be assigned to a product.',
                 ],
 
                 'templates' => [
-                    'help'     => 'Template help',
-                    'title'    => 'Dynamic templates',
-                    'info'     => 'Type @ to insert another attribute of this product. Variables are replaced with the product values on export.',
-                    'example'  => 'Example',
-                    'filters'  => 'Filters',
-                    'currency' => 'Price in one currency',
-
-                    'preview'  => [
-                        'button'       => 'Preview template',
-                        'title'        => 'Template preview',
-                        'refresh'      => 'Refresh',
-                        'empty'        => 'The template renders an empty value.',
-                        'failed'       => 'The preview could not be loaded. Please try again.',
-                        'saved-values' => 'Uses the unsaved values of the sections loaded on this page. Other values come from the last save.',
+                    'preview' => [
+                        'show-template' => 'Show template',
+                        'show-rendered' => 'Show rendered value',
+                        'empty'         => 'The template renders an empty value.',
+                        'failed'        => 'The preview could not be loaded. Please try again.',
                     ],
                 ],
 
@@ -508,6 +505,7 @@ return [
                     'change'                      => 'Change',
                     'overwrite-warning'           => 'Existing content in the selected target locales will be replaced.',
                     'incomplete-source'           => 'Select a source channel, a locale and at least one attribute to continue.',
+                    'model-required'              => 'Select an AI model before translating, or set a default translation model in the Magic AI configuration.',
                 ],
 
                 'product-info' => [
@@ -634,7 +632,7 @@ return [
             'create-success'          => 'Product created successfully',
             'delete-failed'           => 'Product deleted Failed',
             'delete-success'          => 'Product deleted successfully',
-            'product-copied'          => 'Product copied successfully',
+            'product-copied'          => 'Product duplicated successfully',
             'saved-inventory-message' => 'Product saved successfully',
             'update-success'          => 'Product updated successfully',
             'unique-validation'       => 'This value is already taken.',
@@ -736,7 +734,8 @@ return [
                 'usable-in-grid'         => 'Usable in grid',
                 'is-filterable'          => 'Is Filterable',
                 'ai-translate'           => 'AI Translate',
-                'enable-templates'       => 'Enable Templates',
+                'dynamic-references'     => 'Allow Dynamic Attribute References',
+                'references-hint'        => 'Allows you to insert dynamic references to other product attributes using @ in the template. Referenced values are automatically updated when the source attribute values change.',
                 'templates-unsupported'  => 'Templates can only be enabled on text and textarea attributes that have no input validation and are not unique.',
                 'invalid-swatch-type'    => 'The :attribute is not allowed for attribute type :type with swatch type :swatch_type.',
 
@@ -831,6 +830,7 @@ return [
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
             'not-found'         => 'Attribute with code ":code" could not be found',
+            'record-not-found'  => 'Attribute not found. It may have been deleted, please reload the page.',
         ],
 
         'attribute-options' => [
@@ -884,6 +884,7 @@ return [
             'user-define-error'     => 'Can not delete system Attribute Group',
             'attribute-group-error' => 'group is used in families.',
             'not-found'             => 'Attribute group with code ":code" could not be found',
+            'record-not-found'      => 'Attribute group not found. It may have been deleted, please reload the page.',
         ],
 
         'categories' => [
@@ -975,21 +976,23 @@ return [
                 'left-section'           => 'General Section',
             ],
 
-            'category'             => 'Category',
-            'create-success'       => 'category created successfully.',
-            'delete-category-root' => 'You cannot delete the root category that is associated with a channel.',
-            'delete-failed'        => 'Error encountered while deleting category',
-            'delete-success'       => 'The category has been successfully deleted.',
-            'update-success'       => 'Category updated successfully.',
-            'can-not-update'       => 'This root category is related to a channel and can not have parent category.',
-            'invalid-parent'       => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
-            'unique-validation'    => 'This value is already taken.',
-            'not-found'            => 'Category with code ":code" could not be found',
-            'unknown-fields'       => 'Category Field with code ":fields" could not be found',
-            'upload-success'       => 'Category file uploaded successfully.',
-            'upload-failure'       => 'Category file could not be uploaded.',
-            'create-failure'       => 'Category could not be created.',
-            'update-failure'       => 'Category could not be updated.',
+            'category'               => 'Category',
+            'create-success'         => 'category created successfully.',
+            'delete-category-root'   => 'You cannot delete the root category that is associated with a channel.',
+            'delete-failed'          => 'Error encountered while deleting category',
+            'delete-success'         => 'The category has been successfully deleted.',
+            'update-success'         => 'Category updated successfully.',
+            'can-not-update'         => 'This root category is related to a channel and can not have parent category.',
+            'invalid-parent'         => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
+            'unique-validation'      => 'This value is already taken.',
+            'not-found'              => 'Category with code ":code" could not be found',
+            'unknown-fields'         => 'Category Field with code ":fields" could not be found',
+            'locale-specific-fields' => 'Category field ":fields" is locale specific and must be sent under "locale_specific".',
+            'common-fields'          => 'Category field ":fields" is not locale specific and must be sent under "common".',
+            'upload-success'         => 'Category file uploaded successfully.',
+            'upload-failure'         => 'Category file could not be uploaded.',
+            'create-failure'         => 'Category could not be created.',
+            'update-failure'         => 'Category could not be updated.',
         ],
 
         'category_fields' => [
@@ -1017,10 +1020,13 @@ return [
                     'disabled'            => 'Disabled',
                     'update-status'       => 'Update Status',
                     'mass-update-success' => 'Updated Successfully',
+                    'mass-update-failed'  => 'Selected category fields could not be updated.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'This category field can not be deleted.',
                     'mass-delete-failed'  => 'Selected category fields can not be deleted.',
+                    'mass-delete-partial' => 'Selected category fields were deleted. Skipped: :count (protected or already deleted).',
+                    'mass-update-partial' => 'Selected category fields were updated. Skipped: :count (already deleted).',
                 ],
             ],
 
@@ -1159,6 +1165,7 @@ return [
             'update-success'    => 'Category Field Updated Successfully',
             'user-define-error' => 'Can not delete system Category Field',
             'not-found'         => 'Category Field with code ":code" could not be found',
+            'record-not-found'  => 'Category field not found. It may have been deleted, please reload the page.',
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
         ],
@@ -1267,6 +1274,15 @@ return [
 
             'edit' => [
                 'locale'                           => 'Locale',
+                'product-display'                  => [
+                    'title'                => 'Product Display',
+                    'title-attribute'      => 'Title attribute',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Shown as the product title on the edit page. Empty shows the SKU.',
+                    'image-attribute'      => 'Main image attribute',
+                    'first-image'          => 'First image on the form',
+                    'image-attribute-info' => 'Shown beside the product title. Empty uses the first image on the form.',
+                ],
                 'assign-group-btn'                 => 'Assign Attribute Group',
                 'assign-group-title'               => 'Assign Attribute Group',
                 'back-btn'                         => 'Back',
@@ -1411,6 +1427,8 @@ return [
             'update-success'                  => 'Family updated successfully.',
             'user-define-error'               => 'Can not delete system Attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
+            'record-not-found'                => 'Attribute family not found. It may have been deleted, please reload the page.',
+            'variant-structure-not-found'     => 'Variant structure not found. It may have been deleted, please reload the page.',
             'can-not-update-variant-options'  => 'Can not update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],
@@ -2399,26 +2417,30 @@ return [
                     ],
 
                     'agentic-pim' => [
-                        'title'                     => 'Agentic PIM',
-                        'title-info'                => 'Configure the AI Agent Chat, autonomous enrichment workflows, and quality monitoring. These features enable conversational product management and proactive catalog maintenance.',
-                        'enabled'                   => 'Enable AI Agent Chat',
-                        'enabled-info'              => 'Enable the floating AI chat widget for conversational product management with 27+ tool actions.',
-                        'open-by-default'           => 'Open Chat Panel on Page Load',
-                        'open-by-default-info'      => 'When enabled, the AI Agent chat panel opens automatically the first time an admin lands on a page. Users can still close it manually — the preference is remembered for the rest of the browser session.',
-                        'max-steps'                 => 'Max Agent Steps Per Turn',
-                        'max-steps-info'            => 'Maximum number of tool-call iterations the AI agent can perform per user message. Higher values allow more complex multi-step operations.',
-                        'daily-token-budget'        => 'Daily Token Budget',
-                        'daily-token-budget-info'   => 'Maximum AI tokens (input + output) that can be consumed per day across all users. Set to 0 for unlimited. Helps control API costs.',
-                        'auto-enrichment'           => 'Auto-Enrichment on Product Create',
-                        'auto-enrichment-info'      => 'Automatically generate missing descriptions, categories, and SEO content when new products are created or imported.',
-                        'quality-monitor'           => 'Catalog Quality Monitor',
-                        'quality-monitor-info'      => 'Run scheduled scans to detect incomplete products, missing translations, duplicate entries, and pricing anomalies.',
-                        'confidence-threshold'      => 'Confidence Threshold',
-                        'confidence-threshold-info' => 'Minimum confidence score (0-1) for AI-generated changes to be auto-applied. Below this threshold, changes are queued for human review.',
-                        'approval-mode'             => 'Change Approval Mode',
-                        'approval-mode-info'        => 'Controls how the AI agent handles write operations. "Confirm & apply": agent proposes values in chat, waits for confirmation, then executes. "Strict confirm": same but also verifies after every change. "Suggest only": describes changes but never executes (read-only).',
-                        'custom-instructions'       => 'Custom Agent Instructions',
-                        'custom-instructions-info'  => 'Extra instructions appended to the AI agent system prompt — use it for company conventions, tone, or catalog rules the agent must always follow.',
+                        'title'                        => 'Agentic PIM',
+                        'title-info'                   => 'Configure the AI Agent Chat, autonomous enrichment workflows, and quality monitoring. These features enable conversational product management and proactive catalog maintenance.',
+                        'enabled'                      => 'Enable AI Agent Chat',
+                        'enabled-info'                 => 'Enable the floating AI chat widget for conversational product management with 27+ tool actions.',
+                        'open-by-default'              => 'Open Chat Panel on Page Load',
+                        'open-by-default-info'         => 'When enabled, the AI Agent chat panel opens automatically the first time an admin lands on a page. Users can still close it manually — the preference is remembered for the rest of the browser session.',
+                        'max-steps'                    => 'Max Agent Steps Per Turn',
+                        'max-steps-info'               => 'Maximum number of tool-call iterations the AI agent can perform per user message. Higher values allow more complex multi-step operations.',
+                        'daily-token-budget'           => 'Daily Token Budget',
+                        'daily-token-budget-info'      => 'Maximum AI tokens (input + output) that can be consumed per day across all users. Set to 0 for unlimited. Helps control API costs.',
+                        'bulk-estimate-enabled'        => 'Bulk AI Usage Estimate',
+                        'bulk-estimate-enabled-info'   => 'Before bulk AI content generation, show the estimated token usage in a review card with confirm and cancel buttons. When off, the agent asks for confirmation without an estimate.',
+                        'bulk-estimate-threshold'      => 'Bulk Estimate Threshold',
+                        'bulk-estimate-threshold-info' => 'Show the estimate when a bulk AI request covers more than this number of products. Default: 10.',
+                        'auto-enrichment'              => 'Auto-Enrichment on Product Create',
+                        'auto-enrichment-info'         => 'Automatically generate missing descriptions, categories, and SEO content when new products are created or imported.',
+                        'quality-monitor'              => 'Catalog Quality Monitor',
+                        'quality-monitor-info'         => 'Run scheduled scans to detect incomplete products, missing translations, duplicate entries, and pricing anomalies.',
+                        'confidence-threshold'         => 'Confidence Threshold',
+                        'confidence-threshold-info'    => 'Minimum confidence score (0-1) for AI-generated changes to be auto-applied. Below this threshold, changes are queued for human review.',
+                        'approval-mode'                => 'Change Approval Mode',
+                        'approval-mode-info'           => 'Controls how the AI agent handles write operations. "Confirm & apply": agent proposes values in chat, waits for confirmation, then executes. "Strict confirm": same but also verifies after every change. "Suggest only": describes changes but never executes (read-only).',
+                        'custom-instructions'          => 'Custom Agent Instructions',
+                        'custom-instructions-info'     => 'Extra instructions appended to the AI agent system prompt — use it for company conventions, tone, or catalog rules the agent must always follow.',
                     ],
                 ],
             ],
@@ -2489,6 +2511,7 @@ return [
             're-generate-secret-key-success' => 'API secret key is regenerated successfully',
             'client-not-found'               => 'Client Not Found',
             'oauth-keys-missing'             => 'The API signing keys are missing or must be replaced. Run "php artisan unopim:passport:keys" to create new ones.',
+            'secret-shown-once'              => 'The client secret will not be shown again, so store it securely now.',
         ],
 
         'prompt' => [
@@ -2737,6 +2760,10 @@ return [
     ],
 
     'components' => [
+        'scope-picker' => [
+            'default' => 'Default',
+        ],
+
         'accordion' => [
             'expand'   => 'Expand',
             'collapse' => 'Collapse',
@@ -2806,6 +2833,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Skip to main content',
+
             'side-rail' => [
                 'collapse' => 'Collapse panel',
                 'expand'   => 'Expand panel',
@@ -2877,9 +2906,13 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
 
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Locale',
+                'scope'               => 'Channel and locale',
                 'length-of'           => ':length of',
                 'of'                  => 'of',
                 'per-page'            => 'Per Page',
@@ -2993,6 +3026,8 @@ return [
         ],
 
         'modal' => [
+            'close' => 'Close',
+
             'confirm' => [
                 'agree-btn'    => 'Agree',
                 'disagree-btn' => 'Disagree',

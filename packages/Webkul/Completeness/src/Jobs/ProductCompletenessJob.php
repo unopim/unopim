@@ -87,22 +87,31 @@ class ProductCompletenessJob implements ShouldQueue
             [$rows, $avg, $deletes] = $this->computeProductCompleteness($productArray, $product);
 
             $scoreRows = array_merge($scoreRows, $rows);
-            $avgScores[$id] = $avg;
+            if ((string) $product->avg_completeness_score !== (string) $avg) {
+                $avgScores[$id] = $avg;
+            }
+
             $deleteQueue = array_merge($deleteQueue, $deletes);
         }
 
+        $deletedIds = [];
+
         foreach ($deleteQueue as [$productId, $channelId]) {
-            DB::table('product_completeness')
+            $deleted = DB::table('product_completeness')
                 ->where('product_id', $productId)
                 ->where('channel_id', $channelId)
                 ->delete();
+
+            if ($deleted > 0) {
+                $deletedIds[] = $productId;
+            }
         }
 
-        $changedRows = $this->changedScoreRows($scoreRows);
+        $scoreRows = $this->changedScoreRows($scoreRows);
 
-        if ($changedRows !== []) {
+        if ($scoreRows !== []) {
             DB::table('product_completeness')->upsert(
-                $changedRows,
+                $scoreRows,
                 ['product_id', 'channel_id', 'locale_id'],
                 ['score', 'missing_count', 'updated_at']
             );
@@ -121,17 +130,16 @@ class ProductCompletenessJob implements ShouldQueue
             DB::statement("UPDATE {$productsTable} SET avg_completeness_score = CAST(CASE id {$cases} END AS {$castType}) WHERE id IN ({$idList})");
         }
 
-        if ($changedRows !== [] || $deleteQueue !== [] || $avgScores !== []) {
-            Event::dispatch('completeness.product.calculate.after', ['ids' => array_keys($avgScores)]);
+        $changedIds = array_unique([...array_column($scoreRows, 'product_id'), ...array_keys($avgScores), ...$deletedIds]);
+
+        if ($changedIds !== []) {
+            Event::dispatch('completeness.product.calculate.after', ['ids' => array_values($changedIds)]);
         }
     }
 
     /**
-     * Keep only new rows and rows whose score moved, stamped with the time of the
-     * change, so updated_at records when a product's completeness last changed.
-     *
-     * @param  array<int, array{product_id: int, channel_id: int, locale_id: int, score: int, missing_count: int}>  $scoreRows
-     * @return array<int, array<string, mixed>>
+     * Keep only the rows whose score or missing count differs from the stored one and stamp them,
+     * so updated_at records when a score last changed rather than when it was last recalculated.
      */
     protected function changedScoreRows(array $scoreRows): array
     {
@@ -139,29 +147,29 @@ class ProductCompletenessJob implements ShouldQueue
             return [];
         }
 
-        $existing = DB::table('product_completeness')
-            ->whereIn('product_id', array_values(array_unique(array_column($scoreRows, 'product_id'))))
+        $stored = DB::table('product_completeness')
+            ->whereIn('product_id', array_unique(array_column($scoreRows, 'product_id')))
             ->get(['product_id', 'channel_id', 'locale_id', 'score', 'missing_count'])
             ->keyBy(fn (object $row): string => $row->product_id.'-'.$row->channel_id.'-'.$row->locale_id);
 
         $now = now();
-        $changedRows = [];
+        $changed = [];
 
         foreach ($scoreRows as $row) {
-            $current = $existing->get($row['product_id'].'-'.$row['channel_id'].'-'.$row['locale_id']);
+            $existing = $stored->get($row['product_id'].'-'.$row['channel_id'].'-'.$row['locale_id']);
 
             if (
-                $current !== null
-                && (int) $current->score === (int) $row['score']
-                && (int) $current->missing_count === (int) $row['missing_count']
+                $existing
+                && (int) $existing->score === (int) $row['score']
+                && (int) $existing->missing_count === (int) $row['missing_count']
             ) {
                 continue;
             }
 
-            $changedRows[] = $row + ['created_at' => $now, 'updated_at' => $now];
+            $changed[] = $row + ['created_at' => $now, 'updated_at' => $now];
         }
 
-        return $changedRows;
+        return $changed;
     }
 
     protected function resolveDependencies(): void

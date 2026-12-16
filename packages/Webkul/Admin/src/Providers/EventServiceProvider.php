@@ -27,14 +27,14 @@ class EventServiceProvider extends ServiceProvider
         ],
 
         'catalog.product.bulk.edit.after' => [
-            [DashboardCache::class, 'flush'],
+            [DashboardCache::class, 'flushProducts'],
         ],
 
         'completeness.product.calculate.after' => [
-            [DashboardCache::class, 'flush'],
+            [DashboardCache::class, 'flushProducts'],
         ],
 
-        'installer.demo_data.seeded' => [
+        'installer.demo_data.seed.after' => [
             [DashboardCache::class, 'flush'],
         ],
     ];

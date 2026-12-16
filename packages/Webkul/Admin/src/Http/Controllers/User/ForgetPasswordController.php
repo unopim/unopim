@@ -7,7 +7,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
+use Throwable;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\ForgetPasswordForm;
 use Webkul\Admin\Traits\ResolvesLandingUrl;
 
 class ForgetPasswordController extends Controller
@@ -22,7 +24,7 @@ class ForgetPasswordController extends Controller
     public function create(): View|RedirectResponse
     {
         if (auth()->guard('admin')->check()) {
-            return redirect()->route('admin.dashboard.index');
+            return redirect()->to($this->firstAllowedUrl());
         }
 
         if ($intendedUrl = $this->safeIntendedUrl(url()->previous())) {
@@ -38,25 +40,21 @@ class ForgetPasswordController extends Controller
      * The link is sent after the response and a mail failure is only logged, so
      * neither the answer nor its timing reveals whether the account exists.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(ForgetPasswordForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'email' => 'required|email',
-        ]);
-
-        $credentials = request()->only('email');
+        $credentials = $request->only('email');
 
         dispatch(function () use ($credentials): void {
             try {
                 $this->broker()->sendResetLink($credentials);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 report($e);
             }
         })->afterResponse();
 
         $message = trans('admin::app.users.forget-password.create.reset-link-sent');
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(['message' => $message]);
         }
 

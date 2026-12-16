@@ -13,4 +13,12 @@ class DashboardCache
     {
         Dashboard::invalidateAllCache();
     }
+
+    /**
+     * Drop only counters affected by product updates.
+     */
+    public function flushProducts(): void
+    {
+        Dashboard::invalidateProductCache();
+    }
 }
