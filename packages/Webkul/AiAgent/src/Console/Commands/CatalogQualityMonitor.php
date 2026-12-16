@@ -5,6 +5,7 @@ namespace Webkul\AiAgent\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
@@ -46,6 +47,9 @@ class CatalogQualityMonitor extends Command
 
     protected const ISSUES = ['missing_name', 'missing_description', 'short_description', 'missing_image', 'missing_category'];
 
+    /**
+     * Create the catalog quality monitor.
+     */
     public function __construct(
         protected ProductRepository $productRepository,
         protected AttributeRepository $attributeRepository,
@@ -227,7 +231,7 @@ class CatalogQualityMonitor extends Command
                 $ancestors[$row->id] = ['parent_id' => $row->parent_id, 'values' => (array) $row->values];
             }
 
-            $ids = $rows->pluck('parent_id')->filter()->reject(fn ($id): bool => isset($ancestors[$id]))->unique()->values()->all();
+            $ids = $rows->pluck('parent_id')->filter()->reject(fn (int|string $id): bool => isset($ancestors[$id]))->unique()->values()->all();
         }
 
         return $ancestors;
@@ -239,8 +243,8 @@ class CatalogQualityMonitor extends Command
     protected function familiesWithoutCompletenessSettings(): int
     {
         return DB::table('attribute_families')
-            ->whereExists(fn ($query) => $query->select(DB::raw(1))->from('products')->whereColumn('products.attribute_family_id', 'attribute_families.id'))
-            ->whereNotExists(fn ($query) => $query->select(DB::raw(1))->from('completeness_settings')->whereColumn('completeness_settings.family_id', 'attribute_families.id'))
+            ->whereExists(fn (Builder $query): Builder => $query->select(DB::raw(1))->from('products')->whereColumn('products.attribute_family_id', 'attribute_families.id'))
+            ->whereNotExists(fn (Builder $query): Builder => $query->select(DB::raw(1))->from('completeness_settings')->whereColumn('completeness_settings.family_id', 'attribute_families.id'))
             ->count();
     }
 
@@ -308,18 +312,6 @@ class CatalogQualityMonitor extends Command
             return;
         }
 
-        $userIds = $this->adminRepository->getModel()->newQuery()
-            ->with('role')
-            ->where('status', 1)
-            ->get()
-            ->filter(fn (Admin $admin): bool => $admin->role?->permission_type === 'all' || (bool) $admin->hasPermission('ai-agent'))
-            ->pluck('id')
-            ->all();
-
-        if ($userIds === []) {
-            return;
-        }
-
         $issues = collect($report['issues'])
             ->filter(fn (array $issue): bool => $issue['count'] > 0)
             ->map(fn (array $issue, string $key): string => trans('ai-agent::app.quality-monitor.issues.'.str_replace('_', '-', $key), ['count' => $issue['count']]))
@@ -333,13 +325,27 @@ class CatalogQualityMonitor extends Command
             $description = trim($description.' '.trans('ai-agent::app.quality-monitor.families-without-settings', ['count' => $report['families_without_settings']]));
         }
 
-        event(new NotificationEvent([
-            'type'        => 'ai_quality_report',
-            'route'       => 'admin.catalog.products.index',
-            'title'       => trans('ai-agent::app.quality-monitor.title', ['score' => $report['health_score']]),
-            'description' => $description,
-            'user_ids'    => $userIds,
-        ]));
+        $this->adminRepository->getModel()->newQuery()
+            ->with('role')
+            ->where('status', true)
+            ->chunkById(self::CHUNK_SIZE, function (Collection $admins) use ($report, $description): void {
+                $userIds = $admins
+                    ->filter(fn (Admin $admin): bool => $admin->role?->permission_type === 'all' || (bool) $admin->hasPermission('ai-agent'))
+                    ->pluck('id')
+                    ->all();
+
+                if ($userIds === []) {
+                    return;
+                }
+
+                event(new NotificationEvent([
+                    'type'        => 'ai_quality_report',
+                    'route'       => 'admin.catalog.products.index',
+                    'title'       => trans('ai-agent::app.quality-monitor.title', ['score' => $report['health_score']]),
+                    'description' => $description,
+                    'user_ids'    => $userIds,
+                ]));
+            });
     }
 
     /**

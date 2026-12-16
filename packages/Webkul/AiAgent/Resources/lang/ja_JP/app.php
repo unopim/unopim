@@ -4,7 +4,7 @@ return [
 
     'acl' => [
         'ai-agent'              => 'マジック AI',
-        'general'               => '一般',
+        'general'               => '設定',
         'prompt'                => 'プロンプト',
         'system-prompt'         => 'システムプロンプト',
         'execute'               => '実行',
@@ -41,6 +41,7 @@ return [
         'error-rate-limit-retry'        => 'AIプロバイダーのレート制限に達しました。:seconds秒後にもう一度お試しください。',
         'error-overloaded'              => 'AIプロバイダーは現在過負荷状態です。しばらくしてからもう一度お試しください。',
         'error-request-too-large'       => 'リクエストがAIプロバイダーにとって大きすぎます。メッセージを短くするか、添付ファイルを減らしてもう一度お試しください。',
+        'no-image-model'                => 'AI プラットフォーム「:platform」には、プロバイダーが現在提供している画像モデルがありません。プラットフォームのモデルに画像モデルを追加してください。',
         'error-image-input-unsupported' => '選択したモデルは画像を読み取れません。画像に対応したモデルを選ぶか、画像なしでメッセージを送信してください。',
         'upload-exceeds-server-limit'   => 'ファイルがサーバーの上限（1ファイルあたり :size）を超えています。小さいファイルをアップロードするか、管理者に上限の引き上げを依頼してください。',
         'unknown-api-error'             => '不明な API エラー',
@@ -82,18 +83,20 @@ return [
     ],
 
     'credentials' => [
-        'title'          => 'AI 認証情報',
-        'create-title'   => '認証情報を作成',
-        'edit-title'     => '認証情報を編集',
-        'create-btn'     => '認証情報を作成',
-        'create-success' => '認証情報が正常に作成されました。',
-        'update-success' => '認証情報が正常に更新されました。',
-        'delete-success' => '認証情報が正常に削除されました。',
-        'test-success'   => '接続が正常に検証されました。',
-        'test-failed'    => '接続に失敗しました。認証情報を確認してください。',
-        'general'        => '一般',
-        'settings'       => '設定',
-        'fields'         => [
+        'title'            => 'AI 認証情報',
+        'create-title'     => '認証情報を作成',
+        'edit-title'       => '認証情報を編集',
+        'create-btn'       => '認証情報を作成',
+        'create-success'   => '認証情報が正常に作成されました。',
+        'update-success'   => '認証情報が正常に更新されました。',
+        'delete-success'   => '認証情報が正常に削除されました。',
+        'delete-in-use'    => 'この認証情報は1つ以上のエージェントで使用されているため、削除できません。',
+        'test-success'     => '接続が正常に検証されました。',
+        'test-failed'      => '接続に失敗しました。認証情報を確認してください。',
+        'api-key-required' => 'API URL またはプロバイダーを変更する場合は、API キーを再入力してください。',
+        'general'          => '一般',
+        'settings'         => '設定',
+        'fields'           => [
             'label'                => 'ラベル',
             'label-placeholder'    => '例: 自分の OpenAI キー',
             'provider'             => 'プロバイダー',
@@ -248,6 +251,7 @@ return [
     'changesets' => [
         'chat-description'  => 'AIエージェント: :action（商品: :count）',
         'not-found'         => '変更が見つからないか、すでに元に戻されています。',
+        'conflict'          => '安全に元に戻せません。商品の現在の値を確認してください。',
         'not-reversible'    => 'この変更には以前の値が保存されていないため、元に戻せません。',
         'auto-enrichment'   => ':sku の自動エンリッチメント::fields',
         'rolled-back'       => '変更を元に戻しました。:count 件の商品を復元しました。',

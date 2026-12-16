@@ -4,7 +4,7 @@ return [
 
     'acl' => [
         'ai-agent'              => '매직 AI',
-        'general'               => '일반',
+        'general'               => '설정',
         'prompt'                => '프롬프트',
         'system-prompt'         => '시스템 프롬프트',
         'execute'               => '실행',
@@ -41,6 +41,7 @@ return [
         'error-rate-limit-retry'        => 'AI 제공자의 요청 한도에 도달했습니다. :seconds초 후에 다시 시도해 주세요.',
         'error-overloaded'              => 'AI 제공자가 현재 과부하 상태입니다. 잠시 후 다시 시도해 주세요.',
         'error-request-too-large'       => '요청이 AI 제공자에게 너무 큽니다. 메시지를 줄이거나 첨부 파일을 제거한 후 다시 시도해 주세요.',
+        'no-image-model'                => 'AI 플랫폼 ":platform"에 제공업체가 현재 제공하는 이미지 모델이 없습니다. 플랫폼 모델에 이미지 모델을 추가하세요.',
         'error-image-input-unsupported' => '선택한 모델은 이미지를 읽을 수 없습니다. 이미지를 지원하는 모델을 선택하거나 이미지 없이 메시지를 보내세요.',
         'upload-exceeds-server-limit'   => '파일이 서버에서 허용하는 크기(파일당 :size)를 초과합니다. 더 작은 파일을 업로드하거나 관리자에게 한도를 늘려 달라고 요청하세요.',
         'unknown-api-error'             => '알 수 없는 API 오류',
@@ -82,17 +83,19 @@ return [
     ],
 
     'credentials' => [
-        'title'          => 'AI 자격 증명',
-        'create-title'   => '자격 증명 생성',
-        'edit-title'     => '자격 증명 편집',
-        'create-btn'     => '자격 증명 생성',
-        'create-success' => '자격 증명이 성공적으로 생성되었습니다.',
-        'update-success' => '자격 증명이 성공적으로 업데이트되었습니다.',
-        'delete-success' => '자격 증명이 성공적으로 삭제되었습니다.',
-        'test-success'   => '연결이 성공적으로 확인되었습니다.',
-        'test-failed'    => '연결에 실패했습니다. 자격 증명을 확인해 주세요.',
-        'general'        => '일반',
-        'settings'       => '설정',
+        'title'            => 'AI 자격 증명',
+        'create-title'     => '자격 증명 생성',
+        'edit-title'       => '자격 증명 편집',
+        'create-btn'       => '자격 증명 생성',
+        'create-success'   => '자격 증명이 성공적으로 생성되었습니다.',
+        'update-success'   => '자격 증명이 성공적으로 업데이트되었습니다.',
+        'delete-success'   => '자격 증명이 성공적으로 삭제되었습니다.',
+        'delete-in-use'    => '이 자격 증명은 하나 이상의 에이전트에서 사용 중이므로 삭제할 수 없습니다.',
+        'test-success'     => '연결이 성공적으로 확인되었습니다.',
+        'test-failed'      => '연결에 실패했습니다. 자격 증명을 확인해 주세요.',
+        'api-key-required' => 'API URL 또는 공급자를 변경할 때는 API 키를 다시 입력하세요.',
+        'general'          => '일반',
+        'settings'         => '설정',
 
         'fields' => [
             'label'                => '라벨',
@@ -253,6 +256,7 @@ return [
     'changesets' => [
         'chat-description' => 'AI 에이전트: :action (상품: :count)',
         'not-found'        => '변경 사항을 찾을 수 없거나 이미 롤백되었습니다.',
+        'conflict'         => '안전하게 실행 취소할 수 없습니다. 현재 제품 값을 확인하세요.',
         'not-reversible'   => '이 변경 사항에는 저장된 이전 값이 없어 롤백할 수 없습니다.',
         'auto-enrichment'  => ':sku 자동 보강: :fields',
         'rolled-back'      => '변경 사항을 되돌렸습니다. 제품 :count개가 복원되었습니다.',

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Webkul\AiAgent\DTOs\CredentialConfig;
 use Webkul\AiAgent\Http\Client\AiApiClient;
 use Webkul\AiAgent\Jobs\AutoEnrichProductJob;
 use Webkul\AiAgent\Models\Changeset;
@@ -16,7 +17,7 @@ use Webkul\Notification\Events\NotificationEvent;
 use Webkul\Product\Models\Product;
 use Webkul\User\Models\Admin;
 
-beforeEach(function () {
+beforeEach(function (): void {
     MagicAIPlatform::query()->delete();
 
     MagicAIPlatform::create([
@@ -66,12 +67,16 @@ function requireForEnrichment(Product $product, array $codes): void
 function fakeEnrichmentReply(ArrayObject $calls, array $reply, int $tokens = 120): void
 {
     $client = Mockery::mock(AiApiClient::class);
-    $client->shouldReceive('configure')->andReturnUsing(function ($config) use ($calls, $client) {
+    $client->shouldReceive('configure')->andReturnUsing(function (CredentialConfig $config) use ($calls, $client): AiApiClient {
         $calls['model'] = $config->model;
 
         return $client;
     });
-    $client->shouldReceive('chat')->andReturnUsing(function (array $messages) use ($calls, $reply, $tokens) {
+    $client->shouldReceive('chat')->andReturnUsing(function (array $messages) use ($calls, $reply, $tokens): array {
+        if (isset($calls['during'])) {
+            $calls['during']();
+        }
+
         $calls['messages'] = $messages;
         $calls['count'] = ($calls['count'] ?? 0) + 1;
 
@@ -81,12 +86,15 @@ function fakeEnrichmentReply(ArrayObject $calls, array $reply, int $tokens = 120
     app()->instance(AiApiClient::class, $client);
 }
 
+/**
+ * Read values persisted by the enrichment job.
+ */
 function storedValues(Product $product): array
 {
     return json_decode((string) DB::table('products')->where('id', $product->id)->value('values'), true);
 }
 
-it('fills only the family\'s empty text attributes, each in its own scope, and builds the URL key', function () {
+it('fills only the family\'s empty text attributes, each in its own scope, and builds the URL key', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name', 'description', 'url_key', 'product_number', 'price']);
     fakeEnrichmentReply($this->aiCalls, [
@@ -114,7 +122,7 @@ it('fills only the family\'s empty text attributes, each in its own scope, and b
         ->and($this->aiCalls['model'])->toBe('gpt-4o-mini');
 });
 
-it('records the change with the previous values so it can be rolled back', function () {
+it('records the change with the previous values so it can be rolled back', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name']);
     fakeEnrichmentReply($this->aiCalls, ['name' => 'Organic Cotton Tee']);
@@ -129,7 +137,7 @@ it('records the change with the previous values so it can be rolled back', funct
         ->and($changeset->description)->toBe(trans('ai-agent::app.changesets.auto-enrichment', ['sku' => $this->product->sku, 'fields' => 'name']));
 });
 
-it('records the tokens and tells the admin what is still missing', function () {
+it('records the tokens and tells the admin what is still missing', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name', 'price']);
     fakeEnrichmentReply($this->aiCalls, ['name' => 'Organic Cotton Tee'], tokens: 321);
@@ -148,7 +156,7 @@ it('records the tokens and tells the admin what is still missing', function () {
         ]));
 });
 
-it('falls back to the default content fields when the family has no completeness settings', function () {
+it('falls back to the default content fields when the family has no completeness settings', function (): void {
     Event::fake([NotificationEvent::class]);
     CompletenessSetting::query()->where('family_id', $this->product->attribute_family_id)->delete();
     fakeEnrichmentReply($this->aiCalls, ['meta_title' => 'Tee', 'product_number' => 'X-1']);
@@ -159,7 +167,7 @@ it('falls back to the default content fields when the family has no completeness
         ->and(storedValues($this->product)['common'])->not->toHaveKey('product_number');
 });
 
-it('skips the call and tells the admin when the daily token budget is used up', function () {
+it('skips the call and tells the admin when the daily token budget is used up', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name']);
     fakeEnrichmentReply($this->aiCalls, ['name' => 'Organic Cotton Tee']);
@@ -182,7 +190,7 @@ it('skips the call and tells the admin when the daily token budget is used up', 
     Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event): bool => $event->notificationData['description'] === trans('ai-agent::app.auto-enrichment.budget-exhausted', ['sku' => $this->product->sku, 'count' => 0, 'fields' => '']));
 });
 
-it('gives the URL key a suffix when another product already uses it', function () {
+it('gives the URL key a suffix when another product already uses it', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name', 'url_key']);
     fakeEnrichmentReply($this->aiCalls, ['name' => 'Organic Cotton Tee']);
@@ -197,7 +205,7 @@ it('gives the URL key a suffix when another product already uses it', function (
     expect(storedValues($this->product)['common']['url_key'])->toBe('organic-cotton-tee-2');
 });
 
-it('does nothing and sends nothing when the required text is already filled', function () {
+it('does nothing and sends nothing when the required text is already filled', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name']);
     fakeEnrichmentReply($this->aiCalls, ['name' => 'Other']);
@@ -215,7 +223,7 @@ it('does nothing and sends nothing when the required text is already filled', fu
     Event::assertNotDispatched(NotificationEvent::class);
 });
 
-it('reports a failed call to the admin without writing anything', function () {
+it('reports a failed call to the admin without writing anything', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name']);
 
@@ -232,7 +240,7 @@ it('reports a failed call to the admin without writing anything', function () {
     Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event): bool => $event->notificationData['description'] === trans('ai-agent::app.auto-enrichment.failed', ['sku' => $this->product->sku, 'count' => 0, 'fields' => '']));
 });
 
-it('passes the creating admin to the job when a product is created', function () {
+it('passes the creating admin to the job when a product is created', function (): void {
     CoreConfig::query()->updateOrCreate(
         ['code' => 'general.magic_ai.agentic_pim.auto_enrichment', 'channel_code' => null, 'locale_code' => null],
         ['value' => '1'],
@@ -245,13 +253,13 @@ it('passes the creating admin to the job when a product is created', function ()
     event('catalog.product.create.after', $product);
 
     Queue::assertPushed(AutoEnrichProductJob::class, function (AutoEnrichProductJob $job) use ($product): bool {
-        $read = fn (string $property) => (new ReflectionProperty($job, $property))->getValue($job);
+        $read = fn (string $property): mixed => (new ReflectionProperty($job, $property))->getValue($job);
 
         return $read('productId') === $product->id && $read('userId') === $this->admin->id;
     });
 });
 
-it('sends the SKU and other identifiers as context without generating them', function () {
+it('sends the SKU and other identifiers as context without generating them', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name']);
     fakeEnrichmentReply($this->aiCalls, ['name' => 'Organic Cotton Tee']);
@@ -261,7 +269,7 @@ it('sends the SKU and other identifiers as context without generating them', fun
     expect($this->aiCalls['messages'][1]['content'])->toContain($this->product->sku);
 });
 
-it('tells the admin to add details when the model returns nothing usable', function () {
+it('tells the admin to add details when the model returns nothing usable', function (): void {
     Event::fake([NotificationEvent::class]);
     requireForEnrichment($this->product, ['name', 'description']);
     fakeEnrichmentReply($this->aiCalls, ['name' => '', 'description' => '  ']);
@@ -272,4 +280,37 @@ it('tells the admin to add details when the model returns nothing usable', funct
         ->and(Changeset::query()->where('source', Changeset::SOURCE_AUTO_ENRICHMENT)->count())->toBe(0);
 
     Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event): bool => $event->notificationData['description'] === trans('ai-agent::app.auto-enrichment.not-enough-data', ['sku' => $this->product->sku, 'count' => 0, 'fields' => '']));
+});
+
+it('preserves edits made while the provider is generating text', function (): void {
+    Event::fake([NotificationEvent::class]);
+    requireForEnrichment($this->product, ['name', 'description']);
+    $this->aiCalls['during'] = function (): void {
+        $values = storedValues($this->product);
+        $values['channel_locale_specific']['default']['en_US']['name'] = 'Manual';
+        $values['common']['marker'] = 'Later edit';
+        DB::table('products')->where('id', $this->product->id)->update(['values' => json_encode($values)]);
+    };
+    fakeEnrichmentReply($this->aiCalls, ['name' => 'Generated', 'description' => 'New description']);
+
+    $result = app(ProductAutoEnricher::class)->enrich($this->product->id, 'default', 'en_US', $this->admin->id);
+    $values = storedValues($this->product);
+    expect($values['channel_locale_specific']['default']['en_US']['name'])->toBe('Manual')
+        ->and($values['common']['marker'])->toBe('Later edit')
+        ->and($result['applied'])->toBe(['description']);
+});
+
+it('skips queued enrichment when the creator becomes inactive', function (): void {
+    CoreConfig::query()->updateOrCreate(
+        ['code' => 'general.magic_ai.agentic_pim.auto_enrichment', 'channel_code' => null, 'locale_code' => null],
+        ['value' => '1'],
+    );
+    $job = new AutoEnrichProductJob($this->product->id, userId: $this->admin->id);
+    $this->admin->forceFill(['status' => false])->save();
+    $service = Mockery::mock(ProductAutoEnricher::class);
+    $service->shouldNotReceive('enrich');
+
+    $job->handle($service);
+
+    expect(Changeset::query()->count())->toBe(0);
 });

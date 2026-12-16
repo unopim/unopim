@@ -117,8 +117,20 @@ class AgentRunner
 
             $this->disableOutputBuffering();
 
+            $actionPayloadSent = false;
+
             try {
-                $this->sendSSE('complete', $this->generate($context, fn (string $event, array $data) => $this->sendSSE($event, $data)));
+                $result = $this->generate($context, function (string $event, array $data) use (&$actionPayloadSent): void {
+                    $actionPayloadSent = $actionPayloadSent || $event === 'tool_result';
+
+                    $this->sendSSE($event, $data);
+                });
+
+                if ($actionPayloadSent) {
+                    $result = $this->removeEmittedActionPayload($result);
+                }
+
+                $this->sendSSE('complete', $result);
             } catch (ChatCancelledException) {
                 $this->sendSSE('cancelled', ['message' => trans('ai-agent::app.common.stopped')]);
             } catch (\Throwable $e) {
@@ -130,6 +142,19 @@ class AgentRunner
             'Connection'        => 'keep-alive',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /**
+     * Remove action fields already delivered in a tool_result event.
+     *
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
+    protected function removeEmittedActionPayload(array $result): array
+    {
+        unset($result['presentation'], $result['result'], $result['token_estimate'], $result['product_url'], $result['download_url']);
+
+        return $result;
     }
 
     /**
@@ -186,7 +211,7 @@ class AgentRunner
                     }
 
                     if ($event instanceof ToolResultEvent
-                        && $event->successful && ! $event->preliminary
+                        && $event->successful
                         && ! $event->toolResult->failed && ! $event->toolResult->denied) {
                         $raw = $event->toolResult->result;
                         $partial = [];

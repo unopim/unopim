@@ -4,7 +4,7 @@ return [
 
     'acl' => [
         'ai-agent'              => '魔法 AI',
-        'general'               => '常规',
+        'general'               => '设置',
         'prompt'                => '提示词',
         'system-prompt'         => '系统提示词',
         'execute'               => '执行',
@@ -41,6 +41,7 @@ return [
         'error-rate-limit-retry'        => '已达到AI提供商的请求速率限制。请在 :seconds 秒后重试。',
         'error-overloaded'              => 'AI提供商目前负载过高。请稍后重试。',
         'error-request-too-large'       => '您的请求对AI提供商来说太大。请缩短消息或删除一些附件后重试。',
+        'no-image-model'                => 'AI 平台“:platform”没有提供商当前提供的图像模型。请在平台的模型中添加一个图像模型。',
         'error-image-input-unsupported' => '所选模型无法读取图片。请选择支持图片的模型，或不附带图片发送消息。',
         'upload-exceeds-server-limit'   => '文件超过服务器允许的大小（每个文件 :size）。请上传更小的文件，或请管理员提高上限。',
         'unknown-api-error'             => '未知的 API 错误',
@@ -82,17 +83,19 @@ return [
     ],
 
     'credentials' => [
-        'title'          => 'AI 凭证',
-        'create-title'   => '创建凭证',
-        'edit-title'     => '编辑凭证',
-        'create-btn'     => '创建凭证',
-        'create-success' => '凭证创建成功。',
-        'update-success' => '凭证更新成功。',
-        'delete-success' => '凭证删除成功。',
-        'test-success'   => '连接验证成功。',
-        'test-failed'    => '连接失败，请检查您的凭证。',
-        'general'        => '常规',
-        'settings'       => '设置',
+        'title'            => 'AI 凭证',
+        'create-title'     => '创建凭证',
+        'edit-title'       => '编辑凭证',
+        'create-btn'       => '创建凭证',
+        'create-success'   => '凭证创建成功。',
+        'update-success'   => '凭证更新成功。',
+        'delete-success'   => '凭证删除成功。',
+        'delete-in-use'    => '此凭证正被一个或多个代理使用，无法删除。',
+        'test-success'     => '连接验证成功。',
+        'test-failed'      => '连接失败，请检查您的凭证。',
+        'api-key-required' => '更改 API URL 或提供商时，请重新输入 API 密钥。',
+        'general'          => '常规',
+        'settings'         => '设置',
 
         'fields' => [
             'label'                => '标签',
@@ -253,6 +256,7 @@ return [
     'changesets' => [
         'chat-description' => 'AI 智能体：:action（商品：:count）',
         'not-found'        => '未找到该更改，或已回滚。',
+        'conflict'         => '无法安全撤销。请检查商品的当前值。',
         'not-reversible'   => '此更改没有保存的原值，因此无法回滚。',
         'auto-enrichment'  => '自动丰富 :sku::fields',
         'rolled-back'      => '变更已撤销。已恢复 :count 个产品。',

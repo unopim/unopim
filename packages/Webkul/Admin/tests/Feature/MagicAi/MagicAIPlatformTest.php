@@ -465,7 +465,7 @@ it('should set status to false on update when status is not provided', function 
     ]);
 });
 
-it('suggests a text model, not a realtime one, as the default for text features', function () {
+it('suggests a text model, not a realtime one, as the default for text features', function (): void {
     MagicAIPlatform::query()->delete();
 
     MagicAIPlatform::create([
@@ -480,7 +480,7 @@ it('suggests a text model, not a realtime one, as the default for text features'
         ->toBe('gpt-4o');
 });
 
-it('suggests one of the image models as the default for image generation', function () {
+it('suggests one of the image models as the default for image generation', function (): void {
     MagicAIPlatform::query()->delete();
 
     MagicAIPlatform::create([

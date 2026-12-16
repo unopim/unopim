@@ -23,6 +23,9 @@ use Webkul\AiAgent\Services\ChangesetRecorder;
  */
 class GovernedWriteTool implements Tool
 {
+    /**
+     * Create the governed write tool.
+     */
     public function __construct(
         protected Tool $tool,
         protected ChatContext $context,
@@ -99,11 +102,18 @@ class GovernedWriteTool implements Tool
 
         $result = $this->tool->handle($request);
 
-        if (! ToolPayload::reportsMutation(ToolPayload::decode($result))) {
+        $payload = ToolPayload::decode($result);
+
+        if (! ToolPayload::reportsMutation($payload)) {
             return [$result, null];
         }
 
-        return [$result, $this->changesetRecorder->record($this->context, $this->name(), $arguments, $snapshot, $proposalId)];
+        $updated = $payload['result']['updated'] ?? null;
+
+        return [$result, $this->changesetRecorder->record(
+            $this->context, $this->name(), $arguments, $snapshot, $proposalId,
+            is_numeric($updated) ? (int) $updated : null,
+        )];
     }
 
     /**

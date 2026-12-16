@@ -23,7 +23,7 @@ it('should return suggestions for an empty query (initial @ press)', function ()
     expect(count($response->json()))->toBeGreaterThan(0);
 });
 
-it('returns suggestions to a role that may only manage prompts', function () {
+it('returns suggestions to a role that may only manage prompts', function (): void {
     $this->loginWithPermissions(permissions: ['ai-agent.prompt']);
 
     $response = $this->getJson(route('admin.magic_ai.suggestion_values', ['query' => '']));
@@ -32,14 +32,14 @@ it('returns suggestions to a role that may only manage prompts', function () {
     expect($response->json())->toBeList()->not->toBeEmpty();
 });
 
-it('refuses suggestions to a role without any AI permission', function () {
+it('refuses suggestions to a role without any AI permission', function (): void {
     $this->loginWithPermissions(permissions: ['dashboard']);
 
     $this->getJson(route('admin.magic_ai.suggestion_values', ['query' => '']))
         ->assertForbidden();
 });
 
-it('treats a missing entity name as attributes', function () {
+it('treats a missing entity name as attributes', function (): void {
     $this->loginAsAdmin();
 
     $this->getJson(route('admin.magic_ai.suggestion_values', ['query' => '', 'entity_name' => 'null']))

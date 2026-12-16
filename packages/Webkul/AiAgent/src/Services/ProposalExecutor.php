@@ -22,6 +22,9 @@ use Webkul\User\Models\Admin;
  */
 class ProposalExecutor
 {
+    /**
+     * Create the proposal executor.
+     */
     public function __construct(
         protected ProposalRepository $proposalRepository,
         protected ToolRegistry $toolRegistry,

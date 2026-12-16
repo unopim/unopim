@@ -12,6 +12,9 @@ use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
+/**
+ * Create an admin for platform generation tests.
+ */
 function platformGenerateAdmin(): Admin
 {
     return Admin::factory()->create([
@@ -22,12 +25,15 @@ function platformGenerateAdmin(): Admin
     ]);
 }
 
+/**
+ * List images on the configured disk.
+ */
 function generateImagesOnDisk(): array
 {
     return File::glob(storage_path('app/public/ai-agent/images').'/*');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->imagesBefore = generateImagesOnDisk();
 
     DB::table('ai_agent_credentials')->delete();
@@ -45,17 +51,17 @@ beforeEach(function () {
     $this->actingAs(platformGenerateAdmin(), 'admin');
 });
 
-afterEach(function () {
+afterEach(function (): void {
     File::delete(array_diff(generateImagesOnDisk(), $this->imagesBefore));
 });
 
-it('offers the active Magic AI platforms on the generate page', function () {
+it('offers the active Magic AI platforms on the generate page', function (): void {
     $this->get(route('ai-agent.generate.index'))
         ->assertOk()
         ->assertViewHas('platforms', fn (array $platforms): bool => collect($platforms)->pluck('id')->contains($this->platform->id));
 });
 
-it('generates a product with a Magic AI platform when no agent credential exists', function () {
+it('generates a product with a Magic AI platform when no agent credential exists', function (): void {
     $this->mock(VisionService::class)
         ->shouldReceive('analyze')->once()
         ->withArgs(fn (string $image, int $credentialId, ?AiApiClient $apiClient): bool => $credentialId === 0
@@ -72,7 +78,7 @@ it('generates a product with a Magic AI platform when no agent credential exists
     ])->assertOk();
 });
 
-it('refuses a disabled platform', function () {
+it('refuses a disabled platform', function (): void {
     $this->platform->update(['status' => false]);
 
     $this->mock(VisionService::class)->shouldNotReceive('analyze');
@@ -83,7 +89,7 @@ it('refuses a disabled platform', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('platform_id');
 });
 
-it('asks for a platform when none is sent', function () {
+it('asks for a platform when none is sent', function (): void {
     $this->postJson(route('ai-agent.generate.process'), [
         'images' => [UploadedFile::fake()->image('tee.jpg')],
     ])->assertUnprocessable()->assertJsonValidationErrors('platform_id');

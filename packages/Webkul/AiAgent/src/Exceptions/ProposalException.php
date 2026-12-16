@@ -9,6 +9,9 @@ use RuntimeException;
  */
 class ProposalException extends RuntimeException
 {
+    /**
+     * Create the proposal exception.
+     */
     public function __construct(
         string $message,
         public readonly int $status,

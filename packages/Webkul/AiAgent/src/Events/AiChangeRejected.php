@@ -12,6 +12,9 @@ class AiChangeRejected
 {
     use Dispatchable;
 
+    /**
+     * Create the ai change rejected.
+     */
     public function __construct(
         public readonly Proposal $proposal,
     ) {}

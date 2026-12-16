@@ -4,7 +4,7 @@ return [
 
     'acl' => [
         'ai-agent'              => '魔法 AI',
-        'general'               => '一般',
+        'general'               => '設定',
         'prompt'                => '提示詞',
         'system-prompt'         => '系統提示詞',
         'execute'               => '執行',
@@ -41,6 +41,7 @@ return [
         'error-rate-limit-retry'        => '已達到AI供應商的請求速率限制。請在 :seconds 秒後重試。',
         'error-overloaded'              => 'AI供應商目前負載過高。請稍後重試。',
         'error-request-too-large'       => '您的請求對AI供應商來說太大。請縮短訊息或移除一些附件後重試。',
+        'no-image-model'                => 'AI 平台「:platform」沒有供應商目前提供的影像模型。請在平台的模型中新增一個影像模型。',
         'error-image-input-unsupported' => '所選模型無法讀取圖片。請選擇支援圖片的模型，或不附加圖片傳送訊息。',
         'upload-exceeds-server-limit'   => '檔案超過伺服器允許的大小（每個檔案 :size）。請上傳較小的檔案，或請管理員提高上限。',
         'unknown-api-error'             => '未知的 API 錯誤',
@@ -82,17 +83,19 @@ return [
     ],
 
     'credentials' => [
-        'title'          => 'AI 憑證',
-        'create-title'   => '建立憑證',
-        'edit-title'     => '編輯憑證',
-        'create-btn'     => '建立憑證',
-        'create-success' => '憑證建立成功。',
-        'update-success' => '憑證更新成功。',
-        'delete-success' => '憑證刪除成功。',
-        'test-success'   => '連線驗證成功。',
-        'test-failed'    => '連線失敗，請檢查您的憑證。',
-        'general'        => '一般',
-        'settings'       => '設定',
+        'title'            => 'AI 憑證',
+        'create-title'     => '建立憑證',
+        'edit-title'       => '編輯憑證',
+        'create-btn'       => '建立憑證',
+        'create-success'   => '憑證建立成功。',
+        'update-success'   => '憑證更新成功。',
+        'delete-success'   => '憑證刪除成功。',
+        'delete-in-use'    => '此憑證正由一個或多個代理使用，無法刪除。',
+        'test-success'     => '連線驗證成功。',
+        'test-failed'      => '連線失敗，請檢查您的憑證。',
+        'api-key-required' => '變更 API URL 或供應商時，請重新輸入 API 金鑰。',
+        'general'          => '一般',
+        'settings'         => '設定',
 
         'fields' => [
             'label'                => '標籤',
@@ -253,6 +256,7 @@ return [
     'changesets' => [
         'chat-description' => 'AI 代理：:action（商品：:count）',
         'not-found'        => '找不到該變更，或已還原。',
+        'conflict'         => '無法安全復原。請檢查商品目前的值。',
         'not-reversible'   => '此變更沒有儲存的原值，因此無法還原。',
         'auto-enrichment'  => '自動豐富 :sku::fields',
         'rolled-back'      => '變更已復原。已還原 :count 個產品。',

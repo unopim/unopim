@@ -9,7 +9,7 @@ use Webkul\Product\Models\Product;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['enabled', 'quality_monitor'] as $key) {
         CoreConfig::query()->updateOrCreate(
             ['code' => "general.magic_ai.agentic_pim.{$key}", 'channel_code' => null, 'locale_code' => null],
@@ -54,12 +54,15 @@ function completeMonitoredValues(): array
     ];
 }
 
+/**
+ * Read the most recent monitoring report.
+ */
 function lastQualityReport(): array
 {
     return json_decode((string) DB::table('ai_agent_tasks')->where('type', 'quality_report')->latest('id')->value('result'), true);
 }
 
-it('checks variants with the values they inherit from their parent', function () {
+it('checks variants with the values they inherit from their parent', function (): void {
     $parent = monitoredProduct('TEE', completeMonitoredValues());
     monitoredProduct('TEE-S', [], $parent->id);
     monitoredProduct('TEE-M', [], $parent->id);
@@ -73,7 +76,7 @@ it('checks variants with the values they inherit from their parent', function ()
         ->and($report['health_score'])->toBe(100);
 });
 
-it('reads values in the scope each attribute uses', function () {
+it('reads values in the scope each attribute uses', function (): void {
     monitoredProduct('SCOPED', [
         'common'                  => ['image' => 'product/1/tee.jpg'],
         'channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Tee', 'description' => str_repeat('Long enough description. ', 4)]]],
@@ -86,7 +89,7 @@ it('reads values in the scope each attribute uses', function () {
     expect(lastQualityReport()['affected'])->toBe(0);
 });
 
-it('counts each kind of issue and never scores below zero', function () {
+it('counts each kind of issue and never scores below zero', function (): void {
     monitoredProduct('EMPTY', []);
     monitoredProduct('SHORT', ['channel_locale_specific' => ['default' => ['en_US' => ['name' => 'Tee', 'description' => 'Short.']]]]);
     monitoredProduct('GOOD', completeMonitoredValues());
@@ -104,7 +107,7 @@ it('counts each kind of issue and never scores below zero', function () {
         ->and($report['issues']['missing_category']['count'])->toBe(2);
 });
 
-it('checks the whole catalog in chunks rather than a fixed first page', function () {
+it('checks the whole catalog in chunks rather than a fixed first page', function (): void {
     for ($i = 1; $i <= 3; $i++) {
         monitoredProduct("CHUNK-{$i}", completeMonitoredValues());
     }
@@ -117,7 +120,7 @@ it('checks the whole catalog in chunks rather than a fixed first page', function
         ->and(lastQualityReport()['issues']['missing_name']['skus'])->toBe(['LAST-EMPTY']);
 });
 
-it('checks only the given SKUs and lists them', function () {
+it('checks only the given SKUs and lists them', function (): void {
     monitoredProduct('ONE', []);
     monitoredProduct('TWO', []);
     monitoredProduct('THREE', completeMonitoredValues());
@@ -130,7 +133,7 @@ it('checks only the given SKUs and lists them', function () {
     expect(lastQualityReport()['scanned'])->toBe(2);
 });
 
-it('sends one summary to admins with AI agent access only', function () {
+it('sends one summary to admins with AI agent access only', function (): void {
     Event::fake([NotificationEvent::class]);
 
     $allowed = Admin::factory()->create(['role_id' => Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['ai-agent']])->id]);
@@ -149,7 +152,7 @@ it('sends one summary to admins with AI agent access only', function () {
         && str_contains($event->notificationData['description'], trans('ai-agent::app.quality-monitor.issues.missing-name', ['count' => 1])));
 });
 
-it('does nothing when the monitor is turned off', function () {
+it('does nothing when the monitor is turned off', function (): void {
     CoreConfig::query()->where('code', 'general.magic_ai.agentic_pim.quality_monitor')->update(['value' => '0']);
 
     $this->artisan('ai-agent:quality-monitor')->assertSuccessful();
@@ -157,9 +160,9 @@ it('does nothing when the monitor is turned off', function () {
     expect(DB::table('ai_agent_tasks')->where('type', 'quality_report')->count())->toBe(0);
 });
 
-it('runs every night after the 02:00 completeness recalculation', function () {
+it('runs every night after the 02:00 completeness recalculation', function (): void {
     $monitor = collect(app(Schedule::class)->events())
-        ->first(fn ($event): bool => str_contains((string) $event->command, 'ai-agent:quality-monitor'));
+        ->first(fn (Illuminate\Console\Scheduling\Event $event): bool => str_contains((string) $event->command, 'ai-agent:quality-monitor'));
 
     expect($monitor?->expression)->toBe('0 3 * * *');
 });

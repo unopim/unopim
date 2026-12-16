@@ -13,6 +13,9 @@ class AiChangeApproved
 {
     use Dispatchable;
 
+    /**
+     * Create the ai change approved.
+     */
     public function __construct(
         public readonly Proposal $proposal,
         public readonly ?Changeset $changeset,

@@ -2,6 +2,7 @@
 
 namespace Webkul\AiAgent\Services;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\AiAgent\Exceptions\TokenBudgetExceededException;
 
@@ -73,10 +74,13 @@ class TokenBudget
     {
         return (int) DB::table('ai_agent_token_usage')
             ->where('usage_date', now()->toDateString())
-            ->when($userId !== null, fn ($query) => $query->where('user_id', $userId))
+            ->when($userId !== null, fn (Builder $query): Builder => $query->where('user_id', $userId))
             ->sum('tokens_used');
     }
 
+    /**
+     * Read a non-negative token limit.
+     */
     protected function configured(string $key): int
     {
         return max(0, (int) (core()->getConfigData("general.magic_ai.agentic_pim.{$key}") ?: 0));

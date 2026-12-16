@@ -7,6 +7,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Webkul\AiAgent\Models\Changeset;
 use Webkul\AiAgent\Repositories\ChangesetRepository;
+use Webkul\AiAgent\Services\ProductValueRollback;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -134,12 +135,29 @@ class DashboardController extends Controller
             }
 
             $existing = $productRepository->getModel()->newQuery()
-                ->whereIn('id', array_keys($targets))
-                ->pluck('id')
-                ->all();
+                ->whereKey(array_keys($targets))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get(['id', 'values']);
 
-            foreach ($existing as $productId) {
-                $productRepository->updateWithValues(['values' => $targets[$productId]], $productId);
+            $rollback = resolve(ProductValueRollback::class);
+            $restored = [];
+
+            foreach ($existing as $product) {
+                $target = $targets[$product->id];
+                $current = (array) $product->values;
+
+                abort_unless(is_array($target['applied_values'] ?? null), 409, trans('ai-agent::app.changesets.conflict'));
+
+                $values = $rollback->restore($target['previous_values'], $target['applied_values'], $current);
+
+                if ($values !== $current) {
+                    $restored[$product->id] = $values;
+                }
+            }
+
+            foreach ($restored as $productId => $values) {
+                $productRepository->updateWithValues(['values' => $values], $productId);
             }
 
             return count($existing);
@@ -196,7 +214,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Previous values keyed by product id, from the chat format (`products`) or the
+     * Snapshots keyed by product id, from the chat format (`products`) or the
      * single-product auto-enrichment format (`product_id` + `previous_values`).
      *
      * @param  array<string, mixed>  $changes
@@ -208,12 +226,12 @@ class DashboardController extends Controller
 
         foreach ((array) ($changes['products'] ?? []) as $product) {
             if (is_array($product) && isset($product['product_id']) && is_array($product['previous_values'] ?? null)) {
-                $targets[(int) $product['product_id']] = $product['previous_values'];
+                $targets[(int) $product['product_id']] = $product;
             }
         }
 
         if (! empty($changes['product_id']) && is_array($changes['previous_values'] ?? null)) {
-            $targets[(int) $changes['product_id']] = $changes['previous_values'];
+            $targets[(int) $changes['product_id']] = $changes;
         }
 
         return $targets;

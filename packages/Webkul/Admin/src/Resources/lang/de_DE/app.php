@@ -227,7 +227,7 @@ return [
                     'copy-of-slug'            => 'Kopie von :value',
                     'delete'                  => 'Löschen',
                     'edit'                    => 'Bearbeiten',
-                    'copy'                    => 'Kopieren',
+                    'copy'                    => 'Duplizieren',
                     'disable'                 => 'Deaktivieren',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -280,26 +280,24 @@ return [
                 'remove'     => 'Entfernen',
                 'save-btn'   => 'Produkt speichern',
                 'title'      => 'Produkt bearbeiten',
+
+                'product-level' => [
+                    'simple'    => 'Einfaches Produkt',
+                    'model'     => 'Produktmodell',
+                    'sub-model' => 'Untermodell',
+                    'variant'   => 'Variante',
+                ],
                 'categories' => [
                     'title'            => 'Kategorien',
                     'root-not-allowed' => 'Die Stammkategorie kann einem Produkt nicht zugewiesen werden.',
                 ],
 
                 'templates' => [
-                    'help'     => 'Hilfe zu Vorlagen',
-                    'title'    => 'Dynamische Vorlagen',
-                    'info'     => 'Geben Sie @ ein, um ein anderes Attribut dieses Produkts einzufügen. Variablen werden beim Export durch die Produktwerte ersetzt.',
-                    'example'  => 'Beispiel',
-                    'filters'  => 'Filter',
-                    'currency' => 'Preis in einer Währung',
-
-                    'preview'  => [
-                        'button'       => 'Vorlagenvorschau anzeigen',
-                        'title'        => 'Vorlagenvorschau',
-                        'refresh'      => 'Aktualisieren',
-                        'empty'        => 'Die Vorlage ergibt einen leeren Wert.',
-                        'failed'       => 'Die Vorschau konnte nicht geladen werden. Bitte versuchen Sie es erneut.',
-                        'saved-values' => 'Verwendet die nicht gespeicherten Werte der auf dieser Seite geladenen Abschnitte. Andere Werte stammen aus der letzten Speicherung.',
+                    'preview' => [
+                        'show-template' => 'Vorlage anzeigen',
+                        'show-rendered' => 'Generierten Wert anzeigen',
+                        'empty'         => 'Die Vorlage ergibt einen leeren Wert.',
+                        'failed'        => 'Die Vorschau konnte nicht geladen werden. Bitte versuchen Sie es erneut.',
                     ],
                 ],
 
@@ -461,6 +459,7 @@ return [
                     'change'                      => 'Ändern',
                     'overwrite-warning'           => 'Vorhandene Inhalte in den ausgewählten Zielsprachen werden ersetzt.',
                     'incomplete-source'           => 'Wählen Sie einen Quellkanal, eine Sprache und mindestens ein Attribut aus, um fortzufahren.',
+                    'model-required'              => 'Wählen Sie vor dem Übersetzen ein KI-Modell aus oder legen Sie in der Magic-AI-Konfiguration ein Standardmodell für Übersetzungen fest.',
                 ],
                 'product-info' => [
                     'title'        => 'Produktinformationen',
@@ -595,7 +594,7 @@ return [
             'create-success'                  => 'Produkt erfolgreich erstellt',
             'delete-failed'                   => 'Produkt gelöscht Fehlgeschlagen',
             'delete-success'                  => 'Produkt erfolgreich gelöscht',
-            'product-copied'                  => 'Produkt erfolgreich kopiert',
+            'product-copied'                  => 'Produkt erfolgreich dupliziert',
             'saved-inventory-message'         => 'Produkt erfolgreich gespeichert',
             'update-success'                  => 'Produkt erfolgreich aktualisiert',
             'unique-validation'               => 'Dieser Wert ist bereits vergeben.',
@@ -693,7 +692,8 @@ return [
                 'usable-in-grid'         => 'Verwendbar im Raster',
                 'is-filterable'          => 'Ist filterbar',
                 'ai-translate'           => 'KI Übersetzen',
-                'enable-templates'       => 'Vorlagen aktivieren',
+                'dynamic-references'     => 'Dynamische Attributverweise erlauben',
+                'references-hint'        => 'Ermöglicht das Einfügen dynamischer Verweise auf andere Produktattribute mit @ in der Vorlage. Referenzierte Werte werden automatisch aktualisiert, wenn sich die Werte des Quellattributs ändern.',
                 'templates-unsupported'  => 'Vorlagen können nur für Text- und Textbereich-Attribute aktiviert werden, die keine Eingabevalidierung haben und nicht eindeutig sind.',
                 'invalid-swatch-type'    => 'Der :attribute ist für den Attributtyp :type mit dem Farbmuster :swatch_type nicht erlaubt.',
                 'single-object-only'     => 'Pro Erstellungsanfrage darf nur ein Attributobjekt gesendet werden.',
@@ -783,6 +783,7 @@ return [
             'user-define-error' => 'Systemattribut kann nicht gelöscht werden',
             'immutable-fields'  => 'Die folgenden Felder können nicht geändert werden: :fields.',
             'not-found'         => 'Attribut mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'  => 'Attribut nicht gefunden. Es wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributoption erfolgreich gelöscht',
@@ -830,6 +831,7 @@ return [
             'user-define-error'     => 'Systemattributgruppe kann nicht gelöscht werden',
             'attribute-group-error' => 'Gruppe wird in Familien verwendet.',
             'not-found'             => 'Attributgruppe mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'      => 'Attributgruppe nicht gefunden. Sie wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
         ],
         'categories' => [
             'index' => [
@@ -916,21 +918,23 @@ return [
                 'right-section'          => 'Konfigurationsbereich',
                 'left-section'           => 'Allgemeiner Bereich',
             ],
-            'category'             => 'Kategorie',
-            'create-success'       => 'Kategorie erfolgreich erstellt.',
-            'delete-category-root' => 'Sie können die Stammkategorie, die einem Kanal zugeordnet ist, nicht löschen.',
-            'delete-failed'        => 'Beim Löschen der Kategorie ist ein Fehler aufgetreten',
-            'delete-success'       => 'Die Kategorie wurde erfolgreich gelöscht.',
-            'update-success'       => 'Kategorie erfolgreich aktualisiert.',
-            'can-not-update'       => 'Diese Stammkategorie ist mit einem Kanal verknüpft und kann keine übergeordnete Kategorie haben.',
-            'invalid-parent'       => 'Die ausgewählte übergeordnete Kategorie ist ungültig. Eine Kategorie kann nicht ihr eigenes übergeordnetes Element oder ein Nachkomme von sich selbst sein.',
-            'unique-validation'    => 'Dieser Wert ist bereits vergeben.',
-            'not-found'            => 'Kategorie mit Code „:code“ konnte nicht gefunden werden',
-            'unknown-fields'       => 'Kategoriefeld mit Code „:fields“ konnte nicht gefunden werden',
-            'upload-success'       => 'Kategoriedatei erfolgreich hochgeladen.',
-            'upload-failure'       => 'Die Kategoriedatei konnte nicht hochgeladen werden.',
-            'create-failure'       => 'Kategorie konnte nicht erstellt werden.',
-            'update-failure'       => 'Kategorie konnte nicht aktualisiert werden.',
+            'category'               => 'Kategorie',
+            'create-success'         => 'Kategorie erfolgreich erstellt.',
+            'delete-category-root'   => 'Sie können die Stammkategorie, die einem Kanal zugeordnet ist, nicht löschen.',
+            'delete-failed'          => 'Beim Löschen der Kategorie ist ein Fehler aufgetreten',
+            'delete-success'         => 'Die Kategorie wurde erfolgreich gelöscht.',
+            'update-success'         => 'Kategorie erfolgreich aktualisiert.',
+            'can-not-update'         => 'Diese Stammkategorie ist mit einem Kanal verknüpft und kann keine übergeordnete Kategorie haben.',
+            'invalid-parent'         => 'Die ausgewählte übergeordnete Kategorie ist ungültig. Eine Kategorie kann nicht ihr eigenes übergeordnetes Element oder ein Nachkomme von sich selbst sein.',
+            'unique-validation'      => 'Dieser Wert ist bereits vergeben.',
+            'not-found'              => 'Kategorie mit Code „:code“ konnte nicht gefunden werden',
+            'unknown-fields'         => 'Kategoriefeld mit Code „:fields“ konnte nicht gefunden werden',
+            'locale-specific-fields' => 'Das Kategoriefeld ":fields" ist sprachspezifisch und muss unter "locale_specific" gesendet werden.',
+            'common-fields'          => 'Das Kategoriefeld ":fields" ist nicht sprachspezifisch und muss unter "common" gesendet werden.',
+            'upload-success'         => 'Kategoriedatei erfolgreich hochgeladen.',
+            'upload-failure'         => 'Die Kategoriedatei konnte nicht hochgeladen werden.',
+            'create-failure'         => 'Kategorie konnte nicht erstellt werden.',
+            'update-failure'         => 'Kategorie konnte nicht aktualisiert werden.',
         ],
         'category_fields' => [
             'index' => [
@@ -956,10 +960,13 @@ return [
                     'disabled'            => 'Deaktiviert',
                     'update-status'       => 'Aktualisierungsstatus',
                     'mass-update-success' => 'Erfolgreich aktualisiert',
+                    'mass-update-failed'  => 'Die ausgewählten Kategoriefelder konnten nicht aktualisiert werden.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'Dieses Kategoriefeld kann nicht gelöscht werden.',
                     'mass-delete-failed'  => 'Ausgewählte Kategoriefelder können nicht gelöscht werden.',
+                    'mass-delete-partial' => 'Die ausgewählten Kategoriefelder wurden gelöscht. Übersprungen: :count (geschützt oder bereits gelöscht).',
+                    'mass-update-partial' => 'Die ausgewählten Kategoriefelder wurden aktualisiert. Übersprungen: :count (bereits gelöscht).',
                 ],
             ],
             'create' => [
@@ -1093,6 +1100,7 @@ return [
             'update-success'    => 'Kategoriefeld erfolgreich aktualisiert',
             'user-define-error' => 'Systemkategoriefeld kann nicht gelöscht werden',
             'not-found'         => 'Kategoriefeld mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'  => 'Kategoriefeld nicht gefunden. Es wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
             'immutable-fields'  => 'Die folgenden Felder können nicht geändert werden: :fields.',
         ],
         'association_types' => [
@@ -1274,6 +1282,15 @@ return [
                 'variant-levels'                   => 'Variantenebenen',
                 'variants'                         => 'Varianten',
                 'variant-structure'                => 'Variantenstruktur',
+                'product-display'                  => [
+                    'title'                => 'Produktanzeige',
+                    'title-attribute'      => 'Titelattribut',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Wird auf der Bearbeitungsseite als Produkttitel angezeigt. Leer zeigt die SKU.',
+                    'image-attribute'      => 'Hauptbildattribut',
+                    'first-image'          => 'Erstes Bild im Formular',
+                    'image-attribute-info' => 'Wird neben dem Produkttitel angezeigt. Leer verwendet das erste Bild im Formular.',
+                ],
                 'assign-group-btn'                 => 'Attributgruppe zuweisen',
                 'assign-group-title'               => 'Attributgruppe zuweisen',
                 'back-btn'                         => 'Zurück',
@@ -1337,6 +1354,8 @@ return [
             'update-success'                  => 'Familie erfolgreich aktualisiert.',
             'user-define-error'               => 'Systemattributfamilie kann nicht gelöscht werden',
             'not-found'                       => 'Attributfamilie mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'                => 'Attributfamilie nicht gefunden. Sie wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
+            'variant-structure-not-found'     => 'Variantenstruktur nicht gefunden. Sie wurde möglicherweise gelöscht, bitte laden Sie die Seite neu.',
             'can-not-update-variant-options'  => 'Konfigurierbare Optionen können nicht aktualisiert werden, da diese Familie bereits Variantenprodukte hat.',
             'variant-axis-attribute-required' => 'Das Attribut ":attributes" kann nicht entfernt werden, da es in dieser Familie als Variantenachse verwendet wird.',
         ],
@@ -2603,6 +2622,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standard',
+        ],
+
         'accordion' => [
             'expand'   => 'Aufklappen',
             'collapse' => 'Zuklappen',
@@ -2672,6 +2695,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Zum Hauptinhalt springen',
+
             'side-rail' => [
                 'collapse' => 'Bereich einklappen',
                 'expand'   => 'Bereich ausklappen',
@@ -2741,8 +2766,12 @@ return [
                 'must-select-a-mass-action'        => 'Sie müssen eine Massenaktion auswählen.',
                 'link-copied'                      => 'Link in die Zwischenablage kopiert.',
                 'copy-failed'                      => 'Kopieren fehlgeschlagen. Bitte kopieren Sie den Link manuell.',
+                'action-failed'                    => 'Die Aktion konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
             ],
             'toolbar' => [
+                'channel'             => 'Kanal',
+                'locale'              => 'Sprache',
+                'scope'               => 'Kanal und Sprache',
                 'length-of'           => ':length von',
                 'of'                  => 'von',
                 'per-page'            => 'Pro Seite',
@@ -2843,6 +2872,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Schließen',
+
             'confirm' => [
                 'agree-btn'    => 'Zustimmen',
                 'disagree-btn' => 'Nicht zustimmen',
@@ -3257,7 +3288,7 @@ return [
         'disable'           => 'Deaktiviert',
         'no-match-found'    => 'Kein Ergebnis gefunden!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Die hochgeladene Datei überschreitet die maximal zulässige Größe von :max.',
     ],
     'default-prompt' => [
         'detailed' => [

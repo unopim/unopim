@@ -269,11 +269,9 @@
                                             <x-admin::form.control-group.error control-name="targetLocale" />
                                         </x-admin::form.control-group>
 
-                                        <p class="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                                            <span class="icon-information text-base leading-none"></span>
-
+                                        <x-admin::form.control-group.help>
                                             @lang('admin::app.catalog.products.edit.translate.overwrite-warning')
-                                        </p>
+                                        </x-admin::form.control-group.help>
                                     </div>
 
                                 </template>
@@ -804,7 +802,10 @@
                             }
 
                             if (error.response?.data?.message) {
-                                this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response.data.message,
+                                });
                             }
                         });
                 },

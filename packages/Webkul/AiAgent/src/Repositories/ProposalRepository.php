@@ -115,6 +115,8 @@ class ProposalRepository extends Repository
     }
 
     /**
+     * Find expired proposals that are no longer being applied.
+     *
      * @return Builder<Proposal>
      */
     protected function prunableBefore(DateTimeInterface $cutoff): Builder

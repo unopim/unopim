@@ -43,6 +43,9 @@ class ChatCancellation
         return Cache::has($this->key($userId, $requestId));
     }
 
+    /**
+     * Scope a cancellation request to its admin.
+     */
     protected function key(int $userId, string $requestId): string
     {
         return "ai-agent:chat-cancel:{$userId}:{$requestId}";

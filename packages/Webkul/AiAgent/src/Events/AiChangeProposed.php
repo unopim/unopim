@@ -12,6 +12,9 @@ class AiChangeProposed
 {
     use Dispatchable;
 
+    /**
+     * Create the ai change proposed.
+     */
     public function __construct(
         public readonly Proposal $proposal,
     ) {}

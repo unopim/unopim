@@ -6,6 +6,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
 use Webkul\AiAgent\Services\ProductAutoEnricher;
+use Webkul\User\Models\Admin;
 
 /**
  * Fills a newly created product's empty family attributes with AI, once.
@@ -29,8 +30,21 @@ class AutoEnrichProductJob implements ShouldQueue
         $this->queue = 'default';
     }
 
+    /**
+     * Enrich a product only while its creator may edit it.
+     */
     public function handle(ProductAutoEnricher $enricher): void
     {
+        if (! $this->userId || ! core()->getConfigData('general.magic_ai.agentic_pim.auto_enrichment')) {
+            return;
+        }
+
+        $admin = Admin::query()->with('role')->where('status', true)->find($this->userId);
+
+        if (! $admin || ($admin->role?->permission_type !== 'all' && ! $admin->hasPermission('catalog.products.edit'))) {
+            return;
+        }
+
         $lock = Cache::lock("auto-enrich:{$this->productId}", $this->timeout);
 
         if (! $lock->get()) {

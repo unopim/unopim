@@ -3,6 +3,7 @@
 namespace Webkul\AiAgent\Services;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\AiAgent\DTOs\CredentialConfig;
 use Webkul\AiAgent\DTOs\ImageProductContext;
@@ -47,6 +48,9 @@ class ProductAutoEnricher
 
     protected const URL_KEY = 'url_key';
 
+    /**
+     * Create the product auto enricher.
+     */
     public function __construct(
         protected EnrichmentService $enrichmentService,
         protected MagicAIPlatformRepository $platformRepository,
@@ -90,35 +94,47 @@ class ProductAutoEnricher
             return $this->finish($product, $userId, $this->result('failed', [], $needs));
         }
 
-        $previousValues = $values;
+        $result = DB::transaction(function () use ($productId, $channel, $locale, $userId, $generated): array {
+            $product = $this->productRepository->getModel()->newQuery()->lockForUpdate()->find($productId);
 
-        foreach ($targets as $attribute) {
-            if (isset($generated[$attribute->code])) {
-                $attribute->setProductValue($generated[$attribute->code], $values, $channel, $locale);
+            if (! $product instanceof Product) {
+                return $this->result('missing');
             }
-        }
 
-        if ($urlKey instanceof Attribute) {
-            $name = $targets->firstWhere('code', 'name')?->getValueFromProductValues($values, $channel, $locale)
-                ?? $this->valueOf($product, 'name', $values, $channel, $locale);
+            $values = $previousValues = (array) $product->values;
+            [$targets, $urlKey, $needs] = $this->targets($product, $values, $channel, $locale);
+            $generated = array_intersect_key($generated, array_flip($targets->pluck('code')->all()));
 
-            if (is_string($name) && trim($name) !== '') {
-                $urlKey->setProductValue($this->uniqueUrlKey($urlKey, $name, $product, $channel, $locale), $values, $channel, $locale);
-                $generated[self::URL_KEY] = true;
+            foreach ($targets as $attribute) {
+                if (isset($generated[$attribute->code])) {
+                    $attribute->setProductValue($generated[$attribute->code], $values, $channel, $locale);
+                }
             }
-        }
 
-        $applied = array_keys($generated);
+            if ($urlKey instanceof Attribute) {
+                $name = $targets->firstWhere('code', 'name')?->getValueFromProductValues($values, $channel, $locale)
+                    ?? $this->valueOf($product, 'name', $values, $channel, $locale);
 
-        if ($applied === []) {
-            return $this->finish($product, $userId, $this->result('empty', [], $needs));
-        }
+                if (is_string($name) && trim($name) !== '') {
+                    $urlKey->setProductValue($this->uniqueUrlKey($urlKey, $name, $product, $channel, $locale), $values, $channel, $locale);
+                    $generated[self::URL_KEY] = true;
+                }
+            }
 
-        $this->productRepository->updateWithValues(['values' => $values], $product->id);
+            $applied = array_keys($generated);
 
-        $this->record($product, $previousValues, $applied, $userId);
+            if ($applied === []) {
+                return $this->result('empty', [], $needs);
+            }
 
-        return $this->finish($product, $userId, $this->result('applied', $applied, $needs));
+            $saved = $this->productRepository->updateWithValues(['values' => $values], $product->id);
+
+            $this->record($saved, $previousValues, $applied, $userId);
+
+            return $this->result('applied', $applied, $needs);
+        });
+
+        return $result['status'] === 'missing' ? $result : $this->finish($product, $userId, $result);
     }
 
     /**
@@ -294,6 +310,7 @@ class ProductAutoEnricher
                     'product_id'      => (int) $product->id,
                     'sku'             => (string) $product->sku,
                     'previous_values' => $previousValues,
+                    'applied_values'  => (array) $product->values,
                 ]],
                 'generated' => $applied,
             ],

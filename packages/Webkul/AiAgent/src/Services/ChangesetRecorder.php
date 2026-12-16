@@ -6,6 +6,7 @@ use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\GovernedWriteTool;
 use Webkul\AiAgent\Models\Changeset;
 use Webkul\AiAgent\Repositories\ChangesetRepository;
+use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
 
 /**
@@ -19,6 +20,9 @@ class ChangesetRecorder
      */
     public const MAX_SNAPSHOT_PRODUCTS = 100;
 
+    /**
+     * Create the changeset recorder.
+     */
     public function __construct(
         protected ChangesetRepository $changesetRepository,
         protected ProductRepository $productRepository,
@@ -48,7 +52,7 @@ class ChangesetRecorder
             ->whereIn('sku', $skus)
             ->orderBy('id')
             ->get(['id', 'sku', 'values'])
-            ->map(fn ($product): array => [
+            ->map(fn (Product $product): array => [
                 'product_id'      => (int) $product->id,
                 'sku'             => (string) $product->sku,
                 'previous_values' => (array) $product->values,
@@ -62,9 +66,23 @@ class ChangesetRecorder
      * @param  array<string, mixed>  $arguments
      * @param  list<array{product_id: int, sku: string, previous_values: array<string, mixed>}>|null  $snapshot
      */
-    public function record(ChatContext $context, string $tool, array $arguments, ?array $snapshot, ?string $proposalId = null): Changeset
+    public function record(ChatContext $context, string $tool, array $arguments, ?array $snapshot, ?string $proposalId = null, ?int $affectedCount = null): Changeset
     {
         $products = $snapshot ?? [];
+        $affectedCount ??= count($products);
+
+        if ($products !== []) {
+            $current = $this->productRepository->getModel()->newQuery()
+                ->whereKey(array_column($products, 'product_id'))
+                ->get(['id', 'values'])->keyBy('id');
+
+            foreach ($products as $index => $product) {
+                $saved = $current->get($product['product_id']);
+                if ($saved !== null) {
+                    $products[$index]['applied_values'] = (array) $saved->values;
+                }
+            }
+        }
 
         return $this->changesetRepository->create([
             'user_id'         => $context->user?->id,
@@ -74,7 +92,7 @@ class ChangesetRecorder
             'proposal_id'     => $proposalId,
             'description'     => mb_substr(trans('ai-agent::app.changesets.chat-description', [
                 'action' => GovernedWriteTool::label($tool),
-                'count'  => count($products),
+                'count'  => $affectedCount,
             ]), 0, 500),
             'changes'         => [
                 'arguments'          => $arguments,
@@ -82,7 +100,7 @@ class ChangesetRecorder
                 'snapshot_truncated' => $snapshot === null,
             ],
             'status'          => Changeset::STATUS_APPLIED,
-            'affected_count'  => count($products),
+            'affected_count'  => $affectedCount,
             'applied_at'      => now(),
         ]);
     }

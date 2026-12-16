@@ -4,6 +4,9 @@ use Webkul\AiAgent\DTOs\ImageProductContext;
 use Webkul\AiAgent\Support\ConfidenceThreshold;
 use Webkul\Core\Models\CoreConfig;
 
+/**
+ * Set the minimum confidence for this test.
+ */
 function confidenceThreshold(?string $value): void
 {
     CoreConfig::query()->where('code', 'general.magic_ai.agentic_pim.confidence_threshold')->delete();
@@ -16,7 +19,7 @@ function confidenceThreshold(?string $value): void
     }
 }
 
-it('reads the configured confidence threshold', function (?string $configured, float $expected) {
+it('reads the configured confidence threshold', function (?string $configured, float $expected): void {
     confidenceThreshold($configured);
 
     expect(ConfidenceThreshold::fromConfig())->toBe($expected);
@@ -29,7 +32,7 @@ it('reads the configured confidence threshold', function (?string $configured, f
     'not a number' => ['high', ConfidenceThreshold::DEFAULT],
 ]);
 
-it('holds image drafts for review below the configured threshold', function () {
+it('holds image drafts for review below the configured threshold', function (): void {
     $context = new ImageProductContext(confidence: ['name' => 0.75, 'color' => 0.85]);
 
     confidenceThreshold('0.7');
@@ -40,7 +43,7 @@ it('holds image drafts for review below the configured threshold', function () {
         ->and($context->lowConfidenceFields())->toBe(['name']);
 });
 
-it('still honours an explicit threshold', function () {
+it('still honours an explicit threshold', function (): void {
     confidenceThreshold('0.9');
 
     expect((new ImageProductContext(confidence: ['name' => 0.75]))->requiresReview(0.5))->toBeFalse();

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -98,7 +99,7 @@ it('keeps the magic ai save scoped to the magic ai group', function () {
         'ai-agent.general',
     ]);
 
-    $debugRows = fn () => DB::table('core_config')
+    $debugRows = fn (): Collection => DB::table('core_config')
         ->where('code', 'general.debug.settings.enabled')
         ->orderBy('id')
         ->get(['id', 'value', 'updated_at']);

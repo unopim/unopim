@@ -12,6 +12,9 @@ use Webkul\AiAgent\Services\VisionService;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
+/**
+ * Create an admin with generation permissions.
+ */
 function generateAdmin(array $permissions): Admin
 {
     return Admin::factory()->create([
@@ -19,12 +22,15 @@ function generateAdmin(array $permissions): Admin
     ]);
 }
 
+/**
+ * List files persisted by the generator.
+ */
 function storedGenerateImages(): array
 {
     return File::glob(storage_path('app/public/ai-agent/images').'/*');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->imagesBefore = storedGenerateImages();
 
     $this->admin = generateAdmin(['ai-agent', 'ai-agent.generate', 'catalog', 'catalog.products', 'catalog.products.create']);
@@ -44,10 +50,13 @@ beforeEach(function () {
     $this->requestId = (string) Str::uuid();
 });
 
-afterEach(function () {
+afterEach(function (): void {
     File::delete(array_diff(storedGenerateImages(), $this->imagesBefore));
 });
 
+/**
+ * Build a generation request with a cancellation ID.
+ */
 function generatePayload(int $credentialId, string $requestId): array
 {
     return [
@@ -57,7 +66,7 @@ function generatePayload(int $credentialId, string $requestId): array
     ];
 }
 
-it('creates nothing when the admin stops while the image is analysed', function () {
+it('creates nothing when the admin stops while the image is analysed', function (): void {
     $this->mock(VisionService::class)
         ->shouldReceive('analyze')->once()
         ->andReturnUsing(function (): ImageProductContext {
@@ -76,7 +85,7 @@ it('creates nothing when the admin stops while the image is analysed', function 
     expect(storedGenerateImages())->toEqual($this->imagesBefore);
 });
 
-it('creates nothing when the admin stops while the content is written', function () {
+it('creates nothing when the admin stops while the content is written', function (): void {
     $this->mock(VisionService::class)->shouldReceive('analyze')->once()
         ->andReturn(new ImageProductContext(attributes: ['name' => 'Tee']));
 
@@ -93,7 +102,7 @@ it('creates nothing when the admin stops while the content is written', function
         ->assertStatus(409);
 });
 
-it('ignores a stop sent by another admin for the same request id', function () {
+it('ignores a stop sent by another admin for the same request id', function (): void {
     resolve(ChatCancellation::class)->request($this->admin->id + 1000, $this->requestId);
 
     $this->mock(VisionService::class)->shouldReceive('analyze')->once()
@@ -105,7 +114,7 @@ it('ignores a stop sent by another admin for the same request id', function () {
         ->assertOk();
 });
 
-it('records a stop request for the signed-in admin only', function () {
+it('records a stop request for the signed-in admin only', function (): void {
     $this->postJson(route('ai-agent.generate.cancel'), ['request_id' => $this->requestId])
         ->assertOk()
         ->assertJson(['cancelled' => true]);
@@ -116,12 +125,12 @@ it('records a stop request for the signed-in admin only', function () {
         ->and($cancellation->requestedBy($this->admin->id + 1, $this->requestId))->toBeFalse();
 });
 
-it('rejects a stop request without a valid request id', function () {
+it('rejects a stop request without a valid request id', function (): void {
     $this->postJson(route('ai-agent.generate.cancel'), ['request_id' => 'nope'])
         ->assertUnprocessable();
 });
 
-it('refuses a stop request from a role without image generation access', function () {
+it('refuses a stop request from a role without image generation access', function (): void {
     $this->actingAs(generateAdmin(['dashboard', 'ai-agent']), 'admin');
 
     $this->postJson(route('ai-agent.generate.cancel'), ['request_id' => $this->requestId])

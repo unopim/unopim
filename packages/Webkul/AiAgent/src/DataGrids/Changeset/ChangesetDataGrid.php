@@ -84,7 +84,7 @@ class ChangesetDataGrid extends DataGrid
                 ],
             ],
             'sortable' => true,
-            'closure'  => fn ($row): string => e(trans('ai-agent::app.changesets.sources.'.($row->source ?: Changeset::SOURCE_CHAT))),
+            'closure'  => fn (object $row): string => e(trans('ai-agent::app.changesets.sources.'.($row->source ?: Changeset::SOURCE_CHAT))),
         ]);
 
         $this->addColumn([
@@ -94,7 +94,7 @@ class ChangesetDataGrid extends DataGrid
             'searchable' => false,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => fn ($row): string => e($row->user_name ?? trans('ai-agent::app.changesets.system')),
+            'closure'    => fn (object $row): string => e($row->user_name ?? trans('ai-agent::app.changesets.system')),
         ]);
 
         $this->addColumn([
@@ -123,7 +123,7 @@ class ChangesetDataGrid extends DataGrid
                 ],
             ],
             'sortable' => true,
-            'closure'  => fn ($row): string => $row->status === Changeset::STATUS_APPLIED
+            'closure'  => fn (object $row): string => $row->status === Changeset::STATUS_APPLIED
                 ? '<span class="label-active">'.e(trans('ai-agent::app.changesets.statuses.applied')).'</span>'
                 : '<span class="label-info">'.e(trans('ai-agent::app.changesets.statuses.rolled_back')).'</span>',
         ]);
@@ -152,8 +152,8 @@ class ChangesetDataGrid extends DataGrid
             'icon'      => 'icon-undo',
             'title'     => trans('ai-agent::app.changesets.datagrid.undo'),
             'method'    => 'POST',
-            'url'       => fn ($row): string => route('ai-agent.dashboard.rollback', $row->id),
-            'condition' => fn ($row): bool => $row->current_status === Changeset::STATUS_APPLIED,
+            'url'       => fn (object $row): string => route('ai-agent.dashboard.rollback', $row->id),
+            'condition' => fn (object $row): bool => $row->current_status === Changeset::STATUS_APPLIED,
         ]);
     }
 }

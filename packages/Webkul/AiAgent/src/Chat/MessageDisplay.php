@@ -56,7 +56,7 @@ class MessageDisplay
             $data['proposals'] = $this->proposals($data['proposals']);
         }
 
-        return array_filter($data, fn ($value): bool => $value !== null);
+        return array_filter($data, fn (mixed $value): bool => $value !== null);
     }
 
     /**

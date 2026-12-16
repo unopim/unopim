@@ -11,6 +11,9 @@ use Webkul\AiAgent\Services\TokenUsageRecorder;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\User\Models\Admin;
 
+/**
+ * Set a daily token limit.
+ */
 function tokenBudgetConfig(string $key, int $value): void
 {
     CoreConfig::query()->updateOrCreate(
@@ -19,6 +22,9 @@ function tokenBudgetConfig(string $key, int $value): void
     );
 }
 
+/**
+ * Record token use for the current day.
+ */
 function usedTokens(?int $userId, int $tokens): void
 {
     DB::table('ai_agent_token_usage')->insert([
@@ -27,11 +33,11 @@ function usedTokens(?int $userId, int $tokens): void
     ]);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     DB::table('ai_agent_token_usage')->delete();
 });
 
-it('allows every call when no budget is set', function () {
+it('allows every call when no budget is set', function (): void {
     tokenBudgetConfig('daily_token_budget', 0);
     tokenBudgetConfig('daily_token_budget_per_user', 0);
     usedTokens(null, 1_000_000);
@@ -39,7 +45,7 @@ it('allows every call when no budget is set', function () {
     expect(app(TokenBudget::class)->exhausted(null))->toBeNull();
 });
 
-it('still applies the install budget when a per-user budget is set', function () {
+it('still applies the install budget when a per-user budget is set', function (): void {
     $admin = Admin::factory()->create();
 
     tokenBudgetConfig('daily_token_budget_per_user', 1000);
@@ -50,7 +56,7 @@ it('still applies the install budget when a per-user budget is set', function ()
     expect(app(TokenBudget::class)->exhausted($admin->id))->toBe(['used' => 550, 'budget' => 500]);
 });
 
-it('stops an admin at the per-user budget while others keep going', function () {
+it('stops an admin at the per-user budget while others keep going', function (): void {
     $admin = Admin::factory()->create();
 
     tokenBudgetConfig('daily_token_budget_per_user', 200);
@@ -60,7 +66,7 @@ it('stops an admin at the per-user budget while others keep going', function () 
         ->and(app(TokenBudget::class)->exhausted(Admin::factory()->create()->id))->toBeNull();
 });
 
-it('stops a pipeline run before the provider is called when the budget is used up', function () {
+it('stops a pipeline run before the provider is called when the budget is used up', function (): void {
     tokenBudgetConfig('daily_token_budget', 100);
     usedTokens(null, 100);
 
@@ -69,6 +75,6 @@ it('stops a pipeline run before the provider is called when the budget is used u
 
     $stage = new CallAiProviderStage($client, app(CredentialRepository::class), app(TokenUsageRecorder::class));
 
-    expect(fn () => $stage->handle(new AgentPayload(agentId: 1, credentialId: 1, instruction: 'x'), fn ($payload) => $payload))
+    expect(fn (): AgentPayload => $stage->handle(new AgentPayload(agentId: 1, credentialId: 1, instruction: 'x'), fn (AgentPayload $payload): AgentPayload => $payload))
         ->toThrow(PipelineException::class, trans('ai-agent::app.common.token-budget-exhausted', ['used' => 100, 'budget' => 100]));
 });

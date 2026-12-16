@@ -246,7 +246,7 @@ it('stops quietly when the claimed reply was pruned meanwhile', function () {
     expect($runner->contexts)->toBe([]);
 });
 
-it('ends a reply the admin stopped as done with the stopped message', function () {
+it('ends a reply the admin stopped as done with the stopped message', function (): void {
     fakeReplyRunner([], new ChatCancelledException);
     $reply = queuedReply($this->admin);
 

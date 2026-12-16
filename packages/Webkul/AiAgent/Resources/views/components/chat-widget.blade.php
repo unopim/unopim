@@ -1053,7 +1053,7 @@ const AGENTIC_PIM_IMAGE_ONLY_PATTERNS = [
     // OpenAI / Azure
     /dall-?e/i, /(^|[-_])gpt-image/i, /chatgpt-image/i, /(^|[-_])sora([-_]|$)/i,
     // Google (Gemini / Vertex)
-    /imagen/i, /(^|[-_])veo([-_]|$)/i,
+    /imagen/i, /(^|[-_])veo([-_]|$)/i, /nano-?banana/i,
     // Stability / Black Forest Labs / Midjourney / Playground
     /stable-?diffusion/i, /(^|[-_])flux([-_]|$)/i, /midjourney/i, /playground-v/i,
     // Ideogram / Recraft / Kling / Luma / Pika / Runway / Hunyuan / CogVideo
@@ -2016,11 +2016,11 @@ app.component('v-agenting-pim', {
             if (data.product_url && this.activeCapability?.key === 'create_from_image') {
                 this.messages.push({ role: 'assistant', content: this.trans.openingProduct, isRedirect: true });
                 this.saveState();
-                setTimeout(() => { window.location.href = data.product_url; }, 1500);
+                setTimeout(() => { this.$navigate(data.product_url); }, 1500);
             } else if (this.shouldAutoRefreshAfterAction(data)) {
                 this.saveState();
                 this.streamingStatus = this.trans.refreshingPage;
-                setTimeout(() => { window.location.reload(); }, 1500);
+                setTimeout(() => { this.$navigate(window.location.href); }, 1500);
             }
         },
 
@@ -2218,11 +2218,11 @@ app.component('v-agenting-pim', {
             if (actions.product_url && this.activeCapability?.key === 'create_from_image') {
                 this.messages.push({ role: 'assistant', content: this.trans.openingProduct, isRedirect: true });
                 this.saveState();
-                setTimeout(() => { window.location.href = actions.product_url; }, 1500);
+                setTimeout(() => { this.$navigate(actions.product_url); }, 1500);
             } else if (this.shouldAutoRefreshAfterAction(actions)) {
                 this.saveState();
                 this.streamingStatus = this.trans.refreshingPage;
-                setTimeout(() => { window.location.reload(); }, 1500);
+                setTimeout(() => { this.$navigate(window.location.href); }, 1500);
             }
         },
 
@@ -2344,11 +2344,11 @@ app.component('v-agenting-pim', {
             if (!streamFailed && resultData.product_url && this.activeCapability?.key === 'create_from_image') {
                 this.messages.push({ role: 'assistant', content: this.trans.openingProduct, isRedirect: true });
                 this.saveState();
-                setTimeout(() => { window.location.href = resultData.product_url; }, 1500);
+                setTimeout(() => { this.$navigate(resultData.product_url); }, 1500);
             } else if (!streamFailed && this.shouldAutoRefreshAfterAction(resultData)) {
                 this.saveState();
                 this.streamingStatus = this.trans.refreshingPage;
-                setTimeout(() => { window.location.reload(); }, 1500);
+                setTimeout(() => { this.$navigate(window.location.href); }, 1500);
             }
             return resultData;
         },
@@ -2553,7 +2553,7 @@ app.component('v-agenting-pim', {
         reloadAfterProposals(results) {
             const onEditPage = /\/catalog\/(products|categories)\/edit\/\d+/.test(window.location.pathname);
             if (onEditPage && results.some(result => result && result.mutated)) {
-                setTimeout(() => { window.location.reload(); }, 1500);
+                setTimeout(() => { this.$navigate(window.location.href); }, 1500);
             }
         },
 

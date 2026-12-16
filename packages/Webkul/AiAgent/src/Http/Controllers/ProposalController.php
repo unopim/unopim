@@ -13,6 +13,9 @@ use Webkul\User\Models\Admin;
 
 class ProposalController extends Controller
 {
+    /**
+     * Create the proposal controller.
+     */
     public function __construct(
         protected ProposalRepository $proposalRepository,
         protected ProposalExecutor $proposalExecutor,

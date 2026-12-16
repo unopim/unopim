@@ -16,6 +16,9 @@ use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
+/**
+ * Create the admin requesting cancellation.
+ */
 function stopAdmin(array $permissions = [], string $type = 'all'): Admin
 {
     return Admin::factory()->create([
@@ -23,6 +26,9 @@ function stopAdmin(array $permissions = [], string $type = 'all'): Admin
     ]);
 }
 
+/**
+ * Build a cancellable chat context.
+ */
 function stopContext(Admin $admin, string $requestId): ChatContext
 {
     return new ChatContext(
@@ -39,7 +45,7 @@ function stopContext(Admin $admin, string $requestId): ChatContext
  */
 function stopRunner(ArrayObject $resumed): AgentRunner
 {
-    $stream = new StreamableAgentResponse('fixture', function () use ($resumed) {
+    $stream = new StreamableAgentResponse('fixture', function () use ($resumed): Generator {
         yield new ToolCall('call-event', new ToolCallData('call-1', 'update_product', []), time());
         $resumed['tool'] = true;
         yield new TextDelta('text-1', 'reply', 'Done.', time());
@@ -50,11 +56,17 @@ function stopRunner(ArrayObject $resumed): AgentRunner
 
     return new class(resolve(ToolRegistry::class), $agent) extends AgentRunner
     {
+        /**
+         * Bind the fixture dependencies.
+         */
         public function __construct(ToolRegistry $registry, private AnonymousAgent $fixture)
         {
             parent::__construct($registry);
         }
 
+        /**
+         * Use the fixture stream for this turn.
+         */
         protected function buildAgent(ChatContext $context): AnonymousAgent
         {
             return $this->fixture;
@@ -62,7 +74,7 @@ function stopRunner(ArrayObject $resumed): AgentRunner
     };
 }
 
-it('records a stop request for the admin\'s own turn only', function () {
+it('records a stop request for the admin\'s own turn only', function (): void {
     $admin = stopAdmin();
     $requestId = (string) Str::uuid();
 
@@ -78,7 +90,7 @@ it('records a stop request for the admin\'s own turn only', function () {
         ->and($cancellation->requested(stopContext($admin, (string) Str::uuid())))->toBeFalse();
 });
 
-it('rejects a stop request without a valid request id', function (array $payload) {
+it('rejects a stop request without a valid request id', function (array $payload): void {
     $this->actingAs(stopAdmin(), 'admin')
         ->postJson(route('ai-agent.chat.cancel'), $payload)
         ->assertUnprocessable()
@@ -88,33 +100,33 @@ it('rejects a stop request without a valid request id', function (array $payload
     'not uuid' => [['request_id' => 'abc']],
 ]);
 
-it('denies stopping to an admin without chat access', function () {
+it('denies stopping to an admin without chat access', function (): void {
     $this->actingAs(stopAdmin(['dashboard'], 'custom'), 'admin')
         ->postJson(route('ai-agent.chat.cancel'), ['request_id' => (string) Str::uuid()])
         ->assertForbidden();
 });
 
-it('guards the stop route in the ACL', function () {
+it('guards the stop route in the ACL', function (): void {
     expect(collect(config('acl'))->where('route', 'ai-agent.chat.cancel')->pluck('key'))->toContain('ai-agent');
 });
 
-it('ends a stopped turn before the requested tool runs', function () {
+it('ends a stopped turn before the requested tool runs', function (): void {
     $admin = stopAdmin();
     $requestId = (string) Str::uuid();
     $resumed = new ArrayObject;
 
     app(ChatCancellation::class)->request($admin->id, $requestId);
 
-    expect(fn () => stopRunner($resumed)->generate(stopContext($admin, $requestId), fn () => null))
+    expect(fn (): array => stopRunner($resumed)->generate(stopContext($admin, $requestId), fn (): null => null))
         ->toThrow(ChatCancelledException::class)
         ->and($resumed['tool'] ?? false)->toBeFalse();
 });
 
-it('runs the turn normally when nobody stopped it', function () {
+it('runs the turn normally when nobody stopped it', function (): void {
     $admin = stopAdmin();
     $resumed = new ArrayObject;
 
-    $result = stopRunner($resumed)->generate(stopContext($admin, (string) Str::uuid()), fn () => null);
+    $result = stopRunner($resumed)->generate(stopContext($admin, (string) Str::uuid()), fn (): null => null);
 
     expect($resumed['tool'])->toBeTrue()
         ->and($result['reply'])->toBe('Done.');
