@@ -39,7 +39,9 @@
         views-src="{{ route('admin.catalog.products.grid_views.index') }}"
         scope-channel="{{ core()->getRequestedChannelCode() }}"
         scope-locale="{{ core()->getRequestedLocaleCode() }}"
+        :scope-channels="json_encode($scopeChannels ?? [])"
         :isMultiRow="true"
+        :sticky-header="true"
     >
 
     </x-admin::datagrid>
@@ -96,19 +98,13 @@
                                         </x-admin::form.control-group.label>
 
                                         @php
-                                            $supportedTypes  = config('product_types');
-
                                             $types = [];
 
-                                            foreach($supportedTypes as $id => $type) {
-                                                if ($type['internal'] ?? false) {
-                                                    continue;
-                                                }
-
+                                            foreach (\Webkul\Product\Helpers\ProductType::getCreatableTypes() as $id => $type) {
                                                 $types[] = [
                                                     'id'               => $id,
                                                     'label'            => trans($type['name']),
-                                                    'identifier_label' => trans($type['identifier_label'] ?? 'admin::app.catalog.products.index.create.sku'),
+                                                    'identifier_label' => \Webkul\Product\Helpers\ProductType::identifierLabel($id),
                                                 ];
                                             }
                                         @endphp
@@ -242,7 +238,7 @@
 
                 computed: {
                     identifierLabel() {
-                        return this.identifierLabels[this.type] ?? @json(trans('admin::app.catalog.products.index.create.sku'));
+                        return this.identifierLabels[this.type] ?? @json(\Webkul\Product\Helpers\ProductType::identifierLabel(null));
                     },
                 },
 

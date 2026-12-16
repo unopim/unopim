@@ -420,7 +420,8 @@ final class ModuleGate
      * Permission trees hide off-module nodes, so their keys are never submitted;
      * keeping the stored ones stops a save in one mode from wiping another module's
      * rights, and dropping submitted off-module keys stops a crafted request from
-     * granting rights the form could not show.
+     * granting rights the form could not show. Stored keys of ACL items flagged `hidden`
+     * are kept the same way, since the form never offers them.
      *
      * @param  array<array-key, mixed>  $submitted
      * @param  array<array-key, mixed>  $stored
@@ -428,9 +429,11 @@ final class ModuleGate
      */
     public function keepHiddenKeys(array $submitted, array $stored): array
     {
-        $visible = array_filter($submitted, fn (mixed $key): bool => is_string($key) && $this->allowsKey($key));
+        $aclHidden = resolve('acl')->hiddenKeys ?? [];
 
-        $hidden = array_filter($stored, fn (mixed $key): bool => is_string($key) && ! $this->allowsKey($key));
+        $visible = array_filter($submitted, fn (mixed $key): bool => is_string($key) && $this->allowsKey($key) && ! in_array($key, $aclHidden, true));
+
+        $hidden = array_filter($stored, fn (mixed $key): bool => is_string($key) && (! $this->allowsKey($key) || in_array($key, $aclHidden, true)));
 
         return array_values(array_unique([...$visible, ...$hidden]));
     }

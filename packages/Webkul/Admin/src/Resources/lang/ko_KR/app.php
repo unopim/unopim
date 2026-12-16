@@ -228,7 +228,7 @@ return [
                     'copy-of-slug'            => '복사본-:value',
                     'delete'                  => '삭제',
                     'edit'                    => '편집',
-                    'copy'                    => '복사',
+                    'copy'                    => '복제',
                     'disable'                 => '비활성화',
                     'id'                      => 'ID',
                     'id-value'                => 'ID - :id',
@@ -281,26 +281,24 @@ return [
                 'remove'     => '제거',
                 'save-btn'   => '제품 저장',
                 'title'      => '제품 편집',
+
+                'product-level' => [
+                    'simple'    => '단순 제품',
+                    'model'     => '제품 모델',
+                    'sub-model' => '하위 모델',
+                    'variant'   => '변형',
+                ],
                 'categories' => [
                     'title'            => '카테고리',
                     'root-not-allowed' => '루트 카테고리는 제품에 할당할 수 없습니다.',
                 ],
 
                 'templates' => [
-                    'help'     => '템플릿 도움말',
-                    'title'    => '동적 템플릿',
-                    'info'     => '@를 입력하여 이 상품의 다른 속성을 삽입하세요. 변수는 내보내기 시 상품 값으로 대체됩니다.',
-                    'example'  => '예시',
-                    'filters'  => '필터',
-                    'currency' => '단일 통화 가격',
-
-                    'preview'  => [
-                        'button'       => '템플릿 미리보기',
-                        'title'        => '템플릿 미리보기',
-                        'refresh'      => '새로고침',
-                        'empty'        => '템플릿 결과가 비어 있습니다.',
-                        'failed'       => '미리보기를 불러올 수 없습니다. 다시 시도해 주세요.',
-                        'saved-values' => '이 페이지에 로드된 섹션의 저장되지 않은 값을 사용합니다. 나머지 값은 마지막으로 저장된 내용에서 가져옵니다.',
+                    'preview' => [
+                        'show-template' => '템플릿 표시',
+                        'show-rendered' => '생성된 값 표시',
+                        'empty'         => '템플릿 결과가 비어 있습니다.',
+                        'failed'        => '미리보기를 불러올 수 없습니다. 다시 시도해 주세요.',
                     ],
                 ],
 
@@ -462,6 +460,7 @@ return [
                     'change'                      => '변경',
                     'overwrite-warning'           => '선택한 대상 로케일의 기존 콘텐츠가 대체됩니다.',
                     'incomplete-source'           => '계속하려면 소스 채널, 로케일 및 하나 이상의 속성을 선택하세요.',
+                    'model-required'              => '번역하기 전에 AI 모델을 선택하거나 Magic AI 구성에서 기본 번역 모델을 설정하세요.',
                 ],
                 'product-info' => [
                     'title'        => '제품 정보',
@@ -596,7 +595,7 @@ return [
             'create-success'                  => '제품이 성공적으로 생성되었습니다',
             'delete-failed'                   => '제품 삭제 실패',
             'delete-success'                  => '제품이 성공적으로 삭제되었습니다',
-            'product-copied'                  => '제품이 성공적으로 복사되었습니다',
+            'product-copied'                  => '제품이 복제되었습니다',
             'saved-inventory-message'         => '제품이 성공적으로 저장되었습니다',
             'update-success'                  => '제품이 성공적으로 업데이트되었습니다',
             'unique-validation'               => '이 값은 이미 사용 중입니다.',
@@ -694,7 +693,8 @@ return [
                 'usable-in-grid'         => '그리드에서 사용 가능',
                 'is-filterable'          => '필터링 가능',
                 'ai-translate'           => 'AI 번역',
-                'enable-templates'       => '템플릿 활성화',
+                'dynamic-references'     => '동적 속성 참조 허용',
+                'references-hint'        => '템플릿에서 @를 사용해 다른 제품 속성에 대한 동적 참조를 넣을 수 있습니다. 참조된 값은 원본 속성 값이 바뀌면 자동으로 업데이트됩니다.',
                 'templates-unsupported'  => '템플릿은 입력 유효성 검사가 없고 고유하지 않은 텍스트 및 텍스트 영역 속성에서만 활성화할 수 있습니다.',
                 'invalid-swatch-type'    => ':attribute는 스와치 유형 :swatch_type의 속성 유형 :type에 대해 허용되지 않습니다.',
                 'single-object-only'     => '각 생성 요청은 속성 객체를 하나만 보내야 합니다.',
@@ -784,6 +784,7 @@ return [
             'user-define-error' => '시스템 속성은 삭제할 수 없습니다',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
             'not-found'         => '코드 ":code"에 해당하는 속성을 찾을 수 없습니다',
+            'record-not-found'  => '속성을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'attribute-options' => [
             'delete-success'       => '속성 옵션이 성공적으로 삭제되었습니다',
@@ -831,6 +832,7 @@ return [
             'user-define-error'     => '시스템 속성 그룹을 삭제할 수 없습니다.',
             'attribute-group-error' => '그룹이 패밀리에서 사용되고 있습니다.',
             'not-found'             => '"코드":code" 속성 그룹을 찾을 수 없습니다.',
+            'record-not-found'      => '속성 그룹을 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
         ],
         'categories' => [
             'index' => [
@@ -917,21 +919,23 @@ return [
                 'right-section'          => '구성 섹션',
                 'left-section'           => '일반 섹션',
             ],
-            'category'             => '카테고리',
-            'create-success'       => '카테고리가 성공적으로 생성되었습니다.',
-            'delete-category-root' => '채널과 연결된 루트 카테고리는 삭제할 수 없습니다.',
-            'delete-failed'        => '카테고리 삭제 중 오류가 발생했습니다.',
-            'delete-success'       => '카테고리가 성공적으로 삭제되었습니다.',
-            'update-success'       => '카테고리가 성공적으로 업데이트되었습니다.',
-            'can-not-update'       => '이 루트 카테고리는 채널과 연결되어 있어 부모 카테고리를 가질 수 없습니다.',
-            'invalid-parent'       => '선택한 상위 카테고리가 유효하지 않습니다. 카테고리는 자기 자신의 상위 카테고리이거나 자신의 하위 항목일 수 없습니다.',
-            'unique-validation'    => '이 값은 이미 사용 중입니다.',
-            'not-found'            => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
-            'unknown-fields'       => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
-            'upload-success'       => '카테고리 파일이 성공적으로 업로드되었습니다.',
-            'upload-failure'       => '카테고리 파일을 업로드할 수 없습니다.',
-            'create-failure'       => '카테고리를 만들 수 없습니다.',
-            'update-failure'       => '카테고리를 업데이트할 수 없습니다.',
+            'category'               => '카테고리',
+            'create-success'         => '카테고리가 성공적으로 생성되었습니다.',
+            'delete-category-root'   => '채널과 연결된 루트 카테고리는 삭제할 수 없습니다.',
+            'delete-failed'          => '카테고리 삭제 중 오류가 발생했습니다.',
+            'delete-success'         => '카테고리가 성공적으로 삭제되었습니다.',
+            'update-success'         => '카테고리가 성공적으로 업데이트되었습니다.',
+            'can-not-update'         => '이 루트 카테고리는 채널과 연결되어 있어 부모 카테고리를 가질 수 없습니다.',
+            'invalid-parent'         => '선택한 상위 카테고리가 유효하지 않습니다. 카테고리는 자기 자신의 상위 카테고리이거나 자신의 하위 항목일 수 없습니다.',
+            'unique-validation'      => '이 값은 이미 사용 중입니다.',
+            'not-found'              => '코드 ":code"인 카테고리를 찾을 수 없습니다.',
+            'unknown-fields'         => '필드 코드 ":fields"인 카테고리를 찾을 수 없습니다.',
+            'locale-specific-fields' => '카테고리 필드 ":fields"은(는) 로케일별 필드이므로 "locale_specific" 아래에 보내야 합니다.',
+            'common-fields'          => '카테고리 필드 ":fields"은(는) 로케일별 필드가 아니므로 "common" 아래에 보내야 합니다.',
+            'upload-success'         => '카테고리 파일이 성공적으로 업로드되었습니다.',
+            'upload-failure'         => '카테고리 파일을 업로드할 수 없습니다.',
+            'create-failure'         => '카테고리를 만들 수 없습니다.',
+            'update-failure'         => '카테고리를 업데이트할 수 없습니다.',
         ],
         'category_fields' => [
             'index' => [
@@ -957,10 +961,13 @@ return [
                     'disabled'            => '비활성화됨',
                     'update-status'       => '상태 업데이트',
                     'mass-update-success' => '성공적으로 업데이트되었습니다.',
+                    'mass-update-failed'  => '선택한 카테고리 필드를 업데이트할 수 없습니다.',
                     'status'              => '상태',
                     'position'            => '위치',
                     'delete-failed'       => '이 카테고리 필드는 삭제할 수 없습니다.',
                     'mass-delete-failed'  => '선택한 카테고리 필드를 삭제할 수 없습니다.',
+                    'mass-delete-partial' => '선택한 카테고리 필드를 삭제했습니다. 건너뜀: :count개 (보호되었거나 이미 삭제됨).',
+                    'mass-update-partial' => '선택한 카테고리 필드를 업데이트했습니다. 건너뜀: :count개 (이미 삭제됨).',
                 ],
             ],
             'create' => [
@@ -1094,6 +1101,7 @@ return [
             'update-success'    => '카테고리 필드 업데이트 성공',
             'user-define-error' => '시스템 카테고리 필드는 삭제할 수 없습니다.',
             'not-found'         => '코드 ":code"의 카테고리 필드를 찾을 수 없습니다.',
+            'record-not-found'  => '카테고리 필드를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
         ],
         'association_types' => [
@@ -1275,6 +1283,15 @@ return [
                 'variant-levels'                   => '변형 수준',
                 'variants'                         => '변형',
                 'variant-structure'                => '변형 구조',
+                'product-display'                  => [
+                    'title'                => '상품 표시',
+                    'title-attribute'      => '제목 속성',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => '편집 페이지에서 상품 제목으로 표시됩니다. 비어 있으면 SKU를 표시합니다.',
+                    'image-attribute'      => '대표 이미지 속성',
+                    'first-image'          => '양식의 첫 번째 이미지',
+                    'image-attribute-info' => '상품 제목 옆에 표시됩니다. 비어 있으면 양식의 첫 번째 이미지를 사용합니다.',
+                ],
                 'assign-group-btn'                 => '속성 그룹 지정',
                 'assign-group-title'               => '속성 그룹 지정',
                 'back-btn'                         => '뒤로',
@@ -1338,6 +1355,8 @@ return [
             'update-success'                  => '가족이 성공적으로 업데이트되었습니다.',
             'user-define-error'               => '시스템 속성 가족은 삭제할 수 없습니다.',
             'not-found'                       => '코드 ":code"에 해당하는 속성 그룹을 찾을 수 없습니다.',
+            'record-not-found'                => '속성 패밀리를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
+            'variant-structure-not-found'     => '변형 구조를 찾을 수 없습니다. 삭제되었을 수 있으니 페이지를 새로 고침하세요.',
             'can-not-update-variant-options'  => '이 가족에는 이미 제품 변형이 있어 구성 옵션을 업데이트할 수 없습니다.',
             'variant-axis-attribute-required' => '":attributes" 속성은 이 패밀리의 variant 축으로 사용 중이므로 제거할 수 없습니다.',
         ],
@@ -2588,6 +2607,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => '기본값',
+        ],
+
         'accordion' => [
             'expand'   => '펼치기',
             'collapse' => '접기',
@@ -2657,6 +2680,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => '본문으로 건너뛰기',
+
             'side-rail' => [
                 'collapse' => '패널 접기',
                 'expand'   => '패널 펼치기',
@@ -2726,8 +2751,12 @@ return [
                 'must-select-a-mass-action'        => '대량 작업을 선택해야 합니다.',
                 'link-copied'                      => '링크가 클립보드에 복사되었습니다.',
                 'copy-failed'                      => '복사 실패. 수동으로 링크를 복사해 주세요.',
+                'action-failed'                    => '작업을 완료할 수 없습니다. 다시 시도하세요.',
             ],
             'toolbar' => [
+                'channel'             => '채널',
+                'locale'              => '로케일',
+                'scope'               => '채널 및 로케일',
                 'length-of'           => ':length',
                 'of'                  => '중',
                 'per-page'            => '페이지 당',
@@ -2828,6 +2857,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => '닫기',
+
             'confirm' => [
                 'agree-btn'    => '동의',
                 'disagree-btn' => '취소',
@@ -3242,7 +3273,7 @@ return [
         'disable'           => '사용 안함',
         'no-match-found'    => '일치하는 항목을 찾을 수 없습니다!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => '업로드한 파일이 허용된 최대 크기(:max)를 초과합니다.',
     ],
     'default-prompt' => [
         'detailed' => [

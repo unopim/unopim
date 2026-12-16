@@ -17,7 +17,7 @@ it('labels the create form identifier from each product type config', function (
     $this->get(route('admin.catalog.products.index'))
         ->assertOk()
         ->assertSee('"configurable":'.json_encode(trans('product::app.identifier.code')), false)
-        ->assertSee('"simple":'.json_encode(trans('admin::app.catalog.products.index.create.sku')), false);
+        ->assertSee('"simple":'.json_encode(trans('product::app.identifier.sku')), false);
 });
 
 it('lets a product type registered by a package declare its own identifier label', function (): void {
