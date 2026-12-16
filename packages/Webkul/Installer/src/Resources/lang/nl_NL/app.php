@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '--with-reindex wordt genegeerd: :count product(en) ligt boven de limiet van :limit producten voor een directe herbouw.',
-            'deferred'  => 'Elasticsearch is niet opnieuw geïndexeerd. Met :count product(en) duurt dit langer dan de upgrade zelf en valt zoeken tot die tijd terug op de database. Voer dit uit zodra de site weer online is:',
+            'too-large'       => '--with-reindex wordt genegeerd: :count product(en) ligt boven de limiet van :limit producten voor een directe herbouw.',
+            'deferred'        => 'Elasticsearch is niet opnieuw geïndexeerd. Met :count product(en) duurt dit langer dan de upgrade zelf en valt zoeken tot die tijd terug op de database. Voer dit uit zodra de site weer online is:',
+            'render-deferred' => 'Sjabloonwaarden zijn niet gegenereerd voor zoeken in de database. Met :count product(en) met sjablonen duurt dit langer dan de upgrade zelf, en zoeken vindt de sjabloontekst totdat het klaar is. Voer dit uit zodra de site weer online is:',
+            'render-failed'   => 'Het genereren van sjabloonwaarden voor zoeken in de database is mislukt: :error. Zoeken vindt de sjabloontekst totdat u het volgende uitvoert:',
         ],
     ],
 

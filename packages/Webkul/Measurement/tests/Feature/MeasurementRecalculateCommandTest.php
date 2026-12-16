@@ -6,6 +6,7 @@ use Webkul\Measurement\Models\AttributeMeasurement;
 use Webkul\Measurement\Models\MeasurementFamily;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 beforeEach(function () {
     $this->loginAsAdmin();
@@ -136,4 +137,24 @@ it('backfills the symbol onto values stored before symbols existed', function ()
     $this->artisan('measurement:recalculate')->assertSuccessful();
 
     expect($product->fresh()->values['common'][$attribute->code])->toHaveKey('symbol');
+});
+
+it('syncs the stored template values of the products it rewrites', function () {
+    [, $attribute] = recalcAttribute();
+
+    $product = productWithStaleMeasurement($attribute);
+
+    $syncedIds = [];
+
+    $this->mock(RenderedValueIndexer::class)
+        ->shouldReceive('sync')
+        ->andReturnUsing(function (array $productIds, bool $inline) use (&$syncedIds): void {
+            expect($inline)->toBeTrue();
+
+            array_push($syncedIds, ...$productIds);
+        });
+
+    $this->artisan('measurement:recalculate')->assertSuccessful();
+
+    expect($syncedIds)->toContain($product->id);
 });
