@@ -8,10 +8,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Contracts\Audit;
+use Webkul\Attribute\Models\AttributeFamilyGroupMapping;
+use Webkul\Attribute\Models\AttributeGroupProxy;
 use Webkul\HistoryControl\DataGrids\HistoryDataGrid;
 use Webkul\HistoryControl\Interfaces\HistoryPresenterInterface;
 use Webkul\HistoryControl\Interfaces\PresentableHistoryInterface;
 use Webkul\HistoryControl\Repositories\AuditRepository;
+use Webkul\Measurement\Models\MeasurementUnitConversion;
+use Webkul\Measurement\Presenters\UnitsPresenter;
 
 class HistoryController extends Controller
 {
@@ -81,29 +85,29 @@ class HistoryController extends Controller
         $primary = $this->primaryIndex($items);
         $codes = $this->recordCodes($items);
         $parentCodes = $this->parentCodes($items, $codes);
-        $owners = [];
+        $groupCodes = $this->attributeGroupCodes($items);
+        $usedNames = $rowsPerName;
 
         foreach ($items as $index => $item) {
             foreach ($entries[$index] as $field => $entry) {
                 $name = $field;
 
                 if ($rowsPerName[$field] > 1 && $index !== $primary) {
-                    $label = $this->recordValue($item, 'code')
-                        ?? $parentCodes[$item->auditable_type.'#'.$item->auditable_id]
-                        ?? '#'.$item->auditable_id;
-
+                    $label = $this->relatedLabel($item, $field, $parentCodes, $groupCodes);
                     $name = "{$label}: {$field}";
+                    $occurrence = 1;
 
-                    if (isset($owners[$name]) && $owners[$name] !== $index) {
-                        $name = "{$label} #{$item->auditable_id}: {$field}";
+                    while (isset($usedNames[$name])) {
+                        $occurrence++;
+                        $name = "{$label} ({$occurrence}): {$field}";
                     }
 
+                    $usedNames[$name] = true;
                     $entry['name'] = $name;
                 }
 
-                $owners[$name] = $index;
-
-                $normalizedData['versionHistory'][$name] = $entry + ($normalizedData['versionHistory'][$name] ?? []);
+                $entry['key'] = $item->id.':'.$field;
+                $normalizedData['versionHistory'][$name] = $entry;
             }
         }
 
@@ -113,6 +117,62 @@ class HistoryController extends Controller
         );
 
         return $normalizedData;
+    }
+
+    /**
+     * Resolve the group codes for mappings in this version in one query.
+     */
+    protected function attributeGroupCodes(Collection $items): array
+    {
+        $groupIds = $items
+            ->filter(fn (Audit $item): bool => is_a($item->auditable_type, AttributeFamilyGroupMapping::class, true))
+            ->map(fn (Audit $item): ?string => $this->recordValue($item, 'attribute_group_id'))
+            ->filter()
+            ->unique()
+            ->values();
+
+        return $groupIds->isEmpty() ? [] : AttributeGroupProxy::query()
+            ->whereKey($groupIds->all())
+            ->pluck('code', 'id')
+            ->all();
+    }
+
+    /**
+     * Qualify a repeated field with the group, translation or conversion it belongs to.
+     */
+    protected function relatedLabel(Audit $item, string $field, array $parentCodes, array $groupCodes): string
+    {
+        if (is_a($item->auditable_type, AttributeFamilyGroupMapping::class, true)) {
+            $group = $groupCodes[$this->recordValue($item, 'attribute_group_id')] ?? null;
+
+            if ($group !== null) {
+                return $group;
+            }
+        }
+
+        $label = $this->recordValue($item, 'code')
+            ?? $this->recordValue($item, 'sku')
+            ?? $this->recordValue($item, 'name')
+            ?? $parentCodes[$item->auditable_type.'#'.$item->auditable_id]
+            ?? Str::headline(class_basename($item->auditable_type));
+
+        $locale = $this->recordValue($item, 'locale');
+
+        if ($locale !== null && ! str_ends_with($field, "({$locale})")) {
+            return "{$label} ({$locale})";
+        }
+
+        if (is_a($item->auditable_type, MeasurementUnitConversion::class, true)) {
+            $operator = $this->recordValue($item, 'operator');
+            $value = $this->recordValue($item, 'value');
+            $operation = trim(($operator === null ? '' : UnitsPresenter::operatorLabel($operator)).' '.$value);
+
+            if ($operation !== '') {
+                return "{$label} ({$operation})";
+            }
+        }
+
+        return $label;
     }
 
     /**

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeFamilyGroupMapping;
+use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Attribute\Models\AttributeGroup;
 use Webkul\Attribute\Models\AttributeGroupProxy;
 use Webkul\Category\Models\Category;
@@ -201,6 +202,44 @@ it('records the group mappings of the default family in its baseline version', f
         ->and($audits->pluck('version_id')->unique()->all())->toBe([1])
         ->and($audits->where('auditable_type', AttributeFamilyGroupMapping::class)->pluck('auditable_id')->sort()->values()->all())
         ->toBe($mappingIds->sort()->values()->all());
+});
+
+it('identifies repeated family fields by locale and group code in the first history version', function (): void {
+    $family = AttributeFamily::query()->where('code', 'default')->firstOrFail();
+
+    DB::table('attribute_family_translations')->updateOrInsert(
+        ['attribute_family_id' => $family->id, 'locale' => 'fr_FR'],
+        ['name' => 'Par défaut'],
+    );
+
+    DB::table('audits')->where('tags', 'attributeFamily')->where('history_id', $family->id)->delete();
+    app(BaselineHistory::class)->recordMissing([AttributeFamilyProxy::class]);
+
+    $this->loginAsAdmin();
+    $history = $this->getJson(route('admin.history.version.view', ['attributeFamily', $family->id, 1]))
+        ->assertOk()->json('versionHistory');
+
+    expect($history['default (en_US): locale']['new'])->toBe('en_US')
+        ->and($history['default (fr_FR): locale']['new'])->toBe('fr_FR')
+        ->and($history['general: position']['name'])->toBe('general: position')
+        ->and(array_column($history, 'key'))->toHaveCount(count($history))
+        ->and(array_unique(array_column($history, 'key')))->toHaveCount(count($history));
+});
+
+it('distinguishes conversion steps even when two have the same operation and value', function (): void {
+    $unit = MeasurementUnit::query()->where('code', 'FAHRENHEIT')->firstOrFail();
+    $unit->conversions()->create(['operator' => 'add', 'value' => '32', 'position' => 3]);
+
+    DB::table('audits')->where('tags', 'Measurement')->where('history_id', $unit->measurement_family_id)->delete();
+    app(BaselineHistory::class)->recordMissing([MeasurementFamilyProxy::class]);
+
+    $this->loginAsAdmin();
+    $history = $this->getJson(route('admin.history.version.view', ['Measurement', $unit->measurement_family_id, 1]))
+        ->assertOk()->json('versionHistory');
+
+    expect($history['FAHRENHEIT (Multiply 1.8): operator']['new'])->toBe('mul')
+        ->and($history['FAHRENHEIT (Add 32): value']['name'])->toBe('FAHRENHEIT (Add 32): value')
+        ->and($history['FAHRENHEIT (Add 32) (2): value']['key'])->not->toBe($history['FAHRENHEIT (Add 32): value']['key']);
 });
 
 it('records the labels and units of a measurement family in its baseline version', function (): void {
