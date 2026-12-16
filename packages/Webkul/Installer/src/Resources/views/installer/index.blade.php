@@ -24,41 +24,6 @@
             sizes="16x16"
         />
 
-        <style>
-            .installer-shell {
-                height: 100vh;
-                height: 100dvh;
-            }
-
-            .installer-workspace { min-height: 0; padding-block: clamp(.5rem, 3vh, 2.5rem); }
-            .installer-columns { height: 100%; }
-            .installer-columns > aside { max-height: 100%; overflow-y: auto; }
-            .installer-steps { padding-inline: 2px; }
-            .installer-panel { display: flex; flex-direction: column; justify-content: center; min-height: 0; height: 100%; }
-            .installer-panel > div, .installer-form, .installer-panel form {
-                display: flex;
-                flex-direction: column;
-                min-height: 0;
-            }
-
-            .installer-panel .step-body { overflow-y: auto; min-height: 0; position: relative; }
-            .installer-panel .step-body > * { flex-shrink: 0; }
-            .installer-panel form > :not(.step-body), .installer-panel > div > :not(.step-body, .installer-form) { flex-shrink: 0; }
-
-            @media (max-width: 1023px) {
-                .installer-columns { gap: .75rem; }
-                .installer-columns > aside img, .installer-columns > aside img + div,
-                .installer-columns > aside li:not([aria-current="step"]) { display: none; }
-                .installer-workspace { padding-inline: 1rem; }
-                .installer-shell footer { padding-block: .5rem; }
-            }
-
-            @media (max-width: 524px) {
-                .installer-cloud-bar select { min-width: 0; flex-shrink: 1; max-width: 38%; }
-                .installer-cloud-bar { gap: .5rem; padding-inline: .75rem; }
-            }
-        </style>
-
         @stack('styles')
     </head>
 
@@ -120,7 +85,6 @@
             'dam' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
         ];
 
-        // Config first, install last. Order MUST match the Vue `steps` navigation order.
         $stepperItems = [
             'start'                 => 'installer::app.installer.index.start.main',
             'systemRequirements'    => 'installer::app.installer.index.server-requirements.title',
@@ -143,10 +107,10 @@
 
         @pushOnce('scripts')
             <script type="text/x-template" id="v-server-requirements-template">
-                <div class="installer-shell flex flex-col bg-gray-50 font-inter">
+                <div class="h-screen supports-[height:100dvh]:h-dvh flex flex-col bg-gray-50 font-inter">
                     <!-- Persistent Cloud Hosting Top Bar (every step) -->
                     <div class="sticky top-0 z-[10050] w-full">
-                        <div class="installer-cloud-bar flex items-center gap-4 px-5 h-12 text-[13.5px] bg-gradient-to-r from-cloud-start to-cloud-end text-white">
+                        <div class="flex items-center gap-2 px-3 sm:gap-4 sm:px-5 h-12 text-[13.5px] bg-gradient-to-r from-cloud-start to-cloud-end text-white">
                             <div class="flex items-center gap-3 min-w-0 flex-1">
                                 <span class="inline-flex shrink-0">
                                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -164,7 +128,7 @@
                             </div>
 
                             <select
-                                class="shrink-0 h-[30px] rounded-lg border-0 bg-white/[0.18] text-white text-[12.5px] font-semibold px-2 cursor-pointer focus:outline-none [&>option]:text-gray-800"
+                                class="min-w-0 max-w-[38%] sm:max-w-none sm:shrink-0 h-[30px] rounded-lg border-0 bg-white/[0.18] text-white text-[12.5px] font-semibold px-2 cursor-pointer focus:outline-none [&>option]:text-gray-800"
                                 onchange="window.location.href = window.location.pathname + '?locale=' + this.value"
                                 aria-label="@lang('installer::app.installer.index.wizard-language')"
                             >
@@ -191,18 +155,18 @@
                     </div>
 
                     <!-- Two-column shell -->
-                    <div class="installer-workspace flex-1 w-full flex items-center justify-center px-6">
-                        <div class="installer-columns w-full max-w-[1180px] flex flex-col gap-8 lg:flex-row lg:gap-12 lg:items-center">
+                    <div class="min-h-0 flex-1 w-full flex items-center justify-center px-4 lg:px-6 py-[clamp(.5rem,3vh,2.5rem)]">
+                        <div class="h-full w-full max-w-[1180px] flex flex-col gap-3 lg:flex-row lg:gap-12 lg:items-center">
                             <!-- LEFT: brand + vertical stepper -->
-                            <aside class="w-full lg:w-[320px] shrink-0">
+                            <aside class="max-h-full overflow-y-auto w-full lg:w-[320px] shrink-0">
                                 <div class="lg:sticky lg:top-[88px]">
                                     <img
-                                        class="h-9 mb-8"
+                                        class="hidden lg:block h-9 mb-8"
                                         src="{{ unopim_asset('images/logo.svg') }}"
                                         alt="@lang('installer::app.installer.index.unopim-logo')"
                                     >
 
-                                    <div class="grid gap-1.5 mb-8">
+                                    <div class="hidden lg:grid gap-1.5 mb-8">
                                         <p class="text-gray-800 text-[20px] font-bold !leading-snug">
                                             @lang('installer::app.installer.index.installation-title')
                                         </p>
@@ -213,19 +177,19 @@
                                     </div>
 
                                     <!-- Vertical Stepper -->
-                                    <ol class="installer-steps grid gap-1">
+                                    <ol class="px-0.5 grid gap-1">
                                         @foreach ($stepperItems as $stepKey => $stepLabel)
-                                            <li class="flex items-center gap-3 py-2" :aria-current="(currentStep === 'installProgress' ? 'readyForInstallation' : currentStep) === '{{ $stepKey }}' ? 'step' : null">
+                                            <li class="hidden aria-[current=step]:flex lg:flex items-center gap-3 py-2" :aria-current="activeStepIndex === {{ $loop->index }} ? 'step' : null">
                                                 <span
                                                     class="flex items-center justify-center w-7 h-7 rounded-full text-[12px] font-bold shrink-0 transition-colors"
-                                                    :class="stepStates.{{ $stepKey }} === 'complete'
+                                                    :class="activeStepIndex > {{ $loop->index }}
                                                         ? 'bg-primary-700 text-white'
-                                                        : (stepStates.{{ $stepKey }} === 'active'
+                                                        : (activeStepIndex === {{ $loop->index }}
                                                             ? 'bg-primary-100 text-primary-700 ring-2 ring-primary-700'
                                                             : 'bg-gray-100 text-gray-400')"
                                                 >
                                                     <svg
-                                                        v-if="stepStates.{{ $stepKey }} === 'complete'"
+                                                        v-if="activeStepIndex > {{ $loop->index }}"
                                                         width="15" height="15" viewBox="0 0 24 24"
                                                         fill="none" stroke="currentColor" stroke-width="3"
                                                         stroke-linecap="round" stroke-linejoin="round"
@@ -238,9 +202,9 @@
 
                                                 <span
                                                     class="text-[14px] transition-colors"
-                                                    :class="stepStates.{{ $stepKey }} === 'active'
+                                                    :class="activeStepIndex === {{ $loop->index }}
                                                         ? 'font-bold text-gray-800'
-                                                        : (stepStates.{{ $stepKey }} === 'complete' ? 'font-semibold text-gray-700' : 'text-gray-500')"
+                                                        : (activeStepIndex > {{ $loop->index }} ? 'font-semibold text-gray-700' : 'text-gray-500')"
                                                 >
                                                     @lang($stepLabel)
                                                 </span>
@@ -251,30 +215,30 @@
                             </aside>
 
                             <!-- RIGHT: card panels -->
-                            <main class="installer-panel flex-1 min-w-0">
+                            <main class="flex flex-1 flex-col justify-center h-full min-h-0 min-w-0">
                                 <!-- Start -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'start'"
                                 >
                                     <x-installer::form
                                         v-slot="{ meta, errors, handleSubmit }"
                                         as="div"
-                                        class="installer-form"
+                                        class="flex min-h-0 flex-col"
                                         ref="start"
                                     >
-                                        <form
+                                        <form class="flex min-h-0 flex-col"
                                             @submit.prevent="handleSubmit($event, setLocale)"
                                             enctype="multipart/form-data"
                                             ref="multiLocaleForm"
                                         >
-                                            <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                            <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                                 <p class="text-[18px] text-gray-800 font-bold">
                                                     @lang('installer::app.installer.index.start.welcome-title',['version' => core()->version()])
                                                 </p>
                                             </div>
 
-                                            <div class="step-body px-6 py-6">
+                                            <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 px-6 py-6">
                                                 <p class="text-gray-600 text-[14px] !leading-normal mb-6">
                                                     @lang('installer::app.installer.index.installation-description')
                                                 </p>
@@ -310,7 +274,7 @@
                                                 </x-installer::form.control-group>
                                             </div>
 
-                                            <div class="flex px-6 py-4 justify-end items-center border-t border-gray-200">
+                                            <div class="flex shrink-0 px-6 py-4 justify-end items-center border-t border-gray-200">
                                                 <button
                                                     type="button"
                                                     class="px-4 py-2 bg-primary-700 border border-primary-700 rounded-lg text-white text-[14px] font-semibold cursor-pointer hover:opacity-90"
@@ -326,16 +290,16 @@
 
                                 <!-- System Requirements -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'systemRequirements'"
                                 >
-                                    <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                    <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                         <p class="text-[18px] text-gray-800 font-bold">
                                             @lang('installer::app.installer.index.server-requirements.title')
                                         </p>
                                     </div>
 
-                                    <div class="step-body grid grid-cols-2 gap-x-8 gap-y-3 px-6 py-6 border-b border-gray-200 max-sm:grid-cols-1">
+                                    <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 grid grid-cols-2 gap-x-8 gap-y-3 px-6 py-6 border-b border-gray-200 max-sm:grid-cols-1">
                                         <div class="flex gap-1.5 items-center">
                                             <span class="{{ $phpVersion['supported'] ? 'icon-tick text-[20px] text-green-500' : 'icon-cancel text-[20px] text-red-500' }}"></span>
 
@@ -368,7 +332,7 @@
                                         }
                                     @endphp
 
-                                    <div class="flex px-6 py-4 justify-between items-center">
+                                    <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                         <button
                                             type="button"
                                             class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-700 text-primary-700 text-[14px] font-semibold cursor-pointer hover:bg-primary-50 transition-all"
@@ -389,16 +353,16 @@
 
                                 <!-- Environment Configuration Database -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'envDatabase'"
                                 >
-                                    <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                    <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                         <p class="text-[18px] text-gray-800 font-bold">
                                             @lang('installer::app.installer.index.environment-configuration.title')
                                         </p>
                                     </div>
 
-                                    <div class="step-body flex flex-col gap-3 px-6 py-6 border-b border-gray-200">
+                                    <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-3 px-6 py-6 border-b border-gray-200">
                                         <div class="flex items-start gap-2 p-3 rounded-lg bg-warning/10 text-gray-800 text-[13px]">
                                             <i class="icon-limited !text-black"></i>
 
@@ -428,9 +392,9 @@
                                         </div>
                                     </div>
 
-                                    <p v-if="databaseError" role="alert" class="mt-1 px-6 text-red-600 text-xs italic" v-text="databaseError"></p>
+                                    <p v-if="databaseError" role="alert" class="shrink-0 mt-1 px-6 text-red-600 text-xs italic" v-text="databaseError"></p>
 
-                                    <div class="flex px-6 py-4 justify-between items-center">
+                                    <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                         <button
                                             type="button"
                                             class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-700 text-primary-700 text-[14px] font-semibold cursor-pointer hover:bg-primary-50 transition-all"
@@ -454,16 +418,16 @@
 
                                 <!-- Installation Processing (live terminal) -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'installProgress'"
                                 >
-                                    <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                    <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                         <p class="text-[18px] text-gray-800 font-bold">
                                             @lang('installer::app.installer.index.installation-processing.title')
                                         </p>
                                     </div>
 
-                                    <div class="step-body flex flex-col gap-3 px-6 py-6">
+                                    <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-3 px-6 py-6">
                                         <div class="flex items-center gap-2.5">
                                             <img
                                                 v-if="installing"
@@ -495,26 +459,26 @@
 
                                 <!-- Environment Configuration .ENV -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'envConfiguration'"
                                 >
                                     <x-installer::form
                                         v-slot="{ meta, errors, handleSubmit }"
                                         as="div"
-                                        class="installer-form"
+                                        class="flex min-h-0 flex-col"
                                         ref="envSetup"
                                     >
-                                        <form
+                                        <form class="flex min-h-0 flex-col"
                                             @submit.prevent="handleSubmit($event, nextForm)"
                                             enctype="multipart/form-data"
                                         >
-                                            <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                            <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                                 <p class="text-[18px] text-gray-800 font-bold">
                                                     @lang('installer::app.installer.index.environment-configuration.step-title')
                                                 </p>
                                             </div>
 
-                                            <div class="step-body flex flex-col gap-3 px-6 py-6 border-b border-gray-200 max-h-[484px] overflow-y-auto">
+                                            <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-3 px-6 py-6 border-b border-gray-200 max-h-[484px]">
 
                                                 <div class="flex items-start gap-2 p-3 rounded-lg bg-amber-100 text-gray-800 text-[13px]">
                                                     <i class="icon-limited !text-black"></i>
@@ -618,7 +582,7 @@
                                                         </x-installer::form.control-group.label>
 
                                                         <!-- Allowed Locales -->
-                                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 max-h-[176px] overflow-y-auto rounded-lg border border-gray-200 p-1.5 mt-1" style="position: relative">
+                                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 max-h-[176px] overflow-y-auto rounded-lg border border-gray-200 p-1.5 mt-1 relative">
                                                         @foreach ($locales as $key)
                                                             <x-installer::form.control-group class="flex gap-2 w-full min-w-0 !mb-0 p-1 cursor-pointer select-none">
                                                                 @php
@@ -659,7 +623,7 @@
                                                         </x-installer::form.control-group.label>
 
                                                         <!-- Allowed Currencies -->
-                                                        <div class="grid grid-cols-2 md:grid-cols-3 gap-x-3 max-h-[176px] overflow-y-auto rounded-lg border border-gray-200 p-1.5 mt-1" style="position: relative">
+                                                        <div class="grid grid-cols-2 md:grid-cols-3 gap-x-3 max-h-[176px] overflow-y-auto rounded-lg border border-gray-200 p-1.5 mt-1 relative">
                                                         @foreach ($currencies as $key => $currency)
                                                             <x-installer::form.control-group class="flex gap-2 w-full min-w-0 !mb-0 p-1 cursor-pointer select-none">
                                                                 @php
@@ -697,7 +661,7 @@
 
                                             </div>
 
-                                            <div class="flex px-6 py-4 justify-between items-center">
+                                            <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                                 <button
                                                     type="button"
                                                     class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-700 text-primary-700 text-[14px] font-semibold cursor-pointer hover:bg-primary-50 transition-all"
@@ -722,26 +686,26 @@
 
                                 <!-- Create Administrator -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'createAdmin'"
                                 >
                                     <x-installer::form
                                         v-slot="{ meta, errors, handleSubmit }"
                                         as="div"
-                                        class="installer-form"
+                                        class="flex min-h-0 flex-col"
                                         ref="createAdmin"
                                     >
-                                        <form
+                                        <form class="flex min-h-0 flex-col"
                                             @submit.prevent="handleSubmit($event, FormSubmit)"
                                             enctype="multipart/form-data"
                                         >
-                                            <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                            <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                                 <p class="text-[18px] text-gray-800 font-bold">
                                                     @lang('installer::app.installer.index.create-administrator.title')
                                                 </p>
                                             </div>
 
-                                            <div class="step-body flex flex-col gap-3 px-6 py-6 border-b border-gray-200 max-h-[484px] overflow-y-auto">
+                                            <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-3 px-6 py-6 border-b border-gray-200 max-h-[484px]">
                                                 <!-- Admin -->
                                                 <x-installer::form.control-group class="mb-2.5">
                                                     <x-installer::form.control-group.label class="required">
@@ -879,7 +843,7 @@
                                                 </x-installer::form.control-group>
                                             </div>
 
-                                            <div class="flex px-6 py-4 justify-between items-center">
+                                            <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                                 <button
                                                     type="button"
                                                     class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-700 text-primary-700 text-[14px] font-semibold cursor-pointer hover:bg-primary-50 transition-all"
@@ -902,16 +866,16 @@
 
                                 <!-- Add-ons + Sample Data -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'addOns'"
                                 >
-                                    <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                    <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                         <p class="text-[18px] text-gray-800 font-bold">
                                             @lang('installer::app.installer.index.add-ons.title')
                                         </p>
                                     </div>
 
-                                    <div class="step-body flex flex-col gap-5 px-6 py-6 border-b border-gray-200 max-h-[484px] overflow-y-auto">
+                                    <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-5 px-6 py-6 border-b border-gray-200 max-h-[484px]">
                                         <p
                                             class="text-[14px] text-gray-600 !leading-normal"
                                             v-if="hasOptionalPackages"
@@ -987,7 +951,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="flex px-6 py-4 justify-between items-center">
+                                    <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                         <button
                                             type="button"
                                             class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-700 text-primary-700 text-[14px] font-semibold cursor-pointer hover:bg-primary-50 transition-all"
@@ -1009,26 +973,26 @@
 
                                 <!-- Ready For Installation -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'readyForInstallation'"
                                 >
                                     <x-installer::form
                                         v-slot="{ meta, errors, handleSubmit }"
                                         as="div"
-                                        class="installer-form"
+                                        class="flex min-h-0 flex-col"
                                         ref="readyForInstallation"
                                     >
-                                        <form
+                                        <form class="flex min-h-0 flex-col"
                                             @submit.prevent="handleSubmit($event, FormSubmit)"
                                             enctype="multipart/form-data"
                                         >
-                                            <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                            <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                                 <p class="text-[18px] text-gray-800 font-bold">
                                                     @lang('installer::app.installer.index.ready-for-installation.install')
                                                 </p>
                                             </div>
 
-                                            <div class="step-body flex flex-col gap-[15px] px-6 py-6 border-b border-gray-200">
+                                            <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-[15px] px-6 py-6 border-b border-gray-200">
                                                 <p class="text-[16px] text-gray-800 font-semibold">
                                                     @lang('installer::app.installer.index.ready-for-installation.install-info')
                                                 </p>
@@ -1054,7 +1018,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="flex px-6 py-4 justify-between items-center">
+                                            <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                                 <button
                                                     type="button"
                                                     class="inline-flex items-center px-4 py-2 rounded-lg border border-primary-700 text-primary-700 text-[14px] font-semibold cursor-pointer hover:bg-primary-50 transition-all"
@@ -1076,16 +1040,16 @@
 
                                 <!-- Installation Completed -->
                                 <div
-                                    class="w-full bg-white rounded-xl shadow-step-card border border-gray-200"
+                                    class="flex min-h-0 flex-col w-full bg-white rounded-xl shadow-step-card border border-gray-200"
                                     v-if="currentStep == 'installationCompleted'"
                                 >
-                                    <div class="flex justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
+                                    <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                         <p class="text-[18px] text-gray-800 font-bold">
                                             @lang('installer::app.installer.index.installation-completed.title')
                                         </p>
                                     </div>
 
-                                    <div class="step-body flex flex-col gap-5 px-6 py-6 border-b border-gray-200 max-h-[520px] overflow-y-auto">
+                                    <div class="relative min-h-0 overflow-y-auto [&>*]:shrink-0 flex flex-col gap-5 px-6 py-6 border-b border-gray-200 max-h-[520px]">
                                         <div class="flex flex-col gap-4">
                                             <div class="flex items-center justify-center rounded-full bg-green-100 w-12 h-12">
                                                 <span class="icon-tick text-[24px] text-green-600 font-semibold"></span>
@@ -1138,7 +1102,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="flex px-6 py-4 justify-between items-center">
+                                    <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                         <a
                                             href="https://unopim.com/extensions"
                                             class="px-4 py-2 bg-white border border-primary-700 rounded-lg text-primary-700 text-[14px] font-semibold cursor-pointer hover:opacity-90"
@@ -1152,7 +1116,7 @@
                     </div>
 
                     <!-- Centered footer (like the admin login page) -->
-                    <footer class="w-full px-6 py-6 text-center text-[13px] text-gray-600 font-medium flex flex-col items-center">
+                    <footer class="w-full px-6 py-2 lg:py-6 text-center text-[13px] text-gray-600 font-medium flex flex-col items-center">
                         <div>
                             @lang('installer::app.installer.index.powered-by', [
                                 'unopim' => '<a class="text-primary-700 hover:underline" href="https://unopim.com/" target="_blank" rel="noopener">UnoPim</a>',
@@ -1230,28 +1194,7 @@
                                 allowed: [],
                             },
 
-                            stepStates: {
-                                start: 'active',
-                                systemRequirements: 'pending',
-                                envDatabase: 'pending',
-                                envConfiguration: 'pending',
-                                createAdmin: 'pending',
-                                addOns: 'pending',
-                                readyForInstallation: 'pending',
-                                installationCompleted: 'pending',
-                            },
-
-                            steps: [
-                                'start',
-                                'systemRequirements',
-                                'envDatabase',
-                                'envConfiguration',
-                                'createAdmin',
-                                'addOns',
-                                'readyForInstallation',
-                                'installProgress',
-                                'installationCompleted',
-                            ],
+                            steps: @json(array_keys($stepperItems)),
                         }
                     },
 
@@ -1264,6 +1207,13 @@
                     },
 
                     computed: {
+                        activeStepIndex() {
+                            const step = this.currentStep === 'installProgress' ? 'readyForInstallation' : this.currentStep;
+
+                            return this.steps.indexOf(step);
+                        },
+
+
                         shouldTestElasticsearch() {
                             return this.currentStep === 'envConfiguration' && this.enableElasticsearch;
                         },
@@ -1298,10 +1248,10 @@
                         FormSubmit(params, { setErrors }) {
                             const stepActions = {
                                 // Collect admin credentials, then advance to add-ons (admin is created later).
-                                createAdmin: (setErrors) => {
+                                createAdmin: () => {
                                     this.adminParams = params;
 
-                                    this.completeStep('createAdmin', 'addOns', 'active', 'complete', setErrors);
+                                    this.currentStep = 'addOns';
                                 },
 
                                 // Final step: run the whole install in order.
@@ -1322,17 +1272,15 @@
                         nextForm(params) {
                             const stepActions = {
                                 start: () => {
-                                    this.completeStep('start', 'systemRequirements', 'active', 'complete');
+                                    this.currentStep = 'systemRequirements';
                                 },
 
                                 systemRequirements: () => {
-                                    this.completeStep('systemRequirements', 'envDatabase', 'active', 'complete');
-
                                     this.currentStep = 'envDatabase';
                                 },
 
                                 envDatabase: () => {
-                                    this.completeStep('envDatabase', 'envConfiguration', 'active', 'complete');
+                                    this.currentStep = 'envConfiguration';
                                 },
 
                                 // Collect environment config (app + locales/currencies + ES), then advance.
@@ -1344,12 +1292,12 @@
 
                                     this.envConfigData = { ...params };
 
-                                    this.completeStep('envConfiguration', 'createAdmin', 'active', 'complete');
+                                    this.currentStep = 'createAdmin';
                                 },
 
                                 // Add-on selection captured via v-model; advance to the install step.
                                 addOns: () => {
-                                    this.completeStep('addOns', 'readyForInstallation', 'active', 'complete');
+                                    this.currentStep = 'readyForInstallation';
                                 },
                             };
 
@@ -1386,14 +1334,6 @@
                             } else {
                                 this.locales.allowed.splice(index, 1);
                             }
-                        },
-
-                        completeStep(fromStep, toStep, toState, nextState, setErrors) {
-                            this.stepStates[fromStep] = nextState;
-
-                            this.currentStep = toStep;
-
-                            this.stepStates[toStep] = toState;
                         },
 
                         pushTerminalLine(line) {
@@ -1520,7 +1460,7 @@
 
                                 this.installing = false;
 
-                                this.completeStep('readyForInstallation', 'installationCompleted', 'active', 'complete');
+                                this.currentStep = 'installationCompleted';
 
                                 let redirect = '/admin';
 
