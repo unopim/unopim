@@ -2607,6 +2607,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'За замовчуванням',
+        ],
+
         'accordion' => [
             'expand'   => 'Розгорнути',
             'collapse' => 'Згорнути',
