@@ -26,6 +26,16 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
+it('denies the installer landing page when completion markers are missing but admins exist', function () {
+    if (file_exists($this->marker)) {
+        unlink($this->marker);
+    }
+
+    expect(DB::table('admins')->exists())->toBeTrue();
+
+    $this->get('/install')->assertForbidden();
+});
+
 /**
  * Pre-authentication administrative takeover via the installer.
  *

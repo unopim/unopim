@@ -253,6 +253,7 @@ class InstallerController extends Controller
     public function index()
     {
         $this->abortIfInstalled();
+        $this->abortIfDatabasePopulated();
 
         $phpVersion = $this->serverRequirements->checkPHPversion(self::MIN_PHP_VERSION);
 
