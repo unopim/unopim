@@ -55,6 +55,10 @@ class ProductFilterOperators
             return [$currency, $value, $value2];
         }
 
+        if ($type === Attribute::MEASUREMENT_FIELD_TYPE) {
+            return $operator === FilterOperators::RANGE ? ['', $value, $value2] : ['', $value];
+        }
+
         if ($operator === FilterOperators::RANGE) {
             return [$value, $value2];
         }

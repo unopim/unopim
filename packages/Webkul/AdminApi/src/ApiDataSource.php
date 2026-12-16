@@ -149,7 +149,7 @@ abstract class ApiDataSource
             $this->setDefaultFilters($scopeQueryBuilder);
 
             if ($requestedFilters !== []) {
-                $scopeQueryBuilder->where(function ($propertyQuery) use ($requestedFilters): void {
+                $scopeQueryBuilder->where(function (\Illuminate\Database\Eloquent\Builder $propertyQuery) use ($requestedFilters): void {
                     foreach ($requestedFilters as $requestedColumn => $requestedValues) {
                         foreach ($requestedValues as $value) {
                             $this->operatorByFilter($propertyQuery, $requestedColumn, $value);

@@ -4,10 +4,16 @@ namespace Webkul\Product\Providers;
 
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Product\Console\RenderTemplatesCommand;
 use Webkul\Product\Console\ResyncVariantsCommand;
 use Webkul\Product\Console\StripRedundantVariantValuesCommand;
+use Webkul\Product\Contracts\DisplayImageResolver;
+use Webkul\Product\Contracts\ProductValuesRenderer as ProductValuesRendererContract;
+use Webkul\Product\Contracts\TemplateRenderer as TemplateRendererContract;
+use Webkul\Product\Contracts\TemplateValidator as TemplateValidatorContract;
 use Webkul\Product\Contracts\VariantStructurePlanner as VariantStructurePlannerContract;
 use Webkul\Product\Contracts\VariantValueResolver as VariantValueResolverContract;
+use Webkul\Product\Contracts\VariantWalker as VariantWalkerContract;
 use Webkul\Product\Facades\ProductImage as ProductImageFacade;
 use Webkul\Product\Facades\ProductVideo as ProductVideoFacade;
 use Webkul\Product\Facades\ValueSetter as ProductValueSetter;
@@ -42,11 +48,18 @@ use Webkul\Product\Filter\ElasticSearch\Property\TypeFilter as ElasticSearchType
 use Webkul\Product\Filter\ElasticSearch\TextFilter as ElasticSearchTextFilter;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\Product\Observers\ProductObserver;
+use Webkul\Product\Observers\RenderedValueObserver;
 use Webkul\Product\ProductImage;
 use Webkul\Product\ProductVideo;
+use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Services\ProductValueMapper;
 use Webkul\Product\Services\VariantStructurePlanner;
 use Webkul\Product\Services\VariantValueResolver;
+use Webkul\Product\Services\VariantWalker;
+use Webkul\Product\Templates\Filters\FilterRegistry;
+use Webkul\Product\Templates\ProductValuesRenderer;
+use Webkul\Product\Templates\TemplateRenderer;
+use Webkul\Product\Templates\TemplateValidator;
 use Webkul\Product\ValueSetter;
 
 class ProductServiceProvider extends ServiceProvider
@@ -66,10 +79,13 @@ class ProductServiceProvider extends ServiceProvider
 
         ProductProxy::observe(ProductObserver::class);
 
+        ProductProxy::observe(RenderedValueObserver::class);
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 StripRedundantVariantValuesCommand::class,
                 ResyncVariantsCommand::class,
+                RenderTemplatesCommand::class,
             ]);
         }
     }
@@ -96,6 +112,12 @@ class ProductServiceProvider extends ServiceProvider
         // Bound (fresh per resolve), not scoped: the per-product memo must not survive a same-request mutation.
         $this->app->bind(VariantValueResolverContract::class, VariantValueResolver::class);
         $this->app->bind(VariantStructurePlannerContract::class, VariantStructurePlanner::class);
+        $this->app->bind(VariantWalkerContract::class, VariantWalker::class);
+        $this->app->bind(DisplayImageResolver::class, ProductDisplayImage::class);
+        $this->app->bind(TemplateRendererContract::class, TemplateRenderer::class);
+        $this->app->bind(TemplateValidatorContract::class, TemplateValidator::class);
+        $this->app->bind(ProductValuesRendererContract::class, ProductValuesRenderer::class);
+        $this->app->singleton(FilterRegistry::class);
     }
 
     /**
@@ -110,6 +132,8 @@ class ProductServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/association_field_types.php', 'association_field_types');
 
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/product_editor.php', 'product_editor');
+
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/product_display_image.php', 'product_display_image');
 
     }
 

@@ -2,7 +2,10 @@
 
 namespace Webkul\AdminApi\Http\Controllers\API\Catalog;
 
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
@@ -14,8 +17,10 @@ use Webkul\AdminApi\Http\Requests\Catalog\StoreAttributeRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateAttributeRequest;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Attribute\Rules\ValidSwatchValue;
 use Webkul\Core\Rules\Code;
+use Webkul\Core\Rules\WithoutUploadedFiles;
 
 class AttributeController extends ApiController
 {
@@ -102,6 +107,17 @@ class AttributeController extends ApiController
         $requestData = $request->except(['type', 'code', 'swatch_type', 'value_per_locale', 'value_per_channel', 'is_unique']);
 
         $requestData = $this->setLabels($requestData);
+
+        $denied = $this->deniedChildWrites($requestData['options'] ?? null, 'api.catalog.attributes', 'options')
+            ?? $this->invalidOptionEntries(
+                $requestData['options'] ?? null,
+                fn (array $option): ValidatorContract => $this->optionValidate($option, $attribute->id, $attribute->swatch_type),
+                ['swatch_value' => $this->swatchRules($attribute->id, $attribute->swatch_type)],
+            );
+
+        if ($denied) {
+            return $denied;
+        }
         $id = $attribute->id;
 
         try {
@@ -189,16 +205,16 @@ class AttributeController extends ApiController
             $errors = [];
             foreach ($requestData as $optionInputs) {
                 $optionInputs = $this->setLabels($optionInputs, 'label');
-                $validator = $this->optionValidate($optionInputs, $attribute->id);
+                $validator = $this->optionValidate($optionInputs, $attribute->id, $attribute->swatch_type);
                 if ($validator->fails()) {
                     $errors[] = $validator->errors();
 
                     continue;
                 }
 
-                $this->attributeOptionRepository->create(array_merge([
+                $this->attributeOptionRepository->create(array_merge(Arr::except($optionInputs, ['attribute_id']), [
                     'attribute_id' => $attribute->id,
-                ], $optionInputs));
+                ]));
             }
 
             if (! empty($errors)) {
@@ -244,18 +260,33 @@ class AttributeController extends ApiController
                 $attributeOption = $this->attributeOptionRepository
                     ->findOneWhere(['code' => $optionInputs['code'], 'attribute_id' => $attribute->id]);
                 if (! $attributeOption) {
-                    $validator = $this->optionValidate($optionInputs, $attribute->id);
+                    if (! $this->apiKeyAllows('api.catalog.attributes.create')) {
+                        $errors[$optionInputs['code']] = [trans('admin::app.common.unauthorized')];
+
+                        continue;
+                    }
+
+                    $validator = $this->optionValidate($optionInputs, $attribute->id, $attribute->swatch_type);
                     if ($validator->fails()) {
                         $errors[] = $validator->errors();
 
                         continue;
                     }
 
-                    $this->attributeOptionRepository->create(array_merge([
+                    $this->attributeOptionRepository->create(array_merge(Arr::except($optionInputs, ['attribute_id']), [
                         'attribute_id' => $attribute->id,
-                    ], $optionInputs));
+                    ]));
                 } else {
-                    $this->attributeOptionRepository->update($optionInputs, $attributeOption->id);
+                    $validator = Validator::make($optionInputs, ['swatch_value' => $this->swatchRules($attribute->id, $attribute->swatch_type)]);
+                    if ($validator->fails()) {
+                        $errors[] = $validator->errors();
+
+                        continue;
+                    }
+
+                    $this->attributeOptionRepository->update(array_merge(Arr::except($optionInputs, ['attribute_id']), [
+                        'attribute_id' => $attribute->id,
+                    ]), $attributeOption->id);
                 }
             }
 
@@ -302,20 +333,35 @@ class AttributeController extends ApiController
     }
 
     /**
+     * The rules every route that writes an option's `swatch_value` shares: no uploaded file, since swatch
+     * media goes through the media endpoint, and no path outside the swatch directory.
+     *
+     * @return array<int, mixed>
+     */
+    private function swatchRules(?int $attributeId = null, ?string $swatchType = null): array
+    {
+        return array_filter([
+            new WithoutUploadedFiles,
+            new ConfinedSwatchPath($attributeId, $swatchType),
+            $attributeId !== null ? new ValidSwatchValue($attributeId) : null,
+        ]);
+    }
+
+    /**
      * Validates attribute option data.
      *
-     * @return \Illuminate\Contracts\Validation\Validator
+     * @param  array<string, mixed>  $requestData
      */
-    private function optionValidate(array $requestData, int $attributeId)
+    private function optionValidate(array $requestData, int $attributeId, ?string $swatchType = null): ValidatorContract
     {
         $rules = [
             'code' => ['required',
-                Rule::unique('attribute_options')->where(function ($query) use ($requestData, $attributeId) {
+                Rule::unique('attribute_options')->where(function (Builder $query) use ($requestData, $attributeId): Builder {
                     return $query->where('code', $requestData['code'])->where('attribute_id', $attributeId);
                 }),
                 new Code,
             ],
-            'swatch_value' => [new ValidSwatchValue($attributeId)],
+            'swatch_value' => $this->swatchRules($attributeId, $swatchType),
         ];
 
         return Validator::make($requestData, $rules);

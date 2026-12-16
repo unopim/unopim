@@ -237,3 +237,10 @@ describe('engine values', function () {
             ->and(ProductFilterOperators::engineValue('text', FilterOperators::IS_NOT_EMPTY, 'ignored'))->toBe(['']);
     });
 });
+
+it('keeps the optional measurement unit separate from numeric bounds', function (): void {
+    expect(ProductFilterOperators::engineValue(Attribute::MEASUREMENT_FIELD_TYPE, FilterOperators::EQUAL, 5))
+        ->toBe(['', 5])
+        ->and(ProductFilterOperators::engineValue(Attribute::MEASUREMENT_FIELD_TYPE, FilterOperators::RANGE, 0, 5))
+        ->toBe(['', 0, 5]);
+});

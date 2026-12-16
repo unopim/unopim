@@ -5,7 +5,7 @@ use Webkul\Attribute\Models\Attribute;
 use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Models\Product;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config(['elasticsearch.enabled' => false]);
 
     $this->loginAsAdmin();
@@ -45,11 +45,11 @@ beforeEach(function () {
     }
 });
 
-it('matches whole option codes only with IN in the product grid', function () {
+it('matches whole option codes only with IN in the product grid', function (): void {
     expect(($this->gridSkus)(FilterOperators::IN, ['red']))->toBe(['GRID-RED']);
 });
 
-it('excludes only exact matches with NOT IN in the product grid', function () {
+it('excludes only exact matches with NOT IN in the product grid', function (): void {
     $skus = ($this->gridSkus)(FilterOperators::NOT_IN, ['red']);
 
     expect($skus)->toContain('GRID-RED-DARK', 'GRID-BLUE', 'GRID-NONE')->not->toContain('GRID-RED');

@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 
-it('separates the more-actions dropdown from the side rail collapse toggle', function () {
+it('separates the more-actions dropdown from the side rail collapse toggle', function (): void {
     $this->loginAsAdmin();
 
     DB::table('core_config')->updateOrInsert(
@@ -18,5 +18,5 @@ it('separates the more-actions dropdown from the side rail collapse toggle', fun
         ->assertOk()
         ->getContent();
 
-    expect($content)->toContain('relative inline-block text-left ltr:mr-11 rtl:ml-11');
+    expect($content)->toMatch('/<div class="flex gap-4 items-center ltr:ml-auto rtl:mr-auto">\s*.*?class="relative inline-block text-left".*?data-side-rail-toggle/s');
 });

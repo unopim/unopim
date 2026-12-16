@@ -39,6 +39,18 @@ class ProductType
     }
 
     /**
+     * Get the product types an admin can pick when creating a product; internal types are created by other flows.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function getCreatableTypes(): array
+    {
+        return collect(config('product_types'))
+            ->reject(fn (array $type): bool => $type['internal'] ?? false)
+            ->all();
+    }
+
+    /**
      * Checks if a given product type key exists in the configuration.
      *
      * @return bool Returns true if the product type key exists in the configuration,
@@ -47,5 +59,16 @@ class ProductType
     public static function isProductType(string $productType): bool
     {
         return array_key_exists($productType, config('product_types'));
+    }
+
+    /**
+     * Get the translated name of a product type's identifier, falling back to SKU
+     * for a type that does not declare an `identifier_label` in config('product_types').
+     */
+    public static function identifierLabel(?string $typeKey): string
+    {
+        $labelKey = config('product_types')[$typeKey ?? '']['identifier_label'] ?? null;
+
+        return trans(is_string($labelKey) ? $labelKey : 'product::app.identifier.sku');
     }
 }

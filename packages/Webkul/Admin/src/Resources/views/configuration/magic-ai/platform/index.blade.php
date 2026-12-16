@@ -216,7 +216,7 @@
                                             @input="onApiUrlInput($event)"
                                         />
                                     </div>
-                                    <p class="mt-1 text-xs text-gray-500">@lang('admin::app.configuration.platform.fields.api-url-hint')</p>
+                                    <x-admin::form.control-group.help>@lang('admin::app.configuration.platform.fields.api-url-hint')</x-admin::form.control-group.help>
                                     <x-admin::form.control-group.error control-name="api_url" />
                                 </x-admin::form.control-group>
 
@@ -516,7 +516,9 @@
 
                             let urlUnchangedSinceRequest = this.form.api_url === requestedUrl;
 
-                            if (models.length && response.data.api_url && urlUnchangedSinceRequest) {
+                            let usedStoredKey = /^\*+$/.test(this.form.api_key || '');
+
+                            if (models.length && response.data.api_url && urlUnchangedSinceRequest && ! usedStoredKey) {
                                 this.form.api_url = response.data.api_url;
                             }
 

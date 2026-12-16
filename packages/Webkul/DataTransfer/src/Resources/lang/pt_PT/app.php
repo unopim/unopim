@@ -61,6 +61,7 @@ return [
                     'duplicate-code'                       => 'O código do atributo :code já está em uso.',
                     'code_not_found_to_delete'             => 'Código de atributo não encontrado para exclusão.',
                     'code_is_system_and_cannot_be_deleted' => 'O atributo do sistema não pode ser excluído.',
+                    'templates-unsupported'                => 'Os modelos só podem ser ativados em atributos de texto e área de texto que não tenham validação de entrada e não sejam únicos.',
                 ],
             ],
         ],
@@ -176,8 +177,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Esta exportação é demasiado grande para ser executada: cerca de :rows linhas × :columns colunas (~:estimated) excedem o espaço disponível (~:available). Reduza a exportação selecionando menos canais/locais (e atributos) e tente novamente.',
-        'fields'           => [
+        'export-too-large'      => 'Esta exportação é demasiado grande para ser executada: cerca de :rows linhas × :columns colunas (~:estimated) excedem o espaço disponível (~:available). Reduza a exportação selecionando menos canais/locais (e atributos) e tente novamente.',
+        'xls-too-many-columns'  => 'Esta exportação tem mais de :limit colunas, o máximo que um ficheiro XLS suporta. Escolha XLSX ou CSV, ou selecione menos atributos, e tente novamente.',
+        'xls-too-many-rows'     => 'Esta exportação tem mais de :limit linhas, o máximo que um ficheiro XLS suporta. Escolha XLSX ou CSV, ou reduza a exportação, e tente novamente.',
+        'xls-too-large'         => 'Esta exportação é demasiado grande para ser convertida em XLS: :rows linhas × :columns colunas excedem as :limit células que este servidor consegue converter. Escolha XLSX ou CSV, ou restrinja a exportação, e tente novamente.',
+        'xls-conversion-failed' => 'Não foi possível substituir o ficheiro de exportação pela versão XLS. Tente novamente ou escolha XLSX ou CSV.',
+        'fields'                => [
             'file-format'            => 'Formato de ficheiro',
             'with-media'             => 'Com multimédia',
             'with-associations'      => 'Com associações',
@@ -310,11 +315,14 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Início da execução do trabalho',
-        'completed'       => 'Conclusão da execução do trabalho',
-        'stalled'         => 'A tarefa deixou de responder durante mais de :minutes minutos e foi marcada como falhada. O processo que a executava foi provavelmente terminado.',
-        'reaped'          => ':count tarefas bloqueadas foram marcadas como falhadas.',
-        'stopped'         => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
-        'module-disabled' => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, pelo que não pode ser executado.',
+        'started'                  => 'Início da execução do trabalho',
+        'completed'                => 'Conclusão da execução do trabalho',
+        'stalled'                  => 'A tarefa deixou de responder durante mais de :minutes minutos e foi marcada como falhada. O processo que a executava foi provavelmente terminado.',
+        'reaped'                   => ':count tarefas bloqueadas foram marcadas como falhadas.',
+        'stopped'                  => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
+        'rows-skipped'             => ':count de :total linhas falharam a validação e foram ignoradas. Transfira o relatório de erros para ver as linhas afetadas.',
+        'trailing-rows-ignored'    => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
+        'module-disabled'          => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, pelo que não pode ser executado.',
+        'search-index-out-of-sync' => 'Não foi possível atualizar o índice de pesquisa para :count produtos eliminados. Execute a reindexação de produtos para os remover da pesquisa.',
     ],
 ];

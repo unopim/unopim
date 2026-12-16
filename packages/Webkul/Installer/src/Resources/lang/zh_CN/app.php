@@ -213,8 +213,10 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '已忽略 --with-reindex：:count 个产品超过内联重建的 :limit 个产品上限。',
-            'deferred'  => '未重建 Elasticsearch 索引。在 :count 个产品的规模下，该操作耗时长于升级本身，完成之前搜索会回退到数据库。站点恢复后请执行：',
+            'too-large'       => '已忽略 --with-reindex：:count 个产品超过内联重建的 :limit 个产品上限。',
+            'deferred'        => '未重建 Elasticsearch 索引。在 :count 个产品的规模下，该操作耗时长于升级本身，完成之前搜索会回退到数据库。站点恢复后请执行：',
+            'render-deferred' => '未为数据库搜索生成模板值。在 :count 个含模板的产品的规模下，该操作耗时长于升级本身，完成之前搜索会匹配模板文本。站点恢复后请执行：',
+            'render-failed'   => '为数据库搜索生成模板值失败：:error。在您执行以下命令之前，搜索会匹配模板文本：',
         ],
     ],
 
@@ -258,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => '集中管理、组织并复用您的产品图片和媒体资源。',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => '在 UnoPim 和 Shopify 之间同步产品、类目和库存。',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => '将丰富后的目录从 UnoPim 推送到您的 Bagisto 店铺。',
                     ],
                 ],
                 'title-step' => '附加组件',

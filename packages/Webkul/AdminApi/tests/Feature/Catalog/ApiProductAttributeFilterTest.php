@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -12,7 +13,7 @@ use Webkul\Core\Repositories\CurrencyRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Product\Models\Product;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->clusterConfigured = (bool) config('elasticsearch.enabled');
 
     config(['elasticsearch.enabled' => false]);
@@ -62,7 +63,7 @@ beforeEach(function () {
     };
 });
 
-it('filters products by a text attribute with = and CONTAINS', function () {
+it('filters products by a text attribute with = and CONTAINS', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     ($this->makeProduct)('TXT-RED', ['common' => [$attribute->code => 'Ruby Red Shoe']]);
@@ -78,7 +79,7 @@ it('filters products by a text attribute with = and CONTAINS', function () {
         ->toBe(['TXT-BLUE']);
 });
 
-it('filters products by a select attribute with IN and NOT IN', function () {
+it('filters products by a select attribute with IN and NOT IN', function (): void {
     $attribute = ($this->makeAttribute)('select');
 
     $stamp = ['updated_at' => '2033-01-01 00:00:00'];
@@ -110,7 +111,7 @@ it('keeps products without a value in NOT IN results', function (): void {
     ]))->toBe(['NOTIN-BLUE', 'NOTIN-MISSING']);
 });
 
-it('matches whole option codes only with IN and NOT IN', function () {
+it('matches whole option codes only with IN and NOT IN', function (): void {
     $attribute = ($this->makeAttribute)('multiselect');
 
     $stamp = ['updated_at' => '2033-04-01 00:00:00'];
@@ -128,7 +129,7 @@ it('matches whole option codes only with IN and NOT IN', function () {
         ->toBe(['OPT-RED-DARK']);
 });
 
-it('rejects an option filter value that is not an option code with 422', function () {
+it('rejects an option filter value that is not an option code with 422', function (): void {
     $attribute = ($this->makeAttribute)('select');
 
     ($this->makeProduct)('OPT-REGEX', ['common' => [$attribute->code => 'red']]);
@@ -139,7 +140,7 @@ it('rejects an option filter value that is not an option code with 422', functio
         ->assertJsonPath('message', sprintf('Filter "%s" expects option codes as values.', $attribute->code));
 });
 
-it('filters products by a boolean attribute', function () {
+it('filters products by a boolean attribute', function (): void {
     $attribute = ($this->makeAttribute)('boolean');
 
     ($this->makeProduct)('BOOL-ON', ['common' => [$attribute->code => 'true']]);
@@ -152,7 +153,7 @@ it('filters products by a boolean attribute', function () {
         ->toBe(['BOOL-OFF']);
 });
 
-it('filters products by a price attribute in a currency', function () {
+it('filters products by a price attribute in a currency', function (): void {
     $attribute = ($this->makeAttribute)('price');
 
     ($this->makeProduct)('PRICE-CHEAP', ['common' => [$attribute->code => [$this->currency => '5.00']]]);
@@ -169,7 +170,7 @@ it('filters products by a price attribute in a currency', function () {
         ->toBe(['PRICE-CHEAP']);
 });
 
-it('rejects a price filter without a currency with 422', function () {
+it('rejects a price filter without a currency with 422', function (): void {
     $attribute = ($this->makeAttribute)('price');
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -178,7 +179,7 @@ it('rejects a price filter without a currency with 422', function () {
         ->assertJsonPath('message', sprintf('Filter on price attribute "%s" requires a "currency".', $attribute->code));
 });
 
-it('filters products by a date attribute', function () {
+it('filters products by a date attribute', function (): void {
     $attribute = ($this->makeAttribute)('date');
 
     ($this->makeProduct)('DATE-EARLY', ['common' => [$attribute->code => '2026-01-10']]);
@@ -191,7 +192,7 @@ it('filters products by a date attribute', function () {
         ->toBe(['DATE-LATE']);
 });
 
-it('rejects a date filter that is not in the Y-m-d format with 422', function () {
+it('rejects a date filter that is not in the Y-m-d format with 422', function (): void {
     $attribute = ($this->makeAttribute)('date');
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -199,7 +200,7 @@ it('rejects a date filter that is not in the Y-m-d format with 422', function ()
     ]))->assertUnprocessable();
 });
 
-it('treats a blank string and a missing value as EMPTY', function () {
+it('treats a blank string and a missing value as EMPTY', function (): void {
     $attribute = ($this->makeAttribute)('text');
     $stamp = ['updated_at' => '2032-07-01 00:00:00'];
 
@@ -216,7 +217,7 @@ it('treats a blank string and a missing value as EMPTY', function () {
         ->toBe(['EMPTY-BLANK', 'EMPTY-MISSING']);
 });
 
-it('scopes a localizable attribute filter to the requested locale', function () {
+it('scopes a localizable attribute filter to the requested locale', function (): void {
     $attribute = ($this->makeAttribute)('text', ['value_per_locale' => true]);
 
     ($this->makeProduct)('LOC-MATCH', ['locale_specific' => [$this->locale => [$attribute->code => 'Localized Name']]]);
@@ -226,7 +227,7 @@ it('scopes a localizable attribute filter to the requested locale', function () 
         ->toBe(['LOC-MATCH']);
 });
 
-it('scopes a channel and locale specific attribute filter to both', function () {
+it('scopes a channel and locale specific attribute filter to both', function (): void {
     $attribute = ($this->makeAttribute)('text', ['value_per_locale' => true, 'value_per_channel' => true]);
 
     ($this->makeProduct)('CL-MATCH', ['channel_locale_specific' => [$this->channel => [$this->locale => [$attribute->code => 'Scoped']]]]);
@@ -240,7 +241,7 @@ it('scopes a channel and locale specific attribute filter to both', function () 
     ]]]))->toBe(['CL-MATCH']);
 });
 
-it('rejects a localizable attribute filter without a locale with 422', function () {
+it('rejects a localizable attribute filter without a locale with 422', function (): void {
     $attribute = ($this->makeAttribute)('text', ['value_per_locale' => true]);
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -249,7 +250,7 @@ it('rejects a localizable attribute filter without a locale with 422', function 
         ->assertJsonPath('message', sprintf('Filter on attribute "%s" requires a "locale" because the attribute is localizable.', $attribute->code));
 });
 
-it('rejects a channel-specific attribute filter without a channel with 422', function () {
+it('rejects a channel-specific attribute filter without a channel with 422', function (): void {
     $attribute = ($this->makeAttribute)('text', ['value_per_channel' => true]);
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -258,7 +259,7 @@ it('rejects a channel-specific attribute filter without a channel with 422', fun
         ->assertJsonPath('message', sprintf('Filter on attribute "%s" requires a "channel" because the attribute is channel-specific.', $attribute->code));
 });
 
-it('rejects an unknown locale with 422', function () {
+it('rejects an unknown locale with 422', function (): void {
     $attribute = ($this->makeAttribute)('text', ['value_per_locale' => true]);
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -266,14 +267,14 @@ it('rejects an unknown locale with 422', function () {
     ]))->assertUnprocessable();
 });
 
-it('rejects an unknown attribute code with the unsupported filter message', function () {
+it('rejects an unknown attribute code with the unsupported filter message', function (): void {
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
         'filters' => json_encode(['no_such_attribute' => [['operator' => '=', 'value' => '1']]]),
     ]))->assertUnprocessable()
         ->assertJsonPath('message', 'Filter on property "no_such_attribute" is not supported or does not support operator "=".');
 });
 
-it('rejects an operator the attribute type does not support with 422', function () {
+it('rejects an operator the attribute type does not support with 422', function (): void {
     $attribute = ($this->makeAttribute)('boolean');
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -282,7 +283,7 @@ it('rejects an operator the attribute type does not support with 422', function 
         ->assertJsonPath('message', sprintf('Filter on property "%s" is not supported or does not support operator "CONTAINS".', $attribute->code));
 });
 
-it('rejects an array value for a scalar operator with 422', function () {
+it('rejects an array value for a scalar operator with 422', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
@@ -290,7 +291,7 @@ it('rejects an array value for a scalar operator with 422', function () {
     ]))->assertUnprocessable();
 });
 
-it('combines attribute filters with the status and updated_at property filters', function () {
+it('combines attribute filters with the status and updated_at property filters', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     ($this->makeProduct)('MIX-MATCH', ['common' => [$attribute->code => 'combo']], ['status' => 1, 'updated_at' => '2031-05-01 00:00:00']);
@@ -305,7 +306,7 @@ it('combines attribute filters with the status and updated_at property filters',
     ]))->toBe(['MIX-MATCH']);
 });
 
-it('walks attribute filtered results through search_after cursor pages', function () {
+it('walks attribute filtered results through search_after cursor pages', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     foreach (range(1, 5) as $i) {
@@ -333,7 +334,7 @@ it('walks attribute filtered results through search_after cursor pages', functio
     expect($collected)->toBe(['CUR-1', 'CUR-2', 'CUR-3', 'CUR-4', 'CUR-5']);
 });
 
-it('filters configurable products by attribute values', function () {
+it('filters configurable products by attribute values', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     $product = Product::factory()->configurable()->create(['sku' => 'CONF-ATTR']);
@@ -349,7 +350,7 @@ it('filters configurable products by attribute values', function () {
     expect(array_column($response->json('data'), 'sku'))->toBe(['CONF-ATTR']);
 });
 
-it('narrows the listing to the ids Elasticsearch matches when it is enabled', function () {
+it('narrows the listing to the ids Elasticsearch matches when it is enabled', function (): void {
     $attribute = ($this->makeAttribute)('select');
 
     $match = ($this->makeProduct)('ES-MATCH', ['common' => [$attribute->code => 'one']]);
@@ -359,7 +360,7 @@ it('narrows the listing to the ids Elasticsearch matches when it is enabled', fu
 
     ElasticSearch::shouldReceive('search')
         ->once()
-        ->withArgs(function (array $args) use ($attribute) {
+        ->withArgs(function (array $args) use ($attribute): bool {
             expect($args['index'])->toBe('testing_products')
                 ->and($args['body']['query']['constant_score']['filter']['bool']['filter'])->toBe([
                     ['terms' => ['values.common.'.$attribute->code.'-select' => ['one']]],
@@ -373,7 +374,7 @@ it('narrows the listing to the ids Elasticsearch matches when it is enabled', fu
         ->toBe(['ES-MATCH']);
 });
 
-it('returns the same page with Elasticsearch enabled as with the database engine', function () {
+it('returns the same page with Elasticsearch enabled as with the database engine', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     foreach (range(1, 3) as $i) {
@@ -395,7 +396,7 @@ it('returns the same page with Elasticsearch enabled as with the database engine
 
     ElasticSearch::shouldReceive('search')
         ->once()
-        ->andReturn(['hits' => ['hits' => $matchingIds->map(fn ($id) => ['_id' => (string) $id, 'sort' => [$id]])->all()]]);
+        ->andReturn(['hits' => ['hits' => $matchingIds->map(fn (int $id): array => ['_id' => (string) $id, 'sort' => [$id]])->all()]]);
 
     $elasticResponse = $this->withHeaders($this->headers)
         ->json('GET', route('admin.api.products.index', ['filters' => $filters, 'limit' => 2]))
@@ -408,7 +409,7 @@ it('returns the same page with Elasticsearch enabled as with the database engine
         ->and($elasticResponse['total'])->toBe(3);
 });
 
-it('falls back to the database engine when Elasticsearch is unreachable', function () {
+it('falls back to the database engine when Elasticsearch is unreachable', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     ($this->makeProduct)('FALLBACK-HIT', ['common' => [$attribute->code => 'fallback']]);
@@ -422,7 +423,7 @@ it('falls back to the database engine when Elasticsearch is unreachable', functi
         ->toBe(['FALLBACK-HIT']);
 });
 
-it('does not query Elasticsearch for property-only filters', function () {
+it('does not query Elasticsearch for property-only filters', function (): void {
     ($this->makeProduct)('PROP-ONLY', []);
 
     ($this->enableElasticsearch)();
@@ -433,7 +434,7 @@ it('does not query Elasticsearch for property-only filters', function () {
         ->toBe(['PROP-ONLY']);
 });
 
-it('enforces the attribute filter when sku and status property filters are combined', function () {
+it('enforces the attribute filter when sku and status property filters are combined', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     ($this->makeProduct)('COMBO-HIT', ['common' => [$attribute->code => 'combo']], ['status' => 1]);
@@ -448,7 +449,7 @@ it('enforces the attribute filter when sku and status property filters are combi
     ]))->toBe(['COMBO-HIT']);
 });
 
-it('enforces the attribute filter on the Elasticsearch path when sku and status are combined', function () {
+it('enforces the attribute filter on the Elasticsearch path when sku and status are combined', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     $hit = ($this->makeProduct)('ESCOMBO-HIT', ['common' => [$attribute->code => 'combo']], ['status' => 1]);
@@ -468,7 +469,7 @@ it('enforces the attribute filter on the Elasticsearch path when sku and status 
     ]))->toBe(['ESCOMBO-HIT']);
 });
 
-it('sends NOT IN to Elasticsearch as a negated terms clause', function () {
+it('sends NOT IN to Elasticsearch as a negated terms clause', function (): void {
     $attribute = ($this->makeAttribute)('select');
 
     $match = ($this->makeProduct)('ESNOT-MATCH', ['common' => [$attribute->code => 'blue']]);
@@ -478,7 +479,7 @@ it('sends NOT IN to Elasticsearch as a negated terms clause', function () {
 
     ElasticSearch::shouldReceive('search')
         ->once()
-        ->withArgs(function (array $args) use ($attribute) {
+        ->withArgs(function (array $args) use ($attribute): bool {
             expect($args['body']['query']['constant_score']['filter']['bool']['must_not'])->toBe([
                 ['terms' => ['values.common.'.$attribute->code.'-select' => ['red']]],
             ]);
@@ -491,14 +492,14 @@ it('sends NOT IN to Elasticsearch as a negated terms clause', function () {
         ->toBe(['ESNOT-MATCH']);
 });
 
-it('falls back to the database engine when Elasticsearch matches more products than the cap', function () {
+it('falls back to the database engine when Elasticsearch matches more products than the cap', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     $first = ($this->makeProduct)('CAP-HIT', ['common' => [$attribute->code => 'cap']]);
     $second = ($this->makeProduct)('CAP-HIT-TWO', ['common' => [$attribute->code => 'cap']]);
     ($this->makeProduct)('CAP-MISS', ['common' => [$attribute->code => 'other']]);
 
-    app()->bind(ProductAttributeFilterService::class, fn ($app) => new class($app->make(AttributeService::class), $app->make(LocaleRepository::class), $app->make(ChannelRepository::class), $app->make(CurrencyRepository::class)) extends ProductAttributeFilterService
+    app()->bind(ProductAttributeFilterService::class, fn (Application $app): ProductAttributeFilterService => new class($app->make(AttributeService::class), $app->make(LocaleRepository::class), $app->make(ChannelRepository::class), $app->make(CurrencyRepository::class)) extends ProductAttributeFilterService
     {
         protected int $maxElasticsearchMatches = 1;
     });
@@ -516,7 +517,7 @@ it('falls back to the database engine when Elasticsearch matches more products t
         ->toBe(['CAP-HIT', 'CAP-HIT-TWO']);
 });
 
-it('treats percent and underscore in a CONTAINS value as literal characters', function () {
+it('treats percent and underscore in a CONTAINS value as literal characters', function (): void {
     $attribute = ($this->makeAttribute)('text');
 
     ($this->makeProduct)('LIKE-LITERAL', ['common' => [$attribute->code => '50% off_sale']]);
@@ -572,4 +573,22 @@ it('returns the same products from a real Elasticsearch index as from the databa
         ['PARITY-MISSING'],
         ['PARITY-RED', 'PARITY-BLUE'],
     ])->and($elasticsearch)->toBe($database);
+});
+
+it('matches inherited text case-insensitively while respecting variant overrides', function (): void {
+    $attribute = ($this->makeAttribute)('text');
+    $parent = ($this->makeProduct)('TXT-PARENT', ['common' => [$attribute->code => 'école']], ['type' => 'configurable']);
+    ($this->makeProduct)('TXT-CHILD', [], ['parent_id' => $parent->id]);
+    ($this->makeProduct)('TXT-OVERRIDE', ['common' => [$attribute->code => 'maison']], ['parent_id' => $parent->id]);
+
+    expect(($this->listSkus)([$attribute->code => [['operator' => 'CONTAINS', 'value' => 'École']]]))
+        ->toContain('TXT-CHILD')
+        ->not->toContain('TXT-OVERRIDE');
+});
+
+it('translates invalid filter messages with the requested attribute code', function (): void {
+    app()->setLocale('fr_FR');
+
+    expect(trans('product::filters.numeric', ['attribute' => 'poids']))
+        ->toContain('poids', 'numérique');
 });

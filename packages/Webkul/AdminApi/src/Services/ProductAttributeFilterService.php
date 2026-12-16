@@ -55,6 +55,9 @@ class ProductAttributeFilterService
      */
     protected array $filterManagers = [];
 
+    /**
+     * Create the product attribute filter service.
+     */
     public function __construct(
         protected AttributeService $attributeService,
         protected LocaleRepository $localeRepository,
@@ -146,10 +149,16 @@ class ProductAttributeFilterService
             }
         }
 
+        if ($query->getQuery()->columns === null) {
+            $query->select('products.*');
+        }
+
         $this->applyOnDatabase($query->getQuery(), $filters);
     }
 
     /**
+     * Collect matching IDs up to the Elasticsearch limit.
+     *
      * @param  list<array{attribute: Attribute, operator: FilterOperators, value: array<int, mixed>, context: array{locale: ?string, channel: ?string}}>  $filters
      * @return list<int>|null Null when the database has to evaluate the filters.
      */
@@ -179,6 +188,8 @@ class ProductAttributeFilterService
     }
 
     /**
+     * Apply the filters to the database query.
+     *
      * @param  list<array{attribute: Attribute, operator: FilterOperators, value: array<int, mixed>, context: array{locale: ?string, channel: ?string}}>  $filters
      */
     protected function applyOnDatabase(Builder $query, array $filters): void
@@ -195,6 +206,8 @@ class ProductAttributeFilterService
     }
 
     /**
+     * Validate a criterion and resolve its attribute scope.
+     *
      * @param  array<array-key, mixed>  $criterion
      * @return array{attribute: Attribute, operator: FilterOperators, value: array<int, mixed>, context: array{locale: ?string, channel: ?string}}
      */
@@ -204,7 +217,7 @@ class ProductAttributeFilterService
 
         if (! $attribute || ! in_array($apiOperator, $this->operatorsFor($attribute), true)) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter on property "%s" is not supported or does not support operator "%s".', $code, $apiOperator)
+                trans('product::filters.unsupported', ['attribute' => $code, 'operator' => $apiOperator])
             );
         }
 
@@ -222,6 +235,8 @@ class ProductAttributeFilterService
     }
 
     /**
+     * Shape the validated value for the filter engine.
+     *
      * @param  array<array-key, mixed>  $criterion
      * @return array<int, mixed>
      */
@@ -236,7 +251,7 @@ class ProductAttributeFilterService
         }
 
         if (! isset($criterion['value'])) {
-            throw new UnprocessableEntityHttpException(sprintf('Value is missing for the property "%s".', $code));
+            throw new UnprocessableEntityHttpException(trans('product::filters.missing', ['attribute' => $code]));
         }
 
         $value = $criterion['value'];
@@ -244,7 +259,7 @@ class ProductAttributeFilterService
         if (in_array($operator, [FilterOperators::IN, FilterOperators::NOT_IN], true)) {
             if (! is_array($value) || $value === [] || ! array_is_list($value)) {
                 throw new UnprocessableEntityHttpException(
-                    sprintf('Filter "%s" with operator "%s" expects a array value.', $code, $apiOperator)
+                    trans('product::filters.array', ['attribute' => $code, 'operator' => $apiOperator])
                 );
             }
 
@@ -256,7 +271,7 @@ class ProductAttributeFilterService
         if ($operator === FilterOperators::RANGE) {
             if (! is_array($value) || count($value) !== 2 || ! array_is_list($value)) {
                 throw new UnprocessableEntityHttpException(
-                    sprintf('Filter "%s" with operator "%s" expects a array of exactly two values.', $code, $apiOperator)
+                    trans('product::filters.range', ['attribute' => $code, 'operator' => $apiOperator])
                 );
             }
 
@@ -287,12 +302,13 @@ class ProductAttributeFilterService
     {
         if (! is_scalar($value)) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter "%s" with operator "%s" does not support a array value.', $code, $apiOperator)
+                trans('product::filters.scalar', ['attribute' => $code, 'operator' => $apiOperator])
             );
         }
 
         return match ($attribute->type) {
             Attribute::BOOLEAN_FIELD_TYPE => $this->booleanValue($code, $value),
+            Attribute::MEASUREMENT_FIELD_TYPE,
             Attribute::PRICE_FIELD_TYPE   => $this->numericValue($code, $value),
             Attribute::DATE_FIELD_TYPE,
             Attribute::DATETIME_FIELD_TYPE => $this->dateValue($code, $value),
@@ -308,41 +324,50 @@ class ProductAttributeFilterService
     protected function optionCode(string $code, string|int|float $value): string
     {
         if (Validator::make(['value' => $value], ['value' => [new Code]])->fails()) {
-            throw new UnprocessableEntityHttpException(sprintf('Filter "%s" expects option codes as values.', $code));
+            throw new UnprocessableEntityHttpException(trans('product::filters.option', ['attribute' => $code]));
         }
 
         return (string) $value;
     }
 
+    /**
+     * Normalize a boolean to 1 or 0.
+     */
     protected function booleanValue(string $code, string|int|float|bool $value): string
     {
         $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
         if ($boolean === null) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter "%s" expects a boolean value: true, false, 1 or 0.', $code)
+                trans('product::filters.boolean', ['attribute' => $code])
             );
         }
 
         return $boolean ? '1' : '0';
     }
 
+    /**
+     * Validate a numeric filter value.
+     */
     protected function numericValue(string $code, string|int|float|bool $value): int|float
     {
         if (is_bool($value) || ! is_numeric($value)) {
-            throw new UnprocessableEntityHttpException(sprintf('Filter "%s" expects a numeric value.', $code));
+            throw new UnprocessableEntityHttpException(trans('product::filters.numeric', ['attribute' => $code]));
         }
 
         return $value + 0;
     }
 
+    /**
+     * Validate a date in Y-m-d format.
+     */
     protected function dateValue(string $code, string|int|float|bool $value): string
     {
         $date = is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
 
         if (! $date || $date->format('Y-m-d') !== $value) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter "%s" expects a date value in the "Y-m-d" format, e.g. "2026-01-31".', $code)
+                trans('product::filters.date', ['attribute' => $code])
             );
         }
 
@@ -350,6 +375,8 @@ class ProductAttributeFilterService
     }
 
     /**
+     * Validate the locale for a localizable attribute.
+     *
      * @param  array<array-key, mixed>  $criterion
      */
     protected function resolveLocale(string $code, array $criterion): string
@@ -358,13 +385,13 @@ class ProductAttributeFilterService
 
         if (! is_string($locale) || $locale === '') {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter on attribute "%s" requires a "locale" because the attribute is localizable.', $code)
+                trans('product::filters.locale-required', ['attribute' => $code])
             );
         }
 
         if (! $this->localeRepository->findOneByField('code', $locale)) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Locale "%s" of the filter on attribute "%s" does not exist.', $locale, $code)
+                trans('product::filters.locale-unknown', ['locale' => $locale, 'attribute' => $code])
             );
         }
 
@@ -372,6 +399,8 @@ class ProductAttributeFilterService
     }
 
     /**
+     * Validate the channel for a channel-specific attribute.
+     *
      * @param  array<array-key, mixed>  $criterion
      */
     protected function resolveChannel(string $code, array $criterion): string
@@ -380,13 +409,13 @@ class ProductAttributeFilterService
 
         if (! is_string($channel) || $channel === '') {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter on attribute "%s" requires a "channel" because the attribute is channel-specific.', $code)
+                trans('product::filters.channel-required', ['attribute' => $code])
             );
         }
 
         if (! $this->channelRepository->findOneByField('code', $channel)) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Channel "%s" of the filter on attribute "%s" does not exist.', $channel, $code)
+                trans('product::filters.channel-unknown', ['channel' => $channel, 'attribute' => $code])
             );
         }
 
@@ -394,6 +423,8 @@ class ProductAttributeFilterService
     }
 
     /**
+     * Validate the currency for a price filter.
+     *
      * @param  array<array-key, mixed>  $criterion
      */
     protected function resolveCurrency(string $code, array $criterion): string
@@ -402,19 +433,22 @@ class ProductAttributeFilterService
 
         if (! is_string($currency) || $currency === '') {
             throw new UnprocessableEntityHttpException(
-                sprintf('Filter on price attribute "%s" requires a "currency".', $code)
+                trans('product::filters.currency-required', ['attribute' => $code])
             );
         }
 
         if (! $this->currencyRepository->findOneByField('code', $currency)) {
             throw new UnprocessableEntityHttpException(
-                sprintf('Currency "%s" of the filter on attribute "%s" does not exist.', $currency, $code)
+                trans('product::filters.currency-unknown', ['currency' => $currency, 'attribute' => $code])
             );
         }
 
         return $currency;
     }
 
+    /**
+     * Reuse a filter manager per search engine.
+     */
     protected function filterManager(bool $elasticsearch): FilterManager
     {
         return $this->filterManagers[$elasticsearch ? 'elasticsearch' : 'database'] ??= app()->make(FilterManager::class, [

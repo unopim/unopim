@@ -43,7 +43,7 @@ class TextFilter extends AbstractDatabaseAttributeFilter
 
         $grammar = DB::rawQueryGrammar();
 
-        $searchPath = $grammar->jsonExtract($this->getSearchTablePath($options), ...$attributePath);
+        $searchPath = $this->attributeValueExpression($attributePath, $options, $attribute);
 
         match ($operator) {
             FilterOperators::IN => $this->queryBuilder->whereRaw(
@@ -52,7 +52,7 @@ class TextFilter extends AbstractDatabaseAttributeFilter
             ),
             FilterOperators::CONTAINS => $this->queryBuilder->where(function ($query) use ($searchPath, $value): void {
                 foreach ($value as $val) {
-                    $escapedValue = addcslashes(strtolower((string) $val), '%_\\');
+                    $escapedValue = addcslashes(mb_strtolower((string) $val), '%_\\');
 
                     $query->orWhereRaw(
                         "LOWER($searchPath) LIKE ?",
@@ -66,7 +66,7 @@ class TextFilter extends AbstractDatabaseAttributeFilter
             ),
             FilterOperators::EQUAL => $this->queryBuilder->whereRaw(
                 "LOWER($searchPath) = ?",
-                strtolower((string) $this->scalarValue($value))
+                mb_strtolower((string) $this->scalarValue($value))
             ),
             FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') = ''"),
             FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') != ''"),
