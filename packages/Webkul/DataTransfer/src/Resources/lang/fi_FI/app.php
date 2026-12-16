@@ -61,6 +61,7 @@ return [
                     'duplicate-code'                       => 'Attribuuttikoodi :code on jo käytössä.',
                     'code_not_found_to_delete'             => 'Attribuuttikoodia ei löytynyt poistettavaksi.',
                     'code_is_system_and_cannot_be_deleted' => 'Järjestelmäattribuuttia ei voi poistaa.',
+                    'templates-unsupported'                => 'Mallipohjat voidaan ottaa käyttöön vain teksti- ja tekstikenttäattribuuteille, joilla ei ole syötteen validointia ja jotka eivät ole ainutlaatuisia.',
                 ],
             ],
         ],
@@ -176,8 +177,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Tämä vienti on liian suuri suoritettavaksi: arvioidut :rows riviä × :columns saraketta (~:estimated) ylittävät käytettävissä olevan tilan (~:available). Rajaa vientiä valitsemalla vähemmän kanavia/kieliä (ja attribuutteja) ja yritä uudelleen.',
-        'fields'           => [
+        'export-too-large'      => 'Tämä vienti on liian suuri suoritettavaksi: arvioidut :rows riviä × :columns saraketta (~:estimated) ylittävät käytettävissä olevan tilan (~:available). Rajaa vientiä valitsemalla vähemmän kanavia/kieliä (ja attribuutteja) ja yritä uudelleen.',
+        'xls-too-many-columns'  => 'Tässä viennissä on yli :limit saraketta, mikä on XLS-tiedoston enimmäismäärä. Valitse XLSX tai CSV tai valitse vähemmän attribuutteja ja yritä uudelleen.',
+        'xls-too-many-rows'     => 'Tässä viennissä on yli :limit riviä, mikä on XLS-tiedoston enimmäismäärä. Valitse XLSX tai CSV tai rajaa vientiä ja yritä uudelleen.',
+        'xls-too-large'         => 'Tämä vienti on liian suuri muunnettavaksi XLS-muotoon: :rows riviä × :columns saraketta on enemmän kuin :limit solua, jotka tämä palvelin pystyy muuntamaan. Valitse XLSX tai CSV tai rajaa vientiä ja yritä uudelleen.',
+        'xls-conversion-failed' => 'Vientitiedostoa ei voitu korvata sen XLS-versiolla. Yritä uudelleen tai valitse XLSX tai CSV.',
+        'fields'                => [
             'file-format'            => 'Tiedostomuoto',
             'with-media'             => 'Median kanssa',
             'with-associations'      => 'Liitoksineen',
@@ -310,11 +315,14 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Työn suoritus aloitettiin',
-        'completed'       => 'Työn suoritus saatiin päätökseen',
-        'stalled'         => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
-        'reaped'          => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
-        'stopped'         => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
-        'module-disabled' => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'started'                  => 'Työn suoritus aloitettiin',
+        'completed'                => 'Työn suoritus saatiin päätökseen',
+        'stalled'                  => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
+        'reaped'                   => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
+        'stopped'                  => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
+        'rows-skipped'             => ':count / :total riviä ei läpäissyt validointia ja ne ohitettiin. Lataa virheraportti nähdäksesi kyseiset rivit.',
+        'trailing-rows-ignored'    => 'Rivit rivistä :row alkaen eivät sisällä arvoa yhdessäkään sarakkeista :columns, joten ne ohitettiin.',
+        'module-disabled'          => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'search-index-out-of-sync' => 'Hakuindeksiä ei voitu päivittää :count poistetulle tuotteelle. Suorita tuotteiden uudelleenindeksointi, jotta ne poistuvat hausta.',
     ],
 ];

@@ -58,6 +58,9 @@ AGENTS.md
 # OWASP ZAP scan artifacts (generated, do not commit)
 /storage/zap-report/
 
+# DAM plugin assets, published on plugin install
+/public/themes/dam/
+
 # local-only E2E secrets (never commit)
 tests/e2e-pw/.secrets.local
 

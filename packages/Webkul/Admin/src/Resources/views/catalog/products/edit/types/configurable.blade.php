@@ -38,7 +38,7 @@
                 </div>
             </div>
 
-            <input
+            <x-admin::form.control-group.control unbound
                 type="hidden"
                 name="variants_partial"
                 value="1"
@@ -48,33 +48,33 @@
                 v-for="variant in dirtyVariants"
                 :key="'dirty_' + variant.id"
             >
-                <input
+                <x-admin::form.control-group.control unbound
                     type="hidden"
-                    :name="'variants[' + variant.id + '][sku]'"
-                    :value="variant.sku"
+                    ::name="'variants[' + variant.id + '][sku]'"
+                    ::value="variant.sku"
                 />
 
-                <input
+                <x-admin::form.control-group.control unbound
                     type="hidden"
-                    :name="'variants[' + variant.id + '][values][common][sku]'"
-                    :value="variant.sku"
+                    ::name="'variants[' + variant.id + '][values][common][sku]'"
+                    ::value="variant.sku"
                 />
 
-                <input
+                <x-admin::form.control-group.control unbound
                     type="hidden"
                     v-for="attribute in superAttributes"
-                    :key="attribute.code"
-                    :name="'variants[' + variant.id + '][values][common][' + attribute.code + ']'"
-                    :value="variant?.values?.common?.[attribute.code]"
+                    ::key="attribute.code"
+                    ::name="'variants[' + variant.id + '][values][common][' + attribute.code + ']'"
+                    ::value="variant?.values?.common?.[attribute.code]"
                 />
             </template>
 
-            <input
+            <x-admin::form.control-group.control unbound
                 type="hidden"
                 name="removed_variants[]"
                 v-for="removedId in removedIds"
-                :key="'removed_' + removedId"
-                :value="removedId"
+                ::key="'removed_' + removedId"
+                ::value="removedId"
             />
 
             <form
@@ -933,8 +933,8 @@
                 rangeLabel() {
                     return "@lang('admin::app.catalog.products.edit.types.configurable.filters.range')"
                         .replace(':from', this.from ?? 0)
-                        .replace(':to', this.to ?? 0)
-                        .replace(':total', this.total);
+                        .replace(':total', this.total)
+                        .replace(':to', this.to ?? 0);
                 },
             },
 
@@ -968,6 +968,8 @@
                             query: this.search.trim() || undefined,
                             filters,
                             exclude: this.removedIds,
+                            channel: @js(core()->getRequestedChannelCode()),
+                            locale: @js(core()->getRequestedLocaleCode()),
                         })
                         .then(({ data }) => {
                             if (requestId !== this.requestId) {

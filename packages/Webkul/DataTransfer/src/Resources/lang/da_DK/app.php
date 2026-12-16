@@ -61,6 +61,7 @@ return [
                     'duplicate-code'                       => 'Attributkoden :code er allerede i brug.',
                     'code_not_found_to_delete'             => 'Attributkode blev ikke fundet til sletning.',
                     'code_is_system_and_cannot_be_deleted' => 'Systemattribut kan ikke slettes.',
+                    'templates-unsupported'                => 'Skabeloner kan kun aktiveres på tekst- og tekstområdeattributter, der ikke har indtastningsvalidering og ikke er unikke.',
                 ],
             ],
         ],
@@ -176,8 +177,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Denne eksport er for stor til at køre: anslået :rows rækker × :columns kolonner (~:estimated) overstiger den tilgængelige plads (~:available). Indsnævr eksporten ved at vælge færre kanaler/sprog (og attributter), og prøv igen.',
-        'fields'           => [
+        'export-too-large'      => 'Denne eksport er for stor til at køre: anslået :rows rækker × :columns kolonner (~:estimated) overstiger den tilgængelige plads (~:available). Indsnævr eksporten ved at vælge færre kanaler/sprog (og attributter), og prøv igen.',
+        'xls-too-many-columns'  => 'Denne eksport har mere end :limit kolonner, hvilket er det maksimale en XLS-fil kan indeholde. Vælg XLSX eller CSV, eller vælg færre attributter, og prøv igen.',
+        'xls-too-many-rows'     => 'Denne eksport har mere end :limit rækker, hvilket er det maksimale en XLS-fil kan indeholde. Vælg XLSX eller CSV, eller indsnævr eksporten, og prøv igen.',
+        'xls-too-large'         => 'Denne eksport er for stor til at blive konverteret til XLS: :rows rækker × :columns kolonner er mere end de :limit celler, denne server kan konvertere. Vælg XLSX eller CSV, eller indsnævr eksporten, og prøv igen.',
+        'xls-conversion-failed' => 'Eksportfilen kunne ikke erstattes med dens XLS-version. Prøv igen, eller vælg XLSX eller CSV.',
+        'fields'                => [
             'file-format'            => 'Filformat',
             'with-media'             => 'Med medier',
             'with-associations'      => 'Med tilknytninger',
@@ -310,11 +315,14 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Job udførelsen startet',
-        'completed'       => 'Job udførelsen afsluttet',
-        'stalled'         => 'Jobbet holdt op med at svare i mere end :minutes minutter og blev markeret som mislykket. Arbejdsprocessen blev sandsynligvis afbrudt.',
-        'reaped'          => ':count fastlåste job blev markeret som mislykkede.',
-        'stopped'         => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
-        'module-disabled' => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'started'                  => 'Job udførelsen startet',
+        'completed'                => 'Job udførelsen afsluttet',
+        'stalled'                  => 'Jobbet holdt op med at svare i mere end :minutes minutter og blev markeret som mislykket. Arbejdsprocessen blev sandsynligvis afbrudt.',
+        'reaped'                   => ':count fastlåste job blev markeret som mislykkede.',
+        'stopped'                  => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
+        'rows-skipped'             => ':count af :total rækker fejlede validering og blev sprunget over. Download fejlrapporten for at se de berørte rækker.',
+        'trailing-rows-ignored'    => 'Rækker fra række :row og frem har ingen værdi i kolonnerne :columns og blev ignoreret.',
+        'module-disabled'          => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'search-index-out-of-sync' => 'Søgeindekset kunne ikke opdateres for :count slettede produkter. Kør produktgenindekseringen for at fjerne dem fra søgningen.',
     ],
 ];

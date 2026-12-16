@@ -23,7 +23,7 @@ class GenerateKeyRequest extends FormRequest
     {
         return [
             'name'  => 'required',
-            'apiId' => 'required',
+            'apiId' => 'required|integer',
         ];
     }
 }

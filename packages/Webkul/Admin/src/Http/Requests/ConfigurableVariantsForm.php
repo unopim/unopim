@@ -42,6 +42,8 @@ class ConfigurableVariantsForm extends FormRequest
         $superAttributeCodes = $this->configurable()->super_attributes->pluck('code')->all();
 
         return [
+            'channel'   => ['nullable', 'string', 'max:191', 'exists:channels,code'],
+            'locale'    => ['nullable', 'string', 'max:191', 'exists:locales,code'],
             'query'     => ['nullable', 'string', 'max:191'],
             'page'      => ['nullable', 'integer', 'min:1'],
             'perPage'   => ['nullable', 'integer', 'min:1', 'max:100'],

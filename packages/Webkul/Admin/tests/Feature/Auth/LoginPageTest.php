@@ -22,6 +22,13 @@ it('renders the login in light mode when the dark_mode cookie is light (does not
         ->assertDontSee('class="dark"', false);
 });
 
+it('renders the login in light mode when no theme preference is saved', function () {
+    $this->get(route('admin.session.create'))
+        ->assertOk()
+        ->assertDontSee('class="dark"', false)
+        ->assertSee("getCookie('dark_mode') || 'light'", false);
+});
+
 it('renders the login in dark mode when the dark_mode cookie is dark', function () {
     $this->withUnencryptedCookie('dark_mode', 'dark')
         ->get(route('admin.session.create'))

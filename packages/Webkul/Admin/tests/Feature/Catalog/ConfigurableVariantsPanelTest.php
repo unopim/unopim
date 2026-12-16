@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOption;
@@ -56,7 +57,7 @@ function makeLegacyConfigurableWithVariants(int $colors = 3, int $sizes = 4): ar
     return [$configurable->refresh(), $color, $size, $variants];
 }
 
-it('pages a legacy configurable\'s variants ten at a time in id order', function () {
+it('pages a legacy configurable\'s variants ten at a time in id order', function (): void {
     [$configurable, , , $variants] = makeLegacyConfigurableWithVariants();
 
     $this->loginAsAdmin();
@@ -77,7 +78,7 @@ it('pages a legacy configurable\'s variants ten at a time in id order', function
         ->toBe(collect($variants)->slice(10)->pluck('id')->values()->all());
 });
 
-it('returns only the sku and super attribute values of each variant', function () {
+it('returns only the sku and super attribute values of each variant', function (): void {
     [$configurable, $color, $size, $variants] = makeLegacyConfigurableWithVariants(1, 1);
 
     $this->loginAsAdmin();
@@ -92,7 +93,7 @@ it('returns only the sku and super attribute values of each variant', function (
         ->and($row)->toHaveKey('image');
 });
 
-it('filters variants by super attribute option in SQL', function () {
+it('filters variants by super attribute option in SQL', function (): void {
     [$configurable, $color, $size] = makeLegacyConfigurableWithVariants();
 
     $gold = $color->options()->orderBy('id')->first()->code;
@@ -115,7 +116,7 @@ it('filters variants by super attribute option in SQL', function () {
     expect($byBoth->json('data.0.values.common'))->toMatchArray([$color->code => $gold, $size->code => $seven]);
 });
 
-it('ignores an empty filter value', function () {
+it('ignores an empty filter value', function (): void {
     [$configurable, $color] = makeLegacyConfigurableWithVariants();
 
     $this->loginAsAdmin();
@@ -126,7 +127,7 @@ it('ignores an empty filter value', function () {
     ]))->assertOk()->assertJsonPath('meta.total', 12);
 });
 
-it('rejects a filter on an attribute that is not a super attribute of the configurable', function () {
+it('rejects a filter on an attribute that is not a super attribute of the configurable', function (): void {
     [$configurable] = makeLegacyConfigurableWithVariants(1, 1);
 
     $this->loginAsAdmin();
@@ -137,7 +138,7 @@ it('rejects a filter on an attribute that is not a super attribute of the config
     ]))->assertUnprocessable()->assertJsonValidationErrors('filters');
 });
 
-it('searches variants by sku case-insensitively', function () {
+it('searches variants by sku case-insensitively', function (): void {
     [$configurable, , , $variants] = makeLegacyConfigurableWithVariants();
 
     $this->loginAsAdmin();
@@ -153,7 +154,7 @@ it('searches variants by sku case-insensitively', function () {
         ->and($response->json('meta.total'))->toBeLessThan(12);
 });
 
-it('treats like wildcards in the sku search literally', function () {
+it('treats like wildcards in the sku search literally', function (): void {
     [$configurable] = makeLegacyConfigurableWithVariants(1, 2);
 
     $this->loginAsAdmin();
@@ -163,7 +164,7 @@ it('treats like wildcards in the sku search literally', function () {
         ->assertJsonPath('meta.total', 0);
 });
 
-it('leaves out variants staged for removal so the page refills', function () {
+it('leaves out variants staged for removal so the page refills', function (): void {
     [$configurable, , , $variants] = makeLegacyConfigurableWithVariants();
 
     $this->loginAsAdmin();
@@ -176,7 +177,7 @@ it('leaves out variants staged for removal so the page refills', function () {
         ->toBe(collect($variants)->slice(2)->pluck('id')->values()->all());
 });
 
-it('rejects more than 1000 excluded or removed variant ids', function () {
+it('rejects more than 1000 excluded or removed variant ids', function (): void {
     [$configurable] = makeLegacyConfigurableWithVariants();
 
     $this->loginAsAdmin();
@@ -186,7 +187,7 @@ it('rejects more than 1000 excluded or removed variant ids', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('exclude');
 });
 
-it('works the same when elasticsearch is enabled', function () {
+it('works the same when elasticsearch is enabled', function (): void {
     [$configurable, $color] = makeLegacyConfigurableWithVariants();
 
     config(['elasticsearch.enabled' => true]);
@@ -199,7 +200,7 @@ it('works the same when elasticsearch is enabled', function () {
     ]))->assertOk()->assertJsonPath('meta.total', 4);
 });
 
-it('denies the variants listing without the product edit permission', function () {
+it('denies the variants listing without the product edit permission', function (): void {
     [$configurable] = makeLegacyConfigurableWithVariants(1, 1);
 
     $this->loginWithPermissions('custom', ['catalog', 'catalog.products']);
@@ -208,7 +209,7 @@ it('denies the variants listing without the product edit permission', function (
         ->assertForbidden();
 });
 
-it('allows the variants listing with the product edit permission', function () {
+it('allows the variants listing with the product edit permission', function (): void {
     [$configurable] = makeLegacyConfigurableWithVariants(1, 1);
 
     $this->loginWithPermissions('custom', ['catalog', 'catalog.products', 'catalog.products.edit']);
@@ -218,7 +219,7 @@ it('allows the variants listing with the product edit permission', function () {
         ->assertJsonPath('meta.total', 1);
 });
 
-it('returns not found for a product that is not configurable', function () {
+it('returns not found for a product that is not configurable', function (): void {
     [, , , $variants] = makeLegacyConfigurableWithVariants(1, 1);
 
     $this->loginAsAdmin();
@@ -227,7 +228,7 @@ it('returns not found for a product that is not configurable', function () {
         ->assertNotFound();
 });
 
-it('no longer embeds every variant in the configurable edit page', function () {
+it('no longer embeds every variant in the configurable edit page', function (): void {
     [$configurable, , , $variants] = makeLegacyConfigurableWithVariants();
 
     $this->loginAsAdmin();
@@ -241,7 +242,7 @@ it('no longer embeds every variant in the configurable edit page', function () {
     }
 });
 
-it('keeps variants missing from a partial payload and deletes only the removed ones', function () {
+it('keeps variants missing from a partial payload and deletes only the removed ones', function (): void {
     [$configurable, , , $variants] = makeLegacyConfigurableWithVariants(1, 3);
 
     [$otherConfigurable, , , $foreignVariants] = makeLegacyConfigurableWithVariants(1, 1);
@@ -259,7 +260,7 @@ it('keeps variants missing from a partial payload and deletes only the removed o
         ->and(Product::whereKey($foreignVariants[0]->id)->exists())->toBeTrue();
 });
 
-it('still prunes variants missing from a full payload', function () {
+it('still prunes variants missing from a full payload', function (): void {
     [$configurable, $color, $size, $variants] = makeLegacyConfigurableWithVariants(1, 2);
 
     $kept = $variants[0];
@@ -283,7 +284,7 @@ it('still prunes variants missing from a full payload', function () {
         ->and(Product::whereKey($variants[1]->id)->exists())->toBeFalse();
 });
 
-it('saves a partial variants payload from the edit page without pruning other pages', function () {
+it('saves a partial variants payload from the edit page without pruning other pages', function (): void {
     $this->loginAsAdmin();
 
     $configurable = seedRequiredProductValues(Product::factory()->configurable()->withVariantProduct()->withInitialValues()->create());
@@ -319,3 +320,18 @@ it('saves a partial variants payload from the edit page without pruning other pa
     expect(Product::whereKey($existing->id)->exists())->toBeFalse()
         ->and(Product::where('parent_id', $configurable->id)->where('sku', $newSku)->exists())->toBeTrue();
 });
+
+it('refuses a foreign variant before saving the parent', function (bool $partial): void {
+    [$parent] = makeLegacyConfigurableWithVariants(1, 1);
+    [, , , $foreign] = makeLegacyConfigurableWithVariants(1, 1);
+    $before = $parent->values;
+
+    expect(fn (): mixed => $parent->getTypeInstance()->update([
+        'values'           => ['common' => ['sku' => 'CHANGED']],
+        'variants_partial' => $partial,
+        'variants'         => [$foreign[0]->id => ['sku' => 'FOREIGN']],
+    ], $parent->id))->toThrow(ValidationException::class);
+
+    expect($parent->fresh()->values)->toBe($before)
+        ->and($foreign[0]->fresh()->sku)->toBe($foreign[0]->sku);
+})->with([true, false]);

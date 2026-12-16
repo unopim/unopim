@@ -18,12 +18,12 @@ test.describe('Product Edit - More and Collapse Button Spacing (#1228)', { tag: 
     const more = adminPage.locator('div.relative.inline-block.text-left').first();
     await expect(more).toBeVisible();
 
-    const collapse = adminPage.locator('.right-column button[title]').first();
+    const collapse = adminPage.locator('[data-side-rail-toggle]').first();
     await expect(collapse).toBeVisible();
 
     const geometry = await adminPage.evaluate(() => {
       const moreEl = document.querySelector('div.relative.inline-block.text-left');
-      const collapseEl = document.querySelector('.right-column button[title]');
+      const collapseEl = document.querySelector('[data-side-rail-toggle]');
 
       const m = moreEl.getBoundingClientRect();
       const c = collapseEl.getBoundingClientRect();

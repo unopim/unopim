@@ -77,6 +77,16 @@ return [
         'route' => 'admin.catalog.products.attribute_group_fields',
         'sort'  => 3,
     ], [
+        'key'   => 'catalog.products.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.products.template_suggestions',
+        'sort'  => 3,
+    ], [
+        'key'   => 'catalog.products.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.products.template_preview',
+        'sort'  => 3,
+    ], [
         'key'   => 'catalog.products.delete',
         'name'  => 'admin::app.acl.delete',
         'route' => 'admin.catalog.products.delete',
@@ -366,6 +376,16 @@ return [
         'key'   => 'catalog.families.edit',
         'name'  => 'admin::app.acl.edit',
         'route' => 'admin.catalog.families.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'catalog.families.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.families.groups',
+        'sort'  => 2,
+    ], [
+        'key'   => 'catalog.families.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.families.group-attributes',
         'sort'  => 2,
     ], [
         'key'   => 'catalog.families.delete',
@@ -726,11 +746,6 @@ return [
         'name'  => 'admin::app.acl.tracker',
         'route' => 'admin.settings.data_transfer.tracker.log.download',
         'sort'  => 1,
-    ], [
-        'key'   => 'data_transfer',
-        'name'  => 'admin::app.acl.data-transfer',
-        'route' => 'admin.settings.data_transfer.systems.edit',
-        'sort'  => 8,
     ],
 
     /*

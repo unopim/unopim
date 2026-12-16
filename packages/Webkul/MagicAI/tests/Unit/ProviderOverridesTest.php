@@ -18,8 +18,8 @@ it('returns an empty array for unusable extras', function (mixed $extras) {
 ]);
 
 it('strips reserved endpoint and credential keys from extras', function (string $key) {
-    expect(ProviderOverrides::decode([$key => 'http://169.254.169.254', 'keep' => 'me']))
-        ->toBe(['keep' => 'me']);
+    expect(ProviderOverrides::decode([$key => 'http://169.254.169.254', 'deployment' => 'gpt-4o']))
+        ->toBe(['deployment' => 'gpt-4o']);
 })->with(ProviderOverrides::RESERVED_KEYS);
 
 it('strips reserved keys case-insensitively so a legacy uppercase entry cannot slip through', function () {
@@ -59,8 +59,13 @@ it('builds platform overrides from its key, url and extras', function () {
     ]);
 });
 
-it('leaves the provider default url in place when the platform has none', function () {
+it('leaves the provider default url in place when the platform has none', function (): void {
     $platform = new MagicAIPlatform(['provider' => 'openai', 'api_key' => 'sk-real', 'api_url' => null]);
 
     expect($platform->providerOverrides())->toBe(['key' => 'sk-real']);
 });
+
+it('drops every extras key outside the allowlist, so extras cannot swap the driver or move the host', function (string $key) {
+    expect(ProviderOverrides::decode([$key => 'attacker.example', 'deployment' => 'gpt-4o']))
+        ->toBe(['deployment' => 'gpt-4o']);
+})->with(['driver', 'region', 'headers', 'endpoint', 'name', 'Deployment']);
