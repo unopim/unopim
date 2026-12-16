@@ -174,9 +174,9 @@
                                 class="w-full h-[180px] py-2.5 px-3 border rounded-md text-sm text-gray-600 dark:text-gray-300 dark:bg-cherry-800 dark:border-cherry-800"
                             ></textarea>
 
-                            <span class="text-xs text-gray-500 mt-1 block">
+                            <x-admin::form.control-group.help>
                                 @lang('admin::app.components.tinymce.ai-generation.generated-content-info')
-                            </span>
+                            </x-admin::form.control-group.help>
                         </div>
                     </x-slot>
 

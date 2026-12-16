@@ -13,6 +13,9 @@ abstract class AbstractListingViewFilter extends AbstractPropertyFilter
 {
     const PROPERTY = 'listing_view';
 
+    /**
+     * Register the supported listing properties and operators.
+     */
     public function __construct(
         array $supportedProperties = [self::PROPERTY],
         array $allowedOperators = [FilterOperators::IN]
@@ -24,7 +27,7 @@ abstract class AbstractListingViewFilter extends AbstractPropertyFilter
     /**
      * {@inheritdoc}
      */
-    public function applyPropertyFilter($property, $operator, $value, $locale = null, $channel = null, $options = []): static
+    public function applyPropertyFilter(mixed $property, mixed $operator, mixed $value, mixed $locale = null, mixed $channel = null, mixed $options = []): static
     {
         throw_if($this->queryBuilder === null, \LogicException::class, 'The search query builder is not initialized in the filter.');
 

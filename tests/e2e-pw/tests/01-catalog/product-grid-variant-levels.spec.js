@@ -50,9 +50,23 @@ test.describe('Product grid variant levels', () => {
     const childSku = await createModelWithVariant(adminPage, parentSku);
 
     await test.step('the variant shows its parent under the SKU and the model counts it', async () => {
-      await navigateTo(adminPage, 'products');
       await adminPage.evaluate(() => localStorage.removeItem('datagrids'));
-      await adminPage.reload({ waitUntil: 'networkidle' });
+      await navigateTo(adminPage, 'products');
+      await expect(adminPage.getByText('Variants', { exact: true })).toHaveCount(0);
+      await adminPage.route(/\/admin\/catalog\/products\?/, async route => {
+        if (route.request().resourceType() !== 'xhr') {
+          return route.continue();
+        }
+
+        const url = new URL(route.request().url());
+        if (!url.searchParams.has('managedColumns[]')) {
+          for (const column of ['sku', 'type', 'variant_count']) {
+            url.searchParams.append('managedColumns[]', column);
+          }
+        }
+
+        await route.continue({ url: url.toString() });
+      });
       await searchInDataGrid(adminPage, parentSku);
 
       await expect(adminPage.getByText('Variants', { exact: true }).first()).toBeVisible();
@@ -75,9 +89,8 @@ test.describe('Product grid variant levels', () => {
     });
 
     await test.step('the top level view hides the variant and keeps the model', async () => {
-      await navigateTo(adminPage, 'products');
       await adminPage.evaluate(() => localStorage.removeItem('datagrids'));
-      await adminPage.reload({ waitUntil: 'networkidle' });
+      await navigateTo(adminPage, 'products');
       await searchInDataGrid(adminPage, parentSku);
 
       await adminPage.locator('[data-toolbar-filter="listing_view"]').click();

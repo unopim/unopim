@@ -2,6 +2,7 @@
 
 namespace Webkul\DataGrid;
 
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -22,6 +23,18 @@ abstract class DataGrid
      * Guards against unbounded payloads and stays within Elasticsearch's default result window.
      */
     const MASS_ACTION_ID_LIMIT = 10000;
+
+    /**
+     * The page sizes the grid toolbar offers; the largest is also the most a request may ask for.
+     *
+     * @var list<int>
+     */
+    public const array PER_PAGE_OPTIONS = [10, 20, 30, 40, 50];
+
+    /**
+     * The most rows a page number may skip, so a request cannot ask for an arbitrarily deep offset.
+     */
+    public const int MAX_PAGE_OFFSET = 10_000_000;
 
     /**
      * Rows fetched per round trip while streaming the ids behind a "select all matching" mass action.
@@ -195,6 +208,7 @@ abstract class DataGrid
             filter_label: isset($column['filter_label']) && is_string($column['filter_label']) ? $column['filter_label'] : null,
             default_filter: (bool) ($column['default_filter'] ?? true),
             removable_filter: (bool) ($column['removable_filter'] ?? false),
+            scope: isset($column['scope']) && is_string($column['scope']) ? $column['scope'] : null,
             subtitle: isset($column['subtitle']) && is_string($column['subtitle']) ? $column['subtitle'] : null,
             in_toolbar: (bool) ($column['in_toolbar'] ?? false),
         );
@@ -261,16 +275,29 @@ abstract class DataGrid
     public function validatedRequest(): array
     {
         request()->validate([
-            'filters'         => ['sometimes', 'required', 'array'],
-            'sort'            => ['sometimes', 'required', 'array'],
-            'pagination'      => ['sometimes', 'required', 'array'],
-            'export'          => ['sometimes', 'required', 'boolean'],
-            'format'          => ['sometimes', 'required', 'in:csv,xls,xlsx'],
-            'productIds'      => ['sometimes', 'array'],
-            'mass_action_ids' => ['sometimes', 'required', 'boolean'],
+            'filters'             => ['sometimes', 'required', 'array'],
+            'filters.*'           => ['array'],
+            'sort'                => ['sometimes', 'required', 'array'],
+            'sort.column'         => ['sometimes', 'nullable', 'string', 'max:255'],
+            'sort.order'          => ['sometimes', 'nullable', 'in:asc,desc'],
+            'pagination'          => ['sometimes', 'required', 'array'],
+            'pagination.per_page' => ['sometimes', 'integer', 'min:1'],
+            'pagination.page'     => ['sometimes', 'integer', 'min:1'],
+            'export'              => ['sometimes', 'required', 'boolean'],
+            'format'              => ['required_with:export', 'in:csv,xls,xlsx'],
+            'productIds'          => ['sometimes', 'array'],
+            'mass_action_ids'     => ['sometimes', 'required', 'boolean'],
         ]);
 
-        return request()->only(['filters', 'sort', 'pagination', 'export', 'format', 'productIds', 'mass_action_ids']);
+        $params = request()->only(['filters', 'sort', 'pagination', 'export', 'format', 'productIds', 'mass_action_ids']);
+
+        if (isset($params['pagination']['page'])) {
+            $lastPage = intdiv(static::MAX_PAGE_OFFSET, $this->resolvePerPage($params['pagination']['per_page'] ?? null)) + 1;
+
+            $params['pagination']['page'] = min((int) $params['pagination']['page'], $lastPage);
+        }
+
+        return $params;
     }
 
     /**
@@ -286,7 +313,9 @@ abstract class DataGrid
                     foreach ($requestedValues as $value) {
                         collect($this->columns)
                             ->filter(fn ($column): bool => $column->searchable && $column->type !== ColumnTypeEnum::BOOLEAN->value)
-                            ->each(fn ($column) => $scopeQueryBuilder->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false));
+                            ->each(function (Column $column) use ($scopeQueryBuilder, $value): void {
+                                $this->searchColumn($scopeQueryBuilder, $column, (string) $value);
+                            });
                     }
                 });
             } else {
@@ -305,7 +334,7 @@ abstract class DataGrid
                 match ($column->type) {
                     ColumnTypeEnum::STRING->value => $this->queryBuilder->where(function ($scopeQueryBuilder) use ($column, $requestedValues): void {
                         foreach ($requestedValues as $value) {
-                            $scopeQueryBuilder->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
+                            $this->searchColumn($scopeQueryBuilder, $column, (string) $value);
                         }
                     }),
                     ColumnTypeEnum::INTEGER->value => $this->queryBuilder->where(function ($scopeQueryBuilder) use ($column, $requestedValues): void {
@@ -338,7 +367,7 @@ abstract class DataGrid
                     }),
                     default => $this->queryBuilder->where(function ($scopeQueryBuilder) use ($column, $requestedValues): void {
                         foreach ($requestedValues as $value) {
-                            $scopeQueryBuilder->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
+                            $this->searchColumn($scopeQueryBuilder, $column, (string) $value);
                         }
                     }),
                 };
@@ -346,6 +375,16 @@ abstract class DataGrid
         }
 
         return $this->queryBuilder;
+    }
+
+    /**
+     * Match the rows whose column contains the value, for the search box and the text filters.
+     *
+     * Override it to search a column by something other than its stored value.
+     */
+    protected function searchColumn(Builder|EloquentBuilder $query, Column $column, string $value): void
+    {
+        $query->orWhereLike($column->getDatabaseColumnName(), '%'.$value.'%', false);
     }
 
     /**
@@ -400,7 +439,13 @@ abstract class DataGrid
             $this->sortColumn = $this->primaryColumn;
         }
 
-        return $this->queryBuilder->orderBy($requestedSort['column'] ?? $this->sortColumn, $requestedSort['order'] ?? $this->sortOrder);
+        $sortColumn = collect($this->columns)
+            ->first(fn (Column $column): bool => $column->sortable && $column->index === ($requestedSort['column'] ?? null))
+            ?->index ?? $this->sortColumn;
+
+        $sortOrder = strtolower((string) ($requestedSort['order'] ?? $this->sortOrder)) === 'asc' ? 'asc' : 'desc';
+
+        return $this->queryBuilder->orderBy($sortColumn, $sortOrder);
     }
 
     /**
@@ -409,11 +454,28 @@ abstract class DataGrid
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {
         return $this->queryBuilder->paginate(
-            $requestedPagination['per_page'] ?? $this->itemsPerPage,
+            $this->resolvePerPage($requestedPagination['per_page'] ?? null),
             ['*'],
             'page',
             $requestedPagination['page'] ?? 1
         );
+    }
+
+    /**
+     * Resolve the page size to query: the requested one, or the grid default, never above the largest offered option.
+     */
+    protected function resolvePerPage(mixed $requested): int
+    {
+        return max(1, min((int) ($requested ?? $this->itemsPerPage), max(static::PER_PAGE_OPTIONS)));
+    }
+
+    /**
+     * Whether `productIds` may narrow this grid to specific rows of the `products` table.
+     * Only grids that select from `products` opt in; every other grid ignores the parameter.
+     */
+    protected function supportsProductIdScope(): bool
+    {
+        return false;
     }
 
     /**
@@ -429,7 +491,7 @@ abstract class DataGrid
          */
         $requestedParams = $this->validatedRequest();
 
-        if (! empty($requestedParams['productIds'])) {
+        if (! empty($requestedParams['productIds']) && $this->supportsProductIdScope()) {
             $this->queryBuilder->whereIn('products.id', $requestedParams['productIds']);
         } else {
             $this->queryBuilder = $this->processRequestedFilters($requestedParams['filters'] ?? []);
@@ -634,7 +696,7 @@ abstract class DataGrid
                 'from'                 => $paginator['from'],
                 'to'                   => $paginator['to'],
                 'total'                => $paginator['total'],
-                'per_page_options'     => [10, 20, 30, 40, 50],
+                'per_page_options'     => static::PER_PAGE_OPTIONS,
                 'per_page'             => $paginator['per_page'],
                 'current_page'         => $paginator['current_page'],
                 'last_page'            => $paginator['last_page'],

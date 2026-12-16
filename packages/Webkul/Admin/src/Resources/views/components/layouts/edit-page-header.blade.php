@@ -27,6 +27,14 @@
 @endphp
 
 <div {{ $headerAttributes->merge(['class' => 'flex min-h-9 items-center justify-between gap-4 max-sm:flex-wrap']) }}>
+    @isset($leading)
+        <div
+            class="flex min-w-0 items-center gap-3"
+            data-page-header-leading
+        >
+            {{ $leading }}
+    @endisset
+
     <x-admin::page-title :title="$title" :breadcrumb="$breadcrumb">
         @isset($heading)
             <x-slot:heading>{{ $heading }}</x-slot>
@@ -34,6 +42,10 @@
 
         {{ $subtitle ?? '' }}
     </x-admin::page-title>
+
+    @isset($leading)
+        </div>
+    @endisset
 
     <div class="flex items-center gap-2.5">
         {{ $beforeActions ?? '' }}

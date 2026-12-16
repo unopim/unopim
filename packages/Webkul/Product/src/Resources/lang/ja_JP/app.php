@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => 'タイプ :type の製品はコピーできません',
     ],
 
+    'identifier' => [
+        'code' => 'コード',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => '設定可能',
         'simple'        => 'シンプル',

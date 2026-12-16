@@ -4,7 +4,7 @@ return [
 
     'acl' => [
         'ai-agent'              => 'AI Kỳ Diệu',
-        'general'               => 'Chung',
+        'general'               => 'Cài đặt',
         'prompt'                => 'Lệnh nhắc',
         'system-prompt'         => 'Lệnh nhắc hệ thống',
         'execute'               => 'Thực thi',
@@ -40,6 +40,7 @@ return [
         'error-rate-limit-retry'        => 'Đã đạt giới hạn yêu cầu của nhà cung cấp AI. Vui lòng thử lại sau :seconds giây.',
         'error-overloaded'              => 'Nhà cung cấp AI hiện đang quá tải. Vui lòng thử lại sau giây lát.',
         'error-request-too-large'       => 'Yêu cầu của bạn quá lớn đối với nhà cung cấp AI. Vui lòng rút ngắn tin nhắn hoặc xóa một số tệp đính kèm và thử lại.',
+        'no-image-model'                => 'Nền tảng AI ":platform" không có mô hình hình ảnh nào mà nhà cung cấp hiện đang phục vụ. Hãy thêm một mô hình hình ảnh vào danh sách mô hình của nền tảng.',
         'error-image-input-unsupported' => 'Mô hình đã chọn không đọc được hình ảnh. Hãy chọn mô hình hỗ trợ hình ảnh hoặc gửi tin nhắn không kèm hình ảnh.',
         'upload-exceeds-server-limit'   => 'Tệp lớn hơn mức máy chủ cho phép (:size mỗi tệp). Hãy tải lên tệp nhỏ hơn hoặc nhờ quản trị viên tăng giới hạn.',
         'unknown-api-error'             => 'Lỗi API không xác định',
@@ -80,17 +81,19 @@ return [
     ],
 
     'credentials' => [
-        'title'          => 'Thông tin xác thực AI',
-        'create-title'   => 'Tạo thông tin xác thực',
-        'edit-title'     => 'Sửa thông tin xác thực',
-        'create-btn'     => 'Tạo thông tin xác thực',
-        'create-success' => 'Thông tin xác thực đã được tạo thành công.',
-        'update-success' => 'Thông tin xác thực đã được cập nhật thành công.',
-        'delete-success' => 'Thông tin xác thực đã được xóa thành công.',
-        'test-success'   => 'Kết nối đã được xác minh thành công.',
-        'test-failed'    => 'Kết nối thất bại. Vui lòng kiểm tra thông tin xác thực của bạn.',
-        'general'        => 'Chung',
-        'settings'       => 'Cài đặt',
+        'title'            => 'Thông tin xác thực AI',
+        'create-title'     => 'Tạo thông tin xác thực',
+        'edit-title'       => 'Sửa thông tin xác thực',
+        'create-btn'       => 'Tạo thông tin xác thực',
+        'create-success'   => 'Thông tin xác thực đã được tạo thành công.',
+        'update-success'   => 'Thông tin xác thực đã được cập nhật thành công.',
+        'delete-success'   => 'Thông tin xác thực đã được xóa thành công.',
+        'delete-in-use'    => 'Thông tin xác thực này đang được một hoặc nhiều tác nhân sử dụng nên không thể xóa.',
+        'test-success'     => 'Kết nối đã được xác minh thành công.',
+        'test-failed'      => 'Kết nối thất bại. Vui lòng kiểm tra thông tin xác thực của bạn.',
+        'api-key-required' => 'Nhập lại khóa API khi bạn thay đổi URL API hoặc nhà cung cấp.',
+        'general'          => 'Chung',
+        'settings'         => 'Cài đặt',
 
         'fields' => [
             'label'                => 'Nhãn',

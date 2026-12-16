@@ -60,7 +60,7 @@
 
 @font-face {
     font-family: "unopim-admin";
-    src: url("../fonts/unopim-admin.woff?dh93b") format("woff");
+    src: url("../fonts/unopim-admin.woff?rf93c1") format("woff");
     font-weight: normal;
     font-style: normal;
     font-display: block;
@@ -234,6 +234,11 @@
     textarea,
     select {
         @apply outline-none;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        @apply text-gray-500 dark:text-gray-400;
     }
 
     *:focus-visible:not(.sr-only):not(.no-focus-ring):not(input):not(textarea):not(select) {
@@ -476,6 +481,10 @@
 
     .icon-data-hub:before {
         content: "\e93b";
+    }
+
+    .icon-refresh:before {
+        content: "\e93c";
     }
     /** Icons END */
 
@@ -822,6 +831,10 @@ body .tox .tox-dialog__footer .tox-button--secondary:hover:not(:disabled) {
 .multiselect__input,
 .multiselect__single {
     @apply bg-white dark:border-gray-600 dark:bg-cherry-900 dark:text-slate-50 dark:hover:border-slate-300;
+}
+
+.multiselect__placeholder {
+    @apply text-gray-500 dark:text-gray-400;
 }
 
 /* Focus lives on the inner search input, so ringing it would draw a second

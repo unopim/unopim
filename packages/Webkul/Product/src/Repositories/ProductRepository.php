@@ -199,8 +199,8 @@ class ProductRepository extends Repository
             $query = $query->where('type', $type);
         }
 
-        $query = $query->where(function ($subQuery) use ($configAttributes, $sku) {
-            $subQuery->where(function ($attrQuery) use ($configAttributes) {
+        $query = $query->where(function ($subQuery) use ($configAttributes, $sku): void {
+            $subQuery->where(function ($attrQuery) use ($configAttributes): void {
                 foreach ($configAttributes as $variantAttribute => $value) {
                     $attrQuery->where('values->common->'.$variantAttribute, $value);
                 }
@@ -420,34 +420,6 @@ class ProductRepository extends Repository
         }
 
         return $summaries;
-    }
-
-    /**
-     * Get the SKUs of the sub-models (variant groups) under each of the given parents.
-     *
-     * @param  array<int, int>  $parentIds
-     * @return array<int, array<int, string>>
-     */
-    public function getSubModelSkus(array $parentIds): array
-    {
-        $parentIds = array_values(array_unique(array_map(intval(...), $parentIds)));
-
-        if ($parentIds === []) {
-            return [];
-        }
-
-        $table = $this->getModel()->getTable();
-
-        return DB::table($table)
-            ->select('parent_id', 'sku')
-            ->whereIn('parent_id', $parentIds)
-            ->where('type', ProductType::VariantGroup->value)
-            ->orderBy('sku')
-            ->get()
-            ->groupBy('parent_id')
-            ->map(fn (Collection $rows): array => $rows->pluck('sku')->map(strval(...))->all())
-            ->mapWithKeys(fn (array $skus, int|string $parentId): array => [(int) $parentId => $skus])
-            ->all();
     }
 
     /**

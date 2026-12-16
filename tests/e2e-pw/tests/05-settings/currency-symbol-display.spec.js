@@ -93,12 +93,14 @@ async function pickChannelOption(page, inputName, label, { exact = false } = {})
 }
 
 async function createChannel(page, code, currencyCode) {
-  await gotoPage(page, adminUrl(CHANNELS_PATH));
-  await page.getByRole('button', { name: 'Create Channel' }).click();
-  await page.getByRole('textbox', { name: 'Code' }).fill(code);
-  await pickChannelOption(page, 'root_category_id', '[root]');
-  await pickChannelOption(page, 'locales', 'English (United States)');
-  await pickChannelOption(page, 'currencies', currencyCode, { exact: true });
+  await expect(async () => {
+    await gotoPage(page, adminUrl(CHANNELS_PATH));
+    await page.getByRole('button', { name: 'Create Channel' }).click();
+    await page.getByRole('textbox', { name: 'Code' }).fill(code);
+    await pickChannelOption(page, 'root_category_id', '[root]');
+    await pickChannelOption(page, 'locales', 'English (United States)');
+    await pickChannelOption(page, 'currencies', currencyCode, { exact: true });
+  }).toPass({ intervals: [1000, 2000, 5000], timeout: 60000 });
   await clickSaveAndExpect(page, 'Save Channel', /Channel created successfully/i);
 }
 

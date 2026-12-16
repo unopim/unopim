@@ -15,6 +15,11 @@ return [
         'product-can-not-be-copied' => 'Proizvodi tipa :type se ne mogu kopirati',
     ],
 
+    'identifier' => [
+        'code' => 'Kod',
+        'sku'  => 'SKU',
+    ],
+
     'type'     => [
         'configurable'  => 'Konfigurabilan',
         'simple'        => 'Jednostavan',

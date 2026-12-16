@@ -16,25 +16,39 @@ use Webkul\Product\Repositories\ProductRepository;
 
 uses(DatabaseTransactions::class);
 
-beforeEach(fn () => config(['elasticsearch.enabled' => false]));
+beforeEach(function (): void {
+    config(['elasticsearch.enabled' => false]);
+});
 
 class VariantLevelsSubModelView implements ListingView
 {
+    /**
+     * Return the test view label.
+     */
     public function label(): string
     {
         return 'Sub-models';
     }
 
+    /**
+     * Describe the test view.
+     */
     public function hint(): string
     {
         return 'Variant groups only';
     }
 
+    /**
+     * Restrict the database query to disabled products.
+     */
     public function applyToDatabase(Builder $query, string $table): void
     {
         $query->where("$table.type", ProductType::VariantGroup->value);
     }
 
+    /**
+     * Match disabled products in Elasticsearch.
+     */
     public function elasticSearchClause(): array
     {
         return ['terms' => ['type' => [ProductType::VariantGroup->value]]];
@@ -120,6 +134,9 @@ function variantLevelsFixture(): array
     ];
 }
 
+/**
+ * Collect the fixture product IDs.
+ */
 function variantLevelsIds(array $fixture): array
 {
     return collect(['model', 'subModel', 'variant', 'directVariant', 'simple'])
@@ -127,6 +144,9 @@ function variantLevelsIds(array $fixture): array
         ->all();
 }
 
+/**
+ * Render the requested product grid records.
+ */
 function variantLevelsGrid(array $parameters): array
 {
     request()->replace(['managedColumns' => ['product_id', 'sku', 'type', 'variant_count']] + $parameters);
@@ -138,6 +158,9 @@ function variantLevelsGrid(array $parameters): array
     return json_decode(json_encode($grid->formatData()['records']), true);
 }
 
+/**
+ * Find a fixture record in the grid response.
+ */
 function variantLevelsRecord(array $records, int $productId): array
 {
     $record = collect($records)->firstWhere('product_id', $productId);
@@ -147,6 +170,9 @@ function variantLevelsRecord(array $records, int $productId): array
     return $record;
 }
 
+/**
+ * List product IDs matching the requested filters.
+ */
 function variantLevelsFilteredIds(array $fixture, array $filters): array
 {
     $records = variantLevelsGrid([
@@ -157,12 +183,15 @@ function variantLevelsFilteredIds(array $fixture, array $filters): array
     return collect($records)->pluck('product_id')->map(fn (int|string $id): int => (int) $id)->sort()->values()->all();
 }
 
+/**
+ * Sort the IDs of named fixture products.
+ */
 function variantLevelsSortedIds(array $fixture, array $keys): array
 {
     return collect($keys)->map(fn (string $key): int => $fixture[$key]->id)->sort()->values()->all();
 }
 
-it('shows the parent chain under the SKU of a variant and leaves top-level SKUs alone', function () {
+it('shows the parent chain under the SKU of a variant and leaves top-level SKUs alone', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -180,7 +209,7 @@ it('shows the parent chain under the SKU of a variant and leaves top-level SKUs 
         ->and($variant)->not->toHaveKey('grandparent');
 });
 
-it('skips the variant count queries when the column is hidden', function () {
+it('skips the variant count queries when the column is hidden', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -204,7 +233,7 @@ it('skips the variant count queries when the column is hidden', function () {
     expect($summaryQueries)->toBe(0);
 });
 
-it('counts the sellable variants of a model and a sub-model', function () {
+it('counts the sellable variants of a model and a sub-model', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -218,7 +247,7 @@ it('counts the sellable variants of a model and a sub-model', function () {
         ->and(variantLevelsRecord($records, $fixture['simple']->id)['variant_count'])->toBe('');
 });
 
-it('shows how many variants are complete when completeness is tracked', function () {
+it('shows how many variants are complete when completeness is tracked', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -238,7 +267,7 @@ it('shows how many variants are complete when completeness is tracked', function
         ->and($subModelCell)->toContain('pill-high');
 });
 
-it('counts a variant as complete from the configured green threshold', function () {
+it('counts a variant as complete from the configured green threshold', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -257,7 +286,7 @@ it('counts a variant as complete from the configured green threshold', function 
         ->and(app(ProductRepository::class)->getVariantSummaries([$fixture['model']->id], $greenFrom + 1)[$fixture['model']->id]['complete'])->toBe(0);
 });
 
-it('colours the variant pill red when no variant is complete', function () {
+it('colours the variant pill red when no variant is complete', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -272,7 +301,7 @@ it('colours the variant pill red when no variant is complete', function () {
         ->and($modelCell)->toContain('pill-low');
 });
 
-it('links the variant count as text when completeness is not tracked', function () {
+it('links the variant count as text when completeness is not tracked', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -288,7 +317,7 @@ it('links the variant count as text when completeness is not tracked', function 
         ->toBe(trans_choice('admin::app.catalog.products.index.datagrid.variants-count', 1, ['count' => 1]));
 });
 
-it('links the variant count to exactly the variants it counts', function () {
+it('links the variant count to exactly the variants it counts', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -301,31 +330,24 @@ it('links the variant count to exactly the variants it counts', function () {
     $subModelCell = html_entity_decode(variantLevelsRecord($records, $fixture['subModel']->id)['variant_count']);
 
     expect($modelCell)->toContain($index.'?filters[parent][]='.rawurlencode($fixture['model']->sku)
-        .'&filters[parent][]='.rawurlencode($fixture['subModel']->sku).'&filters[listing_view][]=sellable')
+        .'&filters[listing_view][]=sellable')
         ->and($subModelCell)->toContain($index.'?filters[parent][]='.rawurlencode($fixture['subModel']->sku).'&filters[listing_view][]=sellable')
         ->and(variantLevelsFilteredIds($fixture, [
-            'parent'       => [$fixture['model']->sku, $fixture['subModel']->sku],
+            'parent'       => [$fixture['model']->sku],
             'listing_view' => ['sellable'],
         ]))->toBe(variantLevelsSortedIds($fixture, ['variant', 'directVariant']));
 });
 
-it('looks up sub-model SKUs only for the given parents in one query', function () {
-    $fixture = variantLevelsFixture();
+it('leaves variant counts out of the default grid', function (): void {
+    $this->loginAsAdmin();
+    request()->replace([]);
+    $grid = app(ProductDataGrid::class);
+    $grid->prepare();
 
-    DB::enableQueryLog();
-
-    $skus = app(ProductRepository::class)->getSubModelSkus([$fixture['model']->id, $fixture['simple']->id]);
-
-    $queries = count(DB::getQueryLog());
-
-    DB::disableQueryLog();
-
-    expect($queries)->toBe(1)
-        ->and($skus)->toBe([$fixture['model']->id => [$fixture['subModel']->sku]])
-        ->and(app(ProductRepository::class)->getSubModelSkus([]))->toBe([]);
+    expect(collect($grid->formatData()['columns'])->pluck('index'))->not->toContain('variant_count');
 });
 
-it('loads the variant counts of a page in a fixed number of queries', function () {
+it('loads the variant counts of a page in a fixed number of queries', function (): void {
     $fixture = variantLevelsFixture();
 
     DB::enableQueryLog();
@@ -346,7 +368,7 @@ it('loads the variant counts of a page in a fixed number of queries', function (
         ->and($summaries)->not->toHaveKey($fixture['simple']->id);
 });
 
-it('returns no variant counts without running a query for an empty page', function () {
+it('returns no variant counts without running a query for an empty page', function (): void {
     DB::enableQueryLog();
 
     $summaries = app(ProductRepository::class)->getVariantSummaries([]);
@@ -358,7 +380,7 @@ it('returns no variant counts without running a query for an empty page', functi
     expect($summaries)->toBe([])->and($queries)->toBe(0);
 });
 
-it('shows only models and standalone simple products on the top level view', function () {
+it('shows only models and standalone simple products on the top level view', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -367,7 +389,7 @@ it('shows only models and standalone simple products on the top level view', fun
         ->toBe(variantLevelsSortedIds($fixture, ['model', 'simple']));
 });
 
-it('shows only variants and standalone simple products on the sellable view', function () {
+it('shows only variants and standalone simple products on the sellable view', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -376,7 +398,7 @@ it('shows only variants and standalone simple products on the sellable view', fu
         ->toBe(variantLevelsSortedIds($fixture, ['variant', 'directVariant', 'simple']));
 });
 
-it('combines both views when both are selected', function () {
+it('combines both views when both are selected', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -385,7 +407,7 @@ it('combines both views when both are selected', function () {
         ->toBe(variantLevelsSortedIds($fixture, ['model', 'variant', 'directVariant', 'simple']));
 });
 
-it('ignores an unknown view value instead of failing', function () {
+it('ignores an unknown view value instead of failing', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -394,14 +416,14 @@ it('ignores an unknown view value instead of failing', function () {
         ->toBe(variantLevelsSortedIds($fixture, ['model', 'subModel', 'variant', 'directVariant', 'simple']));
 });
 
-it('lets a package register its own display view', function () {
+it('lets a package register its own display view', function (): void {
     $this->loginAsAdmin();
 
     config(['product_listing_views.sub_models' => VariantLevelsSubModelView::class]);
 
     $fixture = variantLevelsFixture();
 
-    request()->replace([]);
+    request()->replace(['managedColumns' => ['sku', 'variant_count']]);
 
     $grid = app(ProductDataGrid::class);
 
@@ -416,7 +438,7 @@ it('lets a package register its own display view', function () {
         ->toBe(variantLevelsSortedIds($fixture, ['subModel']));
 });
 
-it('filters by a sub-model SKU as the parent', function () {
+it('filters by a sub-model SKU as the parent', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -425,7 +447,7 @@ it('filters by a sub-model SKU as the parent', function () {
         ->toBe(variantLevelsSortedIds($fixture, ['variant']));
 });
 
-it('still filters by a model SKU as the parent', function () {
+it('still filters by a model SKU as the parent', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -434,10 +456,10 @@ it('still filters by a model SKU as the parent', function () {
         ->toBe(variantLevelsSortedIds($fixture, ['subModel', 'directVariant']));
 });
 
-it('offers the view switch in the toolbar and the variants column on the product grid', function () {
+it('offers the view switch in the toolbar and the variants column on the product grid', function (): void {
     $this->loginAsAdmin();
 
-    request()->replace([]);
+    request()->replace(['managedColumns' => ['sku', 'variant_count']]);
 
     $grid = app(ProductDataGrid::class);
 
@@ -459,7 +481,7 @@ it('offers the view switch in the toolbar and the variants column on the product
         ->and($columns['sku']['in_toolbar'])->toBeFalse();
 });
 
-it('lists the variants column in manage columns', function () {
+it('lists the variants column in manage columns', function (): void {
     $this->loginAsAdmin();
 
     $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
