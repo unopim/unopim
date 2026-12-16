@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'A ignorar --with-reindex: :count produto(s) ultrapassa o limite de :limit produtos para uma reconstrução imediata.',
-            'deferred'  => 'O Elasticsearch não foi reindexado. Com :count produto(s) esta operação demora mais do que a própria atualização, e a pesquisa recorre à base de dados até terminar. Execute isto assim que o site estiver novamente online:',
+            'too-large'       => 'A ignorar --with-reindex: :count produto(s) ultrapassa o limite de :limit produtos para uma reconstrução imediata.',
+            'deferred'        => 'O Elasticsearch não foi reindexado. Com :count produto(s) esta operação demora mais do que a própria atualização, e a pesquisa recorre à base de dados até terminar. Execute isto assim que o site estiver novamente online:',
+            'render-deferred' => 'Os valores dos modelos não foram gerados para a pesquisa na base de dados. Com :count produto(s) com modelos isto demora mais do que a própria atualização, e a pesquisa corresponde ao texto do modelo até terminar. Execute isto quando o site voltar a estar online:',
+            'render-failed'   => 'Falha ao gerar os valores dos modelos para a pesquisa na base de dados: :error. A pesquisa corresponde ao texto do modelo até executar:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Eliminar estas tabelas e reinstalar?',
+            'drop-aborted'        => 'Instalação cancelada. Nenhuma tabela foi eliminada.',
+            'invalid-modules'     => 'Módulos de plataforma inválidos ":modules". Valores permitidos: :allowed.',
+            'select-modules'      => 'Que módulos da plataforma pretende ativar?',
+            'force-required'      => 'Não está definido nenhum prefixo de tabela, pelo que todas as tabelas que nenhuma outra instalação reclame seriam eliminadas. Execute novamente com --force para as eliminar ou defina DB_PREFIX.',
+            'outside-references'  => 'Existem tabelas fora do prefixo de tabela que referenciam as tabelas a eliminar: :references. Remova primeiro estas chaves estrangeiras.',
+            'tables-to-drop'      => 'Estas :count tabelas serão eliminadas: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administrador',
@@ -249,14 +261,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centralize, organize e reutilize as imagens dos seus produtos e os recursos de multimédia.',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify Connector',
-                        'description' => 'Sincronize produtos, categorias e inventário entre o UnoPim e o Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto Connector',
-                        'description' => 'Envie o seu catálogo enriquecido do UnoPim para a sua loja Bagisto.',
                     ],
                 ],
                 'title-step' => 'Extras',

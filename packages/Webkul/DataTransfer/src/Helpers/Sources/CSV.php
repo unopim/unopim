@@ -17,13 +17,19 @@ class CSV extends AbstractSource
     protected int $maxLineLength = 0;
 
     /**
+     * Resolved path of the source file.
+     */
+    protected string $path;
+
+    /**
      * Create a new helper instance.
      */
     public function __construct(
         string $filePath,
-        protected string $delimiter = ','
+        protected string $delimiter = ',',
+        protected string $escape = '\\',
     ) {
-        $path = self::resolveReadablePath($filePath);
+        $path = $this->path = self::resolveReadablePath($filePath);
 
         $detectedSeparator = self::checkSeparator($path);
 
@@ -44,7 +50,7 @@ class CSV extends AbstractSource
                 stream_set_read_buffer($this->reader, 65536);
             }
 
-            $headerRow = fgetcsv($this->reader, $this->maxLineLength, $delimiter, escape: '\\');
+            $headerRow = fgetcsv($this->reader, $this->maxLineLength, $delimiter, escape: $this->escape);
 
             if (
                 in_array($headerRow, [false, null, [null]], true)
@@ -111,7 +117,7 @@ class CSV extends AbstractSource
      */
     protected function getNextRow(): array
     {
-        $parsed = fgetcsv($this->reader, $this->maxLineLength, $this->delimiter, escape: '\\');
+        $parsed = fgetcsv($this->reader, $this->maxLineLength, $this->delimiter, escape: $this->escape);
 
         if (is_array($parsed) && count($parsed) !== $this->totalColumns) {
             foreach ($parsed as $element) {
@@ -126,6 +132,24 @@ class CSV extends AbstractSource
         }
 
         return is_array($parsed) ? $parsed : [];
+    }
+
+    /**
+     * Open a fresh handle on the source file, replacing the current one.
+     */
+    public function reopen(): void
+    {
+        $reader = @fopen($this->path, 'r');
+
+        throw_unless(is_resource($reader), \LogicException::class, trans('data_transfer::app.validation.errors.file-missing'));
+
+        stream_set_read_buffer($reader, 65536);
+
+        if (is_resource($this->reader)) {
+            fclose($this->reader);
+        }
+
+        $this->reader = $reader;
     }
 
     /**

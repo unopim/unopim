@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ignorerer --with-reindex: :count produkt(er) overstiger grænsen på :limit produkter for en indbygget genopbygning.',
-            'deferred'  => 'Elasticsearch blev ikke genindekseret. Med :count produkt(er) tager det længere end selve opgraderingen, og søgning falder tilbage på databasen, indtil det er færdigt. Kør dette, når siden er online igen:',
+            'too-large'       => 'Ignorerer --with-reindex: :count produkt(er) overstiger grænsen på :limit produkter for en indbygget genopbygning.',
+            'deferred'        => 'Elasticsearch blev ikke genindekseret. Med :count produkt(er) tager det længere end selve opgraderingen, og søgning falder tilbage på databasen, indtil det er færdigt. Kør dette, når siden er online igen:',
+            'render-deferred' => 'Skabelonværdier blev ikke genereret til databasesøgning. Med :count produkt(er) med skabeloner tager det længere tid end selve opgraderingen, og søgningen matcher skabelonteksten, indtil det er færdigt. Kør dette, når siden er oppe igen:',
+            'render-failed'   => 'Generering af skabelonværdier til databasesøgning mislykkedes: :error. Søgningen matcher skabelonteksten, indtil du kører:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Vil du slette disse tabeller og geninstallere?',
+            'drop-aborted'        => 'Installationen blev afbrudt. Ingen tabeller blev slettet.',
+            'invalid-modules'     => 'Ugyldige platformmoduler ":modules". Tilladte værdier: :allowed.',
+            'select-modules'      => 'Hvilke platformmoduler vil du aktivere?',
+            'force-required'      => 'Der er ikke angivet noget tabelpræfiks, så alle tabeller, som ingen anden installation gør krav på, ville blive slettet. Kør igen med --force for at slette dem, eller angiv DB_PREFIX.',
+            'outside-references'  => 'Tabeller uden for tabelpræfikset refererer til de tabeller, der skal slettes: :references. Fjern først disse fremmednøgler.',
+            'tables-to-drop'      => 'Disse :count tabeller vil blive slettet: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administrator',
@@ -248,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Centralisér, organisér og genbrug dine produktbilleder og medieaktiver.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-connector',
-                        'description'  => 'Synkronisér produkter, kategorier og lager mellem UnoPim og Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-connector',
-                        'description'  => 'Send dit berigede katalog fra UnoPim til din Bagisto-butik.',
                     ],
                 ],
                 'title-step' => 'Tilføjelser',

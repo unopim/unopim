@@ -4,6 +4,13 @@ on:
   push:
     branches: [master, '3.x']
   pull_request:
+    paths:
+      - 'composer.json'
+      - 'composer.lock'
+      - '**/package.json'
+      - '**/package-lock.json'
+      - '.github/scripts/*audit*.mjs'
+      - '.github/workflows/dependency_audit.yml'
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:
@@ -23,12 +30,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4'
           tools: composer:v2
@@ -53,22 +60,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '22'
 
       - name: Resolve dependency tree
         if: matrix.path != '.'
         working-directory: ${{ matrix.path }}
-        run: npm install --package-lock-only --no-audit --no-fund --no-progress
+        run: npm install --ignore-scripts --package-lock-only --no-audit --no-fund --no-progress
 
-      # tinymce 6.8.x advisories are an accepted, mitigated risk: 7.x is GPL-licensed.
-      - name: Audit production dependencies
+      - name: Audit npm dependencies
         working-directory: ${{ matrix.path }}
         env:
           AUDIT_SCRIPT: ${{ github.workspace }}/.github/scripts/npm-audit.mjs

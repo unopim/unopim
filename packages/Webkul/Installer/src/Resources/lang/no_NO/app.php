@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ignorerer --with-reindex: :count produkt(er) overstiger grensen på :limit produkter for en umiddelbar gjenoppbygging.',
-            'deferred'  => 'Elasticsearch ble ikke reindeksert. Med :count produkt(er) tar dette lengre tid enn selve oppgraderingen, og søk faller tilbake på databasen til det er ferdig. Kjør dette når nettstedet er tilbake på nett:',
+            'too-large'       => 'Ignorerer --with-reindex: :count produkt(er) overstiger grensen på :limit produkter for en umiddelbar gjenoppbygging.',
+            'deferred'        => 'Elasticsearch ble ikke reindeksert. Med :count produkt(er) tar dette lengre tid enn selve oppgraderingen, og søk faller tilbake på databasen til det er ferdig. Kjør dette når nettstedet er tilbake på nett:',
+            'render-deferred' => 'Malverdier ble ikke generert for databasesøk. Med :count produkt(er) med maler tar dette lengre tid enn selve oppgraderingen, og søket treffer malteksten til det er ferdig. Kjør dette når nettstedet er oppe igjen:',
+            'render-failed'   => 'Generering av malverdier for databasesøk mislyktes: :error. Søket treffer malteksten til du kjører:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Slette disse tabellene og installere på nytt?',
+            'drop-aborted'        => 'Installasjonen ble avbrutt. Ingen tabeller ble slettet.',
+            'invalid-modules'     => 'Ugyldige plattformmoduler ":modules". Tillatte verdier: :allowed.',
+            'select-modules'      => 'Hvilke plattformmoduler vil du aktivere?',
+            'force-required'      => 'Det er ikke angitt noe tabellprefiks, så alle tabeller som ingen annen installasjon gjør krav på, ville blitt slettet. Kjør på nytt med --force for å slette dem, eller angi DB_PREFIX.',
+            'outside-references'  => 'Tabeller utenfor tabellprefikset refererer til tabellene som skal slettes: :references. Fjern disse fremmednøklene først.',
+            'tables-to-drop'      => 'Disse :count tabellene blir slettet: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administrator',
@@ -248,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Sentraliser, organiser og gjenbruk produktbildene og mediefilene dine.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'Synkroniser produkter, kategorier og lagerbeholdning mellom UnoPim og Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Send den berikede katalogen din fra UnoPim til Bagisto-butikken din.',
                     ],
                 ],
                 'title-step' => 'Tillegg',

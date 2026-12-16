@@ -12,6 +12,7 @@ use Webkul\Admin\Http\Controllers\Catalog\Options\AjaxOptionsController;
 use Webkul\Admin\Http\Controllers\Catalog\ProductBulkEditController;
 use Webkul\Admin\Http\Controllers\Catalog\ProductController;
 use Webkul\Admin\Http\Controllers\Catalog\ProductGridViewController;
+use Webkul\Admin\Http\Controllers\Catalog\ProductTemplateController;
 use Webkul\Admin\Http\Middleware\EnsureChannelLocaleIsValid;
 
 /**
@@ -41,7 +42,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Attribute Options routes.
          */
-        Route::controller(AttributeOptionController::class)->prefix('attributes/{attribute_id}/options')->group(function () {
+        Route::controller(AttributeOptionController::class)->prefix('attributes/{attribute_id}/options')->whereNumber(['attribute_id', 'id'])->group(function (): void {
             Route::get('', 'index')->name('admin.catalog.attributes.options.index');
 
             Route::post('create', 'store')->name('admin.catalog.attributes.options.store');
@@ -58,7 +59,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Attributes group routes.
          */
-        Route::controller(AttributeGroupController::class)->prefix('attribute-groups')->group(function () {
+        Route::controller(AttributeGroupController::class)->prefix('attribute-groups')->group(function (): void {
             Route::get('', 'index')->name('admin.catalog.attribute.groups.index');
 
             Route::get('create', 'create')->name('admin.catalog.attribute.groups.create');
@@ -77,7 +78,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Attribute families routes.
          */
-        Route::controller(AttributeFamilyController::class)->prefix('attribute-families')->group(function () {
+        Route::controller(AttributeFamilyController::class)->prefix('attribute-families')->whereNumber(['groupId', 'structureId'])->group(function (): void {
             Route::get('', 'index')->name('admin.catalog.families.index');
 
             Route::post('create', 'store')->name('admin.catalog.families.store');
@@ -131,7 +132,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Categories routes.
          */
-        Route::controller(CategoryFieldController::class)->prefix('category-fields')->group(function () {
+        Route::controller(CategoryFieldController::class)->prefix('category-fields')->whereNumber('id')->group(function (): void {
             Route::get('', 'index')->name('admin.catalog.category_fields.index');
 
             Route::get('create', 'create')->name('admin.catalog.category_fields.create');
@@ -179,7 +180,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         /**
          * Sync route.
          */
-        Route::get('/sync', [ProductController::class, 'sync']);
+        Route::get('/sync', [ProductController::class, 'sync'])->name('admin.catalog.products.sync');
 
         /**
          * Products routes.
@@ -228,6 +229,12 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::get('get/locale', 'getLocale')->name('admin.catalog.product.get_locale');
 
             Route::get('get/attributes', 'getAttribute')->name('admin.catalog.product.get_attribute');
+        });
+
+        Route::controller(ProductTemplateController::class)->prefix('products/edit/{id}/templates')->group(function () {
+            Route::get('suggestions', 'suggestions')->name('admin.catalog.products.template_suggestions');
+
+            Route::post('preview', 'preview')->name('admin.catalog.products.template_preview');
         });
 
         Route::controller(ProductGridViewController::class)->prefix('products/grid-views')->group(function () {

@@ -117,3 +117,19 @@ describe('AttributeService - findByCodes', function () {
         expect($result)->toHaveCount(0);
     });
 });
+
+describe('AttributeService - container lifecycle', function (): void {
+    it('finds an attribute created after a miss once a new request or job starts', function (): void {
+        expect(app(AttributeService::class))->toBe($this->attributeService)
+            ->and($this->attributeService->findByCodes(['scoped_late_code']))->toBe([]);
+
+        Attribute::factory()->create(['code' => 'scoped_late_code', 'type' => 'text']);
+
+        app()->forgetScopedInstances();
+
+        $nextLifecycleService = app(AttributeService::class);
+
+        expect($nextLifecycleService)->not->toBe($this->attributeService)
+            ->and($nextLifecycleService->findByCodes(['scoped_late_code']))->toHaveKey('scoped_late_code');
+    });
+});

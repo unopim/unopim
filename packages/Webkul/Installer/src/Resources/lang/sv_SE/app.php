@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ignorerar --with-reindex: :count produkt(er) överstiger gränsen på :limit produkter för en direkt ombyggnad.',
-            'deferred'  => 'Elasticsearch omindexerades inte. Med :count produkt(er) tar det längre tid än själva uppgraderingen, och sökningen faller tillbaka på databasen tills den är klar. Kör detta när webbplatsen är online igen:',
+            'too-large'       => 'Ignorerar --with-reindex: :count produkt(er) överstiger gränsen på :limit produkter för en direkt ombyggnad.',
+            'deferred'        => 'Elasticsearch omindexerades inte. Med :count produkt(er) tar det längre tid än själva uppgraderingen, och sökningen faller tillbaka på databasen tills den är klar. Kör detta när webbplatsen är online igen:',
+            'render-deferred' => 'Mallvärden genererades inte för databassökning. Med :count produkt(er) med mallar tar detta längre tid än själva uppgraderingen, och sökningen matchar malltexten tills det är klart. Kör detta när webbplatsen är uppe igen:',
+            'render-failed'   => 'Det gick inte att generera mallvärden för databassökning: :error. Sökningen matchar malltexten tills du kör:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Ta bort dessa tabeller och installera om?',
+            'drop-aborted'        => 'Installationen avbröts. Inga tabeller togs bort.',
+            'invalid-modules'     => 'Ogiltiga plattformsmoduler ":modules". Tillåtna värden: :allowed.',
+            'select-modules'      => 'Vilka plattformsmoduler vill du aktivera?',
+            'force-required'      => 'Inget tabellprefix är angivet, så alla tabeller som ingen annan installation gör anspråk på skulle tas bort. Kör igen med --force för att ta bort dem, eller ange DB_PREFIX.',
+            'outside-references'  => 'Tabeller utanför tabellprefixet refererar till tabellerna som ska tas bort: :references. Ta först bort dessa främmande nycklar.',
+            'tables-to-drop'      => 'Dessa :count tabeller kommer att tas bort: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administratör',
@@ -248,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Centralisera, organisera och återanvänd dina produktbilder och mediafiler.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-koppling',
-                        'description'  => 'Synkronisera produkter, kategorier och lager mellan UnoPim och Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-koppling',
-                        'description'  => 'Skicka din berikade katalog från UnoPim till din Bagisto-butik.',
                     ],
                 ],
                 'title-step' => 'Tillägg',

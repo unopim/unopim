@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Ohitetaan --with-reindex: :count tuotetta ylittää :limit tuotteen rajan välittömälle uudelleenindeksoinnille.',
-            'deferred'  => 'Elasticsearchia ei indeksoitu uudelleen. :count tuotteella tämä kestää pidempään kuin itse päivitys, ja haku turvautuu siihen asti tietokantaan. Suorita nämä, kun sivusto on jälleen käytettävissä:',
+            'too-large'       => 'Ohitetaan --with-reindex: :count tuotetta ylittää :limit tuotteen rajan välittömälle uudelleenindeksoinnille.',
+            'deferred'        => 'Elasticsearchia ei indeksoitu uudelleen. :count tuotteella tämä kestää pidempään kuin itse päivitys, ja haku turvautuu siihen asti tietokantaan. Suorita nämä, kun sivusto on jälleen käytettävissä:',
+            'render-deferred' => 'Mallien arvoja ei luotu tietokantahakua varten. Kun malleja sisältäviä tuotteita on :count, tämä kestää kauemmin kuin itse päivitys, ja haku vastaa mallin tekstiä, kunnes se valmistuu. Suorita tämä, kun sivusto on taas toiminnassa:',
+            'render-failed'   => 'Mallien arvojen luonti tietokantahakua varten epäonnistui: :error. Haku vastaa mallin tekstiä, kunnes suoritat:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Poistetaanko nämä taulut ja asennetaan uudelleen?',
+            'drop-aborted'        => 'Asennus keskeytettiin. Yhtään taulua ei poistettu.',
+            'invalid-modules'     => 'Virheelliset alustan moduulit ":modules". Sallitut arvot: :allowed.',
+            'select-modules'      => 'Mitkä alustan moduulit haluat ottaa käyttöön?',
+            'force-required'      => 'Taulun etuliitettä ei ole asetettu, joten kaikki taulut, joita mikään muu asennus ei omista, poistettaisiin. Suorita komento uudelleen valitsimella --force poistaaksesi ne tai aseta DB_PREFIX.',
+            'outside-references'  => 'Taulun etuliitteen ulkopuoliset taulut viittaavat poistettaviin tauluihin: :references. Poista nämä vierasavaimet ensin.',
+            'tables-to-drop'      => 'Nämä :count taulua poistetaan: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Ylläpitäjä',
@@ -249,14 +261,6 @@ return [
                     'dam' => [
                         'label'        => 'Digitaalisten resurssien hallinta (DAM)',
                         'description'  => 'Keskitä, järjestä ja käytä uudelleen tuotekuvasi ja mediaresurssisi.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-liitin',
-                        'description'  => 'Synkronoi tuotteet, kategoriat ja varasto UnoPimin ja Shopifyn välillä.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-liitin',
-                        'description'  => 'Lähetä rikastettu luettelosi UnoPimista Bagisto-verkkokauppaasi.',
                     ],
                 ],
                 'title-step' => 'Lisäosat',

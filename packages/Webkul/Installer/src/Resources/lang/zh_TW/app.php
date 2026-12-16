@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => '已忽略 --with-reindex：:count 項商品超過即時重建的 :limit 項商品上限。',
-            'deferred'  => '未重建 Elasticsearch 索引。在 :count 項商品的規模下，此作業耗時長於升級本身，完成前搜尋會改用資料庫。網站恢復後請執行：',
+            'too-large'       => '已忽略 --with-reindex：:count 項商品超過即時重建的 :limit 項商品上限。',
+            'deferred'        => '未重建 Elasticsearch 索引。在 :count 項商品的規模下，此作業耗時長於升級本身，完成前搜尋會改用資料庫。網站恢復後請執行：',
+            'render-deferred' => '未為資料庫搜尋產生範本值。在 :count 項含範本的商品的規模下，此作業耗時長於升級本身，完成前搜尋會比對範本文字。網站恢復後請執行：',
+            'render-failed'   => '為資料庫搜尋產生範本值失敗：:error。在您執行以下指令之前，搜尋會比對範本文字：',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => '要刪除這些資料表並重新安裝嗎?',
+            'drop-aborted'        => '安裝已中止。未刪除任何資料表。',
+            'invalid-modules'     => '無效的平台模組「:modules」。允許的值：:allowed。',
+            'select-modules'      => '您要啟用哪些平台模組？',
+            'force-required'      => '未設定資料表前綴,因此所有未被其他安裝佔用的資料表都將被刪除。請使用 --force 重新執行以刪除它們,或設定 DB_PREFIX。',
+            'outside-references'  => '資料表前綴之外的資料表參照了要刪除的資料表：:references。請先移除這些外鍵。',
+            'tables-to-drop'      => '將刪除以下 :count 個資料表：:tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => '管理員',
@@ -248,14 +260,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => '集中管理、整理並重複使用您的產品圖片與媒體資源。',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => '在 UnoPim 與 Shopify 之間同步產品、類別與庫存。',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => '將豐富後的目錄從 UnoPim 推送至您的 Bagisto 商店。',
                     ],
                 ],
                 'title-step' => '附加元件',

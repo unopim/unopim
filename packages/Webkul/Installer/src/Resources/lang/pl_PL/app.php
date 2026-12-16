@@ -213,12 +213,24 @@ return [
 
         'reindex'               => [
 
-            'too-large' => 'Pomijam --with-reindex: :count produktów przekracza limit :limit produktów dla natychmiastowej przebudowy.',
-            'deferred'  => 'Elasticsearch nie został przeindeksowany. Przy :count produktach trwa to dłużej niż sama aktualizacja, a wyszukiwanie do tego czasu korzysta z bazy danych. Uruchom to, gdy witryna wróci do działania:',
+            'too-large'       => 'Pomijam --with-reindex: :count produktów przekracza limit :limit produktów dla natychmiastowej przebudowy.',
+            'deferred'        => 'Elasticsearch nie został przeindeksowany. Przy :count produktach trwa to dłużej niż sama aktualizacja, a wyszukiwanie do tego czasu korzysta z bazy danych. Uruchom to, gdy witryna wróci do działania:',
+            'render-deferred' => 'Wartości szablonów nie zostały wygenerowane dla wyszukiwania w bazie danych. Przy :count produkcie(-ach) z szablonami trwa to dłużej niż sama aktualizacja, a do jego zakończenia wyszukiwanie dopasowuje tekst szablonu. Uruchom to, gdy witryna znów będzie dostępna:',
+            'render-failed'   => 'Generowanie wartości szablonów dla wyszukiwania w bazie danych nie powiodło się: :error. Wyszukiwanie dopasowuje tekst szablonu, dopóki nie uruchomisz:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Usunąć te tabele i zainstalować ponownie?',
+            'drop-aborted'        => 'Instalacja została przerwana. Żadne tabele nie zostały usunięte.',
+            'invalid-modules'     => 'Nieprawidłowe moduły platformy ":modules". Dozwolone wartości: :allowed.',
+            'select-modules'      => 'Które moduły platformy chcesz włączyć?',
+            'force-required'      => 'Nie ustawiono prefiksu tabel, więc zostałyby usunięte wszystkie tabele, do których nie rości sobie praw żadna inna instalacja. Uruchom ponownie z opcją --force, aby je usunąć, lub ustaw DB_PREFIX.',
+            'outside-references'  => 'Tabele spoza prefiksu tabel odwołują się do tabel przeznaczonych do usunięcia: :references. Najpierw usuń te klucze obce.',
+            'tables-to-drop'      => 'Te tabele (:count) zostaną usunięte: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administrator',
@@ -249,14 +261,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centralizuj, organizuj i ponownie wykorzystuj obrazy produktów oraz zasoby multimedialne.',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify Connector',
-                        'description' => 'Synchronizuj produkty, kategorie i stany magazynowe między UnoPim a Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto Connector',
-                        'description' => 'Przesyłaj wzbogacony katalog z UnoPim do swojego sklepu Bagisto.',
                     ],
                 ],
                 'title-step' => 'Dodatki',

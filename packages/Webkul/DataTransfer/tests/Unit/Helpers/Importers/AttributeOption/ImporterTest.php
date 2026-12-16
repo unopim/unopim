@@ -3,8 +3,11 @@
 namespace Tests\Webkul\DataTransfer\Unit\Helpers\Importers\AttributeOption;
 
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\PresenceVerifierInterface;
 use stdClass;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
@@ -34,6 +37,7 @@ function makeImporter(array $overrides = []): array
 
     $storage->shouldReceive('init')->byDefault();
     $storage->shouldReceive('load')->byDefault();
+    $storage->shouldReceive('isAmbiguous')->andReturn(false)->byDefault();
 
     $attrStorage->shouldReceive('init')->byDefault();
     $attrStorage->shouldReceive('load')->byDefault();
@@ -129,7 +133,13 @@ describe('validateRow', function () {
         $importer->setImport(makeImport(Import::ACTION_APPEND));
 
         $attrStorage->shouldReceive('has')->with('color')->andReturn(true);
-        $storage->shouldReceive('has')->with('opt1')->andReturn(false);
+        $attrStorage->shouldReceive('get')->with('color')->andReturn(5);
+        $storage->shouldReceive('has')->with('opt1', 5)->andReturn(false);
+
+        $presenceVerifier = \Mockery::mock(PresenceVerifierInterface::class);
+        $presenceVerifier->shouldReceive('getCount')->once()
+            ->with('attribute_options', 'code', 'opt1', null, 'id', ['attribute_id' => '5'])->andReturn(0);
+        Validator::setPresenceVerifier($presenceVerifier);
 
         expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en'], 1))->toBeTrue();
     });
@@ -140,9 +150,61 @@ describe('validateRow', function () {
         $importer->setImport(makeImport(Import::ACTION_APPEND));
 
         $attrStorage->shouldReceive('has')->with('color')->andReturn(true);
-        $storage->shouldReceive('has')->with('opt1')->andReturn(true);
+        $attrStorage->shouldReceive('get')->with('color')->andReturn(5);
+        $storage->shouldReceive('has')->with('opt1', 5)->andReturn(true);
 
         expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en'], 1))->toBeTrue();
+    });
+});
+
+describe('validateRow swatch_value', function () {
+
+    /**
+     * Build an importer whose row targets an attribute with the given swatch type.
+     */
+    function swatchRowImporter(string $swatchType): array
+    {
+        $made = makeImporter();
+
+        $made['importer']->setImport(makeImport(Import::ACTION_APPEND));
+
+        $made['attrStorage']->shouldReceive('has')->with('color')->andReturn(true);
+        $made['attrStorage']->shouldReceive('get')->with('color')->andReturn(5);
+        $made['storage']->shouldReceive('has')->with('opt1', 5)->andReturn(true);
+
+        mock(AttributeRepository::class)->shouldReceive('find')->with(5)->once()->andReturn((object) ['swatch_type' => $swatchType]);
+
+        return $made;
+    }
+
+    it('skips a row whose image swatch points outside the swatch directory', function (string $swatchValue): void {
+        ['importer' => $importer, 'errorHelper' => $errorHelper] = swatchRowImporter('image');
+
+        $errorHelper->shouldReceive('addError')->once()->withArgs(fn (string $code, ?int $row, ?string $column): bool => $row === 1 && $column === 'swatch_value');
+        $errorHelper->shouldReceive('addRowToSkip')->with(1)->once();
+        $errorHelper->shouldReceive('isRowInvalid')->with(1)->andReturn(true);
+
+        expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en', 'swatch_value' => $swatchValue], 1))->toBeFalse();
+    })->with([
+        'another directory' => 'private/secrets.txt',
+        'traversal'         => 'attribute_option/../.env',
+        'bare filename'     => 'logo.png',
+    ]);
+
+    it('keeps a row whose image swatch sits inside the swatch directory', function (): void {
+        ['importer' => $importer, 'errorHelper' => $errorHelper] = swatchRowImporter('image');
+
+        $errorHelper->shouldReceive('addError')->never();
+
+        expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en', 'swatch_value' => 'attribute_option/5/a.png'], 1))->toBeTrue();
+    });
+
+    it('loads the swatch type once for several rows of the same attribute', function (): void {
+        ['importer' => $importer] = swatchRowImporter('color');
+
+        foreach ([1, 2, 3] as $row) {
+            expect($importer->validateRow(['code' => 'opt1', 'attribute_code' => 'color', 'locale' => 'en', 'swatch_value' => '#ff0000'], $row))->toBeTrue();
+        }
     });
 });
 
@@ -151,7 +213,7 @@ describe('prepareAttributeOptions', function () {
     it('adds new option to insert', function () {
         ['importer' => $importer, 'storage' => $storage, 'attrStorage' => $attrStorage] = makeImporter();
 
-        $storage->shouldReceive('has')->with('opt')->andReturn(false);
+        $storage->shouldReceive('has')->with('opt', 5)->andReturn(false);
         $attrStorage->shouldReceive('get')->with('color')->andReturn(5);
 
         $data = [];
@@ -162,14 +224,14 @@ describe('prepareAttributeOptions', function () {
         );
 
         expect($data)->toHaveKey('insert')
-            ->and($data['insert'])->toHaveKey('opt')
-            ->and($data['insert']['opt']['attribute_id'])->toEqual(5);
+            ->and($data['insert'])->toHaveKey('5:opt')
+            ->and($data['insert']['5:opt']['attribute_id'])->toEqual(5);
     });
 
     it('adds existing option to update', function () {
         ['importer' => $importer, 'storage' => $storage, 'attrStorage' => $attrStorage] = makeImporter();
 
-        $storage->shouldReceive('has')->with('opt')->andReturn(true);
+        $storage->shouldReceive('has')->with('opt', 5)->andReturn(true);
         $attrStorage->shouldReceive('get')->with('color')->andReturn(5);
 
         $data = [];
@@ -185,7 +247,7 @@ describe('prepareAttributeOptions', function () {
     it('merges locales', function () {
         ['importer' => $importer, 'storage' => $storage, 'attrStorage' => $attrStorage] = makeImporter();
 
-        $storage->shouldReceive('has')->with('opt')->andReturn(false);
+        $storage->shouldReceive('has')->with('opt', 5)->andReturn(false);
         $attrStorage->shouldReceive('get')->with('color')->andReturn(5);
 
         $data = [];
@@ -193,7 +255,7 @@ describe('prepareAttributeOptions', function () {
         $importer->prepareAttributeOptions(['code' => 'opt', 'attribute_code' => 'color', 'locale' => 'en', 'label' => 'Option'], $data);
         $importer->prepareAttributeOptions(['code' => 'opt', 'attribute_code' => 'color', 'locale' => 'fr', 'label' => 'Option Fr'], $data);
 
-        expect($data['insert']['opt'])->toHaveKeys(['en', 'fr']);
+        expect($data['insert']['5:opt'])->toHaveKeys(['en', 'fr']);
     });
 });
 
@@ -206,10 +268,10 @@ describe('saveAttributeOptions', function () {
         $model->id = 5;
 
         $repo->shouldReceive('create')->once()->andReturn($model);
-        $storage->shouldReceive('set')->with('opt', 5);
+        $storage->shouldReceive('set')->with('opt', 5, 5);
 
         $importer->saveAttributeOptions([
-            'insert' => ['opt' => ['code' => 'opt']],
+            'insert' => ['5:opt' => ['code' => 'opt', 'attribute_id' => 5]],
         ]);
 
         expect($importer->getCreatedItemsCount())->toBe(1);
@@ -218,12 +280,12 @@ describe('saveAttributeOptions', function () {
     it('updates existing options', function () {
         ['importer' => $importer, 'optionRepo' => $repo, 'storage' => $storage] = makeImporter();
 
-        $storage->shouldReceive('get')->with('opt')->andReturn(10);
+        $storage->shouldReceive('get')->with('opt', 5)->andReturn(10);
 
         $repo->shouldReceive('update')->once();
 
         $importer->saveAttributeOptions([
-            'update' => ['opt' => ['code' => 'opt']],
+            'update' => ['5:opt' => ['code' => 'opt', 'attribute_id' => 5]],
         ]);
 
         expect($importer->getUpdatedItemsCount())->toBe(1);
@@ -242,14 +304,14 @@ describe('importBatch', function () {
         ]);
 
         $storage->shouldReceive('load')->with(['opt']);
-        $storage->shouldReceive('has')->with('opt')->andReturn(false);
+        $storage->shouldReceive('has')->with('opt', 5)->andReturn(false);
         $attrStorage->shouldReceive('get')->with('color')->andReturn(5);
 
         $model = new stdClass;
         $model->id = 2;
 
         $repo->shouldReceive('create')->andReturn($model);
-        $storage->shouldReceive('set')->with('opt', 2);
+        $storage->shouldReceive('set')->with('opt', 2, 5);
 
         $batchRepo->shouldReceive('update')->andReturn($batch);
 
@@ -267,7 +329,6 @@ describe('importBatch', function () {
         ]);
 
         $storage->shouldReceive('load')->with(['opt']);
-        $storage->shouldReceive('has')->with('opt')->andReturn(true);
         $storage->shouldReceive('get')->with('opt')->andReturn(9);
 
         $repo->shouldReceive('deleteWhere')->once()->with([['id', 'IN', [9]]]);
@@ -283,7 +344,7 @@ describe('isAttributeOptionExist', function () {
     it('returns true if exists', function () {
         ['importer' => $importer, 'storage' => $storage] = makeImporter();
 
-        $storage->shouldReceive('has')->with('opt')->andReturn(true);
+        $storage->shouldReceive('has')->with('opt', null)->andReturn(true);
 
         expect($importer->isAttributeOptionExist('opt'))->toBeTrue();
     });
@@ -291,7 +352,7 @@ describe('isAttributeOptionExist', function () {
     it('returns false if not exists', function () {
         ['importer' => $importer, 'storage' => $storage] = makeImporter();
 
-        $storage->shouldReceive('has')->with('opt')->andReturn(false);
+        $storage->shouldReceive('has')->with('opt', null)->andReturn(false);
 
         expect($importer->isAttributeOptionExist('opt'))->toBeFalse();
     });
