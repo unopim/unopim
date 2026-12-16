@@ -17,11 +17,17 @@ async function uploadSmartImport(page, file) {
 }
 
 async function waitForSmartImportText(page, text, timeout = 90000) {
-  await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout });
+  await expect(page.getByRole('main').getByText(text, { exact: false }).first()).toBeVisible({ timeout });
+}
+
+async function waitForSmartImportCompletion(page) {
+  const header = page.getByRole('main').getByRole('heading', { level: 1 });
+  await expect(header.getByText('Completed', { exact: true })).toBeVisible({ timeout: 180000 });
 }
 
 module.exports = {
   SMART_IMPORT_LIST,
   uploadSmartImport,
   waitForSmartImportText,
+  waitForSmartImportCompletion,
 };

@@ -251,6 +251,16 @@ it('takes only a currency a channel has', function (): void {
     ])->assertJsonValidationErrors(['currency']);
 });
 
+it('renders the requested mapping target for focus after navigation', function (): void {
+    $admin = $this->loginWithPermissions(permissions: [...SMART_IMPORT_VIEW, 'data_transfer.smart_imports.create']);
+    $run = smartImportRun($admin);
+
+    $this->get(route('admin.smart_imports.show', ['id' => $run->id, 'columns' => 1, 'focus' => 'sku']))
+        ->assertOk()
+        ->assertSee('v-smart-import-focus', false)
+        ->assertSee('data-focus="sku"', false);
+});
+
 it('sends a missing variant axis to the file when no column can tell variants apart', function (): void {
     $admin = $this->loginWithPermissions('all', []);
     $axis = app(DefinitionBuilder::class)->axes('default')[0] ?? null;

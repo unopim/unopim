@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('../../utils/fixtures');
 const { generateUid } = require('../../utils/helpers');
-const { SMART_IMPORT_LIST, waitForSmartImportText } = require('../../utils/smart-import-helpers');
+const { SMART_IMPORT_LIST, uploadSmartImport, waitForSmartImportText, waitForSmartImportCompletion } = require('../../utils/smart-import-helpers');
 const { createEditableSimpleProduct, deleteProductBySku } = require('../../utils/product-helpers');
 
 const FIXTURE = path.resolve(__dirname, '../../../../packages/Webkul/SmartImport/tests/Fixtures/benchmark/woocommerce_products.csv');
@@ -58,7 +58,6 @@ test.describe('Smart Import review', () => {
 
 test('publishes two reviewed updates, reports both in Job Tracker and preserves their URL keys', async ({ adminPage }) => {
   test.setTimeout(240000);
-  const { uploadSmartImport } = require('../../utils/smart-import-helpers');
   const uid = generateUid();
   const products = [];
 
@@ -77,7 +76,7 @@ test('publishes two reviewed updates, reports both in Job Tracker and preserves 
     await waitForSmartImportText(adminPage, 'Changes to existing products');
     await adminPage.getByRole('button', { name: 'Import 2 products' }).click();
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
-    await waitForSmartImportText(adminPage, 'Completed', 180000);
+    await waitForSmartImportCompletion(adminPage);
 
     await adminPage.getByRole('link', { name: 'Open Job Tracker', exact: true }).click();
     await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/job-tracker\/track\/\d+/);

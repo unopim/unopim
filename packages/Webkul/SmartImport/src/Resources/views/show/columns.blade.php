@@ -23,7 +23,7 @@
         :value="$run->definition['source']['sheet'] ?? ''"
     />
 
-    <div class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
+    <div v-smart-import-focus class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
         <div class="flex flex-col gap-2 flex-1 min-w-0 max-xl:flex-auto">
             <div class="p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
                 <p class="mb-4 text-base text-gray-800 dark:text-white font-semibold">
@@ -342,6 +342,30 @@
     </script>
 
     <script type="module">
+        app.directive('smart-import-focus', {
+            mounted(element) {
+                const focus = new URLSearchParams(window.location.search).get('focus');
+
+                if (! focus) {
+                    return;
+                }
+
+                requestAnimationFrame(() => {
+                    const target = element.querySelector(`[data-focus="${CSS.escape(focus)}"]`);
+
+                    if (! target?.isConnected) {
+                        return;
+                    }
+
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.classList.add('rounded', 'ring-2', 'ring-primary-500');
+                    target.querySelector('input:not([type=hidden]):enabled')?.focus({ preventScroll: true });
+
+                    setTimeout(() => target.classList.remove('ring-2', 'ring-primary-500'), 3000);
+                });
+            },
+        });
+
         app.component('v-smart-import-new-bar', {
             template: '#v-smart-import-new-bar-template',
 
@@ -445,23 +469,3 @@
         });
     </script>
 @endPushOnce
-
-@if (request()->filled('focus'))
-    @pushOnce('scripts')
-        <script type="module">
-            window.addEventListener('load', () => setTimeout(() => {
-                const target = document.querySelector(`[data-focus="${CSS.escape(@json((string) request()->query('focus')))}"]`);
-
-                if (! target) {
-                    return;
-                }
-
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                target.classList.add('rounded', 'ring-2', 'ring-primary-500');
-                target.querySelector('input:not([type=hidden]), .multiselect')?.focus({ preventScroll: true });
-
-                setTimeout(() => target.classList.remove('ring-2', 'ring-primary-500'), 3000);
-            }));
-        </script>
-    @endPushOnce
-@endif

@@ -1,6 +1,6 @@
 const { test, expect } = require('../../utils/fixtures');
 const { generateUid } = require('../../utils/helpers');
-const { SMART_IMPORT_LIST, uploadSmartImport, waitForSmartImportText } = require('../../utils/smart-import-helpers');
+const { SMART_IMPORT_LIST, uploadSmartImport, waitForSmartImportText, waitForSmartImportCompletion } = require('../../utils/smart-import-helpers');
 
 /**
  * A product file with the columns the demo catalog requires and a price for each of its currencies.
@@ -32,7 +32,7 @@ test.describe('Smart Import', () => {
     await adminPage.getByRole('button', { name: 'Import 2 products' }).click();
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
 
-    await waitForSmartImportText(adminPage, 'Completed', 180000);
+    await waitForSmartImportCompletion(adminPage);
     expect(await adminPage.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
 
     await adminPage.goto('/admin/catalog/products');
@@ -80,6 +80,22 @@ test.describe('Smart Import', () => {
 
     await expect(adminPage.getByText(`New attribute: Batch ${uid}`, { exact: false })).toBeVisible();
     await expect(adminPage.getByText('New attributes on save: 2')).toBeVisible();
+  });
+
+  test('focuses the affected column when following a mapping problem', async ({ adminPage }) => {
+    const uid = generateUid();
+    const csv = `sku,name,children,Batch ${uid}\nSI-${uid},Shirt,missing-${uid},test\n`;
+    const timeOrigin = await uploadSmartImport(adminPage, {
+      name: `children-${uid}.csv`, mimeType: 'text/csv', buffer: Buffer.from(csv),
+    });
+    await waitForSmartImportText(adminPage, 'Match your columns');
+    await adminPage.getByRole('button', { name: 'Check products', exact: true }).click();
+    await adminPage.getByRole('link', { name: 'Change the column mapping' }).click({ timeout: 45000 });
+
+    const row = adminPage.locator('#smart-import-form [data-focus="children"]');
+    await expect(row.locator('input.multiselect__input')).toBeFocused();
+    await expect(row).toBeInViewport();
+    expect(await adminPage.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
   });
 
   test('creates the missing categories a file names from the problems tab, then gets its rows ready', async ({ adminPage }) => {
