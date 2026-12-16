@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajutor pentru șabloane',
-                    'title'    => 'Șabloane dinamice',
-                    'info'     => 'Tastați @ pentru a insera un alt atribut al acestui produs. Variabilele sunt înlocuite cu valorile produsului la export.',
-                    'example'  => 'Exemplu',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Preț într-o singură monedă',
-
-                    'preview'  => [
-                        'button'       => 'Previzualizează șablonul',
-                        'title'        => 'Previzualizare șablon',
-                        'refresh'      => 'Reîmprospătează',
-                        'empty'        => 'Șablonul generează o valoare goală.',
-                        'failed'       => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
-                        'saved-values' => 'Folosește valorile nesalvate ale secțiunilor încărcate pe această pagină. Celelalte valori provin din ultima salvare.',
+                    'preview' => [
+                        'show-template' => 'Afișează șablonul',
+                        'show-rendered' => 'Afișează valoarea generată',
+                        'empty'         => 'Șablonul generează o valoare goală.',
+                        'failed'        => 'Previzualizarea nu a putut fi încărcată. Încercați din nou.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Modifică',
                     'overwrite-warning'           => 'Conținutul existent în limbile țintă selectate va fi înlocuit.',
                     'incomplete-source'           => 'Selectați un canal sursă, o limbă și cel puțin un atribut pentru a continua.',
+                    'model-required'              => 'Selectați un model AI înainte de a traduce sau setați un model de traducere implicit în configurația Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informații Produs',
@@ -600,21 +592,22 @@ return [
                 'shortcuts-redo'               => 'Refă',
                 'shortcuts-help'               => 'Afișează/ascunde comenzile rapide',
             ],
-            'create-success'                  => 'Produs creat cu succes',
-            'delete-failed'                   => 'Ștergerea produsului a eșuat',
-            'delete-success'                  => 'Produsul a fost șters cu succes',
-            'product-copied'                  => 'Produsul a fost duplicat cu succes',
-            'saved-inventory-message'         => 'Produsul a fost salvat cu succes',
-            'update-success'                  => 'Produsul a fost actualizat cu succes',
-            'unique-validation'               => 'Această valoare este deja utilizată.',
-            'invalid-type'                    => 'Tipul produsului ":type" nu a fost găsit',
-            'product-not-found'               => 'Produsul cu SKU ":sku" nu a fost găsit',
-            'parent-not-found'                => 'Părintele cu SKU ":sku" nu a fost găsit',
-            'upload-success'                  => 'Fișierul produsului a fost încărcat cu succes.',
-            'update-failure'                  => 'Produsul nu a putut fi actualizat.',
-            'immutable-fields'                => 'Următoarele câmpuri nu pot fi modificate: :fields.',
-            'variant-structure-not-found'     => 'Structura de variante cu codul ":code" nu a fost găsită în familia ":family"',
-            'variant-structure-axis-mismatch' => 'Superatributele furnizate nu corespund axelor structurii de variante ":code". Așteptat: :axes',
+            'create-success'                         => 'Produs creat cu succes',
+            'delete-failed'                          => 'Ștergerea produsului a eșuat',
+            'delete-success'                         => 'Produsul a fost șters cu succes',
+            'product-copied'                         => 'Produsul a fost duplicat cu succes',
+            'saved-inventory-message'                => 'Produsul a fost salvat cu succes',
+            'update-success'                         => 'Produsul a fost actualizat cu succes',
+            'unique-validation'                      => 'Această valoare este deja utilizată.',
+            'invalid-type'                           => 'Tipul produsului ":type" nu a fost găsit',
+            'product-not-found'                      => 'Produsul cu SKU ":sku" nu a fost găsit',
+            'parent-not-found'                       => 'Părintele cu SKU ":sku" nu a fost găsit',
+            'upload-success'                         => 'Fișierul produsului a fost încărcat cu succes.',
+            'update-failure'                         => 'Produsul nu a putut fi actualizat.',
+            'no-longer-exists'                       => 'Produsul pe care încercați să îl actualizați nu mai există. Este posibil să fi fost șters.',
+            'immutable-fields'                       => 'Următoarele câmpuri nu pot fi modificate: :fields.',
+            'variant-structure-not-found'            => 'Structura de variante cu codul ":code" nu a fost găsită în familia ":family"',
+            'variant-structure-axis-mismatch'        => 'Superatributele furnizate nu corespund axelor structurii de variante ":code". Așteptat: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -701,7 +694,8 @@ return [
                 'usable-in-grid'         => 'Utilizabil în grilă',
                 'is-filterable'          => 'Este filtrabil',
                 'ai-translate'           => 'Traducere IA',
-                'enable-templates'       => 'Activează șabloanele',
+                'dynamic-references'     => 'Permite referințe dinamice la atribute',
+                'references-hint'        => 'Vă permite să inserați referințe dinamice la alte atribute ale produsului folosind @ în șablon. Valorile referite se actualizează automat când se schimbă valorile atributului sursă.',
                 'templates-unsupported'  => 'Șabloanele pot fi activate doar pentru atributele de tip text și câmp text care nu au validare a intrării și nu sunt unice.',
                 'invalid-swatch-type'    => 'Atributul :attribute nu este permis pentru tipul de atribut :type cu tipul de eșantion :swatch_type.',
                 'single-object-only'     => 'Fiecare cerere de creare trebuie să trimită un singur obiect de atribut.',
@@ -791,6 +785,7 @@ return [
             'user-define-error' => 'Nu se poate șterge atributul de sistem',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
             'not-found'         => 'Atributul cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Atributul nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opțiunea de atribut a fost ștearsă cu succes',
@@ -838,6 +833,7 @@ return [
             'user-define-error'     => 'Nu poți șterge grupurile de atribute ale sistemului',
             'attribute-group-error' => 'Grupul este folosit în familii.',
             'not-found'             => 'Grupul de atribute cu codul ":code" nu a fost găsit',
+            'record-not-found'      => 'Grupul de atribute nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
         ],
         'categories' => [
             'index' => [
@@ -966,10 +962,13 @@ return [
                     'disabled'            => 'Dezactivat',
                     'update-status'       => 'Actualizează statutul',
                     'mass-update-success' => 'Actualizat cu succes',
+                    'mass-update-failed'  => 'Câmpurile de categorie selectate nu au putut fi actualizate.',
                     'status'              => 'Statut',
                     'position'            => 'Poziție',
                     'delete-failed'       => 'Acest câmp de categorie nu poate fi șters.',
                     'mass-delete-failed'  => 'Câmpurile de categorie selectate nu pot fi șterse.',
+                    'mass-delete-partial' => 'Câmpurile de categorie selectate au fost șterse. Omise: :count (protejate sau deja șterse).',
+                    'mass-update-partial' => 'Câmpurile de categorie selectate au fost actualizate. Omise: :count (deja șterse).',
                 ],
             ],
             'create' => [
@@ -1103,6 +1102,7 @@ return [
             'update-success'    => 'Câmp de categorie actualizat cu succes',
             'user-define-error' => 'Nu se poate șterge câmpul de categorie sistem',
             'not-found'         => 'Câmp de categorie cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Câmpul de categorie nu a fost găsit. Este posibil să fi fost șters, reîncărcați pagina.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
         ],
         'association_types' => [
@@ -1356,6 +1356,8 @@ return [
             'update-success'                  => 'Familia a fost actualizată cu succes.',
             'user-define-error'               => 'Nu poți șterge o familie de atribute de sistem.',
             'not-found'                       => 'Familia de atribute cu codul ":code" nu a fost găsită.',
+            'record-not-found'                => 'Familia de atribute nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
+            'variant-structure-not-found'     => 'Structura de variante nu a fost găsită. Este posibil să fi fost ștearsă, reîncărcați pagina.',
             'can-not-update-variant-options'  => 'Nu se pot actualiza opțiunile de configurare deoarece această familie are deja variante de produse.',
             'variant-axis-attribute-required' => 'Atributul ":attributes" nu poate fi eliminat deoarece este folosit ca axă de variantă în această familie.',
         ],
@@ -2606,6 +2608,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Implicit',
+        ],
+
         'accordion' => [
             'expand'   => 'Extinde',
             'collapse' => 'Restrânge',
@@ -2746,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'Trebuie să selectați o acțiune în masă.',
                 'link-copied'                      => 'Linkul a fost copiat în clipboard.',
                 'copy-failed'                      => 'Copierea a eșuat. Vă rugăm să copiați linkul manual.',
+                'action-failed'                    => 'Acțiunea nu a putut fi finalizată. Încercați din nou.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',
@@ -3268,7 +3275,7 @@ return [
         'disable'           => 'Dezactivat',
         'no-match-found'    => 'Nu s-a găsit nicio potrivire!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Fișierul încărcat depășește dimensiunea maximă permisă de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

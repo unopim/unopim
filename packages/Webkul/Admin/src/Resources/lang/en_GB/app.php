@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Template help',
-                    'title'    => 'Dynamic templates',
-                    'info'     => 'Type @ to insert another attribute of this product. Variables are replaced with the product values on export.',
-                    'example'  => 'Example',
-                    'filters'  => 'Filters',
-                    'currency' => 'Price in one currency',
-
-                    'preview'  => [
-                        'button'       => 'Preview template',
-                        'title'        => 'Template preview',
-                        'refresh'      => 'Refresh',
-                        'empty'        => 'The template renders an empty value.',
-                        'failed'       => 'The preview could not be loaded. Please try again.',
-                        'saved-values' => 'Uses the unsaved values of the sections loaded on this page. Other values come from the last save.',
+                    'preview' => [
+                        'show-template' => 'Show template',
+                        'show-rendered' => 'Show rendered value',
+                        'empty'         => 'The template renders an empty value.',
+                        'failed'        => 'The preview could not be loaded. Please try again.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Change',
                     'overwrite-warning'           => 'Existing content in the selected target locales will be replaced.',
                     'incomplete-source'           => 'Select a source channel, a locale and at least one attribute to continue.',
+                    'model-required'              => 'Select an AI model before translating, or set a default translation model in the Magic AI configuration.',
                 ],
                 'product-info' => [
                     'title'        => 'Product Info',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'Redo',
                 'shortcuts-help'               => 'Toggle keyboard shortcuts',
             ],
-            'create-success'                  => 'Product created successfully',
-            'delete-failed'                   => 'Product deletion failed',
-            'delete-success'                  => 'Product deleted successfully',
-            'product-copied'                  => 'Product duplicated successfully',
-            'saved-inventory-message'         => 'Product saved successfully',
-            'update-success'                  => 'Product updated successfully',
-            'unique-validation'               => 'This value is already taken.',
-            'invalid-type'                    => 'Product type with value ":type" could not be found',
-            'product-not-found'               => 'Product with SKU ":sku" could not be found',
-            'parent-not-found'                => 'Parent with SKU ":sku" could not be found',
-            'upload-success'                  => 'Product file uploaded successfully.',
-            'update-failure'                  => 'Product could not be updated.',
-            'immutable-fields'                => 'The following fields cannot be modified: :fields.',
-            'variant-structure-not-found'     => 'Variant structure with code ":code" could not be found in family ":family"',
-            'variant-structure-axis-mismatch' => 'The given super attributes do not match the axes of variant structure ":code". Expected: :axes',
+            'create-success'                         => 'Product created successfully',
+            'delete-failed'                          => 'Product deletion failed',
+            'delete-success'                         => 'Product deleted successfully',
+            'product-copied'                         => 'Product duplicated successfully',
+            'saved-inventory-message'                => 'Product saved successfully',
+            'update-success'                         => 'Product updated successfully',
+            'unique-validation'                      => 'This value is already taken.',
+            'invalid-type'                           => 'Product type with value ":type" could not be found',
+            'product-not-found'                      => 'Product with SKU ":sku" could not be found',
+            'parent-not-found'                       => 'Parent with SKU ":sku" could not be found',
+            'upload-success'                         => 'Product file uploaded successfully.',
+            'update-failure'                         => 'Product could not be updated.',
+            'no-longer-exists'                       => 'The product you are trying to update no longer exists. It may have been deleted.',
+            'immutable-fields'                       => 'The following fields cannot be modified: :fields.',
+            'variant-structure-not-found'            => 'Variant structure with code ":code" could not be found in family ":family"',
+            'variant-structure-axis-mismatch'        => 'The given super attributes do not match the axes of variant structure ":code". Expected: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Usable in grid',
                 'is-filterable'          => 'Is filterable',
                 'ai-translate'           => 'AI Translate',
-                'enable-templates'       => 'Enable Templates',
+                'dynamic-references'     => 'Allow Dynamic Attribute References',
+                'references-hint'        => 'Allows you to insert dynamic references to other product attributes using @ in the template. Referenced values are automatically updated when the source attribute values change.',
                 'templates-unsupported'  => 'Templates can only be enabled on text and textarea attributes that have no input validation and are not unique.',
                 'invalid-swatch-type'    => 'The :attribute is not allowed for attribute type :type with swatch type :swatch_type.',
                 'single-object-only'     => 'Each create request must send a single attribute object.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Cannot delete system Attribute',
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
             'not-found'         => 'Attribute with code ":code" could not be found',
+            'record-not-found'  => 'Attribute not found. It may have been deleted, please reload the page.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribute Option Deleted Successfully',
@@ -837,6 +832,7 @@ return [
             'user-define-error'     => 'Cannot Delete System Attribute Group',
             'attribute-group-error' => 'Group is in use in families.',
             'not-found'             => 'Attribute Group with Code ":code" Not Found',
+            'record-not-found'      => 'Attribute group not found. It may have been deleted, please reload the page.',
         ],
         'categories' => [
             'index' => [
@@ -965,10 +961,13 @@ return [
                     'disabled'            => 'Disabled',
                     'update-status'       => 'Update Status',
                     'mass-update-success' => 'Updated Successfully',
+                    'mass-update-failed'  => 'Selected category fields could not be updated.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'This category field cannot be deleted.',
                     'mass-delete-failed'  => 'Selected category fields cannot be deleted.',
+                    'mass-delete-partial' => 'Selected category fields were deleted. Skipped: :count (protected or already deleted).',
+                    'mass-update-partial' => 'Selected category fields were updated. Skipped: :count (already deleted).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1101,7 @@ return [
             'update-success'    => 'Category Field Updated Successfully',
             'user-define-error' => 'Cannot delete system Category Field',
             'not-found'         => 'Category Field with code ":code" not found',
+            'record-not-found'  => 'Category field not found. It may have been deleted, please reload the page.',
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
         ],
         'association_types' => [
@@ -1355,6 +1355,8 @@ return [
             'update-success'                  => 'Family updated successfully.',
             'user-define-error'               => 'Cannot delete system attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
+            'record-not-found'                => 'Attribute family not found. It may have been deleted, please reload the page.',
+            'variant-structure-not-found'     => 'Variant structure not found. It may have been deleted, please reload the page.',
             'can-not-update-variant-options'  => 'Cannot update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],
@@ -2603,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Default',
+        ],
+
         'accordion' => [
             'expand'   => 'Expand',
             'collapse' => 'Collapse',
@@ -2743,6 +2749,7 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
             'toolbar' => [
                 'channel'             => 'Channel',

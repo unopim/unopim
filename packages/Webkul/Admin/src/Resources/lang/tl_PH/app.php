@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Tulong sa template',
-                    'title'    => 'Mga dynamic na template',
-                    'info'     => 'I-type ang @ para maglagay ng ibang attribute ng produktong ito. Papalitan ang mga variable ng mga value ng produkto sa pag-export.',
-                    'example'  => 'Halimbawa',
-                    'filters'  => 'Mga filter',
-                    'currency' => 'Presyo sa iisang currency',
-
-                    'preview'  => [
-                        'button'       => 'I-preview ang template',
-                        'title'        => 'Preview ng template',
-                        'refresh'      => 'I-refresh',
-                        'empty'        => 'Walang laman ang resulta ng template.',
-                        'failed'       => 'Hindi ma-load ang preview. Pakisubukang muli.',
-                        'saved-values' => 'Ginagamit ang mga hindi pa naka-save na value ng mga seksyong naka-load sa pahinang ito. Ang ibang value ay mula sa huling pag-save.',
+                    'preview' => [
+                        'show-template' => 'Ipakita ang template',
+                        'show-rendered' => 'Ipakita ang nabuong value',
+                        'empty'         => 'Walang laman ang resulta ng template.',
+                        'failed'        => 'Hindi ma-load ang preview. Pakisubukang muli.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Baguhin',
                     'overwrite-warning'           => 'Papalitan ang kasalukuyang nilalaman sa mga napiling target na lokal.',
                     'incomplete-source'           => 'Pumili ng pinagmulang channel, lokal, at kahit isang katangian upang magpatuloy.',
+                    'model-required'              => 'Pumili ng AI model bago magsalin, o magtakda ng default na translation model sa configuration ng Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Impormasyon ng Produkto',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'I-redo',
                 'shortcuts-help'               => 'Ipakita/itago ang mga shortcut sa keyboard',
             ],
-            'create-success'                  => 'Matagumpay na nalikha ang produkto',
-            'delete-failed'                   => 'Nabigong tanggalin ang produkto',
-            'delete-success'                  => 'Matagumpay na tinanggal ang produkto',
-            'product-copied'                  => 'Matagumpay na na-duplicate ang produkto',
-            'saved-inventory-message'         => 'Matagumpay na na-save ang produkto',
-            'update-success'                  => 'Matagumpay na na-update ang produkto',
-            'unique-validation'               => 'Ang halagang ito ay ginagamit na.',
-            'invalid-type'                    => 'Hindi nakita ang uri ng produkto ":type"',
-            'product-not-found'               => 'Hindi nakita ang produkto na may SKU ":sku"',
-            'parent-not-found'                => 'Hindi nakita ang magulang na may SKU ":sku"',
-            'upload-success'                  => 'Matagumpay na na-upload ang produktong file.',
-            'update-failure'                  => 'Hindi na-update ang produkto.',
-            'immutable-fields'                => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
-            'variant-structure-not-found'     => 'Hindi natagpuan ang variant structure na may code na ":code" sa family na ":family"',
-            'variant-structure-axis-mismatch' => 'Ang ibinigay na mga super attribute ay hindi tumutugma sa mga axis ng variant structure na ":code". Inaasahan: :axes',
+            'create-success'                         => 'Matagumpay na nalikha ang produkto',
+            'delete-failed'                          => 'Nabigong tanggalin ang produkto',
+            'delete-success'                         => 'Matagumpay na tinanggal ang produkto',
+            'product-copied'                         => 'Matagumpay na na-duplicate ang produkto',
+            'saved-inventory-message'                => 'Matagumpay na na-save ang produkto',
+            'update-success'                         => 'Matagumpay na na-update ang produkto',
+            'unique-validation'                      => 'Ang halagang ito ay ginagamit na.',
+            'invalid-type'                           => 'Hindi nakita ang uri ng produkto ":type"',
+            'product-not-found'                      => 'Hindi nakita ang produkto na may SKU ":sku"',
+            'parent-not-found'                       => 'Hindi nakita ang magulang na may SKU ":sku"',
+            'upload-success'                         => 'Matagumpay na na-upload ang produktong file.',
+            'update-failure'                         => 'Hindi na-update ang produkto.',
+            'no-longer-exists'                       => 'Ang produkto na sinusubukan mong i-update ay wala na. Posible itong natanggal.',
+            'immutable-fields'                       => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
+            'variant-structure-not-found'            => 'Hindi natagpuan ang variant structure na may code na ":code" sa family na ":family"',
+            'variant-structure-axis-mismatch'        => 'Ang ibinigay na mga super attribute ay hindi tumutugma sa mga axis ng variant structure na ":code". Inaasahan: :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Magagamit sa grid',
                 'is-filterable'          => 'Nafifilter',
                 'ai-translate'           => 'AI Pagsasalin',
-                'enable-templates'       => 'I-enable ang mga Template',
+                'dynamic-references'     => 'Payagan ang Mga Dynamic na Reference ng Katangian',
+                'references-hint'        => 'Hinahayaan kang magpasok ng mga dynamic na reference sa ibang katangian ng produkto gamit ang @ sa template. Awtomatikong nag-a-update ang mga value na tinutukoy kapag nagbago ang mga value ng pinagmulang katangian.',
                 'templates-unsupported'  => 'Maaari lamang i-enable ang mga template sa mga katangiang text at textarea na walang pag-validate ng input at hindi natatangi.',
                 'invalid-swatch-type'    => 'Ang :attribute ay hindi pinapayagan para sa uri ng katangian :type na may uri ng swatch :swatch_type.',
                 'single-object-only'     => 'Ang bawat create request ay dapat magpadala ng iisang attribute object.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Hindi ma-delete ang system attribute',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
             'not-found'         => 'Ang katangian na may code ":code" ay hindi natagpuan',
+            'record-not-found'  => 'Hindi nahanap ang attribute. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Matagumpay na natanggal ang opsyon ng attribute',
@@ -837,6 +832,7 @@ return [
             'user-define-error'     => 'Hindi mo maaaring tanggalin ang mga system attribute group',
             'attribute-group-error' => 'Ginagamit ang grupo sa mga pamilya.',
             'not-found'             => 'Ang grupo ng attribute na may kode ":code" ay hindi natagpuan',
+            'record-not-found'      => 'Hindi nahanap ang attribute group. Maaaring natanggal na ito, pakireload ang pahina.',
         ],
         'categories' => [
             'index' => [
@@ -965,10 +961,13 @@ return [
                     'disabled'            => 'Na-disable',
                     'update-status'       => 'I-update ang status',
                     'mass-update-success' => 'Matagumpay na na-update.',
+                    'mass-update-failed'  => 'Hindi ma-update ang mga napiling field ng kategorya.',
                     'status'              => 'Katayuan',
                     'position'            => 'Posisyon',
                     'delete-failed'       => 'Ang field ng kategorya na ito ay hindi maaaring tanggalin.',
                     'mass-delete-failed'  => 'Ang mga napiling field ng kategorya ay hindi maaaring tanggalin.',
+                    'mass-delete-partial' => 'Natanggal ang mga napiling field ng kategorya. Nilaktawan: :count (protektado o natanggal na).',
+                    'mass-update-partial' => 'Na-update ang mga napiling field ng kategorya. Nilaktawan: :count (natanggal na).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1101,7 @@ return [
             'update-success'    => 'Matagumpay na na-update ang field ng kategorya',
             'user-define-error' => 'Hindi maaaring tanggalin ang field ng kategorya ng sistema',
             'not-found'         => 'Hindi natagpuan ang field ng kategorya na may code ":code"',
+            'record-not-found'  => 'Hindi nahanap ang field ng kategorya. Maaaring natanggal na ito, pakireload ang pahina.',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
         ],
         'association_types' => [
@@ -1355,6 +1355,8 @@ return [
             'update-success'                  => 'Matagumpay na na-update ang pamilya.',
             'user-define-error'               => 'Hindi mo maaaring tanggalin ang isang pamilya ng mga system attribute.',
             'not-found'                       => 'Hindi natagpuan ang pamilya ng mga katangian na may kodigo ":code".',
+            'record-not-found'                => 'Hindi nahanap ang attribute family. Maaaring natanggal na ito, pakireload ang pahina.',
+            'variant-structure-not-found'     => 'Hindi nahanap ang variant structure. Maaaring natanggal na ito, pakireload ang pahina.',
             'can-not-update-variant-options'  => 'Hindi ma-update ang mga opsyon ng configuration dahil mayroon nang mga produkto ng variant sa pamilya.',
             'variant-axis-attribute-required' => 'Hindi maaaring alisin ang attribute na ":attributes" dahil ginagamit ito bilang variant axis sa family na ito.',
         ],
@@ -2606,6 +2608,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Default',
+        ],
+
         'accordion' => [
             'expand'   => 'Palawakin',
             'collapse' => 'Itiklop',
@@ -2746,6 +2752,7 @@ return [
                 'must-select-a-mass-action'        => 'Dapat kang pumili ng mass action.',
                 'link-copied'                      => 'Nakopya na ang link sa clipboard.',
                 'copy-failed'                      => 'Nabigo ang pagkopya. Mangyaring kopyahin ang link nang manu-mano.',
+                'action-failed'                    => 'Hindi makumpleto ang aksyon. Pakisubukang muli.',
             ],
             'toolbar' => [
                 'channel'             => 'Channel',
@@ -3268,7 +3275,7 @@ return [
         'disable'           => 'Walang Bisa',
         'no-match-found'    => 'Walang nahanap na tugma!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Ang na-upload na file ay lumampas sa pinakamataas na pinapayagang laki na :max.',
     ],
     'default-prompt' => [
         'detailed' => [

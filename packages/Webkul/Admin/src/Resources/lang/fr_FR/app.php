@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Aide sur les modèles',
-                    'title'    => 'Modèles dynamiques',
-                    'info'     => 'Saisissez @ pour insérer un autre attribut de ce produit. Les variables sont remplacées par les valeurs du produit lors de l\'export.',
-                    'example'  => 'Exemple',
-                    'filters'  => 'Filtres',
-                    'currency' => 'Prix dans une seule devise',
-
-                    'preview'  => [
-                        'button'       => 'Prévisualiser le modèle',
-                        'title'        => 'Aperçu du modèle',
-                        'refresh'      => 'Actualiser',
-                        'empty'        => 'Le modèle produit une valeur vide.',
-                        'failed'       => 'L\'aperçu n\'a pas pu être chargé. Veuillez réessayer.',
-                        'saved-values' => 'Utilise les valeurs non enregistrées des sections chargées sur cette page. Les autres valeurs proviennent du dernier enregistrement.',
+                    'preview' => [
+                        'show-template' => 'Afficher le modèle',
+                        'show-rendered' => 'Afficher la valeur générée',
+                        'empty'         => 'Le modèle produit une valeur vide.',
+                        'failed'        => 'L\'aperçu n\'a pas pu être chargé. Veuillez réessayer.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Modifier',
                     'overwrite-warning'           => 'Le contenu existant dans les langues cibles sélectionnées sera remplacé.',
                     'incomplete-source'           => 'Sélectionnez un canal source, une langue et au moins un attribut pour continuer.',
+                    'model-required'              => 'Sélectionnez un modèle d\'IA avant de traduire, ou définissez un modèle de traduction par défaut dans la configuration de Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informations sur le produit',
@@ -599,21 +591,22 @@ return [
                 'shortcuts-redo'               => 'Rétablir',
                 'shortcuts-help'               => 'Afficher/masquer les raccourcis clavier',
             ],
-            'create-success'                  => 'Produit créé avec succès',
-            'delete-failed'                   => 'Erreur lors de la suppression du produit',
-            'delete-success'                  => 'Produit supprimé avec succès',
-            'product-copied'                  => 'Produit dupliqué avec succès',
-            'saved-inventory-message'         => 'Produit enregistré avec succès',
-            'update-success'                  => 'Produit mis à jour avec succès',
-            'unique-validation'               => 'Cette valeur est déjà prise.',
-            'invalid-type'                    => 'Le type de produit avec la valeur ":type" est introuvable',
-            'product-not-found'               => 'Le produit avec le sku ":sku" est introuvable',
-            'parent-not-found'                => 'Le produit parent avec le sku ":sku" est introuvable',
-            'upload-success'                  => 'Fichier produit téléchargé avec succès.',
-            'update-failure'                  => 'Le produit n\'a pas pu être mis à jour.',
-            'immutable-fields'                => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
-            'variant-structure-not-found'     => 'La structure de variations avec le code ":code" est introuvable dans la famille ":family"',
-            'variant-structure-axis-mismatch' => 'Les super attributs fournis ne correspondent pas aux axes de la structure de variations ":code". Attendu : :axes',
+            'create-success'                         => 'Produit créé avec succès',
+            'delete-failed'                          => 'Erreur lors de la suppression du produit',
+            'delete-success'                         => 'Produit supprimé avec succès',
+            'product-copied'                         => 'Produit dupliqué avec succès',
+            'saved-inventory-message'                => 'Produit enregistré avec succès',
+            'update-success'                         => 'Produit mis à jour avec succès',
+            'unique-validation'                      => 'Cette valeur est déjà prise.',
+            'invalid-type'                           => 'Le type de produit avec la valeur ":type" est introuvable',
+            'product-not-found'                      => 'Le produit avec le sku ":sku" est introuvable',
+            'parent-not-found'                       => 'Le produit parent avec le sku ":sku" est introuvable',
+            'upload-success'                         => 'Fichier produit téléchargé avec succès.',
+            'update-failure'                         => 'Le produit n\'a pas pu être mis à jour.',
+            'no-longer-exists'                       => 'Le produit que vous essayez de mettre à jour n\'existe plus. Il a peut-être été supprimé.',
+            'immutable-fields'                       => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
+            'variant-structure-not-found'            => 'La structure de variations avec le code ":code" est introuvable dans la famille ":family"',
+            'variant-structure-axis-mismatch'        => 'Les super attributs fournis ne correspondent pas aux axes de la structure de variations ":code". Attendu : :axes',
         ],
         'attributes' => [
             'index' => [
@@ -700,7 +693,8 @@ return [
                 'usable-in-grid'         => 'Disponible dans la liste des produits',
                 'is-filterable'          => 'Disponible dans la navigation par filtre',
                 'ai-translate'           => 'Traduction IA',
-                'enable-templates'       => 'Activer les modèles',
+                'dynamic-references'     => 'Autoriser les références dynamiques aux attributs',
+                'references-hint'        => 'Permet d\'insérer des références dynamiques à d\'autres attributs du produit avec @ dans le modèle. Les valeurs référencées sont mises à jour automatiquement lorsque les valeurs de l\'attribut source changent.',
                 'templates-unsupported'  => 'Les modèles ne peuvent être activés que sur les attributs de type texte et zone de texte qui n\'ont pas de validation du champ et qui ne sont pas uniques.',
                 'invalid-swatch-type'    => 'Le :attribute n\'est pas autorisé pour le type d\'attribut :type avec le type d\'échantillon :swatch_type.',
                 'single-object-only'     => 'Chaque requête de création doit contenir un seul objet d\'attribut.',
@@ -790,6 +784,7 @@ return [
             'user-define-error' => 'Impossible de supprimer un attribut système',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
             'not-found'         => 'L\'attribut avec le code ":code" est introuvable',
+            'record-not-found'  => 'Attribut introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Option d\'attribut supprimée avec succès',
@@ -837,6 +832,7 @@ return [
             'user-define-error'     => 'Impossible de supprimer le groupe d\'attribut système',
             'attribute-group-error' => 'Le groupe est utilisé dans les familles.',
             'not-found'             => 'Le groupe d\'attributs avec code ":code" est introuvable',
+            'record-not-found'      => 'Groupe d\'attributs introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
         ],
         'categories' => [
             'index' => [
@@ -965,10 +961,13 @@ return [
                     'disabled'            => 'Désactivé',
                     'update-status'       => 'Statut',
                     'mass-update-success' => 'Mis à jour avec succés',
+                    'mass-update-failed'  => 'Les champs de catégorie sélectionnés n\'ont pas pu être mis à jour.',
                     'status'              => 'Statut',
                     'position'            => 'Position',
                     'delete-failed'       => 'Erreur lors de la suppression de la catégorie.',
                     'mass-delete-failed'  => 'Les champs de catégorie sélectionnés ne peuvent pas être supprimés.',
+                    'mass-delete-partial' => 'Les champs de catégorie sélectionnés ont été supprimés. Ignorés : :count (protégés ou déjà supprimés).',
+                    'mass-update-partial' => 'Les champs de catégorie sélectionnés ont été mis à jour. Ignorés : :count (déjà supprimés).',
                 ],
             ],
             'create' => [
@@ -1102,6 +1101,7 @@ return [
             'update-success'    => 'Le champ de catégorie a été mis à jour avec succès',
             'user-define-error' => 'Impossible de supprimer un champ de catégorie système',
             'not-found'         => 'Le champ de catégorie avec le code ":code" est introuvable',
+            'record-not-found'  => 'Champ de catégorie introuvable. Il a peut-être été supprimé, veuillez recharger la page.',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
         ],
         'association_types' => [
@@ -1355,6 +1355,8 @@ return [
             'update-success'                  => 'La famille a été mise à jour avec succès.',
             'user-define-error'               => 'Impossible de supprimer la famille d\'attributs système',
             'not-found'                       => 'La famille d\'attributs avec le code ":code" est introuvable',
+            'record-not-found'                => 'Famille d\'attributs introuvable. Elle a peut-être été supprimée, veuillez recharger la page.',
+            'variant-structure-not-found'     => 'Structure de variantes introuvable. Elle a peut-être été supprimée, veuillez recharger la page.',
             'can-not-update-variant-options'  => 'Impossible de mettre à jour les options configurables car cette famille dispose déjà de variations.',
             'variant-axis-attribute-required' => 'L\'attribut ":attributes" ne peut pas être supprimé car il est utilisé comme axe de variante dans cette famille.',
         ],
@@ -2602,6 +2604,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Par défaut',
+        ],
+
         'accordion' => [
             'expand'   => 'Développer',
             'collapse' => 'Réduire',
@@ -2742,6 +2748,7 @@ return [
                 'must-select-a-mass-action'        => 'Vous devez sélectionner une action de masse.',
                 'link-copied'                      => 'Lien copié dans le presse-papiers.',
                 'copy-failed'                      => 'Échec de la copie. Veuillez copier le lien manuellement.',
+                'action-failed'                    => 'L\'action n\'a pas pu être effectuée. Veuillez réessayer.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',
@@ -3262,7 +3269,7 @@ return [
         'disable'           => 'Désactivé',
         'no-match-found'    => 'Aucun résultat trouvé !',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Le fichier téléversé dépasse la taille maximale autorisée de :max.',
     ],
     'default-prompt' => [
         'detailed' => [
