@@ -2,7 +2,11 @@ const { test, expect } = require('../../utils/fixtures');
 const { clickSave, gotoPage, navigateTo, generateUid, searchInDataGrid, clickSaveAndExpect, openFilterDrawer } = require('../../utils/helpers');
 
 function openIntegrations(adminPage) {
-  const baseUrl = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  if (!process.env.BASE_URL) {
+    return navigateTo(adminPage, 'integrations');
+  }
+
+  const baseUrl = process.env.BASE_URL.replace(/\/$/, '');
   return gotoPage(adminPage, `${baseUrl}/admin/configuration/integrations`);
 }
 
