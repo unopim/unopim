@@ -26,6 +26,11 @@ class DebugBarServiceProvider extends ServiceProvider
             return;
         }
 
+        $this->app['config']->set('debugbar.route_middleware', array_values(array_unique([
+            EnableDebugForAllowedIps::class,
+            ...$this->app['config']->get('debugbar.route_middleware', []),
+        ])));
+
         $this->app['events']->listen(RequestHandled::class, static function (RequestHandled $event): void {
             resolve(EnableDebugForAllowedIps::class)->restrictDebugbar($event->request);
         });

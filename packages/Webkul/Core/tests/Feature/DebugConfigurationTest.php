@@ -1,10 +1,12 @@
 <?php
 
 use Fruitcake\LaravelDebugbar\LaravelDebugbar;
+use Fruitcake\LaravelDebugbar\Middleware\DebugbarEnabled;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\EnableDebugForAllowedIps;
 use Webkul\Core\Models\CoreConfig;
 
@@ -170,4 +172,15 @@ it('disables the bar before injecting responses outside the web group', function
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->get('/up')->assertOk();
 
     expect(app(LaravelDebugbar::class)->isEnabled())->toBeFalse();
+});
+
+it('checks IP restrictions before every debug bar controller', function (): void {
+    seedDebug('0', '');
+    config(['debugbar.enabled' => true, 'app.debug_allowed_ips' => '10.0.0.5']);
+    app(LaravelDebugbar::class)->enable();
+
+    Route::get('/debugbar-guard-check', fn (): Response => response('ok'))
+        ->middleware([...config('debugbar.route_middleware'), DebugbarEnabled::class]);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->get('/debugbar-guard-check')->assertNotFound();
 });
