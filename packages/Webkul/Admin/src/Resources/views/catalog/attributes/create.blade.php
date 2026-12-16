@@ -276,6 +276,7 @@
                                         name="is_unique"
                                         value="1"
                                         for="is_unique"
+                                        @change="isUnique = $event.target.checked"
                                     />
 
                                     <label
@@ -359,6 +360,41 @@
                                         @lang('admin::app.catalog.attributes.create.is-filterable')
                                     </label>
                                 </x-admin::form.control-group>
+
+                                <input
+                                    type="hidden"
+                                    name="enable_templates"
+                                    value="0"
+                                />
+
+                                <x-admin::form.control-group
+                                    class="flex gap-2.5 items-center !mb-2 select-none"
+                                    v-if="templatesSupported"
+                                >
+                                    <x-admin::form.control-group.control
+                                        type="checkbox"
+                                        id="enable_templates"
+                                        name="enable_templates"
+                                        value="1"
+                                        for="enable_templates"
+                                        ::checked="enableTemplates"
+                                        @change="enableTemplates = $event.target.checked"
+                                    />
+
+                                    <label
+                                        class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer"
+                                        for="enable_templates"
+                                    >
+                                        @lang('admin::app.catalog.attributes.create.dynamic-references')
+
+                                        <span
+                                            class="icon tooltip-icon cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
+                                            title="{{ trans('admin::app.catalog.attributes.create.references-hint') }}"
+                                        >
+                                            &#9432;
+                                        </span>
+                                    </label>
+                                </x-admin::form.control-group>
                             </x-slot>
                         </x-admin::accordion>
                     </div>
@@ -406,11 +442,33 @@
                         }
                     ],
                         valuePerLocale: 0,
+
+                        isUnique: false,
+
+                        enableTemplates: @json((bool) old('enable_templates')),
                     }
+                },
+                computed: {
+                    templatesSupported() {
+                        if (this.selectedAttributeType === 'textarea') {
+                            return true;
+                        }
+
+                        return this.selectedAttributeType === 'text'
+                            && ['', 'none', null, undefined].includes(this.selectedValidationType)
+                            && ! this.isUnique;
+                    },
                 },
                 watch: {
                     attributeType(value) {
                         this.selectedAttributeType = this.parseValue(value)?.id;
+
+                        this.isUnique = false;
+                    },
+                    templatesSupported(supported) {
+                        if (! supported) {
+                            this.enableTemplates = false;
+                        }
                     },
                     validationType(value) {
                         this.selectedValidationType = this.parseValue(value)?.id;

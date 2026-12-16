@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html
-    lang="{{ app()->getLocale() }}"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
     dir="{{ in_array(app()->getLocale(), ['ar_AE']) ? 'rtl' : 'ltr' }}"
 >
     <head>
@@ -82,9 +82,7 @@
         ];
 
         $addOnIcons = [
-            'dam'     => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
-            'shopify' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18 M16 10a4 4 0 0 1-8 0"></path></svg>',
-            'bagisto' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path></svg>',
+            'dam' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
         ];
 
         // Config first, install last. Order MUST match the Vue `steps` navigation order.
@@ -1132,14 +1130,10 @@
 
                             addOnLabels: {
                                 dam: "@lang('installer::app.installer.index.add-ons.packages.dam.label')",
-                                shopify: "@lang('installer::app.installer.index.add-ons.packages.shopify.label')",
-                                bagisto: "@lang('installer::app.installer.index.add-ons.packages.bagisto.label')",
                             },
 
                             addOnDescriptions: {
                                 dam: "@lang('installer::app.installer.index.add-ons.packages.dam.description')",
-                                shopify: "@lang('installer::app.installer.index.add-ons.packages.shopify.description')",
-                                bagisto: "@lang('installer::app.installer.index.add-ons.packages.bagisto.description')",
                             },
 
                             locales: {

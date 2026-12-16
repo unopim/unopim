@@ -71,7 +71,7 @@ final readonly class ChatContext
             return false;
         }
 
-        if ($this->user->role->permission_type === 'all') {
+        if ($this->user->role?->permission_type === 'all') {
             return true;
         }
 

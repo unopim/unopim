@@ -146,52 +146,22 @@ class CoreConfigRepository extends Repository
 
     /**
      * Flatten submitted form data into config codes and their values.
-     *
-     * @return array
      */
-    public function recursiveArray(array $formData, string $method)
+    public function recursiveArray(array $formData, string $method): array
     {
         $data = [];
 
-        $this->collectFieldGroups($formData, $method, $data);
+        foreach ($formData as $name => $value) {
+            $path = $method.'.'.$name;
 
-        $recursiveArrayData = [];
-
-        foreach ($data as $key => $value) {
-            $field = core()->getConfigField($key);
-
-            if ($field) {
-                $recursiveArrayData[$key] = $value;
-            } else {
-                foreach ($value as $key1 => $val) {
-                    $recursiveArrayData[$key.'.'.$key1] = $val;
-                }
+            if (is_array($value) && ! core()->getConfigField($path)) {
+                $data += $this->recursiveArray($value, $path);
+            } elseif (str_contains($method, '.') || core()->getConfigField($path)) {
+                $data[$path] = $value;
             }
         }
 
-        return $recursiveArrayData;
-    }
-
-    /**
-     * Collect the innermost arrays of the form data, keyed by their dotted path.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    protected function collectFieldGroups(array $formData, string $method, array &$data): void
-    {
-        foreach ($formData as $form => $formValue) {
-            if (! is_array($formValue)) {
-                continue;
-            }
-
-            $path = $method.'.'.$form;
-
-            if ($this->countDim($formValue) > 1) {
-                $this->collectFieldGroups($formValue, $path, $data);
-            } else {
-                $data[$path] = $formValue;
-            }
-        }
+        return $data;
     }
 
     /**

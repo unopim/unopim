@@ -13,7 +13,7 @@ use Webkul\Core\Tests\Concerns\InteractsWithPlatformModules;
 
 uses(InteractsWithPlatformModules::class);
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
@@ -30,14 +30,14 @@ function storeScoreThresholds(mixed $greenFrom, mixed $redBelow): void
     ]);
 }
 
-it('returns the default thresholds when none are configured', function () {
+it('returns the default thresholds when none are configured', function (): void {
     expect(app(ScoreThresholds::class)->toArray())->toBe([
         'greenFrom' => 80.0,
         'redBelow'  => 50.0,
     ]);
 });
 
-it('returns the configured thresholds', function () {
+it('returns the configured thresholds', function (): void {
     storeScoreThresholds('90', '60');
 
     $thresholds = app(ScoreThresholds::class);
@@ -46,7 +46,7 @@ it('returns the configured thresholds', function () {
         ->and($thresholds->redBelow())->toBe(60.0);
 });
 
-it('falls back to the defaults when the stored thresholds are no longer ordered', function () {
+it('falls back to the defaults when the stored thresholds are no longer ordered', function (): void {
     storeScoreThresholds('40', '60');
 
     expect(app(ScoreThresholds::class)->toArray())->toBe([
@@ -68,7 +68,7 @@ it('maps a score to its colour level using the configured thresholds', function 
     'zero'         => [0, ScoreLevel::Danger],
 ]);
 
-it('lists the score thresholds section in the system settings hub', function () {
+it('lists the score thresholds section in the system settings hub', function (): void {
     $this->get(route('admin.settings.system.index'))
         ->assertOk()
         ->assertSee(trans('completeness::app.configuration.score-thresholds.title'), false);
@@ -79,7 +79,7 @@ it('lists the score thresholds section in the system settings hub', function () 
         ->assertSee(trans('completeness::app.configuration.score-thresholds.red-below'), false);
 });
 
-it('hides the score thresholds section while pim is switched off', function () {
+it('hides the score thresholds section while pim is switched off', function (): void {
     config(['platform_modules.records' => ['name' => 'records', 'requires' => []]]);
 
     $this->setPlatformModules('records');
@@ -90,9 +90,16 @@ it('hides the score thresholds section while pim is switched off', function () {
 
     $this->get(route('admin.settings.system.edit', ['key' => 'system.completeness']))
         ->assertNotFound();
+
+    $this->put(route('admin.settings.system.update', ['key' => 'system.completeness']), [
+        'system' => ['completeness' => ['green_from' => '90', 'red_below' => '60']],
+    ])->assertNotFound();
+
+    $this->assertDatabaseMissing('core_config', ['code' => ScoreThresholds::GREEN_FROM_CODE]);
+    $this->assertDatabaseMissing('core_config', ['code' => ScoreThresholds::RED_BELOW_CODE]);
 });
 
-it('persists valid thresholds saved from the system settings hub', function () {
+it('persists valid thresholds saved from the system settings hub', function (): void {
     $this->put(route('admin.settings.system.update', ['key' => 'system.completeness']), [
         'system' => ['completeness' => [
             'green_from' => '90',
@@ -106,7 +113,7 @@ it('persists valid thresholds saved from the system settings hub', function () {
     $this->assertDatabaseHas('core_config', ['code' => ScoreThresholds::RED_BELOW_CODE, 'value' => '60']);
 });
 
-it('rejects a green threshold that is not above the red threshold', function (string $greenFrom, string $redBelow) {
+it('rejects a green threshold that is not above the red threshold', function (string $greenFrom, string $redBelow): void {
     $this->put(route('admin.settings.system.update', ['key' => 'system.completeness']), [
         'system' => ['completeness' => [
             'green_from' => $greenFrom,
@@ -136,7 +143,7 @@ it('rejects thresholds that are missing or outside 0 to 100', function (array $p
     'red missing'       => [['green_from' => '80'], 'red_below'],
 ]);
 
-it('rejects a file posted at a threshold field alongside its text value and stores nothing', function () {
+it('rejects a file posted at a threshold field alongside its text value and stores nothing', function (): void {
     Storage::fake();
 
     $request = Request::create(
@@ -157,7 +164,7 @@ it('rejects a file posted at a threshold field alongside its text value and stor
     expect(Storage::allFiles('configuration'))->toBeEmpty();
 });
 
-it('returns the ordering error as json for an ajax save', function () {
+it('returns the ordering error as json for an ajax save', function (): void {
     $this->putJson(route('admin.settings.system.update', ['key' => 'system.completeness']), [
         'system' => ['completeness' => [
             'green_from' => '40',
@@ -168,7 +175,7 @@ it('returns the ordering error as json for an ajax save', function () {
         ->assertJsonValidationErrors([ScoreThresholds::GREEN_FROM_CODE]);
 });
 
-it('gates the score thresholds section by its own permission', function () {
+it('gates the score thresholds section by its own permission', function (): void {
     $this->loginWithPermissions(permissions: ['configuration.system_settings']);
 
     $this->get(route('admin.settings.system.edit', ['key' => 'system.completeness']))
@@ -189,7 +196,7 @@ it('gates the score thresholds section by its own permission', function () {
         ->assertOk();
 });
 
-it('passes the configured thresholds to the dashboard completeness indicators', function () {
+it('passes the configured thresholds to the dashboard completeness indicators', function (): void {
     storeScoreThresholds('90', '60');
 
     $this->get(route('admin.dashboard.index'))
@@ -199,7 +206,7 @@ it('passes the configured thresholds to the dashboard completeness indicators', 
         ->assertSee('"redBelow":60', false);
 });
 
-it('passes the default thresholds to the dashboard when none are configured', function () {
+it('passes the default thresholds to the dashboard when none are configured', function (): void {
     $this->get(route('admin.dashboard.index'))
         ->assertOk()
         ->assertSee('"greenFrom":80', false)

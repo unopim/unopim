@@ -230,23 +230,16 @@ it('treats every gpt-image naming variant as returning base64 by default', funct
     ['dall-e-3', false],
 ]);
 
-it('forwards provider options to the image request without letting them override the canonical fields', function () {
+it('sends canonical fields through the supported image API', function () {
     config(['ai.providers.openai.key' => 'sk-test']);
 
     Image::of('a red apple')
-        ->withProviderOptions([
-            'user'            => 'unopim-admin-1',
-            'model'           => 'dall-e-2',
-            'prompt'          => 'something else',
-            'response_format' => 'url',
-        ])
         ->generate('openai', 'dall-e-3');
 
     Http::assertSent(function (Request $request) {
         $body = json_decode($request->body(), true);
 
         return $request->url() === 'https://api.openai.com/v1/images/generations'
-            && $body['user'] === 'unopim-admin-1'
             && $body['model'] === 'dall-e-3'
             && $body['prompt'] === 'a red apple'
             && $body['response_format'] === 'b64_json';

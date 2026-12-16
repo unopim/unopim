@@ -97,6 +97,7 @@ return [
         '2026_07_29_150000_delete_valueless_admin_audits',
         '2026_07_30_150000_repair_category_nested_set_bounds',
         '2026_07_30_100005_drop_legacy_passport_mapping_config',
+        '2026_11_30_120000_backfill_timestamps_on_product_completeness_table',
     ],
 
     /**

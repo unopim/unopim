@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsAdmin();
 
     Storage::fake();
@@ -40,7 +40,7 @@ function postConfigurationWithFiles(array $input, array $files): TestResponse
     return TestResponse::fromBaseResponse(app(Kernel::class)->handle($request));
 }
 
-it('rejects a file posted at a text field alongside its text value and stores nothing', function () {
+it('rejects a file posted at a text field alongside its text value and stores nothing', function (): void {
     postConfigurationWithFiles(
         ['general' => ['testgroup' => ['text_field' => 'ok']]],
         ['general' => ['testgroup' => ['text_field' => UploadedFile::fake()->create('payload.svg', 1)]]],
@@ -52,7 +52,7 @@ it('rejects a file posted at a text field alongside its text value and stores no
     expect(Storage::allFiles('configuration'))->toBeEmpty();
 });
 
-it('stores a file posted at a declared image field', function () {
+it('stores a file posted at a declared image field', function (): void {
     $this->post(route('admin.configuration.store', ['slug' => 'general', 'slug2' => 'testgroup']), [
         'general' => ['testgroup' => [
             'text_field' => 'ok',

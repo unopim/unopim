@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\CategoryFieldDataGrid;
+use Webkul\Admin\Helpers\MassActionCounter;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CategoryFieldForm;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
@@ -80,10 +81,16 @@ class CategoryFieldController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|JsonResponse|RedirectResponse
     {
+        $categoryField = $this->categoryFieldRepository->find($id);
+
+        if (! $categoryField) {
+            return $this->categoryFieldNotFound();
+        }
+
         return view('admin::catalog.categories.field.edit', [
-            'categoryField' => $this->categoryFieldRepository->findOrFail($id),
+            'categoryField' => $categoryField,
             'locales'       => $this->localeRepository->getActiveLocales(),
         ]);
     }
@@ -91,9 +98,13 @@ class CategoryFieldController extends Controller
     /**
      * Get attribute options associated with attribute.
      */
-    public function getCategoryFieldOptions(int $id): Collection
+    public function getCategoryFieldOptions(int $id): Collection|JsonResponse|RedirectResponse
     {
-        $categoryField = $this->categoryFieldRepository->findOrFail($id);
+        $categoryField = $this->categoryFieldRepository->find($id);
+
+        if (! $categoryField) {
+            return $this->categoryFieldNotFound();
+        }
 
         return $categoryField->options()->orderBy('sort_order')->get();
     }
@@ -101,8 +112,12 @@ class CategoryFieldController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(CategoryFieldForm $request, int $id): RedirectResponse
+    public function update(CategoryFieldForm $request, int $id): JsonResponse|RedirectResponse
     {
+        if (! $this->categoryFieldRepository->find($id)) {
+            return $this->categoryFieldNotFound();
+        }
+
         $requestData = request()->except(['code', 'type', '_options_dirty']);
 
         Event::dispatch('catalog.category_field.update.before', $id);
@@ -113,15 +128,19 @@ class CategoryFieldController extends Controller
 
         session()->flash('success', trans('admin::app.catalog.category_fields.update-success'));
 
-        return redirect()->route('admin.catalog.category_fields.edit', $id);
+        return to_route('admin.catalog.category_fields.edit', $id);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
-        $category = $this->categoryFieldRepository->findOrFail($id);
+        $category = $this->categoryFieldRepository->find($id);
+
+        if (! $category) {
+            return $this->categoryFieldNotFound();
+        }
 
         if (! $category->canBeDeleted()) {
             return new JsonResponse([
@@ -149,49 +168,72 @@ class CategoryFieldController extends Controller
     }
 
     /**
-     * Remove the specified resources from database.
+     * Remove the specified resources from database. Protected fields and fields already deleted
+     * elsewhere are skipped and counted; when nothing was deleted it answers 404, unless a
+     * protected field was selected.
      */
-    public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse
+    public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse|RedirectResponse
     {
         $indices = $massDestroyRequest->selectedIds(CategoryFieldDataGrid::class);
-        $delete = false;
+        $counter = new MassActionCounter;
+        $hasProtected = false;
 
         foreach ($indices as $index) {
-            Event::dispatch('catalog.category_field.delete.before', $index);
-
             $category = $this->categoryFieldRepository->find($index);
 
-            if (! $category->canBeDeleted()) {
+            if (! $category) {
+                $counter->skipped();
+
                 continue;
             }
 
+            if (! $category->canBeDeleted()) {
+                $hasProtected = true;
+                $counter->skipped();
+
+                continue;
+            }
+
+            Event::dispatch('catalog.category_field.delete.before', $index);
+
             $this->categoryFieldRepository->delete($index);
-            $delete = true;
+            $counter->succeeded();
 
             Event::dispatch('catalog.category_field.delete.after', $index);
         }
 
-        if (! $delete) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-failed'),
-            ], JsonResponse::HTTP_BAD_REQUEST);
+        if ($counter->succeededCount() === 0 && ! $hasProtected) {
+            return $this->categoryFieldNotFound();
         }
 
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-delete-success'),
-        ]);
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.category_fields.index.datagrid.mass-delete-failed',
+            'admin::app.catalog.category_fields.index.datagrid.mass-delete-partial',
+            'admin::app.catalog.category_fields.index.datagrid.mass-delete-success',
+            JsonResponse::HTTP_BAD_REQUEST,
+        );
     }
 
     /**
-     * Updates the status of category fields
+     * Updates the status of category fields. Fields already deleted elsewhere are skipped
+     * and counted; when none of the selected fields still exists, it answers 404.
      */
-    public function massUpdate(SelectableMassUpdateRequest $massUpdateRequest): JsonResponse
+    public function massUpdate(SelectableMassUpdateRequest $massUpdateRequest): JsonResponse|RedirectResponse
     {
         $categoryFieldIds = $massUpdateRequest->selectedIds(CategoryFieldDataGrid::class);
 
         $value = $massUpdateRequest->input('value');
 
+        $counter = new MassActionCounter;
+
         foreach ($categoryFieldIds as $fieldId) {
+            if (! $this->categoryFieldRepository->find($fieldId)) {
+                $counter->skipped();
+
+                continue;
+            }
+
             try {
                 Event::dispatch('catalog.category_field.update.before', $fieldId);
 
@@ -199,18 +241,41 @@ class CategoryFieldController extends Controller
                     'status' => $value,
                 ], $fieldId);
 
+                $counter->succeeded();
+
                 Event::dispatch('catalog.category_field.update.after', $fieldId);
             } catch (\Exception $e) {
                 report($e);
 
                 return new JsonResponse([
-                    'message' => $e->getMessage(),
+                    'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-update-failed'),
                 ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
             }
         }
 
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.category_fields.index.datagrid.mass-update-success'),
-        ], JsonResponse::HTTP_OK);
+        if ($counter->succeededCount() === 0) {
+            return $this->categoryFieldNotFound();
+        }
+
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.category_fields.index.datagrid.mass-update-failed',
+            'admin::app.catalog.category_fields.index.datagrid.mass-update-partial',
+            'admin::app.catalog.category_fields.index.datagrid.mass-update-success',
+        );
+    }
+
+    /**
+     * Answer a request for a category field that no longer exists (deleted in another tab or by
+     * another admin): a 404 with a message for JSON callers, otherwise a redirect to the listing
+     * with an error flash.
+     */
+    private function categoryFieldNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(
+            trans('admin::app.catalog.category_fields.record-not-found'),
+            JsonResponse::HTTP_NOT_FOUND,
+            route('admin.catalog.category_fields.index')
+        );
     }
 }

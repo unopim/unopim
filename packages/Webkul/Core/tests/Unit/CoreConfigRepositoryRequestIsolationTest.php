@@ -3,11 +3,11 @@
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Repositories\CoreConfigRepository;
 
-beforeEach(function () {
+beforeEach(function (): void {
     config()->set('core', [
         [
             'key'    => 'test.first',
-            'fields' => [['name' => 'value', 'type' => 'text']],
+            'fields' => [['name' => 'value', 'type' => 'text'], ['name' => 'items', 'type' => 'multiselect']],
         ],
         [
             'key'    => 'test.second',
@@ -16,7 +16,7 @@ beforeEach(function () {
     ]);
 });
 
-it('flattens only the submitted group on each call', function () {
+it('flattens only the submitted group on each call', function (): void {
     $repository = app(CoreConfigRepository::class);
 
     expect($repository->recursiveArray(['first' => ['value' => 'one']], 'test'))
@@ -25,7 +25,7 @@ it('flattens only the submitted group on each call', function () {
         ->toBe(['test.second.value' => 'two']);
 });
 
-it('does not write the values of an earlier save again on the next save', function () {
+it('does not write the values of an earlier save again on the next save', function (): void {
     $repository = app(CoreConfigRepository::class);
 
     $repository->create(['test' => ['first' => ['value' => 'one']]]);
@@ -37,3 +37,11 @@ it('does not write the values of an earlier save again on the next save', functi
     $this->assertDatabaseHas('core_config', ['code' => 'test.second.value', 'value' => 'two']);
     $this->assertDatabaseMissing('core_config', ['code' => 'test.first.value']);
 });
+
+it('preserves scalar siblings of array fields in either order', function (bool $reverse): void {
+    $fields = ['items' => ['a', 'b'], 'value' => 'one'];
+
+    $values = app(CoreConfigRepository::class)->recursiveArray(['first' => $reverse ? array_reverse($fields) : $fields], 'test');
+
+    expect($values)->toEqual(['test.first.items' => ['a', 'b'], 'test.first.value' => 'one']);
+})->with([true, false]);

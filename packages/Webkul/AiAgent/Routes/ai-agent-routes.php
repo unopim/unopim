@@ -4,8 +4,10 @@ use Illuminate\Support\Facades\Route;
 use Webkul\AiAgent\Http\Controllers\AgentController;
 use Webkul\AiAgent\Http\Controllers\ChatController;
 use Webkul\AiAgent\Http\Controllers\ConversationController;
+use Webkul\AiAgent\Http\Controllers\CredentialController;
 use Webkul\AiAgent\Http\Controllers\DashboardController;
 use Webkul\AiAgent\Http\Controllers\ExecutionController;
+use Webkul\AiAgent\Http\Controllers\ExportController;
 use Webkul\AiAgent\Http\Controllers\GenerateController;
 
 // Route middleware: ['admin'] only — NOT ['web', 'admin']
@@ -40,6 +42,27 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
 
         Route::delete('agents/{id}', [AgentController::class, 'destroy'])
             ->name('agents.destroy')
+            ->whereNumber('id');
+
+        Route::get('credentials', [CredentialController::class, 'index'])
+            ->name('credentials.index');
+
+        Route::get('credentials/create', [CredentialController::class, 'create'])
+            ->name('credentials.create');
+
+        Route::post('credentials', [CredentialController::class, 'store'])
+            ->name('credentials.store');
+
+        Route::get('credentials/{id}/edit', [CredentialController::class, 'edit'])
+            ->name('credentials.edit')
+            ->whereNumber('id');
+
+        Route::put('credentials/{id}', [CredentialController::class, 'update'])
+            ->name('credentials.update')
+            ->whereNumber('id');
+
+        Route::delete('credentials/{id}', [CredentialController::class, 'destroy'])
+            ->name('credentials.destroy')
             ->whereNumber('id');
 
         // ── Generate (Image → Product) ─────────────────────
@@ -83,6 +106,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
 
         Route::get('chat/magic-ai-config', [ChatController::class, 'magicAiConfig'])
             ->name('chat.magic-ai-config');
+
+        Route::get('exports/{file}', [ExportController::class, 'download'])
+            ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(csv|xlsx)')
+            ->name('exports.download');
 
         // ── Conversations (persistent sessions) ────────────
         Route::get('conversations', [ConversationController::class, 'index'])
