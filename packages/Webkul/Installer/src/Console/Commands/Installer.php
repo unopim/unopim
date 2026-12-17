@@ -894,7 +894,7 @@ class Installer extends Command
             $this->info('-----------------------------');
             $this->info('Great job, you\'ve done it!');
             $this->info('Congratulations! The installation has successfully completed and UnoPim is ready for use.');
-            $this->info('Please navigate to: '.static::envDefault('APP_URL').'/admin'.' and use the following credentials for authentication:');
+            $this->info('Please navigate to: '.static::envDefault('APP_URL').'/admin and use the following credentials for authentication:');
             $this->info('Email: '.$adminEmail);
             $this->info('Password was securely set for the admin user.');
             $this->info('Cheers!');
