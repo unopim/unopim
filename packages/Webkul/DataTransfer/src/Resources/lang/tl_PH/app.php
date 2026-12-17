@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
         'module-disabled'          => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
         'search-index-out-of-sync' => 'Hindi na-update ang search index para sa :count na binurang produkto. Patakbuhin ang product reindex para alisin ang mga ito sa search.',
+        'buffer-requeued'          => 'Hindi nakita ang export buffer sa pagpapatuloy, kaya muling ine-export ang :count batch na naproseso na.',
     ],
 ];
