@@ -17,6 +17,7 @@ use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Importers\FieldProcessor;
+use Webkul\DataTransfer\Helpers\Importers\UniqueValueIndex;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\DataTransfer\Validators\Import\CategoryRulesExtractor;
 
@@ -161,6 +162,7 @@ class Importer extends AbstractImporter
         $this->getNonDeletableCategories();
 
         parent::validateData();
+        $this->fileUniqueValues = null;
     }
 
     public function getCategoryFields(): array
@@ -561,72 +563,30 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Validate unique product attribute values
+     * Check file ownership before applying category field rules.
      */
-    protected function validateUniqueValues(array $rowData, int $rowNumber)
+    protected function validateUniqueValues(array $rowData, int $rowNumber): void
     {
         $existingCategoryId = $this->categoryStorage->get($rowData['code']) ?? null;
-
         $validations = [];
 
-        $uniqueFields = $this->cachedCategoryFields->where('is_unique', 1);
+        foreach ($this->cachedCategoryFields->where('is_unique', 1) as $field) {
+            $code = $field->code;
 
-        foreach ($uniqueFields as $field) {
-            $hasError = false;
-
-            $categoryFieldCode = $field->code;
-
-            if (! isset($rowData[$categoryFieldCode])) {
+            if (! isset($rowData[$code])) {
                 continue;
             }
 
-            if ($field->isLocaleBasedfield()) {
-                foreach ($this->localeCachedValues[$rowData['locale']] ?? [] as $categoryData) {
-                    if (! isset($categoryData[$rowData['locale']][$categoryFieldCode])) {
-                        continue;
-                    }
+            $scope = $field->isLocaleBasedfield() ? $rowData['locale'] : 'common';
+            $value = (string) $rowData[$code];
 
-                    if ($categoryData[$rowData['locale']][$categoryFieldCode] == $rowData[$categoryFieldCode]) {
-                        $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $categoryFieldCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $categoryFieldCode]));
-
-                        $hasError = true;
-
-                        break;
-                    }
-                }
-
-                if (! $hasError) {
-                    if (! empty($rowData[$categoryFieldCode])) {
-                        $this->localeCachedValues[$rowData['locale']] = [$categoryFieldCode => $rowData[$categoryFieldCode]];
-                    }
-
-                    $validations[$categoryFieldCode] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
-                }
+            if ($value !== '' && ! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['code'])) {
+                $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
 
                 continue;
             }
 
-            foreach ($this->cachedUniqueValues as $categoryCode => $categoryData) {
-                if (! isset($categoryData[$categoryFieldCode])) {
-                    continue;
-                }
-
-                if ($categoryData[$categoryFieldCode] == $rowData[$categoryFieldCode] && $rowData['code'] != $categoryCode) {
-                    $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $categoryFieldCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $categoryFieldCode]));
-
-                    $hasError = true;
-
-                    break;
-                }
-            }
-
-            if (! $hasError) {
-                if (! empty($rowData[$categoryFieldCode])) {
-                    $this->cachedUniqueValues[$rowData['code']] = [$categoryFieldCode => $rowData[$categoryFieldCode]];
-                }
-
-                $validations[$categoryFieldCode] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
-            }
+            $validations[$code] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
         }
 
         if ($validations === []) {

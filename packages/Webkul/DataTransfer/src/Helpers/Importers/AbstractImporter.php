@@ -23,6 +23,8 @@ use Webkul\User\Services\RoleAccessGuard;
 
 abstract class AbstractImporter
 {
+    protected ?UniqueValueIndex $fileUniqueValues = null;
+
     /**
      * Error code for system exception.
      */
@@ -191,6 +193,7 @@ abstract class AbstractImporter
      */
     public function setImport(ImportJobTrackContract $import): self
     {
+        $this->fileUniqueValues = null;
         $this->import = $import;
 
         return $this;
