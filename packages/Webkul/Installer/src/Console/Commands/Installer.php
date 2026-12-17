@@ -1106,7 +1106,7 @@ class Installer extends Command
             $value = '"'.$value.'"';
         }
 
-        $data = preg_replace("/$key=(.*)/", "$key=$value", $data);
+        $data = preg_replace("/{$key}=(.*)/", "{$key}={$value}", $data);
 
         file_put_contents(base_path('.env'), $data);
     }

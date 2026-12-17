@@ -209,7 +209,7 @@ class ChannelRepository extends Repository
 
             return [
                 'code'  => $channel->code,
-                'label' => empty($channelLabel) ? "[$channel->code]" : $channelLabel,
+                'label' => empty($channelLabel) ? "[{$channel->code}]" : $channelLabel,
             ];
         });
     }

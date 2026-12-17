@@ -21,7 +21,7 @@ class SampleFiles
      */
     public function all(string $configFile, string $type): array
     {
-        $config = config("$configFile.$type");
+        $config = config("{$configFile}.{$type}");
 
         if (! is_array($config)) {
             return [];

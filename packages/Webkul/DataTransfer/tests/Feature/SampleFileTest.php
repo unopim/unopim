@@ -19,12 +19,12 @@ function sampleRows(string $absolutePath): array
 
 dataset('samples', function () {
     foreach (['importers', 'exporters'] as $configFile) {
-        $config = require __DIR__."/../../src/Config/$configFile.php";
+        $config = require __DIR__."/../../src/Config/{$configFile}.php";
 
         foreach ($config as $type => $settings) {
             foreach (['default' => $settings['sample_path'] ?? null] + array_map(fn ($s) => $s['path'], $settings['samples'] ?? []) as $key => $path) {
                 if ($path) {
-                    yield "$configFile.$type.$key" => [$configFile, $type, $key];
+                    yield "{$configFile}.{$type}.{$key}" => [$configFile, $type, $key];
                 }
             }
         }

@@ -339,7 +339,7 @@ class MeasurementHelper
      */
     protected function getPrecisionConfig(string $field, mixed $default): mixed
     {
-        $value = core()->getConfigData("system.measurement.$field");
+        $value = core()->getConfigData("system.measurement.{$field}");
 
         return ($value === null || $value === '') ? $default : $value;
     }
