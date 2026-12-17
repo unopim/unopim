@@ -337,3 +337,21 @@ function passportMaterialAttributeId(): int
 {
     return (int) AttributeProxy::modelClass()::query()->where('code', 'like', 'src\_%')->latest('id')->value('id');
 }
+
+it('renders the publisher name in the history tab with v-pre so the admin app never compiles it', function (): void {
+    [$product, $context] = $this->productWithSecretAndDppAttributes();
+
+    $this->enablePassportPublishing($context->channel->code);
+
+    $admin = $this->loginWithPermissions('all');
+
+    $admin->forceFill(['name' => '{{ 7 * 7 }}'])->save();
+
+    $version = resolve(Publisher::class)->publish($product, $context->channel, $context->locale, 'dpp', $admin->id);
+
+    expect($version)->not->toBeNull();
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => $context->channel->code, 'locale' => $context->locale->code]))
+        ->assertOk()
+        ->assertSee('<span v-pre>{{ 7 * 7 }}</span>', false);
+});
