@@ -14,7 +14,10 @@ class MassUpdateProductsStatus implements ShouldQueue
     /**
      * @param  array<int>  $productIds
      */
-    public function __construct(protected array $productIds, protected bool $status) {}
+    public function __construct(
+        protected array $productIds,
+        protected bool $status
+    ) {}
 
     public function handle(ProductRepository $productRepository): void
     {

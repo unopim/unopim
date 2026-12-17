@@ -30,8 +30,10 @@ it('delivers completed tool references before an observer can interrupt the stre
     $agent->shouldReceive('stream')->once()->andReturn($stream);
     $runner = new class(resolve(ToolRegistry::class), $agent) extends AgentRunner
     {
-        public function __construct(ToolRegistry $registry, private AnonymousAgent $fixture)
-        {
+        public function __construct(
+            ToolRegistry $registry,
+            private AnonymousAgent $fixture
+        ) {
             parent::__construct($registry);
         }
 

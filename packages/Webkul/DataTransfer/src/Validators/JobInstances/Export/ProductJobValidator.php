@@ -28,8 +28,9 @@ class ProductJobValidator extends JobValidator
         'filters.sku'               => 'nullable|string',
     ];
 
-    public function __construct(protected ChannelRepository $channelRepository)
-    {
+    public function __construct(
+        protected ChannelRepository $channelRepository
+    ) {
         $this->rules['filters.status'] = 'nullable|in:'.implode(',', ProductStatusFilter::values());
         $this->rules['filters.completeness'] = 'nullable|in:'.implode(',', CompletenessCondition::values());
         $this->rules['filters.time_condition'] = 'nullable|in:'.implode(',', TimeCondition::values());

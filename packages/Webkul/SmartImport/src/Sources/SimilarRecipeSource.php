@@ -19,7 +19,9 @@ class SimilarRecipeSource implements RecipeSource
     /**
      * Map additional columns by name when adapting a previously saved recipe.
      */
-    public function __construct(protected NameSource $names) {}
+    public function __construct(
+        protected NameSource $names
+    ) {}
 
     /**
      * Propose a recipe definition for a file, or null to leave it to the next source.

@@ -15,7 +15,9 @@ class ValueSetter
      *
      * @param  array  $values  Initial product values.
      */
-    public function __construct(private $values = []) {}
+    public function __construct(
+        private $values = []
+    ) {}
 
     /**
      * Sets common product values.

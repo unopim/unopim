@@ -18,8 +18,10 @@ class AssociationTypeFieldRepository extends Repository
     /**
      * Create a new association type field repository instance
      */
-    public function __construct(Container $container, protected AssociationTypeFieldOptionRepository $associationTypeFieldOptionRepository)
-    {
+    public function __construct(
+        Container $container,
+        protected AssociationTypeFieldOptionRepository $associationTypeFieldOptionRepository
+    ) {
         parent::__construct($container);
     }
 

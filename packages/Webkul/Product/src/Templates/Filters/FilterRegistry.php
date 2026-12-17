@@ -29,7 +29,9 @@ class FilterRegistry
     /**
      * Create a new filter registry instance.
      */
-    public function __construct(protected Container $app) {}
+    public function __construct(
+        protected Container $app
+    ) {}
 
     /**
      * Determine if a filter with the given name is registered.

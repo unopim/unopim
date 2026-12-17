@@ -136,8 +136,10 @@ function parallelValidationShortReadingSource(string $fileName, int $stopAtRow):
         /**
          * Open the CSV and remember the parent process.
          */
-        public function __construct(string $fileName, protected int $stopAtRow)
-        {
+        public function __construct(
+            string $fileName,
+            protected int $stopAtRow
+        ) {
             parent::__construct($fileName, ',');
 
             $this->parentPid = getmypid();
@@ -171,8 +173,9 @@ function parallelValidationSharedHandleSource(string $fileName): CSV
         /**
          * Open the CSV and remember the parent process.
          */
-        public function __construct(string $fileName)
-        {
+        public function __construct(
+            string $fileName
+        ) {
             parent::__construct($fileName, ',');
 
             $this->parentPid = getmypid();

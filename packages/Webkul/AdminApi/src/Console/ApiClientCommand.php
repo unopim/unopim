@@ -11,8 +11,9 @@ use Webkul\User\Repositories\AdminRepository;
 
 class ApiClientCommand extends Passport
 {
-    public function __construct(protected AdminRepository $adminRepository)
-    {
+    public function __construct(
+        protected AdminRepository $adminRepository
+    ) {
         parent::__construct();
     }
 

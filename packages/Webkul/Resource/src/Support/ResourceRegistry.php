@@ -9,7 +9,9 @@ class ResourceRegistry
 {
     protected array $resources = [];
 
-    public function __construct(protected Container $container) {}
+    public function __construct(
+        protected Container $container
+    ) {}
 
     /**
      * Register a resource class under a given name.

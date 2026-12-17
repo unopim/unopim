@@ -34,8 +34,9 @@ class IndexProductEmbeddingsJob implements ShouldQueue
     /**
      * @param  array<int, int>  $productIds
      */
-    public function __construct(protected array $productIds)
-    {
+    public function __construct(
+        protected array $productIds
+    ) {
         $this->queue = 'default';
     }
 
