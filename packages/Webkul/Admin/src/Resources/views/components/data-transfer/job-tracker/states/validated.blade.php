@@ -47,7 +47,18 @@
                             </span>
                         </p>
                         <p class="flex gap-2 items-center mb-2 text-red-800 dark:text-red-300 font-semibold" v-else>
-                            <i class="icon-cancel h-fit rounded-full bg-red-200 dark:bg-red-800 text-2xl text-red-600 dark:text-red-200"></i>
+                            <svg
+                                class="w-6 h-6 shrink-0 text-danger"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 8v4m0 4h.01"/>
+                            </svg>
                             @lang('admin::app.settings.data-transfer.imports.import.validation-failed-info')
                         </p>
 
