@@ -97,11 +97,13 @@ class ProductCompletenessJob implements ShouldQueue
                 ->delete();
         }
 
+        $scoreRows = $this->changedScoreRows($scoreRows);
+
         if ($scoreRows !== []) {
             DB::table('product_completeness')->upsert(
                 $scoreRows,
                 ['product_id', 'channel_id', 'locale_id'],
-                ['score', 'missing_count']
+                ['score', 'missing_count', 'updated_at']
             );
         }
 
@@ -117,6 +119,41 @@ class ProductCompletenessJob implements ShouldQueue
             $castType = DB::getDriverName() === 'pgsql' ? 'INTEGER' : 'SIGNED';
             DB::statement("UPDATE {$productsTable} SET avg_completeness_score = CAST(CASE id {$cases} END AS {$castType}) WHERE id IN ({$idList})");
         }
+    }
+
+    /**
+     * Keep only the rows whose score or missing count differs from the stored one and stamp them,
+     * so updated_at records when a score last changed rather than when it was last recalculated.
+     */
+    protected function changedScoreRows(array $scoreRows): array
+    {
+        if ($scoreRows === []) {
+            return [];
+        }
+
+        $stored = DB::table('product_completeness')
+            ->whereIn('product_id', array_unique(array_column($scoreRows, 'product_id')))
+            ->get(['product_id', 'channel_id', 'locale_id', 'score', 'missing_count'])
+            ->keyBy(fn (object $row): string => $row->product_id.'-'.$row->channel_id.'-'.$row->locale_id);
+
+        $now = now();
+        $changed = [];
+
+        foreach ($scoreRows as $row) {
+            $existing = $stored->get($row['product_id'].'-'.$row['channel_id'].'-'.$row['locale_id']);
+
+            if (
+                $existing
+                && (int) $existing->score === (int) $row['score']
+                && (int) $existing->missing_count === (int) $row['missing_count']
+            ) {
+                continue;
+            }
+
+            $changed[] = $row + ['created_at' => $now, 'updated_at' => $now];
+        }
+
+        return $changed;
     }
 
     protected function resolveDependencies(): void

@@ -586,6 +586,42 @@
                                         @lang('admin::app.catalog.attributes.edit.is-filterable')
                                     </label>
                                 </x-admin::form.control-group>
+
+                                @if (in_array($attribute->type, ['text', 'textarea']))
+                                    <input
+                                        type="hidden"
+                                        name="enable_templates"
+                                        value="0"
+                                    />
+
+                                    <x-admin::form.control-group
+                                        class="flex gap-2.5 items-center !mb-2 select-none"
+                                    >
+                                        <x-admin::form.control-group.control
+                                            type="checkbox"
+                                            id="enable_templates"
+                                            name="enable_templates"
+                                            value="1"
+                                            for="enable_templates"
+                                            ::checked="enableTemplates"
+                                            @change="enableTemplates = $event.target.checked"
+                                        />
+
+                                        <label
+                                            class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer"
+                                            for="enable_templates"
+                                        >
+                                            @lang('admin::app.catalog.attributes.create.dynamic-references')
+
+                                            <span
+                                                class="icon tooltip-icon cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
+                                                title="{{ trans('admin::app.catalog.attributes.create.references-hint') }}"
+                                            >
+                                                &#9432;
+                                            </span>
+                                        </label>
+                                    </x-admin::form.control-group>
+                                @endif
                             </x-slot>
                         </x-admin::accordion>
 
@@ -749,6 +785,10 @@
 
                         selectedAttributeType: "{{ $attribute->type }}",
 
+                        isUnique: @json((bool) $attribute->is_unique),
+
+                        enableTemplates: @json((bool) (old('enable_templates') ?? $attribute->enable_templates)),
+
                         swatchValue: [
                             {
                                 image: [],
@@ -846,8 +886,21 @@
                                 resetForm();
                             })
                             .catch(error => {
-                                if (error.response.status === 422) {
+                                if (error.response?.status === 422) {
                                     this.$refs.modelForm.setErrors(error.response.data.errors);
+
+                                    return;
+                                }
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response?.data?.message || @json(trans('admin::app.components.form.ajax-error')),
+                                });
+
+                                if (error.response?.status === 404) {
+                                    this.$refs.addOptionsRow.toggle();
+
+                                    this.$refs.optionsDataGrid.get();
                                 }
                             });
                     },

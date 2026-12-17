@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Contracts\AttributeFamily;
 use Webkul\Core\Eloquent\Repository;
 
@@ -59,6 +60,11 @@ class AttributeFamilyRepository extends Repository
 
             if ($source) {
                 $this->copyGroupsFromSource($family, $source);
+
+                $family->forceFill([
+                    'title_attribute_id' => $source->title_attribute_id,
+                    'image_attribute_id' => $source->image_attribute_id,
+                ])->saveQuietly();
 
                 Event::dispatch('catalog.attribute_family.copied', [
                     'family' => $family,
@@ -151,6 +157,8 @@ class AttributeFamilyRepository extends Repository
                 $this->pivotRowsForAttributes($customAttributes)
             );
         }
+
+        $this->syncDisplayAttributes($family);
 
         return $family;
     }
@@ -319,12 +327,37 @@ class AttributeFamilyRepository extends Repository
             $oldValue[$groupCode] = implode(', ', $old);
         }
 
-        foreach ($this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data) as $mappingId) {
+        $removableMappingIds = $this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data);
+
+        $removedGroupAttributeIds = DB::table('attribute_group_mappings')
+            ->whereIn('attribute_family_group_id', $removableMappingIds)
+            ->pluck('attribute_id')
+            ->all();
+
+        foreach ($removableMappingIds as $mappingId) {
             $attributeGroup = $this->attributeGroupRepository->find(['id' => $mappingId]);
 
             $oldValue['attribute_group'][] = $attributeGroup->first()?->toArray()['code'];
 
             $this->attributeFamilyGroupMappingRepository->delete($mappingId);
+        }
+
+        if ($removedGroupAttributeIds !== []) {
+            $stillAssigned = DB::table('attribute_group_mappings')
+                ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+                ->where('attribute_family_group_mappings.attribute_family_id', $id)
+                ->whereIn('attribute_group_mappings.attribute_id', $removedGroupAttributeIds)
+                ->pluck('attribute_group_mappings.attribute_id')
+                ->all();
+
+            $orphanedIds = array_diff($removedGroupAttributeIds, $stillAssigned);
+
+            if ($orphanedIds !== []) {
+                $addedAndRemovedAttributes['removed'] = array_merge(
+                    $addedAndRemovedAttributes['removed'],
+                    $this->attributeRepository->findWhereIn('id', array_values($orphanedIds))->pluck('code')->all()
+                );
+            }
         }
 
         if (isset($addedAndRemovedAttributes['added']) && $addedAndRemovedAttributes['added'] !== [] || isset($addedAndRemovedAttributes['removed']) && $addedAndRemovedAttributes['removed'] !== []) {
@@ -339,7 +372,54 @@ class AttributeFamilyRepository extends Repository
             Event::dispatch('core.model.proxy.sync.AttributeFamilyGroupMapping', ['old_values' => $oldValue, 'new_values' => $newValue, 'model' => $familyGroupMapping]);
         }
 
+        $this->syncDisplayAttributes($family);
+
         return $family;
+    }
+
+    /**
+     * Keep the family's title and image attributes among its own attributes.
+     *
+     * One chosen in this save but not mapped to the family fails validation; one kept from an
+     * earlier save whose attribute has since left the family is cleared, since edit forms send
+     * the stored value back unchanged.
+     *
+     * @throws ValidationException
+     */
+    protected function syncDisplayAttributes(AttributeFamily $family): void
+    {
+        $chosen = array_filter([
+            'title_attribute_id' => $family->title_attribute_id,
+            'image_attribute_id' => $family->image_attribute_id,
+        ]);
+
+        if ($chosen === []) {
+            return;
+        }
+
+        $mapped = DB::table('attribute_group_mappings')
+            ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+            ->where('attribute_family_group_mappings.attribute_family_id', $family->id)
+            ->whereIn('attribute_group_mappings.attribute_id', array_values($chosen))
+            ->pluck('attribute_group_mappings.attribute_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+
+        $outside = array_filter($chosen, fn (mixed $id): bool => ! in_array((int) $id, $mapped, true));
+
+        if ($outside === []) {
+            return;
+        }
+
+        $sent = $family->wasRecentlyCreated ? $outside : array_intersect_key($outside, $family->getChanges());
+
+        if ($sent !== []) {
+            throw ValidationException::withMessages(collect($sent)
+                ->map(fn (mixed $id, string $key): string => trans('validation.exists', ['attribute' => str_replace('_', ' ', $key)]))
+                ->all());
+        }
+
+        $family->forceFill(array_map(fn (mixed $id): null => null, $outside))->saveQuietly();
     }
 
     /**
@@ -448,6 +528,35 @@ class AttributeFamilyRepository extends Repository
         }
 
         return null;
+    }
+
+    /**
+     * Get the given attribute ids that are not assigned to the family.
+     *
+     * @param  iterable<int|string>  $attributeIds
+     * @return array<int, int>
+     */
+    public function attributeIdsOutsideFamily(int $familyId, iterable $attributeIds): array
+    {
+        $requested = collect($attributeIds)->map(fn (int|string $id): int => (int) $id)->unique()->values();
+
+        if ($requested->isEmpty()) {
+            return [];
+        }
+
+        $assigned = DB::table('attribute_group_mappings')
+            ->join(
+                'attribute_family_group_mappings',
+                'attribute_family_group_mappings.id',
+                '=',
+                'attribute_group_mappings.attribute_family_group_id'
+            )
+            ->where('attribute_family_group_mappings.attribute_family_id', $familyId)
+            ->whereIn('attribute_group_mappings.attribute_id', $requested->all())
+            ->pluck('attribute_group_mappings.attribute_id')
+            ->map(fn (int|string $id): int => (int) $id);
+
+        return $requested->diff($assigned)->values()->all();
     }
 
     /**

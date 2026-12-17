@@ -5,8 +5,11 @@ const LARGE_FAMILY_PRODUCT = 499;
 // Carries required attributes in groups past the first one.
 const REQUIRED_GAP_PRODUCT = 487;
 
+// Wide screens scroll the form in its own pane; narrower ones scroll the page.
 const scrollToBottom = (page) => page.evaluate(() => {
-    const el = document.querySelector('#main-content');
+    const pane = document.querySelector('[data-product-form-pane]');
+
+    const el = pane && pane.scrollHeight > pane.clientHeight ? pane : document.querySelector('#main-content');
 
     if (el) {
         el.scrollTop = el.scrollHeight;
@@ -20,7 +23,7 @@ const panels = (page) => page.locator('[data-attribute-group]');
  * many-thousand-attribute family), which only the perf workstation seeds.
  */
 test.beforeEach(async ({ request }) => {
-    const res = await request.get(`/admin/catalog/products/edit/${LARGE_FAMILY_PRODUCT}`).catch(() => null);
+    const res = await request.get(`/admin/catalog/products/edit/${LARGE_FAMILY_PRODUCT}`, { maxRedirects: 0 }).catch(() => null);
     test.skip(! res || res.status() !== 200, 'load-lab fixture products are not seeded');
 });
 

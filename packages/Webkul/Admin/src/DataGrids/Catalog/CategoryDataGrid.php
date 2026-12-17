@@ -14,6 +14,8 @@ use Webkul\ElasticSearch\Cursor\MatchingIdCursor;
 
 class CategoryDataGrid extends DataGrid
 {
+    protected bool $plainTextColumns = true;
+
     /**
      * Create a new datagrid instance.
      */
@@ -198,7 +200,7 @@ class CategoryDataGrid extends DataGrid
             $params = $this->validatedRequest();
 
             $pagination = $params['pagination'] ?? [];
-            $pagination['per_page'] ??= $this->itemsPerPage;
+            $pagination['per_page'] = $this->resolvePerPage($pagination['per_page'] ?? null);
             $pagination['page'] ??= 1;
 
             $indexPrefix = config('elasticsearch.prefix');

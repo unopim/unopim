@@ -4,10 +4,14 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Admin\Traits\SearchesJobTypeTitles;
 use Webkul\DataGrid\DataGrid;
 
 class ExportDataGrid extends DataGrid
 {
+    use GatesJobTypes, SearchesJobTypeTitles;
+
     protected $exporters;
 
     /**
@@ -15,7 +19,7 @@ class ExportDataGrid extends DataGrid
      */
     public function __construct()
     {
-        $this->exporters = config('exporters');
+        $this->exporters = $this->visibleJobTypes('exporters');
     }
 
     /**
@@ -32,7 +36,8 @@ class ExportDataGrid extends DataGrid
                 'entity_type',
                 'action',
 
-            )->where('type', 'export');
+            )->where('type', 'export')
+            ->whereNotIn('entity_type', $this->hiddenJobTypes('exporters'));
 
         return $queryBuilder;
     }
@@ -62,17 +67,7 @@ class ExportDataGrid extends DataGrid
             'sortable'   => true,
         ]);
 
-        $this->addColumn([
-            'index'      => 'entity_type',
-            'label'      => trans('admin::app.settings.data-transfer.imports.index.datagrid.type'),
-            'type'       => 'text',
-            'searchable' => false,
-            'filterable' => true,
-            'sortable'   => true,
-            'closure'    => function ($row) {
-                return isset($this->exporters[$row->entity_type]['title']) ? trans($this->exporters[$row->entity_type]['title']) : $row->entity_type;
-            },
-        ]);
+        $this->addJobTypeColumn(trans('admin::app.settings.data-transfer.imports.index.datagrid.type'), 'exporters');
     }
 
     /**
