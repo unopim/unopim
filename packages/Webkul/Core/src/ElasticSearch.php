@@ -117,7 +117,7 @@ class ElasticSearch
     {
         $connections = config('elasticsearch.connections');
 
-        throw_if(null === $config = Arr::get($connections, $name), \InvalidArgumentException::class, "Elasticsearch connection [$name] not configured.");
+        throw_if(null === $config = Arr::get($connections, $name), \InvalidArgumentException::class, "Elasticsearch connection [{$name}] not configured.");
 
         return $config;
     }

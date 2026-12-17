@@ -33,7 +33,7 @@ class EnrichProductsBatchCommand extends Command
         $credentialId = (int) $this->option('credential-id');
         $dryRun = $this->option('dry-run');
 
-        $this->info("Fetching up to $limit products for enrichment...");
+        $this->info("Fetching up to {$limit} products for enrichment...");
 
         // Fetch products
         $products = $productRepository->all()

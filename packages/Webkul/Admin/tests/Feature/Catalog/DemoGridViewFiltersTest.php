@@ -34,6 +34,6 @@ it('applies every seeded product grid view without a filter error', function () 
 
         $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->json('GET', route('admin.catalog.products.index'), ['filters' => $query])
-            ->assertOk("saved view \"$name\" could not be applied");
+            ->assertOk("saved view \"{$name}\" could not be applied");
     }
 });

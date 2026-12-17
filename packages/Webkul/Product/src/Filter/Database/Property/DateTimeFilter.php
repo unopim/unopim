@@ -56,8 +56,8 @@ class DateTimeFilter extends AbstractPropertyFilter
                 ($value[0] ?? '').' 00:00:01',
                 ($value[1] ?? '').' 23:59:59',
             ]),
-            FilterOperators::LESS_THAN    => $this->queryBuilder->whereRaw("$rawColumn < ?", [$this->scalarValue($value).' 00:00:01']),
-            FilterOperators::GREATER_THAN => $this->queryBuilder->whereRaw("$rawColumn > ?", [$this->scalarValue($value).' 23:59:59']),
+            FilterOperators::LESS_THAN    => $this->queryBuilder->whereRaw("{$rawColumn} < ?", [$this->scalarValue($value).' 00:00:01']),
+            FilterOperators::GREATER_THAN => $this->queryBuilder->whereRaw("{$rawColumn} > ?", [$this->scalarValue($value).' 23:59:59']),
             default                       => $this,
         };
 

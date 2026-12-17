@@ -106,8 +106,8 @@ it('should paginate unit options correctly', function () {
     $attribute = Attribute::factory()->create();
 
     $units = collect(range(1, 60))->map(fn ($i) => [
-        'code'   => "unit_$i",
-        'labels' => ['en_US' => "Unit $i"],
+        'code'   => "unit_{$i}",
+        'labels' => ['en_US' => "Unit {$i}"],
     ])->toArray();
 
     $family = measurementFamilyWithUnits($units);
