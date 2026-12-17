@@ -8,8 +8,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class FieldOption implements ValidationRule
 {
     /**
-     * Constructor.
-     *
      * @param  mixed  $field
      */
     public function __construct(
