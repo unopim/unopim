@@ -14,7 +14,9 @@ class ProductCheck implements RowCheck
     /**
      * Use the catalog to resolve the family chosen for a new or existing product.
      */
-    public function __construct(protected Catalog $catalog) {}
+    public function __construct(
+        protected Catalog $catalog
+    ) {}
 
     /**
      * Check the product parent, family, type and permission to create or edit it.

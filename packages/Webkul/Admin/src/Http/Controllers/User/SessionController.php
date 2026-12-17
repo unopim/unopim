@@ -13,7 +13,9 @@ class SessionController extends Controller
 {
     use ResolvesLandingUrl;
 
-    public function __construct(protected readonly SsoManager $ssoManager) {}
+    public function __construct(
+        protected readonly SsoManager $ssoManager
+    ) {}
 
     /**
      * Show the form for creating a new resource.

@@ -18,7 +18,9 @@ class AttributeGroupController extends ApiController
      *
      * @return void
      */
-    public function __construct(protected AttributeGroupRepository $attributeGroupRepository) {}
+    public function __construct(
+        protected AttributeGroupRepository $attributeGroupRepository
+    ) {}
 
     /**
      * Display a listing of the resource.

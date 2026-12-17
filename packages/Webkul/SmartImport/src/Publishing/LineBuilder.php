@@ -24,7 +24,9 @@ class LineBuilder
     /**
      * Use the catalog to determine which fields each product and variant can receive.
      */
-    public function __construct(protected Catalog $catalog) {}
+    public function __construct(
+        protected Catalog $catalog
+    ) {}
 
     /**
      * Build one importer line per applicable channel and locale.

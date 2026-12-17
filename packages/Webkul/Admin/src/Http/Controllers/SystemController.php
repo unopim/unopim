@@ -10,7 +10,9 @@ class SystemController extends Controller
     /**
      * Create a controller instance.
      */
-    public function __construct(protected SystemInformation $systemInformation) {}
+    public function __construct(
+        protected SystemInformation $systemInformation
+    ) {}
 
     /**
      * Display the system information page.

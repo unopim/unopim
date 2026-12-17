@@ -22,7 +22,9 @@ class Storage
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected CategoryFieldRepository $categoryFieldRepository) {}
+    public function __construct(
+        protected CategoryFieldRepository $categoryFieldRepository
+    ) {}
 
     /**
      * Initialize storage

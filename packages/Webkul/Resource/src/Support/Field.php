@@ -18,7 +18,9 @@ class Field
 
     protected bool $required = false;
 
-    public function __construct(protected string $name) {}
+    public function __construct(
+        protected string $name
+    ) {}
 
     /**
      * Make a text input field.

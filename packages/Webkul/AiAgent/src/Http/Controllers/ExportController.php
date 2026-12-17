@@ -10,7 +10,9 @@ use Webkul\AiAgent\Http\Requests\DownloadExportRequest;
 
 class ExportController extends Controller
 {
-    public function __construct(protected ExportProducts $exportProducts) {}
+    public function __construct(
+        protected ExportProducts $exportProducts
+    ) {}
 
     /**
      * Stream an AI product export back to the admin user who generated it.

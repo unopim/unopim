@@ -12,7 +12,9 @@ class ProductImage
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected ProductRepository $productRepository) {}
+    public function __construct(
+        protected ProductRepository $productRepository
+    ) {}
 
     /**
      * Retrieve collection of gallery images.

@@ -14,7 +14,9 @@ class TemplateExpressionRule implements ValidationRule
     /**
      * Create a new rule instance.
      */
-    public function __construct(protected Attribute $attribute) {}
+    public function __construct(
+        protected Attribute $attribute
+    ) {}
 
     /**
      * Run the template validator on the value and fail with each error it reports.

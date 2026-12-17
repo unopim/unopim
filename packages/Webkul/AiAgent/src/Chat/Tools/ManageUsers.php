@@ -43,8 +43,10 @@ class ManageUsers implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected ManageUsers $outer)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected ManageUsers $outer
+            ) {
                 parent::__construct($context);
             }
 

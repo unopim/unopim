@@ -16,7 +16,9 @@ class UpdateCreateVisitableIndex implements ShouldQueue
      *
      * @param  array  $log
      */
-    public function __construct(protected $log) {}
+    public function __construct(
+        protected $log
+    ) {}
 
     /**
      * Execute the job.

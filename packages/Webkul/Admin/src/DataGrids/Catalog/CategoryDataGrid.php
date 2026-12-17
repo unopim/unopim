@@ -19,7 +19,9 @@ class CategoryDataGrid extends DataGrid
     /**
      * Create a new datagrid instance.
      */
-    public function __construct(protected CategoryRepository $categoryRepository) {}
+    public function __construct(
+        protected CategoryRepository $categoryRepository
+    ) {}
 
     /**
      * Index.

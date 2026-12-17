@@ -59,8 +59,10 @@ class ImportProducts implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected ImportProducts $outer)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected ImportProducts $outer
+            ) {
                 parent::__construct($context);
             }
 

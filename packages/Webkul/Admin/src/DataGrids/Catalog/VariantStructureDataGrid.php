@@ -11,7 +11,9 @@ class VariantStructureDataGrid extends DataGrid
 {
     protected $sortColumn = 'id';
 
-    public function __construct(protected int $familyId) {}
+    public function __construct(
+        protected int $familyId
+    ) {}
 
     /**
      * Prepare query builder.

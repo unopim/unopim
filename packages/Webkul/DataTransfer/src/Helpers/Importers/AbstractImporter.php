@@ -164,7 +164,9 @@ abstract class AbstractImporter
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected ImportJobBatchRepository $importBatchRepository) {}
+    public function __construct(
+        protected ImportJobBatchRepository $importBatchRepository
+    ) {}
 
     /**
      * Validate data row

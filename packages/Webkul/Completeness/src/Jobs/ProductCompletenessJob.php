@@ -41,8 +41,9 @@ class ProductCompletenessJob implements ShouldQueue
 
     public $tries = 3;
 
-    public function __construct(protected array $productIds)
-    {
+    public function __construct(
+        protected array $productIds
+    ) {
         $this->queue = 'system';
     }
 

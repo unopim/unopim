@@ -32,8 +32,10 @@ function replayingRunner(array $events): AgentRunner
 
     return new class(resolve(ToolRegistry::class), $agent) extends AgentRunner
     {
-        public function __construct(ToolRegistry $registry, private AnonymousAgent $fixture)
-        {
+        public function __construct(
+            ToolRegistry $registry,
+            private AnonymousAgent $fixture
+        ) {
             parent::__construct($registry);
         }
 
