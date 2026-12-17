@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => ':row행부터의 행은 :column 열에 값이 없어 무시되었습니다.',
         'module-disabled'          => '작업 유형 :type은(는) 꺼져 있는 플랫폼 모듈에 속해 있어 실행할 수 없습니다.',
         'search-index-out-of-sync' => '삭제된 제품 :count개의 검색 인덱스를 업데이트하지 못했습니다. 검색에서 제거하려면 제품 재색인을 실행하세요.',
+        'buffer-requeued'          => '재개 시 내보내기 버퍼를 찾을 수 없어 이미 처리된 :count개의 배치를 다시 내보냅니다.',
     ],
 ];

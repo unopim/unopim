@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Zeilen ab Zeile :row haben in keiner der Spalten :columns einen Wert und wurden ignoriert.',
         'module-disabled'          => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
         'search-index-out-of-sync' => 'Der Suchindex konnte für :count gelöschte Produkte nicht aktualisiert werden. Führen Sie die Produkt-Neuindizierung aus, um sie aus der Suche zu entfernen.',
+        'buffer-requeued'          => 'Der Exportpuffer wurde beim Fortsetzen nicht gefunden, daher werden :count bereits verarbeitete Stapel erneut exportiert.',
     ],
 ];

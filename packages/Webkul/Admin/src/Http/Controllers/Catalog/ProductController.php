@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -578,9 +579,17 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|RedirectResponse
     {
-        $product = $this->productRepository->findOrFail($id);
+        try {
+            $product = $this->productRepository->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            report($e);
+
+            session()->flash('error', trans('admin::app.catalog.products.no-longer-exists'));
+
+            return redirect()->route('admin.catalog.products.index');
+        }
 
         $requestedChannelId = core()->getRequestedChannel()->id;
 
@@ -1475,6 +1484,12 @@ class ProductController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
+        if (! $this->productRepository->find($id)) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.products.not-found'),
+            ], JsonResponse::HTTP_NOT_FOUND);
+        }
+
         try {
             Event::dispatch('catalog.product.delete.before', $id);
 

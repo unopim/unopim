@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'Product updated successfully',
             'unique-validation'               => 'This value is already taken.',
             'invalid-type'                    => 'Product type with value ":type" could not be found',
+            'not-found'                       => 'Product not found',
             'product-not-found'               => 'Product with SKU ":sku" could not be found',
             'parent-not-found'                => 'Parent with SKU ":sku" could not be found',
             'upload-success'                  => 'Product file uploaded successfully.',
             'update-failure'                  => 'Product could not be updated.',
+            'no-longer-exists'                => 'The product you are trying to update no longer exists. It may have been deleted.',
             'immutable-fields'                => 'The following fields cannot be modified: :fields.',
             'variant-structure-not-found'     => 'Variant structure with code ":code" could not be found in family ":family"',
             'variant-structure-axis-mismatch' => 'The given super attributes do not match the axes of variant structure ":code". Expected: :axes',
@@ -2604,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Default',
+        ],
+
         'accordion' => [
             'expand'   => 'Expand',
             'collapse' => 'Collapse',

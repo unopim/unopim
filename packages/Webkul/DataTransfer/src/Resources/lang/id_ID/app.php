@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
         'module-disabled'          => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
         'search-index-out-of-sync' => 'Indeks pencarian tidak dapat diperbarui untuk :count produk yang dihapus. Jalankan pengindeksan ulang produk untuk menghapusnya dari pencarian.',
+        'buffer-requeued'          => 'Buffer ekspor tidak ditemukan saat dilanjutkan, sehingga :count batch yang sudah diproses diekspor ulang.',
     ],
 ];

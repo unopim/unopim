@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Wiersze od wiersza :row nie mają wartości w żadnej z kolumn :columns i zostały pominięte.',
         'module-disabled'          => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
         'search-index-out-of-sync' => 'Nie udało się zaktualizować indeksu wyszukiwania dla :count usuniętych produktów. Uruchom ponowne indeksowanie produktów, aby usunąć je z wyszukiwania.',
+        'buffer-requeued'          => 'Nie znaleziono bufora eksportu podczas wznawiania, dlatego :count już przetworzonych partii jest eksportowanych ponownie.',
     ],
 ];

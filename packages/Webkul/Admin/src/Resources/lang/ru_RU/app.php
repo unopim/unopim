@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'Продукт обновлен успешно',
             'unique-validation'               => 'Это значение уже взято.',
             'invalid-type'                    => 'Тип продукта со значением ":type" не найден',
+            'not-found'                       => 'Продукт не найден',
             'product-not-found'               => 'Продукт с sku ":sku" не найден',
             'parent-not-found'                => 'Родитель с sku ":sku" не найден',
             'upload-success'                  => 'Файл продукта успешно загружен.',
             'update-failure'                  => 'Не удалось обновить продукт.',
+            'no-longer-exists'                => 'Продукт, который вы пытаетесь обновить, больше не существует. Возможно, он был удалён.',
             'immutable-fields'                => 'Следующие поля нельзя изменить: :fields.',
             'variant-structure-not-found'     => 'Структура вариантов с кодом ":code" не найдена в семействе ":family"',
             'variant-structure-axis-mismatch' => 'Указанные супер-атрибуты не соответствуют осям структуры вариантов ":code". Ожидалось: :axes',
@@ -2607,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'По умолчанию',
+        ],
+
         'accordion' => [
             'expand'   => 'Развернуть',
             'collapse' => 'Свернуть',

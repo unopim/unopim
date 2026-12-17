@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'Produit mis à jour avec succès',
             'unique-validation'               => 'Cette valeur est déjà prise.',
             'invalid-type'                    => 'Le type de produit avec la valeur ":type" est introuvable',
+            'not-found'                       => 'Produit introuvable',
             'product-not-found'               => 'Le produit avec le sku ":sku" est introuvable',
             'parent-not-found'                => 'Le produit parent avec le sku ":sku" est introuvable',
             'upload-success'                  => 'Fichier produit téléchargé avec succès.',
             'update-failure'                  => 'Le produit n\'a pas pu être mis à jour.',
+            'no-longer-exists'                => 'Le produit que vous essayez de mettre à jour n\'existe plus. Il a peut-être été supprimé.',
             'immutable-fields'                => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
             'variant-structure-not-found'     => 'La structure de variations avec le code ":code" est introuvable dans la famille ":family"',
             'variant-structure-axis-mismatch' => 'Les super attributs fournis ne correspondent pas aux axes de la structure de variations ":code". Attendu : :axes',
@@ -2603,6 +2605,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Par défaut',
+        ],
+
         'accordion' => [
             'expand'   => 'Développer',
             'collapse' => 'Réduire',
