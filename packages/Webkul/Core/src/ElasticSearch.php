@@ -4,6 +4,7 @@ namespace Webkul\Core;
 
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\ClientBuilder;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -22,7 +23,7 @@ class ElasticSearch
     /**
      * Make a new connection.
      */
-    protected function makeConnection(?string $name = null): Client
+    protected function makeConnection(?string $name = null, bool $configureIndices = true): Client
     {
         throw_unless(config('elasticsearch.enabled'), \Exception::class, 'ElasticSearch is disabled in the env file.');
 
@@ -68,10 +69,17 @@ class ElasticSearch
             }
         }
 
+        if (! $configureIndices) {
+            $clientBuilder->setHttpClient(new GuzzleClient)
+                ->setHttpClientOptions(['connect_timeout' => 2, 'timeout' => 5]);
+        }
+
         $client = $clientBuilder->build();
 
         // Now, after establishing the connection, update the index settings
-        $this->updateMaxResultWindow($client);
+        if ($configureIndices) {
+            $this->updateMaxResultWindow($client);
+        }
 
         return $client;
     }
@@ -126,7 +134,8 @@ class ElasticSearch
     {
         try {
             $instance = new self;
-            $client = $instance->makeConnection();
+            $client = $instance->makeConnection(configureIndices: false);
+            $client->getTransport()->setRetries(0);
             $client->info();
 
             return true;

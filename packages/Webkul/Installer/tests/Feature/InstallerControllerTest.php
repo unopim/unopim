@@ -1,9 +1,10 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Installer\Helpers\DatabaseManager;
-use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Controllers\InstallerController;
@@ -11,6 +12,8 @@ use Webkul\Installer\Http\Controllers\InstallerController;
 beforeEach(function () {
 
     $this->withoutMiddleware();
+
+    $this->adminCredentials = ['admin' => 'Test Admin', 'email' => 'admin@example.com', 'password' => 'test password 123'];
 
     config(['app.url' => 'http://localhost']);
     URL::forceRootUrl('http://localhost');
@@ -51,37 +54,74 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
-describe('InstallerController::seedSampleData (issue #794)', function () {
-    it('returns success: true when the demo data installer reports success', function () {
-        app()->instance(DemoDataInstaller::class, new class extends DemoDataInstaller
-        {
-            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
-            {
-                return ['success' => true];
-            }
-        });
+it('requires database settings before advancing or preparing the installation', function (string $missing) {
+    $connection = config('database.default');
+    config([
+        "database.connections.{$connection}.database"   => 'installer_test',
+        "database.connections.{$connection}.username"   => 'installer_user',
+        "database.connections.{$connection}.password"   => 'test-password',
+        "database.connections.{$connection}.{$missing}" => '',
+    ]);
 
-        $this->postJson('/install/api/seed-sample-data')
-            ->assertOk()
-            ->assertJson(['success' => true]);
-    });
+    foreach (['check-database', 'prepare'] as $endpoint) {
+        $payload = $endpoint === 'prepare' ? ['admin' => $this->adminCredentials] : [];
 
-    it('returns 500 and forwards the seeder error message on failure', function () {
-        app()->instance(DemoDataInstaller::class, new class extends DemoDataInstaller
-        {
-            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
-            {
-                return ['success' => false, 'error' => 'demo_extras.json missing'];
-            }
-        });
+        $this->postJson('/install/api/'.$endpoint, $payload)
+            ->assertUnprocessable()
+            ->assertJsonPath('step', 'envDatabase');
+    }
+})->with(['database', 'username', 'password']);
 
-        $this->postJson('/install/api/seed-sample-data')
-            ->assertStatus(500)
-            ->assertJson([
-                'success' => false,
-                'error'   => 'demo_extras.json missing',
-            ]);
-    });
+it('runs CSRF protection before consuming the installer rate limit', function (string $name, string $limiter) {
+    $router = app('router');
+    $middleware = $router->gatherRouteMiddleware($router->getRoutes()->getByName($name));
+    $csrf = array_search(PreventRequestForgery::class, $middleware, true);
+    $throttle = array_search(ThrottleRequests::class.':'.$limiter, $middleware, true);
+
+    expect($csrf)->toBeInt()->and($throttle)->toBeInt()->toBeGreaterThan($csrf);
+})->with([
+    ['installer.prepare', 'installer-prepare'],
+    ['installer.check_database', 'installer-connection'],
+    ['installer.check_elasticsearch', 'installer-connection'],
+]);
+
+it('limits preparation independently from the connection checks before probing the database', function () {
+    $this->withMiddleware();
+    config(['elasticsearch.connection' => 'missing']);
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->postJson('/install/api/check-elasticsearch')->assertUnprocessable();
+    }
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->postJson('/install/api/prepare')->assertUnprocessable();
+    }
+
+    $database = $this->mock(DatabaseManager::class);
+    $database->shouldNotReceive('isMarkedInstalled', 'isInstalled');
+
+    foreach (['check-database', 'check-elasticsearch', 'prepare'] as $endpoint) {
+        $this->postJson('/install/api/'.$endpoint)
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
+});
+
+it('rejects an unusable Elasticsearch connection before starting installation', function () {
+    config([
+        'elasticsearch.enabled'    => false,
+        'elasticsearch.connection' => 'missing',
+    ]);
+
+    $this->postJson('/install/api/check-elasticsearch')
+        ->assertUnprocessable()->assertJsonPath('step', 'envConfiguration');
+
+    $this->postJson('/install/api/prepare', [
+        'enable_elasticsearch' => true,
+        'admin'                => $this->adminCredentials,
+    ])->assertUnprocessable()->assertJsonPath('step', 'envConfiguration');
+
+    expect(config('elasticsearch.enabled'))->toBeFalse();
 });
 
 describe('InstallerController::resolveComposerBinary', function () {

@@ -170,6 +170,22 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->and($result['error'])->toContain('default attribute family has no group mappings');
     });
 
+    it('defers both indexes when the web installer will build them after seeding', function () {
+        $calls = [];
+        bindDemoSeederSpies($calls);
+        config(['elasticsearch.enabled' => true]);
+
+        Artisan::shouldReceive('registerCommand')->andReturnNull();
+        Artisan::shouldReceive('call')->with('unopim:category:index')->never();
+        Artisan::shouldReceive('call')->with('unopim:product:index')->never();
+        Artisan::shouldReceive('call')
+            ->with('unopim:completeness:recalculate', ['--all' => true])
+            ->once()->andReturn(0);
+
+        expect(demoInstaller(alreadySeeded: false)->seedCatalog(deferSearchIndex: true))
+            ->toBe(['success' => true]);
+    });
+
     it('also reindexes elasticsearch when it is enabled', function () {
         $calls = [];
         bindDemoSeederSpies($calls);

@@ -121,7 +121,7 @@ it('deletes the state file right after the admin is created, before sample data 
     Artisan::shouldReceive('output')->andReturn('');
 
     $this->mock(DemoDataInstaller::class, function (MockInterface $mock) use (&$observed, $statePath): void {
-        $mock->shouldReceive('seed')->once()->andReturnUsing(function () use (&$observed, $statePath): array {
+        $mock->shouldReceive('seedCatalog')->once()->andReturnUsing(function () use (&$observed, $statePath): array {
             $observed['present_when_sample_data_runs'] = file_exists($statePath);
 
             return ['success' => true];
@@ -129,8 +129,9 @@ it('deletes the state file right after the admin is created, before sample data 
     });
 
     file_put_contents($statePath, json_encode([
-        'admin'  => ['admin' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret-pass-123'],
-        'sample' => true,
+        'admin'                => ['admin' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret-pass-123'],
+        'sample'               => true,
+        'enable_elasticsearch' => false,
     ]));
 
     try {

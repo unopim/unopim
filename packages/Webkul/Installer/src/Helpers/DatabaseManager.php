@@ -20,7 +20,7 @@ class DatabaseManager
      * Check Database Connection.
      *
      * `CanInstall` asks on every request and the check costs a schema lookup
-     * plus a count, so a positive answer is memoized for the rest of the
+     * plus an existence check, so a positive answer is memoized for the rest of the
      * request. A negative one is not: the installer turns it positive mid-flow.
      */
     public function isInstalled(): bool
@@ -42,10 +42,6 @@ class DatabaseManager
 
     private function resolveInstalled(): bool
     {
-        if (! file_exists(base_path('.env'))) {
-            return false;
-        }
-
         try {
             DB::connection()->getPDO();
 
@@ -61,9 +57,7 @@ class DatabaseManager
                 return false;
             }
 
-            $userCount = DB::table('admins')->count();
-
-            return (bool) $userCount;
+            return DB::table('admins')->exists();
         } catch (Exception) {
             return false;
         }

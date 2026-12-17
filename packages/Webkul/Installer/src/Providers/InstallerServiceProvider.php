@@ -2,15 +2,18 @@
 
 namespace Webkul\Installer\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Installer\Console\Commands\DefaultUser as DefaultUserCommand;
 use Webkul\Installer\Console\Commands\Installer as InstallerCommand;
 use Webkul\Installer\Console\Commands\PurgeUnusedImages as PurgeUnusedImagesCommand;
 use Webkul\Installer\Console\Commands\SeedDemoData as SeedDemoDataCommand;
 use Webkul\Installer\Console\Commands\Upgrade as UpgradeCommand;
-use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\Installer\Http\Middleware\Locale;
+use Webkul\Installer\Http\Middleware\RedirectIfInstalled;
 use Webkul\Installer\Listeners\Installer;
 
 class InstallerServiceProvider extends ServiceProvider
@@ -20,7 +23,10 @@ class InstallerServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->app['router']->middlewareGroup('install', [CanInstall::class]);
+        $this->app['router']->middlewareGroup('install', [RedirectIfInstalled::class]);
+
+        RateLimiter::for('installer-connection', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('installer-prepare', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
         $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
 
