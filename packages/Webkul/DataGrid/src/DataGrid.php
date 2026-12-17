@@ -209,6 +209,8 @@ abstract class DataGrid
             default_filter: (bool) ($column['default_filter'] ?? true),
             removable_filter: (bool) ($column['removable_filter'] ?? false),
             scope: isset($column['scope']) && is_string($column['scope']) ? $column['scope'] : null,
+            subtitle: isset($column['subtitle']) && is_string($column['subtitle']) ? $column['subtitle'] : null,
+            in_toolbar: (bool) ($column['in_toolbar'] ?? false),
         );
     }
 

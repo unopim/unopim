@@ -42,12 +42,21 @@ abstract class AbstractPropertyFilter extends AbstractFilter implements Property
     {
         $table = $this->getSearchTablePath($options);
 
-        return DB::table($table)
+        $ids = DB::table($table)
             ->select("$table.id")
             ->whereIn("$table.sku", $skus)
-            ->Where("$table.type", ProductType::Configurable->value)
+            ->whereIn("$table.type", ProductType::VARIANT_PARENT_VALUES)
             ->pluck('id')
             ->toArray();
+
+        if (! $ids || empty($options['include_sub_models'])) {
+            return $ids;
+        }
+
+        return array_merge($ids, DB::table($table)
+            ->whereIn('parent_id', $ids)
+            ->where('type', ProductType::VariantGroup->value)
+            ->pluck('id')->all());
     }
 
     /**
