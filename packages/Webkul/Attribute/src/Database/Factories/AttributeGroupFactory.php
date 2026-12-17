@@ -35,14 +35,14 @@ class AttributeGroupFactory extends Factory
         ];
     }
 
-    public function required(): AttributeGroupFactory
+    public function required(): self
     {
         return $this->state(fn (array $attributes): array => [
             'is_required' => true,
         ]);
     }
 
-    public function unique(): AttributeGroupFactory
+    public function unique(): self
     {
         return $this->state(fn (array $attributes): array => [
             'is_unique' => true,

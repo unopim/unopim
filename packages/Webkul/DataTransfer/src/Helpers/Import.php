@@ -207,7 +207,7 @@ class Import
         return $source;
     }
 
-    public function stateUpdate($state = self::STATE_VALIDATED, array $additionalData = []): Import
+    public function stateUpdate($state = self::STATE_VALIDATED, array $additionalData = []): self
     {
         $import = $this->jobTrackRepository->update(array_merge([
             'state' => $state,
@@ -245,7 +245,7 @@ class Import
     /**
      * Validates import and returns validation result
      */
-    public function validate(): Import
+    public function validate(): self
     {
         $state = self::STATE_VALIDATED;
 
