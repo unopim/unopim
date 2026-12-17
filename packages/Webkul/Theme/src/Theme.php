@@ -34,7 +34,7 @@ class Theme
         $this->viewsPath = $viewsPath ?? $code;
     }
 
-    public function setParent(Theme $parent): void
+    public function setParent(self $parent): void
     {
         $this->parent = $parent;
     }

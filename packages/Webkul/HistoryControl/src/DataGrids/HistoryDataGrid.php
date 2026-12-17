@@ -147,7 +147,7 @@ class HistoryDataGrid extends DataGrid
     /**
      * To set the entity name
      */
-    public function setEntityName(string $entityName): HistoryDataGrid
+    public function setEntityName(string $entityName): self
     {
         $this->entityName = $entityName;
 
@@ -177,7 +177,7 @@ class HistoryDataGrid extends DataGrid
     /**
      * To set the entity id
      */
-    public function setEntityId(string $entityId): HistoryDataGrid
+    public function setEntityId(string $entityId): self
     {
         $this->entityId = $entityId;
 

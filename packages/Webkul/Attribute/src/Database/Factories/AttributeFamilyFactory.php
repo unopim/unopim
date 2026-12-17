@@ -68,7 +68,7 @@ class AttributeFamilyFactory extends Factory
     /**
      * Add required attribute to family
      */
-    public function withRequiredAttributes(?Attribute $attributes = null): AttributeFamilyFactory
+    public function withRequiredAttributes(?Attribute $attributes = null): self
     {
         return $this->afterCreating(function (AttributeFamily $family) use ($attributes): void {
             $this->linkAttributeGroupToFamily($family);
@@ -82,7 +82,7 @@ class AttributeFamilyFactory extends Factory
     /**
      * Add required attribute to family
      */
-    public function withMinimalAttributesForProductTypes(?Attribute $attributes = null): AttributeFamilyFactory
+    public function withMinimalAttributesForProductTypes(?Attribute $attributes = null): self
     {
         return $this->afterCreating(function (AttributeFamily $family) use ($attributes): void {
             $this->linkAttributeGroupToFamily($family);

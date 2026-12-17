@@ -17,7 +17,7 @@ class Mailable extends BaseMailable implements ShouldQueue
      *
      * @param  Message  $message
      */
-    protected function buildFrom($message): Mailable
+    protected function buildFrom($message): self
     {
         ! empty($this->from)
             ? $message->from($this->from[0]['address'], $this->from[0]['name'])
