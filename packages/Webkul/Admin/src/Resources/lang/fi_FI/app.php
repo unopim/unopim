@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Määriteoptio poistettu onnistuneesti',
+            'in-use'               => 'Tämä määritteen vaihtoehto on liitetty tuotteeseen. Irrota se kaikista tuotteista ennen sen poistamista.',
             'swatch-not-found'     => 'Tälle vaihtoehdolle ei löytynyt värimallikuvaa.',
             'create-success'       => 'Attribuuttivaihtoehto luotiin onnistuneesti',
             'update-success'       => 'Attribuuttivaihtoehto päivitettiin onnistuneesti',

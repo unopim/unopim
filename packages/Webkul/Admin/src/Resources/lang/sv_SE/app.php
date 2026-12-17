@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributalternativ har tagits bort',
+            'in-use'               => 'Det här attributalternativet är tilldelat en produkt. Ta bort det från alla produkter innan du raderar det.',
             'swatch-not-found'     => 'Ingen färgrutebild hittades för detta alternativ.',
             'create-success'       => 'Attributalternativ skapades',
             'update-success'       => 'Attributalternativ uppdaterades',

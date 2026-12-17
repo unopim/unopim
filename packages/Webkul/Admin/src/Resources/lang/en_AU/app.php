@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribute Option Deleted Successfully',
+            'in-use'               => 'This attribute option is assigned to a product. Remove it from all products before deleting it.',
             'swatch-not-found'     => 'No swatch image found for this option.',
             'create-success'       => 'Attribute Option Created Successfully',
             'update-success'       => 'Attribute Option Updated Successfully',

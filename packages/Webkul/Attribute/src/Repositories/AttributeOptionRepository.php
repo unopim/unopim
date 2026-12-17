@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\Sanitizer;
+use Webkul\Product\Services\ProductOptionReferences;
 
 class AttributeOptionRepository extends Repository
 {
@@ -53,6 +54,44 @@ class AttributeOptionRepository extends Repository
         $this->uploadSwatchImage($data, $id);
 
         return $option;
+    }
+
+    public function delete($id)
+    {
+        return $this->deleteWithEvents($id);
+    }
+
+    public function deleteWithEvents($id, ?callable $before = null, ?callable $after = null)
+    {
+        $connection = $this->model->getConnection();
+
+        return $connection->transaction(function () use ($id, $before, $after, $connection) {
+            $attributeId = $this->model->newQuery()->findOrFail($id, ['attribute_id'])->attribute_id;
+            $connection->table('attributes')->where('id', $attributeId)->lockForUpdate()->first(['id']);
+            $option = $this->model->newQuery()
+                ->where('attribute_id', $attributeId)
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            $references = app(ProductOptionReferences::class);
+            $references->ensureUnused($option);
+
+            if ($before !== null) {
+                $before();
+            }
+
+            $deleted = parent::delete($id);
+
+            if ($deleted) {
+                $references->recordDeletion($option);
+            }
+
+            if ($after !== null) {
+                $after();
+            }
+
+            return $deleted;
+        });
     }
 
     public function updateSortOrder(array $optionIds, string $direction, int $toIndex, int $attributeId): bool

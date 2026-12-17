@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opsi atribut berhasil dihapus',
+            'in-use'               => 'Opsi atribut ini ditetapkan pada suatu produk. Lepaskan opsi ini dari semua produk sebelum menghapusnya.',
             'swatch-not-found'     => 'Tidak ada gambar contoh warna untuk opsi ini.',
             'create-success'       => 'Opsi atribut berhasil dibuat',
             'update-success'       => 'Opsi atribut berhasil diperbarui',

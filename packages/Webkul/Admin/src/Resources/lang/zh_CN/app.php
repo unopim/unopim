@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '属性选项删除成功',
+            'in-use'               => '此属性选项已分配给商品。删除前，请先从所有商品中移除此选项。',
             'swatch-not-found'     => '未找到此选项的色板图片。',
             'create-success'       => '属性选项成功创建了',
             'update-success'       => '属性选项成功更新',

@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributtvalg slettet',
+            'in-use'               => 'Dette attributtalternativet er tildelt et produkt. Fjern det fra alle produkter før du sletter det.',
             'swatch-not-found'     => 'Fant ingen fargeprøvebilde for dette valget.',
             'create-success'       => 'Attributalternativ opprettet',
             'update-success'       => 'Attributalternativ oppdatert',

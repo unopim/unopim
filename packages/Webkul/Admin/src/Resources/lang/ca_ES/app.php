@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opció d\'atribut eliminada correctament',
+            'in-use'               => 'Aquesta opció d’atribut està assignada a un producte. Traieu-la de tots els productes abans de suprimir-la.',
             'swatch-not-found'     => 'No s\'ha trobat cap imatge de mostra per a aquesta opció.',
             'create-success'       => 'Opció d\'atribut creada amb èxit',
             'update-success'       => 'Opció d\'atribut actualitzada amb èxit',

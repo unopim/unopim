@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opțiunea de atribut a fost ștearsă cu succes',
+            'in-use'               => 'Această opțiune de atribut este atribuită unui produs. Eliminați-o din toate produsele înainte de a o șterge.',
             'swatch-not-found'     => 'Nu s-a găsit nicio imagine de mostră pentru această opțiune.',
             'create-success'       => 'Opțiunea atributului a fost creată cu succes',
             'update-success'       => 'Opțiunea atributului a fost actualizată cu succes',

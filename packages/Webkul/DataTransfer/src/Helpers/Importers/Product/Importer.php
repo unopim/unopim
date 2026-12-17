@@ -49,6 +49,7 @@ use Webkul\Product\Models\Product as ProductModel;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Services\ProductOptionReferences;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Product\Validator\ProductTemplatesValidator;
 use Webkul\Product\Validator\Rule\TemplateExpressionRule;
@@ -2248,27 +2249,31 @@ class Importer extends AbstractImporter
     {
         Event::dispatch('data_transfer.imports.batch.product.save.before');
 
-        $ids = [];
-
         $updatedIds = [];
 
         $createdIds = [];
 
-        if (! empty($products['update'])) {
-            $this->bulkUpdateProducts($products['update'], $updatedIds);
-        }
+        $values = array_merge(array_column($products['update'] ?? [], 'values'), array_column($products['insert'] ?? [], 'values'));
 
-        if (! empty($products['insert'])) {
-            foreach ($this->groupInsertsByHierarchy($products['insert']) as $tier) {
-                $this->bulkInsertProducts($this->resolveParentIds($tier), $createdIds);
+        app(ProductOptionReferences::class)->write(DB::connection(), $values, function () use ($products, &$updatedIds, &$createdIds): void {
+            if (! empty($products['update'])) {
+                $this->bulkUpdateProducts($products['update'], $updatedIds);
             }
-        }
+
+            if (! empty($products['insert'])) {
+                foreach ($this->groupInsertsByHierarchy($products['insert']) as $tier) {
+                    $this->bulkInsertProducts($this->resolveParentIds($tier), $createdIds);
+                }
+            }
+
+            $ids = array_merge($updatedIds, $createdIds);
+
+            $this->stripUnownedValues($ids);
+
+            $this->relocateMediaValues($ids);
+        });
 
         $ids = array_merge($updatedIds, $createdIds);
-
-        $this->stripUnownedValues($ids);
-
-        $this->relocateMediaValues($ids);
 
         /**
          * Mirror the legacy association sections (related_products/up_sells/cross_sells)

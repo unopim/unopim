@@ -2,6 +2,7 @@
 
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Models\Product;
 
 beforeEach(function () {
     $this->headers = $this->getAuthenticationHeaders();
@@ -172,3 +173,26 @@ it('validates options carried by the REST attribute update like the option route
     expect(apiOptionOwner('bad code!'))->toBe([])
         ->and(apiOptionOwner('api_valid_existing'))->toBe([$this->attribute->id]);
 });
+
+it('keeps an option assigned to a product when deleted through the REST API', function (bool $inline) {
+    [$option, $unused] = $this->attribute->options()->orderBy('id')->get()->all();
+    $values = ['common' => [$this->attribute->code => $option->code]];
+    $product = Product::factory()->create(['values' => $values]);
+
+    $response = $inline
+        ? $this->withHeaders($this->headers)->putJson(route('admin.api.attributes.update', $this->attribute->code), [
+            'options' => [
+                $unused->id => ['isNew' => false, 'isDelete' => true],
+                $option->id => ['isNew' => false, 'isDelete' => true],
+            ],
+        ])
+        : $this->withHeaders($this->headers)->deleteJson(route('admin.api.attribute_options.delete_option', [$this->attribute->code, $option->code]));
+
+    $response->assertConflict()
+        ->assertJsonPath('success', false)
+        ->assertJsonPath('message', trans('admin::app.catalog.attribute-options.in-use'));
+
+    expect($option->fresh())->not->toBeNull()
+        ->and($unused->fresh())->not->toBeNull()
+        ->and($product->fresh()->values['common'][$this->attribute->code])->toBe($option->code);
+})->with(['standalone deletion' => [false], 'inline attribute update' => [true]]);

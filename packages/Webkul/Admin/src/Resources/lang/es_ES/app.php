@@ -789,6 +789,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opción de atributo eliminada correctamente',
+            'in-use'               => 'Esta opción de atributo está asignada a un producto. Retírala de todos los productos antes de eliminarla.',
             'swatch-not-found'     => 'No se encontró ninguna imagen de muestra para esta opción.',
             'create-success'       => 'Opción de atributo creada correctamente',
             'update-success'       => 'Opción de atributo actualizada correctamente',

@@ -17,6 +17,7 @@ use Webkul\DataTransfer\Helpers\Importers\AttributeOption\Storage;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\DataTransfer\Models\JobTrackBatch;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
+use Webkul\Product\Models\Product;
 
 const IDENTITY_SHARED_CODE = 'identity_shared_code';
 
@@ -198,6 +199,23 @@ it('retains unambiguous code-only deletes', function (): void {
     $this->optionImporter->importBatch(identityBatch(Import::ACTION_DELETE, [$row]));
 
     expect(identityOptionCount())->toBe(0);
+});
+
+it('retains a used option while deleting unused options in the same import batch', function (): void {
+    $attribute = Attribute::factory()->create(['type' => 'select']);
+    $assigned = identityOption($attribute);
+    $unused = identityOption($attribute, IDENTITY_OTHER_CODE);
+    $product = Product::factory()->create(['values' => ['common' => [$attribute->code => $assigned->code]]]);
+
+    $this->optionImporter->importBatch(identityBatch(Import::ACTION_DELETE, [
+        ['code' => $assigned->code, 'attribute_code' => $attribute->code],
+        ['code' => $unused->code, 'attribute_code' => $attribute->code],
+    ]));
+
+    expect($assigned->fresh())->not->toBeNull()
+        ->and($unused->fresh())->toBeNull()
+        ->and($product->fresh()->values['common'][$attribute->code])->toBe($assigned->code)
+        ->and($this->optionImporter->getDeletedItemsCount())->toBe(1);
 });
 
 it('never falls back to a global code when the delete attribute has no matching option', function (string $scope): void {

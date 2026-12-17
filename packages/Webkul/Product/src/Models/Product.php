@@ -31,6 +31,7 @@ use Webkul\Product\Contracts\VariantWalker;
 use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Database\Factories\ProductFactory;
 use Webkul\Product\Presenters\ProductValuesPresenter;
+use Webkul\Product\Services\ProductOptionReferences;
 use Webkul\Product\Type\AbstractType;
 
 #[Fillable([
@@ -61,6 +62,19 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
      * completeness recomputation on a real change instead of a no-op save.
      */
     public bool $wasDirtyOnUpdate = false;
+
+    public function save(array $options = []): bool
+    {
+        if (! $this->isDirty('values')) {
+            return parent::save($options);
+        }
+
+        return app(ProductOptionReferences::class)->write(
+            $this->getConnection(),
+            [$this->values],
+            fn () => parent::save($options),
+        );
+    }
 
     /**
      * Get the product that owns the product.

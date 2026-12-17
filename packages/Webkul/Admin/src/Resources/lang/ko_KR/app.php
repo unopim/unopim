@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '속성 옵션이 성공적으로 삭제되었습니다',
+            'in-use'               => '이 속성 옵션은 상품에 할당되어 있습니다. 삭제하기 전에 모든 상품에서 이 옵션을 제거하세요.',
             'swatch-not-found'     => '이 옵션에 대한 견본 이미지를 찾을 수 없습니다.',
             'create-success'       => '속성 옵션이 성공적으로 생성되었습니다.',
             'update-success'       => '속성 옵션이 성공적으로 업데이트되었습니다.',
