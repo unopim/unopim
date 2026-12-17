@@ -39,8 +39,8 @@ return new class extends Migration
     }
 
     /**
-     * Index names are explicit because the auto-generated ones include the table prefix and overrun
-     * MySQL's 64-character identifier limit on prefixed installs.
+     * Index and foreign key names are explicit because the auto-generated ones include the table prefix and
+     * overrun the 64-character identifier limit of MySQL and PostgreSQL on prefixed installs.
      *
      * `revoked_at` retires a GTIN that was published by mistake: the history fallback skips the row while the
      * row itself stays.
@@ -51,7 +51,7 @@ return new class extends Migration
             $table->id();
 
             $table->unsignedBigInteger('publication_id');
-            $table->foreign('publication_id')->references('id')->on('publications')->restrictOnDelete();
+            $table->foreign('publication_id', 'pubgtin_pub_fk')->references('id')->on('publications')->restrictOnDelete();
 
             $table->string('gtin', 14);
 
