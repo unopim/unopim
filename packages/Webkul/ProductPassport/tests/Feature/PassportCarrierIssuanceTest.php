@@ -206,3 +206,21 @@ it('shows the reason instead of the issue button while the channel public tier i
         ->assertSee(trans('passport::app.publications.carrier.public-access-disabled'))
         ->assertDontSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
 });
+
+it('renders the issued target and the admin names with v-pre so the admin app never compiles them', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $this->loginWithPermissions('all');
+
+    PublicationCarrierIssuanceProxy::modelClass()::factory()->create([
+        'publication_id' => $publication->id,
+        'release_id'     => $version->release_id,
+        'target'         => 'https://dpp.example.com/{{ 7 * 7 }}/p/'.$publication->uuid.'/r/1',
+    ]);
+
+    $this->get(route('admin.catalog.passports.versions', $publication->id))
+        ->assertOk()
+        ->assertSee('<code v-pre class="text-xs">https://dpp.example.com/{{ 7 * 7 }}/p/'.$publication->uuid.'/r/1</code>', false)
+        ->assertSee('<span v-pre>', false);
+});

@@ -75,3 +75,32 @@ it('passes the translations checker for the publication package', function (): v
 
     expect(Artisan::output())->not->toContain('No translation files discovered');
 });
+
+it('rejects a base url that is not an http or https url when saving the publication settings', function (string $value): void {
+    $this->loginAsAdmin();
+
+    $this->put(route('admin.settings.system.update', 'digital_product_passport.publication'), [
+        'general' => ['publication' => ['settings' => ['base_url' => $value]]],
+    ])->assertSessionHasErrors('general.publication.settings.base_url');
+
+    expect(core()->getConfigData('general.publication.settings.base_url'))->toBeNull();
+})->with([
+    'vue expression'    => ['{{ constructor.constructor("alert(1)")() }}'],
+    'javascript scheme' => ['javascript:alert(1)'],
+    'bare host'         => ['dpp.example.com'],
+    'ftp scheme'        => ['ftp://dpp.example.com'],
+]);
+
+it('saves an https base url and lets the field stay empty', function (): void {
+    $this->loginAsAdmin();
+
+    $this->put(route('admin.settings.system.update', 'digital_product_passport.publication'), [
+        'general' => ['publication' => ['settings' => ['base_url' => 'https://dpp.example.com']]],
+    ])->assertSessionDoesntHaveErrors();
+
+    expect(core()->getConfigData('general.publication.settings.base_url'))->toBe('https://dpp.example.com');
+
+    $this->put(route('admin.settings.system.update', 'digital_product_passport.publication'), [
+        'general' => ['publication' => ['settings' => ['base_url' => '']]],
+    ])->assertSessionDoesntHaveErrors();
+});

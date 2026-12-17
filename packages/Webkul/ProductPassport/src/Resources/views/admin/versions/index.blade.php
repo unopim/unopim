@@ -63,7 +63,7 @@
                             <x-admin::table.td>{{ $version->published_at }}</x-admin::table.td>
 
                             <x-admin::table.td>
-                                {{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}
+                                <span v-pre>{{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</span>
                             </x-admin::table.td>
 
                             <x-admin::table.td>
@@ -120,7 +120,7 @@
                         <x-admin::table.tbody.tr class="border-t border-gray-100 dark:border-cherry-800">
                             <x-admin::table.td>{{ $release->sequence }}</x-admin::table.td>
                             <x-admin::table.td>{{ $release->published_at }}</x-admin::table.td>
-                            <x-admin::table.td>{{ $release->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
+                            <x-admin::table.td><span v-pre>{{ $release->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</span></x-admin::table.td>
                             <x-admin::table.td>{{ $release->versions->map(fn (\Webkul\Publication\Models\PublicationVersion $version): ?string => $version->locale?->code)->filter()->implode(', ') }}</x-admin::table.td>
                             @if ($canIssue)
                                 <x-admin::table.td class="text-right">
@@ -168,8 +168,8 @@
                         <x-admin::table.tbody.tr class="border-t border-gray-100 dark:border-cherry-800">
                             <x-admin::table.td>{{ $issuance->issued_at }}</x-admin::table.td>
                             <x-admin::table.td>{{ $issuance->release?->sequence }}</x-admin::table.td>
-                            <x-admin::table.td><code class="text-xs">{{ $issuance->target }}</code></x-admin::table.td>
-                            <x-admin::table.td>{{ $issuance->issuedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
+                            <x-admin::table.td><code v-pre class="text-xs">{{ $issuance->target }}</code></x-admin::table.td>
+                            <x-admin::table.td><span v-pre>{{ $issuance->issuedBy?->name ?? trans('passport::app.publications.versions.system') }}</span></x-admin::table.td>
                         </x-admin::table.tbody.tr>
                     @endforeach
                 </x-admin::table.tbody>
