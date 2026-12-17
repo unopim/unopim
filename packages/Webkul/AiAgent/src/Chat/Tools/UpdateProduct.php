@@ -13,6 +13,7 @@ use Webkul\AiAgent\Services\ProductWriterService;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Models\Channel;
+use Webkul\Core\Models\Locale;
 use Webkul\Product\Repositories\ProductRepository;
 
 class UpdateProduct implements PimTool
@@ -97,13 +98,11 @@ class UpdateProduct implements PimTool
                 $allChannels = core()->getAllChannels();
 
                 // Channels that offer each active locale, resolved once for every SKU.
-                $channelsByLocale = [];
-
-                foreach (array_keys($activeLocaleCodes) as $activeLocaleCode) {
-                    $channelsByLocale[(string) $activeLocaleCode] = $allChannels->filter(
-                        fn (Channel $channel): bool => $channel->locales->contains('code', (string) $activeLocaleCode)
-                    );
-                }
+                $channelsByLocale = core()->getAllActiveLocales()->mapWithKeys(
+                    fn (Locale $locale): array => [
+                        $locale->code => $allChannels->filter(fn (Channel $channel): bool => $channel->locales->contains('code', $locale->code)),
+                    ]
+                );
 
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
@@ -172,7 +171,7 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        foreach ($channelsByLocale[(string) $localeCode] as $ch) {
+                                        foreach ($channelsByLocale->get($localeCode, collect()) as $ch) {
                                             $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
                                         }
                                     } elseif ($meta['value_per_locale']) {
@@ -226,7 +225,7 @@ class UpdateProduct implements PimTool
 
                         // Route to correct bucket — source locale + translate others
                         if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                            $localeChannels = $channelsByLocale[$targetLocale] ?? collect();
+                            $localeChannels = $channelsByLocale->get($targetLocale, collect());
 
                             if ($localeChannels->isEmpty()) {
                                 $errors[] = "{$code}: locale {$targetLocale} is not enabled on any channel (SKU {$s})";
