@@ -319,3 +319,21 @@ it('rejects a stale product write that would restore a deleted option assignment
     expect(fn () => $staleProduct->save())->toThrow(ValidationException::class)
         ->and($product->fresh()->values['common'])->not->toHaveKey($attribute->code);
 });
+
+it('preserves a stored legacy value and rejects a newly assigned unknown option', function () {
+    $attribute = Attribute::factory()->create(['type' => 'multiselect']);
+    $option = $attribute->options()->first();
+    $product = Product::factory()->create();
+    DB::table('products')->where('id', $product->id)->update([
+        'values' => json_encode(['common' => [$attribute->code => 'legacy_missing']], JSON_THROW_ON_ERROR),
+    ]);
+
+    $product->refresh();
+    $product->values = ['common' => [$attribute->code => 'legacy_missing,'.$option->code]];
+    $product->save();
+
+    $product->values = ['common' => [$attribute->code => 'legacy_missing,new_missing']];
+
+    expect(fn () => $product->save())->toThrow(ValidationException::class)
+        ->and($product->fresh()->values['common'][$attribute->code])->toBe('legacy_missing,'.$option->code);
+});

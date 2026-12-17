@@ -26,8 +26,8 @@ function makeTwoLevelConfigurableWithVariantAttribute(): array
     $sizeCode = 'size_'.Str::random(8);
     $materialCode = 'material_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'blue'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s', 'm'])->create(['code' => $sizeCode, 'type' => 'select']);
     $material = Attribute::factory()->create(['code' => $materialCode, 'type' => 'text']);
 
     $family = AttributeFamily::factory()->create(['code' => 'fam_'.Str::random(8)]);
@@ -93,8 +93,8 @@ it('leaves legacy/no-structure createVariant unaffected by the variant-level att
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['red', 'blue'])->create(['code' => $colorCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['s', 'm'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create(['code' => 'fam_'.Str::random(8)]);
 

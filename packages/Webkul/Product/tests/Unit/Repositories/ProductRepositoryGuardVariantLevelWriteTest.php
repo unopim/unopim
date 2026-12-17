@@ -23,8 +23,8 @@ function makeTwoLevelStructureWithAxes(): array
     $colorCode = 'guard_color_'.Str::random(8);
     $sizeCode = 'guard_size_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'green', 'pink', 'blue'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s', 'm'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id,

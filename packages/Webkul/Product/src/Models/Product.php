@@ -71,7 +71,7 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
 
         return app(ProductOptionReferences::class)->write(
             $this->getConnection(),
-            [$this->values],
+            [['id' => $this->exists ? (int) $this->getKey() : null, 'values' => $this->values]],
             fn () => parent::save($options),
         );
     }

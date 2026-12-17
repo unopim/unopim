@@ -54,27 +54,27 @@ class ProductOptionReferences
 
         foreach ($products->lazyById() as $product) {
             $references = $this->references($this->decode($product->values), [$attribute->code => $attribute]);
+            $tokens = $references[$attribute->code] ?? [];
 
-            if (array_intersect($references[$attribute->code] ?? [], [(string) $option->id, $option->code])) {
+            if (in_array((string) $option->id, $tokens, true) || in_array($option->code, $tokens, true)) {
                 throw new ConflictHttpException(trans('admin::app.catalog.attribute-options.in-use'));
             }
         }
     }
 
     /**
-     * Serialize option deletion and product writes on the attribute rows. A
-     * deleted option leaves its code and legacy ID behind for stale requests.
+     * Serialize option deletion and product writes on the attribute rows.
      *
-     * @param  list<array|string|null>  $productValues
+     * @param  list<array{id: int|null, values: array|string|null}>  $products
      */
-    public function write(Connection $connection, array $productValues, callable $persist): mixed
+    public function write(Connection $connection, array $products, callable $persist): mixed
     {
-        $scopes = [];
+        $scopesByProduct = [];
         $codes = [];
 
-        foreach ($productValues as $values) {
-            foreach ($this->scopes($this->decode($values)) as $scope) {
-                $scopes[] = $scope;
+        foreach ($products as $index => $product) {
+            foreach ($this->scopes($this->decode($product['values'])) as $scope) {
+                $scopesByProduct[$index][] = $scope;
                 $codes += array_fill_keys(array_keys($scope), true);
             }
         }
@@ -88,76 +88,129 @@ class ProductOptionReferences
             ->whereIn('type', self::TYPES)
             ->pluck('id', 'code');
 
-        $references = $this->referencesInScopes($scopes, $attributes->all());
+        $referencesByProduct = [];
+        $requested = [];
 
-        if ($references === []) {
+        foreach ($scopesByProduct as $index => $scopes) {
+            $references = $this->referencesInScopes($scopes, $attributes->all());
+            $referencesByProduct[$index] = $references;
+
+            foreach ($references as $code => $tokens) {
+                foreach ($tokens as $token) {
+                    $requested[$code][$token] = true;
+                }
+            }
+        }
+
+        if ($requested === []) {
             return $persist();
         }
 
-        $attributes = $attributes->only(array_keys($references));
+        $attributes = $attributes->only(array_keys($requested));
 
-        return $connection->transaction(function () use ($connection, $attributes, $references, $persist) {
+        return $connection->transaction(function () use ($connection, $attributes, $requested, $referencesByProduct, $products, $persist) {
             $connection->table('attributes')
                 ->whereIntegerInRaw('id', $attributes->values()->all())
                 ->orderBy('id')
                 ->sharedLock()
                 ->pluck('id');
 
-            $this->rejectDeletedValues($connection, $attributes, $references);
+            $missing = $this->missingOptionValues($connection, $attributes, $requested);
+            $this->rejectNewMissingValues($connection, $missing, $referencesByProduct, $products);
 
             return $persist();
         });
     }
 
-    public function recordDeletion(AttributeOption $option): void
+    private function missingOptionValues(Connection $connection, Collection $attributes, array $requested): array
     {
-        $option->getConnection()->table('deleted_attribute_option_values')->upsert([[
-            'option_id'    => $option->id,
-            'attribute_id' => $option->attribute_id,
-            'code'         => $option->code,
-        ]], ['option_id'], ['attribute_id', 'code']);
+        $tokens = [];
+
+        foreach ($requested as $values) {
+            $tokens += $values;
+        }
+
+        $known = [];
+        $attributeIds = $attributes->values()->all();
+
+        foreach (array_chunk(array_map(strval(...), array_keys($tokens)), 1000) as $chunk) {
+            $ids = $this->optionIds($chunk);
+            $current = $connection->table('attribute_options')
+                ->whereIntegerInRaw('attribute_id', $attributeIds)
+                ->where(fn ($query) => $query->whereIn('code', $chunk)->orWhereIntegerInRaw('id', $ids))
+                ->sharedLock()
+                ->get(['attribute_id', 'code', 'id']);
+
+            foreach ($current as $option) {
+                $known[$option->attribute_id][$option->code] = true;
+                $known[$option->attribute_id][$option->id] = true;
+            }
+        }
+
+        $missing = [];
+
+        foreach ($attributes as $code => $id) {
+            $values = array_diff_key($requested[$code], $known[$id] ?? []);
+
+            if ($values !== []) {
+                $missing[$code] = $values;
+            }
+        }
+
+        return $missing;
     }
 
     /**
-     * A code may be recreated after deletion. A current option with the same
-     * code or ID can still be assigned, and older orphan values are preserved.
+     * Preserve missing values already stored on the same product. Read the
+     * current row under lock so a stale snapshot cannot restore an assignment.
      */
-    private function rejectDeletedValues(Connection $connection, Collection $attributes, array $references): void
+    private function rejectNewMissingValues(Connection $connection, array $missing, array $referencesByProduct, array $products): void
     {
-        $tokens = array_values(array_unique(array_merge(...array_values($references))));
-        $ids = $this->optionIds($tokens);
-        $deleted = $connection->table('deleted_attribute_option_values')
-            ->whereIntegerInRaw('attribute_id', $attributes->values()->all())
-            ->where(fn ($query) => $query->whereIn('code', $tokens)->orWhereIntegerInRaw('option_id', $ids))
-            ->sharedLock()
-            ->get()
-            ->groupBy('attribute_id');
+        if ($missing === []) {
+            return;
+        }
 
-        foreach ($attributes as $code => $id) {
-            $options = $deleted->get($id, collect());
-            $removed = array_intersect($references[$code], [...$options->pluck('code'), ...$options->pluck('option_id')]);
+        $unresolved = [];
+        $productIds = [];
 
-            if ($removed === []) {
-                continue;
+        foreach ($referencesByProduct as $index => $references) {
+            foreach (array_intersect_key($references, $missing) as $code => $tokens) {
+                $values = array_intersect_key(array_fill_keys($tokens, true), $missing[$code]);
+
+                if ($values !== []) {
+                    $unresolved[$index][$code] = $values;
+
+                    if ($products[$index]['id'] !== null) {
+                        $productIds[$products[$index]['id']] = $products[$index]['id'];
+                    }
+                }
             }
+        }
 
-            $ids = $this->optionIds($removed);
-
-            $current = $connection->table('attribute_options')
-                ->where('attribute_id', $id)
-                ->where(fn ($query) => $query->whereIn('code', $removed)->orWhereIntegerInRaw('id', $ids))
+        $stored = $productIds === []
+            ? []
+            : $connection->table('products')
+                ->whereIntegerInRaw('id', array_values($productIds))
+                ->orderBy('id')
                 ->sharedLock()
-                ->get(['code', 'id']);
+                ->pluck('values', 'id')
+                ->all();
 
-            $missing = array_diff($removed, $current->pluck('code')->all(), $current->pluck('id')->all());
+        foreach ($unresolved as $index => $references) {
+            $id = $products[$index]['id'];
+            $legacy = $id === null ? [] : $this->references($this->decode($stored[$id] ?? null), $references);
 
-            if ($missing !== []) {
-                throw ValidationException::withMessages([
-                    $code => trans('core::validation.field-option-not-found', [
-                        'attribute'     => $code,
-                        'invalid_codes' => implode(',', array_unique($missing)),
-                    ]),
-                ]);
+            foreach ($references as $code => $values) {
+                $introduced = array_diff_key($values, array_fill_keys($legacy[$code] ?? [], true));
+
+                if ($introduced !== []) {
+                    throw ValidationException::withMessages([
+                        $code => trans('core::validation.field-option-not-found', [
+                            'attribute'     => $code,
+                            'invalid_codes' => implode(',', array_keys($introduced)),
+                        ]),
+                    ]);
+                }
             }
         }
     }

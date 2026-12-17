@@ -1,0 +1,50 @@
+Attribute-option deletion guard
+================================
+
+| Area | With a deletion-history table | With existing tables only |
+|------|-------------------------------|---------------------------|
+| Schema and rollout | Adds a migration and a table of deleted option IDs and codes. | Uses attributes, attribute_options, and products as they are. No migration or backfill is required. |
+| Deleting an unused option | Checks product usage and writes a history row in the deletion transaction. | Checks the same product usage and deletes the option in the same transaction. |
+| A save or import uses an old option | Checks deletion history, then checks whether the option exists again. | Checks that each newly assigned ID or code matches a live option on the same attribute. |
+| Unknown and legacy values | Blocks values found in deletion history and keeps the prior treatment of other unknown values. | Allows missing values already persisted on the same product and attribute. Rejects newly assigned unknown values. |
+| Concurrent writes | Shares the attribute lock between deletion and product writes. | Uses the same attribute lock. The writer reads live options after acquiring the lock. |
+| Long-term storage | One extra row per deleted option, until the owning attribute is removed. | No extra persistent rows. The database may need to read current product values to preserve legacy assignments. |
+
+Complexity
+----------
+
+Let P be the number of products, J the total JSON size of their values, S the
+size of values submitted in one write or import batch, K the number of distinct
+submitted attribute-option pairs, R the size of the persisted product values
+read to distinguish legacy assignments, and D the number of saved deletion
+records.
+
+Both designs use the same deletion check. Its worst case is a scan of P rows
+and O(J) JSON work. The SQL prefilter can reduce how many product payloads the
+application parses. The guard can stop at the first matching assignment. The
+history design adds one indexed write per deletion and O(D) persistent storage.
+
+Both write paths parse submitted values in O(S) time and use batched lookups.
+With history, the application queries matching deletion records and checks
+live options when it finds a match. With existing tables, it looks up live
+options for all submitted references in bounded batches. Hash membership
+checks take expected O(K) time for distinct pairs, plus time to read the
+matching database rows. If a value is missing, the existing-table design reads
+current values for the affected products and spends O(R) time parsing them.
+Database lookup and lock costs depend on the execution plan, index
+selectivity, and concurrent transactions.
+
+Why use existing tables here
+----------------------------
+
+A product write that commits first leaves an assignment the deletion guard
+can see. If deletion commits first, a waiting product write finds the option
+missing and rejects the new assignment. For edits, UnoPim compares missing
+values with the current database row rather than a stale form or model
+snapshot. This permits unrelated edits to legacy products and prevents a
+stale edit from restoring a removed assignment. The same validation runs
+before bulk imports persist their rows. The relational database decides
+whether a reference exists because Elasticsearch can lag these writes.
+
+An installation that ran the earlier draft may still have the old history
+table and migration record. The current code uses the existing catalog tables.

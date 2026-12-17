@@ -73,18 +73,13 @@ class AttributeOptionRepository extends Repository
                 ->lockForUpdate()
                 ->findOrFail($id);
 
-            $references = app(ProductOptionReferences::class);
-            $references->ensureUnused($option);
+            app(ProductOptionReferences::class)->ensureUnused($option);
 
             if ($before !== null) {
                 $before();
             }
 
             $deleted = parent::delete($id);
-
-            if ($deleted) {
-                $references->recordDeletion($option);
-            }
 
             if ($after !== null) {
                 $after();

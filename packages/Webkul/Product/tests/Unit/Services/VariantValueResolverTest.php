@@ -57,20 +57,20 @@ it('binds the resolver contract to the implementation in the container', functio
 
 it('resolves a variant\'s values from its configurable parent', function () {
     $parent = Product::factory()->configurable()->create([
-        'values' => ['common' => ['brand' => 'Nike', 'material' => 'Cotton']],
+        'values' => ['common' => ['fixture_brand' => 'Nike', 'fixture_material' => 'Cotton']],
     ]);
 
     $variant = Product::factory()->create([
         'parent_id' => $parent->id,
-        'values'    => ['common' => ['size' => 'S', 'sku' => $parent->sku.'-S']],
+        'values'    => ['common' => ['fixture_size' => 'S', 'sku' => $parent->sku.'-S']],
     ]);
 
     $resolved = app(Webkul\Product\Contracts\VariantValueResolver::class)->resolve($variant);
 
     expect($resolved['common'])->toMatchArray([
-        'brand'    => 'Nike',
-        'material' => 'Cotton',
-        'size'     => 'S',
+        'fixture_brand'            => 'Nike',
+        'fixture_material'         => 'Cotton',
+        'fixture_size'             => 'S',
     ]);
 });
 
@@ -86,17 +86,17 @@ it('returns own values unchanged for a product with no parent', function () {
 
 it('resolveBatch resolves a 2-level chain the same way resolve() does', function () {
     $parent = Product::factory()->configurable()->create([
-        'values' => ['common' => ['name' => 'Parent Name', 'brand' => 'Nike']],
+        'values' => ['common' => ['name' => 'Parent Name', 'fixture_brand' => 'Nike']],
     ]);
 
     $group = Product::factory()->create([
         'parent_id' => $parent->id,
-        'values'    => ['common' => ['color' => 'red']],
+        'values'    => ['common' => ['fixture_color' => 'red']],
     ]);
 
     $leaf = Product::factory()->create([
         'parent_id' => $group->id,
-        'values'    => ['common' => ['size' => 'S', 'sku' => $parent->sku.'-red-S']],
+        'values'    => ['common' => ['fixture_size' => 'S', 'sku' => $parent->sku.'-red-S']],
     ]);
 
     $resolver = app(Webkul\Product\Contracts\VariantValueResolver::class);
@@ -107,14 +107,14 @@ it('resolveBatch resolves a 2-level chain the same way resolve() does', function
     ]);
 
     expect($batch[$leaf->id]['common'])->toMatchArray([
-        'name'  => 'Parent Name',
-        'brand' => 'Nike',
-        'color' => 'red',
-        'size'  => 'S',
+        'name'          => 'Parent Name',
+        'fixture_brand' => 'Nike',
+        'fixture_color' => 'red',
+        'fixture_size'  => 'S',
     ])->and($batch[$group->id]['common'])->toMatchArray([
-        'name'  => 'Parent Name',
-        'brand' => 'Nike',
-        'color' => 'red',
+        'name'          => 'Parent Name',
+        'fixture_brand' => 'Nike',
+        'fixture_color' => 'red',
     ]);
 });
 

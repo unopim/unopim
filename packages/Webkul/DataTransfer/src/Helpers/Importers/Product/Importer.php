@@ -2253,9 +2253,20 @@ class Importer extends AbstractImporter
 
         $createdIds = [];
 
-        $values = array_merge(array_column($products['update'] ?? [], 'values'), array_column($products['insert'] ?? [], 'values'));
+        $writes = [];
 
-        app(ProductOptionReferences::class)->write(DB::connection(), $values, function () use ($products, &$updatedIds, &$createdIds): void {
+        foreach ($products['update'] ?? [] as $product) {
+            $writes[] = [
+                'id'     => (int) $this->skuStorage->get($product['sku'])['id'],
+                'values' => $product['values'],
+            ];
+        }
+
+        foreach ($products['insert'] ?? [] as $product) {
+            $writes[] = ['id' => null, 'values' => $product['values']];
+        }
+
+        app(ProductOptionReferences::class)->write(DB::connection(), $writes, function () use ($products, &$updatedIds, &$createdIds): void {
             if (! empty($products['update'])) {
                 $this->bulkUpdateProducts($products['update'], $updatedIds);
             }
