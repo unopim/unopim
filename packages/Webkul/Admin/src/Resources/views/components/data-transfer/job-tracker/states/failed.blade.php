@@ -5,7 +5,18 @@
                     {!! view_render_event('unopim.admin.settings.data_transfer.tracker.job.state.failed.before', $jobTrack) !!}
                     <div class="rounded-lg p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
                         <p class="flex gap-2 items-center text-red-800 dark:text-red-300 font-semibold">
-                            <i class="icon-cancel h-fit rounded-full bg-red-200 dark:bg-red-800 text-2xl text-red-600 dark:text-red-200"></i>
+                            <svg
+                                class="w-6 h-6 shrink-0 text-red-600 dark:text-red-200"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 8v4m0 4h.01"/>
+                            </svg>
                             @lang('admin::app.settings.data-transfer.tracker.failed-info')
                         </p>
                         <div class="grid gap-1 ml-8 mt-2" v-if="importResource.errors?.length">
