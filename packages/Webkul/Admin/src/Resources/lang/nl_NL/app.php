@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Mijn account',
                 'notifications' => 'Meldingen',
                 'visit-shop'    => 'Bezoek de winkel',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Overschakelen naar het donkere thema',
                 'theme-light'   => 'Overschakelen naar het lichte thema',
             ],

@@ -2696,7 +2696,6 @@ return [
                 'my-account'    => 'حسابي',
                 'notifications' => 'إشعارات',
                 'visit-shop'    => 'زيارة متجر',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'التبديل إلى المظهر الداكن',
                 'theme-light'   => 'التبديل إلى المظهر الفاتح',
             ],

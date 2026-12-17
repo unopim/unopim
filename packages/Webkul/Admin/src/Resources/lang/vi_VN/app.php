@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Tài khoản của tôi',
                 'notifications' => 'Thông báo',
                 'visit-shop'    => 'Thăm cửa hàng',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Chuyển sang giao diện tối',
                 'theme-light'   => 'Chuyển sang giao diện sáng',
             ],

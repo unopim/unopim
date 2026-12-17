@@ -2696,7 +2696,6 @@ return [
                 'my-account'    => 'Mi cuenta',
                 'notifications' => 'Notificaciones',
                 'visit-shop'    => 'Visitar tienda',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Canvia al tema fosc',
                 'theme-light'   => 'Canvia al tema clar',
             ],

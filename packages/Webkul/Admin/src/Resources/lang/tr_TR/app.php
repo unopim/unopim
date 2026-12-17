@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Hesabım',
                 'notifications' => 'Bildirimler',
                 'visit-shop'    => 'Mağazayı Ziyaret Et',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Koyu temaya geç',
                 'theme-light'   => 'Açık temaya geç',
             ],

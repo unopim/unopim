@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Moje Konto',
                 'notifications' => 'Powiadomienia',
                 'visit-shop'    => 'Odwiedź Sklep',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Przełącz na ciemny motyw',
                 'theme-light'   => 'Przełącz na jasny motyw',
             ],

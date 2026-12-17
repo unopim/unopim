@@ -2696,7 +2696,6 @@ return [
                 'my-account'    => 'Oma Tili',
                 'notifications' => 'Ilmoitukset',
                 'visit-shop'    => 'Vierailu Kaupassa',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Vaihda tummaan teemaan',
                 'theme-light'   => 'Vaihda vaaleaan teemaan',
             ],

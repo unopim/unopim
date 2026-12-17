@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Contul Meu',
                 'notifications' => 'Notificări',
                 'visit-shop'    => 'Vizitează Magazinul',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Comută la tema întunecată',
                 'theme-light'   => 'Comută la tema luminoasă',
             ],

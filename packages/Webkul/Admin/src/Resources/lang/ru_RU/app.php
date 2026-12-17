@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Мой счет',
                 'notifications' => 'Уведомления',
                 'visit-shop'    => 'Посетите магазин',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Переключиться на тёмную тему',
                 'theme-light'   => 'Переключиться на светлую тему',
             ],

@@ -2853,7 +2853,6 @@ return [
                 'my-account'    => 'My Account',
                 'notifications' => 'Notifications',
                 'visit-shop'    => 'Visit Shop',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Switch to Dark Theme',
                 'theme-light'   => 'Switch to Light Theme',
             ],

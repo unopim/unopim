@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Миний данс',
                 'notifications' => 'Мэдэгдэл',
                 'visit-shop'    => 'Дэлгүүр',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Бараан загварт шилжих',
                 'theme-light'   => 'Цайвар загварт шилжих',
             ],

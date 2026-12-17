@@ -2696,7 +2696,6 @@ return [
                 'my-account'    => 'Akun saya',
                 'notifications' => 'Pemberitahuan',
                 'visit-shop'    => 'Kunjungi toko',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Beralih ke tema gelap',
                 'theme-light'   => 'Beralih ke tema terang',
             ],

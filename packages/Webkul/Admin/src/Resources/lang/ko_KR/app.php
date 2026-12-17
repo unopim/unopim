@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => '내 계정',
                 'notifications' => '알림',
                 'visit-shop'    => '매장 방문',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => '어두운 테마로 전환',
                 'theme-light'   => '밝은 테마로 전환',
             ],

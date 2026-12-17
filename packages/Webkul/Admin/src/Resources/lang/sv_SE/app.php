@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Mitt Konto',
                 'notifications' => 'Meddelanden',
                 'visit-shop'    => 'Besök Butik',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Byt till mörkt tema',
                 'theme-light'   => 'Byt till ljust tema',
             ],

@@ -2699,7 +2699,6 @@ return [
                 'my-account'    => 'Aking Account',
                 'notifications' => 'Mga Abiso',
                 'visit-shop'    => 'Bumisita sa Tindahan',
-                'theme-auto'    => 'Theme: Auto',
                 'theme-dark'    => 'Lumipat sa madilim na tema',
                 'theme-light'   => 'Lumipat sa maliwanag na tema',
             ],
