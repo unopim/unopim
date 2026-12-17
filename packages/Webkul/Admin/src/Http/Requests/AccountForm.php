@@ -27,6 +27,12 @@ class AccountForm extends FormRequest
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
+     * The name uses the same rule as UserForm. It is only checked when the
+     * name changes, so an admin whose stored name predates the rule can
+     * still save the rest of their profile.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -48,11 +54,6 @@ class AccountForm extends FormRequest
         ];
 
         return [
-            /*
-             * Same name rule as UserForm. It is only checked when the name
-             * changes, so an admin whose stored name predates the rule can
-             * still save the rest of their profile.
-             */
             'name'               => [
                 'bail',
                 'required',
