@@ -10,7 +10,6 @@ const { loadEnv } = require('./load-env');
 
 loadEnv();
 
-// Give each worker a separate Laravel session so its redirect flashes reach the right page.
 const stateFile = `admin-auth-family-${process.env.TEST_PARALLEL_INDEX ?? 'standalone'}.json`;
 const STATE_PATH = path.resolve(__dirname, '..', process.env.PW_STATE_DIR || '.state', stateFile);
 const BASE = process.env.FAMILY_BASE_URL || process.env.BASE_URL || 'http://127.0.0.1:8000';

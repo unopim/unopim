@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Core\Models\CoreConfig;
 use Webkul\DataTransfer\Models\JobInstances;
 use Webkul\User\Models\Admin;
 
@@ -28,6 +29,18 @@ it('applies the matching job permission to each history record', function (): vo
 
     $this->getJson(route('admin.history.version.view', ['job_instance', $import->id, 1]))->assertOk();
     $this->getJson(route('admin.history.version.view', ['job_instance', $export->id, 1]))->assertForbidden();
+});
+
+it('requires the inline system settings section permission for core config history', function (): void {
+    $config = CoreConfig::query()->create(['code' => 'system.measurement.strategy', 'value' => 'round']);
+
+    $this->loginWithPermissions(permissions: ['history.view', 'configuration']);
+
+    $this->getJson(route('admin.history.version.view', ['core-config', $config->id, 1]))->assertForbidden();
+
+    $this->loginWithPermissions(permissions: ['history.view', 'configuration', 'configuration.system_settings.measurement']);
+
+    $this->getJson(route('admin.history.version.view', ['core-config', $config->id, 1]))->assertOk();
 });
 
 it('scopes user management history to human accounts', function (): void {
