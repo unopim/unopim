@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Webkul\Core\Contracts\Locale;
 use Webkul\Publication\DataTransferObjects\PublicationType;
 use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Jobs\RecordPublicationView;
@@ -250,7 +251,7 @@ class PublicationController extends Controller
             'uuid'      => $publication->uuid,
             'locale'    => $version->locale->code,
             'locales'   => $switchable
-                ->map(fn (PublicationVersion $published) => $published->locale)
+                ->map(fn (PublicationVersion $published): Locale => $published->locale)
                 ->sortBy('code')
                 ->values(),
             'release'   => $release === null ? null : [

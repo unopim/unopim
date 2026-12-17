@@ -13,7 +13,9 @@
 
     @if ($release ?? false)
         <p class="release">{{ trans('publication::app.public.release.banner', ['sequence' => $release['sequence']]) }}
-            {{ $release['is_current'] ? trans('publication::app.public.release.current') : trans('publication::app.public.release.superseded') }}
+            @unless ($withdrawn)
+                {{ $release['is_current'] ? trans('publication::app.public.release.current') : trans('publication::app.public.release.superseded') }}
+            @endunless
             <a href="{{ $release['current_url'] }}">{{ trans('publication::app.public.release.view-current') }}</a></p>
     @endif
 

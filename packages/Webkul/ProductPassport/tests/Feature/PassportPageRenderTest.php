@@ -118,3 +118,19 @@ it('renders a release url with the release banner, a canonical link to the live 
         ->assertSee(route('publication.public.dpp.show.release', ['uuid' => $uuid, 'sequence' => 1, 'locale' => $locale]), false)
         ->assertDontSee('application/ld+json');
 });
+
+it('leaves the release status line out of a redacted release page and keeps the link to the live page', function (): void {
+    $version = $this->publishedPassportFixture();
+
+    $version->fresh()->redact($this->loginAsAdmin()->id, 'contained personal data');
+
+    $uuid = $version->publication->uuid;
+    $locale = $version->locale->code;
+
+    $this->get('/p/'.$uuid.'/r/1/'.$locale)
+        ->assertStatus(410)
+        ->assertSee(trans('publication::app.public.release.banner', ['sequence' => 1]))
+        ->assertSee(trans('publication::app.public.release.view-current'))
+        ->assertDontSee(trans('publication::app.public.release.current'))
+        ->assertDontSee(trans('publication::app.public.release.superseded'));
+});
