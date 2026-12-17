@@ -1,6 +1,9 @@
 <?php
 
+use Webkul\Core\Platform\ModuleGate;
+use Webkul\Core\Rules\HideableSections;
 use Webkul\Core\Rules\IpPatternRule;
+use Webkul\Core\Rules\PlatformModuleSelection;
 use Webkul\MagicAI\MagicAI;
 
 return [
@@ -161,6 +164,19 @@ return [
                 'default_value' => '0',
                 'placeholder'   => '0 = unlimited, e.g. 500000',
             ], [
+                'name'          => 'bulk_estimate_enabled',
+                'title'         => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-enabled',
+                'type'          => 'boolean',
+                'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-enabled-info',
+                'default_value' => '1',
+            ], [
+                'name'          => 'bulk_estimate_threshold',
+                'title'         => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-threshold',
+                'type'          => 'number',
+                'info'          => 'admin::app.configuration.index.general.magic-ai.agentic-pim.bulk-estimate-threshold-info',
+                'default_value' => '10',
+                'validation'    => ['nullable', 'integer', 'min:1', 'max:1000'],
+            ], [
                 'name'  => 'auto_enrichment',
                 'title' => 'admin::app.configuration.index.general.magic-ai.agentic-pim.auto-enrichment',
                 'type'  => 'boolean',
@@ -259,6 +275,36 @@ return [
                 'title'       => 'admin::app.configuration.index.general.microsoft-sso.settings.client-secret',
                 'type'        => 'password',
                 'placeholder' => '••••••••',
+            ],
+        ],
+    ], [
+        'key'  => 'general.platform',
+        'name' => 'admin::app.configuration.index.general.platform.title',
+        'info' => 'admin::app.configuration.index.general.platform.info',
+        'sort' => 6,
+    ], [
+        'key'    => 'general.platform.settings',
+        'name'   => 'admin::app.configuration.index.general.platform.settings.title',
+        'info'   => 'admin::app.configuration.index.general.platform.settings.info',
+        'sort'   => 1,
+        'fields' => [
+            [
+                'name'          => 'modules',
+                'title'         => 'admin::app.configuration.index.general.platform.modules.title',
+                'info'          => 'admin::app.configuration.index.general.platform.modules.info',
+                'type'          => 'multiselect',
+                'repository'    => ModuleGate::class.'@moduleOptions',
+                'default_value' => 'pim',
+                'validation'    => ['required', PlatformModuleSelection::class],
+            ], [
+                'name'               => 'hidden_sections',
+                'title'              => 'admin::app.configuration.index.general.platform.hidden-sections.title',
+                'info'               => 'admin::app.configuration.index.general.platform.hidden-sections.info',
+                'type'               => 'multiselect',
+                'repository'         => ModuleGate::class.'@hideableSectionOptions',
+                'default_repository' => ModuleGate::class.'@defaultHiddenSections',
+                'visible'            => ModuleGate::class.'@hasMultipleModules',
+                'validation'         => ['nullable', HideableSections::class],
             ],
         ],
     ], [

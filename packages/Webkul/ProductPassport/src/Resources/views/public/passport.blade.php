@@ -4,14 +4,14 @@
     $hasOperator = trim(($operator['name'] ?? '').($operator['address'] ?? '').($operator['eu_representative'] ?? '')) !== '';
 @endphp
 <!doctype html>
-<html lang="{{ $locale }}">
+<html lang="{{ str_replace('_', '-', $locale) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ trans('passport::app.public.title') }}</title>
     @if ($release ?? false)
         <link rel="canonical" href="{{ $release['current_url'] }}">
-        <meta name="robots" content="noindex, noarchive">
+        <meta name="robots" content="noindex, noarchive, nofollow">
     @endif
     @if (! ($preview ?? false) && ! ($release ?? false) && ! $withdrawn && (! empty($payload['identifier']['gtin']) || ! empty($payload['sections'])))
         {{-- Emitted only for a live (Published) passport: a withdrawn/redacted
@@ -19,8 +19,8 @@
              as machine-readable JSON-LD — matching the controller's Published
              gate on the content-negotiated branch.
              JSON-LD is data, not executable JS, so CSP script-src does not gate
-             it and no nonce is required. JSON_HEX_TAG neutralises any </script>
-             breakout from field values, so raw @json output stays XSS-safe. --}}
+             it and no nonce is required. JSON_HEX_TAG neutralises any closing script
+             tag breakout from field values, so raw @json output stays XSS-safe. --}}
         <script type="application/ld+json">@json((new \Webkul\ProductPassport\Http\Resources\PassportJsonLdResource($payload))->toArray(request()), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)</script>
     @endif
     <style>
@@ -92,6 +92,10 @@
         dl.fields > div:first-child { border-top: 0; }
         dl.fields dt { font-size: .78rem; color: var(--muted); margin-bottom: .15rem; }
         dl.fields dd { margin: 0; }
+        dl.fields dd.rich-text p { margin: 0 0 .5em; }
+        dl.fields dd.rich-text p:last-child { margin-bottom: 0; }
+        dl.fields dd.rich-text ul, dl.fields dd.rich-text ol { margin: 0 0 .5em; padding-left: 1.2em; }
+        dl.fields dd.rich-text li { margin-bottom: .2em; }
         .media { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
         .media figure { margin: 0; }
         .media img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
@@ -149,8 +153,12 @@
     @if ($release ?? false)
         <div class="release-banner" role="status">
             <div class="t">{{ trans('publication::app.public.release.banner', ['sequence' => $release['sequence']]) }}</div>
-            <div class="d">{{ $release['is_current'] ? trans('publication::app.public.release.current') : trans('publication::app.public.release.superseded') }}
-                <a href="{{ $release['current_url'] }}">{{ trans('publication::app.public.release.view-current') }}</a></div>
+            <div class="d">
+                @unless ($withdrawn)
+                    {{ $release['is_current'] ? trans('publication::app.public.release.current') : trans('publication::app.public.release.superseded') }}
+                @endunless
+                <a href="{{ $release['current_url'] }}">{{ trans('publication::app.public.release.view-current') }}</a>
+            </div>
         </div>
     @endif
 
@@ -200,7 +208,11 @@
                         @foreach ($section['fields'] as $field)
                             <div>
                                 <dt>{{ $field['label'] }}</dt>
-                                <dd>{{ $field['value'] }}</dd>
+                                @if ($field['is_rich_text'] ?? false)
+                                    <dd class="rich-text">{{ new \Illuminate\Support\HtmlString($field['value']) }}</dd>
+                                @else
+                                    <dd>{{ $field['value'] }}</dd>
+                                @endif
                             </div>
                         @endforeach
                     </dl>

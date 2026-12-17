@@ -4,8 +4,10 @@ use Illuminate\Support\Facades\Route;
 use Webkul\AiAgent\Http\Controllers\AgentController;
 use Webkul\AiAgent\Http\Controllers\ChatController;
 use Webkul\AiAgent\Http\Controllers\ConversationController;
+use Webkul\AiAgent\Http\Controllers\CredentialController;
 use Webkul\AiAgent\Http\Controllers\DashboardController;
 use Webkul\AiAgent\Http\Controllers\ExecutionController;
+use Webkul\AiAgent\Http\Controllers\ExportController;
 use Webkul\AiAgent\Http\Controllers\GenerateController;
 
 // Route middleware: ['admin'] only — NOT ['web', 'admin']
@@ -42,6 +44,27 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             ->name('agents.destroy')
             ->whereNumber('id');
 
+        Route::get('credentials', [CredentialController::class, 'index'])
+            ->name('credentials.index');
+
+        Route::get('credentials/create', [CredentialController::class, 'create'])
+            ->name('credentials.create');
+
+        Route::post('credentials', [CredentialController::class, 'store'])
+            ->name('credentials.store');
+
+        Route::get('credentials/{id}/edit', [CredentialController::class, 'edit'])
+            ->name('credentials.edit')
+            ->whereNumber('id');
+
+        Route::put('credentials/{id}', [CredentialController::class, 'update'])
+            ->name('credentials.update')
+            ->whereNumber('id');
+
+        Route::delete('credentials/{id}', [CredentialController::class, 'destroy'])
+            ->name('credentials.destroy')
+            ->whereNumber('id');
+
         // ── Generate (Image → Product) ─────────────────────
         Route::get('generate', [GenerateController::class, 'index'])
             ->name('generate.index');
@@ -62,12 +85,31 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             ->middleware('throttle:30,1')
             ->name('chat.stream');
 
+        // Async reply that survives page navigation: enqueue, then poll by id.
+        Route::post('chat/send-async', [ChatController::class, 'sendAsync'])
+            ->middleware('throttle:30,1')
+            ->name('chat.send-async');
+
+        Route::get('chat/reply/{id}', [ChatController::class, 'replyStatus'])
+            ->whereUuid('id')
+            ->middleware('throttle:240,1')
+            ->name('chat.reply');
+
+        Route::post('chat/reply/{id}/cancel', [ChatController::class, 'cancelReply'])
+            ->whereUuid('id')
+            ->middleware('throttle:30,1')
+            ->name('chat.reply.cancel');
+
         Route::post('chat/rate', [ChatController::class, 'rate'])
             ->middleware('throttle:60,1')
             ->name('chat.rate');
 
         Route::get('chat/magic-ai-config', [ChatController::class, 'magicAiConfig'])
             ->name('chat.magic-ai-config');
+
+        Route::get('exports/{file}', [ExportController::class, 'download'])
+            ->where('file', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(csv|xlsx)')
+            ->name('exports.download');
 
         // ── Conversations (persistent sessions) ────────────
         Route::get('conversations', [ConversationController::class, 'index'])

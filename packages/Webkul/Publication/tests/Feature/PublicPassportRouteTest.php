@@ -1,8 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Webkul\Core\Models\CoreConfig;
 use Webkul\Publication\Enums\PublicationStatus;
+use Webkul\Publication\Jobs\RecordPublicationView;
+use Webkul\Publication\Registry\PublicationTypeRegistry;
 use Webkul\Publication\Services\Publisher;
+use Webkul\Publication\Tests\Support\StubJsonLdResource;
 
 it('redirects the bare uuid to the canonical per-locale url without caching the redirect', function (): void {
     $version = $this->publishedPassportFixture();
@@ -31,7 +36,7 @@ it('renders the canonical locale url with a cacheable, status-bound etag and set
 
     $response = $this->get('/p/'.$version->publication->uuid.'/'.$version->locale->code);
 
-    $response->assertOk()->assertSee('lang="'.$version->locale->code.'"', false);
+    $response->assertOk()->assertSee('lang="'.str_replace('_', '-', $version->locale->code).'"', false);
 
     expect($response->headers->get('ETag'))->not->toBeEmpty()
         ->and(app()->getLocale())->toBe($version->locale->code)
@@ -160,6 +165,8 @@ it('404s a release that does not exist and a sequence the router rejects', funct
     $this->get('/p/'.$uuid.'/r/9/'.$locale)->assertNotFound();
     $this->get('/p/'.$uuid.'/r/0/'.$locale)->assertNotFound();
     $this->get('/p/'.$uuid.'/r/abc/'.$locale)->assertNotFound();
+    $this->get('/p/'.$uuid.'/r/2147483648/'.$locale)->assertNotFound();
+    $this->get('/p/'.$uuid.'/r/9999999999/'.$locale)->assertNotFound();
 });
 
 it('answers 410 for a release whose version was redacted, even while the publication stays published, and leaves the live page alone', function (): void {
@@ -174,6 +181,8 @@ it('answers 410 for a release whose version was redacted, even while the publica
     $response = $this->get('/p/'.$uuid.'/r/1/'.$locale)
         ->assertStatus(410)
         ->assertSee(trans('publication::app.public.withdrawn.heading'))
+        ->assertDontSee(trans('publication::app.public.release.current'))
+        ->assertDontSee(trans('publication::app.public.release.superseded'))
         ->assertDontSee('material');
 
     expect($response->headers->getCacheControlDirective('no-store'))->toBeTrue();
@@ -217,4 +226,108 @@ it('resolves a release strictly per locale: a locale first published later is ab
     $this->get('/p/'.$publication->uuid.'/r/1/'.$other->code)->assertNotFound();
     $this->get('/p/'.$publication->uuid.'/r/2/'.$other->code)->assertOk()->assertSee('aluminium');
     $this->get('/p/'.$publication->uuid.'/r/2/'.$first->locale->code)->assertOk();
+});
+
+it('serves a withdrawn release as an uncacheable tombstone without its payload', function (): void {
+    $first = $this->publishedPassportFixture();
+    $this->republishWithMaterial($first, 'recycled steel');
+
+    $first->publication->update(['status' => PublicationStatus::Withdrawn]);
+
+    $uuid = $first->publication->uuid;
+    $locale = $first->locale->code;
+
+    foreach ([1, 2] as $sequence) {
+        $response = $this->get('/p/'.$uuid.'/r/'.$sequence.'/'.$locale)
+            ->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, noarchive, nofollow')
+            ->assertSee(trans('publication::app.public.withdrawn.heading'))
+            ->assertSee(trans('publication::app.public.release.view-current'))
+            ->assertDontSee(trans('publication::app.public.release.current'))
+            ->assertDontSee(trans('publication::app.public.release.superseded'))
+            ->assertDontSee('recycled steel')
+            ->assertDontSee(e(json_encode($first->fresh()->payload)), false);
+
+        expect($response->headers->getCacheControlDirective('no-store'))->toBeTrue()
+            ->and($response->headers->getCacheControlDirective('private'))->toBeTrue()
+            ->and($response->headers->hasCacheControlDirective('s-maxage'))->toBeFalse();
+    }
+});
+
+it('404s a release when the channel public tier is disabled', function (): void {
+    $first = $this->publishedPassportFixture();
+    $this->republishWithMaterial($first, 'recycled steel');
+
+    CoreConfig::query()
+        ->where('code', 'general.publication.settings.enabled')
+        ->update(['value' => '0']);
+
+    $uuid = $first->publication->uuid;
+    $locale = $first->locale->code;
+
+    foreach ([1, 2] as $sequence) {
+        $response = $this->get('/p/'.$uuid.'/r/'.$sequence.'/'.$locale)->assertNotFound();
+
+        expect($response->headers->getCacheControlDirective('no-store'))->toBeTrue();
+    }
+});
+
+it('answers 410 on the live route when its current version was redacted, while the publication stays published', function (): void {
+    $version = $this->publishedPassportFixture();
+
+    $version->fresh()->redact($this->loginAsAdmin()->id, 'contained personal data');
+
+    expect($version->publication->fresh()->status)->toBe(PublicationStatus::Published);
+
+    $response = $this->get('/p/'.$version->publication->uuid.'/'.$version->locale->code)
+        ->assertStatus(410)
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+        ->assertSee(trans('publication::app.public.withdrawn.heading'))
+        ->assertDontSee('Recycled cotton');
+
+    expect($response->headers->getCacheControlDirective('no-store'))->toBeTrue()
+        ->and($response->headers->getCacheControlDirective('private'))->toBeTrue()
+        ->and($response->headers->hasCacheControlDirective('s-maxage'))->toBeFalse();
+});
+
+it('never negotiates JSON-LD on a release url, although the live url does', function (): void {
+    $first = $this->publishedPassportFixture();
+    $this->republishWithMaterial($first, 'recycled steel');
+
+    config()->set('publication.types.dpp.jsonld', StubJsonLdResource::class);
+    app()->forgetInstance(PublicationTypeRegistry::class);
+
+    $uuid = $first->publication->uuid;
+    $locale = $first->locale->code;
+
+    $live = $this->withHeaders(['Accept' => 'application/ld+json'])->get('/p/'.$uuid.'/'.$locale);
+
+    expect($live->headers->get('Content-Type'))->toContain('application/ld+json');
+
+    foreach ([1, 2] as $sequence) {
+        $release = $this->withHeaders(['Accept' => 'application/ld+json'])
+            ->get('/p/'.$uuid.'/r/'.$sequence.'/'.$locale)
+            ->assertOk()
+            ->assertDontSee('"@context"', false);
+
+        expect($release->headers->get('Content-Type'))->toContain('text/html')
+            ->and($release->headers->get('Content-Type'))->not->toContain('application/ld+json');
+    }
+});
+
+it('counts a view for the live page but not for a release page', function (): void {
+    $version = $this->publishedPassportFixture();
+
+    $uuid = $version->publication->uuid;
+    $locale = $version->locale->code;
+
+    Queue::fake();
+
+    $this->get('/p/'.$uuid.'/r/1/'.$locale)->assertOk();
+
+    Queue::assertNotPushed(RecordPublicationView::class);
+
+    $this->get('/p/'.$uuid.'/'.$locale)->assertOk();
+
+    Queue::assertPushed(RecordPublicationView::class, 1);
 });

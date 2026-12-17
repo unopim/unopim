@@ -1,12 +1,14 @@
 @props([
     'isMultiRow' => false,
     'compact' => false,
+    'stickyHeader' => false,
 ])
 
 <x-admin::form.fields.load :types="['text', 'number', 'category-tree']" />
 
 <v-datagrid
     compact="{{ $compact ? 'true' : 'false' }}"
+    sticky-header="{{ $stickyHeader ? 'true' : 'false' }}"
     {{ $attributes }}
 >
     <x-admin::shimmer.datagrid :isMultiRow="$isMultiRow" />
@@ -65,9 +67,11 @@
 
     <script type="module">
         app.component('v-datagrid', {
+            emits: ['load-error'],
+
             template: '#v-datagrid-template',
 
-            props: ['src', 'filterAttributesSrc', 'viewsSrc', 'scopeChannel', 'scopeLocale', 'compact', 'storageKey'],
+            props: ['src', 'filterAttributesSrc', 'viewsSrc', 'scopeChannel', 'scopeLocale', 'scopeChannels', 'compact', 'stickyHeader', 'storageKey'],
 
             data() {
                 return {
@@ -94,6 +98,12 @@
                     savedViews: [],
 
                     viewScope: null,
+
+                    isScopeChanging: false,
+
+                    latestRequest: 0,
+
+                    showSaveViewForm: false,
 
                     appliedViewId: null,
 
@@ -163,6 +173,8 @@
 
                             indices: [],
 
+                            excludedIndices: [],
+
                             value: null,
                         },
 
@@ -227,6 +239,71 @@
                     return this.storageKey || this.src;
                 },
 
+                scopeOptions() {
+                    const channels = typeof this.scopeChannels === 'string'
+                        ? JSON.parse(this.scopeChannels || '[]')
+                        : this.scopeChannels;
+
+                    return Array.isArray(channels) ? channels : [];
+                },
+
+                /**
+                 * A stored or saved scope can name a channel that was deleted since, so
+                 * it only wins while the channel still exists.
+                 */
+                activeScopeChannel() {
+                    const requested = this.viewScope?.channel ?? this.scopeChannel ?? null;
+
+                    if (! this.scopeOptions.length || this.scopeOptions.some(channel => channel.code === requested)) {
+                        return requested;
+                    }
+
+                    return this.scopeChannel ?? null;
+                },
+
+                activeScopeChannelOption() {
+                    return this.scopeOptions.find(channel => channel.code === this.activeScopeChannel) ?? null;
+                },
+
+                activeScopeLocale() {
+                    const requested = this.viewScope?.locale ?? this.scopeLocale ?? null;
+
+                    const locales = this.activeScopeChannelOption?.locales ?? [];
+
+                    if (! locales.length || locales.some(locale => locale.code === requested)) {
+                        return requested;
+                    }
+
+                    return locales[0].code;
+                },
+
+                activeScopeLabel() {
+                    const channel = this.activeScopeChannelOption?.name ?? this.activeScopeChannel ?? '';
+
+                    const locales = this.activeScopeChannelOption?.locales ?? [];
+
+                    const language = (this.activeScopeLocale ?? '').split('_')[0];
+
+                    const sharesLanguage = locales.filter(locale => locale.code.split('_')[0] === language).length > 1;
+
+                    const locale = sharesLanguage
+                        ? (this.activeScopeLocale ?? '').replace('_', '-')
+                        : language;
+
+                    return [channel, locale.toUpperCase()].filter(Boolean).join(' · ');
+                },
+
+                activeScopeTitle() {
+                    return [
+                        this.activeScopeChannelOption?.name ?? this.activeScopeChannel,
+                        this.activeScopeLocaleOption?.name ?? this.activeScopeLocale,
+                    ].filter(Boolean).join(' · ');
+                },
+
+                activeScopeLocaleOption() {
+                    return (this.activeScopeChannelOption?.locales ?? []).find(locale => locale.code === this.activeScopeLocale) ?? null;
+                },
+
                 /**
                  * The toolbar has to stay on one line beside anything that narrows the
                  * page (the docked Agentic PIM panel, a split view), so its density is
@@ -237,19 +314,25 @@
                         return {};
                     }
 
+                    const hasScope = this.scopeOptions.length > 0;
+
+                    const scopeWidth = hasScope ? 80 : 0;
+
                     if (this.toolbarWidth < 460) {
                         return {
                             'is-stacked':   true,
                             'is-compact':   true,
                             'is-condensed': true,
                             'is-tight':     true,
+                            'is-scope-compact': true,
                         };
                     }
 
                     return {
-                        'is-compact':   this.toolbarWidth < 1200,
-                        'is-condensed': this.toolbarWidth < 1000,
-                        'is-tight':     this.toolbarWidth < 760,
+                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth,
+                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth,
+                        'is-tight':     this.toolbarWidth < 760 + scopeWidth,
+                        'is-scope-compact': hasScope && this.toolbarWidth < 1400,
                     };
                 },
 
@@ -282,14 +365,14 @@
                     const total = this.available.meta?.total ?? 0;
 
                     return total > 0 && (
-                        this.applied.massActions.meta.allMatching
+                        (this.applied.massActions.meta.allMatching && ! this.applied.massActions.excludedIndices.length)
                         || this.applied.massActions.indices.length >= total
                     );
                 },
 
                 selectedCount() {
                     return this.applied.massActions.meta.allMatching
-                        ? (this.available.meta?.total ?? 0)
+                        ? Math.max((this.available.meta?.total ?? 0) - this.applied.massActions.excludedIndices.length, 0)
                         : this.applied.massActions.indices.length;
                 },
 
@@ -301,6 +384,12 @@
             },
 
             watch: {
+                isLoading(loading) {
+                    if (! loading) {
+                        this.isScopeChanging = false;
+                    }
+                },
+
                 toolbarLayout: {
                     handler(layout) {
                         this.syncBottomBarClass(!! layout['is-stacked']);
@@ -309,17 +398,10 @@
                     immediate: true,
                 },
 
-                /**
-                 * Unticking any row on the page leaves "all matching" mode, falling back to the
-                 * rows still ticked.
-                 */
                 'applied.massActions.indices': {
                     handler() {
-                        if (
-                            this.applied.massActions.meta.allMatching
-                            && this.available.records.some(record => ! this.applied.massActions.indices.includes(record[this.available.meta.primary_column]))
-                        ) {
-                            this.applied.massActions.meta.allMatching = false;
+                        if (this.applied.massActions.meta.allMatching) {
+                            this.syncExcludedIndices();
                         }
 
                         this.setCurrentSelectionMode();
@@ -398,6 +480,10 @@
 
                 isCompact() {
                     return this.compact === true || this.compact === 'true';
+                },
+
+                hasStickyHeader() {
+                    return this.stickyHeader === true || this.stickyHeader === 'true';
                 },
 
                 /**
@@ -479,11 +565,17 @@
 
                     this.$refs['filterDrawer'].close();
 
+                    const request = ++this.latestRequest;
+
                     this.$axios
                         .get(this.src, {
                             params: { ...params, ...extraParams }
                         })
                         .then((response) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
                             /**
                              * Precisely taking all the keys to the data prop to avoid adding any extra keys from the response.
                              */
@@ -571,7 +663,11 @@
                                     }
                                 });
 
-                                this.applied.filters.columns = this.applied.filters.columns.filter(column => column.index === 'all' || (filterableColumns.includes(column.index)));
+                                const filterColumns = this.applied.filters.columns.filter(column => column.index === 'all' || (filterableColumns.includes(column.index)));
+
+                                if (filterColumns.length !== this.applied.filters.columns.length) {
+                                    this.applied.filters.columns = filterColumns;
+                                }
                             }
 
                             this.syncAttributeConditions();
@@ -591,6 +687,25 @@
                             });
 
                             this.isLoading = false;
+                        })
+                        .catch((error) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
+                            this.isLoading = false;
+
+                            this.$emit('load-error', error);
+
+                            if (error.code === 'ECONNABORTED') {
+                                return;
+                            }
+
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('admin::app.export.error')),
+                            });
                         });
                 },
 
@@ -618,12 +733,12 @@
                         params.filters[column.index] = column.value;
                     });
 
-                    if (this.viewScope?.channel) {
-                        params.channel = this.viewScope.channel;
+                    if (this.activeScopeChannel) {
+                        params.channel = this.activeScopeChannel;
                     }
 
-                    if (this.viewScope?.locale) {
-                        params.locale = this.viewScope.locale;
+                    if (this.activeScopeLocale) {
+                        params.locale = this.activeScopeLocale;
                     }
 
                     params.managedColumns = this.available.meta?.managedColumn?.columns;
@@ -1155,6 +1270,8 @@
                  * @returns {void}
                  */
                 selectAllMatching() {
+                    this.applied.massActions.excludedIndices = [];
+
                     this.addPageToSelection();
 
                     this.applied.massActions.meta.allMatching = true;
@@ -1164,10 +1281,30 @@
                     this.available.records.forEach(record => {
                         const id = record[this.available.meta.primary_column];
 
-                        if (! this.applied.massActions.indices.includes(id)) {
+                        if (
+                            ! this.applied.massActions.indices.includes(id)
+                            && ! this.applied.massActions.excludedIndices.includes(id)
+                        ) {
                             this.applied.massActions.indices.push(id);
                         }
                     });
+                },
+
+                syncExcludedIndices() {
+                    const pageIds = this.available.records.map(record => record[this.available.meta.primary_column]);
+
+                    const excludedIndices = [
+                        ...this.applied.massActions.excludedIndices.filter(id => ! pageIds.includes(id)),
+                        ...pageIds.filter(id => ! this.applied.massActions.indices.includes(id)),
+                    ];
+
+                    if (excludedIndices.length >= (this.available.meta?.total ?? 0)) {
+                        this.clearMassSelection();
+
+                        return;
+                    }
+
+                    this.applied.massActions.excludedIndices = excludedIndices;
                 },
 
                 /**
@@ -1185,6 +1322,10 @@
                         return Promise.resolve({ indices: this.applied.massActions.indices });
                     }
 
+                    const excludedIndices = [...this.applied.massActions.excludedIndices];
+
+                    const excludedKeys = new Set(excludedIndices.map(String));
+
                     if (action.supportsSelectAll) {
                         const { sort, filters, ...params } = this.queryParams();
 
@@ -1195,6 +1336,7 @@
                         return Promise.resolve({
                             ...params,
                             ...(Object.keys(appliedFilters).length ? { filters: appliedFilters } : {}),
+                            ...(excludedIndices.length ? { excluded_indices: excludedIndices } : {}),
                             select_all: 1,
                         });
                     }
@@ -1209,7 +1351,9 @@
 
                     return this.$axios
                         .get(this.src, { params: { ...this.queryParams(), mass_action_ids: 1 } })
-                        .then(response => ({ indices: response.data?.ids ?? [] }))
+                        .then(response => ({
+                            indices: (response.data?.ids ?? []).filter(id => ! excludedKeys.has(String(id))),
+                        }))
                         .finally(() => {
                             this.isSelectingAllMatching = false;
                         });
@@ -1238,12 +1382,13 @@
 
                 clearMassSelection() {
                     this.applied.massActions.indices = [];
+                    this.applied.massActions.excludedIndices = [];
                     this.applied.massActions.meta.mode = 'none';
                     this.applied.massActions.meta.allMatching = false;
                 },
 
                 validateMassAction() {
-                    if (! this.applied.massActions.indices.length) {
+                    if (! this.selectedCount) {
                         this.$emitter.emit('add-flash', { type: 'warning', message: "@lang('admin::app.components.datagrid.index.no-records-selected')" });
 
                         return false;
@@ -1341,12 +1486,7 @@
 
                                     this.get();
                                 })
-                                .catch((error) => {
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                    });
-                                })
+                                .catch((error) => this.handleActionError(error))
                                 .finally(() => {
                                     this.isMassActionPending = false;
                                 });
@@ -1363,12 +1503,7 @@
 
                                     this.get();
                                 })
-                                .catch((error) => {
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                    });
-                                })
+                                .catch((error) => this.handleActionError(error))
                                 .finally(() => {
                                     this.isMassActionPending = false;
                                 });
@@ -1381,6 +1516,18 @@
                             console.error('Method not supported.');
 
                             break;
+                    }
+                },
+
+                handleActionError(error) {
+                    this.$emitter.emit('add-flash', {
+                        type: 'error',
+                        message: error.response?.data?.message
+                            || @json(trans('admin::app.components.datagrid.index.action-failed'))
+                    });
+
+                    if (error.response?.status === 404) {
+                        this.get();
                     }
                 },
 
@@ -1490,6 +1637,10 @@
                 //================================================================
 
                 handleRowClick($event, record) {
+                    if ($event.target.closest('a, button')) {
+                        return;
+                    }
+
                     const selection = $event.view.getSelection();
 
                     if (selection && selection.toString().length > 0) {
@@ -1547,9 +1698,7 @@
 
                                             this.get();
                                         })
-                                        .catch((error) => {
-                                            this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
-                                        });
+                                        .catch((error) => this.handleActionError(error));
                                 }
                             });
 
@@ -1612,8 +1761,8 @@
                     return JSON.stringify({
                         filters,
                         columns: this.available.meta?.managedColumn?.columns ?? [],
-                        channel: this.viewScope?.channel ?? this.scopeChannel ?? null,
-                        locale: this.viewScope?.locale ?? this.scopeLocale ?? null,
+                        channel: this.activeScopeChannel,
+                        locale: this.activeScopeLocale,
                     });
                 },
 
@@ -1677,6 +1826,57 @@
                     this.applied.sort = { column: null, order: null };
                     this.applied.pagination.perPage = this.defaultPerPage;
                     this.viewScope = null;
+                },
+
+                columnScopeHint(column) {
+                    if (! column.scope || ! this.scopeOptions.length) {
+                        return '';
+                    }
+
+                    const channel = this.activeScopeChannelOption?.name ?? this.activeScopeChannel;
+
+                    const locale = this.activeScopeLocaleOption?.name ?? this.activeScopeLocale;
+
+                    return {
+                        channel: channel,
+                        locale: locale,
+                        channel_locale: [channel, locale].filter(Boolean).join(' · '),
+                    }[column.scope] ?? '';
+                },
+
+                changeScope(channelCode, localeCode = null) {
+                    const channel = this.scopeOptions.find(option => option.code === channelCode);
+
+                    if (! channel) {
+                        return;
+                    }
+
+                    const locales = channel.locales ?? [];
+
+                    const requestedLocale = localeCode ?? this.activeScopeLocale;
+
+                    const locale = locales.some(option => option.code === requestedLocale)
+                        ? requestedLocale
+                        : (locales[0]?.code ?? null);
+
+                    if (channel.code === this.activeScopeChannel && locale === this.activeScopeLocale) {
+                        return;
+                    }
+
+                    this.viewScope = {
+                        channel: channel.code,
+                        locale: locale,
+                    };
+
+                    this.isScopeChanging = true;
+
+                    this.applied.pagination.page = 1;
+
+                    this.clearMassSelection();
+
+                    this.get();
+
+                    this.autosaveAppliedView();
                 },
 
                 closeSavedFilters() {
@@ -1777,9 +1977,22 @@
                             order: this.applied.sort.order ?? null,
                         },
                         perPage: this.applied.pagination.perPage,
-                        channel: this.viewScope?.channel ?? this.scopeChannel ?? null,
-                        locale: this.viewScope?.locale ?? this.scopeLocale ?? null,
+                        channel: this.activeScopeChannel,
+                        locale: this.activeScopeLocale,
                     };
+                },
+
+                /**
+                 * Save the filters set in the drawer as a view and show the result.
+                 */
+                saveViewFromDrawer() {
+                    if (! this.viewName.trim()) {
+                        return;
+                    }
+
+                    this.saveView();
+
+                    this.runFilters();
                 },
 
                 saveView() {
@@ -1804,6 +2017,7 @@
                             this.viewSnapshot = this.dirtySignature();
                             this.viewName = '';
                             this.viewShared = false;
+                            this.showSaveViewForm = false;
 
                             this.updateDatagrids();
 

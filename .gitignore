@@ -14,7 +14,6 @@ tests/e2e-pw/dbg.mjs
 /ignorables/*
 /node_modules
 npm-debug.log
-package-lock.json
 /public/css
 /public/fonts
 /public/js
@@ -58,6 +57,9 @@ AGENTS.md
 
 # OWASP ZAP scan artifacts (generated, do not commit)
 /storage/zap-report/
+
+# DAM plugin assets, published on plugin install
+/public/themes/dam/
 
 # local-only E2E secrets (never commit)
 tests/e2e-pw/.secrets.local
