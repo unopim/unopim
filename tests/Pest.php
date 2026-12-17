@@ -3,6 +3,8 @@
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Webkul\Admin\Tests\AdminTestCase;
 use Webkul\AdminApi\Tests\ApiTestCase;
@@ -200,4 +202,16 @@ function aiAgentToolContext(array $permissions): ChatContext
         currentPage: null,
         user: Admin::factory()->create(['role_id' => $role->id]),
     );
+}
+
+/**
+ * Keep pull request runs reproducible without changing the process-wide RNG.
+ *
+ * @return array{int, Randomizer}
+ */
+function fuzzGenerator(): array
+{
+    $seed = (int) (getenv('FUZZ_SEED') ?: 1096);
+
+    return [$seed, new Randomizer(new Mt19937($seed))];
 }

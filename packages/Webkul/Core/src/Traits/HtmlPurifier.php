@@ -4,6 +4,7 @@ namespace Webkul\Core\Traits;
 
 use HTMLPurifier as BaseHTMLPurifier;
 use HTMLPurifier_Config;
+use Webkul\Core\Helpers\ExplicitUriScheme;
 
 trait HtmlPurifier
 {
@@ -43,6 +44,8 @@ trait HtmlPurifier
         $config->set('AutoFormat.AutoParagraph', true);
         $config->set('HTML.SafeIframe', true);
         $config->set('HTML.SafeObject', true);
+
+        $config->getURIDefinition()->addFilter(new ExplicitUriScheme, $config);
 
         return $config;
     }

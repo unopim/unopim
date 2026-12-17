@@ -60,6 +60,10 @@ class SafeWebhookUrl
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             $ips = [$host];
         } else {
+            if (preg_match('/^(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+)){0,3}\.?$/iD', $host)) {
+                return ['valid' => false, 'reason' => 'restricted_ip'];
+            }
+
             $ips = self::resolveHost($host);
 
             if ($ips === []) {
