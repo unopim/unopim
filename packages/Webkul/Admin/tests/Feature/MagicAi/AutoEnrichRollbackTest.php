@@ -169,6 +169,49 @@ it('puts back an existing empty description when the changeset is rolled back', 
     expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US'])->toBe(['description' => '']);
 });
 
+it('rolls back descriptions wrapped in paragraphs by the editor when an unrelated field was saved', function (): void {
+    $product = Product::factory()->simple()->withInitialValues()->create();
+
+    runAutoEnrich($product, [
+        'description'       => 'AI description',
+        'short_description' => 'AI short description',
+    ]);
+
+    $values = storedProductValues($product->id);
+    $values['channel_locale_specific']['default']['en_US']['description'] = '<p>AI description</p>';
+    $values['channel_locale_specific']['default']['en_US']['short_description'] = '<p>AI short description</p>';
+    $values['channel_locale_specific']['default']['en_US']['url_key'] = 'changed-url-key';
+    $values['channel_locale_specific']['default']['en_US']['price'] = ['USD' => '99'];
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+
+    rollBackLatestAutoEnrich()
+        ->assertJsonPath('restored', ['description', 'short_description'])
+        ->assertJsonPath('skipped', []);
+
+    $after = storedProductValues($product->id)['channel_locale_specific']['default']['en_US'];
+
+    expect($after)->not->toHaveKey('description')
+        ->and($after)->not->toHaveKey('short_description')
+        ->and($after['url_key'])->toBe('changed-url-key')
+        ->and($after['price'])->toBe(['USD' => '99']);
+});
+
+it('keeps a description with deliberate formatting edits instead of rolling it back', function (): void {
+    $product = Product::factory()->simple()->withInitialValues()->create();
+
+    runAutoEnrich($product, ['name' => 'AI name', 'description' => 'AI description']);
+
+    $values = storedProductValues($product->id);
+    $values['channel_locale_specific']['default']['en_US']['description'] = '<p><strong>AI description</strong></p>';
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+
+    rollBackLatestAutoEnrich()
+        ->assertJsonPath('restored', ['name'])
+        ->assertJsonPath('skipped', ['description']);
+
+    expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US']['description'])->toBe('<p><strong>AI description</strong></p>');
+});
+
 it('keeps an edit saved while the provider was generating', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 

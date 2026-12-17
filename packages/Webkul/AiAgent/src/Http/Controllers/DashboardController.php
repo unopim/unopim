@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
+use Webkul\Core\Traits\HtmlPurifier;
 use Webkul\Product\Repositories\ProductRepository;
 
 /**
@@ -13,6 +14,8 @@ use Webkul\Product\Repositories\ProductRepository;
  */
 class DashboardController extends Controller
 {
+    use HtmlPurifier;
+
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
@@ -148,6 +151,22 @@ class DashboardController extends Controller
     }
 
     /**
+     * Compare the stored value with the AI-generated one, ignoring the editor's automatic paragraph wrapping.
+     */
+    protected function sameGeneratedValue(mixed $current, mixed $generated): bool
+    {
+        if ($current === $generated) {
+            return true;
+        }
+
+        if (! is_string($current) || ! is_string($generated)) {
+            return false;
+        }
+
+        return $this->purifyText($current) === $this->purifyText($generated);
+    }
+
+    /**
      * Put back only the keys a changeset generated and nobody has edited since, so later edits survive the rollback.
      *
      * @param  array<string, mixed>  $generated
@@ -176,7 +195,7 @@ class DashboardController extends Controller
         $skipped = [];
 
         foreach ($previous['values'] as $key => $value) {
-            if (($values['channel_locale_specific'][$channel][$locale][$key] ?? null) !== ($generated[$key] ?? null)) {
+            if (! $this->sameGeneratedValue($values['channel_locale_specific'][$channel][$locale][$key] ?? null, $generated[$key] ?? null)) {
                 $skipped[] = (string) $key;
 
                 continue;
