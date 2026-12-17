@@ -32,6 +32,7 @@ class CategoryDataSource extends ApiDataSource
      */
     public function prepareApiQueryBuilder()
     {
+        $this->addFilter('name', ['='], type: 'string');
         $this->addFilter('code', [
             '=',
             'IN',
@@ -113,6 +114,12 @@ class CategoryDataSource extends ApiDataSource
      */
     public function operatorByFilter($scopeQueryBuilder, $requestedColumn, $value)
     {
+        if ($requestedColumn === 'name') {
+            $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
+
+            return $scopeQueryBuilder->where("categories.additional_data->locale_specific->{$locale}->name", $value['value']);
+        }
+
         $filterTable = isset($this->fieldFiltersAndOperators[$requestedColumn]['filterTable']) ? $this->fieldFiltersAndOperators[$requestedColumn]['filterTable'].'.' : 'categories.';
 
         if ($this->operators['EQUALS'] == $value['operator']) {

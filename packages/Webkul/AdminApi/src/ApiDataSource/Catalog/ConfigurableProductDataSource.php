@@ -17,6 +17,7 @@ class ConfigurableProductDataSource extends ProductDataSource
     {
         [$queryBuilder] = $this->productRepository->queryBuilderFromDatabase([]);
 
+        $this->addFilter('name', ['='], type: 'string');
         $this->addFilter('sku', [
             '=',
             'IN',

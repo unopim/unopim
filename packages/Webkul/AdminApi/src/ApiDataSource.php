@@ -273,6 +273,10 @@ abstract class ApiDataSource
                     );
                 }
 
+                if (($this->fieldFiltersAndOperators[$filterKey]['type'] ?? null) === 'string' && ! is_string($filterOperator['value'])) {
+                    throw new UnprocessableEntityHttpException(trans('validation.string', ['attribute' => $filterKey]));
+                }
+
                 if (($this->fieldFiltersAndOperators[$filterKey]['type'] ?? null) === 'datetime') {
                     foreach ((array) $filterOperator['value'] as $dateValue) {
                         $this->assertValidDateTime($filterKey, $dateValue);

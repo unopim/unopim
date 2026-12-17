@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\ApiDataSource;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Repositories\ProductCompletenessScoreRepository;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Contracts\ProductValuesRenderer;
@@ -16,6 +17,7 @@ use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Services\ProductValueMapper;
 
 class ProductDataSource extends ApiDataSource
 {
@@ -123,6 +125,7 @@ class ProductDataSource extends ApiDataSource
     {
         [$queryBuilder] = $this->productRepository->queryBuilderFromDatabase([]);
 
+        $this->addFilter('name', ['='], type: 'string');
         $this->addFilter('sku', [
             '=',
             'IN',
@@ -291,6 +294,8 @@ class ProductDataSource extends ApiDataSource
         $filterTable = isset($this->fieldFiltersAndOperators[$requestedColumn]['filterTable']) ? $this->fieldFiltersAndOperators[$requestedColumn]['filterTable'].'.' : 'products.';
 
         switch ($requestedColumn) {
+            case 'name':
+                return $this->filterByName($scopeQueryBuilder, $value['value']);
             case 'parent':
                 $scopeQueryBuilder->where($filterTable.'parent_id', $this->getParentIdByCode($scopeQueryBuilder, $value['value']));
                 break;
@@ -310,6 +315,26 @@ class ProductDataSource extends ApiDataSource
         }
 
         return $scopeQueryBuilder;
+    }
+
+    /**
+     * Matches the stored name in the default catalog scope.
+     */
+    protected function filterByName(Builder $query, string $name): Builder
+    {
+        $attribute = app(AttributeRepository::class)->findOneByField('code', 'name');
+
+        if ($attribute === null) {
+            return $query->whereNull('products.id');
+        }
+
+        $path = app(ProductValueMapper::class)->getScopePath(
+            $attribute,
+            core()->getDefaultChannelCode() ?? '',
+            core()->getDefaultLocaleCodeFromDefaultChannel(),
+        );
+
+        return $query->where('products.values->'.implode('->', $path).'->name', $name);
     }
 
     /**
