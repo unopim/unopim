@@ -182,6 +182,59 @@ it('imports products from an uploaded csv into the catalog', function (array $ro
     ],
 ]);
 
+it('imports prices when another channel uses a different currency', function (array $rows, array $prices): void {
+    Storage::fake('private');
+
+    $euro = Currency::query()->firstOrCreate(['code' => 'EUR']);
+    $euro->forceFill(['status' => 1])->save();
+
+    $channel = Channel::query()->where('code', 'default')->firstOrFail();
+    $channel->currencies()->detach($euro->id);
+
+    $euroChannel = Channel::factory()->create(['code' => 'euro_store']);
+    $euroChannel->locales()->sync($channel->locales()->pluck('locales.id')->all());
+    $euroChannel->currencies()->sync([$euro->id]);
+
+    Currency::query()->firstOrCreate(['code' => 'XTS'])->forceFill(['status' => 1])->save();
+
+    $admin = $this->loginWithPermissions('custom', [
+        'data_transfer',
+        'data_transfer.imports.execute',
+        'catalog',
+        'catalog.products',
+        'catalog.products.create',
+        'catalog.products.edit',
+    ]);
+
+    $filePath = createTempImportFile($this, $rows);
+
+    $result = decodeToolResult(app(ImportProducts::class)->register(buildAiImportChatContext($admin, $filePath))->handle(new Request([])));
+
+    expect($result)->not->toHaveKey('error')
+        ->and(data_get($result, 'result.queued_rows'))->toBe(1)
+        ->and(JobTrack::find(data_get($result, 'result.tracker_id'))->state)->toBe('completed');
+
+    $product = Product::query()->where('sku', 'AGENTIC-MULTI-CURRENCY-1')->first();
+
+    expect($product)->not->toBeNull()
+        ->and(data_get($product->values, 'channel_locale_specific.default.en_US.price'))->toMatchArray($prices);
+})->with([
+    'plain price column' => [
+        [
+            ['sku', 'name', 'description', 'short_description', 'price', 'status'],
+            ['AGENTIC-MULTI-CURRENCY-1', 'Agentic', 'Desc', 'Short', '12.5', 'active'],
+        ],
+        ['USD' => '12.5'],
+    ],
+    'core price columns' => [
+        [
+            ['sku', 'type', 'channel', 'locale', 'status', 'name', 'description', 'short_description', 'price (USD)', 'price (EUR)'],
+            ['AGENTIC-MULTI-CURRENCY-1', 'simple', 'default', 'en_US', 'true', 'Agentic', 'Desc', 'Short', '12.5', '11'],
+        ],
+        ['USD' => '12.5'],
+    ],
+]);
+
 /**
  * Build a chat context for direct AI import tool tests.
  */

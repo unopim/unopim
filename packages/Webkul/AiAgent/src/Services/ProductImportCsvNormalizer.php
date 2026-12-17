@@ -44,7 +44,7 @@ class ProductImportCsvNormalizer
      *
      * @param  array<int, array<string, mixed>>  $rows  Lowercase-keyed rows, already SKU- and ACL-filtered
      * @param  array<string, array{type: string, value_per_locale: bool, value_per_channel: bool, attribute_id: int}>  $familyAttrs
-     * @param  array<int, string>  $currencies  Currency codes of the chat channel
+     * @param  array<int, string>  $currencies  Currency codes used by the channels
      * @param  string  $familyCode  Used for rows without an `attribute_family`
      * @param  string  $channel  Used for rows without a `channel`
      * @param  string  $locale  Used for rows without a `locale`

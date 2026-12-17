@@ -210,7 +210,7 @@ class ImportProducts implements PimTool
                 }
 
                 $familyAttrs = $this->outer->attributesOfFamilies($filteredRows, $familyId);
-                $currencies = $this->outer->channelCurrencies($this->context->channel);
+                $currencies = $this->outer->channelCurrencies();
 
                 $csv = $this->outer->normalizer()->toCsv(
                     $filteredRows,
@@ -487,13 +487,13 @@ class ImportProducts implements PimTool
     }
 
     /**
-     * Return the currency codes of a channel, the only ones the core importer is sure to accept.
+     * Return the currency codes used by any channel, the ones the core importer validates prices against.
      *
      * @return array<int, string>
      */
-    public function channelCurrencies(string $channelCode): array
+    public function channelCurrencies(): array
     {
-        return ChannelProxy::query()->where('code', $channelCode)->first()?->currencies->pluck('code')->all() ?? [];
+        return ChannelProxy::query()->with('currencies')->get()->flatMap->currencies->pluck('code')->unique()->values()->all();
     }
 
     /**
