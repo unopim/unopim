@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-mail não encontrado',
                 'page-title'             => 'Esqueceu a senha',
                 'reset-link-sent'        => 'Se existir uma conta com esse e-mail, um link para redefinição de senha foi enviado.',
-                'email-settings-error'   => 'O e-mail não pode ser enviado. Verifique as configurações do seu e-mail',
                 'sign-in-link'           => 'Voltar para a tela de login?',
                 'submit-btn'             => 'Redefinir',
                 'title'                  => 'Recuperar senha',

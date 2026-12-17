@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'Email không tồn tại',
                 'page-title'             => 'Quên mật khẩu',
                 'reset-link-sent'        => 'Nếu tài khoản với email đó tồn tại, liên kết đặt lại mật khẩu đã được gửi.',
-                'email-settings-error'   => 'Email không thể gửi. Vui lòng kiểm tra cài đặt email của bạn',
                 'sign-in-link'           => 'Quay lại Đăng nhập?',
                 'submit-btn'             => 'Đặt lại',
                 'title'                  => 'Khôi phục mật khẩu',

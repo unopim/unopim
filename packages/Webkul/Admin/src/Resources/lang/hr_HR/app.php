@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-pošta ne postoji',
                 'page-title'             => 'Zaboravljena lozinka',
                 'reset-link-sent'        => 'Ako postoji račun s tom e-mail adresom, poslana je poveznica za resetiranje lozinke.',
-                'email-settings-error'   => 'E-pošta nije mogla biti poslana. Provjerite postavke e-pošte',
                 'sign-in-link'           => 'Natrag na prijavu?',
                 'submit-btn'             => 'Poništi',
                 'title'                  => 'Oporavite lozinku',

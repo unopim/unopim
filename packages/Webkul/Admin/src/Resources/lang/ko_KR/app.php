@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => '이메일이 존재하지 않습니다',
                 'page-title'             => '비밀번호 찾기',
                 'reset-link-sent'        => '해당 이메일의 계정이 존재하는 경우 비밀번호 재설정 링크가 전송되었습니다.',
-                'email-settings-error'   => '이메일을 보낼 수 없습니다. 이메일 설정을 확인해주세요',
                 'sign-in-link'           => '로그인 화면으로 돌아가기?',
                 'submit-btn'             => '재설정',
                 'title'                  => '비밀번호 복구',

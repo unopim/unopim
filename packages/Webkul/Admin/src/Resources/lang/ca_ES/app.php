@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'El correu no existeix',
                 'page-title'             => 'Oblidar contrasenya',
                 'reset-link-sent'        => 'Si existeix un compte amb aquest correu electrònic, s\'ha enviat un enllaç per restablir la contrasenya.',
-                'email-settings-error'   => 'No s’ha pogut enviar el correu electrònic. Reviseu els detalls de configuració del correu',
                 'sign-in-link'           => 'Tornar a Iniciar sessió?',
                 'submit-btn'             => 'Restablir',
                 'title'                  => 'Recuperar contrasenya',

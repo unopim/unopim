@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => '電子郵件不存在',
                 'page-title'             => '忘記密碼',
                 'reset-link-sent'        => '如果該電子郵件地址存在帳戶，密碼重設連結已發送。',
-                'email-settings-error'   => '無法發送電子郵件。請檢查您的電子郵件配置詳情',
                 'sign-in-link'           => '返回登入？',
                 'submit-btn'             => '重設',
                 'title'                  => '恢復密碼',

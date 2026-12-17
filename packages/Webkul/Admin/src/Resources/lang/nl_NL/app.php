@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-mail bestaat niet.',
                 'page-title'             => 'Wachtwoord vergeten',
                 'reset-link-sent'        => 'Als er een account met dat e-mailadres bestaat, is er een link voor het opnieuw instellen van het wachtwoord verzonden.',
-                'email-settings-error'   => 'E-mail kon niet worden verzonden. Controleer je e-mailconfiguratie.',
                 'sign-in-link'           => 'Terug naar de inlogpagina',
                 'submit-btn'             => 'Wachtwoord opnieuw instellen',
                 'title'                  => 'Wachtwoord herstellen',

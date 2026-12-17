@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'Email tidak ada',
                 'page-title'             => 'Lupa Password',
                 'reset-link-sent'        => 'Jika akun dengan email tersebut ada, tautan pengaturan ulang kata sandi telah dikirim.',
-                'email-settings-error'   => 'Email tidak bisa dikirim.Silakan periksa detail konfigurasi email Anda',
                 'sign-in-link'           => 'Kembali untuk Masuk?',
                 'submit-btn'             => 'Mengatur ulang',
                 'title'                  => 'Pulihkan Kata Sandi',

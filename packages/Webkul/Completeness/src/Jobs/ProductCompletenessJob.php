@@ -5,6 +5,7 @@ namespace Webkul\Completeness\Jobs;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Repositories\CompletenessSettingsRepository;
@@ -86,15 +87,24 @@ class ProductCompletenessJob implements ShouldQueue
             [$rows, $avg, $deletes] = $this->computeProductCompleteness($productArray, $product);
 
             $scoreRows = array_merge($scoreRows, $rows);
-            $avgScores[$id] = $avg;
+            if ((string) $product->avg_completeness_score !== (string) $avg) {
+                $avgScores[$id] = $avg;
+            }
+
             $deleteQueue = array_merge($deleteQueue, $deletes);
         }
 
+        $deletedIds = [];
+
         foreach ($deleteQueue as [$productId, $channelId]) {
-            DB::table('product_completeness')
+            $deleted = DB::table('product_completeness')
                 ->where('product_id', $productId)
                 ->where('channel_id', $channelId)
                 ->delete();
+
+            if ($deleted > 0) {
+                $deletedIds[] = $productId;
+            }
         }
 
         $scoreRows = $this->changedScoreRows($scoreRows);
@@ -118,6 +128,12 @@ class ProductCompletenessJob implements ShouldQueue
             $productsTable = DB::getQueryGrammar()->wrapTable('products');
             $castType = DB::getDriverName() === 'pgsql' ? 'INTEGER' : 'SIGNED';
             DB::statement("UPDATE {$productsTable} SET avg_completeness_score = CAST(CASE id {$cases} END AS {$castType}) WHERE id IN ({$idList})");
+        }
+
+        $changedIds = array_unique([...array_column($scoreRows, 'product_id'), ...array_keys($avgScores), ...$deletedIds]);
+
+        if ($changedIds !== []) {
+            Event::dispatch('completeness.product.calculate.after', ['ids' => array_values($changedIds)]);
         }
     }
 

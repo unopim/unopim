@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'Sähköpostiosoitetta ei löydy',
                 'page-title'             => 'Salasanan palauttaminen',
                 'reset-link-sent'        => 'Jos tili kyseisellä sähköpostiosoitteella on olemassa, salasanan palautuslinkki on lähetetty.',
-                'email-settings-error'   => 'Sähköpostia ei voitu lähettää. Tarkista sähköpostiasetukset',
                 'sign-in-link'           => 'Takaisin kirjautumiseen',
                 'submit-btn'             => 'Palauta',
                 'title'                  => 'Palauta salasana',

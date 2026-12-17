@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-mail nie istnieje',
                 'page-title'             => 'Zapomniałeś hasła',
                 'reset-link-sent'        => 'Jeśli konto z tym adresem e-mail istnieje, link do resetowania hasła został wysłany.',
-                'email-settings-error'   => 'E-mail nie mógł zostać wysłany. Sprawdź ustawienia swojej poczty e-mail',
                 'sign-in-link'           => 'Wracasz do logowania?',
                 'submit-btn'             => 'Resetuj',
                 'title'                  => 'Odzyskaj hasło',

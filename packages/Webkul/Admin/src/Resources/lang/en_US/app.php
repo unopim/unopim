@@ -26,7 +26,6 @@ return [
                 'email-not-exist'        => 'Email Not Exists',
                 'page-title'             => 'Forget Password',
                 'reset-link-sent'        => 'If an account with that email exists, a password reset link has been sent.',
-                'email-settings-error'   => 'Email could not be sent. Please check your email configuration details',
                 'sign-in-link'           => 'Back to Sign In ?',
                 'submit-btn'             => 'Reset',
                 'title'                  => 'Recover Password',

@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-mail eksisterer ikke',
                 'page-title'             => 'Glemt adgangskode',
                 'reset-link-sent'        => 'Hvis en konto med den e-mail findes, er et link til nulstilling af adgangskode sendt.',
-                'email-settings-error'   => 'E-mail kunne ikke sendes. Tjek venligst dine e-mailindstillinger',
                 'sign-in-link'           => 'Tilbage til log ind?',
                 'submit-btn'             => 'Nulstil',
                 'title'                  => 'Gendan adgangskode',

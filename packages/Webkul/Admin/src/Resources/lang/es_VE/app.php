@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'Correo electrónico no existe',
                 'page-title'             => 'Olvidé mi contraseña',
                 'reset-link-sent'        => 'Si existe una cuenta con ese correo electrónico, se ha enviado un enlace para restablecer la contraseña.',
-                'email-settings-error'   => 'No se pudo enviar el correo electrónico. Por favor, revisa la configuración de tu correo electrónico',
                 'sign-in-link'           => '¿Volver a Iniciar sesión?',
                 'submit-btn'             => 'Restablecer',
                 'title'                  => 'Recuperar contraseña',

@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'O e-mail não existe',
                 'page-title'             => 'Esqueceu a palavra-passe',
                 'reset-link-sent'        => 'Se existir uma conta com esse e-mail, foi enviado um link para redefinição da palavra-passe.',
-                'email-settings-error'   => 'O e-mail não pôde ser enviado. Verifique as configurações do seu e-mail',
                 'sign-in-link'           => 'Voltar à página de login?',
                 'submit-btn'             => 'Redefinir',
                 'title'                  => 'Recuperar palavra-passe',

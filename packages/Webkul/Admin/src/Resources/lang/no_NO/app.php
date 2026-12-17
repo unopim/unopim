@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-post finnes ikke',
                 'page-title'             => 'Glemt passord',
                 'reset-link-sent'        => 'Hvis en konto med den e-postadressen finnes, er en lenke for tilbakestilling av passord sendt.',
-                'email-settings-error'   => 'E-posten kunne ikke sendes. Vennligst sjekk e-postinnstillingene dine',
                 'sign-in-link'           => 'Tilbake til innlogging?',
                 'submit-btn'             => 'Tilbakestill',
                 'title'                  => 'Gjenopprett passord',

@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-postadress finns inte',
                 'page-title'             => 'Glömt lösenord',
                 'reset-link-sent'        => 'Om ett konto med den e-postadressen finns, har en länk för att återställa lösenordet skickats.',
-                'email-settings-error'   => 'E-post kunde inte skickas. Kontrollera din e-postkonfiguration',
                 'sign-in-link'           => 'Tillbaka till inloggning?',
                 'submit-btn'             => 'Återställ',
                 'title'                  => 'Återställ lösenord',

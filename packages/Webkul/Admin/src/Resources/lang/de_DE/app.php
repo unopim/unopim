@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-Mail existiert nicht',
                 'page-title'             => 'Passwort vergessen',
                 'reset-link-sent'        => 'Wenn ein Konto mit dieser E-Mail-Adresse existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.',
-                'email-settings-error'   => 'E-Mail konnte nicht gesendet werden. Bitte überprüfen Sie Ihre E-Mail-Konfigurationsdetails',
                 'sign-in-link'           => 'Zurück zur Anmeldung ?',
                 'submit-btn'             => 'Zurücksetzen',
                 'title'                  => 'Passwort wiederherstellen',

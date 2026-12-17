@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'Walang ganitong Email',
                 'page-title'             => 'Nakalimutan ang password',
                 'reset-link-sent'        => 'Kung may account na may ganitong email, naipadala na ang link para i-reset ang password.',
-                'email-settings-error'   => 'Hindi mapadala ang Email. Pakitingnan ang inyong email configuration details',
                 'sign-in-link'           => 'Bumalik sa Mag-sign In?',
                 'submit-btn'             => 'I-reset',
                 'title'                  => 'I-recover ang password',

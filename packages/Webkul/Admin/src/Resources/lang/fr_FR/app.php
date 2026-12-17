@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'L\'e-mail n\'existe pas',
                 'page-title'             => 'Mot de passe oublié',
                 'reset-link-sent'        => 'Si un compte avec cet e-mail existe, un lien de réinitialisation du mot de passe a été envoyé.',
-                'email-settings-error'   => 'L\'e-mail n\'a pas pu être envoyé. Veuillez vérifier les paramètres d\'envoi d\'e-mail',
                 'sign-in-link'           => 'Retour à la connexion',
                 'submit-btn'             => 'Réinitialiser',
                 'title'                  => 'Récupérer le mot de passe',

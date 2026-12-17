@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-mail nu există',
                 'page-title'             => 'Ai uitat parola',
                 'reset-link-sent'        => 'Dacă există un cont cu acea adresă de e-mail, a fost trimis un link pentru resetarea parolei.',
-                'email-settings-error'   => 'E-mailul nu a putut fi trimis. Vă rugăm să verificați setările de e-mail',
                 'sign-in-link'           => 'Înapoi la Conectare?',
                 'submit-btn'             => 'Resetare',
                 'title'                  => 'Recuperare parolă',

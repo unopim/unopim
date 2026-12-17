@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\LoginForm;
 use Webkul\Admin\Sso\SsoManager;
 use Webkul\Admin\Traits\ResolvesLandingUrl;
 
@@ -26,17 +27,7 @@ class SessionController extends Controller
             return redirect()->to($this->firstAllowedUrl());
         }
 
-        $previous = url()->previous();
-        $appHost = parse_url(config('app.url'), PHP_URL_HOST);
-        $previousHost = parse_url($previous, PHP_URL_HOST);
-
-        if ($previousHost === $appHost && str_contains($previous, 'admin')) {
-            $intendedUrl = $previous;
-        } else {
-            $intendedUrl = null;
-        }
-
-        if ($intendedUrl) {
+        if ($intendedUrl = $this->safeIntendedUrl(url()->previous())) {
             session()->put('url.intended', $intendedUrl);
         }
 
@@ -48,18 +39,13 @@ class SessionController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(LoginForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'email'    => 'required|email',
-            'password' => 'required',
-        ]);
+        $wantsJson = $request->wantsJson();
 
-        $wantsJson = request()->wantsJson();
+        $remember = $request->boolean('remember');
 
-        $remember = request('remember');
-
-        if (! auth()->guard('admin')->attempt(request(['email', 'password']), $remember)) {
+        if (! auth()->guard('admin')->attempt($request->validated(), $remember)) {
             $message = trans('admin::app.settings.users.login-error');
 
             if ($wantsJson) {
@@ -68,7 +54,7 @@ class SessionController extends Controller
 
             session()->flash('error', $message);
 
-            return redirect()->route('admin.session.create')->withInput(request()->only('email'));
+            return redirect()->route('admin.session.create')->withInput($request->only('email'));
         }
 
         if (auth()->guard('admin')->user()->isApiUser()) {
@@ -82,7 +68,7 @@ class SessionController extends Controller
 
             session()->flash('error', $message);
 
-            return redirect()->route('admin.session.create')->withInput(request()->only('email'));
+            return redirect()->route('admin.session.create')->withInput($request->only('email'));
         }
 
         if (! auth()->guard('admin')->user()->status) {
@@ -96,16 +82,16 @@ class SessionController extends Controller
 
             session()->flash('warning', $message);
 
-            return redirect()->route('admin.session.create')->withInput(request()->only('email'));
+            return redirect()->route('admin.session.create')->withInput($request->only('email'));
         }
+
+        $redirectUrl = $this->intendedOrLandingUrl();
 
         if ($wantsJson) {
-            return response()->json([
-                'redirect_url' => session()->pull('url.intended', $this->firstAllowedUrl()),
-            ]);
+            return response()->json(['redirect_url' => $redirectUrl]);
         }
 
-        return redirect()->intended($this->firstAllowedUrl());
+        return redirect()->to($redirectUrl);
     }
 
     /**
@@ -114,6 +100,10 @@ class SessionController extends Controller
     public function destroy(): RedirectResponse
     {
         auth()->guard('admin')->logout();
+
+        session()->invalidate();
+
+        session()->regenerateToken();
 
         return redirect()->route('admin.session.create');
     }

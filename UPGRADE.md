@@ -84,6 +84,8 @@ secret manager instead of from disk.
 
 ### Extensions and custom code
 
+The `admin` middleware group now runs both the admin permission checks and Laravel session authentication. Plugins that replaced the former alias should extend the group instead and preserve both checks. Tests switching admins mid-request should use the project test case or clear the previous session's `password_hash_admin` before switching.
+
 If you maintain custom packages or theme overrides, check them against the
 BC Breaks section of the [CHANGELOG](CHANGELOG.md#bc-breaks). The ones that
 most often bite:

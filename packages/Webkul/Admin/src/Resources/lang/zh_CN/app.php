@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => '电子邮件不存在',
                 'page-title'             => '忘记密码',
                 'reset-link-sent'        => '如果该邮箱地址存在账户，密码重置链接已发送。',
-                'email-settings-error'   => '电子邮件无法发出。请检查您的电子邮件配置详细信息',
                 'sign-in-link'           => '返回登录？',
                 'submit-btn'             => '重置',
                 'title'                  => '恢复密码',

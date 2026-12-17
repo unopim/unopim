@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'Email non esistente',
                 'page-title'             => 'Recupera password',
                 'reset-link-sent'        => 'Se esiste un account con quell\'indirizzo email, è stato inviato un link per reimpostare la password.',
-                'email-settings-error'   => 'La email non può essere inviata. Verifica le impostazioni della tua email',
                 'sign-in-link'           => 'Torna ad Accedi?',
                 'submit-btn'             => 'Resetta',
                 'title'                  => 'Recupera password',

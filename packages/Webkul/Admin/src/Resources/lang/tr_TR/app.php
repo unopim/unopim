@@ -25,7 +25,6 @@ return [
                 'email-not-exist'        => 'E-posta bulunamadı',
                 'page-title'             => 'Şifreyi Unuttum',
                 'reset-link-sent'        => 'Bu e-posta adresine ait bir hesap varsa, şifre sıfırlama bağlantısı gönderilmiştir.',
-                'email-settings-error'   => 'E-posta gönderilemedi. Lütfen e-posta ayarlarınızı kontrol edin',
                 'sign-in-link'           => 'Geri Giriş Yap?',
                 'submit-btn'             => 'Sıfırla',
                 'title'                  => 'Parolayı Geri Al',

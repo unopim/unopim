@@ -95,6 +95,16 @@ class Dashboard
     }
 
     /**
+     * Invalidate every dashboard cache entry, for writes that bypass the model
+     * observers (imports and demo seeding).
+     */
+    public static function invalidateAllCache(): void
+    {
+        self::invalidateProductCache();
+        self::invalidateConfigurationCache();
+    }
+
+    /**
      * This method calculates and returns the total number of various catalog entities.
      *
      * @return array An associative array containing the total count of each catalog entity.
@@ -251,6 +261,9 @@ class Dashboard
             })
             ->join('locales', 'locales.id', '=', 'product_completeness.locale_id')
             ->where('locales.status', 1)
+            ->whereIn('product_completeness.product_id', DB::table('product_completeness')
+                ->select('product_id')
+                ->where('updated_at', '>=', $twoWeeksAgo))
             ->groupBy('product_completeness.product_id')
             ->select('product_completeness.product_id')
             ->selectRaw("MAX({$updatedAt}) as last_changed_at")
