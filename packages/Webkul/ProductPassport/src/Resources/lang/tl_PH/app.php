@@ -104,7 +104,6 @@ return [
             'release'      => 'Paglalathala',
             'published-at' => 'Na-publish noong',
             'published-by' => 'Na-publish ni',
-            'locales'      => 'Mga wika',
             'none'         => 'Wala pang paglalathala.',
         ],
         'carrier' => [

@@ -3,6 +3,7 @@
 namespace Webkul\ProductPassport\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
@@ -424,25 +425,25 @@ class PublicationController extends Controller
 
     /**
      * The immutable version history for a passport: every version row for the
-     * publication, newest first within each locale. Eager-loads `locale` and
-     * `publishedBy` so the listing is a fixed number of queries, never N+1.
+     * publication, newest first within each locale. Eager-loads `locale`, `publishedBy`
+     * and `release` so the listing is a fixed number of queries, never N+1.
      *
-     * Releases and issued carriers grow with every publish and every print run, so
-     * both lists are paged (HISTORY_PAGE_SIZE, newest first) with their own page
-     * parameter, and the page stays the same weight however long-lived the passport is.
+     * Versions, releases and issued carriers all grow with every publish or print run, so each list is
+     * paged (HISTORY_PAGE_SIZE) with its own page parameter, and the page stays the same weight however
+     * long-lived the passport is.
      */
     public function versions(Publication $publication): View
     {
         abort_unless(bouncer()->hasPermission('catalog.passport.view'), 403);
 
-        $publication->load([
-            'product',
-            'channel',
-            'versions' => fn ($query) => $query
-                ->with(['locale', 'publishedBy', 'release'])
-                ->orderBy('locale_id')
-                ->orderByDesc('version'),
-        ]);
+        $publication->load(['product', 'channel']);
+
+        $versions = $publication->versions()
+            ->with(['locale', 'publishedBy', 'release'])
+            ->orderBy('locale_id')
+            ->orderByDesc('version')
+            ->simplePaginate(self::HISTORY_PAGE_SIZE, ['*'], 'versions_page')
+            ->withQueryString();
 
         $releases = $publication->releases()
             ->with(['publishedBy', 'versions.locale'])
@@ -459,18 +460,24 @@ class PublicationController extends Controller
 
         $canIssue = bouncer()->hasPermission('catalog.passport.publish') && $this->isIssuable($publication);
 
-        return view('passport::admin.versions.index', compact('publication', 'releases', 'issuances', 'canIssue'));
+        return view('passport::admin.versions.index', compact('publication', 'versions', 'releases', 'issuances', 'canIssue'));
     }
 
     /**
      * Issues a printable carrier for one release: records exactly what is encoded, then returns the SVG.
      * The record, not the image, is the durable answer to "which QR code is in the manual and what did it point at".
      *
-     * `CarrierIssuer::issue()` owns the gate (a Published passport, a release whose own version is not redacted)
-     * and checks it under the publication row lock; its refusal is answered with a 422.
+     * Issuing is refused while the channel's public tier is off, like publishing, since the printed code would
+     * 404. `CarrierIssuer::issue()` owns the rest of the gate (a Published passport, a release whose own version
+     * is not redacted) and checks it under the publication row lock. The versions page posts a plain form, so
+     * a refusal redirects back with the reason as a flash error rather than a bare 422 page.
      */
-    public function issueCarrier(IssueCarrierRequest $request, Publication $publication, int $sequence, PublicationResolver $resolver, CarrierIssuer $issuer, CarrierSvg $svg): Response
+    public function issueCarrier(IssueCarrierRequest $request, Publication $publication, int $sequence, PublicationResolver $resolver, CarrierIssuer $issuer, CarrierSvg $svg): Response|RedirectResponse
     {
+        if (! $this->publicAccess->enabledForChannel($publication->channel?->code)) {
+            return $this->carrierRefused($publication, trans('passport::app.publications.public-access-disabled'));
+        }
+
         $release = $resolver->findRelease($publication, $sequence);
 
         abort_if($release === null, 404);
@@ -478,7 +485,7 @@ class PublicationController extends Controller
         try {
             $issuance = $issuer->issue($publication, $release, auth()->guard('admin')->id());
         } catch (CarrierNotIssuableException $exception) {
-            abort(422, trans($exception->releaseRedacted
+            return $this->carrierRefused($publication, trans($exception->releaseRedacted
                 ? 'passport::app.publications.carrier.release-redacted'
                 : 'passport::app.publications.carrier.not-issuable'));
         }
@@ -488,6 +495,13 @@ class PublicationController extends Controller
             'Content-Disposition' => 'attachment; filename="passport-'.$publication->uuid.'-r'.$release->sequence.'.svg"',
             'Cache-Control'       => 'private, no-store',
         ]);
+    }
+
+    private function carrierRefused(Publication $publication, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.catalog.passports.versions', $publication->id)
+            ->with('error', $message);
     }
 
     /**

@@ -104,7 +104,6 @@ return [
             'release'      => 'Yayın',
             'published-at' => 'Yayımlanma tarihi',
             'published-by' => 'Yayımlayan',
-            'locales'      => 'Diller',
             'none'         => 'Henüz yayın yok.',
         ],
         'carrier' => [

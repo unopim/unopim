@@ -104,7 +104,6 @@ return [
             'release'      => '发布',
             'published-at' => '发布时间',
             'published-by' => '发布人',
-            'locales'      => '语言',
             'none'         => '暂无发布记录。',
         ],
         'carrier' => [

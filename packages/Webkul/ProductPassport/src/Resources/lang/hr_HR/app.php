@@ -104,7 +104,6 @@ return [
             'release'      => 'Izdanje',
             'published-at' => 'Objavljeno',
             'published-by' => 'Objavio',
-            'locales'      => 'Jezici',
             'none'         => 'Još nema izdanja.',
         ],
         'carrier' => [

@@ -104,7 +104,6 @@ return [
             'release'      => 'Julkaisu',
             'published-at' => 'Julkaistu',
             'published-by' => 'Julkaisija',
-            'locales'      => 'Kielet',
             'none'         => 'Ei vielä julkaisuja.',
         ],
         'carrier' => [

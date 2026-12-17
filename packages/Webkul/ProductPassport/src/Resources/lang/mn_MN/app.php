@@ -104,7 +104,6 @@ return [
             'release'      => 'Нийтлэл',
             'published-at' => 'Нийтэлсэн огноо',
             'published-by' => 'Нийтэлсэн',
-            'locales'      => 'Хэлүүд',
             'none'         => 'Одоогоор нийтлэл алга.',
         ],
         'carrier' => [

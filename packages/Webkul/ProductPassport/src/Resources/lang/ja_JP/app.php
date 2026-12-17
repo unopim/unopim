@@ -104,7 +104,6 @@ return [
             'release'      => 'リリース',
             'published-at' => '公開日時',
             'published-by' => '公開者',
-            'locales'      => 'ロケール',
             'none'         => 'リリースはまだありません。',
         ],
         'carrier' => [

@@ -104,7 +104,6 @@ return [
             'release'      => 'الإصدار',
             'published-at' => 'تاريخ النشر',
             'published-by' => 'نُشر بواسطة',
-            'locales'      => 'اللغات',
             'none'         => 'لا توجد إصدارات بعد.',
         ],
         'carrier' => [

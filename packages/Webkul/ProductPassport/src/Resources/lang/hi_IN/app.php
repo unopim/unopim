@@ -104,7 +104,6 @@ return [
             'release'      => 'रिलीज़',
             'published-at' => 'प्रकाशित तिथि',
             'published-by' => 'प्रकाशक',
-            'locales'      => 'भाषाएँ',
             'none'         => 'अभी तक कोई रिलीज़ नहीं।',
         ],
         'carrier' => [

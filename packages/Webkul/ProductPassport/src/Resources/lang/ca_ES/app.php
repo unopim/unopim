@@ -104,7 +104,6 @@ return [
             'release'      => 'Publicació',
             'published-at' => 'Publicat el',
             'published-by' => 'Publicat per',
-            'locales'      => 'Idiomes',
             'none'         => 'Encara no hi ha publicacions.',
         ],
         'carrier' => [

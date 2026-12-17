@@ -104,7 +104,6 @@ return [
             'release'      => 'Выпуск',
             'published-at' => 'Дата публикации',
             'published-by' => 'Опубликовал',
-            'locales'      => 'Языки',
             'none'         => 'Выпусков пока нет.',
         ],
         'carrier' => [

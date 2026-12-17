@@ -104,7 +104,6 @@ return [
             'release'      => 'Rilis',
             'published-at' => 'Diterbitkan pada',
             'published-by' => 'Diterbitkan oleh',
-            'locales'      => 'Bahasa',
             'none'         => 'Belum ada rilis.',
         ],
         'carrier' => [

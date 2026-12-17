@@ -104,7 +104,6 @@ return [
             'release'      => 'Utgåva',
             'published-at' => 'Publicerad',
             'published-by' => 'Publicerad av',
-            'locales'      => 'Språk',
             'none'         => 'Inga utgåvor ännu.',
         ],
         'carrier' => [

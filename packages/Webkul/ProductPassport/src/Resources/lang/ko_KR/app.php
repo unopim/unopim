@@ -104,7 +104,6 @@ return [
             'release'      => '릴리스',
             'published-at' => '게시 일시',
             'published-by' => '게시자',
-            'locales'      => '로케일',
             'none'         => '아직 릴리스가 없습니다.',
         ],
         'carrier' => [

@@ -104,7 +104,6 @@ return [
             'release'      => 'Publicatie',
             'published-at' => 'Gepubliceerd op',
             'published-by' => 'Gepubliceerd door',
-            'locales'      => 'Talen',
             'none'         => 'Nog geen publicaties.',
         ],
         'carrier' => [

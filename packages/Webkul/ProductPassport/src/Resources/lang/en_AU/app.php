@@ -104,7 +104,6 @@ return [
             'release'      => 'Release',
             'published-at' => 'Published at',
             'published-by' => 'Published by',
-            'locales'      => 'Locales',
             'none'         => 'No releases yet.',
         ],
         'carrier' => [

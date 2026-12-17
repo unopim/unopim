@@ -79,6 +79,9 @@ it('redirects the release entry url to the strict per-locale url and 404s an unk
         ->assertHeader('Vary', 'Accept-Language');
 
     $this->get('/p/'.$uuid.'/r/9')->assertNotFound();
+    $this->get('/p/'.$uuid.'/r/0')->assertNotFound();
+    $this->get('/p/'.$uuid.'/r/2147483648')->assertNotFound();
+    $this->get('/p/'.$uuid.'/r/9999999999')->assertNotFound();
 });
 
 it('negotiates the entry locale only among locales that exist in that release, falling back when the preferred one came later', function (): void {

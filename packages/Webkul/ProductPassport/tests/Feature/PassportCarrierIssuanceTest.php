@@ -1,7 +1,9 @@
 <?php
 
+use Webkul\Core\Models\CoreConfig;
 use Webkul\Publication\Models\PublicationCarrierIssuanceProxy;
 use Webkul\Publication\Models\PublicationReleaseProxy;
+use Webkul\Publication\Models\PublicationVersionProxy;
 use Webkul\Publication\Services\Publisher;
 
 it('issues a carrier for a release, returns the svg and records the issuance', function (): void {
@@ -65,8 +67,10 @@ it('refuses to issue a carrier for a withdrawn or redacted passport and records 
         ? $publisher->withdraw($publication)
         : $publisher->redactAll($publication, $admin->id, 'gdpr request');
 
-    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
-        ->assertStatus(422);
+    $this->from(route('admin.catalog.passports.versions', $publication->id))
+        ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.not-issuable'));
 
     expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
 
@@ -86,9 +90,9 @@ it('refuses a carrier for a redacted release of a published passport and hides i
 
     $first->redact($admin->id, 'erased on request');
 
-    $this->postJson(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
-        ->assertStatus(422)
-        ->assertJsonPath('message', trans('passport::app.publications.carrier.release-redacted'));
+    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.release-redacted'));
 
     expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
 
@@ -100,7 +104,7 @@ it('refuses a carrier for a redacted release of a published passport and hides i
     $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))->assertOk();
 });
 
-it('pages the releases and the issued carriers on the versions page', function (): void {
+it('pages the versions, the releases and the issued carriers on the versions page', function (): void {
     $version = $this->publishedPassportFixture();
     $publication = $version->publication;
 
@@ -117,6 +121,14 @@ it('pages the releases and the issued carriers on the versions page', function (
         ]);
     }
 
+    foreach (range(2, 51) as $versionNumber) {
+        PublicationVersionProxy::modelClass()::factory()->create([
+            'publication_id' => $publication->id,
+            'locale_id'      => $version->locale_id,
+            'version'        => $versionNumber,
+        ]);
+    }
+
     $this->loginWithPermissions('all');
 
     $next = trans('admin::app.components.datagrid.toolbar.pagination.next-page');
@@ -126,11 +138,56 @@ it('pages the releases and the issued carriers on the versions page', function (
         ->assertSee($next)
         ->assertSee('r/1?print=51')
         ->assertDontSee('r/1?print=1<', false)
+        ->assertSee('versions_page=2', false)
         ->assertSee('releases_page=2', false)
         ->assertSee('issuances_page=2', false);
+
+    $this->get(route('admin.catalog.passports.versions', [$publication->id, 'versions_page' => 2]))
+        ->assertOk()
+        ->assertSee(trans('admin::app.components.datagrid.toolbar.pagination.previous-page'))
+        ->assertSee('versions_page=1', false);
 
     $this->get(route('admin.catalog.passports.versions', [$publication->id, 'issuances_page' => 2]))
         ->assertOk()
         ->assertSee('r/1?print=1<', false)
         ->assertDontSee('r/1?print=51');
+});
+
+it('forbids issuing a carrier without the publish permission and records nothing', function (): void {
+    $publication = $this->publishedPassportFixture()->publication;
+
+    $this->loginWithPermissions('custom', ['catalog.passport.view']);
+
+    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))->assertForbidden();
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+});
+
+it('404s an out-of-range release sequence at the router and records nothing', function (string $sequence): void {
+    $publication = $this->publishedPassportFixture()->publication;
+
+    $this->loginWithPermissions('all');
+
+    $url = str_replace('/releases/1/carrier', '/releases/'.$sequence.'/carrier', route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
+
+    $this->post($url)->assertNotFound();
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+})->with(['2147483648', '9999999999', '0', 'abc']);
+
+it('refuses to issue a carrier while the channel public tier is off and records nothing', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $this->loginWithPermissions('all');
+
+    CoreConfig::query()
+        ->where('code', 'general.publication.settings.enabled')
+        ->update(['value' => '0']);
+
+    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.public-access-disabled'));
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
 });

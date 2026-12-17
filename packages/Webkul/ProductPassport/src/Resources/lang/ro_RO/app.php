@@ -104,7 +104,6 @@ return [
             'release'      => 'Publicare',
             'published-at' => 'Publicat la',
             'published-by' => 'Publicat de',
-            'locales'      => 'Limbi',
             'none'         => 'Nu există încă publicări.',
         ],
         'carrier' => [

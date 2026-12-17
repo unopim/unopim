@@ -104,7 +104,6 @@ return [
             'release'      => 'Bản phát hành',
             'published-at' => 'Xuất bản lúc',
             'published-by' => 'Người xuất bản',
-            'locales'      => 'Ngôn ngữ',
             'none'         => 'Chưa có bản phát hành nào.',
         ],
         'carrier' => [
