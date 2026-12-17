@@ -421,11 +421,12 @@ async function selectMultiselectOption(page, name, label, { filter = true } = {}
 
 /**
  * Open the named multiselect, pick its first option, and return that option's label.
+ * Scoped to the named control: a dropdown that is still fading out would otherwise be matched first.
  */
 async function selectFirstMultiselectOption(page, name) {
-  await openMultiselect(page, name);
+  const wrapper = await openMultiselect(page, name);
 
-  const first = page.locator('.multiselect__content-wrapper:visible li.multiselect__element').first();
+  const first = wrapper.locator('.multiselect__content-wrapper li.multiselect__element').first();
   await first.waitFor({ state: 'visible', timeout: 12000 });
 
   const label = cleanOptionLabel(await first.innerText());
