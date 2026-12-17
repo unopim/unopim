@@ -13,7 +13,6 @@ use Webkul\AiAgent\Services\ProductWriterService;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Models\Channel;
-use Webkul\Core\Models\Locale;
 use Webkul\Product\Repositories\ProductRepository;
 
 class UpdateProduct implements PimTool
@@ -97,15 +96,10 @@ class UpdateProduct implements PimTool
 
                 $allChannels = core()->getAllChannels();
 
-                // Codes of the channels that offer each active locale, resolved once for every SKU.
-                $channelCodesByLocale = core()->getAllActiveLocales()->mapWithKeys(
-                    fn (Locale $locale): array => [
-                        $locale->code => $allChannels
-                            ->filter(fn (Channel $channel): bool => $channel->locales->contains('code', $locale->code))
-                            ->pluck('code')
-                            ->all(),
-                    ]
-                )->all();
+                // Whether any channel offers the target locale, resolved once for every SKU.
+                $targetLocaleInChannels = $allChannels->contains(
+                    fn (Channel $channel): bool => $channel->locales->contains('code', $targetLocale)
+                );
 
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
@@ -174,7 +168,11 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        $values = $this->withChannelLocaleValue($values, $channelCodesByLocale[$localeCode] ?? [], (string) $localeCode, $code, $localeValue);
+                                        foreach ($allChannels as $ch) {
+                                            if ($ch->locales->contains('code', $localeCode)) {
+                                                $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
+                                            }
+                                        }
                                     } elseif ($meta['value_per_locale']) {
                                         $values['locale_specific'][$localeCode][$code] = $localeValue;
                                     }
@@ -226,15 +224,17 @@ class UpdateProduct implements PimTool
 
                         // Route to correct bucket — source locale + translate others
                         if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                            $localeChannelCodes = $channelCodesByLocale[$targetLocale] ?? [];
-
-                            if ($localeChannelCodes === []) {
+                            if (! $targetLocaleInChannels) {
                                 $errors[] = "{$code}: locale {$targetLocale} is not enabled on any channel (SKU {$s})";
 
                                 continue;
                             }
 
-                            $values = $this->withChannelLocaleValue($values, $localeChannelCodes, $targetLocale, $code, $value);
+                            foreach ($allChannels as $ch) {
+                                if ($ch->locales->contains('code', $targetLocale)) {
+                                    $values['channel_locale_specific'][$ch->code][$targetLocale][$code] = $value;
+                                }
+                            }
                             if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
@@ -295,22 +295,6 @@ class UpdateProduct implements PimTool
                 return resolve(AttributeRepository::class)
                     ->findWhereIn('code', $codes, ['value_per_locale'])
                     ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleBasedAttribute());
-            }
-
-            /**
-             * Set a channel-and-locale value under each of the given channels.
-             *
-             * @param  array<string, mixed>  $values
-             * @param  array<int, string>  $channelCodes
-             * @return array<string, mixed>
-             */
-            protected function withChannelLocaleValue(array $values, array $channelCodes, string $localeCode, string $attributeCode, mixed $value): array
-            {
-                foreach ($channelCodes as $channelCode) {
-                    $values['channel_locale_specific'][$channelCode][$localeCode][$attributeCode] = $value;
-                }
-
-                return $values;
             }
 
             /**
