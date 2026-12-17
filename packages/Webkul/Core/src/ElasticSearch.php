@@ -64,7 +64,7 @@ class ElasticSearch
             $value = Arr::get(config('elasticsearch'), $key);
 
             if ($value !== null) {
-                $clientBuilder->$method($value);
+                $clientBuilder->{$method}($value);
             }
         }
 
