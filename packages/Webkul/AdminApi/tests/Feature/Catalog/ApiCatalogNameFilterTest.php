@@ -2,6 +2,7 @@
 
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Category\Models\Category;
+use Webkul\Category\Models\CategoryField;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Services\ProductValueMapper;
 
@@ -98,3 +99,38 @@ it('rejects operators and operands that do not apply to the attribute', function
     'missing end'      => ['date', ['operator' => 'within_range', 'value' => '2026-05-01']],
     'missing currency' => ['price', ['operator' => 'gt', 'value' => 10]],
 ]);
+
+it('filters categories by an active custom field and parent', function (bool $localized): void {
+    $field = CategoryField::factory()->create([
+        'type'             => 'text',
+        'status'           => 1,
+        'value_per_locale' => $localized,
+    ]);
+    $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
+    $value = fake()->unique()->word();
+    $parent = Category::factory()->create();
+    $data = $localized
+        ? ['locale_specific' => [$locale => [$field->code => $value]]]
+        : ['common' => [$field->code => $value]];
+    $category = Category::factory()->create([
+        'parent_id'       => $parent->id,
+        'additional_data' => $data,
+    ]);
+    Category::factory()->create(['additional_data' => $data]);
+    Category::factory()->create(['parent_id' => $parent->id]);
+
+    $this->withHeaders($this->getAuthenticationHeaders())->getJson(route('admin.api.categories.index', [
+        'filters' => json_encode([
+            $field->code => [['operator' => '=', 'value' => $value]],
+            'parent'     => [['operator' => '=', 'value' => $parent->code]],
+        ]),
+    ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.code', $category->code);
+})->with([true, false]);
+
+it('rejects filters on inactive category fields', function (): void {
+    $field = CategoryField::factory()->create(['type' => 'text', 'status' => 0]);
+
+    $this->withHeaders($this->getAuthenticationHeaders())->getJson(route('admin.api.categories.index', [
+        'filters' => json_encode([$field->code => [['operator' => '=', 'value' => 'Shoes']]]),
+    ]))->assertUnprocessable();
+});
