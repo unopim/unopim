@@ -5,6 +5,7 @@ namespace Webkul\Product\Type;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Webkul\Admin\Validations\ConfigurableUniqueSku;
 use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Enums\ProductType;
@@ -137,7 +138,50 @@ class Configurable extends AbstractType
     }
 
     /**
+     * Check all submitted parent-child pairs before writing any product.
+     */
+    protected function assertVariantOwnership(int $parentId, array $data): void
+    {
+        $parents = [];
+
+        foreach (array_keys($data['variants'] ?? []) as $id) {
+            if (! str_starts_with((string) $id, 'variant_')) {
+                $parents[$id] = $parentId;
+            }
+        }
+
+        foreach ($data['variant_groups'] ?? [] as $groupId => $group) {
+            if (! str_starts_with((string) $groupId, 'group_')) {
+                $parents[$groupId] = $parentId;
+            }
+
+            foreach (array_keys($group['variants'] ?? []) as $id) {
+                if (! str_starts_with((string) $id, 'variant_')) {
+                    if (isset($parents[$id]) || ! is_int($groupId)) {
+                        throw ValidationException::withMessages(['variants' => trans('validation.exists', ['attribute' => trans('admin::app.catalog.products.edit.types.configurable.title')])]);
+                    }
+
+                    $parents[$id] = $groupId;
+                }
+            }
+        }
+
+        foreach (array_chunk($parents, 1000, true) as $batch) {
+            $ids = array_filter(array_keys($batch), 'is_int');
+            $owners = $this->productRepository->getModel()->newQuery()->whereKey($ids)->pluck('parent_id', 'id');
+
+            if (count($ids) !== count($batch) || array_diff_assoc($batch, $owners->all())) {
+                throw ValidationException::withMessages(['variants' => trans('validation.exists', ['attribute' => trans('admin::app.catalog.products.edit.types.configurable.title')])]);
+            }
+        }
+    }
+
+    /**
      * Update configurable product.
+     *
+     * A `variants_partial` payload carries only the variants the paginated edit
+     * panel touched, so only the ids in `removed_variants` are deleted instead
+     * of every variant missing from the payload.
      *
      * @param  int  $id
      * @param  string  $attribute
@@ -145,6 +189,8 @@ class Configurable extends AbstractType
      */
     public function update(array $data, $id, $attribute = 'id')
     {
+        $this->assertVariantOwnership((int) $id, $data);
+
         $product = parent::update($data, $id, $attribute);
 
         $this->updateDefaultVariantId();
@@ -161,15 +207,23 @@ class Configurable extends AbstractType
             return $this->updateVariantGroups($product, $data, $productSuperAttributes, $uniqueAttributes);
         }
 
-        if (! isset($data['variants'])) {
+        $isPartialPayload = ! empty($data['variants_partial']);
+
+        if (! isset($data['variants']) && ! $isPartialPayload) {
             return $product;
         }
 
-        $previousVariantIds = $product->variants->pluck('id');
+        $variantQuery = $product->variants();
+        if ($isPartialPayload) {
+            $variantQuery->whereIn('id', $data['removed_variants'] ?? []);
+        }
+
+        $previousVariantIds = $variantQuery
+            ->pluck('id');
 
         $this->product->loadMissing('variantStructure.placements.attribute');
 
-        foreach ($data['variants'] as $variantId => $variantData) {
+        foreach ($data['variants'] ?? [] as $variantId => $variantData) {
             if (Str::contains($variantId, 'variant_')) {
                 $variant = $this->createVariant($product, $productSuperAttributes, $variantData, $uniqueAttributes);
 
@@ -537,6 +591,9 @@ class Configurable extends AbstractType
                 'required',
                 new ConfigurableUniqueSku($this->getChildrenIds()),
             ],
+            'variants_partial'   => ['nullable', 'boolean'],
+            'removed_variants'   => ['nullable', 'array', 'max:1000'],
+            'removed_variants.*' => ['integer'],
         ];
     }
 
