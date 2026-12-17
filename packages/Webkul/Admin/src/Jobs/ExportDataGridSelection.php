@@ -81,7 +81,7 @@ class ExportDataGridSelection implements ShouldQueue
 
         try {
             $this->withGridRequest(function (DataGrid $dataGrid) use ($spool, &$columns, &$rows, &$records, $limit): void {
-                $dataGrid->getMatchingIds()
+                $dataGrid->getSelectedIds()
                     ->chunk(static::CHUNK_SIZE)
                     ->each(function (LazyCollection $ids) use ($spool, &$columns, &$rows, &$records, $limit): bool {
                         $slice = app($this->dataGrid)->getExportableRows($ids->values()->all());
@@ -185,7 +185,7 @@ class ExportDataGridSelection implements ShouldQueue
 
     protected function cell(mixed $value): string
     {
-        return is_array($value) ? (string) json_encode($value) : (string) $value;
+        return is_array($value) ? (string) json_encode($value) : (string) DataGridExport::escape($value);
     }
 
     protected function notify(string $description, ?string $file = null): void

@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Webkul\Core\Contracts\Locale;
 use Webkul\Publication\Contracts\LotReleaseResolver;
 use Webkul\Publication\DataTransferObjects\PublicationType;
 use Webkul\Publication\Enums\PublicationStatus;
@@ -56,10 +58,7 @@ class PublicationController extends Controller
             return $this->notFound();
         }
 
-        return redirect()
-            ->route('publication.public.'.$type.'.show.locale', ['uuid' => $uuid, 'locale' => $version->locale->code])
-            ->header('Cache-Control', 'private, no-store')
-            ->header('Vary', 'Accept-Language');
+        return $this->negotiatedRedirect('publication.public.'.$type.'.show.locale', ['uuid' => $uuid, 'locale' => $version->locale->code]);
     }
 
     /**
@@ -138,10 +137,7 @@ class PublicationController extends Controller
             return $this->notFound();
         }
 
-        return redirect()
-            ->route('publication.public.'.$type.'.show.locale', ['uuid' => $publication->uuid, 'locale' => $version->locale->code])
-            ->header('Cache-Control', 'private, no-store')
-            ->header('Vary', 'Accept-Language');
+        return $this->negotiatedRedirect('publication.public.'.$type.'.show.locale', ['uuid' => $publication->uuid, 'locale' => $version->locale->code]);
     }
 
     /**
@@ -182,23 +178,13 @@ class PublicationController extends Controller
      */
     public function redirectRelease(Request $request, string $uuid, string $sequence): Response
     {
-        $type = $this->routeType($request);
+        $found = $this->findRelease($request, $uuid, $sequence);
 
-        if (! $this->registry->has($type)) {
+        if ($found === null) {
             return $this->notFound();
         }
 
-        $publication = $this->resolveEnabledPublication($uuid, $type);
-
-        if ($publication === null) {
-            return $this->notFound();
-        }
-
-        $release = $this->resolver->findRelease($publication, (int) $sequence);
-
-        if ($release === null) {
-            return $this->notFound();
-        }
+        [$type, $publication, $release] = $found;
 
         $version = $this->resolver->pickVersion($publication, $release->versionsAsOf(), null, $request->header('Accept-Language'));
 
@@ -206,14 +192,11 @@ class PublicationController extends Controller
             return $this->notFound();
         }
 
-        return redirect()
-            ->route('publication.public.'.$type.'.show.release', [
-                'uuid'     => $uuid,
-                'sequence' => $release->sequence,
-                'locale'   => $version->locale->code,
-            ])
-            ->header('Cache-Control', 'private, no-store')
-            ->header('Vary', 'Accept-Language');
+        return $this->negotiatedRedirect('publication.public.'.$type.'.show.release', [
+            'uuid'     => $uuid,
+            'sequence' => $release->sequence,
+            'locale'   => $version->locale->code,
+        ]);
     }
 
     /**
@@ -227,23 +210,13 @@ class PublicationController extends Controller
      */
     public function showRelease(Request $request, string $uuid, string $sequence, string $locale): Response
     {
-        $type = $this->routeType($request);
+        $found = $this->findRelease($request, $uuid, $sequence);
 
-        if (! $this->registry->has($type)) {
+        if ($found === null) {
             return $this->notFound();
         }
 
-        $publication = $this->resolveEnabledPublication($uuid, $type);
-
-        if ($publication === null) {
-            return $this->notFound();
-        }
-
-        $release = $this->resolver->findRelease($publication, (int) $sequence);
-
-        if ($release === null) {
-            return $this->notFound();
-        }
+        [$type, $publication, $release] = $found;
 
         $versions = $release->versionsAsOf();
 
@@ -343,13 +316,12 @@ class PublicationController extends Controller
             'uuid'      => $publication->uuid,
             'locale'    => $version->locale->code,
             'locales'   => $switchable
-                ->map(fn (PublicationVersion $published) => $published->locale)
+                ->map(fn (PublicationVersion $published): Locale => $published->locale)
                 ->sortBy('code')
                 ->values(),
             'release'   => $release === null ? null : [
                 'sequence'     => (int) $release->sequence,
                 'is_current'   => (bool) $version->is_current,
-                'published_at' => $release->published_at,
                 'current_url'  => $liveUrl,
             ],
         ]);
@@ -422,11 +394,41 @@ class PublicationController extends Controller
             $documents = array_merge($documents, $payload['tiers'][$tier]['documents'] ?? []);
         }
 
-        $payload['sections'][0]['fields'] = $fields;
+        $payload['sections'] = $this->groupIntoSections($payload['sections'] ?? [], $fields);
         $payload['documents'] = $documents;
         unset($payload['tiers']);
 
         return $payload;
+    }
+
+    /**
+     * Places each visible field under the section it was published in. A field
+     * from a section the payload does not list (a version published before every
+     * section was listed) gets a heading from its section key; a field without a
+     * section key (a pre-section payload) joins the first section.
+     *
+     * @param  list<array<string, mixed>>  $sections
+     * @param  list<array<string, mixed>>  $fields
+     * @return list<array<string, mixed>>
+     */
+    private function groupIntoSections(array $sections, array $fields): array
+    {
+        $grouped = [];
+
+        foreach ($sections as $section) {
+            $grouped[(string) ($section['key'] ?? '')] = [...$section, 'fields' => []];
+        }
+
+        $firstKey = array_key_first($grouped) ?? '';
+
+        foreach ($fields as $field) {
+            $key = isset($field['section']) ? (string) $field['section'] : $firstKey;
+
+            $grouped[$key] ??= ['key' => $key, 'label' => Str::headline($key), 'fields' => []];
+            $grouped[$key]['fields'][] = $field;
+        }
+
+        return array_values($grouped);
     }
 
     /**
@@ -448,6 +450,46 @@ class PublicationController extends Controller
     private function routeType(Request $request): string
     {
         return (string) $request->route('type');
+    }
+
+    /**
+     * The release routes' shared lookup: a registered type, a publication that is publicly resolvable on an
+     * enabled channel, and the release by its per-publication sequence. Null on any miss, so the caller answers
+     * with the package's own 404.
+     *
+     * @return array{0: string, 1: Publication, 2: PublicationRelease}|null the route type, the publication and the release
+     */
+    private function findRelease(Request $request, string $uuid, string $sequence): ?array
+    {
+        $type = $this->routeType($request);
+
+        if (! $this->registry->has($type)) {
+            return null;
+        }
+
+        $publication = $this->resolveEnabledPublication($uuid, $type);
+
+        if ($publication === null) {
+            return null;
+        }
+
+        $release = $this->resolver->findRelease($publication, (int) $sequence);
+
+        return $release === null ? null : [$type, $publication, $release];
+    }
+
+    /**
+     * The 302 every entry route answers once it has negotiated a locale from Accept-Language. The answer
+     * differs per reader, so it is never cached and varies on the header.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    private function negotiatedRedirect(string $route, array $parameters): Response
+    {
+        return redirect()
+            ->route($route, $parameters)
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'Accept-Language');
     }
 
     /**

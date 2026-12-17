@@ -55,7 +55,7 @@ test.describe.serial('DPP industry use cases', () => {
 
     const localeMap = await passportLocaleMap(page);
     const ids = locales.map((code) => localeMap[code]).filter(Boolean);
-    const rows = await publishAndWait(page, product.id, channelId, ids, { expected: ids.length });
+    const rows = await publishAndWait(page, product.id, channelId, ids, { expected: ids.length, codes: locales });
     expect(rows.length, `expected ${ids.length} live locale(s)`).toBe(ids.length);
 
     const row = await passportRowForSku(page, product.sku);
@@ -156,11 +156,11 @@ test.describe.serial('DPP industry use cases', () => {
 
       // Switch locale via the template switcher and confirm html lang follows.
       await page.goto(`/p/${uuid}`, { waitUntil: 'domcontentloaded' });
-      const current = await page.getAttribute('html', 'lang');
+      const current = (await page.getAttribute('html', 'lang')).replace('-', '_');
       const target = current === 'en_US' ? other : 'en_US';
       await page.locator('.switcher summary').click();
       await page.locator('.switcher .locale-list').getByRole('link', { name: target, exact: true }).click();
-      await expect(page.locator('html')).toHaveAttribute('lang', target, { timeout: 15000 });
+      await expect(page.locator('html')).toHaveAttribute('lang', target.replace('_', '-'), { timeout: 15000 });
     }
   });
 
@@ -239,7 +239,7 @@ test.describe.serial('DPP industry use cases', () => {
     await saveProduct(page);
 
     const localeMap = await passportLocaleMap(page);
-    const rows = await publishAndWait(page, product.id, channelId, [localeMap.en_US], { expected: 1 });
+    const rows = await publishAndWait(page, product.id, channelId, [localeMap.en_US], { expected: 1, codes: ['en_US'] });
     expect(rows.length).toBe(1);
   });
 

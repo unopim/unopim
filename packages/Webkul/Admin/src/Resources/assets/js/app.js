@@ -163,6 +163,13 @@ const appOptions = {
 
                     const response = error.response;
 
+                    if (response?.status === 404 && form.dataset.reloadOnNotFound === "true") {
+                        window.__unsavedNavBypass = true;
+                        window.location.reload();
+
+                        return;
+                    }
+
                     if (response && response.status === 422 && response.data.errors) {
                         const errors = {};
 

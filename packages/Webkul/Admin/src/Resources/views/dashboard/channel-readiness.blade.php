@@ -1,3 +1,5 @@
+@include('completeness::score-thresholds')
+
 <!-- Channel Readiness Vue Component -->
 <v-dashboard-channel-readiness>
     <x-admin::shimmer.dashboard.total-catalogs />
@@ -21,8 +23,8 @@
                             :key="ch.channel"
                         >
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-sm font-semibold text-zinc-700 dark:text-slate-300 capitalize">
-                                    @{{ ch.channel }}
+                                <span class="text-sm font-semibold text-zinc-700 dark:text-slate-300">
+                                    @{{ ch.label }}
                                 </span>
 
                                 <span class="text-xs text-zinc-500 dark:text-slate-400">
@@ -105,10 +107,7 @@
                 },
 
                 getColor(percentage) {
-                    if (percentage >= 80) return this.cssVar('--chart-success');
-                    if (percentage >= 50) return this.cssVar('--chart-warning');
-
-                    return this.cssVar('--chart-danger');
+                    return this.cssVar('--chart-' + this.$completeness.level(percentage));
                 }
             }
         });

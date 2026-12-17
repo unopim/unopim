@@ -2,7 +2,6 @@
 
 namespace Webkul\Product\Filter\Database;
 
-use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\ElasticSearch\QueryString;
@@ -18,6 +17,8 @@ class SkuOrUniversalFilter extends AbstractDatabaseAttributeFilter
 
     /**
      * {@inheritdoc}
+     *
+     * Matches nothing when no field resolves.
      */
     public function applyUnfilteredFilter(
         $fields,
@@ -32,6 +33,8 @@ class SkuOrUniversalFilter extends AbstractDatabaseAttributeFilter
         $likeSafeValue = addcslashes($escapedValue, '%_');
 
         $this->queryBuilder->where(function ($query) use ($fields, $options, $likeSafeValue): void {
+            $searched = false;
+
             foreach ($fields as $attribute) {
                 $attribute = $this->attributeService->findAttributeByCode($attribute);
                 if (! $attribute instanceof Attribute) {
@@ -43,12 +46,18 @@ class SkuOrUniversalFilter extends AbstractDatabaseAttributeFilter
 
                 $attributePath = $this->getScopedAttributePath($attribute, $locale, $channel);
 
-                $searchPath = DB::rawQueryGrammar()->jsonExtract($this->getSearchTablePath($options), ...$attributePath);
+                $searchPath = $this->attributeValueExpression($attributePath, $options, $attribute);
 
                 $query->orWhereRaw(
                     "LOWER($searchPath) LIKE ?",
                     '%'.strtolower($likeSafeValue).'%'
                 );
+
+                $searched = true;
+            }
+
+            if (! $searched) {
+                $query->whereRaw('1 = 0');
             }
         });
 

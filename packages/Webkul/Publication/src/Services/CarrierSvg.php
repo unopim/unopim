@@ -12,6 +12,9 @@ use BaconQrCode\Writer;
  */
 class CarrierSvg
 {
+    /**
+     * Render the QR carrier SVG for the given target.
+     */
     public function render(string $target): string
     {
         $writer = new Writer(new ImageRenderer(new RendererStyle(256), new SvgImageBackEnd));

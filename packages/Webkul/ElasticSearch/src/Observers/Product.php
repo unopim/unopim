@@ -7,6 +7,7 @@ use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Log;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Models\Product as Products;
 
 class Product implements ShouldHandleEventsAfterCommit
@@ -52,6 +53,14 @@ class Product implements ShouldHandleEventsAfterCommit
         $this->indexPrefix = config('elasticsearch.prefix');
     }
 
+    /**
+     * Resolve a product values renderer for the current call, so it reads the attribute definitions of the current job or request.
+     */
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return app(ProductValuesRenderer::class);
+    }
+
     public function created(Products $product): void
     {
         if (config('elasticsearch.enabled') && self::$isEnabled) {
@@ -59,14 +68,8 @@ class Product implements ShouldHandleEventsAfterCommit
 
             $productArray = $this->sanitizeProductArray($productArray);
 
-            // Index the variant's resolved (inherited) values so search and
-            // filters see attributes owned by an ancestor. Read-time inheritance.
-            if (! empty($product->parent_id)) {
-                $productArray['values'] = $product->resolvedValues();
-            }
-
             if (isset($productArray['values'])) {
-                $productArray['values'] = $this->productIndexingNormalizer->normalize($productArray['values']);
+                $productArray['values'] = $this->productIndexingNormalizer->normalize($this->productValuesRenderer()->renderRows([$product])[$product->id]);
             }
 
             try {
@@ -92,14 +95,8 @@ class Product implements ShouldHandleEventsAfterCommit
 
                 $productArray = $this->sanitizeProductArray($productArray);
 
-                // Index the variant's resolved (inherited) values so search and
-                // filters see attributes owned by an ancestor. Read-time inheritance.
-                if (! empty($product->parent_id)) {
-                    $productArray['values'] = $product->resolvedValues();
-                }
-
                 if (isset($productArray['values'])) {
-                    $productArray['values'] = $this->productIndexingNormalizer->normalize($productArray['values']);
+                    $productArray['values'] = $this->productIndexingNormalizer->normalize($this->productValuesRenderer()->renderRows([$product])[$product->id]);
                 }
 
                 ElasticSearch::index([

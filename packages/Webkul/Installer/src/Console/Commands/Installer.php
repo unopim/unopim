@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Webkul\Core\ElasticSearch;
@@ -16,7 +17,10 @@ use Webkul\Installer\Database\Seeders\DatabaseSeeder as UnoPimDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
+use Webkul\Installer\Helpers\PlatformModules;
+use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
 
+use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\multisearch;
 use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\password;
@@ -28,7 +32,9 @@ use function Laravel\Prompts\text;
         { --skip-env-check : Skip env check. }
         { --skip-admin-creation : Skip admin creation. }
         { --with-demo-data : Seed sample products and demo data. }
-        { --with-packages= : Comma-separated optional packages to install (dam, shopify, bagisto). }')]
+        { --modules= : Comma-separated platform modules to enable, e.g. pim. }
+        { --with-packages= : Comma-separated optional packages to install (dam). }
+        { --force : Drop the existing tables without asking, also when the table prefix is empty. }')]
 class Installer extends Command
 {
     /**
@@ -121,6 +127,23 @@ class Installer extends Command
      */
     public function handle(): void
     {
+        $platformModules = resolve(PlatformModules::class);
+
+        $option = $this->option('modules');
+
+        $modules = is_string($option)
+            ? $platformModules->parse($option)
+            : $this->resolvePlatformModules($platformModules);
+
+        $errors = $platformModules->errors($modules);
+
+        if ($errors !== []) {
+            $this->fail(trans('installer::app.installer.console.invalid-modules', [
+                'modules' => implode(', ', $modules),
+                'allowed' => implode(', ', $platformModules->options()),
+            ]).' '.implode(' ', $errors));
+        }
+
         $applicationDetails = $this->option('skip-env-check')
             ? []
             : $this->checkForEnvFile();
@@ -143,8 +166,12 @@ class Installer extends Command
             $this->info('Elasticsearch Connected successfully');
         }
 
+        $this->warn('Step: Dropping existing tables for table prefix '.(DB::getTablePrefix() ?: '(none)').'...');
+
+        $this->dropExistingTables();
+
         $this->warn('Step: Migrating all tables...');
-        $this->call('migrate:fresh');
+        $this->call('migrate');
 
         $this->warn('Step: Seeding basic data for UnoPim kickstart...');
         resolve(UnoPimDatabaseSeeder::class)->run([
@@ -153,6 +180,8 @@ class Installer extends Command
             'default_currency'   => $applicationDetails['default_currency'] ?? 'USD',
             'allowed_currencies' => $applicationDetails['allowed_currencies'] ?? ['USD'],
         ]);
+
+        $platformModules->store($modules);
 
         $this->warn('Step: Linking storage directory...');
         $this->call('storage:link', ['--relative' => true]);
@@ -166,6 +195,9 @@ class Installer extends Command
 
             $this->warn('Step: Indexing products to Elasticsearch...');
             $this->call('unopim:product:index');
+        } else {
+            $this->warn('Step: Rendering product template values...');
+            $this->call('unopim:product:render-templates');
         }
 
         $this->warn('Step: Clearing cached bootstrap files...');
@@ -195,6 +227,25 @@ class Installer extends Command
         ComposerEvents::postCreateProject();
 
         $this->renderCloudHostingBanner();
+    }
+
+    /**
+     * Ask which platform modules to enable when more than one is installed, else default to `pim`.
+     *
+     * @return list<string>
+     */
+    protected function resolvePlatformModules(PlatformModules $platformModules): array
+    {
+        if (count($platformModules->options()) > 1 && $this->hasInteractiveTerminal()) {
+            return array_values(multiselect(
+                label: trans('installer::app.installer.console.select-modules'),
+                options: $platformModules->options(),
+                default: ['pim'],
+                required: true,
+            ));
+        }
+
+        return ['pim'];
     }
 
     /**
@@ -244,6 +295,60 @@ class Installer extends Command
         }
 
         return array_values(array_unique($selected));
+    }
+
+    /**
+     * Drop the tables of the current table prefix, failing the command when the drop is not confirmed.
+     *
+     * The database is created first: listing the tables queries it, and that runs before `migrate`
+     * would get the chance to create a missing database itself.
+     */
+    protected function dropExistingTables(): void
+    {
+        $databaseManager = resolve(DatabaseManager::class);
+
+        $databaseManager->createDatabaseIfNotExists();
+
+        if (! $this->confirmDroppingTables($databaseManager->currentPrefixTables(), DB::getTablePrefix())) {
+            $this->fail(trans('installer::app.installer.console.drop-aborted'));
+        }
+
+        $databaseManager->dropCurrentPrefixTables();
+    }
+
+    /**
+     * Lists the tables the reinstall drops and lets an interactive user stop it. Without a table prefix
+     * every table no other install claims is in the list, unrelated tables of the same database included,
+     * so an unattended run then refuses unless --force is passed.
+     *
+     * @param  array<int, string>  $tables
+     */
+    protected function confirmDroppingTables(array $tables, string $tablePrefix): bool
+    {
+        if ($tables === []) {
+            return true;
+        }
+
+        $this->line(trans('installer::app.installer.console.tables-to-drop', [
+            'count'  => count($tables),
+            'tables' => implode(', ', $tables),
+        ]));
+
+        if ($this->option('force')) {
+            return true;
+        }
+
+        if ($this->hasInteractiveTerminal()) {
+            return confirm(label: trans('installer::app.installer.console.confirm-drop'), default: true);
+        }
+
+        if ($tablePrefix === '') {
+            $this->error(trans('installer::app.installer.console.force-required'));
+
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -705,6 +810,19 @@ class Installer extends Command
     }
 
     /**
+     * Run a value through the installer's shared admin credential rules and
+     * return the first error message, or null when the value is valid.
+     *
+     * @param  array<int, mixed>  $rules
+     */
+    protected function firstCredentialError(string $field, string $value, array $rules): ?string
+    {
+        $validator = Validator::make([$field => $value], [$field => $rules]);
+
+        return $validator->fails() ? $validator->errors()->first() : null;
+    }
+
+    /**
      * Create a admin credentials.
      *
      * @return mixed
@@ -715,28 +833,22 @@ class Installer extends Command
             label: 'Set the Name for Administrator',
             default  : 'Example',
             required: true,
+            validate: fn (string $value): ?string => $this->firstCredentialError('admin', trim($value), AdminCredentialsRequest::nameRules()),
             transform: trim(...),
         );
 
         $adminEmail = text(
             label: 'Provide Email of Administrator',
             default  : 'admin@example.com',
-            validate: fn (string $value): ?string => match (true) {
-                ! filter_var(trim($value), FILTER_VALIDATE_EMAIL) => 'The email address you entered is not valid please try again.',
-                default                                           => null
-            },
+            validate: fn (string $value): ?string => $this->firstCredentialError('email', trim($value), AdminCredentialsRequest::emailRules()),
             transform: trim(...),
         );
 
         $adminPassword = password(
             label: 'Input a Password for Administrator',
             required: true,
-            validate: fn (string $value): ?string => match (true) {
-                strlen($value) < 6       => 'Password must be at least 6 characters.',
-                trim($value) !== $value  => 'Password must not begin or end with whitespace.',
-                default                  => null,
-            },
-            hint: 'Minimum 6 characters',
+            validate: fn (string $value): ?string => $this->firstCredentialError('password', $value, AdminCredentialsRequest::passwordRules()),
+            hint: 'Minimum '.AdminCredentialsRequest::passwordMin().' characters',
         );
 
         $password = password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 10]);

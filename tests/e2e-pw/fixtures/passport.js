@@ -4,6 +4,7 @@
 // PREREQ (once per env): seed the canonical `dpp_e2e` family + config the specs assume:
 //   docker exec unopim-unopim-fpm-1 php artisan unopim:passport:install-preset
 //   docker exec unopim-unopim-fpm-1 php artisan tinker tests/e2e-pw/scripts/seed-dpp-e2e.php
+const path = require('node:path');
 const base = require('@playwright/test');
 const { generateUid, closeDropdown } = require('../utils/helpers');
 const { ensureFamilyState, STATE_PATH, FAMILY_BASE_URL } = require('../utils/ensure-family-state');
@@ -171,7 +172,7 @@ exports.ensureDppFamily = ensureDppFamily;
  */
 async function createProduct(page, familyName, sku) {
   await page.goto('/admin/catalog/products', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Create Product', exact: true }).click();
+  await page.locator('#app[data-v-app]').getByRole('button', { name: 'Create Product', exact: true }).click();
 
   // Both selects are vue-multiselect controls; drive them via their wrapper (input hidden until focus).
   await page.locator('input[name="type"]').first().waitFor({ state: 'attached', timeout: 20000 });
@@ -282,6 +283,10 @@ async function uploadDppFile(page, code, filePath, opts = {}) {
   await label.waitFor({ state: 'attached', timeout: 20000 });
   const group = label.locator('xpath=ancestor::*[@data-control-group][1]');
   await group.locator('input[type="file"]').first().setInputFiles(filePath);
+
+  const submittedInput = group.locator(`input[type="file"][name="${name}[]"]`);
+  await base.expect.poll(() => submittedInput.evaluateAll(inputs => inputs[0]?.files[0]?.name))
+    .toBe(path.basename(filePath));
 }
 exports.uploadDppFile = uploadDppFile;
 
@@ -393,10 +398,16 @@ exports.publishViaFetch = publishViaFetch;
 /**
  * Publish and wait until every requested locale has a live version. Absorbs the async gap between the
  * queued publish job (publication queue) and the completeness job (system queue) by re-dispatching the
- * idempotent publish until versions appear or the deadline passes.
+ * idempotent publish until versions appear or the deadline passes. Each dispatch is waited on until its
+ * publish attempt settles, so no queued job outlives this call and re-publishes behind a later withdraw.
+ * An attempt can stay queued when the unique job lock already holds another job for the product, so the
+ * wait per attempt is bounded and the loop re-dispatches after it.
+ *
+ * Pass `codes` to count only those locales: another worker may switch auto-publish on, which makes a
+ * save publish every channel locale on its own.
  * @returns {Promise<Array<{locale_code: string, version: number|null}>>}
  */
-async function publishAndWait(page, productId, channelId, localeIds, { expected = localeIds.length, timeout = 45000 } = {}) {
+async function publishAndWait(page, productId, channelId, localeIds, { expected = localeIds.length, timeout = 45000, codes = null } = {}) {
   const deadline = Date.now() + timeout;
   let rows = [];
 
@@ -404,10 +415,15 @@ async function publishAndWait(page, productId, channelId, localeIds, { expected 
     const publish = await publishViaFetch(page, productId, channelId, localeIds);
     base.expect(publish.status, JSON.stringify(publish.body)).toBe(200);
 
-    await page.waitForTimeout(1500);
+    await base.expect
+      .poll(async () => (await fetchGridRows(page, publish.body.attempt_url)).settled === true, {
+        timeout: Math.max(1000, Math.min(15000, deadline - Date.now())),
+      })
+      .toBe(true)
+      .catch(() => {});
 
     const status = await fetchGridRows(page, `/admin/products/${productId}/passport`);
-    rows = (status.rows || []).filter((row) => row.version != null);
+    rows = (status.rows || []).filter((row) => row.version != null && (!codes || codes.includes(row.locale_code)));
 
     if (rows.length >= expected) {
       return rows;
@@ -418,9 +434,12 @@ async function publishAndWait(page, productId, channelId, localeIds, { expected 
 }
 exports.publishAndWait = publishAndWait;
 
-/** The publications datagrid row for a SKU (its uuid, id, status). */
+/**
+ * The publications datagrid row for a SKU (its uuid, id, status), searched through the grid's own
+ * filter: parallel workers publish enough passports to push a row off the unfiltered first page.
+ */
 async function passportRowForSku(page, sku) {
-  const grid = await fetchGridRows(page, '/admin/catalog/passports');
+  const grid = await fetchGridRows(page, `/admin/catalog/passports?${new URLSearchParams({ 'filters[all][]': sku })}`);
 
   return gridRecords(grid).find((r) => r.sku === sku);
 }

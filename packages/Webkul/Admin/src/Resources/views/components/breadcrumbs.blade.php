@@ -5,11 +5,11 @@
 @php
     $trail = isset($menu) ? $menu->getActiveTrail() : [];
 
-    $currentUrl = trim(Request::url(), '/');
+    $currentPath = trim((string) parse_url(Request::url(), PHP_URL_PATH), '/');
 
     $deepest = end($trail) ?: null;
 
-    $leafIsCurrent = $deepest && trim($deepest['url'], '/') === $currentUrl;
+    $leafIsCurrent = $deepest && trim((string) parse_url($deepest['url'], PHP_URL_PATH), '/') === $currentPath;
 
     $ancestors = $leafIsCurrent ? array_slice($trail, 0, -1) : $trail;
 
@@ -29,11 +29,18 @@
                 @lang($crumb['name'])
             </a>
 
-            <span class="text-gray-300 dark:text-gray-600">/</span>
+            <span
+                class="text-gray-300 dark:text-gray-600"
+                aria-hidden="true"
+            >/</span>
         @endforeach
 
         @if ($leafLabel)
-            <span class="text-gray-400 dark:text-gray-500">
+            <span
+                class="text-gray-500 dark:text-gray-400"
+                aria-current="page"
+                v-pre
+            >
                 {{ $leafLabel }}
             </span>
         @endif

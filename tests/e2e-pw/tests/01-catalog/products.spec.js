@@ -1,5 +1,15 @@
 const { test, expect } = require('../../utils/fixtures');
-const { clickSave, navigateTo, generateUid, searchInDataGrid, openFilterDrawer, closeDropdown } = require('../../utils/helpers');
+const {
+  clickSave,
+  navigateTo,
+  generateUid,
+  searchInDataGrid,
+  openFilterDrawer,
+  closeDropdown,
+  clickAndWaitForPage,
+  waitForAppReady,
+} = require('../../utils/helpers');
+const { deleteProductBySku } = require('../../utils/product-helpers');
 
 /** Fill a TinyMCE editor by textarea ID, then sync content to the textarea for VeeValidate. */
 async function fillTinyMCE(page, editorId, text) {
@@ -42,13 +52,13 @@ async function selectMultiselect(page, fieldName, optionLabel) {
 async function createSimpleProduct(adminPage, sku) {
   await navigateTo(adminPage, 'products');
   await adminPage.getByRole('button', { name: 'Create Product' }).click();
-  await adminPage.waitForLoadState('networkidle');
+  await adminPage.locator('input[name="sku"]').waitFor({ state: 'visible' });
   await selectMultiselect(adminPage, 'type', 'Simple');
   await selectMultiselect(adminPage, 'attribute_family_id');
   await adminPage.locator('input[name="sku"]').fill(sku);
   await clickSave(adminPage, 'Save Product');
   await adminPage.waitForURL(/\/admin\/catalog\/products\/edit\//, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await adminPage.waitForLoadState('networkidle').catch(() => {});
+  await waitForAppReady(adminPage);
   return sku;
 }
 
@@ -102,7 +112,7 @@ async function createConfigurableProduct(adminPage, sku) {
   await ensureVariantStructure(adminPage);
   await navigateTo(adminPage, 'products');
   await adminPage.getByRole('button', { name: 'Create Product' }).click();
-  await adminPage.waitForLoadState('networkidle');
+  await adminPage.locator('input[name="sku"]').waitFor({ state: 'visible' });
   await selectMultiselect(adminPage, 'type', 'Configurable');
   await selectMultiselect(adminPage, 'attribute_family_id', 'Default');
   await adminPage.locator('input[name="sku"]').fill(sku);
@@ -115,21 +125,8 @@ async function createConfigurableProduct(adminPage, sku) {
   await clickSave(adminPage, 'Save Product');
 
   await adminPage.waitForURL(/\/admin\/catalog\/products\/edit\//, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await adminPage.waitForLoadState('networkidle').catch(() => {});
+  await waitForAppReady(adminPage);
   return sku;
-}
-
-/** Delete a product by SKU via the row delete icon; searches first to isolate the row. */
-async function deleteProductBySku(adminPage, sku) {
-  await navigateTo(adminPage, 'products');
-  await searchInDataGrid(adminPage, sku);
-  const editIcon = adminPage.locator('span[title="Delete"]').first();
-  const visible = await editIcon.isVisible({ timeout: 3000 }).catch(() => false);
-  if (!visible) return;
-  await editIcon.click();
-  await adminPage.getByRole('button', { name: 'Delete' }).click();
-  await adminPage.locator('#app').getByText(/Product deleted successfully/i).waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
-  await adminPage.waitForLoadState('networkidle');
 }
 
 test.describe('Product Creation - Validation', () => {
@@ -193,6 +190,20 @@ test.describe('Product Creation - Validation', () => {
     await clickSave(adminPage, 'Save Product');
     await expect(adminPage.locator('#app').getByText('The Type field is required').first()).toBeVisible();
     await expect(adminPage.locator('#app').getByText('The Family field is required').first()).toBeVisible();
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU field is required');
+  });
+
+  test('7a - labels the identifier Code for a configurable product', async ({ adminPage }) => {
+    await navigateTo(adminPage, 'products');
+    await adminPage.getByRole('button', { name: 'Create Product' }).click();
+    await selectMultiselect(adminPage, 'type', 'Configurable');
+    await selectMultiselect(adminPage, 'attribute_family_id');
+    await adminPage.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(adminPage.locator('input[name="sku"]')).toHaveAttribute('aria-label', 'Code');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The Code field is required');
+
+    await selectMultiselect(adminPage, 'type', 'Simple');
+    await expect(adminPage.locator('input[name="sku"]')).toHaveAttribute('aria-label', 'SKU');
     await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU field is required');
   });
 });
@@ -309,7 +320,21 @@ test.describe('Simple Product CRUD', () => {
     await selectMultiselect(adminPage, 'attribute_family_id');
     await adminPage.locator('input[name="sku"]').fill(sku);
     await clickSave(adminPage, 'Save Product');
-    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The sku has already been taken.');
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The SKU has already been taken.');
+    await deleteProductBySku(adminPage, sku);
+  });
+
+  test('20a - Create Configurable Product with a taken code should fail', async ({ adminPage }) => {
+    test.setTimeout(60000);
+    const sku = `dup-code-${generateUid()}`;
+    await createSimpleProduct(adminPage, sku);
+    await navigateTo(adminPage, 'products');
+    await adminPage.getByRole('button', { name: 'Create Product' }).click();
+    await selectMultiselect(adminPage, 'type', 'Configurable');
+    await selectMultiselect(adminPage, 'attribute_family_id');
+    await adminPage.locator('input[name="sku"]').fill(sku);
+    await adminPage.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(adminPage.locator('input[name="sku"] ~ p.text-red-600')).toHaveText('The Code has already been taken.');
     await deleteProductBySku(adminPage, sku);
   });
 
@@ -320,8 +345,7 @@ test.describe('Simple Product CRUD', () => {
 
     await navigateTo(adminPage, 'products');
     await searchInDataGrid(adminPage, sku);
-    await adminPage.locator('span[title="Edit"]').first().click();
-    await adminPage.waitForLoadState('networkidle');
+    await clickAndWaitForPage(adminPage, adminPage.locator('div.row.grid').filter({ hasText: sku }).locator('span[title="Edit"]').first());
 
     const uid = generateUid();
     await adminPage.locator('#name').fill(`Test Product ${uid}`);
@@ -370,8 +394,7 @@ test.describe('Configurable Product CRUD', () => {
 
     await navigateTo(adminPage, 'products');
     await searchInDataGrid(adminPage, sku);
-    await adminPage.locator('span[title="Edit"]').first().click();
-    await adminPage.waitForLoadState('networkidle');
+    await clickAndWaitForPage(adminPage, adminPage.locator('div.row.grid').filter({ hasText: sku }).locator('span[title="Edit"]').first());
 
     const uid = generateUid();
     await adminPage.locator('#name').fill(`Config Product ${uid}`);
@@ -421,16 +444,16 @@ test.describe('Product Actions', () => {
     await deleteProductBySku(adminPage, sku);
   });
 
-  test('27 - should perform Copy action on a product', async ({ adminPage }) => {
+  test('27 - should perform Duplicate action on a product', async ({ adminPage }) => {
     const sku = `act-copy-${generateUid()}`;
     await createSimpleProduct(adminPage, sku);
 
     await navigateTo(adminPage, 'products');
     await searchInDataGrid(adminPage, sku);
-    await adminPage.locator('span[title="Copy"]').first().click();
+    await adminPage.locator('div.row.grid').filter({ hasText: sku }).locator('span[title="Duplicate"]').first().click();
     await expect(adminPage.locator('#app').getByText('Are you sure?')).toBeVisible();
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
-    await expect(adminPage.locator('#app').getByText(/Product copied successfully/i)).toBeVisible({ timeout: 20000 });
+    await expect(adminPage.locator('#app').getByText(/Product duplicated successfully/i)).toBeVisible({ timeout: 20000 });
 
     // Delete the original only; the copy gets a different auto-generated SKU (harmless leftover).
     await deleteProductBySku(adminPage, sku);
@@ -490,7 +513,6 @@ test.describe('Product Listing Features', () => {
     await createSimpleProduct(adminPage, sku);
 
     await navigateTo(adminPage, 'products');
-    await adminPage.waitForLoadState('networkidle');
 
     // Row mass-action checkbox is display:none by design; click its label to select one row.
     const rowCheckboxLabel = adminPage.locator('label[for^="mass_action_select_record_"]').first();

@@ -15,7 +15,7 @@
     <div class="mt-4 bg-white dark:bg-cherry-900 rounded box-shadow overflow-x-auto"
          id="passport-versions"
          data-republish-url="{{ route('admin.catalog.passports.republish', $publication->id) }}">
-        @if ($publication->versions->isEmpty())
+        @if ($versions->isEmpty())
             <p class="p-6 text-sm text-gray-500 dark:text-gray-400">
                 @lang('passport::app.publications.versions.no-versions')
             </p>
@@ -23,7 +23,7 @@
             @php
                 $canRepublish = bouncer()->hasPermission('catalog.passport.publish');
 
-                $hasActions = $canRepublish && $publication->versions->contains(
+                $hasActions = $canRepublish && $versions->contains(
                     fn ($version) => ! $version->is_current && $version->redacted_at === null
                 );
             @endphp
@@ -44,7 +44,7 @@
                 </x-admin::table.thead>
 
                 <x-admin::table.tbody>
-                    @foreach ($publication->versions as $version)
+                    @foreach ($versions as $version)
                         <x-admin::table.tbody.tr class="border-t border-gray-100 dark:border-cherry-800">
                             <x-admin::table.td>{{ $version->locale?->code }}</x-admin::table.td>
 
@@ -91,6 +91,8 @@
                     @endforeach
                 </x-admin::table.tbody>
             </x-admin::table>
+
+            @include('passport::admin.versions.pager', ['paginator' => $versions])
         @endif
     </div>
 
@@ -106,7 +108,7 @@
                         <x-admin::table.th>@lang('passport::app.publications.releases.release')</x-admin::table.th>
                         <x-admin::table.th>@lang('passport::app.publications.releases.published-at')</x-admin::table.th>
                         <x-admin::table.th>@lang('passport::app.publications.releases.published-by')</x-admin::table.th>
-                        <x-admin::table.th>@lang('passport::app.publications.releases.locales')</x-admin::table.th>
+                        <x-admin::table.th>@lang('passport::app.publications.versions.locale')</x-admin::table.th>
                         @if ($canIssue)
                             <x-admin::table.th class="text-right">@lang('passport::app.publications.versions.action')</x-admin::table.th>
                         @endif
@@ -119,11 +121,13 @@
                             <x-admin::table.td>{{ $release->sequence }}</x-admin::table.td>
                             <x-admin::table.td>{{ $release->published_at }}</x-admin::table.td>
                             <x-admin::table.td>{{ $release->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
-                            <x-admin::table.td>{{ $release->versions->map(fn ($version) => $version->locale?->code)->filter()->implode(', ') }}</x-admin::table.td>
+                            <x-admin::table.td>{{ $release->versions->map(fn (\Webkul\Publication\Models\PublicationVersion $version): ?string => $version->locale?->code)->filter()->implode(', ') }}</x-admin::table.td>
                             @if ($canIssue)
                                 <x-admin::table.td class="text-right">
                                     @if ($release->hasRedactedVersion())
                                         <span class="text-gray-500 dark:text-gray-400">@lang('passport::app.publications.versions.redacted')</span>
+                                    @elseif ($issueBlocked)
+                                        <span class="text-gray-500 dark:text-gray-400">{{ $issueBlocked }}</span>
                                     @else
                                         <form method="POST" action="{{ route('admin.catalog.passports.issue_carrier', [$publication->id, $release->sequence]) }}">
                                             @csrf
@@ -139,17 +143,7 @@
                 </x-admin::table.tbody>
             </x-admin::table>
 
-            @if ($releases->hasPages())
-                <div class="flex justify-end gap-4 p-4 text-sm">
-                    @if ($releases->previousPageUrl())
-                        <a href="{{ $releases->previousPageUrl() }}" class="text-primary-700 dark:text-primary-300 font-semibold">@lang('admin::app.components.datagrid.toolbar.pagination.previous-page')</a>
-                    @endif
-
-                    @if ($releases->nextPageUrl())
-                        <a href="{{ $releases->nextPageUrl() }}" class="text-primary-700 dark:text-primary-300 font-semibold">@lang('admin::app.components.datagrid.toolbar.pagination.next-page')</a>
-                    @endif
-                </div>
-            @endif
+            @include('passport::admin.versions.pager', ['paginator' => $releases])
         @endif
     </div>
 
@@ -181,17 +175,7 @@
                 </x-admin::table.tbody>
             </x-admin::table>
 
-            @if ($issuances->hasPages())
-                <div class="flex justify-end gap-4 p-4 text-sm">
-                    @if ($issuances->previousPageUrl())
-                        <a href="{{ $issuances->previousPageUrl() }}" class="text-primary-700 dark:text-primary-300 font-semibold">@lang('admin::app.components.datagrid.toolbar.pagination.previous-page')</a>
-                    @endif
-
-                    @if ($issuances->nextPageUrl())
-                        <a href="{{ $issuances->nextPageUrl() }}" class="text-primary-700 dark:text-primary-300 font-semibold">@lang('admin::app.components.datagrid.toolbar.pagination.next-page')</a>
-                    @endif
-                </div>
-            @endif
+            @include('passport::admin.versions.pager', ['paginator' => $issuances])
         @endif
     </div>
 

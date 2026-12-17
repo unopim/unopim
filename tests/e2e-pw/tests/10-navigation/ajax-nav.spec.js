@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { fillSecret } = require('../../utils/secret-helpers');
 
 // This suite targets the working-dir app directly and logs in itself, so it
 // does not depend on the shared saved auth state (which is for another origin).
@@ -11,7 +12,7 @@ test.describe('admin ajax navigation', () => {
 
         await page.goto('/admin/login');
         await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
-        await page.getByRole('textbox', { name: 'Password' }).fill(password);
+        await fillSecret(page.getByRole('textbox', { name: 'Password' }), password);
         await page.getByRole('button', { name: 'Sign In' }).click();
         await page.waitForURL(/\/admin\/dashboard/, { timeout: 20000 });
 
@@ -82,7 +83,12 @@ test.describe('admin ajax navigation', () => {
         await page.goto('/admin/catalog/attribute-families');
         await page.waitForLoadState('networkidle');
 
-        // Wait for the datagrid rows and their edit action to render.
+        // Edit the seeded family: the newest row may belong to a parallel spec that deletes it.
+        await page.getByRole('textbox', { name: 'Search', exact: true }).fill('default');
+        await page.keyboard.press('Enter');
+
+        await expect(page.locator('#app').getByText('Default', { exact: true })).toBeVisible({ timeout: 15000 });
+
         const editAction = page.locator('#app [class*="icon-edit"]').first();
         await expect(editAction).toBeVisible({ timeout: 15000 });
 

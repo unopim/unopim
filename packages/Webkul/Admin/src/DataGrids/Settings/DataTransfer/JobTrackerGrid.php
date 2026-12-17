@@ -4,19 +4,27 @@ namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Admin\Traits\SearchesJobTypeTitles;
 use Webkul\DataGrid\DataGrid;
 use Webkul\DataTransfer\Helpers\Import;
 
 class JobTrackerGrid extends DataGrid
 {
+    use GatesJobTypes, SearchesJobTypeTitles;
+
     protected $importers;
+
+    protected $exporters;
 
     /**
      * Initialize the importers
      */
     public function __construct()
     {
-        $this->importers = config('importers');
+        $this->importers = $this->visibleJobTypes('importers');
+        $this->exporters = $this->visibleJobTypes('exporters');
     }
 
     /**
@@ -46,8 +54,17 @@ class JobTrackerGrid extends DataGrid
                 'job_track.updated_at',
             );
 
+        $hidden = array_unique([...$this->hiddenJobTypes('importers'), ...$this->hiddenJobTypes('exporters')]);
+
+        if ($hidden !== []) {
+            $queryBuilder->where(fn (Builder $query): Builder => $query->whereNull('job.entity_type')->orWhereNotIn('job.entity_type', $hidden));
+        }
+
+        Event::dispatch('data_transfer.tracker.grid.query.after', $queryBuilder);
+
         $this->addFilter('id', 'job_track.id');
         $this->addFilter('job_code', 'job.code');
+        $this->addFilter('entity_type', 'job.entity_type');
         $this->addFilter('type', 'job.type');
 
         return $queryBuilder;
@@ -78,17 +95,7 @@ class JobTrackerGrid extends DataGrid
             'sortable'   => true,
         ]);
 
-        $this->addColumn([
-            'index'      => 'entity_type',
-            'label'      => trans('admin::app.settings.data-transfer.tracker.index.datagrid.type'),
-            'type'       => 'text',
-            'searchable' => true,
-            'filterable' => true,
-            'sortable'   => true,
-            'closure'    => function ($row) {
-                return isset($this->importers[$row->entity_type]['title']) ? trans($this->importers[$row->entity_type]['title']) : $row->entity_type;
-            },
-        ]);
+        $this->addJobTypeColumn(trans('admin::app.settings.data-transfer.tracker.index.datagrid.type'), 'importers', 'exporters');
 
         $this->addColumn([
             'index'      => 'type',

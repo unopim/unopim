@@ -17,8 +17,10 @@ use Webkul\AdminApi\Http\Requests\Integrations\RegeneratePasswordRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\RegenerateSecretKeyRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\StoreApiKeyRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\UpdateApiKeyRequest;
+use Webkul\AdminApi\Models\Apikey;
 use Webkul\AdminApi\Repositories\ApiKeyRepository;
 use Webkul\AdminApi\Traits\OauthClientGenerator;
+use Webkul\Core\Platform\ModuleGate;
 use Webkul\User\Repositories\AdminRepository;
 
 class ApiKeysController extends Controller
@@ -72,8 +74,11 @@ class ApiKeysController extends Controller
         $data = $request->only([
             'name',
             'permission_type',
-            'permissions',
         ]);
+
+        if ($request->has('permissions')) {
+            $data['permissions'] = app(ModuleGate::class)->keepHiddenKeys((array) $request->input('permissions'), []);
+        }
 
         $apiKey = $this->apiKeyRepository->create($data);
 
@@ -94,7 +99,7 @@ class ApiKeysController extends Controller
      */
     public function edit(int $id): View
     {
-        $apiKey = $this->apiKeyRepository->findOrFail($id);
+        $apiKey = $this->findLiveIntegrationOrFail($id);
 
         return view('admin_api::integrations.api-keys.edit', $this->getDefaultDetails($apiKey));
     }
@@ -108,11 +113,16 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
+        $apiKey = $this->findLiveIntegrationOrFail($id);
+
         $data = array_merge($request->only([
             'name',
             'permission_type',
         ]), [
-            'permissions' => $request->has('permissions') ? $request->input('permissions') : [],
+            'permissions' => app(ModuleGate::class)->keepHiddenKeys(
+                $request->has('permissions') ? (array) $request->input('permissions') : [],
+                (array) ($apiKey->permissions ?? []),
+            ),
         ]);
 
         Event::dispatch('user.api_integration.update.before', $id);
@@ -124,6 +134,18 @@ class ApiKeysController extends Controller
         session()->flash('success', trans('admin::app.configuration.integrations.update-success'));
 
         return redirect()->route('admin.configuration.integrations.edit', $id);
+    }
+
+    /**
+     * Find an integration that has not been deleted, or abort with a 404.
+     */
+    private function findLiveIntegrationOrFail(int $id): Apikey
+    {
+        $apiKey = $this->apiKeyRepository->findOrFail($id);
+
+        abort_if($apiKey->revoked, 404);
+
+        return $apiKey;
     }
 
     /**
@@ -149,13 +171,7 @@ class ApiKeysController extends Controller
     }
 
     /**
-     * Generates a new client ID and secret key for the API key.
-     *
-     * This function is responsible for creating a new OAuth client ID and secret key
-     * for the specified admin user and API key. The client ID and secret key are then
-     * associated with the API key in the database.
-     *
-     * @return JsonResponse The JSON response containing the new client ID and secret key.
+     * Generate the OAuth client of a live integration owned by an API user that has none yet.
      */
     public function generateKey(GenerateKeyRequest $request): JsonResponse
     {
@@ -163,11 +179,11 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($request->input('apiId'));
+        $apiKey = $this->findLiveIntegrationOrFail($request->integer('apiId'));
 
-        if (! $apiKey->admins?->isApiUser()) {
-            abort(404);
-        }
+        abort_unless($apiKey->admins?->isApiUser(), 404);
+
+        abort_if(filled($apiKey->oauth_client_id), 409);
 
         $client = $this->generateClientIdAndSecretKey($apiKey->admin_id, $apiKey->name);
 
@@ -186,13 +202,7 @@ class ApiKeysController extends Controller
     }
 
     /**
-     * Regenerates the secret key for the specified OAuth client.
-     *
-     * This function retrieves the OAuth client ID from the request parameters,
-     * finds the corresponding client in the database, and then regenerates its secret key.
-     * If the client is not found, it returns a JSON response with a 404 status code and an error message.
-     *
-     * @return JsonResponse The JSON response containing the regenerated secret key.
+     * Regenerate the OAuth client secret of an integration owned by an API user.
      */
     public function regenerateSecretKey(RegenerateSecretKeyRequest $request): JsonResponse
     {
@@ -200,18 +210,16 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $data = $request->validated();
+        $apiKey = $this->apiKeyRepository->findOneByField('oauth_client_id', $request->validated('oauth_client_id'));
 
-        $client = $this->clients->find($data['oauth_client_id']);
+        $client = $apiKey?->oauthClients;
 
-        if (! $client) {
-            return new JsonResponse(['message' => trans('admin::app.integrations.api-keys.client-not-found')], JsonResponse::HTTP_NOT_FOUND);
+        if (! $client || $apiKey->revoked || ! $apiKey->admins?->isApiUser()) {
+            return new JsonResponse(['message' => trans('admin::app.configuration.integrations.client-not-found')], JsonResponse::HTTP_NOT_FOUND);
         }
 
         $client = $this->regenerateSecret($client);
 
-        // Invalidate any access tokens issued against the previous secret so old clients
-        // stop working immediately after a regenerate (security best practice).
         Token::where('client_id', $client->getKey())->update(['revoked' => true]);
 
         return new JsonResponse([
@@ -220,14 +228,7 @@ class ApiKeysController extends Controller
     }
 
     /**
-     * Regenerates the robot admin's password for the specified API key.
-     *
-     * This is the recovery path for a lost robot password: the plaintext is only
-     * shown once at creation time, so regenerating issues a fresh one. Rotates
-     * the OAuth client's tokens too, since a leaked/lost password should not
-     * leave existing access tokens valid.
-     *
-     * @return JsonResponse The JSON response containing the robot's username and the new plaintext password.
+     * Regenerate the robot password of a live integration owned by an API user and revoke its tokens.
      */
     public function regeneratePassword(RegeneratePasswordRequest $request): JsonResponse
     {
@@ -235,13 +236,11 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($request->input('apiId'));
+        $apiKey = $this->findLiveIntegrationOrFail($request->integer('apiId'));
 
         $robot = $apiKey->admins;
 
-        if (! $robot?->isApiUser()) {
-            abort(404);
-        }
+        abort_unless($robot?->isApiUser(), 404);
 
         $password = Str::random(32);
 
@@ -266,12 +265,12 @@ class ApiKeysController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $apiKey = $this->apiKeyRepository->findOrFail($id);
+        $apiKey = $this->findLiveIntegrationOrFail($id);
 
         try {
             Event::dispatch('user.api_key.delete.before', $id);
 
-            if ($apiKey?->oauthClients) {
+            if ($apiKey->oauthClients) {
                 $this->clients->delete($apiKey->oauthClients);
             }
 

@@ -4,6 +4,7 @@ namespace Webkul\User\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Webkul\Core\Platform\ModuleGate;
 
 class Bouncer
 {
@@ -29,6 +30,8 @@ class Bouncer
 
             return to_route('admin.session.create');
         }
+
+        abort_unless(resolve(ModuleGate::class)->allowsRoute(Route::currentRouteName()), 404);
 
         /**
          * If somehow the user deleted all permissions, then it should be
@@ -58,7 +61,7 @@ class Bouncer
      */
     public function isPermissionsEmpty(): bool
     {
-        abort_unless($role = auth()->guard('admin')->user()->role, 403, 'This action is unauthorized.');
+        abort_unless($role = auth()->guard('admin')->user()->role, 403);
 
         if ($role->permission_type === 'all') {
             return false;
@@ -81,24 +84,6 @@ class Bouncer
      */
     public function checkIfAuthorized(): void
     {
-        $acl = resolve('acl');
-
-        if (! $acl) {
-            return;
-        }
-
-        $routeName = Route::currentRouteName();
-
-        if (! isset($acl->roles[$routeName])) {
-            return;
-        }
-
-        foreach ($acl->alternateRoles[$routeName] ?? [] as $permission) {
-            if (bouncer()->hasPermission($permission)) {
-                return;
-            }
-        }
-
-        bouncer()->allow($acl->roles[$routeName]);
+        abort_unless(bouncer()->canAccessRoute(Route::currentRouteName()), 403);
     }
 }
