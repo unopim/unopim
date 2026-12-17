@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Product\Models\Product;
 use Webkul\SmartImport\Checks\CheckContext;
 use Webkul\SmartImport\Checks\VariantCheck;
@@ -8,8 +9,17 @@ use Webkul\SmartImport\Enums\RunState;
 use Webkul\SmartImport\Models\SmartImportRun;
 use Webkul\SmartImport\Recipe\RecipeFactory;
 
+function makeVariantAxisParent(string $sku): Product
+{
+    $attribute = Attribute::factory()->withOptionCodes(['red', '0'])->create(['type' => 'select']);
+    $parent = Product::factory()->configurable()->create(['sku' => $sku]);
+    $parent->super_attributes()->attach($attribute);
+
+    return $parent;
+}
+
 it('keeps the axis value an existing variant has, a zero option code included', function (?string $stored, bool $held): void {
-    $parent = Product::factory()->configurable()->withConfigurableAttributes()->create(['sku' => 'ZQ-AXIS-P']);
+    $parent = makeVariantAxisParent('ZQ-AXIS-P');
     $axis = $parent->super_attributes->first()->code;
 
     $variant = Product::factory()->simple()->create([
@@ -41,7 +51,7 @@ it('keeps the axis value an existing variant has, a zero option code included', 
 ]);
 
 it('compares the resulting axis values across partially updated variants', function (?string $incoming, bool $alike): void {
-    $parent = Product::factory()->configurable()->withConfigurableAttributes()->create(['sku' => 'ZQ-PARENT']);
+    $parent = makeVariantAxisParent('ZQ-PARENT');
     $axis = $parent->super_attributes->first()->code;
     $run = SmartImportRun::query()->create(['file_name' => 'variants.csv', 'state' => RunState::Checking]);
     $recipe = app(RecipeFactory::class)->make(['version' => 1, 'targets' => [['from' => 'sku', 'to' => 'sku']], 'defaults' => ['family' => 'default']]);
