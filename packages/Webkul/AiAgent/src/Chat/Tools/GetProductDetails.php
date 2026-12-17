@@ -49,7 +49,13 @@ class GetProductDetails extends ProductTool
         }
 
         if (! $product) {
-            return json_encode(['error' => 'Product not found']);
+            $payload = ['error' => 'Product not found'];
+
+            if ($sku) {
+                $payload['did_you_mean'] = $this->closestSkus($sku);
+            }
+
+            return json_encode($payload);
         }
 
         $values = json_decode((string) $product->values, true) ?? [];

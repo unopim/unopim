@@ -6,6 +6,7 @@ use Laravel\Ai\Embeddings;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Tools\FindSimilarProducts;
+use Webkul\AiAgent\Chat\Tools\GenerateContent;
 use Webkul\AiAgent\Chat\Tools\GetProductDetails;
 use Webkul\AiAgent\Chat\Tools\ListAttributes;
 use Webkul\AiAgent\Chat\Tools\VerifyProduct;
@@ -228,6 +229,37 @@ it('resolves a sku in a different letter case in the product tools', function (s
     'verify product'  => [VerifyProduct::class],
     'list attributes' => [ListAttributes::class],
 ]);
+
+it('returns the case-mismatched candidates instead of guessing', function (string $tool): void {
+    if (DB::getDriverName() !== 'pgsql') {
+        $this->markTestSkipped('Only PostgreSQL can store SKUs that differ only by letter case.');
+    }
+
+    Product::factory()->simple()->create(['sku' => 'Probe-Shirt']);
+    Product::factory()->simple()->create(['sku' => 'PROBE-SHIRT']);
+
+    $result = json_decode((string) resolve($tool)->register(similarChatContext(similarPlatform('anthropic')))->handle(new Request(['sku' => 'probe-shirt'])), true);
+
+    expect($result['error'])->toContain('Product not found')
+        ->and($result['did_you_mean'])->toEqualCanonicalizing(['Probe-Shirt', 'PROBE-SHIRT']);
+})->with([
+    'verify product'   => [VerifyProduct::class],
+    'product details'  => [GetProductDetails::class],
+    'generate content' => [GenerateContent::class],
+]);
+
+it('requires the exact sku letter case for generate content', function (): void {
+    if (DB::getDriverName() !== 'pgsql') {
+        $this->markTestSkipped('Only PostgreSQL stores and compares SKUs case-sensitively.');
+    }
+
+    Product::factory()->simple()->create(['sku' => 'Probe-Shirt']);
+
+    $result = json_decode((string) resolve(GenerateContent::class)->register(similarChatContext(similarPlatform('anthropic')))->handle(new Request(['sku' => 'probe-shirt'])), true);
+
+    expect($result['error'])->toBe('Product not found: probe-shirt')
+        ->and($result['did_you_mean'])->toBe(['Probe-Shirt']);
+});
 
 it('ranks by keyword overlap and explains why when no platform can produce embeddings', function () {
     Embeddings::fake();

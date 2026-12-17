@@ -46,10 +46,13 @@ class GenerateContent extends ProductTool
         $sku = $request->string('sku')->toString();
         $instruction = $request->string('instruction')->toString() ?: null;
 
-        $product = $this->productRepository->findRowBySku($sku);
+        $product = $this->productRepository->findRowBySku($sku, false);
 
         if (! $product) {
-            return json_encode(['error' => "Product not found: {$sku}"]);
+            return json_encode([
+                'error'        => "Product not found: {$sku}",
+                'did_you_mean' => $this->closestSkus($sku),
+            ]);
         }
 
         [$ctx, $options] = $this->enrichmentService->productContext(
@@ -60,7 +63,6 @@ class GenerateContent extends ProductTool
         );
 
         try {
-            // Configure API client with the platform from this chat session
             $apiClient = resolve(AiApiClient::class);
             $apiClient->configure(new CredentialConfig(
                 id: $this->context->platform->id,
@@ -84,7 +86,6 @@ class GenerateContent extends ProductTool
                 return json_encode(['info' => 'All content fields are already filled.']);
             }
 
-            // Auto-apply the generated content to the product
             $productValues = json_decode((string) $product->values, true) ?? [];
 
             foreach ($generated as $key => $value) {

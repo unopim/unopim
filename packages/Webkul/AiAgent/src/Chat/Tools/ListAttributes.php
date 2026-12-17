@@ -92,7 +92,6 @@ class ListAttributes extends ProductTool
                 'value_per_channel' => (bool) $attr->value_per_channel,
             ];
 
-            // Include options for select/multiselect attributes
             if (\in_array($attr->type, ['select', 'multiselect'])) {
                 $options = DB::table('attribute_options as ao')
                     ->leftJoin('attribute_option_translations as aot', function ($join) use ($context): void {

@@ -68,7 +68,6 @@ class FindSimilarProducts extends ProductTool
                 ]);
             }
         } elseif ($this->context->hasProductContext()) {
-            // Default to the product the user is currently editing.
             $sourceProduct = DB::table('products')
                 ->select('id', 'sku', 'type', 'values', 'attribute_family_id')
                 ->where('id', $this->context->productId)
@@ -279,37 +278,6 @@ class FindSimilarProducts extends ProductTool
      *
      * @return array<int, string>
      */
-    private function words(string $text, int $limit = -1): array
-    {
-        return preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($text), $limit, PREG_SPLIT_NO_EMPTY) ?: [];
-    }
-
-    /**
-     * Existing SKUs closest to a mistyped one, sharing its leading segment.
-     *
-     * @return array<int, string>
-     */
-    private function closestSkus(string $sku): array
-    {
-        $needle = mb_strtolower($sku);
-        $prefix = $this->words($needle, 2)[0] ?? '';
-
-        if ($prefix === '') {
-            return [];
-        }
-
-        $maxDistance = max(3, intdiv(strlen($needle), 3));
-
-        return $this->productRepository->skusStartingWith($prefix, 500)
-            ->map(fn (string $candidate): array => [$candidate, levenshtein($needle, mb_strtolower($candidate))])
-            ->filter(fn (array $pair): bool => $pair[1] <= $maxDistance)
-            ->sortBy(fn (array $pair): int => $pair[1])
-            ->take(5)
-            ->map(fn (array $pair): string => $pair[0])
-            ->values()
-            ->all();
-    }
-
     /**
      * Hydrate and present kNN hits from the persistent vector store.
      *

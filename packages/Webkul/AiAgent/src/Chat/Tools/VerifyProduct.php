@@ -35,7 +35,10 @@ class VerifyProduct extends ProductTool
         $product = $this->productRepository->findRowBySku($sku);
 
         if (! $product) {
-            return json_encode(['error' => "Product not found: {$sku}"]);
+            return json_encode([
+                'error'        => "Product not found: {$sku}",
+                'did_you_mean' => $this->closestSkus($sku),
+            ]);
         }
 
         $values = json_decode((string) $product->values, true) ?? [];
@@ -46,7 +49,6 @@ class VerifyProduct extends ProductTool
         $issues = [];
         $score = 100;
 
-        // Check critical fields
         $name = $channelLocale['name'] ?? $common['name'] ?? null;
         if (empty($name)) {
             $issues[] = 'Missing product name';
@@ -77,7 +79,6 @@ class VerifyProduct extends ProductTool
             $score -= 10;
         }
 
-        // Check SEO fields
         $metaTitle = $channelLocale['meta_title'] ?? $common['meta_title'] ?? null;
         $metaDesc = $channelLocale['meta_description'] ?? $common['meta_description'] ?? null;
         if (empty($metaTitle)) {
@@ -89,7 +90,6 @@ class VerifyProduct extends ProductTool
             $score -= 5;
         }
 
-        // Check product status
         if (! $product->status) {
             $issues[] = 'Product is inactive';
             $score -= 5;
@@ -97,7 +97,6 @@ class VerifyProduct extends ProductTool
 
         $score = max(0, $score);
 
-        // Determine quality level
         $quality = match (true) {
             $score >= 90 => 'excellent',
             $score >= 70 => 'good',

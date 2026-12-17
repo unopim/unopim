@@ -358,13 +358,13 @@ class ProductRepository extends Repository
      *
      * PostgreSQL compares SKUs case-sensitively, unlike MySQL, so two SKUs there can differ only by case. An ambiguous SKU finds nothing.
      */
-    public function findRowBySku(string $sku): ?object
+    public function findRowBySku(string $sku, bool $caseInsensitive = true): ?object
     {
         $query = $this->getModel()->newQuery()->toBase();
 
         $exact = (clone $query)->where('sku', $sku)->first();
 
-        if ($exact !== null) {
+        if ($exact !== null || ! $caseInsensitive) {
             return $exact;
         }
 
