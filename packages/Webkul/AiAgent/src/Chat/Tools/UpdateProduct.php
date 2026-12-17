@@ -174,9 +174,7 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        foreach ($channelCodesByLocale[$localeCode] ?? [] as $channelCode) {
-                                            $values['channel_locale_specific'][$channelCode][$localeCode][$code] = $localeValue;
-                                        }
+                                        $values = $this->withChannelLocaleValue($values, $channelCodesByLocale[$localeCode] ?? [], (string) $localeCode, $code, $localeValue);
                                     } elseif ($meta['value_per_locale']) {
                                         $values['locale_specific'][$localeCode][$code] = $localeValue;
                                     }
@@ -236,9 +234,7 @@ class UpdateProduct implements PimTool
                                 continue;
                             }
 
-                            foreach ($localeChannelCodes as $channelCode) {
-                                $values['channel_locale_specific'][$channelCode][$targetLocale][$code] = $value;
-                            }
+                            $values = $this->withChannelLocaleValue($values, $localeChannelCodes, $targetLocale, $code, $value);
                             if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
@@ -299,6 +295,22 @@ class UpdateProduct implements PimTool
                 return resolve(AttributeRepository::class)
                     ->findWhereIn('code', $codes, ['value_per_locale'])
                     ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleBasedAttribute());
+            }
+
+            /**
+             * Set a channel-and-locale value under each of the given channels.
+             *
+             * @param  array<string, mixed>  $values
+             * @param  array<int, string>  $channelCodes
+             * @return array<string, mixed>
+             */
+            protected function withChannelLocaleValue(array $values, array $channelCodes, string $localeCode, string $attributeCode, mixed $value): array
+            {
+                foreach ($channelCodes as $channelCode) {
+                    $values['channel_locale_specific'][$channelCode][$localeCode][$attributeCode] = $value;
+                }
+
+                return $values;
             }
 
             /**
