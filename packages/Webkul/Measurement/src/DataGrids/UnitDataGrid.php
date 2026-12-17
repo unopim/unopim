@@ -19,9 +19,6 @@ class UnitDataGrid extends DataGrid
         $this->familyId = $id;
     }
 
-    /**
-     * Prepare the query builder.
-     */
     public function prepareQueryBuilder()
     {
         $family = DB::table('measurement_families')

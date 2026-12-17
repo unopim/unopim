@@ -11,17 +11,11 @@ class AttributeOptionDataGrid extends DataGrid
 {
     protected ?int $attributeId;
 
-    /**
-     * Get the attribute ID.
-     */
     public function getAttributeId(): int
     {
         return $this->attributeId;
     }
 
-    /**
-     * Set the attribute ID.
-     */
     public function setAttributeId(int $attributeId): self
     {
         $this->attributeId = $attributeId;
@@ -30,8 +24,6 @@ class AttributeOptionDataGrid extends DataGrid
     }
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -112,8 +104,6 @@ class AttributeOptionDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

@@ -68,9 +68,6 @@ class Toolbar
             ->firstOrFail();
     }
 
-    /**
-     * Get order.
-     */
     public function getOrder(array $params = []): array
     {
         if (! isset($params['sort'])) {
@@ -107,9 +104,6 @@ class Toolbar
         return $this->getAvailableLimits()->first();
     }
 
-    /**
-     * Get limit.
-     */
     public function getLimit(array $params): int
     {
         /**
@@ -143,9 +137,6 @@ class Toolbar
         return core()->getConfigData('catalog.products.storefront.mode') ?? 'grid';
     }
 
-    /**
-     * Get mode.
-     */
     public function getMode(array $params): string
     {
         /**

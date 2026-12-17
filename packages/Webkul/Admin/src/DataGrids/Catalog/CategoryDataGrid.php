@@ -52,8 +52,6 @@ class CategoryDataGrid extends DataGrid
     ];
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -108,8 +106,6 @@ class CategoryDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -183,9 +179,6 @@ class CategoryDataGrid extends DataGrid
         return 'cat.id';
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         if (! config('elasticsearch.enabled')) {

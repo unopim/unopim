@@ -104,9 +104,6 @@ abstract class ApiDataSource
      */
     abstract public function prepareApiQueryBuilder();
 
-    /**
-     * format Data.
-     */
     public function formatData()
     {
         $paginator = $this->paginator->toArray();
@@ -129,8 +126,6 @@ abstract class ApiDataSource
     }
 
     /**
-     * Set query builder.
-     *
      * @param  mixed  $queryBuilder
      */
     public function setQueryBuilder($queryBuilder = null): void
@@ -396,8 +391,6 @@ abstract class ApiDataSource
     }
 
     /**
-     * Process requested sorting.
-     *
      * @return Builder
      */
     public function processRequestedSorting($requestedSort)
@@ -410,8 +403,6 @@ abstract class ApiDataSource
     }
 
     /**
-     * Process requested pagination.
-     *
      * Cursor mode uses simplePaginate: no COUNT(*) query, constant cost at
      * any depth — offset pagination degrades linearly on large catalogs.
      */
@@ -482,9 +473,6 @@ abstract class ApiDataSource
         return $this->queryBuilder;
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         /**
@@ -503,9 +491,6 @@ abstract class ApiDataSource
         $this->paginator = $this->processRequestedPagination($requestedParams);
     }
 
-    /**
-     * Process request for single data.
-     */
     public function processRequestForSingleData(): void
     {
         $this->queryBuilder = $this->processRequestedSingleData();
@@ -608,9 +593,6 @@ abstract class ApiDataSource
         $this->setQueryBuilder();
     }
 
-    /**
-     * To json.
-     */
     public function toJson()
     {
         $structureCache = app(StructureCache::class);

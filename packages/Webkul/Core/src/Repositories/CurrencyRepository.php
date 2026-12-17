@@ -19,8 +19,6 @@ class CurrencyRepository extends Repository
     }
 
     /**
-     * Create.
-     *
      * @return mixed
      */
     public function create(array $attributes)
@@ -39,8 +37,6 @@ class CurrencyRepository extends Repository
     }
 
     /**
-     * Update.
-     *
      * @return mixed
      */
     public function update(array $attributes, $id)
@@ -59,8 +55,6 @@ class CurrencyRepository extends Repository
     }
 
     /**
-     * Delete.
-     *
      * @param  int  $id
      * @return bool
      */
