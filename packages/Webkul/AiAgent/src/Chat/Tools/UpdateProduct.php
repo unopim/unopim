@@ -3,6 +3,7 @@
 namespace Webkul\AiAgent\Chat\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Collection;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -12,6 +13,7 @@ use Webkul\AiAgent\Jobs\TranslateProductValuesJob;
 use Webkul\AiAgent\Services\ProductWriterService;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Core\Models\Channel;
 use Webkul\Product\Repositories\ProductRepository;
 
 class UpdateProduct implements PimTool
@@ -89,6 +91,18 @@ class UpdateProduct implements PimTool
                 $requestedLocale = trim($request->string('locale')->toString());
                 $targetLocale = $requestedLocale !== '' ? $requestedLocale : (string) $this->context->locale;
 
+                // Auto-translation fans out from the default locale only, so an edit made
+                // while viewing another locale never overwrites the default with a translation of it.
+                $fansOutTranslation = $requestedLocale === '' && $targetLocale === core()->getDefaultLocaleCodeFromDefaultChannel();
+
+                $allChannels = core()->getAllChannels();
+                $channelsByLocale = [];
+                $channelsFor = function (string $localeCode) use ($allChannels, &$channelsByLocale): Collection {
+                    return $channelsByLocale[$localeCode] ??= $allChannels->filter(
+                        fn (Channel $channel): bool => $channel->locales->contains('code', $localeCode)
+                    );
+                };
+
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
                         'error'          => "Unknown or inactive locale: {$targetLocale}",
@@ -111,7 +125,6 @@ class UpdateProduct implements PimTool
 
                     $values = $product->values ?? [];
                     $translatableFields = [];
-                    $allChannels = core()->getAllChannels();
 
                     foreach ($changes as $code => $value) {
                         if ($code === 'status') {
@@ -124,18 +137,20 @@ class UpdateProduct implements PimTool
                         // LLM sometimes passes locale-keyed objects like {"ar_AE": "text"}.
                         // Detect and route each locale value to the correct bucket.
                         if (is_array($value) && $value !== []) {
-                            $localeKeys = array_keys($value);
-                            $unknownLocaleKeys = array_values(array_filter(
-                                $localeKeys,
-                                fn (int|string $localeKey): bool => ! isset($activeLocaleCodes[(string) $localeKey])
-                            ));
-                            $looksLikeLocaleMap = $unknownLocaleKeys === [];
+                            $looksLikeLocaleMap = $this->isLocaleMap($value, $activeLocaleCodes);
 
-                            if (! $looksLikeLocaleMap && \count($unknownLocaleKeys) < \count($localeKeys)) {
-                                $errors[] = "{$code}: unknown or inactive locale keys ".implode(', ', $unknownLocaleKeys)
-                                    ." on SKU {$s}; active locales: ".implode(', ', array_keys($activeLocaleCodes));
+                            if (! $looksLikeLocaleMap) {
+                                $unknownLocaleKeys = array_values(array_filter(
+                                    array_keys($value),
+                                    fn (int|string $localeKey): bool => ! isset($activeLocaleCodes[(string) $localeKey])
+                                ));
 
-                                continue;
+                                if (\count($unknownLocaleKeys) < \count($value)) {
+                                    $errors[] = "{$code}: unknown or inactive locale keys ".implode(', ', $unknownLocaleKeys)
+                                        ." on SKU {$s}; active locales: ".implode(', ', array_keys($activeLocaleCodes));
+
+                                    continue;
+                                }
                             }
 
                             if ($looksLikeLocaleMap && isset($familyAttributes[$code])) {
@@ -155,7 +170,7 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        foreach ($allChannels as $ch) {
+                                        foreach ($channelsFor((string) $localeCode) as $ch) {
                                             $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
                                         }
                                     } elseif ($meta['value_per_locale']) {
@@ -209,10 +224,18 @@ class UpdateProduct implements PimTool
 
                         // Route to correct bucket — source locale + translate others
                         if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                            foreach ($allChannels as $ch) {
+                            $localeChannels = $channelsFor($targetLocale);
+
+                            if ($localeChannels->isEmpty()) {
+                                $errors[] = "{$code}: locale {$targetLocale} is not enabled on any channel (SKU {$s})";
+
+                                continue;
+                            }
+
+                            foreach ($localeChannels as $ch) {
                                 $values['channel_locale_specific'][$ch->code][$targetLocale][$code] = $value;
                             }
-                            if ($requestedLocale === '' && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
+                            if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
                         } elseif ($meta['value_per_channel']) {
@@ -221,7 +244,7 @@ class UpdateProduct implements PimTool
                             }
                         } elseif ($meta['value_per_locale']) {
                             $values['locale_specific'][$targetLocale][$code] = $value;
-                            if ($requestedLocale === '' && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
+                            if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
                         } else {
@@ -261,11 +284,7 @@ class UpdateProduct implements PimTool
             {
                 $codes = array_keys(array_filter(
                     $changes,
-                    fn (mixed $value, int|string $code): bool => $code !== 'status' && ! (
-                        is_array($value)
-                        && $value !== []
-                        && array_all(array_keys($value), fn (int|string $localeKey): bool => isset($activeLocaleCodes[(string) $localeKey]))
-                    ),
+                    fn (mixed $value, int|string $code): bool => $code !== 'status' && ! (is_array($value) && $this->isLocaleMap($value, $activeLocaleCodes)),
                     ARRAY_FILTER_USE_BOTH
                 ));
 
@@ -276,6 +295,18 @@ class UpdateProduct implements PimTool
                 return resolve(AttributeRepository::class)
                     ->findWhereIn('code', $codes, ['value_per_locale'])
                     ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleBasedAttribute());
+            }
+
+            /**
+             * Determine whether a value is a locale map: a non-empty array whose keys are all active locales.
+             *
+             * @param  array<int|string, mixed>  $value
+             * @param  array<string, int>  $activeLocaleCodes
+             */
+            protected function isLocaleMap(array $value, array $activeLocaleCodes): bool
+            {
+                return $value !== []
+                    && array_all(array_keys($value), fn (int|string $localeKey): bool => isset($activeLocaleCodes[(string) $localeKey]));
             }
         };
     }

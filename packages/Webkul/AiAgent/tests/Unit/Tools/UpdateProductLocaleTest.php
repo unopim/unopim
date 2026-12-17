@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -10,10 +9,7 @@ use Webkul\AiAgent\Jobs\TranslateProductValuesJob;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
-use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\Product\Models\Product;
-use Webkul\User\Models\Admin;
-use Webkul\User\Models\Role;
 
 /**
  * Runs `update_product` against a real product to prove where locale-scoped
@@ -22,6 +18,8 @@ use Webkul\User\Models\Role;
  */
 beforeEach(function (): void {
     Queue::fake();
+
+    $this->editPermissions = ['catalog', 'catalog.products', 'catalog.products.edit'];
 
     Locale::whereIn('code', ['en_US', 'de_DE'])->update(['status' => 1]);
 
@@ -58,36 +56,12 @@ beforeEach(function (): void {
     ]);
 });
 
-function updateProductLocaleChatContext(string $locale = 'en_US'): ChatContext
-{
-    $role = Role::factory()->create([
-        'permission_type' => 'custom',
-        'permissions'     => ['catalog', 'catalog.products', 'catalog.products.edit'],
-    ]);
-
-    return new ChatContext(
-        message: 'Update product',
-        history: [],
-        productId: null,
-        productSku: null,
-        productName: null,
-        locale: $locale,
-        channel: 'default',
-        platform: new MagicAIPlatform([
-            'provider' => 'openai',
-            'models'   => 'gpt-4o',
-        ]),
-        model: 'gpt-4o',
-        uploadedImagePaths: [],
-        uploadedFilePaths: [],
-        currentPage: null,
-        user: Admin::factory()->create([
-            'password' => Hash::make('password'),
-            'role_id'  => $role->id,
-        ]),
-    );
-}
-
+/**
+ * Run the update_product tool with the given arguments and decode its JSON answer.
+ *
+ * @param  array<string, mixed>  $arguments
+ * @return array<string, mixed>
+ */
 function runUpdateProductLocaleTool(ChatContext $context, array $arguments): array
 {
     return json_decode(
@@ -103,7 +77,7 @@ it('writes a per-locale value to the explicitly requested locale and leaves en_U
 
     $this->product->forceFill(['values' => ['locale_specific' => ['en_US' => [$code => 'English copy']]]])->save();
 
-    $result = runUpdateProductLocaleTool(updateProductLocaleChatContext(), [
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => 'Deutscher Text']),
         'locale'       => 'de_DE',
@@ -116,21 +90,37 @@ it('writes a per-locale value to the explicitly requested locale and leaves en_U
         ->and($values['locale_specific']['en_US'][$code])->toBe('English copy');
 });
 
-it('falls back to the conversation locale and queues translation when no locale is given', function (): void {
+it('writes to the page locale without queueing translation when it is not the default locale', function (): void {
     $code = $this->localeAttribute->code;
 
-    runUpdateProductLocaleTool(updateProductLocaleChatContext('de_DE'), [
+    $this->product->forceFill(['values' => ['locale_specific' => ['en_US' => [$code => 'English copy']]]])->save();
+
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, 'de_DE'), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => 'Deutscher Text']),
     ]);
 
-    expect($this->product->fresh()->values['locale_specific']['de_DE'][$code])->toBe('Deutscher Text');
+    $values = $this->product->fresh()->values;
+
+    expect($values['locale_specific']['de_DE'][$code])->toBe('Deutscher Text')
+        ->and($values['locale_specific']['en_US'][$code])->toBe('English copy');
+
+    Queue::assertNotPushed(TranslateProductValuesJob::class);
+});
+
+it('queues translation from the default locale when no locale is given', function (): void {
+    $code = $this->localeAttribute->code;
+
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, core()->getDefaultLocaleCodeFromDefaultChannel()), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => 'Default text']),
+    ]);
 
     Queue::assertPushed(TranslateProductValuesJob::class);
 });
 
 it('does not queue translation when a locale is named explicitly', function (): void {
-    runUpdateProductLocaleTool(updateProductLocaleChatContext(), [
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$this->localeAttribute->code => 'Deutscher Text']),
         'locale'       => 'de_DE',
@@ -142,7 +132,7 @@ it('does not queue translation when a locale is named explicitly', function (): 
 it('rejects an inactive explicit locale and leaves the product unchanged', function (): void {
     $before = $this->product->fresh()->values;
 
-    $result = runUpdateProductLocaleTool(updateProductLocaleChatContext(), [
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$this->localeAttribute->code => 'Text']),
         'locale'       => $this->inactiveLocale,
@@ -156,7 +146,7 @@ it('rejects an inactive explicit locale and leaves the product unchanged', funct
 it('rejects an inactive conversation locale from the page instead of writing to it', function (): void {
     $before = $this->product->fresh()->values;
 
-    $result = runUpdateProductLocaleTool(updateProductLocaleChatContext($this->inactiveLocale), [
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, $this->inactiveLocale), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$this->localeAttribute->code => 'Text']),
     ]);
@@ -183,7 +173,7 @@ it('updates price and status when the conversation locale is inactive', function
 
     $this->product->forceFill(['status' => 0])->save();
 
-    $result = runUpdateProductLocaleTool(updateProductLocaleChatContext($this->inactiveLocale), [
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, $this->inactiveLocale), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$priceAttribute->code => 29.99, 'status' => 'active']),
     ]);
@@ -192,14 +182,14 @@ it('updates price and status when the conversation locale is inactive', function
 
     expect($result['result']['updated'])->toBe(1)
         ->and($result['result']['errors'])->toBeNull()
-        ->and($product->status)->toBe(1)
+        ->and((int) $product->status)->toBe(1)
         ->and($product->values['common'][$priceAttribute->code])->toContain('29.99');
 });
 
 it('writes every entry of a locale map whose keys are all active locales', function (): void {
     $code = $this->localeAttribute->code;
 
-    runUpdateProductLocaleTool(updateProductLocaleChatContext(), [
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => ['en_US' => 'English', 'de_DE' => 'Deutsch']]),
     ]);
@@ -213,7 +203,7 @@ it('writes every entry of a locale map whose keys are all active locales', funct
 it('rejects a locale map with an unknown key, names the key and writes nothing', function (): void {
     $code = $this->localeAttribute->code;
 
-    $result = runUpdateProductLocaleTool(updateProductLocaleChatContext(), [
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => ['de_DE' => 'x', 'typo' => 'y']]),
     ]);
@@ -224,10 +214,16 @@ it('rejects a locale map with an unknown key, names the key and writes nothing',
         ->and(data_get($this->product->fresh()->values, "locale_specific.de_DE.{$code}"))->toBeNull();
 });
 
-it('writes a channel and locale attribute under the requested locale of every channel', function (): void {
+it('writes a channel and locale attribute only under channels that have the target locale', function (): void {
     $code = $this->channelLocaleAttribute->code;
 
-    runUpdateProductLocaleTool(updateProductLocaleChatContext(), [
+    $withLocale = Channel::factory()->create();
+    $withLocale->locales()->sync([Locale::where('code', 'de_DE')->value('id')]);
+
+    $withoutLocale = Channel::factory()->create();
+    $withoutLocale->locales()->sync([Locale::where('code', 'en_US')->value('id')]);
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => 'Deutscher Text']),
         'locale'       => 'de_DE',
@@ -235,8 +231,43 @@ it('writes a channel and locale attribute under the requested locale of every ch
 
     $values = $this->product->fresh()->values;
 
-    foreach (Channel::pluck('code') as $channel) {
-        expect($values['channel_locale_specific'][$channel]['de_DE'][$code])->toBe('Deutscher Text')
-            ->and($values['channel_locale_specific'][$channel]['en_US'][$code] ?? null)->toBeNull();
-    }
+    expect($result['result']['updated'])->toBe(1)
+        ->and($values['channel_locale_specific'][$withLocale->code]['de_DE'][$code])->toBe('Deutscher Text')
+        ->and(isset($values['channel_locale_specific'][$withoutLocale->code]))->toBeFalse();
+});
+
+it('writes a locale map entry only under channels that have that locale', function (): void {
+    $code = $this->channelLocaleAttribute->code;
+
+    $withLocale = Channel::factory()->create();
+    $withLocale->locales()->sync([Locale::where('code', 'de_DE')->value('id')]);
+
+    $withoutLocale = Channel::factory()->create();
+    $withoutLocale->locales()->sync([Locale::where('code', 'en_US')->value('id')]);
+
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => ['de_DE' => 'Deutsch']]),
+    ]);
+
+    $values = $this->product->fresh()->values;
+
+    expect($values['channel_locale_specific'][$withLocale->code]['de_DE'][$code])->toBe('Deutsch')
+        ->and(isset($values['channel_locale_specific'][$withoutLocale->code]['de_DE']))->toBeFalse();
+});
+
+it('reports an error instead of writing when no channel has the target locale', function (): void {
+    $code = $this->channelLocaleAttribute->code;
+
+    Locale::where('code', 'de_DE')->update(['status' => 1]);
+    DB::table('channel_locales')->where('locale_id', Locale::where('code', 'de_DE')->value('id'))->delete();
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => 'Deutscher Text']),
+        'locale'       => 'de_DE',
+    ]);
+
+    expect($result['result']['errors'][0])->toContain('not enabled on any channel')
+        ->and(data_get($this->product->fresh()->values, 'channel_locale_specific'))->toBeEmpty();
 });
