@@ -2,6 +2,7 @@
 
 namespace Webkul\Publication\Listeners;
 
+use Illuminate\Support\Facades\DB;
 use Webkul\Publication\Events\PublicationPublished;
 use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Models\PublicationProxy;
@@ -34,7 +35,9 @@ class SyncPublicationGtin
      * route, which requires a well-formed GTIN, so a GTIN outside the grammar is never recorded there (its
      * column holds at most 14 digits). Taking a GTIN back (A to B to A) refreshes its `recorded_at`, so the
      * fallback's "most recent carrier" reflects the latest time it was carried; `revoked_at` is left alone.
-     * A publish that carries the GTIN the publication already has skips these writes.
+     * A publish that carries the GTIN the publication already has skips these writes. The GTIN update and the
+     * history upsert share one transaction: if only the upsert failed, the next publish would see the GTIN as
+     * unchanged and the history entry would stay missing.
      *
      * Query-builder writes (not Eloquent saves) keep this event-free: it must
      * neither re-fire PublicationPublished nor touch any immutable version row.
@@ -52,17 +55,19 @@ class SyncPublicationGtin
         $model = PublicationProxy::modelClass();
 
         if ($publication->gtin !== $gtin) {
-            $model::query()->whereKey($publication->id)->update(['gtin' => $gtin]);
+            DB::transaction(function () use ($model, $publication, $gtin): void {
+                $model::query()->whereKey($publication->id)->update(['gtin' => $gtin]);
 
-            if ($this->gs1->isWellFormed($gtin)) {
-                PublicationGtinProxy::modelClass()::query()->upsert([[
-                    'publication_id' => $publication->id,
-                    'gtin'           => $gtin,
-                    'recorded_at'    => now(),
-                    'created_at'     => now(),
-                    'updated_at'     => now(),
-                ]], ['publication_id', 'gtin'], ['recorded_at', 'updated_at']);
-            }
+                if ($this->gs1->isWellFormed($gtin)) {
+                    PublicationGtinProxy::modelClass()::query()->upsert([[
+                        'publication_id' => $publication->id,
+                        'gtin'           => $gtin,
+                        'recorded_at'    => now(),
+                        'created_at'     => now(),
+                        'updated_at'     => now(),
+                    ]], ['publication_id', 'gtin'], ['recorded_at', 'updated_at']);
+                }
+            });
         }
 
         $canonical = $model::query()

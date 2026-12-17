@@ -11,6 +11,9 @@ use Webkul\Publication\Models\PublicationRelease;
  */
 class NullLotReleaseResolver implements LotReleaseResolver
 {
+    /**
+     * Always null: this default has no lot-to-release knowledge.
+     */
     public function resolve(Publication $publication, ?string $lot, ?string $serial): ?PublicationRelease
     {
         return null;

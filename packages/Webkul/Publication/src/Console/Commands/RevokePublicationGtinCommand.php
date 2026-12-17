@@ -1,10 +1,11 @@
 <?php
 
-namespace Webkul\Publication\Console;
+namespace Webkul\Publication\Console\Commands;
 
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Services\Gs1DigitalLink;
 
@@ -21,6 +22,10 @@ use Webkul\Publication\Services\Gs1DigitalLink;
                             {--publication= : Only revoke the history of the publication with this uuid}')]
 class RevokePublicationGtinCommand extends Command
 {
+    /**
+     * Revokes every active history entry for the GTIN (or only the given publication's), skipping any publication
+     * that still carries it today. Fails when the GTIN is malformed or nothing was revoked.
+     */
     public function handle(Gs1DigitalLink $gs1): int
     {
         $gtin = (string) $this->argument('gtin');
@@ -35,7 +40,7 @@ class RevokePublicationGtinCommand extends Command
             ->with('publication')
             ->where('gtin', $gtin)
             ->whereNull('revoked_at')
-            ->when($this->option('publication'), fn ($query, $uuid) => $query->whereHas('publication', fn ($publication) => $publication->where('uuid', $uuid)))
+            ->when($this->option('publication'), fn (Builder $query, string $uuid): Builder => $query->whereHas('publication', fn (Builder $publication): Builder => $publication->where('uuid', $uuid)))
             ->get();
 
         if ($rows->isEmpty()) {

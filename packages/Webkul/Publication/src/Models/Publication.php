@@ -76,6 +76,9 @@ class Publication extends Model implements HistoryContract, PublicationContract
         return $this->hasMany(PublicationReleaseProxy::modelClass());
     }
 
+    /**
+     * The history of GTINs this publication has published under, current and earlier.
+     */
     public function gtins(): HasMany
     {
         return $this->hasMany(PublicationGtinProxy::modelClass());

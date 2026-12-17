@@ -66,7 +66,7 @@ class PublicationController extends Controller
      */
     public function resolveByGtin(Request $request, string $gtin): Response
     {
-        return $this->resolveByGtinQualified($request, $gtin, null, null);
+        return $this->resolveByGtinQualified($request, $gtin);
     }
 
     /**
@@ -79,10 +79,15 @@ class PublicationController extends Controller
      *
      * A lot or serial containing `/` is in the GS1 82-character set, but the router matches the decoded path,
      * so a `%2F` splits the segment and the link 404s. That is a known limitation of the route grammar.
+     *
+     * The lot and serial are read from the route by name: parameters reach an action by position, and the `type`
+     * default follows them, so on `/21/{serial}` a positional `$lot` would receive the serial.
      */
-    public function resolveByGtinQualified(Request $request, string $gtin, ?string $lot = null, ?string $serial = null): Response
+    public function resolveByGtinQualified(Request $request, string $gtin): Response
     {
         $type = $this->routeType($request);
+        $lot = $request->route('lot');
+        $serial = $request->route('serial');
 
         if (! $this->registry->has($type)) {
             return $this->notFound();
@@ -121,14 +126,11 @@ class PublicationController extends Controller
                 return $this->notFound();
             }
 
-            return redirect()
-                ->route('publication.public.'.$type.'.show.release', [
-                    'uuid'     => $publication->uuid,
-                    'sequence' => $release->sequence,
-                    'locale'   => $version->locale->code,
-                ])
-                ->header('Cache-Control', 'private, no-store')
-                ->header('Vary', 'Accept-Language');
+            return $this->negotiatedRedirect('publication.public.'.$type.'.show.release', [
+                'uuid'     => $publication->uuid,
+                'sequence' => $release->sequence,
+                'locale'   => $version->locale->code,
+            ]);
         }
 
         $version = $this->resolver->resolveVersion($publication, null, $request->header('Accept-Language'));

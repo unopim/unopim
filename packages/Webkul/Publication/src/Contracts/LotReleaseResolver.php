@@ -13,5 +13,8 @@ use Webkul\Publication\Models\PublicationRelease;
  */
 interface LotReleaseResolver
 {
+    /**
+     * Return the release the scanned lot or serial was placed on the market under, or null when unknown.
+     */
     public function resolve(Publication $publication, ?string $lot, ?string $serial): ?PublicationRelease;
 }

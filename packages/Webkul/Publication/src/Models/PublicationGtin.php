@@ -4,9 +4,11 @@ namespace Webkul\Publication\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\Publication\Contracts\PublicationGtin as PublicationGtinContract;
+use Webkul\Publication\Database\Factories\PublicationGtinFactory;
 use Webkul\Publication\Exceptions\ImmutableVersionException;
 
 /**
@@ -21,6 +23,8 @@ use Webkul\Publication\Exceptions\ImmutableVersionException;
 #[Table(name: 'publication_gtins')]
 class PublicationGtin extends Model implements PublicationGtinContract
 {
+    use HasFactory;
+
     protected function casts(): array
     {
         return ['recorded_at' => 'datetime', 'revoked_at' => 'datetime'];
@@ -41,13 +45,24 @@ class PublicationGtin extends Model implements PublicationGtinContract
         });
     }
 
+    /**
+     * Retires this GTIN from the history fallback; the only change the row accepts.
+     */
     public function revoke(): bool
     {
         return $this->forceFill(['revoked_at' => now()])->save();
     }
 
+    /**
+     * The publication that carried this GTIN.
+     */
     public function publication(): BelongsTo
     {
         return $this->belongsTo(PublicationProxy::modelClass());
+    }
+
+    protected static function newFactory(): PublicationGtinFactory
+    {
+        return PublicationGtinFactory::new();
     }
 }

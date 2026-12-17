@@ -2,7 +2,11 @@
 
 namespace Webkul\Publication\Services;
 
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Log;
+use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Models\Publication;
 use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Models\PublicationProxy;
@@ -35,7 +39,7 @@ class PublicationResolver
             ->where('type', $type)
             ->with([
                 'channel.locales',
-                'versions' => fn ($query) => $query->where('is_current', true)->with('locale'),
+                'versions' => fn (Relation $versions): Relation => $versions->where('is_current', true)->with('locale'),
             ])
             ->first();
     }
@@ -46,11 +50,12 @@ class PublicationResolver
      *
      * When no publication carries the GTIN today, the history of GTINs publications carried earlier is
      * consulted, so carriers printed under a since-corrected GTIN keep resolving. History rows that were revoked
-     * are skipped.
+     * are skipped. Among several earlier carriers a Published one is preferred, then the most recent: a scan
+     * should land on a live passport while one exists, not on a newer carrier that has since been withdrawn.
      */
     public function findByGtin(string $gtin, string $type): ?Publication
     {
-        $publication = $this->findByGtinWhere($gtin, $type, fn ($query) => $query->where('gtin', $gtin));
+        $publication = $this->findByGtinWhere($gtin, $type, fn (Builder $query): Builder => $query->where('gtin', $gtin));
 
         if ($publication !== null) {
             return $publication;
@@ -70,18 +75,19 @@ class PublicationResolver
             return null;
         }
 
-        return $this->findByGtinWhere($gtin, $type, fn ($query) => $query->whereIn('id', $carriers), $carriers);
+        return $this->findByGtinWhere($gtin, $type, fn (Builder $query): Builder => $query->whereIn('id', $carriers), $carriers);
     }
 
     /**
      * Shared GS1 lookup: designated passport channel first, else lowest channel_id with a logged warning.
      *
      * `$recency` lists publication ids most recent carrier first. It picks among the candidates in PHP so the
-     * outcome does not depend on how MySQL and PostgreSQL order ties.
+     * outcome does not depend on how MySQL and PostgreSQL order ties: Published candidates first, then by recency.
      *
+     * @param  Closure(Builder): Builder  $scope
      * @param  list<int>|null  $recency
      */
-    private function findByGtinWhere(string $gtin, string $type, callable $scope, ?array $recency = null): ?Publication
+    private function findByGtinWhere(string $gtin, string $type, Closure $scope, ?array $recency = null): ?Publication
     {
         $passportChannel = core()->getConfigData('general.publication.settings.gs1_passport_channel');
 
@@ -95,14 +101,14 @@ class PublicationResolver
         $scope($query);
 
         if (! empty($passportChannel)) {
-            $query->whereHas('channel', fn ($channel) => $channel->where('code', $passportChannel));
+            $query->whereHas('channel', fn (Builder $channel): Builder => $channel->where('code', $passportChannel));
         } else {
             $query->orderBy('channel_id');
         }
 
         $publication = $recency === null
             ? $query->first()
-            : $query->get()->sortBy(fn (Publication $candidate): int => (int) array_search($candidate->id, $recency, false))->first();
+            : $query->get()->sortBy(fn (Publication $candidate): int => ($candidate->status === PublicationStatus::Published ? 0 : count($recency)) + (int) array_search($candidate->id, $recency, false))->first();
 
         if (empty($passportChannel) && $publication !== null) {
             Log::warning('GS1 resolve without designated passport channel', [
