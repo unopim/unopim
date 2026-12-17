@@ -271,18 +271,11 @@ class ChatController extends Controller
         $context = $request->input('context', []);
         $message = $request->input('message', '');
 
-        // Catalog scope: widget-provided codes win, then the framework's
-        // resolution (request input > admin catalog scope > default channel).
-        $locale = $context['locale'] ?? null;
-        $channel = $context['channel'] ?? null;
-
-        if (! core()->isValidScopeCode($locale)) {
-            $locale = null;
-        }
-
-        if (! core()->isValidScopeCode($channel)) {
-            $channel = null;
-        }
+        // Catalog scope: the widget's page locale and channel win when they exist and
+        // are active, so every tool writes to a real scope; otherwise the framework's
+        // resolution (request input > admin catalog scope > default channel) applies.
+        $locale = $this->resolveActiveLocaleCode($context['locale'] ?? null);
+        $channel = $this->resolveExistingChannelCode($context['channel'] ?? null);
 
         // If no message but files/images attached, provide a default instruction
         if (empty($message) && ($imagePaths !== [] || $filePaths !== [])) {
@@ -295,8 +288,8 @@ class ChatController extends Controller
             productId: empty($context['product_id']) ? null : (int) $context['product_id'],
             productSku: $context['product_sku'] ?? null,
             productName: $context['product_name'] ?? null,
-            locale: $locale ?: core()->getRequestedLocaleCode(),
-            channel: $channel ?: core()->getRequestedChannelCode(),
+            locale: $locale,
+            channel: $channel,
             platform: $platform,
             model: $model,
             uploadedImagePaths: $imagePaths,
@@ -308,6 +301,38 @@ class ChatController extends Controller
             hasNewImages: $request->hasFile('images'),
             extensions: $request->validated('extensions') ?? [],
         );
+    }
+
+    /**
+     * Resolve the locale the chat works in: the page's locale if it is active, else the catalog scope.
+     */
+    protected function resolveActiveLocaleCode(mixed $pageLocale): string
+    {
+        $activeCodes = core()->getAllActiveLocales()->pluck('code')->all();
+
+        foreach ([$pageLocale, core()->getRequestedLocaleCode()] as $candidate) {
+            if (\is_string($candidate) && \in_array($candidate, $activeCodes, true)) {
+                return $candidate;
+            }
+        }
+
+        return core()->getDefaultLocaleCodeFromDefaultChannel();
+    }
+
+    /**
+     * Resolve the channel the chat works in: the page's channel if it exists, else the catalog scope.
+     */
+    protected function resolveExistingChannelCode(mixed $pageChannel): string
+    {
+        $channelCodes = core()->getAllChannels()->pluck('code')->all();
+
+        foreach ([$pageChannel, core()->getRequestedChannelCode()] as $candidate) {
+            if (\is_string($candidate) && \in_array($candidate, $channelCodes, true)) {
+                return $candidate;
+            }
+        }
+
+        return (string) core()->getDefaultChannelCode();
     }
 
     /**
