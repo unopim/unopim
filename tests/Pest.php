@@ -178,7 +178,7 @@ function submitMultipartForm(string $uri, string $method, array $parameters, arr
  *
  * @param  array<int, string>  $permissions
  */
-function aiAgentToolContext(array $permissions, string $locale = 'en_US'): ChatContext
+function aiAgentToolContext(array $permissions, string $locale = 'en_US', bool $localeFromPage = false): ChatContext
 {
     $role = Role::factory()->create([
         'permission_type' => 'custom',
@@ -199,5 +199,6 @@ function aiAgentToolContext(array $permissions, string $locale = 'en_US'): ChatC
         uploadedFilePaths: [],
         currentPage: null,
         user: Admin::factory()->create(['role_id' => $role->id]),
+        localeFromPage: $localeFromPage,
     );
 }

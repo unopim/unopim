@@ -95,7 +95,7 @@ it('writes to the page locale without queueing translation when it is not the de
 
     $this->product->forceFill(['values' => ['locale_specific' => ['en_US' => [$code => 'English copy']]]])->save();
 
-    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, 'de_DE'), [
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, 'de_DE', localeFromPage: true), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => 'Deutscher Text']),
     ]);
@@ -108,10 +108,23 @@ it('writes to the page locale without queueing translation when it is not the de
     Queue::assertNotPushed(TranslateProductValuesJob::class);
 });
 
-it('queues translation from the default locale when no locale is given', function (): void {
+it('does not queue translation for an edit made on an en_US page', function (): void {
     $code = $this->localeAttribute->code;
 
-    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, core()->getDefaultLocaleCodeFromDefaultChannel()), [
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions, 'en_US', localeFromPage: true), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => 'English text']),
+    ]);
+
+    expect($this->product->fresh()->values['locale_specific']['en_US'][$code])->toBe('English text');
+
+    Queue::assertNotPushed(TranslateProductValuesJob::class);
+});
+
+it('queues translation when the chat has no page scope and no locale is given', function (): void {
+    $code = $this->localeAttribute->code;
+
+    runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
         'sku'          => $this->product->sku,
         'changes_json' => json_encode([$code => 'Default text']),
     ]);
@@ -259,7 +272,6 @@ it('writes a locale map entry only under channels that have that locale', functi
 it('reports an error instead of writing when no channel has the target locale', function (): void {
     $code = $this->channelLocaleAttribute->code;
 
-    Locale::where('code', 'de_DE')->update(['status' => 1]);
     DB::table('channel_locales')->where('locale_id', Locale::where('code', 'de_DE')->value('id'))->delete();
 
     $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
@@ -269,5 +281,19 @@ it('reports an error instead of writing when no channel has the target locale', 
     ]);
 
     expect($result['result']['errors'][0])->toContain('not enabled on any channel')
+        ->and(data_get($this->product->fresh()->values, 'channel_locale_specific'))->toBeEmpty();
+});
+
+it('reports an error for a locale map entry when no channel has that locale', function (): void {
+    $code = $this->channelLocaleAttribute->code;
+
+    DB::table('channel_locales')->where('locale_id', Locale::where('code', 'de_DE')->value('id'))->delete();
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => ['de_DE' => 'Deutsch']]),
+    ]);
+
+    expect($result['result']['errors'][0])->toContain('de_DE')->toContain('not enabled on any channel')
         ->and(data_get($this->product->fresh()->values, 'channel_locale_specific'))->toBeEmpty();
 });

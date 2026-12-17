@@ -90,16 +90,15 @@ class UpdateProduct implements PimTool
                 $requestedLocale = trim($request->string('locale')->toString());
                 $targetLocale = $requestedLocale !== '' ? $requestedLocale : (string) $this->context->locale;
 
-                // Auto-translation fans out from the default locale only, so an edit made
-                // while viewing another locale never overwrites the default with a translation of it.
-                $fansOutTranslation = $requestedLocale === '' && $targetLocale === core()->getDefaultLocaleCodeFromDefaultChannel();
+                // Auto-translation fans out only for a chat with no catalog scope. A named or
+                // page-scoped locale is a deliberate target, so translating it over the others
+                // would undo the edit the user just asked for.
+                $fansOutTranslation = $requestedLocale === '' && ! $this->context->localeFromPage;
 
                 $allChannels = core()->getAllChannels();
 
                 // Whether any channel offers the target locale, resolved once for every SKU.
-                $targetLocaleInChannels = $allChannels->contains(
-                    fn (Channel $channel): bool => $channel->locales->contains('code', $targetLocale)
-                );
+                $targetLocaleInChannels = $this->isLocaleOnAnyChannel($allChannels, $targetLocale);
 
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
@@ -168,6 +167,12 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
+                                        if (! $this->isLocaleOnAnyChannel($allChannels, (string) $localeCode)) {
+                                            $errors[] = "{$code}: locale {$localeCode} is not enabled on any channel (SKU {$s})";
+
+                                            continue;
+                                        }
+
                                         foreach ($allChannels as $ch) {
                                             if ($ch->locales->contains('code', $localeCode)) {
                                                 $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
@@ -295,6 +300,22 @@ class UpdateProduct implements PimTool
                 return resolve(AttributeRepository::class)
                     ->findWhereIn('code', $codes, ['value_per_locale'])
                     ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleBasedAttribute());
+            }
+
+            /**
+             * Determine whether any of the channels offers the locale.
+             *
+             * @param  iterable<int, Channel>  $channels
+             */
+            protected function isLocaleOnAnyChannel(iterable $channels, string $localeCode): bool
+            {
+                foreach ($channels as $channel) {
+                    if ($channel->locales->contains('code', $localeCode)) {
+                        return true;
+                    }
+                }
+
+                return false;
             }
 
             /**

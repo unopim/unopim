@@ -157,6 +157,7 @@ class ChatController extends Controller
             'requestId'          => $chatContext->requestId,
             'hasNewImages'       => $chatContext->hasNewImages,
             'extensions'         => $chatContext->extensions,
+            'localeFromPage'     => $chatContext->localeFromPage,
         ]);
 
         return new JsonResponse(['reply_id' => $reply->id, 'status' => ChatReply::STATUS_QUEUED]);
@@ -274,7 +275,8 @@ class ChatController extends Controller
         // Catalog scope: the widget's page locale and channel win when they exist and
         // are active, so every tool writes to a real scope; otherwise the framework's
         // resolution (request input > admin catalog scope > default channel) applies.
-        $locale = $this->resolveActiveLocaleCode($context['locale'] ?? null);
+        $pageLocale = $this->activeLocaleCode($context['locale'] ?? null);
+        $locale = $pageLocale ?? $this->resolveActiveLocaleCode(null);
         $channel = $this->resolveExistingChannelCode($context['channel'] ?? null);
 
         // If no message but files/images attached, provide a default instruction
@@ -300,6 +302,7 @@ class ChatController extends Controller
             requestId: $request->validated('request_id'),
             hasNewImages: $request->hasFile('images'),
             extensions: $request->validated('extensions') ?? [],
+            localeFromPage: $pageLocale !== null,
         );
     }
 
@@ -308,15 +311,21 @@ class ChatController extends Controller
      */
     protected function resolveActiveLocaleCode(mixed $pageLocale): string
     {
-        $activeCodes = core()->getAllActiveLocales()->pluck('code')->all();
+        return $this->activeLocaleCode($pageLocale)
+            ?? $this->activeLocaleCode(core()->getRequestedLocaleCode())
+            ?? core()->getDefaultLocaleCodeFromDefaultChannel();
+    }
 
-        foreach ([$pageLocale, core()->getRequestedLocaleCode()] as $candidate) {
-            if (\is_string($candidate) && \in_array($candidate, $activeCodes, true)) {
-                return $candidate;
-            }
+    /**
+     * Return the code when it is an active locale, otherwise null.
+     */
+    protected function activeLocaleCode(mixed $code): ?string
+    {
+        if (! \is_string($code)) {
+            return null;
         }
 
-        return core()->getDefaultLocaleCodeFromDefaultChannel();
+        return \in_array($code, core()->getAllActiveLocales()->pluck('code')->all(), true) ? $code : null;
     }
 
     /**
