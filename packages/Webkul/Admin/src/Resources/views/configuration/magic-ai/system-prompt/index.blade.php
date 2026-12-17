@@ -5,12 +5,14 @@
     <v-create-system-prompt-form>
         <x-admin::page-header :title="trans('admin::app.configuration.system-prompt.index.title')">
             <x-slot:actions>
-                <button
-                    type="button"
-                    class="primary-button"
-                >
-                    @lang('admin::app.configuration.system-prompt.create.create-btn')
-                </button>
+                @if (bouncer()->hasPermission('ai-agent.system-prompt.create'))
+                    <button
+                        type="button"
+                        class="primary-button"
+                    >
+                        @lang('admin::app.configuration.system-prompt.create.create-btn')
+                    </button>
+                @endif
             </x-slot>
         </x-admin::page-header>
 
@@ -22,13 +24,15 @@
         <script type="text/x-template" id="v-create-system-prompt-form-template">
             <x-admin::page-header :title="trans('admin::app.configuration.system-prompt.index.title')">
                 <x-slot:actions>
-                    <button
-                        type="button"
-                        class="primary-button"
-                        @click="selectedPrompt=0;resetForm();$refs.promptUpdateOrCreateModal.toggle();"
-                    >
-                        @lang('admin::app.configuration.system-prompt.create.create-btn')
-                    </button>
+                    @if (bouncer()->hasPermission('ai-agent.system-prompt.create'))
+                        <button
+                            type="button"
+                            class="primary-button"
+                            @click="selectedPrompt=0;resetForm();$refs.promptUpdateOrCreateModal.toggle();"
+                        >
+                            @lang('admin::app.configuration.system-prompt.create.create-btn')
+                        </button>
+                    @endif
                 </x-slot>
             </x-admin::page-header>
 
@@ -154,7 +158,7 @@
 
                                  <!-- Max Token -->
                                  <x-admin::form.control-group>
-                                    <x-admin::form.control-group.label>
+                                    <x-admin::form.control-group.label class="required">
                                         @lang('admin::app.configuration.system-prompt.create.max-tokens')
                                           <span
                                             class="icon tooltip-icon cursor-pointer ltr:ml-1.5 rtl:mr-1.5"
@@ -168,9 +172,11 @@
                                         type="number"
                                         name="max_tokens"
                                         v-model="max_tokens"
-                                        min="1"
-                                        max="5000"
+                                        :rules="\Webkul\MagicAI\Models\MagicAISystemPrompt::maxTokensRules()"
+                                        :min="\Webkul\MagicAI\Models\MagicAISystemPrompt::MAX_TOKENS_LOWER_BOUND"
+                                        :max="\Webkul\MagicAI\Models\MagicAISystemPrompt::MAX_TOKENS_UPPER_BOUND"
                                         step="1"
+                                        :label="trans('admin::app.configuration.system-prompt.create.max-tokens')"
                                     />
                                     <x-admin::form.control-group.error control-name="max_tokens" />
                                 </x-admin::form.control-group>

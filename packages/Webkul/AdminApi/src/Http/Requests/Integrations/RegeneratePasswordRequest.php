@@ -22,7 +22,7 @@ class RegeneratePasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'apiId' => 'required',
+            'apiId' => 'required|integer',
         ];
     }
 }

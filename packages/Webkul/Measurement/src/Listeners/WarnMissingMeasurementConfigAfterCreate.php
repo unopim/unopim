@@ -14,15 +14,18 @@ class WarnMissingMeasurementConfigAfterCreate
     ) {}
 
     /**
-     * Remind the admin to set the measurement family and default unit, which
-     * the create form does not collect, so products can store a value.
+     * Remind the admin to set the measurement family and default unit when a
+     * measurement attribute is created without one, so products can store a
+     * value. The quick-create modal collects them, but other create paths may
+     * not; the reminder is skipped once a configuration has been saved.
      *
-     * @param  Attribute|null  $attribute
+     * Flashed as `info` because the ajax form treats a flashed `warning` as a
+     * rejected save and would keep the admin on the create page.
      */
-    public function handle($attribute): void
+    public function handle(?Attribute $attribute): void
     {
         if (
-            ! $attribute
+            ! $attribute instanceof Attribute
             || ! request()->hasSession()
             || ! $this->measurementHelper->isMeasurementBacked($attribute->type)
             || $this->attributeMeasurementRepository->getByAttributeId($attribute->id)
@@ -30,6 +33,6 @@ class WarnMissingMeasurementConfigAfterCreate
             return;
         }
 
-        request()->session()->flash('warning', trans('measurement::app.messages.attribute.family_unit_required'));
+        request()->session()->flash('info', trans('measurement::app.messages.attribute.family_unit_required'));
     }
 }

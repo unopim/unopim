@@ -6,5 +6,6 @@
 *.md diff=markdown
 *.php diff=php
 
+/.oss-scanner export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

@@ -373,6 +373,122 @@ async function visiblePaginationSymbols(page) {
     : ['\u00ab', '\u2039', '\u203a', '\u00bb'];
 }
 
+/**
+ * Open the vue-multiselect that wraps the given named input and return its wrapper.
+ */
+async function openMultiselect(page, name) {
+  const input = page.locator(`input[name="${name}"]`).first();
+  await input.waitFor({ state: 'attached', timeout: 15000 });
+
+  const wrapper = input.locator(
+    'xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " multiselect ")][1]'
+  );
+
+  await wrapper.scrollIntoViewIfNeeded().catch(() => {});
+
+  const tags = wrapper.locator('.multiselect__tags');
+  await (await tags.count() ? tags.first() : wrapper).click();
+
+  await wrapper.locator('.multiselect__content-wrapper').first().waitFor({ state: 'visible', timeout: 10000 });
+
+  return wrapper;
+}
+
+/**
+ * Strip the trailing "Press enter to select" hint vue-multiselect appends to an option label.
+ */
+function cleanOptionLabel(text) {
+  return (text || '').trim().replace(/\s*Press enter to select\s*$/i, '').trim();
+}
+
+/**
+ * Pick the option matching the given label in the named multiselect, typing the
+ * label into its search box first unless `filter` is false.
+ */
+async function selectMultiselectOption(page, name, label, { filter = true } = {}) {
+  const wrapper = await openMultiselect(page, name);
+
+  if (filter) {
+    await wrapper.locator('input.multiselect__input').first().fill(label).catch(() => {});
+  }
+
+  const option = page.getByRole('option', { name: label }).first();
+  await option.waitFor({ state: 'visible', timeout: 10000 });
+  await option.scrollIntoViewIfNeeded().catch(() => {});
+  await option.click();
+  await closeDropdown(page);
+}
+
+/**
+ * Open the named multiselect, pick its first option, and return that option's label.
+ */
+async function selectFirstMultiselectOption(page, name) {
+  await openMultiselect(page, name);
+
+  const first = page.locator('.multiselect__content-wrapper:visible li.multiselect__element').first();
+  await first.waitFor({ state: 'visible', timeout: 12000 });
+
+  const label = cleanOptionLabel(await first.innerText());
+  await first.click();
+  await closeDropdown(page);
+
+  return label;
+}
+
+/**
+ * Create a CSV export job with the given code and wait for its export page.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} code
+ */
+async function createCsvExportJob(page, code) {
+  await navigateTo(page, 'exports');
+  await page.getByRole('link', { name: 'Create Export' }).click();
+  await page.getByRole('textbox', { name: 'Code' }).fill(code);
+  await page.locator('input[name="filters[file_format]"]').locator('..').locator('.multiselect__placeholder, .multiselect__single').click();
+  await page.getByRole('option', { name: 'CSV' }).locator('span').first().click();
+  await clickSaveAndExpect(page, 'Save changes', /Export created successfully/i);
+  await page.waitForURL(/\/admin\/data-transfer\/exports\/export\/\d+/, { timeout: 30000 });
+  await waitForAppReady(page);
+}
+
+/**
+ * Create a CSV import job from the given file with the default job type and wait for its import page.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} code
+ * @param {string} file
+ */
+async function createCsvImportJob(page, code, file) {
+  await navigateTo(page, 'imports');
+  await page.getByRole('link', { name: 'Create Import' }).click();
+  await page.getByRole('textbox', { name: 'Code' }).fill(code);
+  await page.getByRole('textbox', { name: 'Field Separator' }).fill(',');
+  await page.locator('input[type="file"][name="file"]').setInputFiles(file);
+  await clickSaveAndExpect(page, 'Save changes', /Import created successfully/i);
+  await page.waitForURL(/\/admin\/data-transfer\/imports\/import\/\d+/, { timeout: 30000 });
+  await waitForAppReady(page);
+}
+
+/**
+ * Delete the import or export job with the given code from its listing, if it still exists.
+ * @param {import('@playwright/test').Page} page
+ * @param {'imports'|'exports'} listing
+ * @param {string} code
+ */
+async function deleteDataTransferJob(page, listing, code) {
+  await navigateTo(page, listing);
+  await searchInDataGrid(page, code);
+
+  const deleteButton = page.locator('span[title="Delete"]').first();
+
+  if (! await deleteButton.isVisible({ timeout: 5000 }).catch(() => false)) {
+    return;
+  }
+
+  await deleteButton.click();
+  await confirmDelete(page);
+  await expectSuccessToast(page, /(Import|Export) deleted successfully/i);
+}
+
 module.exports = {
   ROUTES,
   waitForAppReady,
@@ -395,4 +511,11 @@ module.exports = {
   generateUid,
   fillLocalizedField,
   resolveEditableProductId,
+  openMultiselect,
+  cleanOptionLabel,
+  selectMultiselectOption,
+  selectFirstMultiselectOption,
+  createCsvExportJob,
+  createCsvImportJob,
+  deleteDataTransferJob,
 };

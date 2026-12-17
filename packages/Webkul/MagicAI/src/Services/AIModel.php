@@ -4,6 +4,7 @@ namespace Webkul\MagicAI\Services;
 
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
+use Webkul\MagicAI\Support\ModelRecommender;
 
 class AIModel
 {
@@ -50,7 +51,11 @@ class AIModel
 
     /**
      * Filter models to only image-capable ones based on provider.
-     * Uses the provider's API to determine which models support image generation.
+     * Matches model names against the provider's known image-model naming patterns.
+     * A platform on a custom API URL keeps its full list when nothing matches, since a proxy may name image models freely.
+     *
+     * @param  array<int, string|array{id?: string}>  $models
+     * @return array<int, string|array{id?: string}>
      */
     public static function filterImageModels(array $models, ?int $platformId = null): array
     {
@@ -58,7 +63,7 @@ class AIModel
         $platform = $platformId ? $repo->find($platformId) : $repo->getActiveDefault();
 
         if (! $platform) {
-            return $models;
+            return [];
         }
 
         $provider = AiProvider::tryFrom($platform->provider);
@@ -67,26 +72,16 @@ class AIModel
             return [];
         }
 
-        // Image model patterns per provider - matches known image model naming conventions
-        $imagePatterns = match ($provider) {
-            AiProvider::OpenAI  => ['/dall-e/i', '/gpt-image/i', '/image/i'],
-            AiProvider::Gemini  => ['/imagen/i', '/image/i'],
-            AiProvider::XAI     => ['/image/i', '/grok.*vision/i'],
-            default             => [],
-        };
+        $filtered = array_filter($models, function (string|array $model): bool {
+            $id = is_array($model) ? ($model['id'] ?? '') : $model;
 
-        if ($imagePatterns === []) {
+            return ModelRecommender::isImageModel($id);
+        });
+
+        if ($filtered === [] && $platform->usesCustomApiUrl()) {
             return $models;
         }
 
-        $filtered = array_filter($models, function ($model) use ($imagePatterns): bool {
-            $id = is_array($model) ? ($model['id'] ?? '') : $model;
-
-            return array_any($imagePatterns, fn ($pattern): int|false => preg_match($pattern, $id));
-        });
-
-        // If no image-specific models found, return all models
-        // (the provider supports images, user can pick any model that works)
-        return $filtered === [] ? $models : array_values($filtered);
+        return array_values($filtered);
     }
 }
