@@ -3,6 +3,7 @@
 namespace Webkul\AiAgent\Chat\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Collection;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -305,17 +306,13 @@ class UpdateProduct implements PimTool
             /**
              * Determine whether any of the channels offers the locale.
              *
-             * @param  iterable<int, Channel>  $channels
+             * @param  Collection<int, Channel>  $channels
              */
-            protected function isLocaleOnAnyChannel(iterable $channels, string $localeCode): bool
+            protected function isLocaleOnAnyChannel(Collection $channels, string $localeCode): bool
             {
-                foreach ($channels as $channel) {
-                    if ($channel->locales->contains('code', $localeCode)) {
-                        return true;
-                    }
-                }
-
-                return false;
+                return $channels->contains(
+                    fn (Channel $channel): bool => $channel->locales->contains('code', $localeCode)
+                );
             }
 
             /**
