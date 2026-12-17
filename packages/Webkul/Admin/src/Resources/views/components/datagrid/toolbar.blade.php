@@ -1,4 +1,4 @@
-<template v-if="isLoading && ! isScopeChanging">
+<template v-if="showLoadingPlaceholders && ! isScopeChanging">
     <x-admin::shimmer.datagrid.toolbar />
 </template>
 

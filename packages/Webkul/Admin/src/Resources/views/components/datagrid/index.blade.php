@@ -38,7 +38,7 @@
                             :selectAllRecords="selectAllRecords"
                             :available="available"
                             :applied="applied"
-                            :is-loading="isLoading"
+                            :is-loading="showLoadingPlaceholders"
                         >
                         </slot>
                     </template>
@@ -56,7 +56,7 @@
                             :handleRowClick="handleRowClick"
                             :available="available"
                             :applied="applied"
-                            :is-loading="isLoading"
+                            :is-loading="showLoadingPlaceholders"
                         >
                         </slot>
                     </template>
@@ -76,6 +76,8 @@
             data() {
                 return {
                     isLoading: false,
+
+                    isRefreshingInPlace: false,
 
                     isMassActionPending: false,
 
@@ -229,6 +231,10 @@
             },
 
             computed: {
+                showLoadingPlaceholders() {
+                    return this.isLoading && ! this.isRefreshingInPlace;
+                },
+
                 /**
                  * Persisted state is keyed by this rather than `src` so two grids on
                  * the same endpoint can keep their own filters — a picker embedded in
@@ -386,6 +392,7 @@
             watch: {
                 isLoading(loading) {
                     if (! loading) {
+                        this.isRefreshingInPlace = false;
                         this.isScopeChanging = false;
                     }
                 },
@@ -551,7 +558,7 @@
                  *
                  * @returns {void}
                  */
-                get(extraParams = {}) {
+                get(extraParams = {}, { refreshInPlace = false } = {}) {
                     let params = {
                         pagination: {
                             page: this.applied.pagination.page,
@@ -561,9 +568,12 @@
                         ...this.queryParams(),
                     };
 
+                    this.isRefreshingInPlace = refreshInPlace;
                     this.isLoading = true;
 
-                    this.$refs['filterDrawer'].close();
+                    if (! refreshInPlace) {
+                        this.$refs['filterDrawer'].close();
+                    }
 
                     const request = ++this.latestRequest;
 
@@ -1813,7 +1823,7 @@
 
                     this.closeSavedFilters();
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true });
                 },
 
                 resetGridLayout() {

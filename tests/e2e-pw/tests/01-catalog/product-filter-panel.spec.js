@@ -280,6 +280,66 @@ test.describe('Product DataGrid saved filters', () => {
     await expect(adminPage.locator('[data-datagrid-filter="status"] [data-filter-summary]')).toHaveText('All');
   });
 
+  test('Clear All keeps the filter drawer open while refreshing the grid in place', async ({ adminPage }) => {
+    await navigateTo(adminPage, 'products');
+    await adminPage.evaluate(() => localStorage.removeItem('datagrids'));
+    await adminPage.reload({ waitUntil: 'load' });
+    await waitForAppReady(adminPage);
+
+    await applyStatusFilter(adminPage);
+    await clickFilterToggle(adminPage);
+
+    const url = adminPage.url();
+    let navigated = false;
+    adminPage.on('framenavigated', (frame) => {
+      if (frame === adminPage.mainFrame()) {
+        navigated = true;
+      }
+    });
+
+    const clear = adminPage.locator('[data-clear-all-filters]');
+    const isGridRequest = (request) => request.method() === 'GET'
+      && ['xhr', 'fetch'].includes(request.resourceType())
+      && new URL(request.url()).pathname.endsWith('/catalog/products');
+
+    let releaseRefresh;
+    const allowRefresh = new Promise(resolve => { releaseRefresh = resolve; });
+    await adminPage.route(/\/catalog\/products(?:\?|$)/, async (route) => {
+      if (isGridRequest(route.request())) {
+        await allowRefresh;
+      }
+
+      await route.continue();
+    });
+
+    const refreshed = adminPage.waitForResponse(response => isGridRequest(response.request()));
+    const requested = adminPage.waitForRequest(isGridRequest);
+
+    try {
+      await clear.click();
+      const request = await requested;
+      expect(decodeURIComponent(request.url())).not.toContain('[status]');
+
+      await expect(clear).toBeVisible();
+      await expect(clear).toBeDisabled();
+      await expect(adminPage.locator('.table-responsive').getByText('SKU', { exact: true }).first()).toBeVisible();
+    } finally {
+      releaseRefresh();
+    }
+
+    const response = await refreshed;
+    const { meta } = await response.json();
+    await expect(adminPage.locator('#app').getByText(/\d+ Results?/).first()).toHaveText(new RegExp(`^${meta.total} Results?$`));
+    await expect(adminPage).toHaveURL(url);
+    await expect(clear).toBeVisible();
+
+    const status = adminPage.locator('[data-datagrid-filter="status"]');
+    await status.locator('[data-filter-toggle]').click();
+    await expect(status.locator('[data-filter-summary]')).toBeVisible();
+    await expect(status.locator('[data-filter-summary]')).toHaveText('All');
+    expect(navigated).toBe(false);
+  });
+
   test('Deleting a saved filter asks for confirmation first', async ({ adminPage }) => {
     await navigateTo(adminPage, 'products');
     await deleteSavedFilter(adminPage);
