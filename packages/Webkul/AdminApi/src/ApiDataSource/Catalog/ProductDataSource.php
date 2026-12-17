@@ -8,7 +8,6 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\ApiDataSource;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
-use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Repositories\ProductCompletenessScoreRepository;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Contracts\ProductValuesRenderer;
@@ -17,7 +16,6 @@ use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
-use Webkul\Product\Services\ProductValueMapper;
 
 class ProductDataSource extends ApiDataSource
 {
@@ -27,6 +25,8 @@ class ProductDataSource extends ApiDataSource
      * @var ?string
      */
     protected $sortColumn = 'products.id';
+
+    protected ?ProductAttributeFilters $attributeFilters = null;
 
     protected ?VariantValueResolver $variantValueResolver = null;
 
@@ -125,7 +125,6 @@ class ProductDataSource extends ApiDataSource
     {
         [$queryBuilder] = $this->productRepository->queryBuilderFromDatabase([]);
 
-        $this->addFilter('name', ['='], type: 'string');
         $this->addFilter('sku', [
             '=',
             'IN',
@@ -294,8 +293,6 @@ class ProductDataSource extends ApiDataSource
         $filterTable = isset($this->fieldFiltersAndOperators[$requestedColumn]['filterTable']) ? $this->fieldFiltersAndOperators[$requestedColumn]['filterTable'].'.' : 'products.';
 
         switch ($requestedColumn) {
-            case 'name':
-                return $this->filterByName($scopeQueryBuilder, $value['value']);
             case 'parent':
                 $scopeQueryBuilder->where($filterTable.'parent_id', $this->getParentIdByCode($scopeQueryBuilder, $value['value']));
                 break;
@@ -318,23 +315,38 @@ class ProductDataSource extends ApiDataSource
     }
 
     /**
-     * Matches the stored name in the default catalog scope.
+     * Validate built-in filters and resolve filterable product attributes.
      */
-    protected function filterByName(Builder $query, string $name): Builder
+    public function validateFilterParameters($filterParameters): void
     {
-        $attribute = app(AttributeRepository::class)->findOneByField('code', 'name');
+        $this->attributeFilters = app(ProductAttributeFilters::class);
 
-        if ($attribute === null) {
-            return $query->whereNull('products.id');
+        $builtIn = array_intersect_key($filterParameters, $this->fieldFiltersAndOperators);
+        $unrecognized = $this->attributeFilters->prepare(array_diff_key($filterParameters, $builtIn));
+
+        parent::validateFilterParameters($builtIn + $unrecognized);
+    }
+
+    /**
+     * Apply both built-in criteria and the grid's attribute filters.
+     */
+    protected function applyRequestedFilters(mixed $scopeQueryBuilder, array $requestedFilters): Builder
+    {
+        $builtIn = array_intersect_key($requestedFilters, $this->fieldFiltersAndOperators);
+        $query = parent::applyRequestedFilters($scopeQueryBuilder, $builtIn);
+        $attributeCriteria = array_diff_key($requestedFilters, $builtIn);
+
+        if ($attributeCriteria !== [] && $this->attributeFilters !== null) {
+            $scope = $this->templateRenderScope();
+            $channel = $scope['channel'] ?? core()->getDefaultChannelCode();
+            $locale = $scope['locale'] ?? core()->getRequestedLocaleCodeInRequestedChannel();
+
+            $query->select('products.*');
+
+            $this->attributeFilters->apply($query->getQuery(), $locale, $channel);
         }
 
-        $path = app(ProductValueMapper::class)->getScopePath(
-            $attribute,
-            core()->getDefaultChannelCode() ?? '',
-            core()->getDefaultLocaleCodeFromDefaultChannel(),
-        );
-
-        return $query->where('products.values->'.implode('->', $path).'->name', $name);
+        return $query;
     }
 
     /**

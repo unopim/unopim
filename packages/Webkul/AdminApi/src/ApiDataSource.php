@@ -148,11 +148,7 @@ abstract class ApiDataSource
         return $this->queryBuilder->scopeQuery(function ($scopeQueryBuilder) use ($requestedFilters) {
             $this->setDefaultFilters($scopeQueryBuilder);
 
-            foreach ($requestedFilters as $requestedColumn => $requestedValues) {
-                foreach ($requestedValues as $value) {
-                    $scopeQueryBuilder = $this->operatorByFilter($scopeQueryBuilder, $requestedColumn, $value);
-                }
-            }
+            $scopeQueryBuilder = $this->applyRequestedFilters($scopeQueryBuilder, $requestedFilters);
 
             if ($this->searchAfter !== null) {
                 $scopeQueryBuilder->where($this->cursorColumn(), '>', $this->searchAfter);
@@ -160,6 +156,20 @@ abstract class ApiDataSource
 
             return $scopeQueryBuilder;
         });
+    }
+
+    /**
+     * Apply validated filters to the listing query.
+     */
+    protected function applyRequestedFilters(mixed $scopeQueryBuilder, array $requestedFilters): mixed
+    {
+        foreach ($requestedFilters as $requestedColumn => $requestedValues) {
+            foreach ($requestedValues as $value) {
+                $scopeQueryBuilder = $this->operatorByFilter($scopeQueryBuilder, $requestedColumn, $value);
+            }
+        }
+
+        return $scopeQueryBuilder;
     }
 
     public function setDefaultFilters($queryBuilder)
