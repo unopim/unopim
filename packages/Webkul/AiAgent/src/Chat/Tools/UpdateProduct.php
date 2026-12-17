@@ -171,8 +171,8 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        foreach ($channelsByLocale->get($localeCode, collect()) as $ch) {
-                                            $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
+                                        foreach ($channelsByLocale->get($localeCode, collect()) as $channelWithLocale) {
+                                            $values['channel_locale_specific'][$channelWithLocale->code][$localeCode][$code] = $localeValue;
                                         }
                                     } elseif ($meta['value_per_locale']) {
                                         $values['locale_specific'][$localeCode][$code] = $localeValue;
