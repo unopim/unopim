@@ -9,9 +9,6 @@ class MeasurementFamilyDataGrid extends DataGrid
 {
     protected $primaryColumn = 'id';
 
-    /**
-     * Prepare the query builder.
-     */
     public function prepareQueryBuilder()
     {
         $driver = DB::connection()->getDriverName();
@@ -203,9 +200,6 @@ class MeasurementFamilyDataGrid extends DataGrid
         }
     }
 
-    /**
-     * Prepare the mass actions.
-     */
     public function prepareMassActions(): void
     {
         if (bouncer()->hasPermission('catalog.measurements.families.mass_delete')) {

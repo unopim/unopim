@@ -570,9 +570,6 @@ class Installer extends Command
         return null;
     }
 
-    /**
-     * Ask for application details.
-     */
     protected function askForApplicationDetails(): array
     {
         $this->updateEnvVariable(
@@ -825,8 +822,6 @@ class Installer extends Command
     }
 
     /**
-     * Create a admin credentials.
-     *
      * @return mixed
      */
     protected function createAdminCredentials()

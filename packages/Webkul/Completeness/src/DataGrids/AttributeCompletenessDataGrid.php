@@ -18,8 +18,6 @@ class AttributeCompletenessDataGrid extends DataGrid
     }
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -114,15 +112,10 @@ class AttributeCompletenessDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions() {}
 
-    /**
-     * Prepare mass actions.
-     */
     public function prepareMassActions(): void
     {
         $this->addMassAction([

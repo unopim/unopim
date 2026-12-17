@@ -18,8 +18,6 @@ class CurrencyDataGrid extends DataGrid
     protected $searchPlaceholder = 'admin::app.components.datagrid.toolbar.search_by.code_or_id';
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -102,8 +100,6 @@ class CurrencyDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -134,8 +130,6 @@ class CurrencyDataGrid extends DataGrid
     }
 
     /**
-     * Prepare the mass actions
-     *
      * @return void
      */
     public function prepareMassActions()

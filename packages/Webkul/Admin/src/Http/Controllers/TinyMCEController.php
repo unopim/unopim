@@ -39,9 +39,6 @@ class TinyMCEController extends Controller
         return response()->json([]);
     }
 
-    /**
-     * Store media.
-     */
     public function storeMedia(?Request $request = null): array
     {
         $request ??= request();

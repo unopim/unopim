@@ -125,9 +125,6 @@ class ProductImage
         ];
     }
 
-    /**
-     * Is driver local.
-     */
     private function isDriverLocal(): bool
     {
         return Storage::getAdapter() instanceof LocalFilesystemAdapter;

@@ -20,8 +20,6 @@ class LocaleRepository extends Repository
     }
 
     /**
-     * Create.
-     *
      * @return mixed
      */
     public function create(array $attributes)
@@ -36,8 +34,6 @@ class LocaleRepository extends Repository
     }
 
     /**
-     * Update.
-     *
      * @return mixed
      */
     public function update(array $attributes, $id)
@@ -52,8 +48,6 @@ class LocaleRepository extends Repository
     }
 
     /**
-     * Delete.
-     *
      * @param  int  $id
      */
     public function delete($id): void

@@ -81,9 +81,6 @@ class AgentExecution extends Model implements AgentExecutionContract, AuditableC
         return [];
     }
 
-    /**
-     * Casts.
-     */
     protected function casts(): array
     {
         return [

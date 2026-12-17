@@ -37,8 +37,6 @@ class LogsDataGrid extends DataGrid
     }
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -282,9 +280,6 @@ class LogsDataGrid extends DataGrid
         return parent::processRequestedFilters($requestedFilters);
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         if (bouncer()->hasPermission('configuration.webhook.logs.view')) {
@@ -309,9 +304,6 @@ class LogsDataGrid extends DataGrid
         }
     }
 
-    /**
-     * Prepare the mass actions
-     */
     public function prepareMassActions(): void
     {
         if (bouncer()->hasPermission('configuration.webhook.logs.mass_delete')) {

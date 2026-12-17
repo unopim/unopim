@@ -71,9 +71,6 @@ class Storage
         }
     }
 
-    /**
-     * Load the Roles
-     */
     public function loadRoles(): void
     {
         $roles = $this->roleRepository->query()
@@ -85,9 +82,6 @@ class Storage
         }
     }
 
-    /**
-     * Load the Locales
-     */
     public function loadLocales(): void
     {
         $locales = $this->localeRepository->query()

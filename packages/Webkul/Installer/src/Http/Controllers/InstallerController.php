@@ -300,9 +300,6 @@ class InstallerController extends Controller
         return new JsonResponse(['data' => true]);
     }
 
-    /**
-     * Run Migration
-     */
     public function runMigration()
     {
         $this->abortIfInstalled();
@@ -323,9 +320,6 @@ class InstallerController extends Controller
         return $this->databaseManager->migration();
     }
 
-    /**
-     * Run Seeder
-     */
     public function runSeeder(): ?string
     {
         $this->abortIfInstalled();

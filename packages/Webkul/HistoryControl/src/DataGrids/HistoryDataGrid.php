@@ -21,8 +21,6 @@ class HistoryDataGrid extends DataGrid
     protected $entityId;
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -80,9 +78,6 @@ class HistoryDataGrid extends DataGrid
 
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         if (bouncer()->hasPermission('history.view')) {
@@ -100,9 +95,6 @@ class HistoryDataGrid extends DataGrid
         }
     }
 
-    /**
-     * Calculate time ago.
-     */
     public function calculateTimeAgo($dateTime): string
     {
         $time = strtotime((string) $dateTime);
