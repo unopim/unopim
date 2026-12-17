@@ -126,6 +126,8 @@
                                 <x-admin::table.td class="text-right">
                                     @if ($release->hasRedactedVersion())
                                         <span class="text-gray-500 dark:text-gray-400">@lang('passport::app.publications.versions.redacted')</span>
+                                    @elseif ($issueBlocked)
+                                        <span class="text-gray-500 dark:text-gray-400">{{ $issueBlocked }}</span>
                                     @else
                                         <form method="POST" action="{{ route('admin.catalog.passports.issue_carrier', [$publication->id, $release->sequence]) }}">
                                             @csrf

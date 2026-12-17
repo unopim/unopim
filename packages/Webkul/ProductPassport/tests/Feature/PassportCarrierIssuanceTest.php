@@ -187,7 +187,22 @@ it('refuses to issue a carrier while the channel public tier is off and records 
 
     $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
         ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
-        ->assertSessionHas('error', trans('passport::app.publications.public-access-disabled'));
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.public-access-disabled'));
 
     expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+});
+
+it('shows the reason instead of the issue button while the channel public tier is off', function (): void {
+    $publication = $this->publishedPassportFixture()->publication;
+
+    $this->loginWithPermissions('all');
+
+    CoreConfig::query()
+        ->where('code', 'general.publication.settings.enabled')
+        ->update(['value' => '0']);
+
+    $this->get(route('admin.catalog.passports.versions', $publication->id))
+        ->assertOk()
+        ->assertSee(trans('passport::app.publications.carrier.public-access-disabled'))
+        ->assertDontSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
 });

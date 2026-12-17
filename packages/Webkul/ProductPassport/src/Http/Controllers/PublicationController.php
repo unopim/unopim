@@ -460,7 +460,11 @@ class PublicationController extends Controller
 
         $canIssue = bouncer()->hasPermission('catalog.passport.publish') && $this->isIssuable($publication);
 
-        return view('passport::admin.versions.index', compact('publication', 'versions', 'releases', 'issuances', 'canIssue'));
+        $issueBlocked = $canIssue && ! $this->publicAccess->enabledForChannel($publication->channel?->code)
+            ? trans('passport::app.publications.carrier.public-access-disabled')
+            : null;
+
+        return view('passport::admin.versions.index', compact('publication', 'versions', 'releases', 'issuances', 'canIssue', 'issueBlocked'));
     }
 
     /**
@@ -475,7 +479,7 @@ class PublicationController extends Controller
     public function issueCarrier(IssueCarrierRequest $request, Publication $publication, int $sequence, PublicationResolver $resolver, CarrierIssuer $issuer, CarrierSvg $svg): Response|RedirectResponse
     {
         if (! $this->publicAccess->enabledForChannel($publication->channel?->code)) {
-            return $this->carrierRefused($publication, trans('passport::app.publications.public-access-disabled'));
+            return $this->carrierRefused($publication, trans('passport::app.publications.carrier.public-access-disabled'));
         }
 
         $release = $resolver->findRelease($publication, $sequence);
