@@ -48,6 +48,8 @@
                         ></p>
 
                         <span
+                            title="@lang('admin::app.common.close')"
+                            aria-label="@lang('admin::app.common.close')"
                             class="icon-cancel text-3xl cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
                             @click="toggle"
                         ></span>

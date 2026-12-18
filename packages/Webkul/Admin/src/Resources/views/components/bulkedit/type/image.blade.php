@@ -19,17 +19,23 @@
 
       <div v-if="! locked" class="flex items-center gap-0.5 flex-shrink-0">
         <span
+          title="@lang('admin::app.common.preview')"
+          aria-label="@lang('admin::app.common.preview')"
           v-if="modelValue"
           @click="preview"
           class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base icon-view"
         ></span>
 
         <span
+          title="@lang('admin::app.common.upload')"
+          aria-label="@lang('admin::app.common.upload')"
           @click="triggerUpload"
           class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base icon-edit"
         ></span>
 
         <span
+          title="@lang('admin::app.common.remove')"
+          aria-label="@lang('admin::app.common.remove')"
           v-if="modelValue"
           @click="removeImage"
           class="cursor-pointer text-gray-400 hover:text-red-500 text-base icon-delete"

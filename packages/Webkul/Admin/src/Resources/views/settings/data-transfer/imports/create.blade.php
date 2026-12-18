@@ -369,6 +369,8 @@
                         </div>
                     </div>
                     <button
+                        title="@lang('admin::app.common.remove-file')"
+                        aria-label="@lang('admin::app.common.remove-file')"
                         type="button"
                         @click="clearUpload"
                         class="icon-cancel text-2xl shrink-0 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
