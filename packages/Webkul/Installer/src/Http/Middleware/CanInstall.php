@@ -17,7 +17,7 @@ class CanInstall
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Str::contains($request->getPathInfo(), '/install')) {
+        if (Str::contains(rawurldecode($request->getPathInfo()), '/install')) {
             if ($this->isInstallationCompleted()) {
                 return to_route('admin.dashboard.index');
             }
@@ -29,9 +29,9 @@ class CanInstall
     }
 
     /**
-     * Installation has been fully completed.
+     * The web installer is closed on externally managed deployments.
      *
-     * Considered complete when either the `storage/installed` marker exists or
+     * For other deployments, installation is considered complete when either the `storage/installed` marker exists or
      * the persistent `installer.installed` DB flag is set — both written only at
      * the true end of the install flow ({@see InstallerController::adminConfigSetup()},
      * or {@see InstallerController::seedSampleData()} when demo data is requested).
@@ -41,11 +41,7 @@ class CanInstall
      */
     public function isInstallationCompleted(): bool
     {
-        if (file_exists(storage_path('installed'))) {
-            return true;
-        }
-
-        return resolve(DatabaseManager::class)->isMarkedInstalled();
+        return resolve(DatabaseManager::class)->isWebInstallerClosed();
     }
 
     /**
