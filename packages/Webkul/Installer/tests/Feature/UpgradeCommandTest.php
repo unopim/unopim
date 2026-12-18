@@ -7,6 +7,7 @@ use Illuminate\Foundation\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Commands\Upgrade;
 use Webkul\Installer\Helpers\Upgrade\MigrationInspector;
 
@@ -47,11 +48,11 @@ it('registers the upgrade command', function () {
 });
 
 /**
- * Artisan only propagates an exception for the errors that throw; a step that
- * merely returns a non-zero code would otherwise pass unnoticed and the site
- * would come back up on a half-migrated schema.
+ * An upgrade command wired to the console application, writing to the returned buffer.
+ *
+ * @return array{0: Upgrade, 1: BufferedOutput}
  */
-function runUpgradeStep(string $command): void
+function upgradeCommand(): array
 {
     $upgrade = app(Upgrade::class);
 
@@ -66,12 +67,24 @@ function runUpgradeStep(string $command): void
         Closure::bind(fn () => $this->getArtisan(), app(KernelContract::class), Kernel::class)()
     );
 
-    $output = new OutputStyle(new ArrayInput([]), new BufferedOutput);
+    $buffer = new BufferedOutput;
 
-    foreach (['input' => new ArrayInput([]), 'output' => $output] as $property => $value) {
+    foreach (['input' => new ArrayInput([]), 'output' => new OutputStyle(new ArrayInput([]), $buffer)] as $property => $value) {
         $reflected = new ReflectionProperty(Command::class, $property);
         $reflected->setValue($upgrade, $value);
     }
+
+    return [$upgrade, $buffer];
+}
+
+/**
+ * Artisan only propagates an exception for the errors that throw; a step that
+ * merely returns a non-zero code would otherwise pass unnoticed and the site
+ * would come back up on a half-migrated schema.
+ */
+function runUpgradeStep(string $command): void
+{
+    [$upgrade] = upgradeCommand();
 
     $step = new ReflectionMethod(Upgrade::class, 'runStep');
 
@@ -94,4 +107,40 @@ it('accepts a migration step that succeeds', function () {
     runUpgradeStep('upgrade-test:succeeds');
 
     expect(true)->toBeTrue();
+});
+
+it('records the baseline history after cutover and only warns when it fails', function () {
+    app()->instance(BaselineHistory::class, new class extends BaselineHistory
+    {
+        public function recordMissing(?array $models = null, array $except = []): int
+        {
+            throw new RuntimeException('history backfill exploded');
+        }
+    });
+
+    [$upgrade, $buffer] = upgradeCommand();
+
+    (new ReflectionMethod(Upgrade::class, 'recordBaselineHistory'))->invoke($upgrade);
+
+    expect($buffer->fetch())
+        ->toContain(trans('installer::app.upgrade.history-baseline.failed', ['error' => 'history backfill exploded']))
+        ->toContain('php artisan unopim:history:baseline');
+});
+
+it('records the baseline history after cutover without a warning when it succeeds', function () {
+    app()->instance(BaselineHistory::class, new class extends BaselineHistory
+    {
+        public function recordMissing(?array $models = null, array $except = []): int
+        {
+            return 3;
+        }
+    });
+
+    [$upgrade, $buffer] = upgradeCommand();
+
+    (new ReflectionMethod(Upgrade::class, 'recordBaselineHistory'))->invoke($upgrade);
+
+    expect($buffer->fetch())
+        ->toContain(trans('installer::app.history-baseline.recorded', ['count' => 3]))
+        ->not->toContain('php artisan unopim:history:baseline');
 });
