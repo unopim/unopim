@@ -163,7 +163,15 @@ class AttributeOptionController extends Controller
      */
     public function destroy(int $attributeId, int $id): JsonResponse
     {
-        abort_if(! $this->attributeOptionRepository->findOneWhere(['id' => $id, 'attribute_id' => $attributeId]), 404);
+        $option = $this->attributeOptionRepository->findOneWhere(['id' => $id, 'attribute_id' => $attributeId]);
+
+        abort_if(! $option, 404);
+
+        if ($this->attributeOptionRepository->isUsedByProducts($option)) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attributes.edit.option.delete-in-use'),
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
 
         try {
             $this->attributeOptionRepository->deleteWithEvents(

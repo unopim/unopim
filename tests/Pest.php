@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Webkul\Admin\Tests\AdminTestCase;
@@ -118,6 +119,25 @@ foreach ($packageTestPaths as $testPath) {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Create a factory product whose values reference the given catalog codes.
+ *
+ * @param  array<string, mixed>  $values
+ */
+function productReferencingCatalogValues(array $values): Product
+{
+    $product = Product::factory()->create();
+
+    $values['common']['sku'] = $product->sku;
+
+    $product->values = $values;
+    DB::table($product->getTable())
+        ->where('id', $product->id)
+        ->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
+
+    return $product;
+}
 
 /**
  * Seed the family's required attribute values on a factory product.
