@@ -4,6 +4,7 @@ namespace Webkul\AdminApi\Http\Requests\Catalog;
 
 use Webkul\AdminApi\Http\Requests\ApiFormRequest;
 use Webkul\Attribute\Rules\ValidationTypes;
+use Webkul\Core\Rules\ValidRegexPattern;
 
 class UpdateAttributeRequest extends ApiFormRequest
 {
@@ -22,6 +23,10 @@ class UpdateAttributeRequest extends ApiFormRequest
 
         if (! empty($this->input('validation'))) {
             $rules['validation'] = [new ValidationTypes];
+        }
+
+        if ($this->input('validation') === 'regex') {
+            $rules['regex_pattern'] = ['nullable', 'string', new ValidRegexPattern];
         }
 
         return $rules;
