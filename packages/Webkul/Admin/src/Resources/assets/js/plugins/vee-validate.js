@@ -97,11 +97,11 @@ export default {
             }
 
             if (Number(decimals) === 0) {
-                return /^-?\d*$/.test(value);
+                return /^[-+]?\d+$/.test(value);
             }
 
             const regexPart = decimals === '*' ? '+' : `{1,${decimals}}`;
-            const regex = new RegExp(`^[-+]?\\d*(\\${separator}\\d${regexPart})?([eE]{1}[-]?\\d+)?$`);
+            const regex = new RegExp(`^[-+]?(?=\\d|\\${separator}\\d)\\d*(\\${separator}\\d${regexPart})?([eE][-+]?\\d+)?$`);
 
             return regex.test(value);
         });

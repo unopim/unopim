@@ -36,15 +36,20 @@ class ClientValidationRules
             }
         }
 
-        if ($validation) {
-            $rules += match ($validation) {
-                'regex'  => ['regex' => (string) $regexPattern],
-                'number' => ['numeric' => true],
-                default  => [$validation => true],
-            };
-        }
+        return self::encode($rules + self::validationRules($validation, $regexPattern));
+    }
 
-        return self::encode($rules);
+    /**
+     * Share validation rules between encoded fields and runtime form controls.
+     */
+    public static function validationRules(?string $validation, ?string $regexPattern): array
+    {
+        return match ($validation) {
+            null, '' => [],
+            'regex'  => ['regex' => (string) $regexPattern],
+            'number' => ['decimal' => true],
+            default  => [$validation => true],
+        };
     }
 
     /**
