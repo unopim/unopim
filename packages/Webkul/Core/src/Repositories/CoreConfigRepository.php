@@ -145,44 +145,23 @@ class CoreConfigRepository extends Repository
     }
 
     /**
-     * Recursive array.
-     *
-     * @param  string  $method
-     * @return array
+     * Flatten submitted form data into config codes and their values.
      */
-    public function recursiveArray(array $formData, $method)
+    public function recursiveArray(array $formData, string $method): array
     {
-        static $data = [];
+        $data = [];
 
-        static $recursiveArrayData = [];
+        foreach ($formData as $name => $value) {
+            $path = $method.'.'.$name;
 
-        foreach ($formData as $form => $formValue) {
-            $value = $method.'.'.$form;
-
-            if (is_array($formValue)) {
-                $dim = $this->countDim($formValue);
-
-                if ($dim > 1) {
-                    $this->recursiveArray($formValue, $value);
-                } elseif ($dim == 1) {
-                    $data[$value] = $formValue;
-                }
+            if (is_array($value) && ! core()->getConfigField($path)) {
+                $data += $this->recursiveArray($value, $path);
+            } elseif (str_contains($method, '.') || core()->getConfigField($path)) {
+                $data[$path] = $value;
             }
         }
 
-        foreach ($data as $key => $value) {
-            $field = core()->getConfigField($key);
-
-            if ($field) {
-                $recursiveArrayData[$key] = $value;
-            } else {
-                foreach ($value as $key1 => $val) {
-                    $recursiveArrayData[$key.'.'.$key1] = $val;
-                }
-            }
-        }
-
-        return $recursiveArrayData;
+        return $data;
     }
 
     /**

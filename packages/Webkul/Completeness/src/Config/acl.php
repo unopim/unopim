@@ -2,9 +2,10 @@
 
 return [
     [
-        'key'   => 'configuration.system_settings.completeness',
-        'name'  => 'completeness::app.configuration.score-thresholds.title',
-        'route' => null,
-        'sort'  => 8,
+        'key'    => 'configuration.system_settings.completeness',
+        'name'   => 'completeness::app.configuration.score-thresholds.title',
+        'module' => 'pim',
+        'route'  => null,
+        'sort'   => 8,
     ],
 ];
