@@ -113,7 +113,7 @@
                     @endif
 
                     @if (bouncer()->hasPermission('data_transfer.imports.execute'))
-                        <div class="flex gap-2 mb-2" v-if="jobInstance.type == 'import' && importResource.errors_count && importResource.error_file_path">
+                        <div class="flex gap-2 mb-2" v-if="jobInstance.type == 'import' && importResource.error_file_path">
                             <a
                                 class="secondary-button"
                                 href="{{ route('admin.settings.data_transfer.imports.download_error_report', $jobTrack->id) }}"

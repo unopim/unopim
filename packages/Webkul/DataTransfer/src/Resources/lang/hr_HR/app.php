@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Proizvodi',
+            'filters'    => [
+                'clear-blank-values'      => 'Obriši postojeće vrijednosti za prazne ćelije',
+                'clear-blank-values-info' => 'Kada je omogućeno, prazne ćelije u uvezenoj datoteci brišu odgovarajuće postojeće vrijednosti atributa proizvoda. Kada je onemogućeno, postojeće se vrijednosti zadržavaju. Stupci koji nisu uključeni u datoteku za uvoz ostaju nepromijenjeni.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Jedinica ":unit" nije valjana jedinica za mjerni atribut ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurabilni atributi su potrebni za kreiranje modela proizvoda',
                     'configurable-attributes-wrong-type'       => 'Samo atributi tipa \'select\' koji nisu vezani uz lokalizaciju ili kanal mogu biti konfigurabilni atributi za konfigurabilni proizvod',
                     'variant-configurable-attribute-not-found' => 'Variant configurable attribute: :code is required for creating',
+                    'value-skipped-for-level'                  => ':sku: vrijednost za :code je preskočena jer pripada drugoj razini varijante.',
                     'not-unique-variant-product'               => 'Proizvod sa istim konfigurabilnim atributima već postoji.',
                     'channel-not-exist'                        => 'Ovaj kanal ne postoji.',
                     'locale-not-in-channel'                    => 'Ova lokalizacija nije odabrana u kanalu.',
