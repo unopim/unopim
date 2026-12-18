@@ -195,15 +195,23 @@ class ConfigurationController extends Controller
         try {
             $data = $request->all();
 
+            $postedCodes = array_keys(Arr::dot($payload));
+
             foreach (config('core') as $section) {
-                if (($section['key'] ?? null) === $groupKey) {
-                    $configValidator = isset($section['validator']) ? app($section['validator']) : null;
+                $sectionKey = (string) ($section['key'] ?? '');
 
-                    if ($configValidator instanceof ConfigValidator) {
-                        $configValidator->validate($data);
-                    }
+                $ownsPostedCode = $sectionKey !== '' && collect($postedCodes)->contains(
+                    fn (string $code): bool => str_starts_with($code, $sectionKey.'.')
+                );
 
-                    break;
+                if ($sectionKey !== $groupKey && ! $ownsPostedCode) {
+                    continue;
+                }
+
+                $configValidator = isset($section['validator']) ? app($section['validator']) : null;
+
+                if ($configValidator instanceof ConfigValidator) {
+                    $configValidator->validate($data);
                 }
             }
 
