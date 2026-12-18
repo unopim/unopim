@@ -59,6 +59,7 @@
 ## Bug fixes
 
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
+- Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
 - Fixed product grid filters combining incorrectly with the SKU or universal search on PostgreSQL; updated product status changes on the edit page, and selector options with empty labels now fall back to another translated label or remain unlabeled.
 - Fixed formula injection in CSV and XLSX import reports by escaping formula operators in report values, while preserving the original values when reports are imported again.
 - Fixed searching the Exports, Imports and Job Tracker grids by job type. The search box and the Type filter now match the title a row shows, such as "Category Fields", as well as its stored key, ignoring case; the Exports and Imports search box did not look at the Type column before. The Job Tracker also shows the title of export job types instead of their key. Grids can search a column their own way by overriding `DataGrid::searchColumn()`.

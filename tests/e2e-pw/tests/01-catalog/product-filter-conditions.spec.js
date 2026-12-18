@@ -75,12 +75,9 @@ test.describe('Product DataGrid attribute filters', () => {
     await price.locator('[data-filter-value]').fill('100');
 
     await adminPage.locator('.primary-button').filter({ hasText: 'Apply' }).click();
-    await adminPage.waitForLoadState('networkidle');
 
-    const after = await resultCount(adminPage);
-
-    expect(after).toBeGreaterThan(0);
-    expect(after).toBeLessThan(before);
+    await expect.poll(() => resultCount(adminPage)).toBeGreaterThan(0);
+    await expect.poll(() => resultCount(adminPage)).toBeLessThan(before);
   });
 
   test('Less than actually narrows the results', async ({ adminPage }) => {
@@ -95,12 +92,9 @@ test.describe('Product DataGrid attribute filters', () => {
     await price.locator('[data-filter-value]').fill('100');
 
     await adminPage.locator('.primary-button').filter({ hasText: 'Apply' }).click();
-    await adminPage.waitForLoadState('networkidle');
 
-    const after = await resultCount(adminPage);
-
-    expect(after).toBeGreaterThan(0);
-    expect(after).toBeLessThan(before);
+    await expect.poll(() => resultCount(adminPage)).toBeGreaterThan(0);
+    await expect.poll(() => resultCount(adminPage)).toBeLessThan(before);
   });
 
   test('Between shows a second value input', async ({ adminPage }) => {
@@ -141,6 +135,8 @@ test.describe('Product DataGrid attribute filters', () => {
   test('An applied condition survives a reload', async ({ adminPage }) => {
     await openFilterDrawer(adminPage);
 
+    const before = await resultCount(adminPage);
+
     const price = await addAttributeFilter(adminPage, 'price', 'Price');
 
     await chooseFromDropdown(price, '[data-filter-currency]', 'US Dollar');
@@ -148,8 +144,7 @@ test.describe('Product DataGrid attribute filters', () => {
     await price.locator('[data-filter-value]').fill('100');
 
     await adminPage.locator('.primary-button').filter({ hasText: 'Apply' }).click();
-    await adminPage.waitForLoadState('networkidle');
-
+    await expect.poll(() => resultCount(adminPage)).not.toBe(before);
     const applied = await resultCount(adminPage);
 
     await adminPage.reload({ waitUntil: 'networkidle' });
@@ -161,7 +156,7 @@ test.describe('Product DataGrid attribute filters', () => {
     await expect(reopened.locator('[data-filter-currency]')).toContainText('US Dollar');
     await expect(reopened.locator('[data-filter-value]')).toHaveValue('100');
 
-    expect(await resultCount(adminPage)).toBe(applied);
+    await expect.poll(() => resultCount(adminPage)).toBe(applied);
   });
 
   test('Removing the filter restores the full list', async ({ adminPage }) => {
@@ -176,15 +171,11 @@ test.describe('Product DataGrid attribute filters', () => {
     await price.locator('[data-filter-value]').fill('100');
 
     await adminPage.locator('.primary-button').filter({ hasText: 'Apply' }).click();
-    await adminPage.waitForLoadState('networkidle');
-
-    expect(await resultCount(adminPage)).toBeLessThan(before);
+    await expect.poll(() => resultCount(adminPage)).toBeLessThan(before);
 
     await clickFilterToggle(adminPage);
     await adminPage.locator('[data-attribute-filter="price"] .icon-cancel').click();
     await adminPage.locator('.primary-button').filter({ hasText: 'Apply' }).click();
-    await adminPage.waitForLoadState('networkidle');
-
-    expect(await resultCount(adminPage)).toBe(before);
+    await expect.poll(() => resultCount(adminPage)).toBe(before);
   });
 });
