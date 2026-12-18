@@ -86,6 +86,51 @@ it('should return the simple product using the code', function () {
         ->assertJsonFragment(['sku' => $simpleProduct->sku]);
 });
 
+it('filters products by status using supported boolean representations', function (mixed $value, bool $expectedStatus) {
+    $enabled = Product::factory()->simple()->create(['status' => 1]);
+    $disabled = Product::factory()->simple()->create(['status' => 0]);
+    $matchingProductsCount = Product::query()
+        ->where('type', ProductType::Simple->value)
+        ->where('status', $expectedStatus)
+        ->count();
+
+    $response = $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
+        'filters' => json_encode(['status' => [['operator' => '=', 'value' => $value]]]),
+        'page'    => (int) ceil($matchingProductsCount / 100),
+        'limit'   => 100,
+    ]))->assertOk();
+
+    $skus = array_column($response->json('data'), 'sku');
+
+    expect($skus)->toContain($expectedStatus ? $enabled->sku : $disabled->sku)
+        ->not->toContain($expectedStatus ? $disabled->sku : $enabled->sku);
+})->with([
+    'JSON true'        => [true, true],
+    'JSON false'       => [false, false],
+    'numeric one'      => [1, true],
+    'numeric zero'     => [0, false],
+    'encoded string 1' => ['1', true],
+    'encoded string 0' => ['0', false],
+]);
+
+it('rejects malformed product status values with 422', function (mixed $value) {
+    $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
+        'filters' => json_encode(['status' => [['operator' => '=', 'value' => $value]]]),
+    ]))->assertUnprocessable();
+})->with([
+    'arbitrary string' => ['enabled'],
+    'nested list'      => [[1]],
+]);
+
+it('rejects nested members in product SKU list filters with 422', function (mixed $member) {
+    $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
+        'filters' => json_encode(['sku' => [['operator' => 'IN', 'value' => ['SKU-1', $member]]]]),
+    ]))->assertUnprocessable();
+})->with([
+    'nested array member'  => [['SKU-2']],
+    'nested object member' => [(object) ['sku' => 'SKU-2']],
+]);
+
 it('should give warning if simple product sku does not exists', function () {
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.get', ['code' => 'abcxyz']))
         ->assertStatus(404)
