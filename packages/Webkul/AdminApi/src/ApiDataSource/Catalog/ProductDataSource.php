@@ -128,7 +128,7 @@ class ProductDataSource extends ApiDataSource
             'IN',
             'NOT IN',
         ]);
-        $this->addFilter('status', ['=']);
+        $this->registerStatusFilter();
         $this->registerDateFilters();
 
         return $queryBuilder;
@@ -143,6 +143,14 @@ class ProductDataSource extends ApiDataSource
 
         $this->addFilter('updated_at', $operators, null, 'datetime');
         $this->addFilter('created_at', $operators, null, 'datetime');
+    }
+
+    /**
+     * Registers the product status filter with boolean value validation.
+     */
+    protected function registerStatusFilter(): void
+    {
+        $this->addFilter('status', ['='], null, 'boolean');
     }
 
     /**
