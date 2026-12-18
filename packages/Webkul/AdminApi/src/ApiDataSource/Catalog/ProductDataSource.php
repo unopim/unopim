@@ -26,6 +26,8 @@ class ProductDataSource extends ApiDataSource
      */
     protected $sortColumn = 'products.id';
 
+    protected ?ProductAttributeFilters $attributeFilters = null;
+
     protected ?VariantValueResolver $variantValueResolver = null;
 
     protected ?ProductValuesRenderer $productValuesRenderer = null;
@@ -310,6 +312,41 @@ class ProductDataSource extends ApiDataSource
         }
 
         return $scopeQueryBuilder;
+    }
+
+    /**
+     * Validate built-in filters and resolve filterable product attributes.
+     */
+    public function validateFilterParameters($filterParameters): void
+    {
+        $this->attributeFilters = app(ProductAttributeFilters::class);
+
+        $builtIn = array_intersect_key($filterParameters, $this->fieldFiltersAndOperators);
+        $unrecognized = $this->attributeFilters->prepare(array_diff_key($filterParameters, $builtIn));
+
+        parent::validateFilterParameters($builtIn + $unrecognized);
+    }
+
+    /**
+     * Apply both built-in criteria and the grid's attribute filters.
+     */
+    protected function applyRequestedFilters(mixed $scopeQueryBuilder, array $requestedFilters): Builder
+    {
+        $builtIn = array_intersect_key($requestedFilters, $this->fieldFiltersAndOperators);
+        $query = parent::applyRequestedFilters($scopeQueryBuilder, $builtIn);
+        $attributeCriteria = array_diff_key($requestedFilters, $builtIn);
+
+        if ($attributeCriteria !== [] && $this->attributeFilters !== null) {
+            $scope = $this->templateRenderScope();
+            $channel = $scope['channel'] ?? core()->getDefaultChannelCode();
+            $locale = $scope['locale'] ?? core()->getRequestedLocaleCodeInRequestedChannel();
+
+            $query->select('products.*');
+
+            $this->attributeFilters->apply($query->getQuery(), $locale, $channel);
+        }
+
+        return $query;
     }
 
     /**
