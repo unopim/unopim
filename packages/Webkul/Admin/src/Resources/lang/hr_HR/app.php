@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'Proizvod uspješno ažuriran',
             'unique-validation'               => 'Ova vrijednost je već zauzeta.',
             'invalid-type'                    => 'Vrsta proizvoda s vrijednošću ":type" nije pronađena',
+            'not-found'                       => 'Proizvod nije pronađen',
             'product-not-found'               => 'Proizvod s SKU-om ":sku" nije pronađen',
             'parent-not-found'                => 'Roditelj s SKU-om ":sku" nije pronađen',
             'upload-success'                  => 'Datoteka proizvoda uspješno učitana.',
             'update-failure'                  => 'Proizvod nije mogao biti ažuriran.',
+            'no-longer-exists'                => 'Proizvod koji pokušavate ažurirati više ne postoji. Možda je izbrisan.',
             'immutable-fields'                => 'Sljedeća polja ne mogu se mijenjati: :fields.',
             'variant-structure-not-found'     => 'Struktura varijanti s oznakom ":code" nije pronađena u obitelji ":family"',
             'variant-structure-axis-mismatch' => 'Navedeni super atributi ne odgovaraju osima strukture varijanti ":code". Očekivano: :axes',
@@ -2604,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Zadano',
+        ],
+
         'accordion' => [
             'expand'   => 'Proširi',
             'collapse' => 'Sažmi',

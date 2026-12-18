@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'تم تحديث المنتج بنجاح',
             'unique-validation'               => 'هذه القيمة مأخوذة بالفعل.',
             'invalid-type'                    => 'لم يتم العثور على نوع المنتج بقيمة ":type"',
+            'not-found'                       => 'المنتج غير موجود',
             'product-not-found'               => 'تعذر العثور على المنتج ذو SKU ":sku"',
             'parent-not-found'                => 'تعذر العثور على الأصل ذو SKU ":sku"',
             'upload-success'                  => 'تم تحميل ملف المنتج بنجاح.',
             'update-failure'                  => 'تعذر تحديث المنتج.',
+            'no-longer-exists'                => 'المنتج الذي تحاول تحديثه لم يعد موجودًا. قد يكون تم حذفه.',
             'immutable-fields'                => 'لا يمكن تعديل الحقول التالية: :fields.',
             'variant-structure-not-found'     => 'لم يتم العثور على بنية المتغيرات بالرمز ":code" في العائلة ":family"',
             'variant-structure-axis-mismatch' => 'السمات الفائقة المحددة لا تطابق محاور بنية المتغيرات ":code". المتوقع: :axes',
@@ -2604,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'افتراضي',
+        ],
+
         'accordion' => [
             'expand'   => 'توسيع',
             'collapse' => 'طي',

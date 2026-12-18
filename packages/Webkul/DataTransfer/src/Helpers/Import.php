@@ -205,6 +205,7 @@ class Import
             $source = new CSVSource(
                 $this->import->file_path,
                 $this->import->field_separator,
+                ($this->import->meta['filters']['rfc4180_file'] ?? null) === $this->import->file_path ? '' : '\\',
             );
         } elseif (Str::contains($this->import->file_path, '.xlsx') || Str::contains($this->import->file_path, '.xls')) {
             $source = new ExcelSource(filePath: $this->import->file_path);

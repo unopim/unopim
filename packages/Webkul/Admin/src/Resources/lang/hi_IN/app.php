@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'उत्पाद को सफलतापूर्वक अपडेट किया गया',
             'unique-validation'               => 'यह मूल्य पहले से ही लिया गया है।',
             'invalid-type'                    => 'मूल्य के साथ उत्पाद प्रकार ":type" नहीं मिल सकता है',
+            'not-found'                       => 'उत्पाद नहीं मिला',
             'product-not-found'               => 'SKU के साथ उत्पाद ":sku" नहीं मिला',
             'parent-not-found'                => 'SKU के साथ जनक ":sku" नहीं मिला',
             'upload-success'                  => 'उत्पाद फ़ाइल सफलतापूर्वक अपलोड की गई।',
             'update-failure'                  => 'उत्पाद को अद्यतन नहीं किया जा सका।',
+            'no-longer-exists'                => 'जिस उत्पाद को आप अपडेट करने का प्रयास कर रहे हैं वह अब मौजूद नहीं है। इसे हटाया जा सकता है।',
             'immutable-fields'                => 'निम्न फ़ील्ड्स संशोधित नहीं की जा सकतीं: :fields.',
             'variant-structure-not-found'     => 'कोड ":code" वाली वैरिएंट संरचना परिवार ":family" में नहीं मिली',
             'variant-structure-axis-mismatch' => 'दिए गए सुपर एट्रिब्यूट वैरिएंट संरचना ":code" के अक्षों से मेल नहीं खाते। अपेक्षित: :axes',
@@ -2604,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'डिफ़ॉल्ट',
+        ],
+
         'accordion' => [
             'expand'   => 'विस्तार करें',
             'collapse' => 'संक्षिप्त करें',

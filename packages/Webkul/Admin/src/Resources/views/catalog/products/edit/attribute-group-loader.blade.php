@@ -72,7 +72,7 @@
                  * Pull in one specific group so a field the server rejected can be
                  * shown, even when the editor never scrolled that far.
                  */
-                revealField({ name, groupId, message }) {
+                revealField({ name, anchor, groupId, message }) {
                     if (! groupId || this.loading) {
                         return;
                     }
@@ -83,7 +83,9 @@
                         .get(this.endpoint.replace('__group__', groupId))
                         .then(({ data }) => this.append(data, false))
                         .then(() => {
-                            const field = document.querySelector('[name="' + CSS.escape(name) + '"]');
+                            const field = anchor
+                                ? document.getElementById(anchor)
+                                : document.querySelector('[name="' + CSS.escape(name) + '"]');
 
                             window.revealInvalidField(field, message);
                         })

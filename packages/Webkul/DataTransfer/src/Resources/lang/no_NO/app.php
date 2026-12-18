@@ -325,8 +325,10 @@ return [
         'stalled'                  => 'Jobben sluttet å svare i mer enn :minutes minutter og ble markert som mislykket. Prosessen som kjørte den ble sannsynligvis avbrutt.',
         'reaped'                   => ':count fastlåste jobber ble markert som mislykkede.',
         'stopped'                  => 'Importen ble stoppet etter validering med :count feil. Ingen rader ble importert.',
+        'rows-skipped'             => ':count av :total rader feilet validering og ble hoppet over. Last ned feilrapporten for å se de berørte radene.',
         'trailing-rows-ignored'    => 'Rader fra rad :row og utover har ingen verdi i kolonnene :columns og ble ignorert.',
         'module-disabled'          => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
         'search-index-out-of-sync' => 'Søkeindeksen kunne ikke oppdateres for :count slettede produkter. Kjør produktreindekseringen for å fjerne dem fra søket.',
+        'buffer-requeued'          => 'Eksportbufferen ble ikke funnet ved gjenopptakelse, så :count allerede behandlede satser eksporteres på nytt.',
     ],
 ];

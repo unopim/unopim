@@ -599,10 +599,12 @@ return [
             'update-success'                  => '產品已成功更新',
             'unique-validation'               => '此值已經存在。',
             'invalid-type'                    => '找不到產品類型 ":type"',
+            'not-found'                       => '找不到產品',
             'product-not-found'               => '未找到 SKU 為 ":sku" 的產品',
             'parent-not-found'                => '未找到 SKU 為 ":sku" 的父級產品',
             'upload-success'                  => '產品文件已成功上傳。',
             'update-failure'                  => '無法更新產品。',
+            'no-longer-exists'                => '您嘗試更新的產品已不存在,可能已被刪除。',
             'immutable-fields'                => '以下欄位無法修改：:fields。',
             'variant-structure-not-found'     => '在產品族 ":family" 中找不到代碼為 ":code" 的變體結構',
             'variant-structure-axis-mismatch' => '所提供的超級屬性與變體結構 ":code" 的軸不相符。預期值：:axes',
@@ -2607,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => '預設',
+        ],
+
         'accordion' => [
             'expand'   => '展開',
             'collapse' => '收合',

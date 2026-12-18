@@ -599,10 +599,12 @@ return [
             'update-success'                  => '製品の更新に成功しました',
             'unique-validation'               => 'この値は既に使用されています。',
             'invalid-type'                    => '値「:type」の製品タイプが見つかりませんでした',
+            'not-found'                       => '製品が見つかりません',
             'product-not-found'               => 'SKU「:sku」の製品が見つかりませんでした',
             'parent-not-found'                => 'SKU「:sku」の親が見つかりませんでした',
             'upload-success'                  => '製品ファイルが正常にアップロードされました。',
             'update-failure'                  => '商品は更新できませんでした。',
+            'no-longer-exists'                => '更新しようとしている商品は存在しません。削除された可能性があります。',
             'immutable-fields'                => '次のフィールドは変更できません: :fields。',
             'variant-structure-not-found'     => 'コード「:code」のバリアント構造はファミリー「:family」に見つかりませんでした',
             'variant-structure-axis-mismatch' => '指定されたスーパー属性はバリアント構造「:code」の軸と一致しません。期待される値: :axes',
@@ -2604,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'デフォルト',
+        ],
+
         'accordion' => [
             'expand'   => '展開',
             'collapse' => '折りたたむ',

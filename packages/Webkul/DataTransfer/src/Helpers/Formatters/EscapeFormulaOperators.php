@@ -38,11 +38,15 @@ class EscapeFormulaOperators
 
         if (
             strlen($trimmedValue) >= 2
-            && in_array($trimmedValue[1], self::$operatorsToEscape, true)
+
             && $trimmedValue[0] === "'"
             && $trimmedValue[strlen($trimmedValue) - 1] === "'"
         ) {
-            return substr($trimmedValue, 1, -1);
+            $original = substr($trimmedValue, 1, -1);
+
+            if (self::escapeValue($original) === $trimmedValue) {
+                return $original;
+            }
         }
 
         return $value;

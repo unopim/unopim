@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'Prodotto aggiornato con successo',
             'unique-validation'               => 'Questo valore è già in uso.',
             'invalid-type'                    => 'Tipo di prodotto ":type" non trovato',
+            'not-found'                       => 'Prodotto non trovato',
             'product-not-found'               => 'Prodotto con SKU ":sku" non trovato',
             'parent-not-found'                => 'Genitore con SKU ":sku" non trovato',
             'upload-success'                  => 'File prodotto caricato con successo.',
             'update-failure'                  => 'Il prodotto non è stato aggiornato.',
+            'no-longer-exists'                => 'Il prodotto che stai cercando di aggiornare non esiste più. Potrebbe essere stato eliminato.',
             'immutable-fields'                => 'I seguenti campi non possono essere modificati: :fields.',
             'variant-structure-not-found'     => 'Struttura delle varianti con codice ":code" non trovata nella famiglia ":family"',
             'variant-structure-axis-mismatch' => 'Gli attributi super indicati non corrispondono agli assi della struttura delle varianti ":code". Attesi: :axes',
@@ -2604,6 +2606,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Predefinito',
+        ],
+
         'accordion' => [
             'expand'   => 'Espandi',
             'collapse' => 'Comprimi',

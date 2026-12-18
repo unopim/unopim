@@ -75,14 +75,14 @@ it('sorts measurement attributes numerically in Elasticsearch instead of alphabe
 
     $grid = app(ProductDataGrid::class);
 
-    $isMeasurement = new ReflectionMethod($grid, 'isMeasurementColumn');
-    $isMeasurement->setAccessible(true);
+    $isNumeric = new ReflectionMethod($grid, 'isNumericColumn');
+    $isNumeric->setAccessible(true);
 
     $script = new ReflectionMethod($grid, 'numericScriptSort');
     $script->setAccessible(true);
 
-    expect($isMeasurement->invoke($grid, $attribute->code))->toBeTrue()
-        ->and($isMeasurement->invoke($grid, 'sku'))->toBeFalse();
+    expect($isNumeric->invoke($grid, $attribute->code))->toBeTrue()
+        ->and($isNumeric->invoke($grid, 'sku'))->toBeFalse();
 
     $asc = $script->invoke($grid, 'values.common.w-measurement.base_data', 'asc');
     $desc = $script->invoke($grid, 'values.common.w-measurement.base_data', 'desc');
@@ -93,4 +93,30 @@ it('sorts measurement attributes numerically in Elasticsearch instead of alphabe
         // rows without a value stay last in both directions
         ->and($asc['script']['params']['missing'])->toBeGreaterThan(0)
         ->and($desc['script']['params']['missing'])->toBeLessThan(0);
+});
+
+it('sorts number and decimal validated text attributes numerically in Elasticsearch', function (string $validation): void {
+    $attribute = Attribute::factory()->create([
+        'code'       => 'numeric_es_'.Str::random(8),
+        'type'       => 'text',
+        'validation' => $validation,
+    ]);
+
+    $grid = app(ProductDataGrid::class);
+
+    $isNumeric = new ReflectionMethod($grid, 'isNumericColumn');
+    $isNumeric->setAccessible(true);
+
+    expect($isNumeric->invoke($grid, $attribute->code))->toBeTrue();
+})->with(['number', 'decimal']);
+
+it('keeps the alphabetical Elasticsearch sort for plain text attributes', function (): void {
+    $attribute = Attribute::factory()->create(['code' => 'plain_es_'.Str::random(8), 'type' => 'text']);
+
+    $grid = app(ProductDataGrid::class);
+
+    $isNumeric = new ReflectionMethod($grid, 'isNumericColumn');
+    $isNumeric->setAccessible(true);
+
+    expect($isNumeric->invoke($grid, $attribute->code))->toBeFalse();
 });

@@ -325,8 +325,10 @@ return [
         'stalled'                  => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
         'reaped'                   => 'S\'han marcat :count tasques aturades com a fallides.',
         'stopped'                  => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
+        'rows-skipped'             => ':count de :total files no han superat la validació i s\'han omès. Baixeu l\'informe d\'errors per veure les files afectades.',
         'trailing-rows-ignored'    => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
         'module-disabled'          => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
         'search-index-out-of-sync' => 'No s’ha pogut actualitzar l’índex de cerca per a :count productes eliminats. Executeu la reindexació de productes per treure’ls de la cerca.',
+        'buffer-requeued'          => 'No s\'ha trobat la memòria intermèdia de l\'exportació en reprendre-la, per això es tornen a exportar :count lots ja processats.',
     ],
 ];

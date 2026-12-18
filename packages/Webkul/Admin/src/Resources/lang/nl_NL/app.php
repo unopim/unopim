@@ -600,10 +600,12 @@ return [
             'update-success'                  => 'Product succesvol bijgewerkt.',
             'unique-validation'               => 'Deze waarde is al genomen.',
             'invalid-type'                    => 'Producttype ":type" is onbekend of wordt niet ondersteund.',
+            'not-found'                       => 'Product niet gevonden',
             'product-not-found'               => 'Product met SKU ":sku" kon niet worden gevonden.',
             'parent-not-found'                => 'Hoofdproduct met SKU ":sku" kon niet worden gevonden.',
             'upload-success'                  => 'Productbestand succesvol geüpload.',
             'update-failure'                  => 'Product kon niet worden bijgewerkt.',
+            'no-longer-exists'                => 'Het product dat u probeert bij te werken, bestaat niet meer. Het is mogelijk verwijderd.',
             'immutable-fields'                => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
             'variant-structure-not-found'     => 'Variantstructuur met code ":code" is niet gevonden in familie ":family"',
             'variant-structure-axis-mismatch' => 'De opgegeven superattributen komen niet overeen met de assen van variantstructuur ":code". Verwacht: :axes',
@@ -2607,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standaard',
+        ],
+
         'accordion' => [
             'expand'   => 'Uitklappen',
             'collapse' => 'Inklappen',

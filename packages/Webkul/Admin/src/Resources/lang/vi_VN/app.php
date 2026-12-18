@@ -599,10 +599,12 @@ return [
             'update-success'                  => 'Sản phẩm đã được cập nhật thành công',
             'unique-validation'               => 'Giá trị này đã được sử dụng.',
             'invalid-type'                    => 'Không tìm thấy loại ":type"',
+            'not-found'                       => 'Không tìm thấy sản phẩm',
             'product-not-found'               => 'Không tìm thấy sản phẩm với SKU ":sku"',
             'parent-not-found'                => 'Không tìm thấy sản phẩm cha với SKU ":sku"',
             'upload-success'                  => 'Tệp sản phẩm đã được tải lên thành công.',
             'update-failure'                  => 'Không thể cập nhật sản phẩm.',
+            'no-longer-exists'                => 'Sản phẩm bạn đang cố cập nhật không còn tồn tại. Có thể nó đã bị xóa.',
             'immutable-fields'                => 'Không thể sửa các trường sau: :fields.',
             'variant-structure-not-found'     => 'Không tìm thấy cấu trúc biến thể có mã ":code" trong nhóm ":family"',
             'variant-structure-axis-mismatch' => 'Các thuộc tính siêu cấp đã cung cấp không khớp với các trục của cấu trúc biến thể ":code". Mong đợi: :axes',
@@ -2607,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Mặc định',
+        ],
+
         'accordion' => [
             'expand'   => 'Mở rộng',
             'collapse' => 'Thu gọn',
