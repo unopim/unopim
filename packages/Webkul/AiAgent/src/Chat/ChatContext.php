@@ -32,6 +32,7 @@ final readonly class ChatContext
      * @param  string|null  $requestId  Identity of one logical send; preserved across transport retries
      * @param  bool  $hasNewImages  Distinguishes a new upload from images retained from earlier turns
      * @param  array  $extensions  Bounded client selections; extensions must resolve and authorize them
+     * @param  bool  $localeFromPage  Whether $locale is the page's locale rather than a scope-less fallback
      */
     public function __construct(
         public string $message,
@@ -51,6 +52,7 @@ final readonly class ChatContext
         public ?string $requestId = null,
         public bool $hasNewImages = false,
         public array $extensions = [],
+        public bool $localeFromPage = false,
     ) {
         // Validate locale and channel to prevent SQL injection in JSON_EXTRACT paths.
         if (! preg_match('/^[a-zA-Z0-9_-]+$/', $locale)) {

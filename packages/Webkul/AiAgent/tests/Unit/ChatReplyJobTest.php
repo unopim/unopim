@@ -94,6 +94,7 @@ function replyJobContext(MagicAIPlatform $platform, Admin $admin): array
         'conversationId' => 'session_1',
         'requestId'      => '6f1c1c4e-5d0a-4a43-9a43-3b9b0b0f8e11',
         'extensions'     => ['example' => ['id' => 1]],
+        'localeFromPage' => true,
     ];
 }
 
@@ -152,6 +153,7 @@ it('writes the generated reply and its actions into the row', function () {
         ->and($runner->contexts[0]->conversationId)->toBe('session_1')
         ->and($runner->contexts[0]->requestId)->toBe('6f1c1c4e-5d0a-4a43-9a43-3b9b0b0f8e11')
         ->and($runner->contexts[0]->extensions)->toBe(['example' => ['id' => 1]])
+        ->and($runner->contexts[0]->localeFromPage)->toBeTrue()
         ->and($runner->contexts[0]->user->id)->toBe($this->admin->id)
         ->and(auth()->guard('admin')->user())->toBeNull();
 });
