@@ -92,7 +92,8 @@ it('recalculates the family completeness when the import drops an existing setti
 
     importFamilyCompleteness($this->import, $this->family, '');
 
-    expect(DB::table('completeness_settings')->where('family_id', $this->family->id)->count())->toBe(0)
+    expect(DB::table('completeness_settings')->where('family_id', $this->family->id)->pluck('attribute_id')->all())
+        ->toBe([$this->skuId])
         ->and(dispatchedCompletenessFamilyIds())->toBe([$this->family->id]);
 });
 
