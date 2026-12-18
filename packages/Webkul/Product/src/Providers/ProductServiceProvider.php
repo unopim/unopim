@@ -52,6 +52,7 @@ use Webkul\Product\Observers\ProductObserver;
 use Webkul\Product\Observers\RenderedValueObserver;
 use Webkul\Product\ProductImage;
 use Webkul\Product\ProductVideo;
+use Webkul\Product\Services\ChannelCompletenessColumn;
 use Webkul\Product\Services\ProductDisplayImage;
 use Webkul\Product\Services\ProductValueMapper;
 use Webkul\Product\Services\VariantStructurePlanner;
@@ -123,6 +124,7 @@ class ProductServiceProvider extends ServiceProvider
         $this->app->bind(TemplateValidatorContract::class, TemplateValidator::class);
         $this->app->bind(ProductValuesRendererContract::class, ProductValuesRenderer::class);
         $this->app->singleton(FilterRegistry::class);
+        $this->app->scoped(ChannelCompletenessColumn::class);
     }
 
     /**
