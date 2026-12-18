@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Rows from row :row onward have no value in any of the columns :columns and were ignored.',
         'module-disabled'          => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
         'search-index-out-of-sync' => 'Search index could not be updated for :count deleted products. Run the product reindex to remove them from search.',
+        'buffer-requeued'          => 'The export buffer was not found on resume, so :count already processed batches are being exported again.',
     ],
 ];

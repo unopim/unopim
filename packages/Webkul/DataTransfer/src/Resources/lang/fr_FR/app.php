@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Les lignes à partir de la ligne :row n\'ont aucune valeur dans les colonnes :columns et ont été ignorées.',
         'module-disabled'          => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
         'search-index-out-of-sync' => 'L’index de recherche n’a pas pu être mis à jour pour :count produits supprimés. Lancez la réindexation des produits pour les retirer de la recherche.',
+        'buffer-requeued'          => 'Le tampon d\'exportation est introuvable à la reprise : :count lots déjà traités sont donc exportés à nouveau.',
     ],
 ];

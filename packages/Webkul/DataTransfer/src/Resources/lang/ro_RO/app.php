@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Rândurile începând cu rândul :row nu au nicio valoare în coloanele :columns și au fost ignorate.',
         'module-disabled'          => 'Tipul de job :type aparține unui modul al platformei care este dezactivat, așa că nu poate rula.',
         'search-index-out-of-sync' => 'Indexul de căutare nu a putut fi actualizat pentru :count produse șterse. Rulați reindexarea produselor pentru a le elimina din căutare.',
+        'buffer-requeued'          => 'Bufferul de export nu a fost găsit la reluare, așa că :count loturi deja procesate sunt exportate din nou.',
     ],
 ];

@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Retci od retka :row nadalje nemaju vrijednost ni u jednom od stupaca :columns pa su zanemareni.',
         'module-disabled'          => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
         'search-index-out-of-sync' => 'Indeks pretraživanja nije moguće ažurirati za :count izbrisanih proizvoda. Pokrenite ponovno indeksiranje proizvoda kako biste ih uklonili iz pretraživanja.',
+        'buffer-requeued'          => 'Međuspremnik izvoza nije pronađen pri nastavku pa se :count već obrađenih serija ponovno izvozi.',
     ],
 ];
