@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'No se puede eliminar la categoría raíz asociada a un canal.',
+                    'used-by-products'              => 'Esta categoría o alguna de sus subcategorías está asignada a productos y no se puede eliminar.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'El código de opción de atributo :code ya está en uso.',
                     'code_not_found_to_delete' => 'Código de opción de atributo no encontrado para su eliminación.',
                     'ambiguous-code-to-delete' => 'El código de opción :code existe en más de un atributo; añada attribute_code.',
+                    'used-by-products'         => 'La opción de atributo :code la utilizan productos y no se puede eliminar.',
                     'locale-not-exist'         => 'La configuración regional ":code" no existe.',
                     'invalid-attribute'        => 'El atributo ":code" no existe.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Las filas a partir de la fila :row no tienen ningún valor en las columnas :columns y se han ignorado.',
         'module-disabled'          => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
         'search-index-out-of-sync' => 'No se pudo actualizar el índice de búsqueda para :count productos eliminados. Ejecute la reindexación de productos para quitarlos de la búsqueda.',
+        'buffer-requeued'          => 'No se encontró el búfer de exportación al reanudar, por lo que se vuelven a exportar :count lotes ya procesados.',
     ],
 ];

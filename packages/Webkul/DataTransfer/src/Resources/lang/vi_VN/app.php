@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Bạn không thể xóa danh mục gốc có liên quan đến một kênh',
+                    'used-by-products'              => 'Danh mục này hoặc một danh mục con của nó đang được gán cho sản phẩm nên không thể xóa.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Mã tùy chọn thuộc tính :code đã được sử dụng.',
                     'code_not_found_to_delete' => 'Không tìm thấy mã tùy chọn thuộc tính để xóa.',
                     'ambiguous-code-to-delete' => 'Mã tùy chọn :code tồn tại ở nhiều thuộc tính; hãy thêm attribute_code.',
+                    'used-by-products'         => 'Tùy chọn thuộc tính :code đang được sản phẩm sử dụng nên không thể xóa.',
                     'locale-not-exist'         => 'Vị trí ":code" không tồn tại.',
                     'invalid-attribute'        => 'Thuộc tính ":code" không tồn tại.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Các dòng từ dòng :row trở đi không có giá trị ở bất kỳ cột nào trong :columns nên đã bị bỏ qua.',
         'module-disabled'          => 'Loại tác vụ :type thuộc về một mô-đun nền tảng đang bị tắt nên không thể chạy.',
         'search-index-out-of-sync' => 'Không thể cập nhật chỉ mục tìm kiếm cho :count sản phẩm đã xóa. Hãy chạy lập chỉ mục lại sản phẩm để xóa chúng khỏi kết quả tìm kiếm.',
+        'buffer-requeued'          => 'Không tìm thấy bộ đệm xuất khi tiếp tục, vì vậy :count lô đã xử lý đang được xuất lại.',
     ],
 ];

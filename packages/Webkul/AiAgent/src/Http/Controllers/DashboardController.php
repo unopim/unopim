@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Webkul\AiAgent\Services\TokenUsageRecorder;
+use Webkul\Core\Traits\HtmlPurifier;
 use Webkul\Product\Repositories\ProductRepository;
 
 /**
@@ -13,6 +14,8 @@ use Webkul\Product\Repositories\ProductRepository;
  */
 class DashboardController extends Controller
 {
+    use HtmlPurifier;
+
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
@@ -98,42 +101,134 @@ class DashboardController extends Controller
 
     /**
      * Rollback a changeset.
+     *
+     * The changeset and product rows are locked so an edit saved meanwhile is neither lost nor left with an applied changeset.
      */
     public function rollback(int $id): JsonResponse
     {
         abort_unless(bouncer()->hasPermission('catalog.products.edit'), 403, trans('ai-agent::app.common.unauthorized'));
 
-        $changeset = DB::table('ai_agent_changesets')
-            ->where('id', $id)
-            ->where('status', 'applied')
-            ->first();
+        return DB::transaction(function () use ($id): JsonResponse {
+            $changeset = DB::table('ai_agent_changesets')
+                ->where('id', $id)
+                ->where('status', 'applied')
+                ->lockForUpdate()
+                ->first();
 
-        if (! $changeset) {
-            return new JsonResponse(['error' => 'Changeset not found or already rolled back'], 404);
-        }
+            if (! $changeset) {
+                return new JsonResponse([
+                    'message' => trans('ai-agent::app.common.rollback-not-found'),
+                ], JsonResponse::HTTP_NOT_FOUND);
+            }
 
-        $changes = json_decode((string) $changeset->changes, true) ?? [];
+            $changes = json_decode((string) $changeset->changes, true) ?? [];
 
-        // Attempt to rollback product changes
-        $rolledBack = 0;
-        if (! empty($changes['product_id']) && ! empty($changes['previous_values'])) {
-            $repo = resolve(ProductRepository::class);
-            $repo->updateWithValues(['values' => $changes['previous_values']], $changes['product_id']);
-            $rolledBack++;
-        }
+            $outcome = empty($changes['product_id'])
+                ? null
+                : $this->restorePreviousValues((int) $changes['product_id'], $changes['previous_values'] ?? null, (array) ($changes['generated'] ?? []));
 
-        DB::table('ai_agent_changesets')
-            ->where('id', $id)
-            ->update([
-                'status'         => 'rolled_back',
-                'rolled_back_at' => now(),
-                'updated_at'     => now(),
+            if ($outcome === null) {
+                return new JsonResponse([
+                    'message' => trans('ai-agent::app.common.rollback-nothing-restored'),
+                ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            DB::table('ai_agent_changesets')
+                ->where('id', $id)
+                ->update([
+                    'status'         => 'rolled_back',
+                    'rolled_back_at' => now(),
+                    'updated_at'     => now(),
+                ]);
+
+            return new JsonResponse([
+                'rolled_back' => true,
+                'affected'    => 1,
+                'restored'    => $outcome['restored'],
+                'skipped'     => $outcome['skipped'],
             ]);
+        });
+    }
 
-        return new JsonResponse([
-            'rolled_back' => true,
-            'affected'    => $rolledBack,
-        ]);
+    /**
+     * Compare the stored value with the AI-generated one, ignoring the editor's automatic paragraph wrapping.
+     */
+    protected function sameGeneratedValue(mixed $current, mixed $generated): bool
+    {
+        if ($current === $generated) {
+            return true;
+        }
+
+        if (! is_string($current) || ! is_string($generated)) {
+            return false;
+        }
+
+        return $this->purifyText($current) === $this->purifyText($generated);
+    }
+
+    /**
+     * Put back only the keys a changeset generated and nobody has edited since, so later edits survive the rollback.
+     *
+     * @param  array<string, mixed>  $generated
+     * @return array{restored: list<string>, skipped: list<string>}|null
+     */
+    protected function restorePreviousValues(int $productId, mixed $previous, array $generated): ?array
+    {
+        if (! is_array($previous) || ! is_array($previous['values'] ?? null) || ! isset($previous['channel'], $previous['locale'])) {
+            return null;
+        }
+
+        $stored = DB::table('products')
+            ->where('id', $productId)
+            ->lockForUpdate()
+            ->value('values');
+
+        if ($stored === null) {
+            return null;
+        }
+
+        $values = json_decode((string) $stored, true) ?? [];
+        $channel = (string) $previous['channel'];
+        $locale = (string) $previous['locale'];
+
+        $restored = [];
+        $skipped = [];
+
+        foreach ($previous['values'] as $key => $value) {
+            if (! $this->sameGeneratedValue($values['channel_locale_specific'][$channel][$locale][$key] ?? null, $generated[$key] ?? null)) {
+                $skipped[] = (string) $key;
+
+                continue;
+            }
+
+            $restored[] = (string) $key;
+
+            if ($value === null) {
+                unset($values['channel_locale_specific'][$channel][$locale][$key]);
+            } else {
+                $values['channel_locale_specific'][$channel][$locale][$key] = $value;
+            }
+        }
+
+        if ($restored === []) {
+            return null;
+        }
+
+        if (($values['channel_locale_specific'][$channel][$locale] ?? null) === []) {
+            unset($values['channel_locale_specific'][$channel][$locale]);
+        }
+
+        if (($values['channel_locale_specific'][$channel] ?? null) === []) {
+            unset($values['channel_locale_specific'][$channel]);
+        }
+
+        if (($values['channel_locale_specific'] ?? null) === []) {
+            unset($values['channel_locale_specific']);
+        }
+
+        resolve(ProductRepository::class)->updateWithValues(['values' => $values], $productId);
+
+        return ['restored' => $restored, 'skipped' => $skipped];
     }
 
     /**
