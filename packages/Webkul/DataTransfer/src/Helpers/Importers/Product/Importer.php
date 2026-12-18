@@ -1284,6 +1284,10 @@ class Importer extends AbstractImporter
             return true;
         }
 
+        if ($this->skipRowWithInvalidBooleans($rowData, $rowNumber, ['status'])) {
+            return false;
+        }
+
         if (! $this->validChannelsAndLocale($rowData, $rowNumber)) {
             return false;
         }
@@ -2224,17 +2228,17 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Format Product Status
+     * Normalize an explicit status or keep the existing status for a blank cell.
      */
     protected function getProductStatus(array $rowData, bool $isExisting, $product = null): int
     {
-        $status = $rowData['status'] ?? ($isExisting ? $product?->status : 0);
+        $status = $rowData['status'] ?? '';
 
-        return match (true) {
-            is_string($status) && strtolower($status) === 'true' => 1,
-            is_bool($status)                                     => (int) $status,
-            default                                              => 0,
-        };
+        if ($status === '') {
+            $status = $isExisting ? $product?->status : 0;
+        }
+
+        return (int) filter_var($status, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 
     /**
