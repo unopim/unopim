@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
         'module-disabled'          => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, pelo que não pode ser executado.',
         'search-index-out-of-sync' => 'Não foi possível atualizar o índice de pesquisa para :count produtos eliminados. Execute a reindexação de produtos para os remover da pesquisa.',
+        'buffer-requeued'          => 'O buffer de exportação não foi encontrado ao retomar, pelo que :count lotes já processados estão a ser exportados novamente.',
     ],
 ];

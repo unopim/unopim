@@ -12,6 +12,8 @@ use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Helpers\Concerns\TracksJobHeartbeat;
 use Webkul\DataTransfer\Helpers\Exporters\AbstractExporter;
 use Webkul\DataTransfer\Jobs\Export\File\FlatItemBuffer as FileExportFileBuffer;
+use Webkul\DataTransfer\Jobs\Export\File\JSONFileBuffer;
+use Webkul\DataTransfer\Jobs\Export\ResumeExport;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\DataTransfer\Repositories\JobTrackRepository;
 use Webkul\DataTransfer\Services\JobLogger;
@@ -229,6 +231,8 @@ class Export
 
         $typeExporter = $this->getTypeExporter()->setSource($this->source);
 
+        $typeExporter->resetExportBuffer();
+
         $typeExporter->initializeBatches();
     }
 
@@ -304,7 +308,8 @@ class Export
     }
 
     /**
-     * Resume a paused export by restoring state and re-dispatching pending batches.
+     * Resume a paused export by restoring state and queueing the re-dispatch of its pending batches.
+     * The re-dispatch runs on a worker, where the buffer written by earlier batches lives.
      */
     public function resume(): void
     {
@@ -320,7 +325,7 @@ class Export
 
         $this->jobLogger->info('Export resumed — re-dispatching pending batches.');
 
-        $this->start();
+        dispatch(new ResumeExport($export));
 
         Event::dispatch('data_transfer.exports.resumed', $export);
     }
@@ -350,6 +355,8 @@ class Export
 
         $this->setExport($export);
 
+        JSONFileBuffer::discard($export);
+
         Event::dispatch('data_transfer.exports.cancelled', $export);
     }
 
@@ -361,6 +368,21 @@ class Export
         $this->export->refresh();
 
         return in_array($this->export->state, [self::STATE_PAUSED, self::STATE_CANCELLED, self::STATE_FAILED]);
+    }
+
+    /**
+     * Whether a job tagged with the run token was dispatched by a run that a later resume replaced.
+     * Jobs queued before run tokens existed carry none and are never treated as superseded.
+     */
+    public function isSuperseded(?string $runToken): bool
+    {
+        if ($runToken === null) {
+            return false;
+        }
+
+        $this->export->refresh();
+
+        return (((array) $this->export->meta)[AbstractExporter::RUN_META_KEY] ?? null) !== $runToken;
     }
 
     public function flush($exportBuffer): static

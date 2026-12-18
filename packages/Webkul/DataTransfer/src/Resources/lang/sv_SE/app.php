@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
         'module-disabled'          => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
         'search-index-out-of-sync' => 'Sökindexet kunde inte uppdateras för :count borttagna produkter. Kör omindexeringen av produkter för att ta bort dem från sökningen.',
+        'buffer-requeued'          => 'Exportbufferten hittades inte vid återupptagning, så :count redan bearbetade batcher exporteras igen.',
     ],
 ];

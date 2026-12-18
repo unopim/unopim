@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => '从第 :row 行开始的行在 :columns 列中均没有值，已被忽略。',
         'module-disabled'          => ':type 作业类型属于已关闭的平台模块，因此无法运行。',
         'search-index-out-of-sync' => '无法为 :count 个已删除的产品更新搜索索引。请运行产品重建索引，将其从搜索中移除。',
+        'buffer-requeued'          => '恢复时未找到导出缓冲区，因此正在重新导出 :count 个已处理的批次。',
     ],
 ];

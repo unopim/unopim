@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
         'module-disabled'          => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
         'search-index-out-of-sync' => 'Silinen :count ürün için arama dizini güncellenemedi. Bunları aramadan kaldırmak için ürün yeniden dizinlemesini çalıştırın.',
+        'buffer-requeued'          => 'Devam ettirilirken dışa aktarma arabelleği bulunamadı, bu nedenle zaten işlenmiş :count toplu iş yeniden dışa aktarılıyor.',
     ],
 ];

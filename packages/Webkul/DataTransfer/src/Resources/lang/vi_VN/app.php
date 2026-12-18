@@ -324,5 +324,6 @@ return [
         'trailing-rows-ignored'    => 'Các dòng từ dòng :row trở đi không có giá trị ở bất kỳ cột nào trong :columns nên đã bị bỏ qua.',
         'module-disabled'          => 'Loại tác vụ :type thuộc về một mô-đun nền tảng đang bị tắt nên không thể chạy.',
         'search-index-out-of-sync' => 'Không thể cập nhật chỉ mục tìm kiếm cho :count sản phẩm đã xóa. Hãy chạy lập chỉ mục lại sản phẩm để xóa chúng khỏi kết quả tìm kiếm.',
+        'buffer-requeued'          => 'Không tìm thấy bộ đệm xuất khi tiếp tục, vì vậy :count lô đã xử lý đang được xuất lại.',
     ],
 ];
