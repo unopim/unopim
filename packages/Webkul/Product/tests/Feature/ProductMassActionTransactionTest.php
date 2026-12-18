@@ -70,6 +70,47 @@ it('removes product media once a mass delete commits', function () {
     Storage::assertMissing('product/'.$product->id.'/image.jpg');
 });
 
+it('loads product ids for a mass delete batch with one query', function () {
+    $products = Product::factory()->simple()->count(3)->create();
+    $productIds = $products->modelKeys();
+    $deletedIds = [];
+
+    $missingId = ((int) Product::max('id')) + 1;
+
+    Event::listen('catalog.product.delete.before', function ($productId) use (&$deletedIds): void {
+        $deletedIds[] = $productId;
+    });
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    try {
+        app(ProductRepository::class)->massDelete([
+            ...$productIds,
+            $productIds[1],
+            $missingId,
+        ]);
+
+        $queries = DB::getQueryLog();
+    } finally {
+        DB::disableQueryLog();
+    }
+
+    $batchedLookupQueries = collect($queries)
+        ->filter(function ($query): bool {
+            $sql = strtolower($query['query']);
+
+            return str_starts_with(ltrim($sql), 'select')
+                && str_contains($sql, 'products')
+                && preg_match('/\bwhere\b.*\bid\b.*\bin\s*\(/', $sql) === 1;
+        })
+        ->count();
+
+    expect($batchedLookupQueries)->toBe(1)
+        ->and($deletedIds)->toBe($productIds)
+        ->and(Product::whereIn('id', $productIds)->exists())->toBeFalse();
+});
+
 it('fires the after events of a mass action only once its chunk has committed', function () {
     $products = Product::factory()->simple()->count(2)->create(['status' => 0]);
 
