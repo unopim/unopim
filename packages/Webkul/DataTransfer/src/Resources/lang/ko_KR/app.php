@@ -327,5 +327,11 @@ return [
         'module-disabled'          => '작업 유형 :type은(는) 꺼져 있는 플랫폼 모듈에 속해 있어 실행할 수 없습니다.',
         'search-index-out-of-sync' => '삭제된 제품 :count개의 검색 인덱스를 업데이트하지 못했습니다. 검색에서 제거하려면 제품 재색인을 실행하세요.',
         'buffer-requeued'          => '재개 시 내보내기 버퍼를 찾을 수 없어 이미 처리된 :count개의 배치를 다시 내보냅니다.',
+        'migrate'                  => [
+            'nothing-pending' => '공개 디스크에 남아 있는 추적 파일이 없습니다.',
+            'pending-heading' => '아직 공개 디스크에 있는 파일 (이동하려면 --move와 함께 다시 실행하세요):',
+            'moved'           => ':count개의 파일을 비공개 디스크로 이동했습니다.',
+            'failed-heading'  => ':count개의 파일을 이동하지 못해 공개 디스크에 남아 있습니다:',
+        ],
     ],
 ];

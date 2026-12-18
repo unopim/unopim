@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
         'search-index-out-of-sync' => 'Hakuindeksiä ei voitu päivittää :count poistetulle tuotteelle. Suorita tuotteiden uudelleenindeksointi, jotta ne poistuvat hausta.',
         'buffer-requeued'          => 'Vientipuskuria ei löytynyt jatkettaessa, joten :count jo käsiteltyä erää viedään uudelleen.',
+        'migrate'                  => [
+            'nothing-pending' => 'Julkisella levyllä ei ole enää seurattuja tiedostoja.',
+            'pending-heading' => 'Tiedostot, jotka ovat yhä julkisella levyllä (aja uudelleen --move-valinnalla siirtääksesi ne):',
+            'moved'           => ':count tiedosto(a) siirrettiin yksityiselle levylle.',
+            'failed-heading'  => ':count tiedosto(a) ei voitu siirtää ja ne jäivät julkiselle levylle:',
+        ],
     ],
 ];

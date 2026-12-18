@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, por isso não pode ser executado.',
         'search-index-out-of-sync' => 'Não foi possível atualizar o índice de busca para :count produtos excluídos. Execute a reindexação de produtos para removê-los da busca.',
         'buffer-requeued'          => 'O buffer de exportação não foi encontrado ao retomar, então :count lotes já processados estão sendo exportados novamente.',
+        'migrate'                  => [
+            'nothing-pending' => 'Não há mais arquivos rastreados no disco público.',
+            'pending-heading' => 'Arquivos ainda no disco público (execute novamente com --move para migrá-los):',
+            'moved'           => ':count arquivo(s) movido(s) para o disco privado.',
+            'failed-heading'  => 'Não foi possível mover :count arquivo(s), que permaneceram no disco público:',
+        ],
     ],
 ];

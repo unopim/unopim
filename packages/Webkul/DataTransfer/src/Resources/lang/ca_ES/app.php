@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
         'search-index-out-of-sync' => 'No s’ha pogut actualitzar l’índex de cerca per a :count productes eliminats. Executeu la reindexació de productes per treure’ls de la cerca.',
         'buffer-requeued'          => 'No s\'ha trobat la memòria intermèdia de l\'exportació en reprendre-la, per això es tornen a exportar :count lots ja processats.',
+        'migrate'                  => [
+            'nothing-pending' => 'No queden fitxers rastrejats al disc públic.',
+            'pending-heading' => 'Fitxers que encara són al disc públic (torneu a executar amb --move per migrar-los):',
+            'moved'           => 'S\'han mogut :count fitxer(s) al disc privat.',
+            'failed-heading'  => 'No s\'han pogut moure :count fitxer(s) i han quedat al disc públic:',
+        ],
     ],
 ];

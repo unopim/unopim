@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'Het taaktype :type hoort bij een platformmodule die is uitgeschakeld en kan daarom niet worden uitgevoerd.',
         'search-index-out-of-sync' => 'De zoekindex kon niet worden bijgewerkt voor :count verwijderde producten. Voer de productherindexering uit om ze uit de zoekresultaten te verwijderen.',
         'buffer-requeued'          => 'De exportbuffer is bij het hervatten niet gevonden, dus :count al verwerkte batches worden opnieuw geëxporteerd.',
+        'migrate'                  => [
+            'nothing-pending' => 'Er staan geen gevolgde bestanden meer op de openbare schijf.',
+            'pending-heading' => 'Bestanden die nog op de openbare schijf staan (voer opnieuw uit met --move om ze te migreren):',
+            'moved'           => ':count bestand(en) verplaatst naar de privéschijf.',
+            'failed-heading'  => ':count bestand(en) konden niet worden verplaatst en bleven op de openbare schijf:',
+        ],
     ],
 ];

@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
         'search-index-out-of-sync' => 'L’index de recherche n’a pas pu être mis à jour pour :count produits supprimés. Lancez la réindexation des produits pour les retirer de la recherche.',
         'buffer-requeued'          => 'Le tampon d\'exportation est introuvable à la reprise : :count lots déjà traités sont donc exportés à nouveau.',
+        'migrate'                  => [
+            'nothing-pending' => 'Aucun fichier suivi ne reste sur le disque public.',
+            'pending-heading' => 'Fichiers encore présents sur le disque public (relancez avec --move pour les migrer) :',
+            'moved'           => ':count fichier(s) déplacé(s) vers le disque privé.',
+            'failed-heading'  => ':count fichier(s) n\'ont pas pu être déplacés et sont restés sur le disque public :',
+        ],
     ],
 ];
