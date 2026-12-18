@@ -341,4 +341,6 @@ jobs:
         if: steps.baseline.outputs.usable == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          # tests/Pest.php resets memory_limit to 1024M without it
+          PEST_MEMORY_LIMIT: 2G
         run: php -d memory_limit=2G vendor/bin/pest --tia --filtered --colors=always
