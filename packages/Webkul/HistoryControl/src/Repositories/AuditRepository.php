@@ -32,11 +32,14 @@ class AuditRepository extends Repository
                 'audits.version_id',
                 'audits.old_values',
                 'audits.new_values',
-                'audits.auditable_type'
+                'audits.auditable_type',
+                'audits.auditable_id',
+                'audits.history_id'
             )
             ->where('audits.tags', '=', $entityName)
             ->where('audits.version_id', $versionId)
-            ->where('audits.history_id', $id);
+            ->where('audits.history_id', $id)
+            ->orderBy('audits.id');
 
         return $versionData->get();
     }
