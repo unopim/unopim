@@ -558,7 +558,7 @@
                  *
                  * @returns {void}
                  */
-                get(extraParams = {}, { refreshInPlace = false } = {}) {
+                get(extraParams = {}, { refreshInPlace = false, closeDrawer = ! refreshInPlace } = {}) {
                     let params = {
                         pagination: {
                             page: this.applied.pagination.page,
@@ -571,8 +571,8 @@
                     this.isRefreshingInPlace = refreshInPlace;
                     this.isLoading = true;
 
-                    if (! refreshInPlace) {
-                        this.$refs['filterDrawer'].close();
+                    if (closeDrawer) {
+                        this.$refs['filterDrawer']?.close();
                     }
 
                     const request = ++this.latestRequest;
@@ -909,14 +909,14 @@
                      */
                     this.applied.pagination.page = 1;
                     if ('search' == $event.srcElement?.name ) {
-                        this.get();
+                        this.get({}, { refreshInPlace: true, closeDrawer: true });
                     }
                 },
 
                 runFilters() {
                     this.applied.pagination.page = 1;
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: true });
 
                     this.autosaveAppliedView();
                 },
@@ -1213,7 +1213,7 @@
                 removeAppliedColumnAllValues(columnIndex) {
                     this.applied.filters.columns = this.applied.filters.columns.filter(column => column.index !== columnIndex);
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: false });
 
                     this.autosaveAppliedView();
                 },
@@ -1823,7 +1823,7 @@
 
                     this.closeSavedFilters();
 
-                    this.get({}, { refreshInPlace: true });
+                    this.get({}, { refreshInPlace: true, closeDrawer: false });
                 },
 
                 resetGridLayout() {
@@ -1971,7 +1971,7 @@
 
                     this.closeSavedFilters();
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: true });
                 },
 
                 currentViewPayload() {
