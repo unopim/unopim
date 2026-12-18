@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Özellik seçeneği başarıyla silindi',
+            'in-use'               => 'Bu öznitelik seçeneği bir ürüne atanmış. Silmeden önce tüm ürünlerden kaldırın.',
             'swatch-not-found'     => 'Bu seçenek için renk örneği görseli bulunamadı.',
             'create-success'       => 'Öznitelik seçeneği başarıyla oluşturuldu',
             'update-success'       => 'Öznitelik seçeneği başarıyla güncellendi',

@@ -2,10 +2,12 @@
 
 namespace Webkul\DataTransfer\Helpers\Importers\AttributeOption;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\ConfinedSwatchPath;
@@ -295,10 +297,18 @@ class Importer extends AbstractImporter
             $this->jobLogger?->warning(trans($this->messages[self::ERROR_USED_BY_PRODUCTS], ['code' => $code]));
         }
 
-        $idsToDelete = array_keys(array_diff_key($idsToDelete, array_flip($usedIds)));
-        $this->deletedItemsCount = count($idsToDelete);
+        $idsToDelete = array_diff_key($idsToDelete, array_flip($usedIds));
+        $this->deletedItemsCount = 0;
 
-        $this->attributeOptionRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+        foreach ($idsToDelete as $id => $code) {
+            try {
+                $this->deletedItemsCount += (int) $this->attributeOptionRepository->delete($id);
+            } catch (ModelNotFoundException) {
+                continue;
+            } catch (ConflictHttpException $e) {
+                $this->jobLogger?->warning($e->getMessage(), ['option' => $code]);
+            }
+        }
 
         return true;
     }

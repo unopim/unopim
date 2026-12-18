@@ -2,9 +2,11 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Webkul\Admin\DataGrids\Catalog\AttributeOptionDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\AttributeOptionForm;
@@ -172,15 +174,19 @@ class AttributeOptionController extends Controller
         }
 
         try {
-            Event::dispatch('catalog.attribute.option.delete.before', $id);
-
-            $this->attributeOptionRepository->delete($id);
-
-            Event::dispatch('catalog.attribute.option.delete.after', $id);
+            $this->attributeOptionRepository->deleteWithEvents(
+                $id,
+                fn () => Event::dispatch('catalog.attribute.option.delete.before', $id),
+                fn () => Event::dispatch('catalog.attribute.option.delete.after', $id),
+            );
 
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.edit.option.delete-success'),
             ]);
+        } catch (ModelNotFoundException) {
+            abort(404);
+        } catch (ConflictHttpException $e) {
+            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_CONFLICT);
         } catch (\Exception $e) {
             report($e);
 

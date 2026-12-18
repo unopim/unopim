@@ -1,9 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
 use Webkul\Attribute\Models\AttributeOptionTranslation;
+use Webkul\Product\Models\Product;
 
 beforeEach(function () {
     $this->loginAsAdmin();
@@ -211,4 +214,126 @@ it('should return the attribute option for edit modal', function () {
         $option->translations->where('locale', $locale)->first()?->label,
         $response['locales'][$locale]
     );
+});
+
+it('keeps assigned attribute options and product values without dispatching delete events', function (string $type, string $scope) {
+    $attribute = Attribute::factory()->create([
+        'type'              => $type,
+        'value_per_channel' => in_array($scope, ['channel_specific', 'channel_locale_specific'], true),
+        'value_per_locale'  => in_array($scope, ['locale_specific', 'channel_locale_specific'], true),
+    ]);
+    [$option, $other] = $attribute->options()->orderBy('id')->get()->all();
+
+    $value = match ($type) {
+        'select'      => $scope === 'common' ? $option->id : $option->code,
+        'multiselect' => $other->id.','.$option->id,
+        'checkbox'    => [$other->code, $option->code],
+    };
+
+    $path = match ($scope) {
+        'common'                  => "common.{$attribute->code}",
+        'locale_specific'         => "locale_specific.en_US.{$attribute->code}",
+        'channel_specific'        => "channel_specific.default.{$attribute->code}",
+        'channel_locale_specific' => "channel_locale_specific.default.en_US.{$attribute->code}",
+    };
+    $values = [];
+    data_set($values, $path, $value);
+
+    $parent = $scope === 'locale_specific' ? Product::factory()->configurable()->create() : null;
+    $product = Product::factory()->create(['parent_id' => $parent?->id, 'values' => $values]);
+    Event::fake(['catalog.attribute.option.delete.before', 'catalog.attribute.option.delete.after']);
+
+    $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $option->id]))
+        ->assertConflict()
+        ->assertJsonPath('message', trans('admin::app.catalog.attribute-options.in-use'));
+
+    expect($option->fresh())->not->toBeNull()
+        ->and(data_get($product->fresh()->values, $path))->toBe($value);
+
+    Event::assertNotDispatched('catalog.attribute.option.delete.before');
+    Event::assertNotDispatched('catalog.attribute.option.delete.after');
+})->with([
+    'direct select ID'             => ['select', 'common'],
+    'scoped select code'           => ['select', 'channel_specific'],
+    'locale-scoped variant select' => ['select', 'locale_specific'],
+    'scoped multiselect ID list'   => ['multiselect', 'channel_locale_specific'],
+    'direct checkbox option list'  => ['checkbox', 'common'],
+]);
+
+it('deletes an unused option whose ID is a substring of an assigned option ID', function () {
+    $attribute = Attribute::factory()->create(['type' => 'multiselect']);
+    $unused = $attribute->options()->first();
+    $assigned = new AttributeOption([
+        'attribute_id' => $attribute->id,
+        'code'         => 'assigned',
+        'sort_order'   => 10,
+    ]);
+    $assigned->id = (int) ('1'.$unused->id);
+    $assigned->save();
+
+    $product = Product::factory()->create(['values' => ['common' => [$attribute->code => (string) $assigned->id]]]);
+    Event::fake(['catalog.attribute.option.delete.before', 'catalog.attribute.option.delete.after']);
+
+    $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $unused->id]))
+        ->assertOk()
+        ->assertJsonPath('message', trans('admin::app.catalog.attributes.edit.option.delete-success'));
+
+    expect($unused->fresh())->toBeNull()
+        ->and($assigned->fresh())->not->toBeNull()
+        ->and($product->fresh()->values['common'][$attribute->code])->toBe((string) $assigned->id);
+
+    Event::assertDispatched('catalog.attribute.option.delete.before');
+    Event::assertDispatched('catalog.attribute.option.delete.after');
+});
+
+it('returns not found for an option belonging to a different attribute', function () {
+    $attribute = Attribute::factory()->create(['type' => 'select']);
+    $option = Attribute::factory()->create(['type' => 'select'])->options()->first();
+    Event::fake(['catalog.attribute.option.delete.before', 'catalog.attribute.option.delete.after']);
+
+    $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $option->id]))
+        ->assertNotFound();
+
+    expect($option->fresh())->not->toBeNull();
+    Event::assertNotDispatched('catalog.attribute.option.delete.before');
+    Event::assertNotDispatched('catalog.attribute.option.delete.after');
+});
+
+it('rejects a stale product write that would restore a deleted option assignment', function () {
+    $attribute = Attribute::factory()->create(['type' => 'select']);
+    $option = $attribute->options()->first();
+    $product = Product::factory()->create(['values' => ['common' => [$attribute->code => $option->code]]]);
+    $staleProduct = $product->fresh();
+
+    $product->values = ['common' => ['sku' => $product->sku]];
+    $product->save();
+
+    $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $option->id]))
+        ->assertOk();
+
+    $staleProduct->values = ['common' => [
+        'sku'            => $product->sku,
+        $attribute->code => $option->code,
+    ]];
+
+    expect(fn () => $staleProduct->save())->toThrow(ValidationException::class)
+        ->and($product->fresh()->values['common'])->not->toHaveKey($attribute->code);
+});
+
+it('preserves a stored legacy value and rejects a newly assigned unknown option', function () {
+    $attribute = Attribute::factory()->create(['type' => 'multiselect']);
+    $option = $attribute->options()->first();
+    $product = Product::factory()->create();
+    DB::table('products')->where('id', $product->id)->update([
+        'values' => json_encode(['common' => [$attribute->code => 'legacy_missing']], JSON_THROW_ON_ERROR),
+    ]);
+
+    $product->refresh();
+    $product->values = ['common' => [$attribute->code => 'legacy_missing,'.$option->code]];
+    $product->save();
+
+    $product->values = ['common' => [$attribute->code => 'legacy_missing,new_missing']];
+
+    expect(fn () => $product->save())->toThrow(ValidationException::class)
+        ->and($product->fresh()->values['common'][$attribute->code])->toBe('legacy_missing,'.$option->code);
 });

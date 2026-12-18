@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributoption erfolgreich gelöscht',
+            'in-use'               => 'Diese Attributoption ist einem Produkt zugewiesen. Entfernen Sie sie vor dem Löschen aus allen Produkten.',
             'swatch-not-found'     => 'Für diese Option wurde kein Farbfeldbild gefunden.',
             'create-success'       => 'Attributoption erfolgreich erstellt',
             'update-success'       => 'Attributoption erfolgreich aktualisiert',

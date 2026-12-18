@@ -97,9 +97,15 @@ class AttributeRepository extends Repository
             $data['is_filterable'] = 1;
         }
 
-        $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+        if (! $hasOptions) {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
 
-        if ($hasOptions) {
+            return $attribute;
+        }
+
+        $attribute->getConnection()->transaction(function () use ($attribute, $validatedData, $data): void {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+
             foreach ($data['options'] as $optionId => $optionInputs) {
                 if ($optionInputs['isNew'] == 'true') {
                     if (empty($optionInputs['code'])) {
@@ -116,7 +122,7 @@ class AttributeRepository extends Repository
                     ]), $optionId);
                 }
             }
-        }
+        });
 
         return $attribute;
     }
