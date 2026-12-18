@@ -409,6 +409,10 @@ class ProductController extends Controller
 
         $childrenQuery = $parent->variants()->where('type', $expectedRole);
 
+        if ($nodeId = $request->integer('node_id')) {
+            $childrenQuery->whereKey($nodeId);
+        }
+
         if ($search !== '') {
             $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', $axes))
                 ->whereTranslationLike('label', '%'.$search.'%')
@@ -484,10 +488,15 @@ class ProductController extends Controller
 
         $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $displayImage, $imageAttributes, $channelCode, $localeCode): array {
             $axisValues = [];
+            $axisFix = [];
+            $axisLabels = [];
 
             foreach ($axes as $axisCode) {
                 if ($optionCode = $child->values['common'][$axisCode] ?? null) {
-                    $axisValues[$axisCode] = $labelsByCode->get($optionCode)?->label ?: "[{$optionCode}]";
+                    $optionLabel = $labelsByCode->get($optionCode)?->label ?: "[{$optionCode}]";
+                    $axisValues[$axisCode] = $optionLabel;
+                    $axisFix[$axisCode] = $optionCode;
+                    $axisLabels[$optionCode] = $optionLabel;
                 }
             }
 
@@ -498,6 +507,8 @@ class ProductController extends Controller
             return [
                 'id'              => $child->id,
                 'axisValues'      => $axisValues,
+                'axisFix'         => $axisFix,
+                'axisLabels'      => $axisLabels,
                 'label'           => $label,
                 'sku'             => $child->sku,
                 'image'           => $image,
