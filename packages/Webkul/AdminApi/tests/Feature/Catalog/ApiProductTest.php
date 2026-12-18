@@ -89,9 +89,14 @@ it('should return the simple product using the code', function () {
 it('filters products by status using supported boolean representations', function (mixed $value, bool $expectedStatus) {
     $enabled = Product::factory()->simple()->create(['status' => 1]);
     $disabled = Product::factory()->simple()->create(['status' => 0]);
+    $matchingProductsCount = Product::query()
+        ->where('type', ProductType::Simple->value)
+        ->where('status', $expectedStatus)
+        ->count();
 
     $response = $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
         'filters' => json_encode(['status' => [['operator' => '=', 'value' => $value]]]),
+        'page'    => (int) ceil($matchingProductsCount / 100),
         'limit'   => 100,
     ]))->assertOk();
 
