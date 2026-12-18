@@ -377,6 +377,8 @@
                         v-if="field.action_url"
                         :href="field.action_url"
                         data-passport-field-link
+                        :data-passport-field-group="field.field_group"
+                        :data-passport-per-locale="field.per_locale ? 1 : 0"
                         class="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-300"
                         title="{{ trans('passport::app.templates.builder.edit') }}"
                     >
@@ -532,6 +534,48 @@
             }
         });
 
+        function focusField(field) {
+            setTimeout(function () {
+                field.querySelector('input:not([type="hidden"]), textarea, select')?.focus({ preventScroll: true });
+            }, 400);
+        }
+
+        function closePassportDrawer() {
+            window.app.config.globalProperties.$emitter?.emit('section-drawer:close', 'passport');
+        }
+
+        function revealUnloadedField(link, anchor) {
+            var groupId = link.dataset.passportFieldGroup;
+            var emitter = window.app.config.globalProperties.$emitter;
+
+            if (! emitter || ! groupId || document.querySelector('[data-attribute-group-id="' + groupId + '"]')) {
+                return false;
+            }
+
+            var observer = new MutationObserver(function () {
+                var loaded = document.getElementById(anchor);
+
+                if (loaded) {
+                    observer.disconnect();
+                    clearTimeout(fallback);
+                    focusField(loaded);
+                }
+            });
+
+            var fallback = setTimeout(function () {
+                observer.disconnect();
+                window.location.href = link.href;
+            }, 8000);
+
+            observer.observe(document.body, { childList: true, subtree: true });
+
+            closePassportDrawer();
+
+            emitter.emit('attribute-group:reveal-field', { anchor: anchor, groupId: Number(groupId) });
+
+            return true;
+        }
+
         document.addEventListener('click', function (event) {
             var link = event.target.closest ? event.target.closest('a[data-passport-field-link]') : null;
             var panel = document.getElementById('passport-panel');
@@ -541,35 +585,36 @@
             }
 
             var target = new URL(link.href, window.location.href);
+            var isEditedLocale = target.searchParams.get('locale') === panel.dataset.currentLocaleCode
+                || link.dataset.passportPerLocale === '0';
 
             if (
                 target.pathname !== window.location.pathname
-                || target.searchParams.get('locale') !== panel.dataset.currentLocaleCode
+                || ! isEditedLocale
                 || target.searchParams.get('channel') !== panel.dataset.channelCode
                 || ! target.hash
             ) {
                 return;
             }
 
-            var field = document.getElementById(target.hash.slice(1));
+            var anchor = target.hash.slice(1);
+            var field = document.getElementById(anchor);
 
             if (! field) {
+                if (revealUnloadedField(link, anchor)) {
+                    event.preventDefault();
+                }
+
                 return;
             }
 
             event.preventDefault();
 
-            window.app.config.globalProperties.$emitter?.emit('section-drawer:close', 'passport');
+            closePassportDrawer();
 
             window.revealInvalidField(field);
 
-            setTimeout(function () {
-                var input = field.querySelector('input:not([type="hidden"]), textarea, select');
-
-                if (input) {
-                    input.focus({ preventScroll: true });
-                }
-            }, 400);
+            focusField(field);
         });
 
         function applyLocaleState(locales) {

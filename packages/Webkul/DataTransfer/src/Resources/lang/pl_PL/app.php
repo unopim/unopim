@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Nie można usunąć głównej kategorii powiązanej z kanałem',
+                    'used-by-products'              => 'Ta kategoria lub jedna z jej podkategorii jest przypisana do produktów i nie można jej usunąć.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Kod opcji atrybutu :code jest już w użyciu.',
                     'code_not_found_to_delete' => 'Nie znaleziono kodu opcji atrybutu do usunięcia.',
                     'ambiguous-code-to-delete' => 'Kod opcji :code istnieje w więcej niż jednym atrybucie; dodaj attribute_code.',
+                    'used-by-products'         => 'Opcja atrybutu :code jest używana przez produkty i nie można jej usunąć.',
                     'locale-not-exist'         => 'Ustawienia regionalne ":code" nie istnieją.',
                     'invalid-attribute'        => 'Atrybut ":code" nie istnieje.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Wiersze od wiersza :row nie mają wartości w żadnej z kolumn :columns i zostały pominięte.',
         'module-disabled'          => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
         'search-index-out-of-sync' => 'Nie udało się zaktualizować indeksu wyszukiwania dla :count usuniętych produktów. Uruchom ponowne indeksowanie produktów, aby usunąć je z wyszukiwania.',
+        'buffer-requeued'          => 'Nie znaleziono bufora eksportu podczas wznawiania, dlatego :count już przetworzonych partii jest eksportowanych ponownie.',
     ],
 ];

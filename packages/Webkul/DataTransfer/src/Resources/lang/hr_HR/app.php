@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Ne možete izbrisati korijensku kategoriju koja je povezana s kanalom',
+                    'used-by-products'              => 'Ova kategorija ili neka od njezinih potkategorija dodijeljena je proizvodima i ne može se izbrisati.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Kod opcije značajki :code već se koristi.',
                     'code_not_found_to_delete' => 'Kod opcije značajki nije pronađen za brisanje.',
                     'ambiguous-code-to-delete' => 'Kod opcije :code postoji na više od jedne značajke; dodajte attribute_code.',
+                    'used-by-products'         => 'Opciju atributa :code koriste proizvodi i ne može se izbrisati.',
                     'locale-not-exist'         => 'Lokalizacija ":code" ne postoji.',
                     'invalid-attribute'        => 'Značajka ":code" ne postoji.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Retci od retka :row nadalje nemaju vrijednost ni u jednom od stupaca :columns pa su zanemareni.',
         'module-disabled'          => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
         'search-index-out-of-sync' => 'Indeks pretraživanja nije moguće ažurirati za :count izbrisanih proizvoda. Pokrenite ponovno indeksiranje proizvoda kako biste ih uklonili iz pretraživanja.',
+        'buffer-requeued'          => 'Međuspremnik izvoza nije pronađen pri nastavku pa se :count već obrađenih serija ponovno izvozi.',
     ],
 ];
