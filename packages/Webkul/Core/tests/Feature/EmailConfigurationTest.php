@@ -2,6 +2,7 @@
 
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Providers\CoreServiceProvider;
 use Webkul\Core\Repositories\CoreConfigRepository;
@@ -80,7 +81,7 @@ it('never applies the stored SMTP host to a mailer resolved under tests', functi
         ->and(config('mail.mailers.smtp.host'))->not->toBe('smtp.example.test');
 });
 
-it('keeps the stored password when the masked value is posted back', function (string $mask) {
+it('keeps the stored password when the masked value is posted back', function (string $mask): void {
     CoreConfig::updateOrCreate(
         ['code' => 'emails.configure.email_settings.mail_password'],
         ['value' => 'a-long-secret-password']
@@ -92,11 +93,11 @@ it('keeps the stored password when the masked value is posted back', function (s
         'emails' => ['configure' => ['email_settings' => ['mail_password' => $mask]]],
     ]);
 
-    expect(CoreConfig::where('code', 'emails.configure.email_settings.mail_password')->value('value'))
+    expect(Crypt::decryptString(CoreConfig::where('code', 'emails.configure.email_settings.mail_password')->value('value')))
         ->toBe('a-long-secret-password');
 })->with(['****', '********', '************']);
 
-it('stores a genuinely new password instead of treating it as unchanged', function () {
+it('stores a genuinely new password instead of treating it as unchanged', function (): void {
     CoreConfig::updateOrCreate(
         ['code' => 'emails.configure.email_settings.mail_password'],
         ['value' => 'a-long-secret-password']
@@ -108,7 +109,7 @@ it('stores a genuinely new password instead of treating it as unchanged', functi
         'emails' => ['configure' => ['email_settings' => ['mail_password' => 'a-brand-new-secret']]],
     ]);
 
-    expect(CoreConfig::where('code', 'emails.configure.email_settings.mail_password')->value('value'))
+    expect(Crypt::decryptString(CoreConfig::where('code', 'emails.configure.email_settings.mail_password')->value('value')))
         ->toBe('a-brand-new-secret');
 });
 
