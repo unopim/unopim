@@ -117,6 +117,13 @@ it('lists the baseline version on the history page of a default attribute group'
         ->assertOk()
         ->assertJsonPath('meta.total', 1)
         ->assertJsonPath('records.0.version_id', 1);
+
+    $history = $this->getJson(route('admin.history.version.view', ['attributeGroup', $groupId, 1]))
+        ->assertOk()
+        ->json('versionHistory');
+
+    expect($history)->toHaveKey('Name (en_US)')
+        ->and(array_filter(array_keys($history), fn (string $key): bool => str_ends_with($key, ': id') || str_ends_with($key, ': attribute_group_id') || str_ends_with($key, ': locale')))->toBe([]);
 });
 
 it('leaves administrators to the installer step that names them', function (): void {
@@ -219,8 +226,16 @@ it('identifies repeated family fields by locale and group code in the first hist
     $history = $this->getJson(route('admin.history.version.view', ['attributeFamily', $family->id, 1]))
         ->assertOk()->json('versionHistory');
 
-    expect($history['default (en_US): locale']['new'])->toBe('en_US')
-        ->and($history['default (fr_FR): locale']['new'])->toBe('fr_FR')
+    expect($history['Name (en_US)']['new'])->toBe(trans('installer::app.seeders.attribute.attribute-families.default', [], 'en_US'))
+        ->and($history['Name (fr_FR)']['new'])->toBe('Par défaut')
+        ->and($history)->not->toHaveKeys([
+            'default (en_US): id',
+            'default (en_US): attribute_family_id',
+            'default (en_US): locale',
+            'default (fr_FR): id',
+            'default (fr_FR): attribute_family_id',
+            'default (fr_FR): locale',
+        ])
         ->and($history['general: position']['name'])->toBe('general: position')
         ->and(array_column($history, 'key'))->toHaveCount(count($history))
         ->and(array_unique(array_column($history, 'key')))->toHaveCount(count($history));
