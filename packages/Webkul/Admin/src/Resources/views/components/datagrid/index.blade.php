@@ -2104,6 +2104,8 @@
 
                     if (control === 'boolean') {
                         parts.push(this.attributeValueLabel(column));
+                    } else if (control === 'category_tree') {
+                        parts.push(this.treeSelectionLabel(column));
                     } else if (control !== 'none') {
                         parts.push(Array.isArray(condition.value) ? condition.value.join(', ') : condition.value);
                     }
