@@ -2700,9 +2700,8 @@ return [
                 'my-account'    => 'Min konto',
                 'notifications' => 'Notifikationer',
                 'visit-shop'    => 'Besøg butik',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Skift til mørkt tema',
+                'theme-light'   => 'Skift til lyst tema',
             ],
             'sidebar' => [
                 'attribute-families' => 'Attributfamilier',

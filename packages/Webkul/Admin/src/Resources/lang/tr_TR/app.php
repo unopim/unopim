@@ -2703,9 +2703,8 @@ return [
                 'my-account'    => 'Hesabım',
                 'notifications' => 'Bildirimler',
                 'visit-shop'    => 'Mağazayı Ziyaret Et',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Koyu temaya geç',
+                'theme-light'   => 'Açık temaya geç',
             ],
             'sidebar' => [
                 'attribute-families' => 'Öznitelik Aileleri',

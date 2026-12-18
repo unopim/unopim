@@ -2700,9 +2700,8 @@ return [
                 'my-account'    => 'My Account',
                 'notifications' => 'Notifications',
                 'visit-shop'    => 'Visit Shop',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Switch to Dark Theme',
+                'theme-light'   => 'Switch to Light Theme',
             ],
             'sidebar' => [
                 'attribute-families' => 'Attribute Families',

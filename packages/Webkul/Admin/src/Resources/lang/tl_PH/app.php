@@ -2703,9 +2703,8 @@ return [
                 'my-account'    => 'Aking Account',
                 'notifications' => 'Mga Abiso',
                 'visit-shop'    => 'Bumisita sa Tindahan',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Lumipat sa madilim na tema',
+                'theme-light'   => 'Lumipat sa maliwanag na tema',
             ],
             'sidebar' => [
                 'attribute-families' => 'Pamilya ng Katangian',

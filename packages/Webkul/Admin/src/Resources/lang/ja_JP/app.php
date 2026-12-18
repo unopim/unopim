@@ -2700,9 +2700,8 @@ return [
                 'my-account'    => 'マイアカウント',
                 'notifications' => '通知',
                 'visit-shop'    => 'ショップを訪問',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'ダークテーマに切り替える',
+                'theme-light'   => 'ライトテーマに切り替える',
             ],
             'sidebar' => [
                 'attribute-families' => '属性ファミリー',

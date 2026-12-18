@@ -2703,9 +2703,8 @@ return [
                 'my-account'    => '我的账户',
                 'notifications' => '通知',
                 'visit-shop'    => '访问商店',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => '切换到深色主题',
+                'theme-light'   => '切换到浅色主题',
             ],
             'sidebar' => [
                 'attribute-families' => '属性家庭',

@@ -2703,9 +2703,8 @@ return [
                 'my-account'    => 'Мій обліковий запис',
                 'notifications' => 'Сповіщення',
                 'visit-shop'    => 'Відвідувати магазин',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Перемкнутися на темну тему',
+                'theme-light'   => 'Перемкнутися на світлу тему',
             ],
             'sidebar' => [
                 'attribute-families' => 'Сім\'ї атрибутів',
