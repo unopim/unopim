@@ -84,5 +84,11 @@ it('disables the web wizard for externally managed schemas', function (): void {
     $this->get(route('installer.index'))->assertRedirectToRoute('admin.dashboard.index');
 
     $this->withoutMiddleware();
-    $this->postJson(route('installer.prepare'))->assertForbidden();
+    $this->postJson(route('installer.prepare'), [
+        'admin' => [
+            'admin'    => 'Admin',
+            'email'    => 'admin@example.test',
+            'password' => 'secret-pass-123',
+        ],
+    ])->assertForbidden();
 });

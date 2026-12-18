@@ -331,6 +331,8 @@ class InstallerController extends Controller
 
         $this->reloadDatabaseConfigFromEnv();
 
+        abort_unless($this->databaseManager->canStartMigration(), 403);
+
         $selectedParameters = request()->selectedParameters;
         $allParameters = request()->allParameters;
 

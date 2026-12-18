@@ -2,7 +2,10 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
+use Webkul\Installer\Helpers\EnvironmentManager;
+use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Controllers\InstallerController;
 
 beforeEach(function () {
@@ -315,6 +318,44 @@ describe('Installer completion marker', function () {
  * reconnect every later write to the workspace's real .env database, so under
  * the test runner the reload must leave the configured connection untouched.
  */
+it('forbids run-seeder when the reloaded database cannot start a migration', function () {
+    if (file_exists($this->marker)) {
+        unlink($this->marker);
+    }
+
+    DB::table('core_config')->where('code', 'installer.installed')->delete();
+
+    $manager = new class extends DatabaseManager
+    {
+        public function isWebInstallerClosed(): bool
+        {
+            return false;
+        }
+
+        public function isInstalled(): bool
+        {
+            return false;
+        }
+
+        public function canStartMigration(): bool
+        {
+            return false;
+        }
+    };
+
+    app()->instance(DatabaseManager::class, $manager);
+
+    app()->bind(InstallerController::class, fn (): InstallerController => new InstallerController(
+        app(ServerRequirements::class),
+        app(EnvironmentManager::class),
+        $manager
+    ));
+
+    $this->withoutMiddleware()
+        ->postJson('/install/api/run-seeder')
+        ->assertForbidden();
+});
+
 it('never repoints the database connection at the physical .env under the test runner', function () {
     $connection = config('database.default');
     $sentinel = config("database.connections.{$connection}.database");
