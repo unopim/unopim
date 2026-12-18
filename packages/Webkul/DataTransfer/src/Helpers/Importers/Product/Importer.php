@@ -389,7 +389,7 @@ class Importer extends AbstractImporter
     /**
      * Models read for hierarchy lookups, keyed by sku.
      *
-     * @var array<string, Product>
+     * @var array<string, Product|null>
      */
     protected array $productModels = [];
 
@@ -1175,6 +1175,58 @@ class Importer extends AbstractImporter
     }
 
     /**
+     * Batch-load product models used for parent and variant-structure lookups.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    protected function preloadProductModelsForImport(array $rows): void
+    {
+        $skus = [];
+
+        foreach ($rows as $row) {
+            foreach ([$row['sku'] ?? null, $row['parent'] ?? null] as $sku) {
+                if (is_string($sku) && $sku !== '') {
+                    $skus[$sku] = true;
+                }
+            }
+        }
+
+        $skus = array_keys(array_filter($skus, fn (string $sku): bool => ! array_key_exists($sku, $this->productModels)));
+
+        foreach ($skus as $sku) {
+            $this->productModels[$sku] = null;
+        }
+
+        foreach (array_chunk($skus, 1000) as $chunk) {
+            $products = ProductModel::query()
+                ->with([
+                    'parent.parent.parent',
+                    'super_attributes',
+                    'variantStructure.axes.attribute',
+                ])
+                ->whereIn('sku', $chunk)
+                ->get();
+
+            foreach ($products as $product) {
+                $this->cacheProductModelWithParents($product);
+            }
+        }
+    }
+
+    /**
+     * Cache an eagerly-loaded product and its parent chain.
+     */
+    protected function cacheProductModelWithParents(ProductModel $product, int $parentDepth = 3): void
+    {
+        $this->productModels[$product->sku] = $product;
+        $this->existingProductsCache[$product->sku] ??= $product;
+
+        if ($parentDepth > 0 && $product->relationLoaded('parent') && $product->parent) {
+            $this->cacheProductModelWithParents($product->parent, $parentDepth - 1);
+        }
+    }
+
+    /**
      * Pre-load all category codes into a lookup set.
      */
     protected function preloadCategoryCodes(): void
@@ -1926,6 +1978,7 @@ class Importer extends AbstractImporter
 
         $this->levelWarnings = [];
         $this->productModels = [];
+        $this->existingProductsCache = [];
 
         try {
             if ($batch->jobTrack->action == Import::ACTION_DELETE) {
@@ -2118,7 +2171,17 @@ class Importer extends AbstractImporter
              * the N+1 lazy-load issue that ->with(['attribute_family:id,code'])
              * triggers (1000 individual lazy-loads instead of 1 batch query).
              */
-            $this->preloadExistingProductsForImport($batchSkus);
+            $lookupSkus = array_values(array_filter(
+                array_merge($batchSkus, Arr::pluck($batch->data, 'parent')),
+                fn (mixed $sku): bool => is_string($sku) && $sku !== ''
+            ));
+            $this->preloadExistingProductsForImport($lookupSkus);
+
+            /**
+             * Batch-load the Eloquent models used by hierarchy checks. The lightweight cache above
+             * stores raw rows, so falling back to findOneByField() here would issue one query per SKU.
+             */
+            $this->preloadProductModelsForImport($batch->data);
 
             /**
              * Pre-load category code cache to prevent N+1 queries in prepareOtherSections.
@@ -3171,7 +3234,6 @@ class Importer extends AbstractImporter
         if (! array_key_exists($sku, $this->productModels)) {
             $product = $this->getExistingProduct($sku);
 
-            /** A batch preloads plain rows, which carry no relations. */
             $this->productModels[$sku] = $product === null || $product instanceof Product
                 ? $product
                 : $this->productRepository->findOneByField('sku', $sku);
@@ -3634,6 +3696,10 @@ class Importer extends AbstractImporter
     {
         if (isset($this->existingProductsCache[$sku])) {
             return $this->existingProductsCache[$sku];
+        }
+
+        if (array_key_exists($sku, $this->productModels)) {
+            return $this->productModels[$sku];
         }
 
         $product = $this->productRepository->findOneByField('sku', $sku);

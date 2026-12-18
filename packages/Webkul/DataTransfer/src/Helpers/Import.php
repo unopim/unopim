@@ -799,7 +799,6 @@ class Import
             return;
         }
 
-        /** A CSV file has no cell types, so the text itself has to be escaped. */
         if ($this->reportFileType() === 'csv' && ! is_numeric($value)) {
             $value = EscapeFormulaOperators::escapeValue($value);
         }
