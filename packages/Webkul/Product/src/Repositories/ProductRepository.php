@@ -192,8 +192,8 @@ class ProductRepository extends Repository
             $query = $query->where('type', $type);
         }
 
-        $query = $query->where(function ($subQuery) use ($configAttributes, $sku) {
-            $subQuery->where(function ($attrQuery) use ($configAttributes) {
+        $query = $query->where(function ($subQuery) use ($configAttributes, $sku): void {
+            $subQuery->where(function ($attrQuery) use ($configAttributes): void {
                 foreach ($configAttributes as $variantAttribute => $value) {
                     $attrQuery->where('values->common->'.$variantAttribute, $value);
                 }
@@ -351,6 +351,26 @@ class ProductRepository extends Repository
         }
 
         return $product;
+    }
+
+    /**
+     * Find the stored row of a product by SKU, exactly or else in another letter case.
+     *
+     * PostgreSQL compares SKUs case-sensitively, unlike MySQL, so two SKUs there can differ only by case. An ambiguous SKU finds nothing.
+     */
+    public function findRowBySku(string $sku, bool $caseInsensitive = true): ?object
+    {
+        $query = $this->getModel()->newQuery()->toBase();
+
+        $exact = (clone $query)->where('sku', $sku)->first();
+
+        if ($exact !== null || ! $caseInsensitive) {
+            return $exact;
+        }
+
+        $matches = $query->whereLike('sku', addcslashes($sku, '%_\\'))->limit(2)->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
     }
 
     /**

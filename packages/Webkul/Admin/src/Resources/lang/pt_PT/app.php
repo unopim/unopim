@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de modelos',
-                    'title'    => 'Modelos dinâmicos',
-                    'info'     => 'Escreva @ para inserir outro atributo deste produto. As variáveis são substituídas pelos valores do produto na exportação.',
-                    'example'  => 'Exemplo',
-                    'filters'  => 'Filtros',
-                    'currency' => 'Preço numa única moeda',
-
-                    'preview'  => [
-                        'button'       => 'Pré-visualizar modelo',
-                        'title'        => 'Pré-visualização do modelo',
-                        'refresh'      => 'Atualizar',
-                        'empty'        => 'O modelo gera um valor vazio.',
-                        'failed'       => 'Não foi possível carregar a pré-visualização. Tente novamente.',
-                        'saved-values' => 'Utiliza os valores não guardados das secções carregadas nesta página. Os restantes valores vêm da última gravação.',
+                    'preview' => [
+                        'show-template' => 'Mostrar modelo',
+                        'show-rendered' => 'Mostrar valor gerado',
+                        'empty'         => 'O modelo gera um valor vazio.',
+                        'failed'        => 'Não foi possível carregar a pré-visualização. Tente novamente.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Alterar',
                     'overwrite-warning'           => 'O conteúdo existente nos idiomas de destino selecionados será substituído.',
                     'incomplete-source'           => 'Selecione um canal de origem, um idioma e pelo menos um atributo para continuar.',
+                    'model-required'              => 'Selecione um modelo de IA antes de traduzir ou defina um modelo de tradução predefinido na configuração do Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informações do Produto',
@@ -608,10 +600,12 @@ return [
             'update-success'                  => 'Produto atualizado com sucesso',
             'unique-validation'               => 'Este valor já está em uso.',
             'invalid-type'                    => 'Tipo de produto ":type" não encontrado',
+            'not-found'                       => 'Produto não encontrado',
             'product-not-found'               => 'Produto com SKU ":sku" não encontrado',
             'parent-not-found'                => 'Pai com SKU ":sku" não encontrado',
             'upload-success'                  => 'Arquivo do produto carregado com sucesso.',
             'update-failure'                  => 'O produto não pôde ser atualizado.',
+            'no-longer-exists'                => 'O produto que está a tentar atualizar já não existe. Pode ter sido eliminado.',
             'immutable-fields'                => 'Os seguintes campos não podem ser modificados: :fields.',
             'variant-structure-not-found'     => 'A estrutura de variantes com o código ":code" não foi encontrada na família ":family"',
             'variant-structure-axis-mismatch' => 'Os superatributos indicados não correspondem aos eixos da estrutura de variantes ":code". Esperado: :axes',
@@ -701,7 +695,8 @@ return [
                 'usable-in-grid'         => 'Usável na grade',
                 'is-filterable'          => 'É filtrável',
                 'ai-translate'           => 'Tradução IA',
-                'enable-templates'       => 'Ativar modelos',
+                'dynamic-references'     => 'Permitir referências dinâmicas a atributos',
+                'references-hint'        => 'Permite inserir referências dinâmicas a outros atributos do produto utilizando @ no modelo. Os valores referenciados são atualizados automaticamente quando os valores do atributo de origem mudam.',
                 'templates-unsupported'  => 'Os modelos só podem ser ativados em atributos de texto e área de texto que não tenham validação de entrada e não sejam únicos.',
                 'invalid-swatch-type'    => 'O :attribute não é permitido para o tipo de atributo :type com o tipo de amostra :swatch_type.',
                 'single-object-only'     => 'Cada pedido de criação deve enviar um único objeto de atributo.',
@@ -791,6 +786,7 @@ return [
             'user-define-error' => 'Não é possível excluir atributo do sistema',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
             'not-found'         => 'Atributo com o código ":code" não encontrado',
+            'record-not-found'  => 'Atributo não encontrado. Pode ter sido eliminado, recarregue a página.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opção de atributo excluída com sucesso',
@@ -838,6 +834,7 @@ return [
             'user-define-error'     => 'Você não pode excluir grupos de atributos do sistema',
             'attribute-group-error' => 'Grupo está sendo usado nas famílias.',
             'not-found'             => 'Grupo de atributos com código ":code" não encontrado',
+            'record-not-found'      => 'Grupo de atributos não encontrado. Pode ter sido eliminado, recarregue a página.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +921,23 @@ return [
                 'right-section'          => 'Seção de configuração',
                 'left-section'           => 'Seção geral',
             ],
-            'category'             => 'Categoria',
-            'create-success'       => 'Categoria criada com sucesso.',
-            'delete-category-root' => 'Não é possível excluir a categoria raiz associada a um canal.',
-            'delete-failed'        => 'Falha ao excluir a categoria',
-            'delete-success'       => 'Categoria excluída com sucesso.',
-            'update-success'       => 'Categoria atualizada com sucesso.',
-            'can-not-update'       => 'Esta categoria raiz está associada a um canal e não pode ter uma categoria pai.',
-            'invalid-parent'       => 'A categoria pai selecionada é inválida. Uma categoria não pode ser o seu próprio pai ou um descendente de si mesma.',
-            'unique-validation'    => 'Este valor já está em uso.',
-            'not-found'            => 'Categoria com código ":code" não encontrada',
-            'unknown-fields'       => 'Campo de categoria com código ":fields" não encontrado',
-            'upload-success'       => 'Arquivo de categoria enviado com sucesso.',
-            'upload-failure'       => 'Não foi possível carregar o ficheiro da categoria.',
-            'create-failure'       => 'A categoria não pôde ser criada.',
-            'update-failure'       => 'A categoria não pôde ser atualizada.',
+            'category'               => 'Categoria',
+            'create-success'         => 'Categoria criada com sucesso.',
+            'delete-category-root'   => 'Não é possível excluir a categoria raiz associada a um canal.',
+            'delete-failed'          => 'Falha ao excluir a categoria',
+            'delete-success'         => 'Categoria excluída com sucesso.',
+            'update-success'         => 'Categoria atualizada com sucesso.',
+            'can-not-update'         => 'Esta categoria raiz está associada a um canal e não pode ter uma categoria pai.',
+            'invalid-parent'         => 'A categoria pai selecionada é inválida. Uma categoria não pode ser o seu próprio pai ou um descendente de si mesma.',
+            'unique-validation'      => 'Este valor já está em uso.',
+            'not-found'              => 'Categoria com código ":code" não encontrada',
+            'unknown-fields'         => 'Campo de categoria com código ":fields" não encontrado',
+            'locale-specific-fields' => 'O campo de categoria ":fields" é específico do idioma e deve ser enviado em "locale_specific".',
+            'common-fields'          => 'O campo de categoria ":fields" não é específico do idioma e deve ser enviado em "common".',
+            'upload-success'         => 'Arquivo de categoria enviado com sucesso.',
+            'upload-failure'         => 'Não foi possível carregar o ficheiro da categoria.',
+            'create-failure'         => 'A categoria não pôde ser criada.',
+            'update-failure'         => 'A categoria não pôde ser atualizada.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +963,13 @@ return [
                     'disabled'            => 'Desativado',
                     'update-status'       => 'Atualizar Status',
                     'mass-update-success' => 'Atualizado com Sucesso',
+                    'mass-update-failed'  => 'Não foi possível atualizar os campos de categoria selecionados.',
                     'status'              => 'Estado',
                     'position'            => 'Posição',
                     'delete-failed'       => 'Este campo de categoria não pode ser excluído.',
                     'mass-delete-failed'  => 'Os campos de categoria selecionados não podem ser excluídos.',
+                    'mass-delete-partial' => 'Os campos de categoria selecionados foram eliminados. Ignorados: :count (protegidos ou já eliminados).',
+                    'mass-update-partial' => 'Os campos de categoria selecionados foram atualizados. Ignorados: :count (já eliminados).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1103,7 @@ return [
             'update-success'    => 'Campo de Categoria Atualizado com Sucesso',
             'user-define-error' => 'Não é possível excluir um Campo de Categoria do sistema',
             'not-found'         => 'Campo de Categoria com código ":code" não encontrado',
+            'record-not-found'  => 'Campo de categoria não encontrado. Pode ter sido eliminado, recarregue a página.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
         ],
         'association_types' => [
@@ -1354,6 +1357,8 @@ return [
             'update-success'                  => 'Família atualizada com sucesso.',
             'user-define-error'               => 'Não pode eliminar uma família de atributos do sistema.',
             'not-found'                       => 'Família de atributos com o código ":code" não encontrada.',
+            'record-not-found'                => 'Família de atributos não encontrada. Pode ter sido eliminada, recarregue a página.',
+            'variant-structure-not-found'     => 'Estrutura de variantes não encontrada. Pode ter sido eliminada, recarregue a página.',
             'can-not-update-variant-options'  => 'Não é possível atualizar as opções de configuração, pois esta família já possui variantes de produtos.',
             'variant-axis-attribute-required' => 'O atributo ":attributes" não pode ser removido porque é usado como eixo de variante nesta família.',
         ],
@@ -2604,6 +2609,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Predefinição',
+        ],
+
         'accordion' => [
             'expand'   => 'Expandir',
             'collapse' => 'Recolher',
@@ -2673,6 +2682,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Saltar para o conteúdo principal',
+
             'side-rail' => [
                 'collapse' => 'Recolher painel',
                 'expand'   => 'Expandir painel',
@@ -2742,6 +2753,7 @@ return [
                 'must-select-a-mass-action'        => 'Você deve selecionar uma ação em massa.',
                 'link-copied'                      => 'Link copiado para a área de transferência.',
                 'copy-failed'                      => 'Falha na cópia. Por favor, copie o link manualmente.',
+                'action-failed'                    => 'Não foi possível concluir a ação. Tente novamente.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',
@@ -2847,6 +2859,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Fechar',
+
             'confirm' => [
                 'agree-btn'    => 'Concordo',
                 'disagree-btn' => 'Discordo',
@@ -3261,7 +3275,7 @@ return [
         'disable'           => 'Desativado',
         'no-match-found'    => 'Nenhum resultado encontrado!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'O ficheiro carregado excede o tamanho máximo permitido de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

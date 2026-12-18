@@ -469,8 +469,28 @@ class Importer extends AbstractImporter
         return $payload;
     }
 
+    /**
+     * Replace the family's completeness settings with the ones in the file. When the file carries none,
+     * only the settings of attributes the file no longer lists are removed.
+     */
     protected function syncCompletenessSettings(int $familyId, array $attributeGroups): void
     {
+        if (array_filter(array_column($attributeGroups, 'completeness')) === []) {
+            $attributeIds = array_values(array_intersect_key(
+                $this->attributeCache,
+                array_flip(array_merge(...array_column($attributeGroups, 'attributes')))
+            ));
+
+            if ($attributeIds !== []) {
+                DB::table('completeness_settings')
+                    ->where('family_id', $familyId)
+                    ->whereNotIn('attribute_id', $attributeIds)
+                    ->delete();
+            }
+
+            return;
+        }
+
         $incoming = [];
 
         foreach ($attributeGroups as $groupData) {
@@ -517,13 +537,15 @@ class Importer extends AbstractImporter
             return;
         }
 
-        DB::table('completeness_settings')
-            ->where('family_id', $familyId)
-            ->delete();
+        DB::transaction(function () use ($familyId, $rows): void {
+            DB::table('completeness_settings')
+                ->where('family_id', $familyId)
+                ->delete();
 
-        if ($rows !== []) {
-            DB::table('completeness_settings')->insert($rows);
-        }
+            if ($rows !== []) {
+                DB::table('completeness_settings')->insert($rows);
+            }
+        });
 
         dispatch(new BulkProductCompletenessJob([], $familyId, $this->import->user_id))->afterCommit();
     }
