@@ -53,6 +53,20 @@ describe('Installer pre-auth admin takeover', function () {
         $this->assertDatabaseMissing('admins', ['email' => 'unauthorized@example.test']);
     });
 
+    it('seals an encoded install URL once installed', function () {
+        file_put_contents($this->marker, 'installed');
+
+        $this->get('/%69nstall')->assertRedirect();
+    });
+
+    it('denies the installer index page at the controller even if middleware is bypassed', function () {
+        file_put_contents($this->marker, 'installed');
+
+        $this->withoutMiddleware()
+            ->get('/install')
+            ->assertForbidden();
+    });
+
     it('denies admin-config-setup at the controller even if middleware is bypassed', function () {
         file_put_contents($this->marker, 'installed');
 

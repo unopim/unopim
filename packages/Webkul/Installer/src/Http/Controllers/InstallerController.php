@@ -246,6 +246,8 @@ class InstallerController extends Controller
      */
     public function index()
     {
+        $this->abortIfInstalled();
+
         $phpVersion = $this->serverRequirements->checkPHPversion(self::MIN_PHP_VERSION);
 
         $requirements = $this->serverRequirements->validate();

@@ -17,7 +17,7 @@ class CanInstall
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Str::contains($request->getPathInfo(), '/install')) {
+        if (Str::contains(rawurldecode($request->getPathInfo()), '/install')) {
             if ($this->isInstallationCompleted()) {
                 return to_route('admin.dashboard.index');
             }
