@@ -1,6 +1,7 @@
 # Unreleased
 
 ## Security
+
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
@@ -61,6 +62,7 @@
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
 - Fixed the admin theme toggle tooltip to show which theme will be applied when clicked.
 - Fixed searching the Exports, Imports and Job Tracker grids by job type. The search box and the Type filter now match the title a row shows, such as "Category Fields", as well as its stored key, ignoring case; the Exports and Imports search box did not look at the Type column before. The Job Tracker also shows the title of export job types instead of their key. Grids can search a column their own way by overriding `DataGrid::searchColumn()`.
+- The response now includes the latest `axisFix` and `axisLabels` values, and the variant editor uses them to refresh the selected node and displayed rows after saving.
 - Fixed product imports dropping related, up-sell and cross-sell links to products saved in another batch of the same import or already in the catalog. The importer looks up linked SKUs in groups of up to 1000 and resolves forward references after the product batches finish.
 - Fixed Enter in an admin select picking the previously highlighted option instead of the top search match.
 - Fixed the category field API returning a 500 when `enable_wysiwyg` was left out of a textarea update. `enable_wysiwyg` must now be a boolean, and only textarea fields can enable it. Each category value must be sent under the section that matches the field's `value_per_locale` setting (`common` or `locale_specific`); a misplaced value now returns a 422 instead of being saved unsanitized. Values saved under the wrong section earlier need a one-time cleanup, see [UPGRADE.md](UPGRADE.md#clean-up-misplaced-category-values).
@@ -223,6 +225,7 @@
 - Fixed gallery MIME metadata being resolved inconsistently, and file previews not covering every supported type.
 - Fixed the tags field diverging from the shared multiselect: chip styling and metrics did not match, and the typing area could be pushed out of view.
 - Fixed the product export file name label, and restored the legacy file path labels alongside it.
+
 ## Improvements
 
 - Made the Elasticsearch mapped field limit configurable, so installations with very wide attribute sets can raise it without patching the index definition.

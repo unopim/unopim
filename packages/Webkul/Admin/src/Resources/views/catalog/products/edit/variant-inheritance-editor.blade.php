@@ -387,7 +387,17 @@
                     this.$axios.get(CHILDREN_URL(this.configurableId), { params: { parent_id: parentId, query: st.q || '', page: nextPage, perPage: 50 } })
                         .then(r => {
                             const d = r.data || {};
-                            const mapped = (d.options || []).map(o => ({ id: o.id, label: o.label || o.code || o.sku, sku: o.sku, image: o.image || null, completeness: o.completeness != null ? o.completeness : null, variantTotal: o.variantTotal != null ? o.variantTotal : null, variantComplete: o.variantComplete != null ? o.variantComplete : null }));
+                            const mapped = (d.options || []).map(o => ({
+                                id: o.id,
+                                label: o.label || o.code || o.sku,
+                                sku: o.sku,
+                                image: o.image || null,
+                                completeness: o.completeness != null ? o.completeness : null,
+                                variantTotal: o.variantTotal != null ? o.variantTotal : null,
+                                variantComplete: o.variantComplete != null ? o.variantComplete : null,
+                                axisFix: o.axisFix,
+                                axisLabels: o.axisLabels,
+                            }));
                             mapped.forEach(item => this.syncNode(item));
                             st.items = reset ? mapped : st.items.concat(mapped);
                             if (reset) { st.active = -1; }
@@ -397,18 +407,36 @@
                         .catch(() => { st.loading = false; st.loadingMore = false; });
                 },
                 syncNode(item) {
+                    if (item.axisLabels && typeof item.axisLabels === 'object') {
+                        Object.assign(this.axisLabels, item.axisLabels);
+                    }
+
                     const node = this.nodes[item.id];
-                    if (!node) { return; }
-                    ['image', 'sku', 'completeness', 'variantTotal', 'variantComplete'].forEach(key => {
-                        if (item[key] !== undefined) { node[key] = item[key]; }
+                    if (node) {
+                        ['image', 'sku', 'completeness', 'variantTotal', 'variantComplete'].forEach(key => {
+                            if (item[key] !== undefined) { node[key] = item[key]; }
+                        });
+
+                        if (item.axisFix && typeof item.axisFix === 'object') {
+                            node.fix = Object.assign({}, item.axisFix);
+                        }
+                    }
+
+                    [this.p, this.c].forEach(st => {
+                        const row = st.items.find(entry => entry.id === item.id);
+                        if (!row) { return; }
+
+                        ['label', 'image', 'sku', 'completeness', 'variantTotal', 'variantComplete'].forEach(key => {
+                            if (item[key] !== undefined) { row[key] = item[key]; }
+                        });
                     });
                 },
                 refreshSelectedNode() {
                     const id = this.selected;
-                    if (!id || !this.nodes[id]) { return; }
+                    if (!id || !this.nodes[id] || id === this.configurableId) { return; }
                     const parentId = this.nodes[id].parent && this.nodes[id].parent !== this.configurableId ? this.nodes[id].parent : null;
-                    this.$axios.get(CHILDREN_URL(this.configurableId), { params: { parent_id: parentId, query: this.nodes[id].sku || '' } })
-                        .then(r => ((r.data || {}).options || []).forEach(o => this.syncNode({ id: o.id, sku: o.sku, image: o.image || null, completeness: o.completeness != null ? o.completeness : null, variantTotal: o.variantTotal != null ? o.variantTotal : null, variantComplete: o.variantComplete != null ? o.variantComplete : null })))
+                    this.$axios.get(CHILDREN_URL(this.configurableId), { params: { parent_id: parentId, node_id: id } })
+                        .then(r => ((r.data || {}).options || []).forEach(o => this.syncNode(o)))
                         .catch(() => {});
                 },
                 onSearch(w) { const st = this.stateFor(w); clearTimeout(st.timer); st.timer = setTimeout(() => this.fetch(w, true), 300); },
