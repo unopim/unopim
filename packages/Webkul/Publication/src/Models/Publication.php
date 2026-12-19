@@ -77,6 +77,19 @@ class Publication extends Model implements HistoryContract, PublicationContract
     }
 
     /**
+     * The history of GTINs this publication has published under, current and earlier.
+     */
+    public function gtins(): HasMany
+    {
+        return $this->hasMany(PublicationGtinProxy::modelClass());
+    }
+
+    public function carrierIssuances(): HasMany
+    {
+        return $this->hasMany(PublicationCarrierIssuanceProxy::modelClass());
+    }
+
+    /**
      * `orderByDesc('version')` guards against a data anomaly, not the normal
      * path: `is_current` is uniquely constrained to one row per locale, so at
      * most one row should ever match.
