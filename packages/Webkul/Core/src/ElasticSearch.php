@@ -64,7 +64,7 @@ class ElasticSearch
             $value = Arr::get(config('elasticsearch'), $key);
 
             if (! is_null($value)) {
-                $clientBuilder->$method($value);
+                $clientBuilder->{$method}($value);
             }
         }
 
@@ -117,7 +117,7 @@ class ElasticSearch
     {
         $connections = config('elasticsearch.connections');
 
-        throw_if(null === $config = Arr::get($connections, $name), \InvalidArgumentException::class, "Elasticsearch connection [$name] not configured.");
+        throw_if(null === $config = Arr::get($connections, $name), \InvalidArgumentException::class, "Elasticsearch connection [{$name}] not configured.");
 
         return $config;
     }

@@ -282,7 +282,7 @@ class MediaFileController extends ApiController
         $values = $category->additional_data ?? [];
 
         return response()->json([
-            'data' => $this->splitPaths(Arr::get($values, "common.$field") ?? Arr::get($values, 'locale_specific.'.core()->getDefaultLocaleCodeFromDefaultChannel().".$field")),
+            'data' => $this->splitPaths(Arr::get($values, "common.{$field}") ?? Arr::get($values, 'locale_specific.'.core()->getDefaultLocaleCodeFromDefaultChannel().".{$field}")),
         ]);
     }
 
@@ -299,7 +299,7 @@ class MediaFileController extends ApiController
         $field = (string) request('category_field');
         $values = $category->additional_data ?? [];
         $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
-        $key = Arr::has($values, "common.$field") ? "common.$field" : "locale_specific.$locale.$field";
+        $key = Arr::has($values, "common.{$field}") ? "common.{$field}" : "locale_specific.{$locale}.{$field}";
 
         $stored = $this->splitPaths(Arr::get($values, $key));
         if ($stored === []) {
@@ -394,13 +394,13 @@ class MediaFileController extends ApiController
         $locale = request()->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel();
 
         if ($attribute?->value_per_channel && $attribute?->value_per_locale) {
-            $path = "channel_locale_specific.$channel.$locale.$attributeCode";
+            $path = "channel_locale_specific.{$channel}.{$locale}.{$attributeCode}";
         } elseif ($attribute?->value_per_channel) {
-            $path = "channel_specific.$channel.$attributeCode";
+            $path = "channel_specific.{$channel}.{$attributeCode}";
         } elseif ($attribute?->value_per_locale) {
-            $path = "locale_specific.$locale.$attributeCode";
+            $path = "locale_specific.{$locale}.{$attributeCode}";
         } else {
-            $path = "common.$attributeCode";
+            $path = "common.{$attributeCode}";
         }
 
         return [$attribute, $values, $path];

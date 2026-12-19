@@ -11,6 +11,6 @@ class ViterNotFound extends \Exception
      */
     public function __construct($namespace)
     {
-        parent::__construct("Viter with `$namespace` namespace not found. Please add `$namespace` namespace in the `config/unopim-vite.php` file.", 1);
+        parent::__construct("Viter with `{$namespace}` namespace not found. Please add `{$namespace}` namespace in the `config/unopim-vite.php` file.", 1);
     }
 }

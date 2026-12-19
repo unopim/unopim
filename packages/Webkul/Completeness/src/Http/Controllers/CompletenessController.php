@@ -33,7 +33,7 @@ class CompletenessController extends Controller
             $channelName = $channel->name;
 
             if (empty($channelName)) {
-                $channelName = "[$channelCode]";
+                $channelName = "[{$channelCode}]";
             }
             $data[$channelCode] = [
                 'product_count'        => number_format($scoredCounts[$channelId] ?? 0),

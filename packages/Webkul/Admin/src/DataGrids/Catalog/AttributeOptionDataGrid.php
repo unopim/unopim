@@ -61,7 +61,7 @@ class AttributeOptionDataGrid extends DataGrid
             $labelAliasColumn = $queryGrammar->wrap('name_'.$locale);
 
             $queryBuilder->addSelect(DB::raw(
-                "MAX(CASE WHEN {$localeColumn} = '{$locale}' THEN $labelColumn END) as {$labelAliasColumn}"
+                "MAX(CASE WHEN {$localeColumn} = '{$locale}' THEN {$labelColumn} END) as {$labelAliasColumn}"
             ));
         }
 

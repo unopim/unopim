@@ -32,7 +32,7 @@ it('keeps the grid default filter rows on every seeded view', function () {
 
         foreach ($defaults as $index) {
             if (! in_array($index, $active, true)) {
-                $missing[] = "{$view['name']} drops the $index row";
+                $missing[] = "{$view['name']} drops the {$index} row";
             }
         }
     }

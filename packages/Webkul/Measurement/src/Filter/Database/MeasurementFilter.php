@@ -53,13 +53,13 @@ class MeasurementFilter extends AbstractDatabaseAttributeFilter
         $basePath = $this->attributeValueKeyExpression($scopedPath, 'base_data', $options);
 
         if ($operator === FilterOperators::IS_EMPTY) {
-            $this->queryBuilder->whereRaw("$basePath IS NULL");
+            $this->queryBuilder->whereRaw("{$basePath} IS NULL");
 
             return $this;
         }
 
         if ($operator === FilterOperators::IS_NOT_EMPTY) {
-            $this->queryBuilder->whereRaw("$basePath IS NOT NULL");
+            $this->queryBuilder->whereRaw("{$basePath} IS NOT NULL");
 
             return $this;
         }
@@ -72,23 +72,23 @@ class MeasurementFilter extends AbstractDatabaseAttributeFilter
 
         $unitPath = $this->attributeValueKeyExpression($scopedPath, 'unit', $options);
 
-        $baseColumn = "CAST($basePath AS DECIMAL(20,6))";
+        $baseColumn = "CAST({$basePath} AS DECIMAL(20,6))";
 
         $bases = $this->toBaseValues($amounts, $unit, $attribute);
 
         if ($bases === []) {
-            $this->queryBuilder->whereRaw("$unitPath = ?", [$unit]);
+            $this->queryBuilder->whereRaw("{$unitPath} = ?", [$unit]);
 
             return $this;
         }
 
         match ($operator) {
-            FilterOperators::GREATER_THAN          => $this->queryBuilder->whereRaw("$baseColumn > ?", [$bases[0]]),
-            FilterOperators::GREATER_THAN_OR_EQUAL => $this->queryBuilder->whereRaw("$baseColumn >= ?", [$bases[0]]),
-            FilterOperators::LESS_THAN             => $this->queryBuilder->whereRaw("$baseColumn < ?", [$bases[0]]),
-            FilterOperators::LESS_THAN_OR_EQUAL    => $this->queryBuilder->whereRaw("$baseColumn <= ?", [$bases[0]]),
+            FilterOperators::GREATER_THAN          => $this->queryBuilder->whereRaw("{$baseColumn} > ?", [$bases[0]]),
+            FilterOperators::GREATER_THAN_OR_EQUAL => $this->queryBuilder->whereRaw("{$baseColumn} >= ?", [$bases[0]]),
+            FilterOperators::LESS_THAN             => $this->queryBuilder->whereRaw("{$baseColumn} < ?", [$bases[0]]),
+            FilterOperators::LESS_THAN_OR_EQUAL    => $this->queryBuilder->whereRaw("{$baseColumn} <= ?", [$bases[0]]),
             FilterOperators::RANGE                 => $this->applyRange($baseColumn, $bases),
-            default                                => $this->queryBuilder->whereRaw("$baseColumn = ?", [$bases[0]]),
+            default                                => $this->queryBuilder->whereRaw("{$baseColumn} = ?", [$bases[0]]),
         };
 
         return $this;
@@ -162,13 +162,13 @@ class MeasurementFilter extends AbstractDatabaseAttributeFilter
     protected function applyRange(string $column, array $bases): void
     {
         if (count($bases) < 2) {
-            $this->queryBuilder->whereRaw("$column = ?", [$bases[0]]);
+            $this->queryBuilder->whereRaw("{$column} = ?", [$bases[0]]);
 
             return;
         }
 
         $this->queryBuilder->whereRaw(
-            "$column BETWEEN ? AND ?",
+            "{$column} BETWEEN ? AND ?",
             [min($bases[0], $bases[1]), max($bases[0], $bases[1])]
         );
     }

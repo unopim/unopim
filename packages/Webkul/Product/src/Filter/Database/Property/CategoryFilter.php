@@ -97,7 +97,7 @@ class CategoryFilter extends AbstractPropertyFilter
             foreach ($this->categoryColumns($options) as $column) {
                 $path = $grammar->jsonExtract($column, self::PROPERTY);
 
-                $query->orWhereRaw("COALESCE($path, '[]') NOT IN ('[]', '')");
+                $query->orWhereRaw("COALESCE({$path}, '[]') NOT IN ('[]', '')");
             }
         };
 

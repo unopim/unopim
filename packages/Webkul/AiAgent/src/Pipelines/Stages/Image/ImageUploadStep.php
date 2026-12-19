@@ -77,7 +77,7 @@ class ImageUploadStep implements PipelineStageContract
     protected function normalise(string $source): array
     {
         if ($this->isUrl($source)) {
-            throw_if(filter_var($source, FILTER_VALIDATE_URL) === false, PipelineException::class, "ImageUploadStep: invalid URL — $source", self::class);
+            throw_if(filter_var($source, FILTER_VALIDATE_URL) === false, PipelineException::class, "ImageUploadStep: invalid URL — {$source}", self::class);
 
             return ['url', $source, 'image/jpeg', 0];
         }
@@ -94,7 +94,7 @@ class ImageUploadStep implements PipelineStageContract
         }
 
         throw new PipelineException(
-            "ImageUploadStep: source is not a valid URL, data URI, or file path — $source",
+            "ImageUploadStep: source is not a valid URL, data URI, or file path — {$source}",
             self::class,
         );
     }
@@ -146,7 +146,7 @@ class ImageUploadStep implements PipelineStageContract
     {
         if (! in_array($mimeType, self::ALLOWED_MIMES, true)) {
             throw new PipelineException(
-                "ImageUploadStep: unsupported MIME type '$mimeType'. Allowed: ".implode(', ', self::ALLOWED_MIMES),
+                "ImageUploadStep: unsupported MIME type '{$mimeType}'. Allowed: ".implode(', ', self::ALLOWED_MIMES),
                 self::class,
             );
         }
