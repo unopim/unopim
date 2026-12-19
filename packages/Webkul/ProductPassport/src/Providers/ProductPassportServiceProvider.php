@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\ProductPassport\Console\InstallPassportPresetCommand;
 use Webkul\ProductPassport\Http\Controllers\PublicationController;
 use Webkul\ProductPassport\Listeners\AutoPublishPassport;
@@ -20,12 +21,16 @@ use Webkul\Publication\Events\PublicationRedacted;
 
 class ProductPassportServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Decorates the resolved product grid instead of rebinding it, so any other
      * package that swaps the concrete ProductDataGrid keeps its own behaviour.
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->app->scoped(PassportAttributeRequirements::class);
 
         $this->app->extend(ProductDataGrid::class, function (ProductDataGrid $dataGrid): ProductDataGrid {

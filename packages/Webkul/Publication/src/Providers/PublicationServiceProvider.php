@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\Publication\Console\Commands\RevokePublicationGtinCommand;
 use Webkul\Publication\Contracts\LotReleaseResolver;
 use Webkul\Publication\DataTransferObjects\PublicationType;
@@ -35,6 +36,8 @@ use Webkul\Publication\Services\NullLotReleaseResolver;
 
 class PublicationServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Registers the request-scoped publication type registry and the default lot resolver.
      *
@@ -43,6 +46,8 @@ class PublicationServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->app->bindIf(LotReleaseResolver::class, NullLotReleaseResolver::class);
 
         $this->app->scoped(PublicationTypeRegistry::class);

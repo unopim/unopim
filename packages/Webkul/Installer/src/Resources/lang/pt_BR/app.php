@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count registro(s) receberam a primeira versão do histórico.',
+        'demo-data' => 'Registrando a primeira versão do histórico dos dados de demonstração...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Atualização do UnoPim',
         'complete'              => 'Atualização concluída. O aplicativo está online novamente.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'A atualização não foi concluída. O aplicativo está em modo de manutenção.',
             'body'    => 'Para reverter: restaure o backup do banco de dados, aponte o servidor web de volta para o diretório da versão anterior e execute «php artisan up» lá.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'A primeira versão do histórico dos registros existentes não foi registrada (:error). A aba Histórico ficará vazia até você executar isto quando o site voltar ao ar:',
         ],
 
         'reindex'               => [

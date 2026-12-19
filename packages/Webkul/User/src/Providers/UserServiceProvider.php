@@ -4,12 +4,15 @@ namespace Webkul\User\Providers;
 
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\ServiceProvider;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\User\Bouncer;
 use Webkul\User\Facades\Bouncer as BouncerFacade;
 use Webkul\User\Http\Middleware\Bouncer as BouncerMiddleware;
 
 class UserServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -28,6 +31,8 @@ class UserServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
+
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
 
         $this->registerBouncer();
     }

@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count record(s) hebben hun eerste geschiedenisversie gekregen.',
+        'demo-data' => 'Eerste geschiedenisversie van de demogegevens wordt vastgelegd...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim-upgrade',
         'complete'              => 'Upgrade voltooid. De applicatie is weer online.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'De upgrade is niet voltooid. De applicatie staat in onderhoudsmodus.',
             'body'    => 'Terugdraaien: zet de databaseback-up terug, laat uw webserver weer naar de vorige releasemap wijzen en voer daar "php artisan up" uit.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'De eerste geschiedenisversie van bestaande records is niet vastgelegd (:error). Het tabblad Geschiedenis blijft leeg totdat je dit uitvoert zodra de site weer online is:',
         ],
 
         'reindex'               => [
