@@ -34,7 +34,7 @@ class JobInstanceFactory extends Factory
         ];
     }
 
-    public function importJob($action = null, $validation = null): JobInstanceFactory
+    public function importJob($action = null, $validation = null): self
     {
         Storage::fake();
 
@@ -56,21 +56,21 @@ class JobInstanceFactory extends Factory
         ]);
     }
 
-    public function entityProduct(): JobInstanceFactory
+    public function entityProduct(): self
     {
         return $this->state(fn (): array => [
             'entity_type' => 'products',
         ]);
     }
 
-    public function entityCategory(): JobInstanceFactory
+    public function entityCategory(): self
     {
         return $this->state(fn (): array => [
             'entity_type' => 'categories',
         ]);
     }
 
-    public function exportJob(): JobInstanceFactory
+    public function exportJob(): self
     {
         return $this->state(fn (): array => [
             'type'                  => 'export',

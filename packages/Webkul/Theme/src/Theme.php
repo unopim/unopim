@@ -37,7 +37,7 @@ class Theme
     /**
      * Sets the parent.
      */
-    public function setParent(Theme $parent): void
+    public function setParent(self $parent): void
     {
         $this->parent = $parent;
     }
