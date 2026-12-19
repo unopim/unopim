@@ -190,6 +190,8 @@ abstract class DataGrid
 
     /**
      * Add column.
+     *
+     * @param  array<string, mixed>  $column
      */
     public function addColumn(array $column): void
     {
@@ -214,6 +216,8 @@ abstract class DataGrid
 
     /**
      * Add action.
+     *
+     * @param  array<string, mixed>  $action
      */
     public function addAction(array $action): void
     {
@@ -230,6 +234,8 @@ abstract class DataGrid
 
     /**
      * Add mass action.
+     *
+     * @param  array<string, mixed>  $massAction
      */
     public function addMassAction(array $massAction): void
     {
@@ -429,6 +435,7 @@ abstract class DataGrid
     /**
      * Process requested sorting.
      *
+     * @param  array<string, mixed>  $requestedSort
      * @return Builder
      */
     public function processRequestedSorting(array $requestedSort)
@@ -448,6 +455,8 @@ abstract class DataGrid
 
     /**
      * Process requested pagination.
+     *
+     * @param  array<string, mixed>  $requestedPagination
      */
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {

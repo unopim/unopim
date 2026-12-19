@@ -60,6 +60,8 @@ class Themes
 
     /**
      * Return list of registered themes.
+     *
+     * @return Theme[]
      */
     public function getChannelThemes(): array
     {

@@ -353,6 +353,8 @@ class DatabaseManager
 
     /**
      * Seed the database.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function seeder(array $data): ?string
     {
