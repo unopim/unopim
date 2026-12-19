@@ -32,8 +32,10 @@ class CreateProduct implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected ProductWriterService $writerService)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected ProductWriterService $writerService
+            ) {
                 parent::__construct($context);
             }
 

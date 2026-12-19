@@ -16,7 +16,9 @@ class LocaleDataSource extends ApiDataSource
      *
      * @return void
      */
-    public function __construct(protected LocaleRepository $localeRepository) {}
+    public function __construct(
+        protected LocaleRepository $localeRepository
+    ) {}
 
     /**
      * Prepares the query builder for API requests.

@@ -25,8 +25,12 @@ class CheckRun extends RunJob
      * @param  array{0: string, 1: int, 2?: int}|null  $from
      * @param  list<class-string<CatalogCreator>>  $creators
      */
-    public function __construct(SmartImportRun $run, public ?array $from = null, public bool $isRepeat = false, public array $creators = [])
-    {
+    public function __construct(
+        SmartImportRun $run,
+        public ?array $from = null,
+        public bool $isRepeat = false,
+        public array $creators = []
+    ) {
         parent::__construct($run);
     }
 

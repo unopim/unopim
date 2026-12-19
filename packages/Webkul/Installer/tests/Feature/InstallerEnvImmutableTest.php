@@ -11,8 +11,10 @@ function envTestManager(string $path): EnvironmentManager
 {
     return new class($path, resolve(DatabaseManager::class)) extends EnvironmentManager
     {
-        public function __construct(private readonly string $path, DatabaseManager $databaseManager)
-        {
+        public function __construct(
+            private readonly string $path,
+            DatabaseManager $databaseManager
+        ) {
             parent::__construct($databaseManager);
         }
 

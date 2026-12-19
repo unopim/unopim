@@ -24,7 +24,9 @@ class InMemoryEmbeddingElasticSearch
     /**
      * @param  array<int, array<string, mixed>>  $documents  stored _source keyed by product id
      */
-    public function __construct(public array $documents = []) {}
+    public function __construct(
+        public array $documents = []
+    ) {}
 
     /**
      * Bind the fake to the ElasticSearch facade.

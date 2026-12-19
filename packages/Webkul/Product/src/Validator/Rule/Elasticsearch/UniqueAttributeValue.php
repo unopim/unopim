@@ -12,7 +12,10 @@ class UniqueAttributeValue implements ValidationRule
     /**
      * Create a new rule instance.
      */
-    public function __construct(protected string $attributeCode, protected ?int $productId = null) {}
+    public function __construct(
+        protected string $attributeCode,
+        protected ?int $productId = null
+    ) {}
 
     /**
      * Validate the attribute.

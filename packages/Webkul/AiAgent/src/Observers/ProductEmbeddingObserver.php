@@ -16,7 +16,9 @@ use Webkul\Product\Models\Product as Products;
  */
 class ProductEmbeddingObserver
 {
-    public function __construct(protected ProductEmbeddingIndex $productEmbeddingIndex) {}
+    public function __construct(
+        protected ProductEmbeddingIndex $productEmbeddingIndex
+    ) {}
 
     /**
      * Queue embedding indexing for a newly created product.

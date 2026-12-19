@@ -15,7 +15,9 @@ class ResumeExport implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(protected JobTrackContract $export) {}
+    public function __construct(
+        protected JobTrackContract $export
+    ) {}
 
     /**
      * Re-dispatch the pending batches of the resumed export.

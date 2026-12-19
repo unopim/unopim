@@ -11,7 +11,9 @@ use Webkul\User\Repositories\AdminRepository;
 
 class SsoAuthenticator
 {
-    public function __construct(protected readonly AdminRepository $adminRepository) {}
+    public function __construct(
+        protected readonly AdminRepository $adminRepository
+    ) {}
 
     /**
      * Log the resolved identity in against an existing admin account. Accounts are

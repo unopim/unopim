@@ -18,7 +18,9 @@ class RoleAccessGuard
 
     public const CUSTOM_ACCESS = 'custom';
 
-    public function __construct(protected AdminRepository $adminRepository) {}
+    public function __construct(
+        protected AdminRepository $adminRepository
+    ) {}
 
     /**
      * Whether the role grants every permission.
