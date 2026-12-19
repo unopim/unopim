@@ -9,9 +9,6 @@ use Webkul\User\Models\Role;
 
 trait UserAssertions
 {
-    /**
-     * Assert model wise.
-     */
     public function assertModelWise(array $modelWiseAssertions): void
     {
         foreach ($modelWiseAssertions as $modelClassName => $modelAssertions) {

@@ -42,8 +42,6 @@ class ConfigurationController extends Controller
     }
 
     /**
-     * Prepares config tree.
-     *
      * @return void
      */
     public function prepareConfigTree()

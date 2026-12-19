@@ -8,8 +8,6 @@ use Illuminate\Validation\ValidationException;
 use Webkul\DataTransfer\Contracts\Validator\JobInstances\JobValidator as JobValidatorContract;
 
 /**
- * Class JobValidator
- *
  * This class is responsible for validating job instance data
  * according to specified rules, custom messages, and attribute names.
  *

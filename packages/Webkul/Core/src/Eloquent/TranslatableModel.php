@@ -12,9 +12,6 @@ class TranslatableModel extends Model
 {
     use Translatable;
 
-    /**
-     * Get locales helper.
-     */
     protected function getLocalesHelper(): Locales
     {
         return resolve(Locales::class);
@@ -39,9 +36,6 @@ class TranslatableModel extends Model
         return config('translatable.locale') ?: app()->make('translator')->getLocale();
     }
 
-    /**
-     * Is channel based.
-     */
     protected function isChannelBased(): bool
     {
         return false;

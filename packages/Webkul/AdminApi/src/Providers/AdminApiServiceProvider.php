@@ -246,8 +246,6 @@ class AdminApiServiceProvider extends ServiceProvider
     }
 
     /**
-     * Activate middleware aliases.
-     *
      * @return void
      */
     protected function activateMiddlewareAliases()

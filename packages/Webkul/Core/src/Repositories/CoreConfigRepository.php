@@ -22,9 +22,6 @@ class CoreConfigRepository extends Repository
         return CoreConfig::class;
     }
 
-    /**
-     * Create.
-     */
     public function create(array $data): void
     {
         Event::dispatch('core.configuration.save.before');
@@ -145,8 +142,6 @@ class CoreConfigRepository extends Repository
     }
 
     /**
-     * Recursive array.
-     *
      * @param  string  $method
      * @return array
      */

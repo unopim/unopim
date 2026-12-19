@@ -9,8 +9,6 @@ use Webkul\DataGrid\DataGrid;
 class RolesDataGrid extends DataGrid
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -58,8 +56,6 @@ class RolesDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

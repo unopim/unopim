@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\DB;
 trait ProductQueryFilter
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
