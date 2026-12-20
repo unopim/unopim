@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Anda tidak dapat menghapus kategori akar yang dikaitkan dengan suatu saluran',
+                    'used-by-products'              => 'Kategori ini atau salah satu subkategorinya ditetapkan ke produk dan tidak dapat dihapus.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Kode opsi atribut :code sudah digunakan.',
                     'code_not_found_to_delete' => 'Kode opsi atribut tidak ditemukan untuk dihapus.',
                     'ambiguous-code-to-delete' => 'Kode opsi :code ada pada lebih dari satu atribut; tambahkan attribute_code.',
+                    'used-by-products'         => 'Opsi atribut :code digunakan oleh produk dan tidak dapat dihapus.',
                     'locale-not-exist'         => 'Lokal ":code" tidak ada.',
                     'invalid-attribute'        => 'Atribut ":code" tidak ada.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
         'module-disabled'          => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
         'search-index-out-of-sync' => 'Indeks pencarian tidak dapat diperbarui untuk :count produk yang dihapus. Jalankan pengindeksan ulang produk untuk menghapusnya dari pencarian.',
+        'buffer-requeued'          => 'Buffer ekspor tidak ditemukan saat dilanjutkan, sehingga :count batch yang sudah diproses diekspor ulang.',
     ],
 ];
