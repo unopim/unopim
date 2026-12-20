@@ -52,6 +52,10 @@ afterEach(function () {
 });
 
 describe('InstallerController::seedSampleData (issue #794)', function () {
+    beforeEach(function () {
+        DB::table('admins')->where('id', 1)->update(['created_at' => now()]);
+    });
+
     it('returns success: true when the demo data installer reports success', function () {
         app()->instance(DemoDataInstaller::class, new class extends DemoDataInstaller
         {

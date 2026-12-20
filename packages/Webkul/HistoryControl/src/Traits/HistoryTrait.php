@@ -30,16 +30,16 @@ trait HistoryTrait
         }
 
         if (isset($this->historyTranslatableFields)) {
-            foreach ($this->historyTranslatableFields as $fieldIndex => $fieldLabel) {
-                if (isset($data['old_values'][$fieldIndex])) {
-                    $data['old_values'][$this->locale][$fieldLabel] = $data['old_values'][$fieldIndex];
-                    unset($data['old_values'][$fieldIndex]);
+            foreach (['old_values', 'new_values'] as $side) {
+                $values = [];
+
+                foreach ($this->historyTranslatableFields as $fieldIndex => $fieldLabel) {
+                    if (isset($data[$side][$fieldIndex])) {
+                        $values[$this->locale][$fieldLabel] = $data[$side][$fieldIndex];
+                    }
                 }
 
-                if (isset($data['new_values'][$fieldIndex])) {
-                    $data['new_values'][$this->locale][$fieldLabel] = $data['new_values'][$fieldIndex];
-                    unset($data['new_values'][$fieldIndex]);
-                }
+                $data[$side] = $values;
             }
         }
 
