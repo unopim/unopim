@@ -114,3 +114,15 @@ it('still saves the profile when a stored name predates the rule', function (str
     expect($admin->name)->toBe($name)
         ->and($admin->timezone)->toBe('Europe/Amsterdam');
 })->with('names user form rejects');
+
+it('renders a stored name in the page heading with v-pre so the admin app never compiles it', function () {
+    $admin = $this->loginAsAdmin();
+
+    $admin->forceFill(['name' => '{{ 7 * 7 }}'])->save();
+
+    $html = $this->get(route('admin.dashboard.index'))->assertOk()->getContent();
+
+    $heading = preg_quote(trans('admin::app.dashboard.index.user-name', ['user_name' => '{{ 7 * 7 }}']), '/');
+
+    expect($html)->toMatch('/<h1[^>]*\sv-pre\s*>'.$heading.',<\/h1>/');
+});

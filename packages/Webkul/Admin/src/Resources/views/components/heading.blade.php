@@ -15,7 +15,8 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'flex flex-col gap-1']) }}>
-    <{{ $as }} class="{{ $titleClass }} text-gray-800 dark:text-slate-50">{{ $title ?? $slot }}</{{ $as }}>
+    {{-- A title string can hold stored text, such as an admin name, so Vue must not compile it. A slot may hold Vue markup and is left alone. --}}
+    <{{ $as }} class="{{ $titleClass }} text-gray-800 dark:text-slate-50" @if (is_string($title)) v-pre @endif>{{ $title ?? $slot }}</{{ $as }}>
 
     @if ($subtitle)
         <p class="text-sm text-gray-600 dark:text-gray-300 leading-[140%]">{{ $subtitle }}</p>
