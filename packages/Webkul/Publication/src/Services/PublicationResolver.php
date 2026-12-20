@@ -95,7 +95,7 @@ class PublicationResolver
             ->where('type', $type)
             ->with([
                 'channel.locales',
-                'versions' => fn ($query) => $query->where('is_current', true)->with('locale'),
+                'versions' => fn (Relation $versions): Relation => $versions->where('is_current', true)->with('locale'),
             ]);
 
         $scope($query);
