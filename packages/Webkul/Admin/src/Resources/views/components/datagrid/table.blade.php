@@ -15,7 +15,7 @@
                 :class="{'sm:max-h-[calc(100vh-15rem)] sm:overflow-y-auto': $parent.hasStickyHeader()}"
             >
                 <slot name="header">
-                    <template v-if="$parent.isLoading">
+                    <template v-if="$parent.showLoadingPlaceholders">
                         <x-admin::shimmer.datagrid.table.head :isMultiRow="$isMultiRow" />
                     </template>
 
@@ -148,7 +148,7 @@
                 </slot>
 
                 <slot name="body">
-                    <template v-if="$parent.isLoading">
+                    <template v-if="$parent.showLoadingPlaceholders">
                         <x-admin::shimmer.datagrid.table.body :isMultiRow="$isMultiRow" />
                     </template>
 
