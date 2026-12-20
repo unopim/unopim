@@ -98,10 +98,8 @@ class UpdateProduct implements PimTool
 
                 $allChannels = core()->getAllChannels();
 
-                // Codes of the channels that offer the target locale, resolved once for every SKU.
-                $targetChannelCodes = $allChannels
-                    ->filter(fn (Channel $channel): bool => $channel->locales->contains('code', $targetLocale))
-                    ->pluck('code');
+                // Whether any channel offers the target locale, resolved once for every SKU.
+                $targetLocaleInChannels = $this->isLocaleOnAnyChannel($allChannels, $targetLocale);
 
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
@@ -232,14 +230,16 @@ class UpdateProduct implements PimTool
 
                         // Route to correct bucket — source locale + translate others
                         if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                            if ($targetChannelCodes->isEmpty()) {
+                            if (! $targetLocaleInChannels) {
                                 $errors[] = "{$code}: locale {$targetLocale} is not enabled on any channel (SKU {$s})";
 
                                 continue;
                             }
 
-                            foreach ($targetChannelCodes as $channelCode) {
-                                $values['channel_locale_specific'][$channelCode][$targetLocale][$code] = $value;
+                            foreach ($allChannels as $ch) {
+                                if ($ch->locales->contains('code', $targetLocale)) {
+                                    $values['channel_locale_specific'][$ch->code][$targetLocale][$code] = $value;
+                                }
                             }
                             if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
