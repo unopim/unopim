@@ -98,8 +98,8 @@ class UpdateProduct implements PimTool
 
                 $allChannels = core()->getAllChannels();
 
-                // The channels that offer the target locale, resolved once for every SKU.
-                $targetChannels = $this->channelsWithLocale($allChannels, $targetLocale);
+                // Codes of the channels that offer the target locale, resolved once for every SKU.
+                $targetChannelCodes = $this->channelCodesWithLocale($allChannels, $targetLocale);
 
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
@@ -168,16 +168,16 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        $localeChannels = $this->channelsWithLocale($allChannels, (string) $localeCode);
+                                        $localeChannelCodes = $this->channelCodesWithLocale($allChannels, (string) $localeCode);
 
-                                        if ($localeChannels->isEmpty()) {
+                                        if ($localeChannelCodes->isEmpty()) {
                                             $errors[] = "{$code}: locale {$localeCode} is not enabled on any channel (SKU {$s})";
 
                                             continue;
                                         }
 
-                                        foreach ($localeChannels as $ch) {
-                                            $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
+                                        foreach ($localeChannelCodes as $channelCode) {
+                                            $values['channel_locale_specific'][$channelCode][$localeCode][$code] = $localeValue;
                                         }
                                     } elseif ($meta['value_per_locale']) {
                                         $values['locale_specific'][$localeCode][$code] = $localeValue;
@@ -230,14 +230,14 @@ class UpdateProduct implements PimTool
 
                         // Route to correct bucket — source locale + translate others
                         if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                            if ($targetChannels->isEmpty()) {
+                            if ($targetChannelCodes->isEmpty()) {
                                 $errors[] = "{$code}: locale {$targetLocale} is not enabled on any channel (SKU {$s})";
 
                                 continue;
                             }
 
-                            foreach ($targetChannels as $ch) {
-                                $values['channel_locale_specific'][$ch->code][$targetLocale][$code] = $value;
+                            foreach ($targetChannelCodes as $channelCode) {
+                                $values['channel_locale_specific'][$channelCode][$targetLocale][$code] = $value;
                             }
                             if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
@@ -302,16 +302,16 @@ class UpdateProduct implements PimTool
             }
 
             /**
-             * Keep the channels that offer the locale.
+             * List the codes of the channels that offer the locale.
              *
              * @param  Collection<int, Channel>  $channels
-             * @return Collection<int, Channel>
+             * @return Collection<int, string>
              */
-            protected function channelsWithLocale(Collection $channels, string $localeCode): Collection
+            protected function channelCodesWithLocale(Collection $channels, string $localeCode): Collection
             {
-                return $channels->filter(
-                    fn (Channel $channel): bool => $channel->locales->contains('code', $localeCode)
-                );
+                return $channels
+                    ->filter(fn (Channel $channel): bool => $channel->locales->contains('code', $localeCode))
+                    ->pluck('code');
             }
 
             /**
