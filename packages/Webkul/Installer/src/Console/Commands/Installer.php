@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Webkul\Core\ElasticSearch;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Prompts\PreselectedSearchValue;
 use Webkul\Installer\Database\Seeders\DatabaseSeeder as UnoPimDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
@@ -19,6 +20,7 @@ use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\PlatformModules;
 use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
+use Webkul\User\Models\AdminProxy;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\multisearch;
@@ -865,6 +867,8 @@ class Installer extends Command
                     'timezone' => config('app.timezone') ?: 'UTC',
                 ]
             );
+
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
 
             /**
              * Skip the prompt when --with-demo-data was passed (handle() seeds

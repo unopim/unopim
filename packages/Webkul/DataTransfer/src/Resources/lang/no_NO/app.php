@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Du kan ikke slette roten kategori som er assosiert med en kanal',
+                    'used-by-products'              => 'Denne kategorien eller en av underkategoriene er tilordnet produkter og kan ikke slettes.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Attributtalternativkoden :code er allerede i bruk.',
                     'code_not_found_to_delete' => 'Attributtalternativkoden ble ikke funnet for sletting.',
                     'ambiguous-code-to-delete' => 'Alternativkoden :code finnes på mer enn ett attributt; legg til attribute_code.',
+                    'used-by-products'         => 'Attributtalternativet :code brukes av produkter og kan ikke slettes.',
                     'locale-not-exist'         => 'Språket ":code" eksisterer ikke.',
                     'invalid-attribute'        => 'Attributtet ":code" eksisterer ikke.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Rader fra rad :row og utover har ingen verdi i kolonnene :columns og ble ignorert.',
         'module-disabled'          => 'Jobbtypen :type tilhører en plattformmodul som er slått av, så den kan ikke kjøres.',
         'search-index-out-of-sync' => 'Søkeindeksen kunne ikke oppdateres for :count slettede produkter. Kjør produktreindekseringen for å fjerne dem fra søket.',
+        'buffer-requeued'          => 'Eksportbufferen ble ikke funnet ved gjenopptakelse, så :count allerede behandlede satser eksporteres på nytt.',
     ],
 ];
