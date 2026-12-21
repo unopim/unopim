@@ -19,7 +19,7 @@ return [
                 'type'          => 'number',
                 'info'          => 'completeness::app.configuration.score-thresholds.green-from-info',
                 'default_value' => (string) ScoreThresholds::DEFAULT_GREEN_FROM,
-                'validation'    => 'required|numeric|min:0|max_value:100',
+                'validation'    => 'required|numeric|min:0|max:100',
             ],
             [
                 'name'          => 'red_below',
@@ -27,7 +27,7 @@ return [
                 'type'          => 'number',
                 'info'          => 'completeness::app.configuration.score-thresholds.red-below-info',
                 'default_value' => (string) ScoreThresholds::DEFAULT_RED_BELOW,
-                'validation'    => 'required|numeric|min:0|max_value:100',
+                'validation'    => 'required|numeric|min:0|max:100',
             ],
         ],
     ],
