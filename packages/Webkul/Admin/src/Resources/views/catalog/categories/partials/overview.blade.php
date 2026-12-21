@@ -34,7 +34,10 @@
                 >
                     <span class="icon-folder shrink-0 text-2xl text-gray-500 dark:text-gray-300"></span>
 
-                    <span class="flex-1 text-sm text-gray-800 dark:text-white truncate">
+                    <span
+                        class="flex-1 text-sm text-gray-800 dark:text-white truncate"
+                        v-pre
+                    >
                         {{ $root->name }}
                     </span>
 
