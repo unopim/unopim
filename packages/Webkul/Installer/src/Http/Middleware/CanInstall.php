@@ -20,9 +20,9 @@ class CanInstall
     }
 
     /**
-     * Installation has been fully completed.
+     * The web installer is closed on externally managed deployments.
      *
-     * Considered complete when either the `storage/installed` marker exists or
+     * For other deployments, installation is considered complete when either the `storage/installed` marker exists or
      * the persistent `installer.installed` DB flag is set — both written only at
      * the true end of the install flow ({@see InstallerController::adminConfigSetup()},
      * or {@see InstallerController::processInstall()} for the web wizard).
@@ -32,11 +32,7 @@ class CanInstall
      */
     public function isInstallationCompleted(): bool
     {
-        if (file_exists(storage_path('installed'))) {
-            return true;
-        }
-
-        return resolve(DatabaseManager::class)->isMarkedInstalled();
+        return resolve(DatabaseManager::class)->isWebInstallerClosed();
     }
 
     /**

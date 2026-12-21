@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Sie können die Stammkategorie, die einem Kanal zugeordnet ist, nicht löschen',
+                    'used-by-products'              => 'Cette catégorie ou l\'une de ses sous-catégories est attribuée à des produits et ne peut pas être supprimée.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Le code de l\'option d\'attribut :code est déjà utilisé.',
                     'code_not_found_to_delete' => 'Code de l\'option d\'attribut introuvable pour la suppression.',
                     'ambiguous-code-to-delete' => 'Le code d\'option :code existe pour plusieurs attributs ; ajoutez attribute_code.',
+                    'used-by-products'         => 'L\'option d\'attribut :code est utilisée par des produits et ne peut pas être supprimée.',
                     'locale-not-exist'         => 'La langue ":code" n\'existe pas.',
                     'invalid-attribute'        => 'L\'attribut ":code" n\'existe pas.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Les lignes à partir de la ligne :row n\'ont aucune valeur dans les colonnes :columns et ont été ignorées.',
         'module-disabled'          => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
         'search-index-out-of-sync' => 'L’index de recherche n’a pas pu être mis à jour pour :count produits supprimés. Lancez la réindexation des produits pour les retirer de la recherche.',
+        'buffer-requeued'          => 'Le tampon d\'exportation est introuvable à la reprise : :count lots déjà traités sont donc exportés à nouveau.',
     ],
 ];

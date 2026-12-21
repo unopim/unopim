@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count 条记录已生成第一个历史版本。',
+        'demo-data' => '正在记录演示数据的第一个历史版本...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim 升级',
         'complete'              => '升级完成。应用已重新上线。',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => '升级未完成。应用处于维护模式。',
             'body'    => '回退方法：还原数据库备份，将 Web 服务器指回此前的版本目录，并在该目录下执行「php artisan up」。',
+        ],
+
+        'history-baseline' => [
+            'failed' => '未能记录现有记录的第一个历史版本（:error）。在站点恢复上线后运行以下命令之前，其历史记录标签页将保持为空：',
         ],
 
         'reindex'               => [

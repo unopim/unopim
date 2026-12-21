@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count post(er) har fått sin första historikversion.',
+        'demo-data' => 'Registrerar den första historikversionen av demodata...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim-uppgradering',
         'complete'              => 'Uppgraderingen är klar. Applikationen är online igen.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Uppgraderingen slutfördes inte. Applikationen är i underhållsläge.',
             'body'    => 'Så här återgår du: återställ databassäkerhetskopian, peka tillbaka webbservern på den tidigare versionskatalogen och kör "php artisan up" där.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Den första historikversionen av befintliga poster registrerades inte (:error). Fliken Historik förblir tom tills du kör detta när webbplatsen är uppe igen:',
         ],
 
         'reindex'               => [

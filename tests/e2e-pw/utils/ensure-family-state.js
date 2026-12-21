@@ -10,7 +10,8 @@ const { loadEnv } = require('./load-env');
 
 loadEnv();
 
-const STATE_PATH = path.resolve(__dirname, '..', process.env.PW_STATE_DIR || '.state', `admin-auth-family-${process.env.TEST_WORKER_INDEX || 'setup'}.json`);
+const stateFile = `admin-auth-family-${process.env.TEST_PARALLEL_INDEX ?? 'standalone'}.json`;
+const STATE_PATH = path.resolve(__dirname, '..', process.env.PW_STATE_DIR || '.state', stateFile);
 const BASE = process.env.FAMILY_BASE_URL || process.env.BASE_URL || 'http://127.0.0.1:8000';
 const EMAIL = process.env.FAMILY_ADMIN_EMAIL || process.env.ADMIN_EMAIL || process.env.ADMIN_USERNAME || 'admin@example.com';
 // Never hardcode the password: supply it at run time via FAMILY_ADMIN_PASSWORD
@@ -63,7 +64,7 @@ async function ensureFamilyState() {
   if (!PASSWORD) {
     throw new Error(
       'No saved admin session and no FAMILY_ADMIN_PASSWORD (or ADMIN_PASSWORD) set. '
-      + 'Run with the admin password in the env to regenerate .state/admin-auth-family.json.'
+      + `Run with the admin password in the env to regenerate ${stateFile}.`
     );
   }
   inFlight = (async () => {

@@ -341,4 +341,4 @@ jobs:
         if: steps.baseline.outputs.usable == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: vendor/bin/pest --tia --filtered --colors=always
+        run: php -d memory_limit=2G vendor/bin/pest --tia --filtered --colors=always

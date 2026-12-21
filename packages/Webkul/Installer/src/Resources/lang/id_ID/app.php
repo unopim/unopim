@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count catatan menerima versi riwayat pertamanya.',
+        'demo-data' => 'Mencatat versi riwayat pertama untuk data demo...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Peningkatan UnoPim',
         'complete'              => 'Peningkatan selesai. Aplikasi kembali daring.',
@@ -209,6 +214,10 @@ return [
         'restore'               => [
             'heading' => 'Peningkatan tidak selesai. Aplikasi berada dalam mode pemeliharaan.',
             'body'    => 'Untuk mengembalikan: pulihkan cadangan basis data, arahkan kembali server web ke direktori rilis sebelumnya, lalu jalankan «php artisan up» di sana.',
+        ],
+
+        'history-baseline' => [
+            'failed' => 'Versi riwayat pertama untuk catatan yang ada tidak tercatat (:error). Tab Riwayat akan tetap kosong sampai Anda menjalankan perintah ini setelah situs kembali aktif:',
         ],
 
         'reindex'               => [

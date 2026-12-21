@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Webkul\Core\ElasticSearch;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
@@ -20,6 +21,7 @@ use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Requests\AdminConfigSetupRequest;
 use Webkul\Installer\Http\Requests\PrepareInstallRequest;
+use Webkul\User\Models\AdminProxy;
 
 class InstallerController extends Controller
 {
@@ -93,11 +95,7 @@ class InstallerController extends Controller
      */
     protected function abortIfInstalled(): void
     {
-        abort_if(
-            file_exists(storage_path('installed'))
-                || $this->databaseManager->isMarkedInstalled(),
-            403
-        );
+        abort_if($this->databaseManager->isWebInstallerClosed(), 403);
     }
 
     /**
@@ -130,9 +128,7 @@ class InstallerController extends Controller
             abort(403);
         }
 
-        if ($existing === null) {
-            return;
-        }
+        abort_if($existing === null, 403);
 
         $createdAt = isset($existing->created_at)
             ? strtotime((string) $existing->created_at)
@@ -419,6 +415,8 @@ class InstallerController extends Controller
             return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
         }
 
+        abort_unless($this->databaseManager->canStartMigration(), 403);
+
         return $this->databaseManager->migration();
     }
 
@@ -431,6 +429,8 @@ class InstallerController extends Controller
         $this->abortIfDatabasePopulated();
 
         $this->reloadDatabaseConfigFromEnv();
+
+        abort_unless($this->databaseManager->canStartMigration(), 403);
 
         $selectedParameters = request()->selectedParameters;
         $allParameters = request()->allParameters;
@@ -494,6 +494,8 @@ class InstallerController extends Controller
                     'status'       => 1,
                 ]
             );
+
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
         } catch (\Throwable $th) {
             report($th);
 
@@ -716,6 +718,7 @@ class InstallerController extends Controller
 
                 // b. Migrate
                 $emit(trans('installer::app.installer.index.terminal.migrating'));
+                abort_unless($this->databaseManager->canStartMigration(), 403);
                 $this->databaseManager->dropCurrentPrefixTables();
                 Artisan::call('migrate', ['--force' => true]);
                 $emitLines(Artisan::output());
@@ -844,6 +847,8 @@ class InstallerController extends Controller
                 'status'       => 1,
             ]
         );
+
+        resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
     }
 
     /**

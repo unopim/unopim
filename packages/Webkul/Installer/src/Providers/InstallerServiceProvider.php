@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Installer\Console\Commands\DefaultUser as DefaultUserCommand;
 use Webkul\Installer\Console\Commands\Installer as InstallerCommand;
+use Webkul\Installer\Console\Commands\MarkInstalled as MarkInstalledCommand;
 use Webkul\Installer\Console\Commands\PurgeUnusedImages as PurgeUnusedImagesCommand;
+use Webkul\Installer\Console\Commands\RecordBaselineHistory as RecordBaselineHistoryCommand;
 use Webkul\Installer\Console\Commands\SeedDemoData as SeedDemoDataCommand;
 use Webkul\Installer\Console\Commands\Upgrade as UpgradeCommand;
 use Webkul\Installer\Http\Middleware\Locale;
@@ -59,8 +61,10 @@ class InstallerServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 InstallerCommand::class,
+                MarkInstalledCommand::class,
                 DefaultUserCommand::class,
                 PurgeUnusedImagesCommand::class,
+                RecordBaselineHistoryCommand::class,
                 SeedDemoDataCommand::class,
                 UpgradeCommand::class,
             ]);

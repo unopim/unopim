@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Webkul\Admin\Helpers\BadgeVariants;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
@@ -9,6 +10,7 @@ use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\ProductPassport\Services\PassportFeature;
+use Webkul\ProductPassport\Services\PassportReadinessService;
 use Webkul\Publication\Jobs\PublishPassportForProductChannelJob;
 use Webkul\Publication\Services\Publisher;
 
@@ -337,3 +339,71 @@ function passportMaterialAttributeId(): int
 {
     return (int) AttributeProxy::modelClass()::query()->where('code', 'like', 'src\_%')->latest('id')->value('id');
 }
+
+it('tells the panel which group holds a missing field and that it is localizable', function (): void {
+    [$product, $channel, $incomplete, , $material] = $this->productWithTwoDppLocales();
+
+    $this->loginWithPermissions('all');
+
+    $groupId = DB::table('attribute_group_mappings')
+        ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+        ->where('attribute_family_group_mappings.attribute_family_id', $product->attribute_family_id)
+        ->where('attribute_group_mappings.attribute_id', $material->id)
+        ->value('attribute_family_group_mappings.attribute_group_id');
+
+    $missing = resolve(PassportReadinessService::class)->rowsFor($product, $channel)->get($incomplete->id)['missing_fields'];
+
+    expect($missing)->toHaveCount(1)
+        ->and($missing[0]['attribute_id'])->toBe($material->id)
+        ->and($missing[0]['field_group'])->toBe((int) $groupId)
+        ->and($missing[0]['per_locale'])->toBeTrue();
+});
+
+it('marks a non-localizable missing field in every locale row so each can jump on the page', function (): void {
+    $material = $this->passportSourceAttribute();
+
+    $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes($material)->create();
+
+    $this->passportTemplateFor($family, [
+        'dpp_material_composition' => ['attribute' => $material, 'label' => 'Material Composition', 'required' => true],
+    ]);
+
+    $channel = ChannelProxy::factory()->create();
+    $channel->locales()->syncWithoutDetaching(Locale::factory()->count(2)->create());
+
+    $product = ProductProxy::factory()->create(['attribute_family_id' => $family->id]);
+
+    $this->loginWithPermissions('all');
+
+    $rows = resolve(PassportReadinessService::class)->rowsFor($product, $channel->refresh());
+
+    expect($rows->count())->toBeGreaterThan(1)
+        ->and($rows->pluck('missing_fields.0.per_locale')->unique()->all())->toBe([false]);
+});
+
+it('does not hold a configurable parent back on an attribute placed at variant level', function (): void {
+    [$parent, $variant, $channel, $locale, $material] = $this->configurableWithVariantLevelDppField();
+
+    $readiness = resolve(PassportReadinessService::class);
+
+    expect($readiness->assess($parent, $channel, $locale)->isReady())->toBeTrue()
+        ->and($readiness->assess($variant, $channel, $locale)->missingFields->pluck('attribute_id')->all())->toBe([$material->id]);
+});
+
+it('lists a variant-level missing field on the variant but not on its parent', function (): void {
+    [$parent, $variant, $channel, $locale, $material] = $this->configurableWithVariantLevelDppField();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('all');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $parent->id, 'channel' => $channel->code, 'locale' => $locale->code]))
+        ->assertOk()
+        ->assertSee('id="passport-panel"', false)
+        ->assertDontSee('Material Composition');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $variant->id, 'channel' => $channel->code, 'locale' => $locale->code]))
+        ->assertOk()
+        ->assertSee('Material Composition')
+        ->assertSee('id="attribute-'.$material->id.'"', false);
+});

@@ -93,6 +93,11 @@ it('deletes the state file right after the admin is created, before sample data 
             return false;
         }
 
+        public function canStartMigration(): bool
+        {
+            return true;
+        }
+
         public function createDatabaseIfNotExists(): void {}
 
         public function dropCurrentPrefixTables(): void {}

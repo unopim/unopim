@@ -9,6 +9,7 @@ use Throwable;
 use Webkul\Completeness\Console\RecalculateCompletenessCommand;
 use Webkul\ElasticSearch\Console\Command\CategoryIndexer;
 use Webkul\ElasticSearch\Console\Command\ProductIndexer;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Database\Seeders\Demo\DemoAssociationSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoAttributeSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoCategorySeeder;
@@ -97,6 +98,10 @@ class DemoDataInstaller
             $report('Seeding import and export profiles...');
             resolve(DemoJobSeeder::class)->run();
 
+            $report(trans('installer::app.history-baseline.demo-data'));
+
+            resolve(BaselineHistory::class)->recordMissing();
+
             if ($large) {
                 $report('Padding the catalog for scale testing...');
                 resolve(DemoScaleSeeder::class)->run();
@@ -145,9 +150,7 @@ class DemoDataInstaller
             $command = resolve($class);
             Artisan::registerCommand($command);
             $report("Indexing {$label} in Elasticsearch...");
-            if (Artisan::call($command->getName()) !== 0) {
-                throw new \RuntimeException("Elasticsearch indexing failed for {$label}.");
-            }
+            throw_if(Artisan::call($command->getName()) !== 0, \RuntimeException::class, "Elasticsearch indexing failed for {$label}.");
         }
     }
 
