@@ -9,6 +9,7 @@ use Throwable;
 use Webkul\Completeness\Console\RecalculateCompletenessCommand;
 use Webkul\ElasticSearch\Console\Command\CategoryIndexer;
 use Webkul\ElasticSearch\Console\Command\ProductIndexer;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Database\Seeders\Demo\DemoAssociationSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoAttributeSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoCategorySeeder;
@@ -21,6 +22,7 @@ use Webkul\Installer\Database\Seeders\Demo\DemoPassportSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoProductSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoScaleSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoWorkspaceSeeder;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 /**
  * Runs the demo extras, demo categories, and sample products seeders
@@ -91,6 +93,10 @@ class DemoDataInstaller
             $report('Seeding import and export profiles...');
             resolve(DemoJobSeeder::class)->run();
 
+            $report(trans('installer::app.history-baseline.demo-data'));
+
+            resolve(BaselineHistory::class)->recordMissing();
+
             if ($large) {
                 $report('Padding the catalog for scale testing...');
                 resolve(DemoScaleSeeder::class)->run();
@@ -113,6 +119,13 @@ class DemoDataInstaller
                     Artisan::call('unopim:product:index');
                 } catch (Throwable $e) {
                     $report('Elasticsearch re-indexing skipped: '.$e->getMessage());
+                }
+            } else {
+                try {
+                    $report('Rendering product template values...');
+                    resolve(RenderedValueIndexer::class)->rebuild();
+                } catch (Throwable $e) {
+                    $report('Rendering product template values skipped: '.$e->getMessage());
                 }
             }
 

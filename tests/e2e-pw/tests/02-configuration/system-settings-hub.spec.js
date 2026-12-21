@@ -19,6 +19,21 @@ test.describe('System Settings hub', () => {
         await expect(adminPage).toHaveURL(/\/admin\/configuration\/system\/system\.appearance/);
     });
 
+    test('renders a glyph for every row icon', async ({ adminPage }) => {
+        await adminPage.goto('/admin/configuration/system-settings');
+
+        const icons = adminPage.locator('[data-settings-row] [class^="icon-"]');
+        await expect(icons.first()).toBeVisible();
+
+        const emptyIcons = await icons.evaluateAll((elements) =>
+            elements
+                .filter((icon) => ['none', 'normal', '""'].includes(getComputedStyle(icon, '::before').content))
+                .map((icon) => icon.className),
+        );
+
+        expect(emptyIcons).toEqual([]);
+    });
+
     test('opens the generic fields editor for the debug row', async ({ adminPage }) => {
         await adminPage.goto('/admin/configuration/system-settings');
 

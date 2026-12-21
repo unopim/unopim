@@ -38,7 +38,7 @@
                             :selectAllRecords="selectAllRecords"
                             :available="available"
                             :applied="applied"
-                            :is-loading="isLoading"
+                            :is-loading="showLoadingPlaceholders"
                         >
                         </slot>
                     </template>
@@ -56,7 +56,7 @@
                             :handleRowClick="handleRowClick"
                             :available="available"
                             :applied="applied"
-                            :is-loading="isLoading"
+                            :is-loading="showLoadingPlaceholders"
                         >
                         </slot>
                     </template>
@@ -67,6 +67,8 @@
 
     <script type="module">
         app.component('v-datagrid', {
+            emits: ['load-error'],
+
             template: '#v-datagrid-template',
 
             props: ['src', 'filterAttributesSrc', 'viewsSrc', 'scopeChannel', 'scopeLocale', 'scopeChannels', 'compact', 'stickyHeader', 'storageKey'],
@@ -74,6 +76,8 @@
             data() {
                 return {
                     isLoading: false,
+
+                    isRefreshingInPlace: false,
 
                     isMassActionPending: false,
 
@@ -227,6 +231,10 @@
             },
 
             computed: {
+                showLoadingPlaceholders() {
+                    return this.isLoading && ! this.isRefreshingInPlace;
+                },
+
                 /**
                  * Persisted state is keyed by this rather than `src` so two grids on
                  * the same endpoint can keep their own filters — a picker embedded in
@@ -384,6 +392,7 @@
             watch: {
                 isLoading(loading) {
                     if (! loading) {
+                        this.isRefreshingInPlace = false;
                         this.isScopeChanging = false;
                     }
                 },
@@ -549,7 +558,7 @@
                  *
                  * @returns {void}
                  */
-                get(extraParams = {}) {
+                get(extraParams = {}, { refreshInPlace = false, closeDrawer = ! refreshInPlace } = {}) {
                     let params = {
                         pagination: {
                             page: this.applied.pagination.page,
@@ -559,9 +568,12 @@
                         ...this.queryParams(),
                     };
 
+                    this.isRefreshingInPlace = refreshInPlace;
                     this.isLoading = true;
 
-                    this.$refs['filterDrawer'].close();
+                    if (closeDrawer) {
+                        this.$refs['filterDrawer']?.close();
+                    }
 
                     const request = ++this.latestRequest;
 
@@ -685,6 +697,25 @@
                             });
 
                             this.isLoading = false;
+                        })
+                        .catch((error) => {
+                            if (request !== this.latestRequest) {
+                                return;
+                            }
+
+                            this.isLoading = false;
+
+                            this.$emit('load-error', error);
+
+                            if (error.code === 'ECONNABORTED') {
+                                return;
+                            }
+
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('admin::app.export.error')),
+                            });
                         });
                 },
 
@@ -878,14 +909,14 @@
                      */
                     this.applied.pagination.page = 1;
                     if ('search' == $event.srcElement?.name ) {
-                        this.get();
+                        this.get({}, { refreshInPlace: true, closeDrawer: true });
                     }
                 },
 
                 runFilters() {
                     this.applied.pagination.page = 1;
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: true });
 
                     this.autosaveAppliedView();
                 },
@@ -1182,7 +1213,7 @@
                 removeAppliedColumnAllValues(columnIndex) {
                     this.applied.filters.columns = this.applied.filters.columns.filter(column => column.index !== columnIndex);
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: false });
 
                     this.autosaveAppliedView();
                 },
@@ -1465,12 +1496,7 @@
 
                                     this.get();
                                 })
-                                .catch((error) => {
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                    });
-                                })
+                                .catch((error) => this.handleActionError(error))
                                 .finally(() => {
                                     this.isMassActionPending = false;
                                 });
@@ -1487,12 +1513,7 @@
 
                                     this.get();
                                 })
-                                .catch((error) => {
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                    });
-                                })
+                                .catch((error) => this.handleActionError(error))
                                 .finally(() => {
                                     this.isMassActionPending = false;
                                 });
@@ -1505,6 +1526,18 @@
                             console.error('Method not supported.');
 
                             break;
+                    }
+                },
+
+                handleActionError(error) {
+                    this.$emitter.emit('add-flash', {
+                        type: 'error',
+                        message: error.response?.data?.message
+                            || @json(trans('admin::app.components.datagrid.index.action-failed'))
+                    });
+
+                    if (error.response?.status === 404) {
+                        this.get();
                     }
                 },
 
@@ -1675,9 +1708,7 @@
 
                                             this.get();
                                         })
-                                        .catch((error) => {
-                                            this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
-                                        });
+                                        .catch((error) => this.handleActionError(error));
                                 }
                             });
 
@@ -1792,7 +1823,7 @@
 
                     this.closeSavedFilters();
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: false });
                 },
 
                 resetGridLayout() {
@@ -1940,7 +1971,7 @@
 
                     this.closeSavedFilters();
 
-                    this.get();
+                    this.get({}, { refreshInPlace: true, closeDrawer: true });
                 },
 
                 currentViewPayload() {

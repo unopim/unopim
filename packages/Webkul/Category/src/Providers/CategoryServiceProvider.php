@@ -6,9 +6,12 @@ use Illuminate\Support\ServiceProvider;
 use Webkul\Category\Models\CategoryProxy;
 use Webkul\Category\Observers\CategoryObserver;
 use Webkul\Category\Services\CategoryAdditionalDataMapper;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 
 class CategoryServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -24,6 +27,8 @@ class CategoryServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->registerConfig();
 
         $this->registerFacades();

@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => '您无法删除与频道关联的根类别',
+                    'used-by-products'              => '此分类或其子分类已分配给商品，无法删除。',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => '属性选项代码 :code 已被使用。',
                     'code_not_found_to_delete' => '未找到要删除的属性选项代码。',
                     'ambiguous-code-to-delete' => '选项代码 :code 存在于多个属性中；请添加 attribute_code。',
+                    'used-by-products'         => '属性选项 :code 正被商品使用，无法删除。',
                     'locale-not-exist'         => '区域设置“:code”不存在。',
                     'invalid-attribute'        => '属性“:code”不存在。',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => '渲染模板',
-            'render-templates-info'  => '导出渲染后的模板值，而不是原始模板源。重新导入渲染后的文件会将已保存的模板源替换为纯文本。',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => '作业执行开始',
-        'completed'             => '作业执行完成',
-        'stalled'               => '该任务超过 :minutes 分钟没有响应，已标记为失败。执行它的工作进程很可能已被终止。',
-        'reaped'                => '已将 :count 个停滞的任务标记为失败。',
-        'stopped'               => '验证发现 :count 个错误，导入已停止。未导入任何行。',
-        'trailing-rows-ignored' => '从第 :row 行开始的行在 :columns 列中均没有值，已被忽略。',
-        'module-disabled'       => ':type 作业类型属于已关闭的平台模块，因此无法运行。',
+        'started'                  => '作业执行开始',
+        'completed'                => '作业执行完成',
+        'stalled'                  => '该任务超过 :minutes 分钟没有响应，已标记为失败。执行它的工作进程很可能已被终止。',
+        'reaped'                   => '已将 :count 个停滞的任务标记为失败。',
+        'stopped'                  => '验证发现 :count 个错误，导入已停止。未导入任何行。',
+        'rows-skipped'             => ':total 行中有 :count 行未通过验证，已被跳过。请下载错误报告查看受影响的行。',
+        'trailing-rows-ignored'    => '从第 :row 行开始的行在 :columns 列中均没有值，已被忽略。',
+        'module-disabled'          => ':type 作业类型属于已关闭的平台模块，因此无法运行。',
+        'search-index-out-of-sync' => '无法为 :count 个已删除的产品更新搜索索引。请运行产品重建索引，将其从搜索中移除。',
+        'buffer-requeued'          => '恢复时未找到导出缓冲区，因此正在重新导出 :count 个已处理的批次。',
     ],
 ];

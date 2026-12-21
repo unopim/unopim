@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Bir kanal ile ilişkilendirilen kök kategoriyi silemezsiniz',
+                    'used-by-products'              => 'Bu kategori veya alt kategorilerinden biri ürünlere atanmış olduğundan silinemez.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Nitelik seçenek kodu :code zaten kullanımda.',
                     'code_not_found_to_delete' => 'Silinecek nitelik seçenek kodu bulunamadı.',
                     'ambiguous-code-to-delete' => 'Seçenek kodu :code birden fazla nitelikte mevcut; attribute_code ekleyin.',
+                    'used-by-products'         => ':code özellik seçeneği ürünler tarafından kullanıldığı için silinemez.',
                     'locale-not-exist'         => 'Yerel ":code" mevcut değil.',
                     'invalid-attribute'        => 'Nitelik ":code" mevcut değil.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Şablonları oluştur',
-            'render-templates-info'  => 'Ham şablon kaynağı yerine oluşturulmuş şablon değerlerini dışa aktar. Oluşturulmuş bir dosyanın yeniden içe aktarılması, kayıtlı şablon kaynağını düz metinle değiştirir.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'İş yürütme başlatıldı',
-        'completed'             => 'İş yürütme tamamlandı',
-        'stalled'               => 'İş :minutes dakikadan uzun süre yanıt vermedi ve başarısız olarak işaretlendi. Onu çalıştıran işlem büyük olasılıkla sonlandırıldı.',
-        'reaped'                => ':count takılı kalan iş başarısız olarak işaretlendi.',
-        'stopped'               => 'İçe aktarma, doğrulamada :count hata bulunduğu için durduruldu. Hiçbir satır içe aktarılmadı.',
-        'trailing-rows-ignored' => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
-        'module-disabled'       => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
+        'started'                  => 'İş yürütme başlatıldı',
+        'completed'                => 'İş yürütme tamamlandı',
+        'stalled'                  => 'İş :minutes dakikadan uzun süre yanıt vermedi ve başarısız olarak işaretlendi. Onu çalıştıran işlem büyük olasılıkla sonlandırıldı.',
+        'reaped'                   => ':count takılı kalan iş başarısız olarak işaretlendi.',
+        'stopped'                  => 'İçe aktarma, doğrulamada :count hata bulunduğu için durduruldu. Hiçbir satır içe aktarılmadı.',
+        'rows-skipped'             => ':total satırdan :count tanesi doğrulamayı geçemedi ve atlandı. Etkilenen satırları görmek için hata raporunu indirin.',
+        'trailing-rows-ignored'    => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
+        'module-disabled'          => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
+        'search-index-out-of-sync' => 'Silinen :count ürün için arama dizini güncellenemedi. Bunları aramadan kaldırmak için ürün yeniden dizinlemesini çalıştırın.',
+        'buffer-requeued'          => 'Devam ettirilirken dışa aktarma arabelleği bulunamadı, bu nedenle zaten işlenmiş :count toplu iş yeniden dışa aktarılıyor.',
     ],
 ];

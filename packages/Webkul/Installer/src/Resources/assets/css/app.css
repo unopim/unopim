@@ -92,6 +92,10 @@
 		content: "\e907";
 	}
 
+	.icon-view-close:before {
+		content: "\e908";
+	}
+
 	.required:after {
         @apply content-['*'];
 	}
