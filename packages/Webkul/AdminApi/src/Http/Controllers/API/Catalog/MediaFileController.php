@@ -29,6 +29,8 @@ use Webkul\Category\Repositories\CategoryFieldRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Category\Validator\Catalog\CategoryMediaValidator;
 use Webkul\Core\Filesystem\FileStorer;
+use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Validator\API\UploadMediaValidator;
@@ -403,8 +405,8 @@ class MediaFileController extends ApiController
     private function productMediaPath(?Attribute $attribute, string $attributeCode): string
     {
         $attributeCode = $attribute?->code ?? $attributeCode;
-        $channel = request()->input('channel') ?: core()->getDefaultChannelCode();
-        $locale = request()->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel();
+        $channel = $this->storedChannelCode((string) (request()->input('channel') ?: core()->getDefaultChannelCode()));
+        $locale = $this->storedLocaleCode((string) (request()->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel()));
 
         return match (true) {
             $attribute?->value_per_channel && $attribute?->value_per_locale => "channel_locale_specific.$channel.$locale.$attributeCode",
@@ -525,6 +527,22 @@ class MediaFileController extends ApiController
     private function storedCategoryFieldCode(string $fieldCode): string
     {
         return app(CategoryFieldRepository::class)->findOneByField('code', $fieldCode)?->code ?? $fieldCode;
+    }
+
+    /**
+     * The channel code as stored, so a case-insensitive collation never splits the product values key.
+     */
+    private function storedChannelCode(string $channelCode): string
+    {
+        return app(ChannelRepository::class)->findOneByField('code', $channelCode)?->code ?? $channelCode;
+    }
+
+    /**
+     * The locale code as stored, so a case-insensitive collation never splits the product values key.
+     */
+    private function storedLocaleCode(string $localeCode): string
+    {
+        return app(LocaleRepository::class)->findOneByField('code', $localeCode)?->code ?? $localeCode;
     }
 
     /**

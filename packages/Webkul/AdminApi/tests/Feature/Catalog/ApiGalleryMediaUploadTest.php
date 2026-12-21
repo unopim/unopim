@@ -508,3 +508,25 @@ it('keeps no file when saving the product fails for a reason other than validati
 
     expect(Storage::allFiles('product/'.$productId))->toBe([]);
 });
+
+it('keys product media on the stored channel and locale codes when the request spells them in another letter case', function (): void {
+    $gallery = apiGalleryMediaAttribute('gallery', ['value_per_channel' => 1, 'value_per_locale' => 1]);
+    $channel = core()->getDefaultChannel();
+    $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
+
+    $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.product.store'), [
+            'sku'       => $this->product->sku,
+            'attribute' => $gallery->code,
+            'channel'   => strtoupper($channel->code),
+            'locale'    => strtoupper($locale),
+            'file'      => UploadedFile::fake()->image('scoped.png'),
+        ])
+        ->assertOk();
+
+    $values = $this->product->fresh()->values;
+
+    expect($values['channel_locale_specific'])->toHaveKey($channel->code)
+        ->and($values['channel_locale_specific'][$channel->code])->toHaveKey($locale)
+        ->and($values['channel_locale_specific'][$channel->code][$locale][$gallery->code])->toHaveCount(1);
+})->skip(fn (): bool => DB::getDriverName() === 'pgsql', 'PostgreSQL compares codes case-sensitively, so the request is refused before anything is stored');

@@ -8,6 +8,7 @@ use Webkul\AdminApi\Http\Requests\ApiFormRequest;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\AttributeTypes;
 use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Core\Repositories\LocaleRepository;
 
 class ProductMediaRequest extends ApiFormRequest
 {
@@ -47,10 +48,11 @@ class ProductMediaRequest extends ApiFormRequest
                 return;
             }
 
-            $channelCode = $this->input('channel') ?: core()->getDefaultChannelCode();
-            $localeCode = $this->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel();
+            $channelCode = (string) ($this->input('channel') ?: core()->getDefaultChannelCode());
+            $localeCode = (string) ($this->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel());
+            $storedLocaleCode = app(LocaleRepository::class)->findOneByField('code', $localeCode)?->code ?? $localeCode;
 
-            $channelHoldsLocale = (bool) app(ChannelRepository::class)->findOneByField('code', $channelCode)?->locales->contains('code', $localeCode);
+            $channelHoldsLocale = (bool) app(ChannelRepository::class)->findOneByField('code', $channelCode)?->locales->contains('code', $storedLocaleCode);
 
             if (! $channelHoldsLocale) {
                 $validator->errors()->add('locale', trans('validation.exists', ['attribute' => 'locale']));
