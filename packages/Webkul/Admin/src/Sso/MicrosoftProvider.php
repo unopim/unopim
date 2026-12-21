@@ -112,6 +112,12 @@ class MicrosoftProvider extends AbstractOAuthProvider
         return $this->isTenantAllowed($claims['tid'] ?? null);
     }
 
+    /**
+     * Identity from Microsoft Graph. Graph has no verified-email signal, so the
+     * address only counts as verified when it is the user principal name, whose
+     * domain must be verified in the tenant; a free-form `mail` that differs
+     * from it never links an existing account by email.
+     */
     protected function fetchIdentity(SsoToken $token): ?SsoIdentity
     {
         $response = Http::withToken($token->accessToken)
@@ -137,11 +143,14 @@ class MicrosoftProvider extends AbstractOAuthProvider
 
         $name = $response->json('displayName');
 
+        $principalName = $response->json('userPrincipalName');
+
         return new SsoIdentity(
             identifier: $identifier,
             email: $email,
             name: is_string($name) ? $name : null,
             raw: $response->json() ?? [],
+            emailVerified: is_string($principalName) && mb_strtolower(trim($principalName)) === mb_strtolower(trim($email)),
         );
     }
 
