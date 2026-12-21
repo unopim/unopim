@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Jenis asosiasi yang dipilih berhasil dihapus',
                     'mass-delete-failed'  => 'Jenis asosiasi yang dipilih tidak dapat dihapus.',
                     'mass-update-success' => 'Diperbarui dengan sukses',
+                    'mass-update-partial' => 'Jenis asosiasi lainnya telah diperbarui. Sebanyak :count jenis yang sudah dihapus dilewati.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'Tidak dapat menghapus jenis asosiasi sistem',
             'unknown-fields'    => 'Bidang jenis asosiasi dengan kode ":fields" tidak dapat ditemukan',
             'not-found'         => 'Jenis asosiasi dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Jenis asosiasi tidak ditemukan. Mungkin sudah dihapus. Muat ulang halaman.',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
 
             'create' => [

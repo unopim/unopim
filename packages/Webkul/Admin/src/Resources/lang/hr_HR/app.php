@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Odabrane Vrste Povezivanja Su Uspješno Izbrisane',
                     'mass-delete-failed'  => 'Odabrane vrste povezivanja ne mogu biti izbrisane.',
                     'mass-update-success' => 'Ažurirano Uspješno',
+                    'mass-update-partial' => 'Preostale vrste povezivanja su ažurirane. Broj preskočenih, već izbrisanih vrsta: :count.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemsku Vrstu Povezivanja',
             'unknown-fields'    => 'Polje vrste povezivanja s kodom ":fields" nije pronađeno',
             'not-found'         => 'Vrsta povezivanja s kodom ":code" nije pronađena',
+            'record-not-found'  => 'Vrsta povezivanja nije pronađena. Možda je izbrisana. Ponovno učitajte stranicu.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
 
             'create' => [

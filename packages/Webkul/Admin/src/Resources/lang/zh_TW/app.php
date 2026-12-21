@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => '選定的關聯類型已成功刪除',
                     'mass-delete-failed'  => '選定的關聯類型無法刪除。',
                     'mass-update-success' => '更新成功',
+                    'mass-update-partial' => '已更新其餘關聯類型，略過了 :count 個已刪除的類型。',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => '無法刪除系統預設關聯類型',
             'unknown-fields'    => '找不到代碼為":fields"的關聯類型欄位',
             'not-found'         => '找不到代碼為":code"的關聯類型',
+            'record-not-found'  => '找不到關聯類型。該類型可能已被刪除，請重新載入頁面。',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
 
             'create' => [

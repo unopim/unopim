@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Seçilen ilişki türleri başarıyla silindi.',
                     'mass-delete-failed'  => 'Seçilen ilişki türleri silinemiyor.',
                     'mass-update-success' => 'Başarıyla güncellendi.',
+                    'mass-update-partial' => 'Kalan ilişki türleri güncellendi. Daha önce silinen :count tür atlandı.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'Sistem tanımlı ilişki türü silinemez',
             'unknown-fields'    => '":fields" koduna sahip ilişki türü alanı bulunamadı',
             'not-found'         => '":code" koduna sahip ilişki türü bulunamadı',
+            'record-not-found'  => 'İlişki türü bulunamadı. Silinmiş olabilir. Lütfen sayfayı yenileyin.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
 
             'create' => [

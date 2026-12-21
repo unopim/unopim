@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Ausgewählte Assoziationstypen erfolgreich gelöscht',
                     'mass-delete-failed'  => 'Ausgewählte Assoziationstypen können nicht gelöscht werden.',
                     'mass-update-success' => 'Erfolgreich aktualisiert',
+                    'mass-update-partial' => 'Die übrigen Assoziationstypen wurden aktualisiert. Bereits gelöschte Einträge übersprungen: :count.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'Systemassoziationstyp kann nicht gelöscht werden',
             'unknown-fields'    => 'Assoziationstyp-Feld mit Code „:fields“ konnte nicht gefunden werden',
             'not-found'         => 'Assoziationstyp mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'  => 'Assoziationstyp nicht gefunden. Er wurde möglicherweise gelöscht. Bitte laden Sie die Seite neu.',
             'immutable-fields'  => 'Die folgenden Felder können nicht geändert werden: :fields.',
 
             'create' => [

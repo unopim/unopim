@@ -1131,6 +1131,7 @@ return [
                     'mass-delete-success' => 'Valgte assosiasjonstyper ble slettet',
                     'mass-delete-failed'  => 'Valgte assosiasjonstyper kan ikke slettes.',
                     'mass-update-success' => 'Oppdatert suksessfullt',
+                    'mass-update-partial' => 'De resterende assosiasjonstypene ble oppdatert. Antall allerede slettede typer som ble hoppet over: :count.',
                 ],
             ],
 
@@ -1141,6 +1142,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Assosiasjonstype',
             'unknown-fields'    => 'Assosiasjonstype-felt med kode ":fields" ble ikke funnet',
             'not-found'         => 'Fant ikke assosiasjonstype med kode ":code"',
+            'record-not-found'  => 'Fant ikke assosiasjonstypen. Den kan ha blitt slettet. Last inn siden på nytt.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
 
             'create' => [

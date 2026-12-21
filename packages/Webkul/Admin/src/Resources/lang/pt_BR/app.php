@@ -1131,6 +1131,7 @@ return [
                     'mass-delete-success' => 'Os tipos de associação selecionados foram excluídos com sucesso',
                     'mass-delete-failed'  => 'Os tipos de associação selecionados não podem ser excluídos.',
                     'mass-update-success' => 'Atualizado com sucesso',
+                    'mass-update-partial' => 'Os demais tipos de associação foram atualizados. Tipos ignorados por já terem sido excluídos: :count.',
                 ],
             ],
 
@@ -1141,6 +1142,7 @@ return [
             'user-define-error' => 'Não é possível excluir o tipo de associação do sistema',
             'unknown-fields'    => 'Campo do tipo de associação com código ":fields" não encontrado',
             'not-found'         => 'Tipo de associação com o código ":code" não encontrado',
+            'record-not-found'  => 'Tipo de associação não encontrado. Ele pode ter sido excluído. Recarregue a página.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
 
             'create' => [

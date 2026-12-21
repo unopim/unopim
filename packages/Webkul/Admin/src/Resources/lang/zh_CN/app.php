@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => '选定的关联类型成功删除',
                     'mass-delete-failed'  => '所选关联类型无法删除。',
                     'mass-update-success' => '更新成功',
+                    'mass-update-partial' => '已更新其余关联类型，跳过了 :count 个已删除的类型。',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => '无法删除系统关联类型',
             'unknown-fields'    => '无法找到代码为":fields"的关联类型字段',
             'not-found'         => '无法找到代码为":code"的关联类型',
+            'record-not-found'  => '找不到关联类型。该类型可能已被删除，请刷新页面。',
             'immutable-fields'  => '以下字段无法修改：:fields。',
 
             'create' => [

@@ -4,13 +4,15 @@ namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AssociationTypeDataGrid;
+use Webkul\Admin\Helpers\MassActionCounter;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AssociationTypeMassUpdateRequest;
 use Webkul\Admin\Http\Requests\AssociationTypeRequest;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
-use Webkul\Admin\Http\Requests\SelectableMassUpdateRequest;
 use Webkul\Admin\Http\Resources\Catalog\AssociationTypeLinkResource;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Product\Repositories\AssociationTypeRepository;
@@ -219,34 +221,50 @@ class AssociationTypeController extends Controller
     }
 
     /**
-     * Updates the status of association types.
+     * Update the remaining association types and report any deleted selections.
      */
-    public function massUpdate(SelectableMassUpdateRequest $massUpdateRequest): JsonResponse
+    public function massUpdate(AssociationTypeMassUpdateRequest $massUpdateRequest): JsonResponse
     {
-        $associationTypeIds = $massUpdateRequest->selectedIds(AssociationTypeDataGrid::class);
+        $ids = $massUpdateRequest->selectedIds(AssociationTypeDataGrid::class);
+        $value = $massUpdateRequest->boolean('value');
+        $counter = new MassActionCounter;
 
-        $value = $massUpdateRequest->input('value');
+        try {
+            foreach ($ids->chunk(1000) as $chunk) {
+                DB::transaction(function () use ($chunk, $value, $counter): void {
+                    $existing = $this->associationTypeRepository->lockExistingIds($chunk->all());
 
-        foreach ($associationTypeIds as $associationTypeId) {
-            try {
-                Event::dispatch('catalog.association_type.update.before', $associationTypeId);
+                    foreach ($chunk as $id) {
+                        if (! isset($existing[$id])) {
+                            $counter->skipped();
 
-                $this->associationTypeRepository->update([
-                    'status' => $value,
-                ], $associationTypeId);
+                            continue;
+                        }
 
-                Event::dispatch('catalog.association_type.update.after', $associationTypeId);
-            } catch (\Exception $e) {
-                report($e);
+                        Event::dispatch('catalog.association_type.update.before', $id);
 
-                return new JsonResponse([
-                    'message' => $e->getMessage(),
-                ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+                        $this->associationTypeRepository->update(['status' => $value], $id);
+
+                        Event::dispatch('catalog.association_type.update.after', $id);
+
+                        $counter->succeeded();
+                    }
+                });
             }
+        } catch (\Exception $e) {
+            report($e);
+
+            return new JsonResponse([
+                'message' => trans('admin::app.components.datagrid.index.action-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.association_types.index.datagrid.mass-update-success'),
-        ], JsonResponse::HTTP_OK);
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.association_types.record-not-found',
+            'admin::app.catalog.association_types.index.datagrid.mass-update-partial',
+            'admin::app.catalog.association_types.index.datagrid.mass-update-success',
+            JsonResponse::HTTP_NOT_FOUND,
+        );
     }
 }

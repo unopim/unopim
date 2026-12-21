@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Valitut assosiaatiotyypit poistettiin onnistuneesti',
                     'mass-delete-failed'  => 'Valittuja assosiaatiotyyppejä ei voida poistaa.',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
+                    'mass-update-partial' => 'Muut assosiaatiotyypit päivitettiin. Jo poistettuja ohitettiin :count.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'Ei voida poistaa järjestelmän assosiaatiotyyppiä',
             'unknown-fields'    => 'Assosiaatiotyypin kenttää koodilla ":fields" ei löytynyt',
             'not-found'         => 'Assosiaatiotyyppiä koodilla ":code" ei löytynyt',
+            'record-not-found'  => 'Assosiaatiotyyppiä ei löytynyt. Se on ehkä poistettu. Lataa sivu uudelleen.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
 
             'create' => [

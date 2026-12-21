@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Valda associationstyper raderade framgångsrikt',
                     'mass-delete-failed'  => 'De valda associationstyperna kan inte raderas.',
                     'mass-update-success' => 'Uppdaterad framgångsrikt',
+                    'mass-update-partial' => 'Övriga associationstyper har uppdaterats. Antal redan borttagna typer som hoppades över: :count.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'Det går inte att radera systemdefinierad associationstyp',
             'unknown-fields'    => 'Fält för associationstyp med kod ":fields" kunde inte hittas',
             'not-found'         => 'Associationstyp med kod ":code" hittades inte',
+            'record-not-found'  => 'Associationstypen hittades inte. Den kan ha tagits bort. Läs in sidan igen.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
 
             'create' => [

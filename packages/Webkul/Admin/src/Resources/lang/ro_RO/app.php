@@ -1131,6 +1131,7 @@ return [
                     'mass-delete-success' => 'Tipurile de asociere selectate au fost șterse cu succes',
                     'mass-delete-failed'  => 'Tipurile de asociere selectate nu pot fi șterse.',
                     'mass-update-success' => 'Actualizat cu succes',
+                    'mass-update-partial' => 'Celelalte tipuri de asociere au fost actualizate. Tipuri deja șterse și omise: :count.',
                 ],
             ],
 
@@ -1141,6 +1142,7 @@ return [
             'user-define-error' => 'Nu se poate șterge tipul de asociere sistem',
             'unknown-fields'    => 'Câmpul tipului de asociere cu codul ":fields" nu a fost găsit',
             'not-found'         => 'Tipul de asociere cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Tipul de asociere nu a fost găsit. Este posibil să fi fost șters. Reîncărcați pagina.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
 
             'create' => [

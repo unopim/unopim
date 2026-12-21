@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Webkul\Admin\Http\Requests\AssociationTypeRequest;
 use Webkul\Core\Repositories\LocaleRepository;
@@ -366,6 +367,81 @@ it('should mass update the status of association types', function () {
     foreach ($ids as $id) {
         $this->assertDatabaseHas($this->getFullTableName(AssociationType::class), ['id' => $id, 'status' => 0]);
     }
+});
+
+it('returns 404 without dispatching update events when the selected association type has been deleted', function (): void {
+    $this->loginAsAdmin();
+    $id = createAssociationType()->id;
+    $this->deleteJson(route('admin.catalog.association_types.delete', $id))->assertOk();
+
+    Event::fake(['catalog.association_type.update.before', 'catalog.association_type.update.after']);
+
+    $this->post(route('admin.catalog.association_types.mass_update'), [
+        'indices' => [(string) $id],
+        'value'   => '1',
+    ])->assertNotFound()
+        ->assertExactJson(['message' => trans('admin::app.catalog.association_types.record-not-found')]);
+
+    Event::assertNotDispatched('catalog.association_type.update.before');
+    Event::assertNotDispatched('catalog.association_type.update.after');
+    $this->assertDatabaseMissing($this->getFullTableName(AssociationType::class), ['id' => $id]);
+});
+
+it('updates association types on either side of a deleted selection and reports the skipped count', function (): void {
+    $this->loginAsAdmin();
+    $first = createAssociationType(['status' => 0]);
+    $deleted = createAssociationType();
+    $last = createAssociationType(['status' => 0]);
+    $this->deleteJson(route('admin.catalog.association_types.delete', $deleted->id))->assertOk();
+
+    $this->postJson(route('admin.catalog.association_types.mass_update'), [
+        'indices' => [$first->id, $deleted->id, $last->id],
+        'value'   => 1,
+    ])->assertOk()
+        ->assertJsonPath('message', trans('admin::app.catalog.association_types.index.datagrid.mass-update-partial', ['count' => 1]));
+
+    expect((int) $first->refresh()->status)->toBe(1)
+        ->and((int) $last->refresh()->status)->toBe(1);
+});
+
+it('denies status changes without the association type mass update permission', function (): void {
+    $this->loginWithPermissions('custom', ['catalog.association_types']);
+    $type = createAssociationType(['status' => 0]);
+
+    $this->postJson(route('admin.catalog.association_types.mass_update'), [
+        'indices' => [$type->id],
+        'value'   => 1,
+    ])->assertForbidden();
+
+    expect((int) $type->refresh()->status)->toBe(0);
+});
+
+it('rejects invalid association type statuses before updating any records', function (): void {
+    $this->loginAsAdmin();
+    $type = createAssociationType(['status' => 0]);
+
+    $this->postJson(route('admin.catalog.association_types.mass_update'), [
+        'indices' => [$type->id],
+        'value'   => 2,
+    ])->assertUnprocessable()->assertJsonValidationErrors('value');
+
+    expect((int) $type->refresh()->status)->toBe(0);
+});
+
+it('rolls back a failed status update and keeps exception details out of the response', function (): void {
+    $this->loginAsAdmin();
+    $type = createAssociationType(['status' => 0]);
+    Event::listen('catalog.association_type.update.after', function (): void {
+        throw new RuntimeException('Internal listener details');
+    });
+
+    $this->postJson(route('admin.catalog.association_types.mass_update'), [
+        'indices' => [$type->id],
+        'value'   => 1,
+    ])->assertInternalServerError()
+        ->assertExactJson(['message' => trans('admin::app.components.datagrid.index.action-failed')]);
+
+    expect((int) $type->refresh()->status)->toBe(0);
 });
 
 it('creates a type from a code-only modal submit and redirects to its edit page', function () {

@@ -49,6 +49,20 @@ class AssociationTypeRepository extends Repository
     }
 
     /**
+     * Lock a batch in ID order until the status updates finish and return a lookup keyed by ID.
+     */
+    public function lockExistingIds(array $ids): array
+    {
+        return $this->getModel()->newQuery()
+            ->whereKey($ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('id')
+            ->flip()
+            ->all();
+    }
+
+    /**
      * Update an association type along with its translations and fields.
      *
      * @param  int  $id

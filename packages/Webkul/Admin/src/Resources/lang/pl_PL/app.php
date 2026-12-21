@@ -1131,6 +1131,7 @@ return [
                     'mass-delete-success' => 'Wybrane Typy Powiązań zostały pomyślnie usunięte',
                     'mass-delete-failed'  => 'Nie można usunąć wybranych typów powiązań.',
                     'mass-update-success' => 'Zaktualizowano pomyślnie',
+                    'mass-update-partial' => 'Zaktualizowano pozostałe typy powiązań. Liczba pominiętych, wcześniej usuniętych typów: :count.',
                 ],
             ],
 
@@ -1141,6 +1142,7 @@ return [
             'user-define-error' => 'Nie można usunąć systemowego typu powiązania',
             'unknown-fields'    => 'Nie znaleziono pola typu powiązania o kodzie ":fields"',
             'not-found'         => 'Nie znaleziono typu powiązania o kodzie ":code"',
+            'record-not-found'  => 'Nie znaleziono typu powiązania. Mógł zostać usunięty. Odśwież stronę.',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
 
             'create' => [

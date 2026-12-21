@@ -1130,6 +1130,7 @@ return [
                     'mass-delete-success' => 'Tipos de asociación seleccionados eliminados correctamente',
                     'mass-delete-failed'  => 'No se pueden eliminar los tipos de asociación seleccionados.',
                     'mass-update-success' => 'Actualización exitosa',
+                    'mass-update-partial' => 'Se actualizaron los tipos de asociación restantes. Se omitieron :count que ya se habían eliminado.',
                 ],
             ],
 
@@ -1140,6 +1141,7 @@ return [
             'user-define-error' => 'No se puede eliminar un Tipo de Asociación del sistema',
             'unknown-fields'    => 'No se pudo encontrar el campo del tipo de asociación con código ":fields"',
             'not-found'         => 'No se encuentra el Tipo de Asociación con el código ":code"',
+            'record-not-found'  => 'No se encontró el tipo de asociación. Es posible que se haya eliminado. Vuelva a cargar la página.',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
 
             'create' => [
