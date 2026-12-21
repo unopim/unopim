@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Non puoi eliminare la categoria radice associata a un canale',
+                    'used-by-products'              => 'Questa categoria o una delle sue sottocategorie è assegnata a dei prodotti e non può essere eliminata.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Il codice dell\'opzione attributo :code è già in uso.',
                     'code_not_found_to_delete' => 'Codice dell\'opzione attributo non trovato per l\'eliminazione.',
                     'ambiguous-code-to-delete' => 'Il codice opzione :code esiste in più di un attributo; aggiungi attribute_code.',
+                    'used-by-products'         => 'L\'opzione dell\'attributo :code è utilizzata da dei prodotti e non può essere eliminata.',
                     'locale-not-exist'         => 'La lingua ":code" non esiste.',
                     'invalid-attribute'        => 'L\'attributo ":code" non esiste.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Elabora modelli',
-            'render-templates-info'  => 'Esporta i valori elaborati dei modelli invece del sorgente grezzo del modello. Reimportare un file elaborato sostituisce il sorgente salvato del modello con testo semplice.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,11 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Esecuzione del lavoro iniziata',
-        'completed'       => 'Esecuzione del lavoro completata',
-        'stalled'         => 'Il processo non ha risposto per più di :minutes minuti ed è stato contrassegnato come fallito. Il worker che lo eseguiva è stato probabilmente terminato.',
-        'reaped'          => 'Contrassegnati :count processi bloccati come falliti.',
-        'stopped'         => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
-        'module-disabled' => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
+        'started'                  => 'Esecuzione del lavoro iniziata',
+        'completed'                => 'Esecuzione del lavoro completata',
+        'stalled'                  => 'Il processo non ha risposto per più di :minutes minuti ed è stato contrassegnato come fallito. Il worker che lo eseguiva è stato probabilmente terminato.',
+        'reaped'                   => 'Contrassegnati :count processi bloccati come falliti.',
+        'stopped'                  => 'Importazione interrotta dopo la convalida con :count errori. Nessuna riga è stata importata.',
+        'rows-skipped'             => ':count righe su :total non hanno superato la convalida e sono state saltate. Scarica il report degli errori per vedere le righe interessate.',
+        'trailing-rows-ignored'    => 'Le righe a partire dalla riga :row non hanno alcun valore nelle colonne :columns e sono state ignorate.',
+        'module-disabled'          => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
+        'search-index-out-of-sync' => 'Impossibile aggiornare l’indice di ricerca per :count prodotti eliminati. Esegui la reindicizzazione dei prodotti per rimuoverli dalla ricerca.',
+        'buffer-requeued'          => 'Il buffer di esportazione non è stato trovato alla ripresa, quindi :count lotti già elaborati vengono esportati di nuovo.',
     ],
 ];

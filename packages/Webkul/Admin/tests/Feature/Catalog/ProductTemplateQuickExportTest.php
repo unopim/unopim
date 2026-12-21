@@ -6,6 +6,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 use Webkul\Admin\Jobs\ExportDataGridSelection;
 use Webkul\Core\Facades\ElasticSearch;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\TemplateRenderer;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
@@ -310,4 +311,21 @@ it('skips the template renderer when no exported product holds a template', func
 
     expect($row['tpl_qexp_brand'])->toBe('Acme')
         ->and($row['tpl_qexp_name'])->toBe('Sonnenbrille');
+});
+
+it('spends one rendered byte budget across the rows of a quick export', function (): void {
+    app()->instance(ProductValuesRenderer::class, app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 1]));
+
+    $source = '{{ tpl_qexp_name }} by {{ tpl_qexp_brand }}';
+
+    $product = Product::factory()->create(['values' => [
+        'common'          => ['tpl_qexp_brand' => 'Acme', 'tpl_qexp_title' => $source],
+        'locale_specific' => $this->names,
+    ]]);
+
+    $titles = collect(quickTemplateDownloadRows([$product->id])[$product->sku])
+        ->flatMap(fn (array $locales): array => array_column($locales, 'tpl_qexp_title'));
+
+    expect($titles->count())->toBeGreaterThan(1)
+        ->and($titles->reject(fn (string $title): bool => $title === $source))->toHaveCount(1);
 });

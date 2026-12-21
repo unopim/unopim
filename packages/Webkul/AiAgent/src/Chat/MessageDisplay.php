@@ -47,7 +47,7 @@ class MessageDisplay
             $data['token_estimate'] = BulkEnrichmentEstimator::normalize($data['token_estimate']) ?? $this->invalid();
         }
 
-        return array_filter($data, fn ($value) => $value !== null);
+        return array_filter($data, fn ($value): bool => $value !== null);
     }
 
     private function value(mixed $value, int $depth, int &$nodes): void
@@ -64,7 +64,7 @@ class MessageDisplay
 
                 $this->value($child, $depth + 1, $nodes);
             }
-        } elseif ((! is_null($value) && ! is_scalar($value)) || (is_string($value) && strlen($value) > 16384)) {
+        } elseif (($value !== null && ! is_scalar($value)) || (is_string($value) && strlen($value) > 16384)) {
             $this->invalid();
         }
     }

@@ -83,3 +83,15 @@ it('resolves the family from a product sku or the edited product with the produc
         ->and(runListAttributesTool(listAttributesToolContext($permissions, $product->id))['family_id'])
         ->toBe($product->attribute_family_id);
 });
+
+it('keeps product permissions scoped to each registration of the same tool', function (): void {
+    $product = productInOwnFamily();
+    $tool = app(ListAttributes::class);
+
+    $restricted = $tool->register(listAttributesToolContext(['catalog', 'catalog.attributes']));
+    $allowed = $tool->register(listAttributesToolContext(['catalog', 'catalog.attributes', 'catalog.products']));
+    $request = new Request(['sku' => $product->sku]);
+
+    expect(json_decode($restricted->handle($request), true)['error'])->toContain('catalog.products')
+        ->and(json_decode($allowed->handle($request), true)['family_id'])->toBe($product->attribute_family_id);
+});

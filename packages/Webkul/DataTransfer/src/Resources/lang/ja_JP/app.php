@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'チャネルに関連付けられているルートカテゴリーは削除できません',
+                    'used-by-products'              => 'このカテゴリまたはその子カテゴリは商品に割り当てられているため、削除できません。',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => '属性オプションコード :code はすでに使用されています。',
                     'code_not_found_to_delete' => '削除する属性オプションコードが見つかりません。',
                     'ambiguous-code-to-delete' => 'オプションコード :code は複数の属性に存在します。attribute_code を追加してください。',
+                    'used-by-products'         => '属性オプション :code は商品で使用されているため、削除できません。',
                     'locale-not-exist'         => 'ロケール ":code" は存在しません。',
                     'invalid-attribute'        => '属性 ":code" は存在しません。',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'テンプレートをレンダリング',
-            'render-templates-info'  => '生のテンプレートソースではなく、レンダリング後のテンプレート値をエクスポートします。レンダリング済みのファイルを再インポートすると、保存されているテンプレートソースがプレーンテキストに置き換えられます。',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,11 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'ジョブの実行が開始されました',
-        'completed'       => 'ジョブの実行が完了しました',
-        'stalled'         => ':minutes 分以上応答がなかったため、このジョブは失敗として記録されました。実行中のワーカーが終了した可能性があります。',
-        'reaped'          => ':count 件の停止したジョブを失敗として記録しました。',
-        'stopped'         => '検証で :count 件のエラーが見つかったため、インポートを停止しました。行はインポートされていません。',
-        'module-disabled' => 'ジョブタイプ :type は無効化されたプラットフォームモジュールに属しているため、実行できません。',
+        'started'                  => 'ジョブの実行が開始されました',
+        'completed'                => 'ジョブの実行が完了しました',
+        'stalled'                  => ':minutes 分以上応答がなかったため、このジョブは失敗として記録されました。実行中のワーカーが終了した可能性があります。',
+        'reaped'                   => ':count 件の停止したジョブを失敗として記録しました。',
+        'stopped'                  => '検証で :count 件のエラーが見つかったため、インポートを停止しました。行はインポートされていません。',
+        'rows-skipped'             => ':total 行中 :count 行が検証に失敗したため、スキップされました。対象の行はエラーレポートをダウンロードして確認してください。',
+        'trailing-rows-ignored'    => ':row 行目以降の行は :columns 列のいずれにも値がないため、無視されました。',
+        'module-disabled'          => 'ジョブタイプ :type は無効化されたプラットフォームモジュールに属しているため、実行できません。',
+        'search-index-out-of-sync' => '削除された :count 件の商品について検索インデックスを更新できませんでした。検索から除外するには商品の再インデックスを実行してください。',
+        'buffer-requeued'          => '再開時にエクスポートバッファが見つからなかったため、処理済みの :count 件のバッチを再度エクスポートしています。',
     ],
 ];

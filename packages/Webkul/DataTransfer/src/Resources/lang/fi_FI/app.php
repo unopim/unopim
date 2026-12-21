@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Et voi poistaa juurikategoriaa, joka on liitetty kanavaan',
+                    'used-by-products'              => 'Tämä kategoria tai jokin sen alakategorioista on liitetty tuotteisiin, eikä sitä voi poistaa.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Attribuuttivaihtoehdon koodi :code on jo käytössä.',
                     'code_not_found_to_delete' => 'Attribuuttivaihtoehdon koodia ei löytynyt poistettavaksi.',
                     'ambiguous-code-to-delete' => 'Vaihtoehtokoodi :code on käytössä useammassa kuin yhdessä attribuutissa; lisää attribute_code.',
+                    'used-by-products'         => 'Ominaisuuden vaihtoehto :code on tuotteiden käytössä, eikä sitä voi poistaa.',
                     'locale-not-exist'         => 'Kieltä ":code" ei ole olemassa.',
                     'invalid-attribute'        => 'Attribuuttia ":code" ei ole olemassa.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Muodosta mallipohjat',
-            'render-templates-info'  => 'Vie muodostetut mallipohja-arvot alkuperäisen mallipohjalähteen sijaan. Muodostetun tiedoston tuominen uudelleen korvaa tallennetun mallipohjalähteen pelkällä tekstillä.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,11 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Työn suoritus aloitettiin',
-        'completed'       => 'Työn suoritus saatiin päätökseen',
-        'stalled'         => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
-        'reaped'          => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
-        'stopped'         => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
-        'module-disabled' => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'started'                  => 'Työn suoritus aloitettiin',
+        'completed'                => 'Työn suoritus saatiin päätökseen',
+        'stalled'                  => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
+        'reaped'                   => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
+        'stopped'                  => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
+        'rows-skipped'             => ':count / :total riviä ei läpäissyt validointia ja ne ohitettiin. Lataa virheraportti nähdäksesi kyseiset rivit.',
+        'trailing-rows-ignored'    => 'Rivit rivistä :row alkaen eivät sisällä arvoa yhdessäkään sarakkeista :columns, joten ne ohitettiin.',
+        'module-disabled'          => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'search-index-out-of-sync' => 'Hakuindeksiä ei voitu päivittää :count poistetulle tuotteelle. Suorita tuotteiden uudelleenindeksointi, jotta ne poistuvat hausta.',
+        'buffer-requeued'          => 'Vientipuskuria ei löytynyt jatkettaessa, joten :count jo käsiteltyä erää viedään uudelleen.',
     ],
 ];

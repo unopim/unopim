@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'You cannot delete the root category that is associated with a channel',
+                    'used-by-products'              => 'This category or one of its child categories is assigned to products and cannot be deleted.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Attribute option code :code is already in use.',
                     'code_not_found_to_delete' => 'Attribute option code not found for deletion.',
                     'ambiguous-code-to-delete' => 'Option code :code exists on more than one attribute; add attribute_code.',
+                    'used-by-products'         => 'Attribute option :code is used by products and cannot be deleted.',
                     'locale-not-exist'         => 'Locale ":code" does not exist.',
                     'invalid-attribute'        => 'Attribute ":code" does not exist.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Render Templates',
-            'render-templates-info'  => 'Export rendered template values instead of the raw template source. Re-importing a rendered file replaces the stored template source with plain text.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,11 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Job execution started',
-        'completed'       => 'Job execution completed',
-        'stalled'         => 'The job stopped responding for more than :minutes minutes and was marked as failed. Its worker was most likely terminated.',
-        'reaped'          => 'Marked :count stalled jobs as failed.',
-        'stopped'         => 'Import stopped after validation with :count errors. No rows were imported.',
-        'module-disabled' => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
+        'started'                  => 'Job execution started',
+        'completed'                => 'Job execution completed',
+        'stalled'                  => 'The job stopped responding for more than :minutes minutes and was marked as failed. Its worker was most likely terminated.',
+        'reaped'                   => 'Marked :count stalled jobs as failed.',
+        'stopped'                  => 'Import stopped after validation with :count errors. No rows were imported.',
+        'rows-skipped'             => ':count of :total rows failed validation and were skipped. Download the error report to see the affected rows.',
+        'trailing-rows-ignored'    => 'Rows from row :row onward have no value in any of the columns :columns and were ignored.',
+        'module-disabled'          => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
+        'search-index-out-of-sync' => 'Search index could not be updated for :count deleted products. Run the product reindex to remove them from search.',
+        'buffer-requeued'          => 'The export buffer was not found on resume, so :count already processed batches are being exported again.',
     ],
 ];

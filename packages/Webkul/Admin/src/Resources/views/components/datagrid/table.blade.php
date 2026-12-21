@@ -10,15 +10,19 @@
         id="v-datagrid-table-template"
     >
         <div class="w-full">
-            <div class="table-responsive grid w-full box-shadow rounded bg-white dark:bg-cherry-900 overflow-x-auto">
+            <div
+                class="table-responsive grid w-full box-shadow rounded bg-white dark:bg-cherry-900 overflow-x-auto"
+                :class="{'sm:max-h-[calc(100vh-15rem)] sm:overflow-y-auto': $parent.hasStickyHeader()}"
+            >
                 <slot name="header">
-                    <template v-if="$parent.isLoading">
+                    <template v-if="$parent.showLoadingPlaceholders">
                         <x-admin::shimmer.datagrid.table.head :isMultiRow="$isMultiRow" />
                     </template>
 
                     <template v-else>
                         <div
                             class="row grid gap-2.5 min-h-[47px] px-4 py-2.5 border-b dark:border-cherry-800 text-gray-600 dark:text-gray-300 bg-primary-50 dark:bg-cherry-800 font-semibold items-center"
+                            :class="{'sm:sticky sm:top-0 sm:z-[1]': $parent.hasStickyHeader()}"
                             :style="`grid-template-columns: repeat(${gridsCount}, minmax(80px, 1fr))`"
                         >
                             <!-- Mass Actions -->
@@ -111,6 +115,15 @@
                                 >
                                 </span>
 
+                                <span
+                                    class="shrink-0 text-base font-normal text-gray-400 dark:text-gray-500"
+                                    :class="column.scope === 'locale' ? 'icon-language' : 'icon-channel'"
+                                    data-grid-column-scope
+                                    :title="$parent.columnScopeHint(column)"
+                                    :aria-label="$parent.columnScopeHint(column)"
+                                    v-if="$parent.columnScopeHint(column)"
+                                ></span>
+
                                 <i
                                     class="text-base text-gray-600 dark:text-gray-300 align-text-bottom"
                                     :class="[$parent.applied.sort.order === 'asc' ? 'icon-down-stat' : 'icon-up-stat']"
@@ -135,7 +148,7 @@
                 </slot>
 
                 <slot name="body">
-                    <template v-if="$parent.isLoading">
+                    <template v-if="$parent.showLoadingPlaceholders">
                         <x-admin::shimmer.datagrid.table.body :isMultiRow="$isMultiRow" />
                     </template>
 

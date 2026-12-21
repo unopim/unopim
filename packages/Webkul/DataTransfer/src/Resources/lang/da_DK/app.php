@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Du kan ikke slette rodkategorien, der er knyttet til en kanal',
+                    'used-by-products'              => 'Denne kategori eller en af dens underkategorier er tildelt produkter og kan ikke slettes.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Attributindstillingskoden :code er allerede i brug.',
                     'code_not_found_to_delete' => 'Attributindstillingskode blev ikke fundet til sletning.',
                     'ambiguous-code-to-delete' => 'Indstillingskoden :code findes på mere end én attribut; tilføj attribute_code.',
+                    'used-by-products'         => 'Attributmuligheden :code bruges af produkter og kan ikke slettes.',
                     'locale-not-exist'         => 'Sprog ":code" findes ikke.',
                     'invalid-attribute'        => 'Attributten ":code" findes ikke.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Gengiv skabeloner',
-            'render-templates-info'  => 'Eksportér gengivne skabelonværdier i stedet for den rå skabelonkilde. Genimport af en gengivet fil erstatter den gemte skabelonkilde med almindelig tekst.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,11 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Job udførelsen startet',
-        'completed'       => 'Job udførelsen afsluttet',
-        'stalled'         => 'Jobbet holdt op med at svare i mere end :minutes minutter og blev markeret som mislykket. Arbejdsprocessen blev sandsynligvis afbrudt.',
-        'reaped'          => ':count fastlåste job blev markeret som mislykkede.',
-        'stopped'         => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
-        'module-disabled' => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'started'                  => 'Job udførelsen startet',
+        'completed'                => 'Job udførelsen afsluttet',
+        'stalled'                  => 'Jobbet holdt op med at svare i mere end :minutes minutter og blev markeret som mislykket. Arbejdsprocessen blev sandsynligvis afbrudt.',
+        'reaped'                   => ':count fastlåste job blev markeret som mislykkede.',
+        'stopped'                  => 'Importen blev stoppet efter validering med :count fejl. Ingen rækker blev importeret.',
+        'rows-skipped'             => ':count af :total rækker fejlede validering og blev sprunget over. Download fejlrapporten for at se de berørte rækker.',
+        'trailing-rows-ignored'    => 'Rækker fra række :row og frem har ingen værdi i kolonnerne :columns og blev ignoreret.',
+        'module-disabled'          => 'Jobtypen :type hører til et platformmodul, der er slået fra, så den kan ikke køre.',
+        'search-index-out-of-sync' => 'Søgeindekset kunne ikke opdateres for :count slettede produkter. Kør produktgenindekseringen for at fjerne dem fra søgningen.',
+        'buffer-requeued'          => 'Eksportbufferen blev ikke fundet ved genoptagelse, så :count allerede behandlede batches eksporteres igen.',
     ],
 ];

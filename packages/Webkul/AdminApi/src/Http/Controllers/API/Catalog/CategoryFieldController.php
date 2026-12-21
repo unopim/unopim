@@ -108,7 +108,6 @@ class CategoryFieldController extends ApiController
         if ($denied) {
             return $denied;
         }
-        $requestData['enable_wysiwyg'] = $categoryField->type == 'textarea' ? $requestData['enable_wysiwyg'] : 0;
         $id = $categoryField->id;
 
         try {

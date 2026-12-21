@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Nu poți șterge categoria rădăcină asociată unui canal',
+                    'used-by-products'              => 'Această categorie sau una dintre subcategoriile ei este atribuită unor produse și nu poate fi ștearsă.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Codul opțiunii atributului :code este deja utilizat.',
                     'code_not_found_to_delete' => 'Codul opțiunii atributului nu a fost găsit pentru ștergere.',
                     'ambiguous-code-to-delete' => 'Codul opțiunii :code există la mai multe atribute; adăugați attribute_code.',
+                    'used-by-products'         => 'Opțiunea de atribut :code este folosită de produse și nu poate fi ștearsă.',
                     'locale-not-exist'         => 'Numele de localizare ":code" nu există.',
                     'invalid-attribute'        => 'Atributul ":code" nu există.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Randează șabloanele',
-            'render-templates-info'  => 'Exportă valorile randate ale șabloanelor în locul sursei brute a șablonului. Reimportarea unui fișier randat înlocuiește sursa salvată a șablonului cu text simplu.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,11 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'         => 'Start executie job',
-        'completed'       => 'Finalizare executie job',
-        'stalled'         => 'Sarcina nu a mai răspuns timp de peste :minutes minute și a fost marcată ca eșuată. Procesul care o executa a fost probabil oprit.',
-        'reaped'          => 'Au fost marcate :count sarcini blocate ca eșuate.',
-        'stopped'         => 'Importul a fost oprit după validare cu :count erori. Niciun rând nu a fost importat.',
-        'module-disabled' => 'Tipul de job :type aparține unui modul al platformei care este dezactivat, așa că nu poate rula.',
+        'started'                  => 'Start executie job',
+        'completed'                => 'Finalizare executie job',
+        'stalled'                  => 'Sarcina nu a mai răspuns timp de peste :minutes minute și a fost marcată ca eșuată. Procesul care o executa a fost probabil oprit.',
+        'reaped'                   => 'Au fost marcate :count sarcini blocate ca eșuate.',
+        'stopped'                  => 'Importul a fost oprit după validare cu :count erori. Niciun rând nu a fost importat.',
+        'rows-skipped'             => ':count din :total rânduri nu au trecut validarea și au fost omise. Descărcați raportul de erori pentru a vedea rândurile afectate.',
+        'trailing-rows-ignored'    => 'Rândurile începând cu rândul :row nu au nicio valoare în coloanele :columns și au fost ignorate.',
+        'module-disabled'          => 'Tipul de job :type aparține unui modul al platformei care este dezactivat, așa că nu poate rula.',
+        'search-index-out-of-sync' => 'Indexul de căutare nu a putut fi actualizat pentru :count produse șterse. Rulați reindexarea produselor pentru a le elimina din căutare.',
+        'buffer-requeued'          => 'Bufferul de export nu a fost găsit la reluare, așa că :count loturi deja procesate sunt exportate din nou.',
     ],
 ];

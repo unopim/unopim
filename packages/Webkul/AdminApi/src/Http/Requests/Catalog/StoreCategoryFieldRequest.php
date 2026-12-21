@@ -30,6 +30,7 @@ class StoreCategoryFieldRequest extends ApiFormRequest
                 'required',
                 new FieldTypes,
             ],
+            'enable_wysiwyg' => ['sometimes', 'boolean'],
         ];
 
         return $rules + CategoryFieldValidationRules::for($this->input('type'), $this->input('validation'));

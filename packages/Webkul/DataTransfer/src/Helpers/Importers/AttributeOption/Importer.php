@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
@@ -27,6 +29,8 @@ class Importer extends AbstractImporter
 
     public const ERROR_INVALID_ATTRIBUTE = 'invalid_attribute';
 
+    public const ERROR_USED_BY_PRODUCTS = 'option_used_by_products';
+
     /**
      * Permanent entity columns
      */
@@ -43,6 +47,13 @@ class Importer extends AbstractImporter
      * Current Batch Attribute Option codes
      */
     protected array $attributeOptionCodesInBatch = [];
+
+    /**
+     * Swatch type per attribute id, loaded once so the path rule never queries per row; an empty string means none is set.
+     *
+     * @var array<int, string>
+     */
+    protected array $swatchTypes = [];
 
     /**
      * Permanent entity columns
@@ -63,9 +74,17 @@ class Importer extends AbstractImporter
         self::ERROR_AMBIGUOUS_CODE_FOR_DELETE => 'data_transfer::app.importers.attribute-options.validation.errors.ambiguous-code-to-delete',
         self::ERROR_NOT_FOUND_LOCALE          => 'data_transfer::app.importers.attribute-options.validation.errors.locale-not-exist',
         self::ERROR_INVALID_ATTRIBUTE         => 'data_transfer::app.importers.attribute-options.validation.errors.invalid-attribute',
+        self::ERROR_USED_BY_PRODUCTS          => 'data_transfer::app.importers.attribute-options.validation.errors.used-by-products',
     ];
 
     protected array $locales = [];
+
+    /**
+     * Ids of the options listed for deletion that products still hold, keyed by id.
+     *
+     * @var array<int, true>
+     */
+    protected array $usedOptionIds = [];
 
     public function __construct(
         protected JobTrackBatchRepository $importBatchRepository,
@@ -77,6 +96,14 @@ class Importer extends AbstractImporter
         parent::__construct($importBatchRepository);
 
         $this->initLocales();
+    }
+
+    /**
+     * Resolve the swatch type of an attribute once per import run.
+     */
+    protected function swatchTypeOf(int $attributeId): string
+    {
+        return $this->swatchTypes[$attributeId] ??= (string) resolve(AttributeRepository::class)->find($attributeId)?->swatch_type;
     }
 
     protected function initErrorMessages(): void
@@ -101,7 +128,35 @@ class Importer extends AbstractImporter
             ? ['code']
             : ['code', 'attribute_code', 'locale'];
 
+        $this->usedOptionIds = $this->import->action == Import::ACTION_DELETE
+            ? array_fill_keys($this->usedOptionIdsInSource(), true)
+            : [];
+
         parent::validateData();
+    }
+
+    /**
+     * Check every option the delete file lists against the products in one pass.
+     *
+     * @return array<int, int>
+     */
+    protected function usedOptionIdsInSource(): array
+    {
+        $source = $this->getSource();
+
+        $optionIds = [];
+
+        for ($source->rewind(); $source->valid(); $source->next()) {
+            $rowData = $source->current();
+
+            $id = isset($rowData['code']) ? $this->getAttributeOptionIdForDelete($rowData) : null;
+
+            if ($id) {
+                $optionIds[] = $id;
+            }
+        }
+
+        return $optionIds === [] ? [] : $this->attributeOptionRepository->usedByProducts($optionIds);
     }
 
     public function validateRow(array $rowData, int $rowNumber): bool
@@ -116,6 +171,17 @@ class Importer extends AbstractImporter
             $id = $this->getAttributeOptionIdForDelete($rowData);
 
             if ($id) {
+                if (isset($this->usedOptionIds[$id])) {
+                    $this->skipRow(
+                        $rowNumber,
+                        self::ERROR_USED_BY_PRODUCTS,
+                        'code',
+                        trans($this->messages[self::ERROR_USED_BY_PRODUCTS], ['code' => $rowData['code']])
+                    );
+
+                    return false;
+                }
+
                 return true;
             }
 
@@ -161,6 +227,7 @@ class Importer extends AbstractImporter
             'code'           => $codeRules,
             'attribute_code' => ['required', 'string'],
             'sort_order'     => ['nullable', 'integer'],
+            'swatch_value'   => ['nullable', new ConfinedSwatchPath(null, ($rowData['swatch_value'] ?? '') === '' ? '' : $this->swatchTypeOf($attributeId))],
         ]);
 
         if ($validator->fails()) {
@@ -219,10 +286,16 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            $idsToDelete[] = $id;
+            $idsToDelete[$id] = $rowData['code'];
         }
 
-        $idsToDelete = array_unique($idsToDelete);
+        $usedIds = $idsToDelete === [] ? [] : $this->attributeOptionRepository->usedByProducts(array_keys($idsToDelete));
+
+        foreach (array_intersect_key($idsToDelete, array_flip($usedIds)) as $code) {
+            $this->jobLogger?->warning(trans($this->messages[self::ERROR_USED_BY_PRODUCTS], ['code' => $code]));
+        }
+
+        $idsToDelete = array_keys(array_diff_key($idsToDelete, array_flip($usedIds)));
         $this->deletedItemsCount = count($idsToDelete);
 
         $this->attributeOptionRepository->deleteWhere([['id', 'IN', $idsToDelete]]);

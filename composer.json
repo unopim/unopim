@@ -78,6 +78,7 @@
             "Webkul\\MagicAI\\": "packages/Webkul/MagicAI/src",
             "Webkul\\Notification\\": "packages/Webkul/Notification/src",
             "Webkul\\Product\\": "packages/Webkul/Product/src",
+            "Webkul\\SmartImport\\": "packages/Webkul/SmartImport/src",
             "Webkul\\Theme\\": "packages/Webkul/Theme/src",
             "Webkul\\User\\": "packages/Webkul/User/src",
             "Webkul\\AdminApi\\": "packages/Webkul/AdminApi/src",
