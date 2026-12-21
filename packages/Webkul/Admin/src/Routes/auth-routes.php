@@ -21,7 +21,7 @@ Route::group(['prefix' => config('app.admin_url')], function () {
     Route::get('avatar/u/{hash}', [AvatarController::class, 'gravatar'])
         ->where('hash', Admin::GRAVATAR_HASH_PATTERN)
         ->name('admin.avatar.public')
-        ->middleware('throttle:120,1');
+        ->middleware('throttle:120,1,admin-avatar:');
 
     /**
      * Redirect route.

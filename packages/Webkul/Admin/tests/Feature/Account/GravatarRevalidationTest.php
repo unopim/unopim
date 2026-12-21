@@ -20,6 +20,18 @@ function gravatarCacheEntry(array $overrides = []): array
 }
 
 describe('Gravatar revalidation', function () {
+    it('keeps avatar requests separate from the OAuth token rate limit', function () {
+        $hash = hash('sha256', 'avatar@example.com');
+        $url = route('admin.avatar.public', ['hash' => $hash]);
+
+        Cache::put("admin.gravatar.{$hash}", gravatarCacheEntry(), 86400);
+        Http::fake();
+
+        $this->get($url)->assertOk()->assertHeader('X-RateLimit-Remaining', '119');
+        $this->postJson('/oauth/token', [])->assertBadRequest();
+        $this->get($url)->assertOk()->assertHeader('X-RateLimit-Remaining', '118');
+    });
+
     it('does not contact gravatar while the cached payload is fresh', function () {
         $hash = hash('sha256', 'fresh@example.com');
 
