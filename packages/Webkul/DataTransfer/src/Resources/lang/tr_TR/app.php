@@ -327,5 +327,11 @@ return [
         'module-disabled'          => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
         'search-index-out-of-sync' => 'Silinen :count ürün için arama dizini güncellenemedi. Bunları aramadan kaldırmak için ürün yeniden dizinlemesini çalıştırın.',
         'buffer-requeued'          => 'Devam ettirilirken dışa aktarma arabelleği bulunamadı, bu nedenle zaten işlenmiş :count toplu iş yeniden dışa aktarılıyor.',
+        'migrate'                  => [
+            'nothing-pending' => 'Herkese açık diskte izlenen dosya kalmadı.',
+            'pending-heading' => 'Hâlâ herkese açık diskte olan dosyalar (taşımak için --move ile yeniden çalıştırın):',
+            'moved'           => ':count dosya özel diske taşındı.',
+            'failed-heading'  => ':count dosya taşınamadı ve herkese açık diskte kaldı:',
+        ],
     ],
 ];

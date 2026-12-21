@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'Il tipo di job :type appartiene a un modulo della piattaforma disattivato, quindi non può essere eseguito.',
         'search-index-out-of-sync' => 'Impossibile aggiornare l’indice di ricerca per :count prodotti eliminati. Esegui la reindicizzazione dei prodotti per rimuoverli dalla ricerca.',
         'buffer-requeued'          => 'Il buffer di esportazione non è stato trovato alla ripresa, quindi :count lotti già elaborati vengono esportati di nuovo.',
+        'migrate'                  => [
+            'nothing-pending' => 'Non ci sono più file monitorati sul disco pubblico.',
+            'pending-heading' => 'File ancora presenti sul disco pubblico (rieseguire con --move per spostarli):',
+            'moved'           => ':count file spostati sul disco privato.',
+            'failed-heading'  => 'Impossibile spostare :count file, rimasti sul disco pubblico:',
+        ],
     ],
 ];

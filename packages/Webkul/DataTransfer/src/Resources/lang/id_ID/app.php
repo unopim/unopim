@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
         'search-index-out-of-sync' => 'Indeks pencarian tidak dapat diperbarui untuk :count produk yang dihapus. Jalankan pengindeksan ulang produk untuk menghapusnya dari pencarian.',
         'buffer-requeued'          => 'Buffer ekspor tidak ditemukan saat dilanjutkan, sehingga :count batch yang sudah diproses diekspor ulang.',
+        'migrate'                  => [
+            'nothing-pending' => 'Tidak ada lagi berkas terlacak yang tersisa di disk publik.',
+            'pending-heading' => 'Berkas yang masih ada di disk publik (jalankan ulang dengan --move untuk memindahkannya):',
+            'moved'           => ':count berkas dipindahkan ke disk privat.',
+            'failed-heading'  => ':count berkas tidak dapat dipindahkan dan tetap berada di disk publik:',
+        ],
     ],
 ];

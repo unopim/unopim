@@ -327,5 +327,11 @@ return [
         'module-disabled'          => 'Loại tác vụ :type thuộc về một mô-đun nền tảng đang bị tắt nên không thể chạy.',
         'search-index-out-of-sync' => 'Không thể cập nhật chỉ mục tìm kiếm cho :count sản phẩm đã xóa. Hãy chạy lập chỉ mục lại sản phẩm để xóa chúng khỏi kết quả tìm kiếm.',
         'buffer-requeued'          => 'Không tìm thấy bộ đệm xuất khi tiếp tục, vì vậy :count lô đã xử lý đang được xuất lại.',
+        'migrate'                  => [
+            'nothing-pending' => 'Không còn tệp được theo dõi nào trên ổ đĩa công khai.',
+            'pending-heading' => 'Các tệp vẫn còn trên ổ đĩa công khai (chạy lại với --move để di chuyển chúng):',
+            'moved'           => 'Đã di chuyển :count tệp sang ổ đĩa riêng.',
+            'failed-heading'  => 'Không thể di chuyển :count tệp và chúng vẫn còn trên ổ đĩa công khai:',
+        ],
     ],
 ];
