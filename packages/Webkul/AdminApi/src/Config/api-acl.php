@@ -84,10 +84,11 @@ return [
 
     // ── Products ────────────────────────────────────────────
     [
-        'key'   => 'api.catalog.products',
-        'name'  => 'admin::app.acl.products',
-        'route' => 'admin.api.products.index',
-        'sort'  => 1,
+        'key'    => 'api.catalog.products',
+        'module' => 'pim',
+        'name'   => 'admin::app.acl.products',
+        'route'  => 'admin.api.products.index',
+        'sort'   => 1,
     ], [
         'key'   => 'api.catalog.products.create',
         'name'  => 'admin::app.acl.create',
@@ -188,10 +189,11 @@ return [
 
     // ── Categories ──────────────────────────────────────────
     [
-        'key'   => 'api.catalog.categories',
-        'name'  => 'admin::app.acl.categories',
-        'route' => 'admin.api.categories.index',
-        'sort'  => 2,
+        'key'    => 'api.catalog.categories',
+        'module' => 'pim',
+        'name'   => 'admin::app.acl.categories',
+        'route'  => 'admin.api.categories.index',
+        'sort'   => 2,
     ], [
         'key'   => 'api.catalog.categories.create',
         'name'  => 'admin::app.acl.create',
@@ -234,10 +236,11 @@ return [
 
     // ── Category Fields ─────────────────────────────────────
     [
-        'key'   => 'api.catalog.category_fields',
-        'name'  => 'admin::app.acl.category_fields',
-        'route' => 'admin.api.category-fields.index',
-        'sort'  => 3,
+        'key'    => 'api.catalog.category_fields',
+        'module' => 'pim',
+        'name'   => 'admin::app.acl.category_fields',
+        'route'  => 'admin.api.category-fields.index',
+        'sort'   => 3,
     ], [
         'key'   => 'api.catalog.category_fields.create',
         'name'  => 'admin::app.acl.create',
@@ -284,10 +287,11 @@ return [
     ],
 
     [
-        'key'   => 'api.catalog.association_types',
-        'name'  => 'admin::app.acl.association_types',
-        'route' => 'admin.api.association-types.index',
-        'sort'  => 3,
+        'key'    => 'api.catalog.association_types',
+        'module' => 'pim',
+        'name'   => 'admin::app.acl.association_types',
+        'route'  => 'admin.api.association-types.index',
+        'sort'   => 3,
     ], [
         'key'   => 'api.catalog.association_types.create',
         'name'  => 'admin::app.acl.create',
@@ -311,25 +315,29 @@ return [
     ],
 
     [
-        'key'   => 'api.catalog.association_types.fields',
-        'name'  => 'admin::app.acl.association_type_fields',
-        'route' => 'admin.api.association-types-fields.get',
-        'sort'  => 4,
+        'key'              => 'api.catalog.association_types.fields',
+        'admin_permission' => 'catalog.association_types.edit',
+        'name'             => 'admin::app.acl.association_type_fields',
+        'route'            => 'admin.api.association-types-fields.get',
+        'sort'             => 4,
     ], [
-        'key'   => 'api.catalog.association_types.fields.create',
-        'name'  => 'admin::app.acl.create',
-        'route' => 'admin.api.association-types-fields.store',
-        'sort'  => 1,
+        'key'              => 'api.catalog.association_types.fields.create',
+        'admin_permission' => 'catalog.association_types.edit',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.association-types-fields.store',
+        'sort'             => 1,
     ], [
-        'key'   => 'api.catalog.association_types.fields.edit',
-        'name'  => 'admin::app.acl.edit',
-        'route' => 'admin.api.association-types-fields.update',
-        'sort'  => 2,
+        'key'              => 'api.catalog.association_types.fields.edit',
+        'admin_permission' => 'catalog.association_types.edit',
+        'name'             => 'admin::app.acl.edit',
+        'route'            => 'admin.api.association-types-fields.update',
+        'sort'             => 2,
     ], [
-        'key'   => 'api.catalog.association_types.fields.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.association-types-fields.delete',
-        'sort'  => 3,
+        'key'              => 'api.catalog.association_types.fields.delete',
+        'admin_permission' => 'catalog.association_types.edit',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.association-types-fields.delete',
+        'sort'             => 3,
     ],
 
     // ── Attributes ──────────────────────────────────────────
@@ -431,10 +439,11 @@ return [
 
     // ── Families ────────────────────────────────────────────
     [
-        'key'   => 'api.catalog.families',
-        'name'  => 'admin::app.acl.attribute-families',
-        'route' => 'admin.api.families.index',
-        'sort'  => 6,
+        'key'    => 'api.catalog.families',
+        'module' => 'pim',
+        'name'   => 'admin::app.acl.attribute-families',
+        'route'  => 'admin.api.families.index',
+        'sort'   => 6,
     ], [
         'key'   => 'api.catalog.families.create',
         'name'  => 'admin::app.acl.create',
@@ -458,66 +467,74 @@ return [
     ],
 
     [
-        'key'   => 'api.catalog.families.variant_structures',
-        'name'  => 'admin::app.acl.variant-structures',
-        'route' => 'admin.api.families-variant-structures.index',
-        'sort'  => 4,
+        'key'              => 'api.catalog.families.variant_structures',
+        'admin_permission' => 'catalog.families.variant-structures',
+        'name'             => 'admin::app.acl.variant-structures',
+        'route'            => 'admin.api.families-variant-structures.index',
+        'sort'             => 4,
     ], [
         'key'   => 'api.catalog.families.variant_structures',
         'name'  => 'admin::app.acl.variant-structures',
         'route' => 'admin.api.families-variant-structures.get',
         'sort'  => 4,
     ], [
-        'key'   => 'api.catalog.families.variant_structures.create',
-        'name'  => 'admin::app.acl.create',
-        'route' => 'admin.api.families-variant-structures.store',
-        'sort'  => 1,
+        'key'              => 'api.catalog.families.variant_structures.create',
+        'admin_permission' => 'catalog.families.variant-structures.create',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.families-variant-structures.store',
+        'sort'             => 1,
     ], [
-        'key'   => 'api.catalog.families.variant_structures.edit',
-        'name'  => 'admin::app.acl.edit',
-        'route' => 'admin.api.families-variant-structures.update',
-        'sort'  => 2,
+        'key'              => 'api.catalog.families.variant_structures.edit',
+        'admin_permission' => 'catalog.families.variant-structures.edit',
+        'name'             => 'admin::app.acl.edit',
+        'route'            => 'admin.api.families-variant-structures.update',
+        'sort'             => 2,
     ], [
         'key'   => 'api.catalog.families.variant_structures.edit',
         'name'  => 'admin::app.acl.edit',
         'route' => 'admin.api.families-variant-structures.patch',
         'sort'  => 2,
     ], [
-        'key'   => 'api.catalog.families.variant_structures.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.families-variant-structures.delete',
-        'sort'  => 3,
+        'key'              => 'api.catalog.families.variant_structures.delete',
+        'admin_permission' => 'catalog.families.variant-structures.delete',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.families-variant-structures.delete',
+        'sort'             => 3,
     ],
 
     [
-        'key'   => 'api.catalog.passports',
-        'name'  => 'admin::app.acl.passports',
-        'route' => 'admin.api.passports.index',
-        'sort'  => 7,
+        'key'              => 'api.catalog.passports',
+        'admin_permission' => 'catalog.passport.view',
+        'module'           => 'pim',
+        'name'             => 'admin::app.acl.passports',
+        'route'            => 'admin.api.passports.index',
+        'sort'             => 7,
     ], [
         'key'   => 'api.catalog.passports',
         'name'  => 'admin::app.acl.passports',
         'route' => 'admin.api.passports.get',
         'sort'  => 7,
     ], [
-        'key'   => 'api.catalog.passports.publish',
-        'name'  => 'admin::app.acl.publish',
-        'route' => 'admin.api.passports.publish',
-        'sort'  => 8,
+        'key'              => 'api.catalog.passports.publish',
+        'admin_permission' => 'catalog.passport.publish',
+        'name'             => 'admin::app.acl.publish',
+        'route'            => 'admin.api.passports.publish',
+        'sort'             => 8,
+    ], [
+        'key'              => 'api.catalog.passports.withdraw',
+        'admin_permission' => 'catalog.passport.withdraw',
+        'name'             => 'admin::app.acl.withdraw',
+        'route'            => 'admin.api.passports.withdraw',
+        'sort'             => 9,
     ], [
         'key'   => 'api.catalog.passports.withdraw',
         'name'  => 'admin::app.acl.withdraw',
-        'route' => 'admin.api.passports.withdraw',
-        'sort'  => 9,
-    ], [
-        'key'   => 'api.catalog.passports.publish',
-        'name'  => 'admin::app.acl.publish',
         'route' => 'admin.api.passports.reinstate',
-        'sort'  => 8,
-    ], [
-        'key'   => 'api.catalog.passports.withdraw',
-        'name'  => 'admin::app.acl.withdraw',
-        'route' => 'admin.api.passports.redact',
         'sort'  => 9,
+    ], [
+        'key'   => 'api.catalog.passports.redact',
+        'name'  => 'admin::app.acl.redact',
+        'route' => 'admin.api.passports.redact',
+        'sort'  => 10,
     ],
 ];
