@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Du kan inte radera rotkategorin som är associerad med en kanal',
+                    'used-by-products'              => 'Den här kategorin eller någon av dess underkategorier är tilldelad produkter och kan inte tas bort.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Attributalternativkoden :code används redan.',
                     'code_not_found_to_delete' => 'Attributalternativkoden för borttagning hittades inte.',
                     'ambiguous-code-to-delete' => 'Alternativkoden :code finns på mer än ett attribut; lägg till attribute_code.',
+                    'used-by-products'         => 'Attributalternativet :code används av produkter och kan inte tas bort.',
                     'locale-not-exist'         => 'Språkinställningen ":code" existerar inte.',
                     'invalid-attribute'        => 'Attributet ":code" existerar inte.',
                 ],
@@ -324,5 +326,6 @@ return [
         'trailing-rows-ignored'    => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
         'module-disabled'          => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
         'search-index-out-of-sync' => 'Sökindexet kunde inte uppdateras för :count borttagna produkter. Kör omindexeringen av produkter för att ta bort dem från sökningen.',
+        'buffer-requeued'          => 'Exportbufferten hittades inte vid återupptagning, så :count redan bearbetade batcher exporteras igen.',
     ],
 ];

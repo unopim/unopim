@@ -1,7 +1,6 @@
 @php
     $admin = auth()->guard('admin')->user();
     $themeToggleTitles = [
-        'auto'  => trans('admin::app.components.layouts.header.theme-auto'),
         'dark'  => trans('admin::app.components.layouts.header.theme-dark'),
         'light' => trans('admin::app.components.layouts.header.theme-light'),
     ];
@@ -314,21 +313,22 @@
                     darkMode: @json(request()->cookie('dark_mode', 'light')),
 
                     mediaQuery: null,
+                    browserPrefersDark: false,
                     titleMap: @json($themeToggleTitles),
                 };
             },
 
             computed: {
-                toggleIconClass() {
-                    if (this.darkMode === 'auto') {
-                        return this.isDarkFromBrowser() ? 'icon-light' : 'icon-dark';
-                    }
+                isDark() {
+                    return this.darkMode === 'dark' || (this.darkMode === 'auto' && this.browserPrefersDark);
+                },
 
-                    return this.darkMode === 'dark' ? 'icon-light' : 'icon-dark';
+                toggleIconClass() {
+                    return this.isDark ? 'icon-light' : 'icon-dark';
                 },
 
                 toggleTitle() {
-                    return this.titleMap[this.darkMode] ?? this.titleMap.light;
+                    return this.isDark ? this.titleMap.light : this.titleMap.dark;
                 },
             },
 
@@ -342,27 +342,29 @@
 
                     this.darkMode = currentlyDark ? 'light' : 'dark';
 
-                    this.applyTheme(this.darkMode, true);
+                    this.applyTheme(true);
                 },
 
-                applyTheme(mode, persist = false) {
-                    const shouldUseDark = mode === 'dark' || (mode === 'auto' && this.isDarkFromBrowser());
+                applyTheme(persist = false) {
+                    document.documentElement.classList.toggle('dark', this.isDark);
 
-                    document.documentElement.classList.toggle('dark', shouldUseDark);
-
-                    this.$emitter.emit('change-theme', shouldUseDark ? 'dark' : 'light');
+                    this.$emitter.emit('change-theme', this.isDark ? 'dark' : 'light');
 
                     if (persist) {
                         const expiryDate = new Date();
 
                         expiryDate.setMonth(expiryDate.getMonth() + 1);
 
-                        document.cookie = `dark_mode=${mode}; path=/; expires=${expiryDate.toUTCString()}`;
+                        document.cookie = `dark_mode=${this.darkMode}; path=/; expires=${expiryDate.toUTCString()}`;
                     }
                 },
 
-                isDarkFromBrowser() {
-                    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                onBrowserThemeChange(event) {
+                    this.browserPrefersDark = event.matches;
+
+                    if (this.darkMode === 'auto') {
+                        this.applyTheme();
+                    }
                 },
 
                 normalizeMode(mode) {
@@ -381,17 +383,15 @@
             mounted() {
                 this.darkMode = this.normalizeMode(this.darkMode);
 
-                this.applyTheme(this.darkMode);
+                this.mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+                this.browserPrefersDark = this.mediaQuery?.matches ?? false;
+                this.mediaQuery?.addEventListener?.('change', this.onBrowserThemeChange);
 
-                this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+                this.applyTheme();
+            },
 
-                if (this.mediaQuery?.addEventListener) {
-                    this.mediaQuery.addEventListener('change', () => {
-                        if (this.darkMode === 'auto') {
-                            this.applyTheme('auto');
-                        }
-                    });
-                }
+            beforeUnmount() {
+                this.mediaQuery?.removeEventListener?.('change', this.onBrowserThemeChange);
             },
         });
     </script>

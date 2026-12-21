@@ -456,7 +456,7 @@ class Core
      */
     public function currency($amount = 0): string|false
     {
-        if (is_null($amount)) {
+        if ($amount === null) {
             $amount = 0;
         }
 
@@ -509,7 +509,7 @@ class Core
      */
     public function formatPrice($price, $currencyCode = null): string|false
     {
-        if (is_null($price)) {
+        if ($price === null) {
             $price = 0;
         }
 
@@ -548,7 +548,7 @@ class Core
      */
     public function formatBasePrice($price, $isEncoded = false)
     {
-        if (is_null($price)) {
+        if ($price === null) {
             $price = 0;
         }
 
@@ -607,7 +607,7 @@ class Core
      */
     public function formatDate($date = null, string $format = 'd-m-Y H:i:s'): string
     {
-        if (is_null($date)) {
+        if ($date === null) {
             $date = Date::now();
         }
 
@@ -625,7 +625,7 @@ class Core
      */
     public function formatDateWithTimeZone($date = null, string $format = 'd-m-Y H:i:s'): string
     {
-        if (is_null($date)) {
+        if ($date === null) {
             $date = Date::now();
         }
 
@@ -817,7 +817,7 @@ class Core
      */
     public function array_set(array &$array, $key, array $value): array
     {
-        if (is_null($key)) {
+        if ($key === null) {
             return $array = $value;
         }
 

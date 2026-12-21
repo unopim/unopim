@@ -46,14 +46,14 @@ class CoreConfigRepository extends Repository
                 $field = core()->getConfigField($fieldName);
 
                 // Fall back to default_value, else empty string so explicitly cleared fields are persisted.
-                if (is_null($value)) {
+                if ($value === null) {
                     $value = isset($field['default_value']) && $field['default_value'] !== '' ? $field['default_value'] : '';
                 }
 
                 if (($field['type'] ?? null) === 'password' && is_string($value) && preg_match('/^\*+$/', $value)) {
                     $original = core()->getConfigData($fieldName);
 
-                    if (! is_null($original)) {
+                    if ($original !== null) {
                         $value = $original;
                     }
                 }
