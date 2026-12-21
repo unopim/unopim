@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publisering er lagt i kø. :count tilbaketrukne pass ble hoppet over.',
         'publish-none-publishable'    => 'Ingenting ble lagt i kø: :count tilbaketrukne pass må gjenopprettes før publisering.',
         'publish-withdrawn'           => 'Dette passet er trukket tilbake. Gjenopprett det før du publiserer et språk.',
+        'publish-redacted'            => 'Dette passet er sladdet og kan ikke publiseres igjen.',
         'public-access-disabled'      => 'Offentlig publisering er av for denne kanalen, så et publisert pass vil gi 404. Slå det på under Konfigurasjon → Publisering → Innstillinger, og publiser deretter.',
         'mass-withdraw-queued'        => 'Tilbaketrekking er lagt i kø for :count pass.',
         'mass-reinstate-queued'       => 'Gjenoppretting er lagt i kø for :count pass.',

@@ -722,9 +722,7 @@ it('should give validation message for boolean type field in the category', func
             'common' => [
                 $categoryField->code => 'string',
             ],
-            'locale_specific' => [
-
-            ],
+            'locale_specific' => [],
         ],
     ];
 
@@ -751,9 +749,7 @@ it('should update the select type category fields value in the category', functi
             'common' => [
                 $categoryField->code => $categoryField->options()->first()->code,
             ],
-            'locale_specific' => [
-
-            ],
+            'locale_specific' => [],
         ],
     ];
 
@@ -784,9 +780,7 @@ it('should give validation message if code not exists in the select type categor
             'common' => [
                 $categoryField->code => fake()->word(),
             ],
-            'locale_specific' => [
-
-            ],
+            'locale_specific' => [],
         ],
     ];
 
