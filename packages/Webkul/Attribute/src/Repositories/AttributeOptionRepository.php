@@ -66,8 +66,14 @@ class AttributeOptionRepository extends Repository
     public function deleteWithEvents($id, ?callable $before = null, ?callable $after = null)
     {
         $connection = $this->model->getConnection();
+        $option = $this->model->newQuery()->findOrFail($id);
+        app(ProductOptionReferences::class)->ensureUnused($option);
 
-        return $connection->transaction(function () use ($id, $before, $after, $connection) {
+        if ($before !== null) {
+            $before();
+        }
+
+        $deleted = $connection->transaction(function () use ($id, $connection): mixed {
             $attributeId = $this->model->newQuery()->findOrFail($id, ['attribute_id'])->attribute_id;
             $connection->table('attributes')->where('id', $attributeId)->lockForUpdate()->first(['id']);
             $option = $this->model->newQuery()
@@ -77,18 +83,14 @@ class AttributeOptionRepository extends Repository
 
             app(ProductOptionReferences::class)->ensureUnused($option);
 
-            if ($before !== null) {
-                $before();
-            }
-
-            $deleted = parent::delete($id);
-
-            if ($after !== null) {
-                $after();
-            }
-
-            return $deleted;
+            return parent::delete($id);
         });
+
+        if ($after !== null) {
+            $after();
+        }
+
+        return $deleted;
     }
 
     /**

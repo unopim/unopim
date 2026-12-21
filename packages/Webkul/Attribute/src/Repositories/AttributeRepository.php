@@ -13,6 +13,7 @@ use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\HtmlPurifier;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeRepository extends Repository
 {
@@ -200,9 +201,7 @@ class AttributeRepository extends Repository
         ));
 
         if ($deletedIds !== [] && $this->attributeOptionRepository->usedByProducts($deletedIds) !== []) {
-            throw ValidationException::withMessages([
-                'options' => trans('admin::app.catalog.attributes.edit.option.delete-in-use'),
-            ]);
+            throw new ProductOptionInUseException;
         }
     }
 

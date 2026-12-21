@@ -5,9 +5,9 @@ namespace Webkul\Product\Services;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 use Webkul\Product\Type\AbstractType;
 
 /**
@@ -57,7 +57,7 @@ class ProductOptionReferences
             $tokens = $references[$attribute->code] ?? [];
 
             if (in_array((string) $option->id, $tokens, true) || in_array($option->code, $tokens, true)) {
-                throw new ConflictHttpException(trans('admin::app.catalog.attribute-options.in-use'));
+                throw new ProductOptionInUseException;
             }
         }
     }
@@ -108,7 +108,7 @@ class ProductOptionReferences
 
         $attributes = $attributes->only(array_keys($requested));
 
-        return $connection->transaction(function () use ($connection, $attributes, $requested, $referencesByProduct, $products, $persist) {
+        return $connection->transaction(function () use ($connection, $attributes, $requested, $referencesByProduct, $products, $persist): mixed {
             $connection->table('attributes')
                 ->whereIntegerInRaw('id', $attributes->values()->all())
                 ->orderBy('id')
@@ -137,7 +137,9 @@ class ProductOptionReferences
             $ids = $this->optionIds($chunk);
             $current = $connection->table('attribute_options')
                 ->whereIntegerInRaw('attribute_id', $attributeIds)
-                ->where(fn ($query) => $query->whereIn('code', $chunk)->orWhereIntegerInRaw('id', $ids))
+                ->where(function (\Illuminate\Database\Query\Builder $query) use ($chunk, $ids): void {
+                    $query->whereIn('code', $chunk)->orWhereIntegerInRaw('id', $ids);
+                })
                 ->sharedLock()
                 ->get(['attribute_id', 'code', 'id']);
 
