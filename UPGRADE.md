@@ -449,6 +449,17 @@ deliberately:
 
 Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
 
+### Passport API changes
+
+- Redact now needs its own **Redact** permission. The upgrade does not grant it
+  automatically, so existing **Withdraw** permissions remain unchanged and integrations
+  with **Withdraw** can no longer redact. Redacting is irreversible, so administrators
+  must explicitly grant **Redact** only for integrations that need it.
+- Reinstate now needs **Withdraw** instead of **Publish**, as in the admin panel. An
+  integration that only has **Publish** can no longer reinstate; tick **Withdraw** for it.
+- Publish now returns 422 instead of 202 for the same requests the admin refuses, and
+  `locale_ids` must be distinct locales of the given `channel_id`.
+
 ### Re-cache configuration and routes
 
 The upgrade runs `optimize:clear` and does not re-cache, so the new release

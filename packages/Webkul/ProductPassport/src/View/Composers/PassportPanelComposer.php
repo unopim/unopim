@@ -10,6 +10,7 @@ use Webkul\Core\Models\ChannelProxy;
 use Webkul\ProductPassport\DataTransferObjects\PassportReadiness;
 use Webkul\ProductPassport\Enums\PassportFieldSource;
 use Webkul\ProductPassport\Services\PassportFeature;
+use Webkul\ProductPassport\Services\PassportPublishGuard;
 use Webkul\ProductPassport\Services\PassportReadinessService;
 use Webkul\Publication\Models\PublicationProxy;
 use Webkul\Publication\Models\PublicationVersionProxy;
@@ -27,6 +28,7 @@ class PassportPanelComposer
         private readonly PassportReadinessService $readiness,
         private readonly PassportFeature $feature,
         private readonly PublicAccessGate $publicAccess,
+        private readonly PassportPublishGuard $publishGuard,
     ) {}
 
     public function compose(View $view): void
@@ -149,6 +151,8 @@ class PassportPanelComposer
             ->limit(self::HISTORY_LIMIT)
             ->get();
 
+        $offline = $publication !== null && ! $publication->status->acceptsNewVersions();
+
         $view->with([
             'passportChannel'        => $channel,
             'passportRows'           => $rows,
@@ -158,7 +162,8 @@ class PassportPanelComposer
             'passportHistoryTotal'   => $publication === null ? 0 : $publication->versions()->count(),
             'passportRepublishUrl'   => $publication === null ? null : route('admin.catalog.passports.republish', $publication->id),
             'passportCanPublish'     => bouncer()->hasPermission('catalog.passport.publish'),
-            'passportOffline'        => $publication !== null && ! $publication->status->acceptsNewVersions(),
+            'passportOffline'        => $offline,
+            'passportOfflineMessage' => $offline ? $this->publishGuard->closedMessage($publication->status) : null,
             'passportStatusLabel'    => $publication === null ? null : trans($publication->status->label()),
             'passportHistoryUrl'     => $publication === null ? null : route('admin.catalog.passports.versions', $publication->id),
             'passportEnabled'        => true,
