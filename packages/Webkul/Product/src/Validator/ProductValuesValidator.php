@@ -2,12 +2,12 @@
 
 namespace Webkul\Product\Validator;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
-use Webkul\Product\Models\Product;
 use Webkul\Product\Type\AbstractType;
 
 class ProductValuesValidator
@@ -51,7 +51,7 @@ class ProductValuesValidator
         ?int $attributeFamilyId = null
     ): void {
         $this->sectionsValidator->validate($data, $options);
-        $this->validateFamilyAttributes($data, $attributeFamilyId ?? $this->familyIdForProduct($productId));
+        $this->validateFamilyAttributes($data, $attributeFamilyId);
 
         $channels = $this->channelRepository->all();
 
@@ -89,10 +89,14 @@ class ProductValuesValidator
      *
      * @throws ValidationException
      */
-    public function validateOnlyExistingSectionData(mixed $data, array $options = [], ?int $productId = null): void
-    {
+    public function validateOnlyExistingSectionData(
+        mixed $data,
+        array $options = [],
+        ?int $productId = null,
+        ?int $attributeFamilyId = null
+    ): void {
         $this->sectionsValidator->validate($data, $options);
-        $this->validateFamilyAttributes($data, $this->familyIdForProduct($productId));
+        $this->validateFamilyAttributes($data, $attributeFamilyId);
 
         $channelsAndLocales = [];
         $locales = [];
@@ -179,6 +183,24 @@ class ProductValuesValidator
             ->pluck('attributes.code')
             ->all();
 
+        $variantStructureIds = DB::table('variant_structures')
+            ->where('attribute_family_id', $familyId)
+            ->pluck('id');
+
+        $variantStructureAttributeCodes = DB::table('variant_structure_axes')
+            ->join('attributes', 'attributes.id', '=', 'variant_structure_axes.attribute_id')
+            ->whereIn('variant_structure_axes.variant_structure_id', $variantStructureIds)
+            ->pluck('attributes.code')
+            ->merge(
+                DB::table('variant_structure_attributes')
+                    ->join('attributes', 'attributes.id', '=', 'variant_structure_attributes.attribute_id')
+                    ->whereIn('variant_structure_attributes.variant_structure_id', $variantStructureIds)
+                    ->pluck('attributes.code')
+            )
+            ->all();
+
+        $familyAttributeCodes = array_unique(array_merge($familyAttributeCodes, $variantStructureAttributeCodes));
+
         $attributePaths = [];
 
         $commonValues = $data[AbstractType::COMMON_VALUES_KEY] ?? [];
@@ -210,7 +232,7 @@ class ProductValuesValidator
         $errors = [];
 
         foreach ($attributePaths as $path => $code) {
-            if (! in_array($code, $familyAttributeCodes, true)) {
+            if ($code !== 'sku' && ! in_array($code, $familyAttributeCodes, true)) {
                 $errors[$path][] = 'The attribute "'.$code.'" is not part of the product family "'.$family->code.'".';
             }
         }
@@ -218,17 +240,6 @@ class ProductValuesValidator
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
-    }
-
-    private function familyIdForProduct(?int $productId): ?int
-    {
-        if ($productId === null) {
-            return null;
-        }
-
-        $familyId = Product::query()->whereKey($productId)->value('attribute_family_id');
-
-        return $familyId === null ? null : (int) $familyId;
     }
 
     /**

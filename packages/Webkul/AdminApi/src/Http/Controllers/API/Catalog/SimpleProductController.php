@@ -165,7 +165,11 @@ class SimpleProductController extends ProductController
             $data['sku'] = $this->getSkuFromValues($data);
 
             try {
-                $this->valuesValidator->validate(data: $data[AbstractType::PRODUCT_VALUES_KEY], productId: $id);
+                $this->valuesValidator->validate(
+                    data: $data[AbstractType::PRODUCT_VALUES_KEY],
+                    productId: $id,
+                    attributeFamilyId: $product->parent?->attribute_family_id ?? $product->attribute_family_id
+                );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
             }
@@ -201,7 +205,11 @@ class SimpleProductController extends ProductController
             $product = $this->findProductOr404($sku);
 
             if (! empty($data[AbstractType::PRODUCT_VALUES_KEY])) {
-                $this->valuesValidator->validateOnlyExistingSectionData(data: $data[AbstractType::PRODUCT_VALUES_KEY], productId: $product->id);
+                $this->valuesValidator->validateOnlyExistingSectionData(
+                    data: $data[AbstractType::PRODUCT_VALUES_KEY],
+                    productId: $product->id,
+                    attributeFamilyId: $product->parent?->attribute_family_id ?? $product->attribute_family_id
+                );
             }
 
             $this->persistProductAsOneUnit(function () use ($data, $product): Product {
