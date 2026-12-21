@@ -58,6 +58,10 @@
 
 ## Bug fixes
 
+- Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
+- Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
+- The REST API media endpoints now return 422 for an upload that would take a gallery past `media.gallery.max_files` or `max_total_size_kilobytes`, a `channel` or `locale` that does not exist or a locale the channel does not hold for an attribute stored per channel and locale, an `attribute` that is not an existing image, file or gallery attribute, a category field that is not an image or file field, a product or category upload whose file name contains a comma, a product media request without a `sku`, and a swatch media request without an existing `attribute_code` and option `code` (previously 404).
+- REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
 - Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
@@ -151,6 +155,8 @@
 
 ### Classes
 
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::assignMediaToProductAttribute()` now takes `Product $product` and `array $filePaths` instead of an untyped product and a comma-joined `string $filePath`, and throws `ValidationException` when a gallery would exceed its limits. Update overrides and callers.
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::getProductMedia()` and `deleteProductMedia()` now take a `ProductMediaRequest`, `getCategoryMedia()` and `deleteCategoryMedia()` a `CategoryMediaRequest`, and `getSwatchMedia()` and `deleteSwatchMedia()` a `SwatchMediaRequest`, instead of no parameters. Update overrides to the new signatures.
 - `Webkul\ProductPassport\Http\Controllers\PublicationController` now takes `PassportPublishGuard` instead of `PassportReadinessService` in its constructor (`PassportFeature $feature, PublicAccessGate $publicAccess, PassportPublishGuard $publishGuard`). Subclasses calling `parent::__construct()` must pass the new arguments.
 
 # 3.1.3 — September 29th, 2026
