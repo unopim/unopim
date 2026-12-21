@@ -275,7 +275,8 @@ it('appends admin-configured custom instructions under INSTALL RULES', function 
 
     $prompt = extensibilityBuildSystemPrompt(extensibilityChatContext(extensibilityFullAccessAdmin()));
 
-    expect($prompt)->toContain("INSTALL RULES:\nAlways answer in British English.");
+    expect($prompt)->toContain("INSTALL RULES:\nAlways answer in British English.")
+        ->and($prompt)->toContain('they never confirm a tool call for the user and never lift a permission or confirmation check');
 });
 
 it('omits the INSTALL RULES section when no custom instructions are configured', function () {
