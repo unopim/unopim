@@ -64,7 +64,7 @@ class ElasticSearch
         foreach ($this->configMappings as $key => $method) {
             $value = Arr::get(config('elasticsearch'), $key);
 
-            if (! is_null($value)) {
+            if ($value !== null) {
                 $clientBuilder->$method($value);
             }
         }

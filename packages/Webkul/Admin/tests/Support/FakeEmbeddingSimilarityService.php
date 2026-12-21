@@ -23,6 +23,6 @@ class FakeEmbeddingSimilarityService extends EmbeddingSimilarityService
             array_keys($documents),
         );
 
-        return is_null($limit) ? $scores : array_slice($scores, 0, max(1, $limit));
+        return $limit === null ? $scores : array_slice($scores, 0, max(1, $limit));
     }
 }

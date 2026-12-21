@@ -294,7 +294,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
             'completeness' => ProductPropertyFilters::get(ProductPropertyFilters::COMPLETENESS) + [
                 'closure' => function (object $row) use ($scoreThresholds): string {
-                    if (is_null($row->completeness)) {
+                    if ($row->completeness === null) {
                         return '<span class="label-info break-words">'.trans('completeness::app.catalog.products.index.datagrid.missing-completeness-setting').'</span>';
                     }
 
