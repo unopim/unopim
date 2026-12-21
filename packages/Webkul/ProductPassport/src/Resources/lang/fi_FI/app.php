@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Julkaisu jonossa. :count peruutettua passia ohitettiin.',
         'publish-none-publishable'    => 'Mitään ei lisätty jonoon: :count peruutettua passia on palautettava ennen julkaisua.',
         'publish-withdrawn'           => 'Tämä passi on peruutettu. Palauta se ennen kielen julkaisua.',
+        'publish-redacted'            => 'Tämä passi on sensuroitu, eikä sitä voi julkaista uudelleen.',
         'public-access-disabled'      => 'Julkinen julkaisu on pois käytöstä tässä kanavassa, joten julkaistu passi palauttaisi virheen 404. Ota se käyttöön kohdassa Asetukset → Julkaisu → Asetukset ja julkaise sitten.',
         'mass-withdraw-queued'        => 'Peruutus jonossa :count passille.',
         'mass-reinstate-queued'       => 'Palautus jonossa :count passille.',
