@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => '無法刪除與渠道相關的根分類',
+                    'used-by-products'              => '此分類或其子分類已指派給商品，無法刪除。',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => '屬性選項代碼 :code 已被使用。',
                     'code_not_found_to_delete' => '未找到要刪除的屬性選項代碼。',
                     'ambiguous-code-to-delete' => '選項代碼 :code 存在於多個屬性中；請新增 attribute_code。',
+                    'used-by-products'         => '屬性選項 :code 正被商品使用，無法刪除。',
                     'locale-not-exist'         => '區域設置“:code”不存在。',
                     'invalid-attribute'        => '屬性“:code”不存在。',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => '轉譯範本',
-            'render-templates-info'  => '匯出轉譯後的範本值，而非原始範本來源。重新匯入轉譯後的檔案會以純文字取代已儲存的範本來源。',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => '任務已開始',
-        'completed'             => '任務已完成',
-        'stalled'               => '此工作超過 :minutes 分鐘沒有回應，已標記為失敗。執行它的工作程序很可能已被終止。',
-        'reaped'                => '已將 :count 個停滯的工作標記為失敗。',
-        'stopped'               => '驗證發現 :count 個錯誤，匯入已停止。未匯入任何資料列。',
-        'trailing-rows-ignored' => '從第 :row 行開始的列在 :columns 欄中皆沒有值，已被略過。',
-        'module-disabled'       => ':type 工作類型屬於已關閉的平台模組，因此無法執行。',
+        'started'                  => '任務已開始',
+        'completed'                => '任務已完成',
+        'stalled'                  => '此工作超過 :minutes 分鐘沒有回應，已標記為失敗。執行它的工作程序很可能已被終止。',
+        'reaped'                   => '已將 :count 個停滯的工作標記為失敗。',
+        'stopped'                  => '驗證發現 :count 個錯誤，匯入已停止。未匯入任何資料列。',
+        'rows-skipped'             => ':total 列中有 :count 列未通過驗證，已被略過。請下載錯誤報告查看受影響的列。',
+        'trailing-rows-ignored'    => '從第 :row 行開始的列在 :columns 欄中皆沒有值，已被略過。',
+        'module-disabled'          => ':type 工作類型屬於已關閉的平台模組，因此無法執行。',
+        'search-index-out-of-sync' => '無法為 :count 個已刪除的產品更新搜尋索引。請執行產品重建索引，將其從搜尋中移除。',
+        'buffer-requeued'          => '恢復時找不到匯出緩衝區，因此正在重新匯出 :count 個已處理的批次。',
     ],
 ];

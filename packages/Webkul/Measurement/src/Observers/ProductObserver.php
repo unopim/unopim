@@ -26,7 +26,7 @@ class ProductObserver
      */
     public function saving(Product $product): void
     {
-        if (is_null($product->values)) {
+        if ($product->values === null) {
             return;
         }
 

@@ -26,6 +26,24 @@
 
 Each of these needs a decision or an action **before** you book downtime.
 
+<a name="classify-custom-admin-routes"></a>
+### Custom admin routes must be classified
+
+A route behind the `admin` middleware that no ACL entry names was open to every signed-in user. It now returns 403 to every role without full access. If an extension or customisation adds admin routes, give each one either an entry in its `acl.php` (or `also_authorizes`), or an entry in the `route_access` config:
+
+```php
+// In the package's service provider register()
+$this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
+
+// Config/route-access.php
+return [
+    'acme.widget.options' => ['catalog.products', 'catalog.products.edit'],
+    'acme.widget.ping'    => '*',
+];
+```
+
+`*` opens a route to every signed-in user; a list opens it to a role holding any one of those permissions. Routes without a name cannot be listed, so name them.
+
 ### PHP 8.4.1 is required
 
 The release does not run on PHP 8.3. Upgrade PHP on the server first, or the
@@ -83,6 +101,7 @@ most often bite:
 | Platform module tags on Magic AI tools | Tools registered in `ai-agent.tools` without a `module` key are always offered. Product, category and family tools in core are tagged `'module' => 'pim'` and are hidden while PIM is switched off; tag your own product tools the same way. |
 | Platform module route gating | `platform_modules.<module>.route_prefixes` and ACL routes only gate named routes. Name every route your package wants hidden with its module. |
 | Dropdown alignment in RTL | `x-admin::dropdown` now mirrors `position` itself when the admin page is right-to-left, for both inline and teleported panels. A plugin that picks `bottom-left` or `bottom-right` (or `top-*`) from the locale direction gets flipped twice and opens outward. Pass the LTR position and drop the direction check. |
+| Custom data grids | A grid that filters by `productIds` must override `supportsProductIdScope()` to return `true`. Sorting only accepts columns marked sortable; any other column falls back to the grid's default sort. Page size is capped at `max(DataGrid::PER_PAGE_OPTIONS)` (50). Saving a product grid view with a `perPage` above 50 now returns 422. |
 | Product save events in the REST API | `POST` to `products` and `configurable-products`, and `PUT` and `PATCH` to `products` and `configurable-products`, now save the product, its variants and its values as one unit, and a variant SKU that is already taken is rejected with a 422 before anything is saved. A save that fails part way saves nothing, and `catalog.product.create.after` / `catalog.product.update.after` fire only after the whole save has committed, never for a rejected one. A listener that expected the event before the values were saved now sees the saved values. The completeness and AI embedding jobs for a product saved inside a transaction are queued after that transaction commits. `catalog.product.create.before`, `catalog.product.update.before` and product model observers that do not implement `ShouldHandleEventsAfterCommit` now run inside that transaction: their database writes roll back with a failed save, so keep outbound calls in an `.after` listener. |
 | Variant create scope in the REST API | `POST /products` with a `parent`, and `POST /configurable-products` with `type: variant_group`, add a child to an existing product, so the API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create`; a create-only key gets 403 and nothing is saved. A `POST /products` without `parent` still needs only the create permission. |
 | Agentic PIM settings permission | The Agentic PIM settings group on the Magic AI settings page is owned by the new `ai-agent.general.agentic-pim` permission. The upgrade grants it to every custom role holding `ai-agent.general`, so nothing changes until you remove it from roles that should not write the custom instructions every admin's AI agent follows. A role without it still opens the page and saves the other groups; the Agentic PIM group is hidden and a direct save returns 403. A settings page now hides the groups whose own `acl` the admin lacks and returns 403 only when none is left. |

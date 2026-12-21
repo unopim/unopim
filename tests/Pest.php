@@ -55,6 +55,7 @@ uses(CoreTestCase::class)->in('../packages/Webkul/AiAgent/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/MagicAI/tests');
 uses(CoreTestCase::class)->in('../packages/Webkul/Webhook/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/AppUrlGuard/tests');
+uses(AdminTestCase::class)->in('../packages/Webkul/SmartImport/tests');
 uses(ResourceTestCase::class)->in('../packages/Webkul/Resource/tests/Feature');
 uses(PublicationTestCase::class)->in('../packages/Webkul/Publication/tests');
 uses(ProductPassportTestCase::class)->in('../packages/Webkul/ProductPassport/tests');
@@ -117,6 +118,23 @@ foreach ($packageTestPaths as $testPath) {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Create a factory product whose values reference the given catalog codes.
+ *
+ * @param  array<string, mixed>  $values
+ */
+function productReferencingCatalogValues(array $values): Product
+{
+    $product = Product::factory()->create();
+
+    $values['common']['sku'] = $product->sku;
+
+    $product->values = $values;
+    $product->save();
+
+    return $product;
+}
 
 /**
  * Seed the family's required attribute values on a factory product.

@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Anda tidak dapat menghapus kategori akar yang dikaitkan dengan suatu saluran',
+                    'used-by-products'              => 'Kategori ini atau salah satu subkategorinya ditetapkan ke produk dan tidak dapat dihapus.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Kode opsi atribut :code sudah digunakan.',
                     'code_not_found_to_delete' => 'Kode opsi atribut tidak ditemukan untuk dihapus.',
                     'ambiguous-code-to-delete' => 'Kode opsi :code ada pada lebih dari satu atribut; tambahkan attribute_code.',
+                    'used-by-products'         => 'Opsi atribut :code digunakan oleh produk dan tidak dapat dihapus.',
                     'locale-not-exist'         => 'Lokal ":code" tidak ada.',
                     'invalid-attribute'        => 'Atribut ":code" tidak ada.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Render templat',
-            'render-templates-info'  => 'Ekspor nilai templat yang telah dirender alih-alih sumber templat mentah. Mengimpor ulang file yang telah dirender akan mengganti sumber templat yang tersimpan dengan teks biasa.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Eksekusi pekerjaan dimulai',
-        'completed'             => 'Eksekusi pekerjaan selesai',
-        'stalled'               => 'Tugas berhenti merespons selama lebih dari :minutes menit dan ditandai gagal. Proses yang menjalankannya kemungkinan besar dihentikan.',
-        'reaped'                => ':count tugas yang macet ditandai sebagai gagal.',
-        'stopped'               => 'Impor dihentikan setelah validasi dengan :count kesalahan. Tidak ada baris yang diimpor.',
-        'trailing-rows-ignored' => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
-        'module-disabled'       => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
+        'started'                  => 'Eksekusi pekerjaan dimulai',
+        'completed'                => 'Eksekusi pekerjaan selesai',
+        'stalled'                  => 'Tugas berhenti merespons selama lebih dari :minutes menit dan ditandai gagal. Proses yang menjalankannya kemungkinan besar dihentikan.',
+        'reaped'                   => ':count tugas yang macet ditandai sebagai gagal.',
+        'stopped'                  => 'Impor dihentikan setelah validasi dengan :count kesalahan. Tidak ada baris yang diimpor.',
+        'rows-skipped'             => ':count dari :total baris gagal validasi dan dilewati. Unduh laporan kesalahan untuk melihat baris yang terdampak.',
+        'trailing-rows-ignored'    => 'Baris mulai dari baris :row tidak memiliki nilai pada kolom :columns dan diabaikan.',
+        'module-disabled'          => 'Jenis pekerjaan :type termasuk dalam modul platform yang dinonaktifkan, sehingga tidak dapat dijalankan.',
+        'search-index-out-of-sync' => 'Indeks pencarian tidak dapat diperbarui untuk :count produk yang dihapus. Jalankan pengindeksan ulang produk untuk menghapusnya dari pencarian.',
+        'buffer-requeued'          => 'Buffer ekspor tidak ditemukan saat dilanjutkan, sehingga :count batch yang sudah diproses diekspor ulang.',
     ],
 ];

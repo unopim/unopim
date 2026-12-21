@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'No puedes eliminar la categoría raíz relacionada con un canal',
+                    'used-by-products'              => 'Esta categoría o alguna de sus subcategorías está asignada a productos y no se puede eliminar.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'El código de la opción de atributo :code ya está en uso.',
                     'code_not_found_to_delete' => 'Código de opción de atributo no encontrado para eliminación.',
                     'ambiguous-code-to-delete' => 'El código de opción :code existe en más de un atributo; agregue attribute_code.',
+                    'used-by-products'         => 'La opción de atributo :code la usan productos y no se puede eliminar.',
                     'locale-not-exist'         => 'La configuración regional ":code" no existe.',
                     'invalid-attribute'        => 'El atributo ":code" no existe.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Renderizar plantillas',
-            'render-templates-info'  => 'Exportar los valores renderizados de las plantillas en lugar de la fuente original de la plantilla. Volver a importar un archivo renderizado reemplaza la fuente guardada de la plantilla por texto sin formato.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Trabajo iniciado',
-        'completed'             => 'Trabajo completado',
-        'stalled'               => 'La tarea dejó de responder por más de :minutes minutos y se marcó como fallida. Es probable que el proceso que la ejecutaba se detuviera.',
-        'reaped'                => 'Se marcaron :count tareas detenidas como fallidas.',
-        'stopped'               => 'La importación se detuvo tras la validación con :count errores. No se importó ninguna fila.',
-        'trailing-rows-ignored' => 'Las filas a partir de la fila :row no tienen ningún valor en las columnas :columns y fueron ignoradas.',
-        'module-disabled'       => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
+        'started'                  => 'Trabajo iniciado',
+        'completed'                => 'Trabajo completado',
+        'stalled'                  => 'La tarea dejó de responder por más de :minutes minutos y se marcó como fallida. Es probable que el proceso que la ejecutaba se detuviera.',
+        'reaped'                   => 'Se marcaron :count tareas detenidas como fallidas.',
+        'stopped'                  => 'La importación se detuvo tras la validación con :count errores. No se importó ninguna fila.',
+        'rows-skipped'             => ':count de :total filas no superaron la validación y se omitieron. Descarga el informe de errores para ver las filas afectadas.',
+        'trailing-rows-ignored'    => 'Las filas a partir de la fila :row no tienen ningún valor en las columnas :columns y fueron ignoradas.',
+        'module-disabled'          => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
+        'search-index-out-of-sync' => 'No se pudo actualizar el índice de búsqueda para :count productos eliminados. Ejecute la reindexación de productos para quitarlos de la búsqueda.',
+        'buffer-requeued'          => 'No se encontró el búfer de exportación al reanudar, por lo que se vuelven a exportar :count lotes ya procesados.',
     ],
 ];

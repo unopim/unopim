@@ -42,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Ne možete izbrisati korijensku kategoriju koja je povezana s kanalom',
+                    'used-by-products'              => 'Ova kategorija ili neka od njezinih potkategorija dodijeljena je proizvodima i ne može se izbrisati.',
                 ],
             ],
         ],
@@ -107,6 +108,7 @@ return [
                     'duplicate-code'           => 'Kod opcije značajki :code već se koristi.',
                     'code_not_found_to_delete' => 'Kod opcije značajki nije pronađen za brisanje.',
                     'ambiguous-code-to-delete' => 'Kod opcije :code postoji na više od jedne značajke; dodajte attribute_code.',
+                    'used-by-products'         => 'Opciju atributa :code koriste proizvodi i ne može se izbrisati.',
                     'locale-not-exist'         => 'Lokalizacija ":code" ne postoji.',
                     'invalid-attribute'        => 'Značajka ":code" ne postoji.',
                 ],
@@ -191,8 +193,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Prikaži predloške',
-            'render-templates-info'  => 'Izvezi prikazane vrijednosti predložaka umjesto izvornog teksta predloška. Ponovni uvoz prikazane datoteke zamjenjuje spremljeni izvorni tekst predloška običnim tekstom.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Izvršenje posla je započelo',
-        'completed'             => 'Izvršenje posla je završeno',
-        'stalled'               => 'Zadatak nije odgovarao više od :minutes minuta i označen je kao neuspješan. Proces koji ga je izvršavao vjerojatno je prekinut.',
-        'reaped'                => 'Označeno je :count zaustavljenih zadataka kao neuspješnih.',
-        'stopped'               => 'Uvoz je zaustavljen nakon provjere s :count pogrešaka. Nijedan redak nije uvezen.',
-        'trailing-rows-ignored' => 'Retci od retka :row nadalje nemaju vrijednost ni u jednom od stupaca :columns pa su zanemareni.',
-        'module-disabled'       => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
+        'started'                  => 'Izvršenje posla je započelo',
+        'completed'                => 'Izvršenje posla je završeno',
+        'stalled'                  => 'Zadatak nije odgovarao više od :minutes minuta i označen je kao neuspješan. Proces koji ga je izvršavao vjerojatno je prekinut.',
+        'reaped'                   => 'Označeno je :count zaustavljenih zadataka kao neuspješnih.',
+        'stopped'                  => 'Uvoz je zaustavljen nakon provjere s :count pogrešaka. Nijedan redak nije uvezen.',
+        'rows-skipped'             => ':count od :total redaka nije prošlo provjeru i preskočeno je. Preuzmite izvješće o pogreškama da biste vidjeli zahvaćene retke.',
+        'trailing-rows-ignored'    => 'Retci od retka :row nadalje nemaju vrijednost ni u jednom od stupaca :columns pa su zanemareni.',
+        'module-disabled'          => 'Vrsta posla :type pripada isključenom modulu platforme pa se ne može pokrenuti.',
+        'search-index-out-of-sync' => 'Indeks pretraživanja nije moguće ažurirati za :count izbrisanih proizvoda. Pokrenite ponovno indeksiranje proizvoda kako biste ih uklonili iz pretraživanja.',
+        'buffer-requeued'          => 'Međuspremnik izvoza nije pronađen pri nastavku pa se :count već obrađenih serija ponovno izvozi.',
     ],
 ];
