@@ -3,9 +3,11 @@
 namespace Webkul\Product\Validator;
 
 use Illuminate\Validation\ValidationException;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
+use Webkul\Product\Models\Product;
 use Webkul\Product\Type\AbstractType;
 
 class ProductValuesValidator
@@ -42,9 +44,14 @@ class ProductValuesValidator
      *
      * @throws ValidationException
      */
-    public function validate(mixed $data, array $options = [], ?int $productId = null): void
-    {
+    public function validate(
+        mixed $data,
+        array $options = [],
+        ?int $productId = null,
+        ?int $attributeFamilyId = null
+    ): void {
         $this->sectionsValidator->validate($data, $options);
+        $this->validateFamilyAttributes($data, $attributeFamilyId ?? $this->familyIdForProduct($productId));
 
         $channels = $this->channelRepository->all();
 
@@ -85,6 +92,7 @@ class ProductValuesValidator
     public function validateOnlyExistingSectionData(mixed $data, array $options = [], ?int $productId = null): void
     {
         $this->sectionsValidator->validate($data, $options);
+        $this->validateFamilyAttributes($data, $this->familyIdForProduct($productId));
 
         $channelsAndLocales = [];
         $locales = [];
@@ -148,6 +156,79 @@ class ProductValuesValidator
         }
 
         $this->templatesValidator->validate(data: $data, productId: $productId);
+    }
+
+    /**
+     * Reject submitted product attribute values that are not assigned to the product family.
+     *
+     * @throws ValidationException
+     */
+    private function validateFamilyAttributes(mixed $data, ?int $familyId): void
+    {
+        if ($familyId === null || ! is_array($data)) {
+            return;
+        }
+
+        $family = AttributeFamily::query()->find($familyId);
+
+        if (! $family) {
+            return;
+        }
+
+        $familyAttributeCodes = $family->customAttributes()
+            ->pluck('attributes.code')
+            ->all();
+
+        $attributePaths = [];
+
+        $commonValues = $data[AbstractType::COMMON_VALUES_KEY] ?? [];
+
+        foreach (is_array($commonValues) ? $commonValues : [] as $code => $_value) {
+            $attributePaths['common.'.$code] = (string) $code;
+        }
+
+        foreach (($data[AbstractType::LOCALE_VALUES_KEY] ?? []) as $locale => $attributes) {
+            foreach (is_array($attributes) ? $attributes : [] as $code => $_value) {
+                $attributePaths['locale_specific.'.$locale.'.'.$code] = (string) $code;
+            }
+        }
+
+        foreach (($data[AbstractType::CHANNEL_VALUES_KEY] ?? []) as $channel => $attributes) {
+            foreach (is_array($attributes) ? $attributes : [] as $code => $_value) {
+                $attributePaths['channel_specific.'.$channel.'.'.$code] = (string) $code;
+            }
+        }
+
+        foreach (($data[AbstractType::CHANNEL_LOCALE_VALUES_KEY] ?? []) as $channel => $locales) {
+            foreach (is_array($locales) ? $locales : [] as $locale => $attributes) {
+                foreach (is_array($attributes) ? $attributes : [] as $code => $_value) {
+                    $attributePaths['channel_locale_specific.'.$channel.'.'.$locale.'.'.$code] = (string) $code;
+                }
+            }
+        }
+
+        $errors = [];
+
+        foreach ($attributePaths as $path => $code) {
+            if (! in_array($code, $familyAttributeCodes, true)) {
+                $errors[$path][] = 'The attribute "'.$code.'" is not part of the product family "'.$family->code.'".';
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    private function familyIdForProduct(?int $productId): ?int
+    {
+        if ($productId === null) {
+            return null;
+        }
+
+        $familyId = Product::query()->whereKey($productId)->value('attribute_family_id');
+
+        return $familyId === null ? null : (int) $familyId;
     }
 
     /**

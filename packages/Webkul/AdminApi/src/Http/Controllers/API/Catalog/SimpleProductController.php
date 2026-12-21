@@ -95,7 +95,10 @@ class SimpleProductController extends ProductController
             $data['sku'] = $this->getSkuFromValues($data);
 
             try {
-                $this->valuesValidator->validate(data: $data[AbstractType::PRODUCT_VALUES_KEY]);
+                $this->valuesValidator->validate(
+                    data: $data[AbstractType::PRODUCT_VALUES_KEY],
+                    attributeFamilyId: $family->id
+                );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
             }

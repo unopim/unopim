@@ -147,7 +147,10 @@ class ConfigurableProductController extends ProductController
             $data['sku'] = $this->getSkuFromValues($data);
 
             try {
-                $this->valuesValidator->validate(data: $data[AbstractType::PRODUCT_VALUES_KEY]);
+                $this->valuesValidator->validate(
+                    data: $data[AbstractType::PRODUCT_VALUES_KEY],
+                    attributeFamilyId: $family->id
+                );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
             }
@@ -205,7 +208,10 @@ class ConfigurableProductController extends ProductController
         }
 
         try {
-            $this->valuesValidator->validate(data: $request->input(AbstractType::PRODUCT_VALUES_KEY, []));
+            $this->valuesValidator->validate(
+                data: $request->input(AbstractType::PRODUCT_VALUES_KEY, []),
+                attributeFamilyId: $parent->attribute_family_id
+            );
         } catch (ValidationException $e) {
             return $this->validateErrorResponse($e->validator->errors()->messages());
         }

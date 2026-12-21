@@ -181,6 +181,58 @@ it('should give validation message if family does not exists during create the p
         ->assertJsonFragment(['success' => false]);
 });
 
+it('rejects product creation values for attributes outside the requested family', function (): void {
+    $family = AttributeFamily::firstOrFail();
+    $attribute = Attribute::factory()->create([
+        'code'              => 'api_outside_family',
+        'type'              => 'text',
+        'value_per_locale'  => false,
+        'value_per_channel' => false,
+    ]);
+    $sku = 'api-family-check-'.fake()->unique()->numerify('#####');
+
+    $response = $this->withHeaders($this->headers)->json('POST', route('admin.api.products.store'), [
+        'family' => $family->code,
+        'type'   => 'simple',
+        'values' => [
+            'common' => [
+                'sku'                  => $sku,
+                $attribute->code       => 'value outside family',
+            ],
+        ],
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['common.'.$attribute->code]);
+
+    $this->assertDatabaseMissing($this->getFullTableName(Product::class), ['sku' => $sku]);
+});
+
+it('rejects product update values for attributes outside the product family', function (): void {
+    $product = Product::factory()->simple()->create();
+    $attribute = Attribute::factory()->create([
+        'code'              => 'api_update_outside_family',
+        'type'              => 'text',
+        'value_per_locale'  => false,
+        'value_per_channel' => false,
+    ]);
+
+    $response = $this->withHeaders($this->headers)->json('PUT', route('admin.api.products.update', ['code' => $product->sku]), [
+        'family' => $product->attribute_family->code,
+        'values' => [
+            'common' => [
+                'sku'                  => $product->sku,
+                $attribute->code       => 'value outside family',
+            ],
+        ],
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['common.'.$attribute->code]);
+
+    $this->assertArrayNotHasKey($attribute->code, $product->fresh()->values['common'] ?? []);
+});
+
 it('should give validation message for all the required fields during create the product', function () {
     $product = [];
 
