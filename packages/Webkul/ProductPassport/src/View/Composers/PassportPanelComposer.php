@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\Locale;
 use Webkul\ProductPassport\Services\PassportFeature;
+use Webkul\ProductPassport\Services\PassportPublishGuard;
 use Webkul\ProductPassport\Services\PassportReadinessService;
 use Webkul\Publication\Models\PublicationProxy;
 use Webkul\Publication\Models\PublicationVersionProxy;
@@ -25,6 +26,7 @@ class PassportPanelComposer
         private readonly PassportReadinessService $readiness,
         private readonly PassportFeature $feature,
         private readonly PublicAccessGate $publicAccess,
+        private readonly PassportPublishGuard $publishGuard,
     ) {}
 
     /**
@@ -121,6 +123,7 @@ class PassportPanelComposer
             'passportRepublishUrl'    => $publication === null ? null : route('admin.catalog.passports.republish', $publication->id),
             'passportCanPublish'      => bouncer()->hasPermission('catalog.passport.publish'),
             'passportOffline'         => $offline,
+            'passportOfflineMessage'  => $offline ? $this->publishGuard->closedMessage($publication->status) : null,
             'passportPublishGated'    => ! $publicAccess || $offline,
             'passportStatusLabel'     => $publication === null ? null : trans($publication->status->label()),
             'passportHistoryUrl'      => $publication === null ? null : route('admin.catalog.passports.versions', $publication->id),
