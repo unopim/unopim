@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Webkul\Product\Contracts\Product;
 use Webkul\Product\Contracts\ProductValuesRenderer;
-use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Webhook\Helpers\ProductComparer;
@@ -174,9 +173,7 @@ class WebhookService
             'event'         => $event,
             'timestamp'     => now()->toDateTimeString(),
             'user_timezone' => $this->actingTimezone(),
-            'data'          => [
-                $this->normalizeWebhookData($product, $productChanges),
-            ],
+            'data'          => $this->normalizeProducts([$product], [$product->id => $productChanges]),
         ];
 
         $lastResponse = null;
@@ -200,7 +197,8 @@ class WebhookService
             return null;
         }
 
-        $normalized = [];
+        $included = [];
+        $changes = [];
 
         $remainingBytes = null;
 
@@ -213,17 +211,18 @@ class WebhookService
                 continue;
             }
 
-            $normalized[] = $this->normalizeWebhookData($product, $productChanges);
+            $included[] = $product;
+            $changes[$product->id] = $productChanges;
         }
 
-        if ($normalized === []) {
+        if ($included === []) {
             return null;
         }
 
         $payload = [
             'event'     => $event,
             'timestamp' => now()->toDateTimeString(),
-            'data'      => $normalized,
+            'data'      => $this->normalizeProducts($included, $changes),
         ];
 
         $lastResponse = null;
@@ -376,27 +375,29 @@ class WebhookService
         }
     }
 
+    /**
+     * Resolve shared variant data once for the products included in this delivery.
+     */
+    protected function normalizeProducts(array $products, array $changes): array
+    {
+        $variants = resolve(ProductVariantStructureResolver::class)->resolve($products);
+
+        return array_map(fn (Product $product): array => $this->normalizeWebhookData($product, $changes[$product->id])
+            + ($variants[$product->id] ?? []), $products);
+    }
+
     protected function normalizeWebhookData(Product $product, array $productChanges = []): array
     {
         $sku = $product->sku ?? ($product['sku'] ?? null);
         $type = $product->type ?? ($product['type'] ?? null);
 
-        $normalized = [
+        return [
             'id'      => $product->id,
             'status'  => (bool) ($product->status ?? ($product['status'])),
             'sku'     => $sku,
             'type'    => $type,
             'changes' => $productChanges,
         ];
-
-        if ($type === ProductType::Configurable->value) {
-            $normalized['variants'] = $product->variants->map(fn ($variant): array => [
-                'sku'    => $variant->sku,
-                'status' => (bool) $variant->status,
-            ])->toArray();
-        }
-
-        return $normalized;
     }
 
     private function normalizeResponseForLog($response): mixed
