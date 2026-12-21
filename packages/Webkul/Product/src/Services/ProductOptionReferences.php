@@ -3,6 +3,7 @@
 namespace Webkul\Product\Services;
 
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Models\Attribute;
@@ -137,7 +138,7 @@ class ProductOptionReferences
             $ids = $this->optionIds($chunk);
             $current = $connection->table('attribute_options')
                 ->whereIntegerInRaw('attribute_id', $attributeIds)
-                ->where(function (\Illuminate\Database\Query\Builder $query) use ($chunk, $ids): void {
+                ->where(function (Builder $query) use ($chunk, $ids): void {
                     $query->whereIn('code', $chunk)->orWhereIntegerInRaw('id', $ids);
                 })
                 ->sharedLock()

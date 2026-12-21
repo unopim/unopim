@@ -104,8 +104,8 @@ it('refuses to delete an attribute option used by a product', function (string $
     });
 
     $this->deleteJson(route('admin.catalog.attributes.options.delete', [$attribute->id, $option->id]))
-        ->assertBadRequest()
-        ->assertJsonFragment(['message' => trans('admin::app.catalog.attributes.edit.option.delete-in-use')]);
+        ->assertConflict()
+        ->assertJsonFragment(['message' => trans('admin::app.catalog.attribute-options.in-use')]);
 
     $this->assertDatabaseHas($this->getFullTableName(AttributeOption::class), ['id' => $option->id]);
 })->with([
@@ -126,8 +126,8 @@ it('refuses to remove a used option through the attribute edit form', function (
         'swatch_type' => SwatchTypeEnum::TEXT->value,
         'options'     => [$option->id => ['isNew' => 'false', 'isDelete' => 'true']],
     ])
-        ->assertUnprocessable()
-        ->assertJsonPath('errors.options.0', trans('admin::app.catalog.attributes.edit.option.delete-in-use'));
+        ->assertConflict()
+        ->assertJsonPath('message', trans('admin::app.catalog.attribute-options.in-use'));
 
     $this->assertDatabaseHas($this->getFullTableName(AttributeOption::class), ['id' => $option->id]);
 });

@@ -4,6 +4,4 @@ namespace Webkul\Product\Exceptions;
 
 use RuntimeException;
 
-class ProductOptionInUseException extends RuntimeException
-{
-}
+class ProductOptionInUseException extends RuntimeException {}
