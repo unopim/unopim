@@ -510,7 +510,7 @@ it('keeps no file when saving the product fails for a reason other than validati
 });
 
 it('keys product media on the stored channel and locale codes when the request spells them in another letter case', function (): void {
-    $gallery = apiGalleryMediaAttribute('gallery', ['value_per_channel' => 1, 'value_per_locale' => 1]);
+    $gallery = apiGalleryMediaAttribute('gallery', true, true);
     $channel = core()->getDefaultChannel();
     $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
 
