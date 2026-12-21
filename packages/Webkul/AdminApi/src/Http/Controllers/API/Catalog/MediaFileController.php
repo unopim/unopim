@@ -502,7 +502,9 @@ class MediaFileController extends ApiController
             ? $this->mediaFileSizes($this->splitPaths(Arr::get($product->values ?? [], $path)))
             : [];
 
-        DB::transaction(function () use ($product, $attribute, $path, $filePaths, $storedSizes): void {
+        $replacedPaths = [];
+
+        DB::transaction(function () use ($product, $attribute, $path, $filePaths, $storedSizes, &$replacedPaths): void {
             $lockedProduct = $this->productRepository->getModel()::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
             $values = $lockedProduct->values ?? [];
@@ -514,12 +516,21 @@ class MediaFileController extends ApiController
 
                 Arr::set($values, $path, $gallery);
             } else {
+                $replacedPaths = array_values(array_diff(
+                    $this->splitPaths(Arr::get($values, $path)),
+                    $filePaths,
+                ));
+
                 Arr::set($values, $path, implode(',', $filePaths));
             }
 
             $lockedProduct->values = $values;
             $lockedProduct->save();
         });
+
+        if ($replacedPaths !== []) {
+            $this->deleteFiles($replacedPaths, $this->productMediaFolder($product->id, $attribute->code).'/');
+        }
     }
 
     /**
