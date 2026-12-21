@@ -4,9 +4,11 @@ namespace Webkul\ProductPassport\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Core\Models\ChannelProxy;
+use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
 use Webkul\ProductPassport\DataGrids\Catalog\PublicationDataGrid;
 use Webkul\ProductPassport\Http\Requests\BulkPublishPassportRequest;
@@ -177,16 +179,22 @@ class PublicationController extends Controller
     {
         abort_unless(bouncer()->hasPermission('catalog.passport.view'), 403);
 
-        $versions = PublicationProxy::modelClass()::query()
+        $publication = PublicationProxy::modelClass()::query()
             ->where('product_id', $attempt->product_id)
             ->where('channel_id', $attempt->channel_id)
             ->where('type', $attempt->type)
-            ->first()
-            ?->versions()
+            ->first();
+
+        $versions = $publication?->versions()
             ->where('is_current', true)
             ->whereIn('locale_id', $attempt->locale_ids)
             ->get()
             ->keyBy('locale_id');
+
+        $locales = Locale::query()
+            ->whereIn('id', $attempt->locale_ids)
+            ->get()
+            ->keyBy('id');
 
         return new JsonResponse([
             'status'   => $attempt->status->value,
@@ -194,10 +202,27 @@ class PublicationController extends Controller
             'settled'  => $attempt->status->isSettled(),
             'locales'  => collect($attempt->locale_ids)
                 ->map(fn (int $localeId): array => [
-                    'locale_id'    => $localeId,
-                    'version'      => $versions?->get($localeId)?->version,
-                    'published_at' => (string) $versions?->get($localeId)?->published_at,
-                    'published'    => in_array($localeId, $attempt->publishedLocaleIds(), true),
+                    'locale_id'     => $localeId,
+                    'version'       => $versions?->get($localeId)?->version,
+                    'published_at'  => (string) $versions?->get($localeId)?->published_at,
+                    'published'     => in_array($localeId, $attempt->publishedLocaleIds(), true),
+                    'operator_link' => $publication !== null && $versions?->has($localeId)
+                        ? URL::temporarySignedRoute('publication.public.dpp.show.locale', now()->addDays(30), [
+                            'uuid'   => $publication->uuid,
+                            'locale' => $locales->get($localeId)?->code,
+                            'tier'   => 'operator',
+                        ])
+                        : null,
+                    'authority_link' => $publication !== null && $versions?->has($localeId)
+                        ? URL::temporarySignedRoute('publication.public.dpp.show.locale', now()->addDays(30), [
+                            'uuid'   => $publication->uuid,
+                            'locale' => $locales->get($localeId)?->code,
+                            'tier'   => 'authority',
+                        ])
+                        : null,
+                    'carrier_link' => $publication !== null && $versions?->has($localeId)
+                        ? route('publication.public.dpp.carrier', ['uuid' => $publication->uuid])
+                        : null,
                 ])
                 ->values(),
         ]);

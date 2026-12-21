@@ -23,7 +23,9 @@ it('renders the panel into the product edit page for an authorised admin', funct
 
     $this->get(route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => $context->channel->code, 'locale' => $context->locale->code]))
         ->assertOk()
-        ->assertSee('id="passport-panel"', false);
+        ->assertSee('id="passport-panel"', false)
+        ->assertSee('v-passport-actions', false)
+        ->assertSee('passport:publication-updated', false);
 });
 
 it('renders the panel as a drawer card with locales and history tabs', function (): void {

@@ -56,13 +56,19 @@ it('reports the published version once the job has run', function (): void {
 
     $this->loginWithPermissions('all');
 
-    $this->getJson(route('admin.catalog.passports.publish_attempt', $attempt->id))
+    $response = $this->getJson(route('admin.catalog.passports.publish_attempt', $attempt->id))
         ->assertOk()
         ->assertJsonPath('status', PublishAttemptStatus::Completed->value)
         ->assertJsonPath('settled', true)
         ->assertJsonPath('refused', false)
         ->assertJsonPath('locales.0.version', 1)
         ->assertJsonPath('locales.0.published', true);
+
+    $locale = $response->json('locales.0');
+
+    expect($locale['operator_link'])->toContain('tier=operator')
+        ->and($locale['authority_link'])->toContain('tier=authority')
+        ->and($locale['carrier_link'])->toContain('/carrier');
 });
 
 it('settles an attempt whose payload was already current without claiming a new version', function (): void {
