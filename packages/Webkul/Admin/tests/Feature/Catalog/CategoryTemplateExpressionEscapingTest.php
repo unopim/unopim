@@ -52,6 +52,6 @@ it('prevents Vue template evaluation in root category names on the tree overview
     $content = $response->getContent();
 
     expect($content)->toMatch(
-        '/<span[^>]*class="flex-1 text-sm text-gray-800 dark:text-white truncate"[^>]*v-pre[^>]*>\s*'.preg_quote(e($payload), '/').'\s*<\/span>/'
+        '/<span[^>]*\bv-pre\b[^>]*>\s*'.preg_quote(e($payload), '/').'\s*<\/span>/'
     );
 });
