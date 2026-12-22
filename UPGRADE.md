@@ -340,11 +340,13 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
 
 - Creating, updating, or regenerating credentials for an API key now requires the acting
   admin role to hold every admin permission behind the key's current and requested
-  scopes. Shared measurement `create` requires the family create, unit create, and
-  `catalog.attributes.edit` permissions; shared measurement `edit` requires the family
-  edit, unit create/edit/delete, and `catalog.attributes.edit` permissions; shared
-  attribute and category field option `create`/`delete` scopes also require the parent
-  `edit` permission.
+  scopes. Shared measurement read (`api.catalog.measurements`) requires
+  `catalog.measurements.families` and `catalog.attributes.edit`; shared measurement
+  `create` requires the family create, unit create, and `catalog.attributes.edit`
+  permissions; shared measurement `edit` requires the family edit, unit
+  create/edit/delete, and `catalog.attributes.edit` permissions; shared attribute and
+  category field option `create`/`delete` scopes also require the parent `edit`
+  permission.
 
 ### Re-cache configuration and routes
 

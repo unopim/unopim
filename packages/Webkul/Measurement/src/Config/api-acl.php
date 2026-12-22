@@ -2,15 +2,17 @@
 
 return [
     [
-        'key'   => 'api.catalog.measurements',
-        'name'  => 'measurement::app.acl.measurements',
-        'route' => 'admin.api.measurement.index',
-        'sort'  => 1,
+        'key'              => 'api.catalog.measurements',
+        'admin_permission' => 'catalog.measurements.families',
+        'name'             => 'measurement::app.acl.measurements',
+        'route'            => 'admin.api.measurement.index',
+        'sort'             => 1,
     ], [
-        'key'   => 'api.catalog.measurements',
-        'name'  => 'measurement::app.acl.measurements',
-        'route' => 'admin.api.measurement.show',
-        'sort'  => 1,
+        'key'              => 'api.catalog.measurements',
+        'admin_permission' => 'catalog.measurements.families',
+        'name'             => 'measurement::app.acl.measurements',
+        'route'            => 'admin.api.measurement.show',
+        'sort'             => 1,
     ], [
         'key'   => 'api.catalog.measurements.units',
         'name'  => 'measurement::app.acl.units',
@@ -22,15 +24,17 @@ return [
         'route' => 'admin.api.measurement-units.show',
         'sort'  => 2,
     ], [
-        'key'   => 'api.catalog.measurements',
-        'name'  => 'measurement::app.acl.measurements',
-        'route' => 'admin.api.attribute-measurement.show',
-        'sort'  => 1,
+        'key'              => 'api.catalog.measurements',
+        'admin_permission' => 'catalog.attributes.edit',
+        'name'             => 'measurement::app.acl.measurements',
+        'route'            => 'admin.api.attribute-measurement.show',
+        'sort'             => 1,
     ], [
-        'key'   => 'api.catalog.measurements',
-        'name'  => 'measurement::app.acl.measurements',
-        'route' => 'admin.api.attribute-measurement.getUnitsByFamily',
-        'sort'  => 1,
+        'key'              => 'api.catalog.measurements',
+        'admin_permission' => 'catalog.attributes.edit',
+        'name'             => 'measurement::app.acl.measurements',
+        'route'            => 'admin.api.attribute-measurement.getUnitsByFamily',
+        'sort'             => 1,
     ], [
         'key'              => 'api.catalog.measurements.create',
         'admin_permission' => 'catalog.measurements.families.create',
