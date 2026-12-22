@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Modeller alınamadı',
                 'fetch-models-http-error'             => ':host adresindeki uç nokta HTTP :status döndürdü.',
                 'fetch-models-unreachable'            => ':host adresindeki uç noktaya ulaşılamadı.',
+                'unsupported-models'                  => 'Kaydetmeden önce kullanım dışı bırakılan veya desteklenmeyen şu modelleri kaldırın: :names.',
+                'unverified-models'                   => 'Şu modeller doğrulanamadı ve kullanım sırasında hata verebilir: :names.',
                 'invalid-model-names'                 => 'Geçersiz model adları: :names. Model adları bir harf veya rakamla başlamalı ve yalnızca harf, rakam, tire, nokta, iki nokta üst üste ve eğik çizgi içermelidir.',
                 'managed-connection-locked'           => 'Bu API anahtarı yalnızca kendi sağlayıcısı ve uç noktasıyla kullanılabilir.',
                 'managed-models-only'                 => 'Bu API anahtarı yalnızca şu modelleri kullanabilir: :allowed.',

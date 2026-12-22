@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Modellen konden niet worden opgehaald',
                 'fetch-models-http-error'             => 'Het endpoint op :host gaf HTTP :status terug.',
                 'fetch-models-unreachable'            => 'Het endpoint op :host is niet bereikbaar.',
+                'unsupported-models'                  => 'Verwijder deze verouderde of niet-ondersteunde modellen voordat u opslaat: :names.',
+                'unverified-models'                   => 'Deze modellen konden niet worden geverifieerd en werken mogelijk niet: :names.',
                 'invalid-model-names'                 => 'Ongeldige modelnamen: :names. Modelnamen moeten beginnen met een letter of cijfer en mogen alleen letters, cijfers, koppeltekens, punten, dubbele punten en schuine strepen bevatten.',
                 'managed-connection-locked'           => 'Deze API-sleutel kan alleen worden gebruikt met de eigen provider en het eigen endpoint.',
                 'managed-models-only'                 => 'Deze API-sleutel kan alleen deze modellen gebruiken: :allowed.',

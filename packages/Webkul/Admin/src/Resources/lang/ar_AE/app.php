@@ -2599,6 +2599,8 @@ return [
                 'fetch-models-fail'                   => 'تعذّر جلب النماذج',
                 'fetch-models-http-error'             => 'أعادت نقطة النهاية على :host الرمز HTTP :status.',
                 'fetch-models-unreachable'            => 'تعذّر الوصول إلى نقطة النهاية على :host.',
+                'unsupported-models'                  => 'أزل النماذج التالية المتقادمة أو غير المدعومة قبل الحفظ: :names.',
+                'unverified-models'                   => 'تعذّر التحقق من النماذج التالية وقد لا تعمل عند استخدامها: :names.',
                 'invalid-model-names'                 => 'أسماء نماذج غير صالحة: :names. يجب أن تبدأ أسماء النماذج بحرف أو رقم وتحتوي فقط على أحرف وأرقام وشرطات ونقاط ونقطتين وشرطات مائلة.',
                 'managed-connection-locked'           => 'لا يمكن استخدام مفتاح API هذا إلا مع المزوّد ونقطة الاتصال الخاصة به.',
                 'managed-models-only'                 => 'لا يمكن لمفتاح API هذا استخدام سوى هذه النماذج: :allowed.',

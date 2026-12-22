@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Modelele nu au putut fi obținute',
                 'fetch-models-http-error'             => 'Punctul final de la :host a returnat HTTP :status.',
                 'fetch-models-unreachable'            => 'Punctul final de la :host nu a putut fi accesat.',
+                'unsupported-models'                  => 'Înainte de a salva, eliminați aceste modele învechite sau neacceptate: :names.',
+                'unverified-models'                   => 'Aceste modele nu au putut fi verificate și este posibil să nu funcționeze: :names.',
                 'invalid-model-names'                 => 'Nume de model invalide: :names. Numele de model trebuie să înceapă cu o literă sau un număr și să conțină doar litere, cifre, cratime, puncte, două puncte și bare oblice.',
                 'managed-connection-locked'           => 'Această cheie API poate fi folosită doar cu propriul furnizor și propriul endpoint.',
                 'managed-models-only'                 => 'Această cheie API poate folosi doar aceste modele: :allowed.',

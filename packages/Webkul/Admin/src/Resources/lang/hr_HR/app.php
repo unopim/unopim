@@ -2599,6 +2599,8 @@ return [
                 'fetch-models-fail'                   => 'Dohvaćanje modela nije uspjelo',
                 'fetch-models-http-error'             => 'Krajnja točka na :host vratila je HTTP :status.',
                 'fetch-models-unreachable'            => 'Krajnja točka na :host nije dostupna.',
+                'unsupported-models'                  => 'Prije spremanja uklonite ove zastarjele ili nepodržane modele: :names.',
+                'unverified-models'                   => 'Ove modele nije bilo moguće provjeriti i možda neće raditi: :names.',
                 'invalid-model-names'                 => 'Nevažeći nazivi modela: :names. Nazivi modela moraju započinjati slovom ili brojem i sadržavati samo slova, brojeve, crtice, točke, dvotočke i kose crte.',
                 'managed-connection-locked'           => 'Ovaj API ključ može se koristiti samo sa svojim pružateljem usluge i krajnjom točkom.',
                 'managed-models-only'                 => 'Ovaj API ključ može koristiti samo ove modele: :allowed.',

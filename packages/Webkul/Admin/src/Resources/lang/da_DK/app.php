@@ -2599,6 +2599,8 @@ return [
                 'fetch-models-fail'                   => 'Kunne ikke hente modeller',
                 'fetch-models-http-error'             => 'Endpointet på :host returnerede HTTP :status.',
                 'fetch-models-unreachable'            => 'Endpointet på :host kunne ikke nås.',
+                'unsupported-models'                  => 'Fjern disse forældede eller ikke-understøttede modeller, før du gemmer: :names.',
+                'unverified-models'                   => 'Disse modeller kunne ikke verificeres og fungerer muligvis ikke: :names.',
                 'invalid-model-names'                 => 'Ugyldige modelnavne: :names. Modelnavne skal starte med et bogstav eller tal og kun indeholde bogstaver, tal, bindestreger, punktummer, koloner og skråstreger.',
                 'managed-connection-locked'           => 'Denne API-nøgle kan kun bruges med sin egen udbyder og sit eget endpoint.',
                 'managed-models-only'                 => 'Denne API-nøgle kan kun bruge disse modeller: :allowed.',

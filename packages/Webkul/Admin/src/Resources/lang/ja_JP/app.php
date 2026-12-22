@@ -2599,6 +2599,8 @@ return [
                 'fetch-models-fail'                   => 'モデルを取得できませんでした',
                 'fetch-models-http-error'             => ':host のエンドポイントが HTTP :status を返しました。',
                 'fetch-models-unreachable'            => ':host のエンドポイントに接続できませんでした。',
+                'unsupported-models'                  => '保存する前に、次の非推奨またはサポート対象外のモデルを削除してください：:names。',
+                'unverified-models'                   => '次のモデルは確認できなかったため、使用時にエラーが発生する可能性があります：:names。',
                 'invalid-model-names'                 => '無効なモデル名: :names。モデル名は英数字で始まり、英数字、ハイフン、ドット、コロン、スラッシュのみ使用できます。',
                 'managed-connection-locked'           => 'この API キーは、専用のプロバイダーとエンドポイントでのみ使用できます。',
                 'managed-models-only'                 => 'この API キーで使用できるモデルは次のみです: :allowed。',

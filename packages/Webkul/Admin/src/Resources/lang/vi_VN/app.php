@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Không thể lấy danh sách mô hình',
                 'fetch-models-http-error'             => 'Điểm cuối tại :host đã trả về HTTP :status.',
                 'fetch-models-unreachable'            => 'Không thể kết nối tới điểm cuối tại :host.',
+                'unsupported-models'                  => 'Trước khi lưu, hãy xóa các mô hình đã lỗi thời hoặc không được hỗ trợ sau đây: :names.',
+                'unverified-models'                   => 'Không thể xác minh các mô hình sau và có thể xảy ra lỗi khi sử dụng: :names.',
                 'invalid-model-names'                 => 'Tên mô hình không hợp lệ: :names. Tên mô hình phải bắt đầu bằng chữ cái hoặc số và chỉ chứa chữ cái, số, dấu gạch ngang, dấu chấm, dấu hai chấm và dấu gạch chéo.',
                 'managed-connection-locked'           => 'Khóa API này chỉ có thể dùng với nhà cung cấp và endpoint riêng của nó.',
                 'managed-models-only'                 => 'Khóa API này chỉ có thể dùng các mô hình sau: :allowed.',

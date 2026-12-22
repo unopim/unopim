@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Não foi possível buscar os modelos',
                 'fetch-models-http-error'             => 'O endpoint em :host retornou HTTP :status.',
                 'fetch-models-unreachable'            => 'Não foi possível acessar o endpoint em :host.',
+                'unsupported-models'                  => 'Antes de salvar, remova estes modelos obsoletos ou não compatíveis: :names.',
+                'unverified-models'                   => 'Não foi possível verificar estes modelos e eles podem falhar durante o uso: :names.',
                 'invalid-model-names'                 => 'Nomes de modelo inválidos: :names. Os nomes de modelo devem começar com uma letra ou número e conter apenas letras, números, hifens, pontos, dois pontos e barras.',
                 'managed-connection-locked'           => 'Esta chave de API só pode ser usada com o próprio provedor e endpoint.',
                 'managed-models-only'                 => 'Esta chave de API só pode usar estes modelos: :allowed.',

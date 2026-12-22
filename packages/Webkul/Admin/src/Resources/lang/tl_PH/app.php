@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Hindi makuha ang mga modelo',
                 'fetch-models-http-error'             => 'Nagbalik ang endpoint sa :host ng HTTP :status.',
                 'fetch-models-unreachable'            => 'Hindi maabot ang endpoint sa :host.',
+                'unsupported-models'                  => 'Alisin ang mga sumusunod na lipas na o hindi sinusuportahang modelo bago i-save: :names.',
+                'unverified-models'                   => 'Hindi ma-verify ang mga sumusunod na modelo at maaaring magka-error kapag ginamit: :names.',
                 'invalid-model-names'                 => 'Hindi wastong mga pangalan ng modelo: :names. Ang mga pangalan ng modelo ay dapat magsimula sa titik o numero at maglaman lamang ng mga titik, numero, gitling, tuldok, tutuldok, at pahilis.',
                 'managed-connection-locked'           => 'Magagamit lang ang API key na ito sa sarili nitong provider at endpoint.',
                 'managed-models-only'                 => 'Ang API key na ito ay makakagamit lang ng mga modelong ito: :allowed.',

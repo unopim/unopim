@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => '无法获取模型',
                 'fetch-models-http-error'             => ':host 的接口返回了 HTTP :status。',
                 'fetch-models-unreachable'            => '无法连接到 :host 的接口。',
+                'unsupported-models'                  => '保存前，请移除以下已弃用或不受支持的模型：:names。',
+                'unverified-models'                   => '无法验证以下模型，使用时可能会出错：:names。',
                 'invalid-model-names'                 => '无效的模型名称：:names。模型名称必须以字母或数字开头，且仅包含字母、数字、连字符、点、冒号和斜杠。',
                 'managed-connection-locked'           => '此 API 密钥只能用于其自身的提供商和端点。',
                 'managed-models-only'                 => '此 API 密钥只能使用以下模型：:allowed。',
