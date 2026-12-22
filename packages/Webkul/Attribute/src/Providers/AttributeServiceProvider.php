@@ -33,6 +33,8 @@ class AttributeServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerBindings();
+
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
     }
 
     /**
@@ -53,13 +55,5 @@ class AttributeServiceProvider extends ServiceProvider
     public function registerConfig(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/attribute_types.php', 'attribute_types');
-    }
-
-    /**
-     * Register services.
-     */
-    public function register(): void
-    {
-        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
     }
 }
