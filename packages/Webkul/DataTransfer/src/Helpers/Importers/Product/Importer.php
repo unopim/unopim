@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use stdClass;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
@@ -2230,7 +2231,7 @@ class Importer extends AbstractImporter
     /**
      * Normalize an explicit status or keep the existing status for a blank cell.
      */
-    protected function getProductStatus(array $rowData, bool $isExisting, $product = null): int
+    protected function getProductStatus(array $rowData, bool $isExisting, Product|stdClass|null $product = null): int
     {
         $status = $rowData['status'] ?? '';
 
