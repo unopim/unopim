@@ -1,6 +1,7 @@
 # Unreleased
 
 ## Security
+
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
@@ -100,6 +101,7 @@
 - Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
 - Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
 - Fixed false boolean values in imports; invalid boolean values are now reported.
+- Product imports now normalize valid boolean values in the `status` column and report invalid values as row errors. A blank or missing `status` preserves the existing product’s status.
 - Fixed deleting an attribute already deleted in another tab showing a raw database error; it now shows "Attribute not found".
 - Fixed saving an attribute deleted in another tab failing with a server error; it now shows "Attribute not found".
 - Fixed opening the edit link of an attribute deleted in another tab showing a 404 page; it now returns to the attributes list with "Attribute not found".
@@ -241,6 +243,7 @@
 - Fixed gallery MIME metadata being resolved inconsistently, and file previews not covering every supported type.
 - Fixed the tags field diverging from the shared multiselect: chip styling and metrics did not match, and the typing area could be pushed out of view.
 - Fixed the product export file name label, and restored the legacy file path labels alongside it.
+
 ## Improvements
 
 - Made the Elasticsearch mapped field limit configurable, so installations with very wide attribute sets can raise it without patching the index definition.
