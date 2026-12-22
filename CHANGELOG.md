@@ -1,4 +1,4 @@
-# Unreleased
+# 3.1.5 — December 22nd, 2026
 
 ## Security
 
