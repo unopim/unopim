@@ -73,6 +73,19 @@ it('keeps a valid admin return URL through the login form', function (): void {
         ->assertSessionMissing('url.intended');
 });
 
+it('returns to My Account without logging out when no menu page is available', function (): void {
+    $admin = $this->createAdminWithPermissions(permissions: ['dashboard']);
+    $accountUrl = route('admin.account.edit');
+
+    $this->withSession(['url.intended' => $accountUrl])
+        ->post(route('admin.session.store'), ['email' => $admin->email, 'password' => 'password'])
+        ->assertRedirect($accountUrl)
+        ->assertSessionMissing('url.intended');
+
+    $this->assertAuthenticatedAs($admin, 'admin');
+    $this->get($accountUrl)->assertOk();
+});
+
 it('keeps a valid admin return URL when the app runs under a subdirectory', function (): void {
     $loginUrl = route('admin.session.store');
     URL::forceRootUrl(url('/').'/pim');

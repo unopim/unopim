@@ -69,7 +69,6 @@ trait ResolvesLandingUrl
     protected function postLoginUrl(): string
     {
         $intended = session()->pull('url.intended');
-        $fallback = $this->firstAllowedUrl();
 
         if (is_string($intended) && auth()->guard('admin')->check()) {
             $routeName = $this->adminPageRoute($intended);
@@ -79,7 +78,7 @@ trait ResolvesLandingUrl
             }
         }
 
-        return $fallback;
+        return $this->firstAllowedUrl();
     }
 
     /**
