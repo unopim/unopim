@@ -278,6 +278,12 @@
                                         </span>
                                     </div>
 
+                                    <p
+                                        v-if="modelWarning"
+                                        v-text="modelWarning"
+                                        class="mb-2 text-xs text-amber-700 dark:text-amber-300"
+                                    ></p>
+
                                     <div v-if="fetchedModels.length && ! form.is_managed">
                                         <input
                                             type="text"
@@ -400,6 +406,18 @@
                         return count;
                     },
 
+                    modelWarning() {
+                        if (this.form.is_managed || this.fetchingModels) {
+                            return '';
+                        }
+
+                        const unverified = this.selectedModels.filter(model => ! this.fetchedModels.includes(model));
+
+                        return unverified.length
+                            ? @json(trans('admin::app.configuration.platform.message.unverified-models')).replace(':names', unverified.join(', '))
+                            : '';
+                    },
+
                     filteredModels() {
                         if (!this.modelSearch.trim()) {
                             return this.fetchedModels;
@@ -498,6 +516,7 @@
                     },
 
                     fetchModels() {
+                        this.fetchedModels = [];
                         this.fetchingModels = true;
                         this.fetchError = '';
 

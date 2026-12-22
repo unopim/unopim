@@ -262,6 +262,13 @@ enum AiProvider: string
         $catalog = [];
 
         foreach ($rows as $row) {
+            if (($row['deprecated'] ?? false) === true
+                || ($row['active'] ?? true) === false
+                || in_array(strtolower((string) ($row['status'] ?? '')), ['deprecated', 'retired', 'disabled'], true)
+                || ! empty($row['deprecation'])) {
+                continue;
+            }
+
             $id = (string) ($row[$idKey] ?? '');
             $id = $normalizeId instanceof \Closure ? $normalizeId($id) : $id;
 
