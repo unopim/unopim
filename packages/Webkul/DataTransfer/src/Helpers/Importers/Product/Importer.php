@@ -2965,7 +2965,7 @@ class Importer extends AbstractImporter
         }
 
         foreach ($rowData as $attributeCode => $value) {
-            if (is_null($value)) {
+            if ($value === null) {
                 continue;
             }
 

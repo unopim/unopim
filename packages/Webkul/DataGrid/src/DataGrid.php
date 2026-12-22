@@ -781,7 +781,7 @@ abstract class DataGrid
             return $this->downloadExportFile();
         }
 
-        if (! is_null($this->massActionIds)) {
+        if ($this->massActionIds !== null) {
             return response()->json(['ids' => $this->massActionIds]);
         }
 

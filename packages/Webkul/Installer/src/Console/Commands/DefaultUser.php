@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
+use Webkul\User\Models\AdminProxy;
 
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
@@ -334,6 +336,8 @@ class DefaultUser extends Command
                     'updated_at'   => date('Y-m-d H:i:s'),
                 ]
             );
+
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
 
             $this->info(trans('admin::app.settings.users.create-success'));
             Log::info('Congratulations! The User has been created successfully');
