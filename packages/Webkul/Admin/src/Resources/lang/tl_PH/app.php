@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Matagumpay na natanggal ang opsyon ng attribute',
+            'in-use'               => 'Nakatalaga ang opsyon ng katangiang ito sa isang produkto. Alisin ito sa lahat ng produkto bago ito burahin.',
             'swatch-not-found'     => 'Walang natagpuang larawan ng swatch para sa opsyong ito.',
             'create-success'       => 'Matag taglay na opsyon ng attribute ay matagumpay na nalikha',
             'update-success'       => 'Matagumpay na na-update ang opsyon ng attribute',

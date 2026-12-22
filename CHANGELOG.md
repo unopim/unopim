@@ -111,6 +111,7 @@
 - Fixed adding an option to an attribute deleted in another tab failing with a server error and no message; it now shows "Attribute not found".
 - Fixed mass deleting already deleted attributes reporting "can not be deleted"; it now reports "Attribute not found" and still deletes the rest.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
+- Fixed deleting attribute options that are assigned to products or variants. Admin and REST API requests now return HTTP 409, and delete imports skip and log assigned options. Product saves and imports require newly assigned option values to exist on their attribute, including when an option is deleted during editing or import validation. Existing legacy values can still be retained.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
 - Fixed imports that skip invalid rows logging only INFO lines; the first 100 validation errors and a "N of M rows failed validation" summary are now written to the job log.
 - Fixed the `variant_structure` header being required in product imports.

@@ -10,6 +10,7 @@ use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\Sanitizer;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Services\ProductOptionReferences;
 
 class AttributeOptionRepository extends Repository
 {
@@ -55,6 +56,49 @@ class AttributeOptionRepository extends Repository
         $this->uploadSwatchImage($data, $id);
 
         return $option;
+    }
+
+    /**
+     * Delete an option after checking whether products use it.
+     *
+     * @param  int  $id
+     */
+    public function delete(mixed $id): ?bool
+    {
+        return $this->deleteWithEvents($id);
+    }
+
+    /**
+     * Run callbacks before and after the locked deletion, outside the transaction.
+     */
+    public function deleteWithEvents(int $id, ?callable $before = null, ?callable $after = null): ?bool
+    {
+        $connection = $this->model->getConnection();
+        $option = $this->model->newQuery()->findOrFail($id);
+        app(ProductOptionReferences::class)->ensureUnused($option);
+
+        if ($before !== null) {
+            $before();
+        }
+
+        $deleted = $connection->transaction(function () use ($id, $connection): mixed {
+            $attributeId = $this->model->newQuery()->findOrFail($id, ['attribute_id'])->attribute_id;
+            $connection->table('attributes')->where('id', $attributeId)->lockForUpdate()->first(['id']);
+            $option = $this->model->newQuery()
+                ->where('attribute_id', $attributeId)
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            app(ProductOptionReferences::class)->ensureUnused($option);
+
+            return parent::delete($id);
+        });
+
+        if ($after !== null) {
+            $after();
+        }
+
+        return $deleted;
     }
 
     /**

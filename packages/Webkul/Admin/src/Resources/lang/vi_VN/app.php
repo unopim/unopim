@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Đã xóa tùy chọn thuộc tính thành công',
+            'in-use'               => 'Tùy chọn thuộc tính này đã được gán cho một sản phẩm. Hãy gỡ tùy chọn khỏi tất cả sản phẩm trước khi xóa.',
             'swatch-not-found'     => 'Không tìm thấy hình ảnh mẫu cho tùy chọn này.',
             'create-success'       => 'Tùy chọn thuộc tính đã được tạo thành công',
             'update-success'       => 'Tùy chọn thuộc tính đã được cập nhật thành công',

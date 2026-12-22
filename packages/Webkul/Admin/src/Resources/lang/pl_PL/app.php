@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcja atrybutu została pomyślnie usunięta',
+            'in-use'               => 'Ta opcja atrybutu jest przypisana do produktu. Usuń ją ze wszystkich produktów, zanim ją usuniesz.',
             'swatch-not-found'     => 'Nie znaleziono obrazu próbki dla tej opcji.',
             'create-success'       => 'Opcja atrybutu została utworzona',
             'update-success'       => 'Opcja atrybutu została zaktualizowana',

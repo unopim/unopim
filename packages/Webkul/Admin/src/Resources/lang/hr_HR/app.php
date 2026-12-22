@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcija atributa uspješno izbrisana',
+            'in-use'               => 'Ova je opcija atributa dodijeljena proizvodu. Uklonite je iz svih proizvoda prije brisanja.',
             'swatch-not-found'     => 'Nije pronađena slika uzorka za ovu opciju.',
             'create-success'       => 'Opcija atributa uspješno stvorena',
             'update-success'       => 'Opcija atributa uspješno ažurirana',
