@@ -58,12 +58,20 @@ class AttributeOptionRepository extends Repository
         return $option;
     }
 
-    public function delete($id)
+    /**
+     * Delete an option after checking whether products use it.
+     *
+     * @param  int  $id
+     */
+    public function delete(mixed $id): ?bool
     {
         return $this->deleteWithEvents($id);
     }
 
-    public function deleteWithEvents($id, ?callable $before = null, ?callable $after = null)
+    /**
+     * Run callbacks before and after the locked deletion, outside the transaction.
+     */
+    public function deleteWithEvents(int $id, ?callable $before = null, ?callable $after = null): ?bool
     {
         $connection = $this->model->getConnection();
         $option = $this->model->newQuery()->findOrFail($id);

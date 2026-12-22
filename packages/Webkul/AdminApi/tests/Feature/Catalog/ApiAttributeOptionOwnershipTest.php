@@ -174,7 +174,7 @@ it('validates options carried by the REST attribute update like the option route
         ->and(apiOptionOwner('api_valid_existing'))->toBe([$this->attribute->id]);
 });
 
-it('keeps an option assigned to a product when deleted through the REST API', function (bool $inline) {
+it('keeps an option assigned to a product when deleted through the REST API', function (bool $inline): void {
     [$option, $unused] = $this->attribute->options()->orderBy('id')->get()->all();
     $values = ['common' => [$this->attribute->code => $option->code]];
     $product = Product::factory()->create(['values' => $values]);

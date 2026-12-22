@@ -216,7 +216,7 @@ it('should return the attribute option for edit modal', function () {
     );
 });
 
-it('keeps assigned attribute options and product values without dispatching delete events', function (string $type, string $scope) {
+it('keeps assigned attribute options and product values without dispatching delete events', function (string $type, string $scope): void {
     $attribute = Attribute::factory()->create([
         'type'              => $type,
         'value_per_channel' => in_array($scope, ['channel_specific', 'channel_locale_specific'], true),
@@ -260,7 +260,7 @@ it('keeps assigned attribute options and product values without dispatching dele
     'direct checkbox option list'  => ['checkbox', 'common'],
 ]);
 
-it('deletes an unused option whose ID is a substring of an assigned option ID', function () {
+it('deletes an unused option whose ID is a substring of an assigned option ID', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'multiselect']);
     $unused = $attribute->options()->first();
     $assigned = new AttributeOption([
@@ -286,7 +286,7 @@ it('deletes an unused option whose ID is a substring of an assigned option ID', 
     Event::assertDispatched('catalog.attribute.option.delete.after');
 });
 
-it('returns not found for an option belonging to a different attribute', function () {
+it('returns not found for an option belonging to a different attribute', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'select']);
     $option = Attribute::factory()->create(['type' => 'select'])->options()->first();
     Event::fake(['catalog.attribute.option.delete.before', 'catalog.attribute.option.delete.after']);
@@ -299,7 +299,7 @@ it('returns not found for an option belonging to a different attribute', functio
     Event::assertNotDispatched('catalog.attribute.option.delete.after');
 });
 
-it('rejects a stale product write that would restore a deleted option assignment', function () {
+it('rejects a stale product write that would restore a deleted option assignment', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'select']);
     $option = $attribute->options()->first();
     $product = Product::factory()->create(['values' => ['common' => [$attribute->code => $option->code]]]);
@@ -316,11 +316,11 @@ it('rejects a stale product write that would restore a deleted option assignment
         $attribute->code => $option->code,
     ]];
 
-    expect(fn () => $staleProduct->save())->toThrow(ValidationException::class)
+    expect(fn (): bool => $staleProduct->save())->toThrow(ValidationException::class)
         ->and($product->fresh()->values['common'])->not->toHaveKey($attribute->code);
 });
 
-it('preserves a stored legacy value and rejects a newly assigned unknown option', function () {
+it('preserves a stored legacy value and rejects a newly assigned unknown option', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'multiselect']);
     $option = $attribute->options()->first();
     $product = Product::factory()->create();
@@ -334,6 +334,6 @@ it('preserves a stored legacy value and rejects a newly assigned unknown option'
 
     $product->values = ['common' => [$attribute->code => 'legacy_missing,new_missing']];
 
-    expect(fn () => $product->save())->toThrow(ValidationException::class)
+    expect(fn (): bool => $product->save())->toThrow(ValidationException::class)
         ->and($product->fresh()->values['common'][$attribute->code])->toBe('legacy_missing,'.$option->code);
 });

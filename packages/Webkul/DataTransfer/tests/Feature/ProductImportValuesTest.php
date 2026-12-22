@@ -65,7 +65,7 @@ function importedMediaProduct(string $type, string|array $value, string $source)
     return [$product, $attribute];
 }
 
-it('rejects a bulk product write that references an option deleted after import validation', function () {
+it('rejects a bulk product write that references an option deleted after import validation', function (): void {
     $attribute = Attribute::factory()->create(['type' => 'multiselect']);
     $option = $attribute->options()->first();
     $sku = 'stale-option-'.Str::random(8);
@@ -78,7 +78,9 @@ it('rejects a bulk product write that references an option deleted after import 
 
     app(AttributeOptionRepository::class)->delete($option->id);
 
-    expect(fn () => freshImporter()->saveProducts($rows))->toThrow(ValidationException::class)
+    expect(function () use ($rows): void {
+        freshImporter()->saveProducts($rows);
+    })->toThrow(ValidationException::class)
         ->and(Product::where('sku', $sku)->exists())->toBeFalse();
 });
 

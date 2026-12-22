@@ -5,6 +5,7 @@ namespace Tests\Webkul\DataTransfer\Unit\Helpers\Importers\AttributeOption;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Mockery;
+use Psr\Log\LoggerInterface;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
@@ -201,11 +202,18 @@ it('retains unambiguous code-only deletes', function (): void {
     expect(identityOptionCount())->toBe(0);
 });
 
-it('retains a used option while deleting unused options in the same import batch', function (): void {
+it('warns about a used option and continues deleting unused options in the batch', function (string $reference): void {
     $attribute = Attribute::factory()->create(['type' => 'select']);
     $assigned = identityOption($attribute);
     $unused = identityOption($attribute, IDENTITY_OTHER_CODE);
-    $product = Product::factory()->create(['values' => ['common' => [$attribute->code => $assigned->code]]]);
+    $value = $assigned->{$reference};
+    $product = Product::factory()->create(['values' => ['common' => [$attribute->code => $value]]]);
+    $logger = Mockery::mock(LoggerInterface::class);
+    $logger->shouldReceive('warning')->once()->with(trans(
+        'data_transfer::app.importers.attribute-options.validation.errors.used-by-products',
+        ['code' => $assigned->code]
+    ));
+    $this->optionImporter->setLogger($logger);
 
     $this->optionImporter->importBatch(identityBatch(Import::ACTION_DELETE, [
         ['code' => $assigned->code, 'attribute_code' => $attribute->code],
@@ -214,9 +222,9 @@ it('retains a used option while deleting unused options in the same import batch
 
     expect($assigned->fresh())->not->toBeNull()
         ->and($unused->fresh())->toBeNull()
-        ->and($product->fresh()->values['common'][$attribute->code])->toBe($assigned->code)
+        ->and($product->fresh()->values['common'][$attribute->code])->toBe($value)
         ->and($this->optionImporter->getDeletedItemsCount())->toBe(1);
-});
+})->with(['code found during the batch check' => 'code', 'legacy ID found during deletion' => 'id']);
 
 it('never falls back to a global code when the delete attribute has no matching option', function (string $scope): void {
     identityOption($this->color);

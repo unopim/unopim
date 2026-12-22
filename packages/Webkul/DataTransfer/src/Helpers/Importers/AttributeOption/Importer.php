@@ -7,7 +7,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\ConfinedSwatchPath;
@@ -18,6 +17,7 @@ use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Importers\Attribute\Storage as AttributeStorage;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class Importer extends AbstractImporter
 {
@@ -305,8 +305,8 @@ class Importer extends AbstractImporter
                 $this->deletedItemsCount += (int) $this->attributeOptionRepository->delete($id);
             } catch (ModelNotFoundException) {
                 continue;
-            } catch (ConflictHttpException $e) {
-                $this->jobLogger?->warning($e->getMessage(), ['option' => $code]);
+            } catch (ProductOptionInUseException) {
+                $this->jobLogger?->warning(trans($this->messages[self::ERROR_USED_BY_PRODUCTS], ['code' => $code]));
             }
         }
 
