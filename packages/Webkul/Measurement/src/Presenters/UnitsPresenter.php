@@ -9,7 +9,7 @@ class UnitsPresenter implements HistoryPresenterInterface
     /**
      * Human readable label for a conversion operator.
      */
-    protected static function operatorLabel(string $operator): string
+    public static function operatorLabel(string $operator): string
     {
         $key = 'measurement::app.operators.'.$operator;
 

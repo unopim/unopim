@@ -2857,9 +2857,8 @@ return [
                 'my-account'    => 'My Account',
                 'notifications' => 'Notifications',
                 'visit-shop'    => 'Visit Shop',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Switch to Dark Theme',
+                'theme-light'   => 'Switch to Light Theme',
             ],
 
             'sidebar' => [
@@ -3298,6 +3297,7 @@ return [
         'passports'                => 'Product Passports',
         'publish'                  => 'Publish',
         'withdraw'                 => 'Withdraw',
+        'redact'                   => 'Redact (irreversible)',
         'addresses'                => 'Addresses',
         'attribute-families'       => 'Attribute Families',
         'attribute-groups'         => 'Attribute Groups',

@@ -45,6 +45,12 @@ return [
         'sort'   => 2,
     ],
     [
+        'key'    => 'ai-agent.general.agentic-pim',
+        'name'   => 'admin::app.configuration.index.general.magic-ai.agentic-pim.title',
+        'route'  => 'admin.magic_ai.settings.agentic_pim.store',
+        'sort'   => 1,
+    ],
+    [
         'key'    => 'ai-agent.prompt',
         'name'   => 'ai-agent::app.acl.prompt',
         'route'  => 'admin.magic_ai.prompt.index',

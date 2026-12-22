@@ -14,7 +14,7 @@ trait PDFHandler
      */
     protected function downloadPDF(string $html, ?string $fileName = null): Response
     {
-        if (is_null($fileName)) {
+        if ($fileName === null) {
             $fileName = Str::random(32);
         }
 

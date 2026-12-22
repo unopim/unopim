@@ -201,7 +201,7 @@ class FindSimilarProducts extends ProductTool
             'ranking'               => $ranking,
             'embedding_platform'    => $ranking === 'semantic' ? $embeddingPlatform?->label : null,
             'note'                  => $note,
-        ], fn ($value): bool => ! is_null($value)));
+        ], fn ($value): bool => $value !== null));
     }
 
     /**
