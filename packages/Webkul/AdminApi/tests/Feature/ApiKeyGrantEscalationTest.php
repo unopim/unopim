@@ -19,11 +19,11 @@ function apiKeyGrantManagerPermissions(array $extra = []): array
     ];
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->withoutMiddleware(PreventRequestForgery::class);
 });
 
-it('forbids a limited admin from creating an all-access API key', function () {
+it('forbids a limited admin from creating an all-access API key', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $name = 'ZZ-Test-'.uniqid();
@@ -36,7 +36,7 @@ it('forbids a limited admin from creating an all-access API key', function () {
     expect(Apikey::where('name', $name)->exists())->toBeFalse();
 });
 
-it('forbids a limited admin from giving an API key scopes it does not hold', function () {
+it('forbids a limited admin from giving an API key scopes it does not hold', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $this->post(route('admin.configuration.integrations.store'), [
@@ -46,7 +46,7 @@ it('forbids a limited admin from giving an API key scopes it does not hold', fun
     ])->assertForbidden();
 });
 
-it('lets a limited admin give an API key scopes it holds', function () {
+it('lets a limited admin give an API key scopes it holds', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', 'catalog.products']));
 
     $name = 'ZZ-Test-'.uniqid();
@@ -60,7 +60,7 @@ it('lets a limited admin give an API key scopes it holds', function () {
     expect(Apikey::where('name', $name)->value('permission_type'))->toBe('custom');
 });
 
-it('forbids a limited admin from switching an existing API key to all access', function () {
+it('forbids a limited admin from switching an existing API key to all access', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $robot = Admin::factory()->create(['type' => 'api']);
@@ -75,7 +75,7 @@ it('forbids a limited admin from switching an existing API key to all access', f
     expect($apiKey->fresh()->permission_type)->toBe('custom');
 });
 
-it('forbids a limited admin from issuing credentials for an all-access API key', function () {
+it('forbids a limited admin from issuing credentials for an all-access API key', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $robot = Admin::factory()->create(['type' => 'api']);
@@ -93,7 +93,7 @@ it('forbids a limited admin from issuing credentials for an all-access API key',
     expect($apiKey->fresh()->oauth_client_id)->toBeNull();
 });
 
-it('checks the admin permission a scope declares when its name differs', function (array $held, int $status) {
+it('checks every admin permission a shared scope declares when its name differs', function (array $held, int $status): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', ...$held]));
 
     $this->post(route('admin.configuration.integrations.store'), [
@@ -102,11 +102,13 @@ it('checks the admin permission a scope declares when its name differs', functio
         'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements', 'api.catalog.measurements.create'],
     ])->assertStatus($status);
 })->with([
-    'held'     => [['catalog.measurements', 'catalog.measurements.families.create'], 302],
-    'not held' => [['catalog.measurements'], 403],
+    'held'                   => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.attributes', 'catalog.attributes.edit'], 302],
+    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families.create'], 403],
+    'missing family create'  => [['catalog.measurements', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'not held'               => [['catalog.measurements'], 403],
 ]);
 
-it('declares only admin permissions that exist', function () {
+it('declares only admin permissions that exist', function (): void {
     $adminPermissions = array_column(config('acl'), 'key');
 
     $declared = array_filter(array_column(config('api-acl'), 'admin_permission'));
@@ -115,7 +117,7 @@ it('declares only admin permissions that exist', function () {
         ->and(array_diff($declared, $adminPermissions))->toBe([]);
 });
 
-it('forbids a limited admin from renewing the credentials of an all-access API key', function () {
+it('forbids a limited admin from renewing the credentials of an all-access API key', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $robot = Admin::factory()->create(['type' => 'api']);
@@ -129,7 +131,7 @@ it('forbids a limited admin from renewing the credentials of an all-access API k
     expect($robot->fresh()->password)->toBe($robot->password);
 });
 
-it('forbids a limited admin from downgrading an existing all-access API key', function () {
+it('forbids a limited admin from downgrading an existing all-access API key', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $robot = Admin::factory()->create(['type' => 'api']);
@@ -148,7 +150,7 @@ it('forbids a limited admin from downgrading an existing all-access API key', fu
         ->and($fresh->name)->toBe($apiKey->name);
 });
 
-it('forbids a limited admin from updating an API key whose existing scopes it does not hold', function () {
+it('forbids a limited admin from updating an API key whose existing scopes it does not hold', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', 'catalog.products']));
 
     $robot = Admin::factory()->create(['type' => 'api']);
@@ -168,7 +170,7 @@ it('forbids a limited admin from updating an API key whose existing scopes it do
     expect($apiKey->fresh()->permissions)->toBe(['api', 'api.catalog', 'api.catalog.products', 'api.catalog.products.delete']);
 });
 
-it('lets a limited admin update a custom API key whose current and requested scopes it holds', function () {
+it('lets a limited admin update a custom API key whose current and requested scopes it holds', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', 'catalog.products']));
 
     $robot = Admin::factory()->create(['type' => 'api']);
@@ -190,7 +192,7 @@ it('lets a limited admin update a custom API key whose current and requested sco
     expect($apiKey->fresh()->name)->toBe($newName);
 });
 
-it('rejects non-array permissions when updating an API key', function () {
+it('rejects non-array permissions when updating an API key', function (): void {
     $this->loginAsAdmin();
 
     $robot = Admin::factory()->create(['type' => 'api']);
