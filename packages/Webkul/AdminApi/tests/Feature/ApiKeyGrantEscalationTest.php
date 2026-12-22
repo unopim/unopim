@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\DB;
+use Laravel\Passport\ClientRepository;
 use Webkul\AdminApi\Models\Apikey;
 use Webkul\User\Models\Admin;
 use Webkul\User\Tests\Concerns\UserAssertions;
@@ -102,10 +104,28 @@ it('checks every admin permission a shared scope declares when its name differs'
         'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements', 'api.catalog.measurements.create'],
     ])->assertStatus($status);
 })->with([
-    'held'                   => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.attributes', 'catalog.attributes.edit'], 302],
-    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families.create'], 403],
-    'missing family create'  => [['catalog.measurements', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'held'                   => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.attributes', 'catalog.attributes.edit'], 302],
+    'missing unit create'    => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.measurements.units', 'catalog.measurements.units.create'], 403],
+    'missing family create'  => [['catalog.measurements', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.attributes', 'catalog.attributes.edit'], 403],
     'not held'               => [['catalog.measurements'], 403],
+]);
+
+it('requires family, unit, and attribute permissions for measurement edit scope', function (array $held, int $status): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', ...$held]));
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => 'ZZ-Test-'.uniqid(),
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements', 'api.catalog.measurements.edit'],
+    ])->assertStatus($status);
+})->with([
+    'held'                   => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 302],
+    'missing unit create'    => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing unit edit'      => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing unit delete'    => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete'], 403],
+    'missing family edit'    => [['catalog.measurements', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
 ]);
 
 it('declares only admin permissions that exist', function (): void {
@@ -208,4 +228,17 @@ it('rejects non-array permissions when updating an API key', function (): void {
         'permission_type' => 'custom',
         'permissions'     => 'not-an-array',
     ])->assertSessionHasErrors(['permissions']);
+});
+
+it('forbids regenerating the secret of an OAuth client not owned by an API key', function (): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $client = app(ClientRepository::class)->createPasswordGrantClient('Unowned Probe Client', 'admins');
+    $originalSecret = DB::table('oauth_clients')->where('id', $client->id)->value('secret');
+
+    $this->post(route('admin.configuration.integrations.re_generate_secret_key'), [
+        'oauth_client_id' => $client->id,
+    ])->assertForbidden();
+
+    expect(DB::table('oauth_clients')->where('id', $client->id)->value('secret'))->toBe($originalSecret);
 });
