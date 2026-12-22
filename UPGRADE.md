@@ -340,8 +340,10 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
 
 - Creating, updating, or regenerating credentials for an API key now requires the acting
   admin role to hold every admin permission behind the key's current and requested
-  scopes. Shared measurement create/edit scopes require both the measurement family
-  permission and `catalog.attributes.edit`.
+  scopes. Shared measurement `create` requires the family create, unit create, and
+  `catalog.attributes.edit` permissions; shared measurement `edit` requires the family
+  edit, unit create/edit/delete, and `catalog.attributes.edit` permissions. Secret
+  regeneration only accepts OAuth clients owned by an API key.
 
 ### Re-cache configuration and routes
 

@@ -38,9 +38,33 @@ return [
         'route'            => 'admin.api.measurement.store',
         'sort'             => 1,
     ], [
+        'key'              => 'api.catalog.measurements.create',
+        'admin_permission' => 'catalog.measurements.units.create',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.measurement.store',
+        'sort'             => 1,
+    ], [
         'key'              => 'api.catalog.measurements.edit',
         'admin_permission' => 'catalog.measurements.families.edit',
         'name'             => 'admin::app.acl.edit',
+        'route'            => 'admin.api.measurement.update',
+        'sort'             => 2,
+    ], [
+        'key'              => 'api.catalog.measurements.edit',
+        'admin_permission' => 'catalog.measurements.units.create',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.measurement.update',
+        'sort'             => 2,
+    ], [
+        'key'              => 'api.catalog.measurements.edit',
+        'admin_permission' => 'catalog.measurements.units.edit',
+        'name'             => 'admin::app.acl.edit',
+        'route'            => 'admin.api.measurement.update',
+        'sort'             => 2,
+    ], [
+        'key'              => 'api.catalog.measurements.edit',
+        'admin_permission' => 'catalog.measurements.units.delete',
+        'name'             => 'admin::app.acl.delete',
         'route'            => 'admin.api.measurement.update',
         'sort'             => 2,
     ], [
