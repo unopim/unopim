@@ -3057,7 +3057,7 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            if (is_null($value)) {
+            if ($value === null) {
                 if ($this->clearsBlankValues()
                     && ! in_array($attributeCode, ['sku', 'status'], true)
                     && ! $this->isVariantAxis($rowData, $attributeCode)
