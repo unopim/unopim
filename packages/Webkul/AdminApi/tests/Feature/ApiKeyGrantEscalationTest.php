@@ -242,3 +242,40 @@ it('refuses regenerating the secret of an OAuth client not owned by an API key',
 
     expect(DB::table('oauth_clients')->where('id', $client->id)->value('secret'))->toBe($originalSecret);
 });
+
+it('requires edit permission alongside create or delete for shared option scopes', function (string $scope, array $held, int $status): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', ...$held]));
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => 'ZZ-Test-'.uniqid(),
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', $scope],
+    ])->assertStatus($status);
+})->with([
+    'attribute create held'            => ['api.catalog.attributes.create', ['catalog.attributes', 'catalog.attributes.create', 'catalog.attributes.edit'], 302],
+    'attribute create missing edit'    => ['api.catalog.attributes.create', ['catalog.attributes', 'catalog.attributes.create'], 403],
+    'attribute delete held'            => ['api.catalog.attributes.delete', ['catalog.attributes', 'catalog.attributes.delete', 'catalog.attributes.edit'], 302],
+    'attribute delete missing edit'    => ['api.catalog.attributes.delete', ['catalog.attributes', 'catalog.attributes.delete'], 403],
+    'category field create held'       => ['api.catalog.category_fields.create', ['catalog.category_fields', 'catalog.category_fields.create', 'catalog.category_fields.edit'], 302],
+    'category field create no edit'    => ['api.catalog.category_fields.create', ['catalog.category_fields', 'catalog.category_fields.create'], 403],
+    'category field delete held'       => ['api.catalog.category_fields.delete', ['catalog.category_fields', 'catalog.category_fields.delete', 'catalog.category_fields.edit'], 302],
+    'category field delete no edit'    => ['api.catalog.category_fields.delete', ['catalog.category_fields', 'catalog.category_fields.delete'], 403],
+]);
+
+it('rejects non-array permissions with 422 for a limited admin on a held key', function (): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $robot = Admin::factory()->create(['type' => 'api']);
+
+    $apiKey = Apikey::factory()->create([
+        'admin_id'        => $robot->id,
+        'permission_type' => 'custom',
+        'permissions'     => ['api'],
+    ]);
+
+    $this->put(route('admin.configuration.integrations.update', $apiKey->id), [
+        'name'            => $apiKey->name,
+        'permission_type' => 'custom',
+        'permissions'     => 'not-an-array',
+    ])->assertSessionHasErrors(['permissions']);
+});

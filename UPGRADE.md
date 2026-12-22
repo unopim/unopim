@@ -342,8 +342,9 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
   admin role to hold every admin permission behind the key's current and requested
   scopes. Shared measurement `create` requires the family create, unit create, and
   `catalog.attributes.edit` permissions; shared measurement `edit` requires the family
-  edit, unit create/edit/delete, and `catalog.attributes.edit` permissions. Secret
-  regeneration only accepts OAuth clients owned by an API key.
+  edit, unit create/edit/delete, and `catalog.attributes.edit` permissions; shared
+  attribute and category field option `create`/`delete` scopes also require the parent
+  `edit` permission.
 
 ### Re-cache configuration and routes
 

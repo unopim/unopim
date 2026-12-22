@@ -24,12 +24,22 @@ class UpdateApiKeyRequest extends FormRequest
 
         $apiKey = $this->route('id') ? app(ApiKeyRepository::class)->find((int) $this->route('id')) : null;
 
-        return $guard->currentAccessError($actor, $apiKey) === null
-            && $guard->grantError(
-                $actor,
-                $this->input('permission_type'),
-                (array) $this->input('permissions', [])
-            ) === null;
+        if ($guard->currentAccessError($actor, $apiKey) !== null) {
+            return false;
+        }
+
+        $permissions = $this->input('permissions', []);
+
+        if (! is_array($permissions)) {
+            return $this->input('permission_type') !== 'all'
+                && $guard->grantError($actor, 'custom', []) === null;
+        }
+
+        return $guard->grantError(
+            $actor,
+            $this->input('permission_type'),
+            $permissions
+        ) === null;
     }
 
     /**
