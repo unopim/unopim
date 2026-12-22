@@ -20,7 +20,7 @@ class PublishPassportRequest extends FormRequest
     {
         return [
             'channel_id'   => ['required', 'integer', 'exists:channels,id'],
-            'locale_ids'   => ['required', 'array', 'min:1'],
+            'locale_ids'   => ['required', 'array', 'list', 'min:1'],
             'locale_ids.*' => [
                 'integer',
                 'distinct',

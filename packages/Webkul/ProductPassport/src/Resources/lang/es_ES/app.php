@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publicación en cola. Se omitieron :count pasaportes retirados.',
         'publish-none-publishable'    => 'No se puso nada en cola: :count pasaportes retirados deben restablecerse antes de publicar.',
         'publish-withdrawn'           => 'Este pasaporte está retirado. Restablécelo antes de publicar un idioma.',
+        'publish-redacted'            => 'Este pasaporte está censurado y no se puede volver a publicar.',
         'public-access-disabled'      => 'La publicación pública está desactivada para este canal, por lo que un pasaporte publicado devolvería un 404. Actívala en Configuración → Publicación → Ajustes y vuelve a publicar.',
         'mass-withdraw-queued'        => 'Retirada en cola para :count pasaportes.',
         'mass-reinstate-queued'       => 'Restablecimiento en cola para :count pasaportes.',
