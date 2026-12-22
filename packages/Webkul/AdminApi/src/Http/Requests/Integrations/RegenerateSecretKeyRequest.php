@@ -41,7 +41,7 @@ class RegenerateSecretKeyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'oauth_client_id' => ['required', 'exists:oauth_clients,id'],
+            'oauth_client_id' => ['required', 'string', 'exists:oauth_clients,id'],
         ];
     }
 }
