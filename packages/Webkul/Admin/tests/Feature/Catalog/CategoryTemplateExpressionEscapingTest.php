@@ -2,11 +2,11 @@
 
 use Webkul\Category\Models\Category;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->loginAsAdmin();
 });
 
-it('prevents Vue template evaluation in the parent path label on the create panel', function () {
+it('prevents Vue template evaluation in the parent path label on the create panel', function (): void {
     $payload = "{{_openBlock.constructor('alert(2)')()}}";
 
     $category = Category::factory()->create([
@@ -32,7 +32,7 @@ it('prevents Vue template evaluation in the parent path label on the create pane
     );
 });
 
-it('prevents Vue template evaluation in root category names on the tree overview', function () {
+it('prevents Vue template evaluation in root category names on the tree overview', function (): void {
     $payload = '{{7**7}}';
 
     Category::factory()->create([

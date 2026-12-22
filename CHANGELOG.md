@@ -3,6 +3,8 @@
 ## Security
 
 - Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
+- Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including `catalog.attributes.edit` for shared measurement write scopes).
+- Preserved literal category name text in the category tree overview and create/edit parent label views.
 
 ## Bug fixes
 

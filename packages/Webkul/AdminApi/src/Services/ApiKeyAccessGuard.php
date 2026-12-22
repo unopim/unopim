@@ -42,6 +42,8 @@ class ApiKeyAccessGuard
     }
 
     /**
+     * Map API scopes to every admin permission required to grant them.
+     *
      * @param  array<int, mixed>  $permissions
      * @return list<mixed>
      */
@@ -56,9 +58,15 @@ class ApiKeyAccessGuard
                 continue;
             }
 
-            $adminPermissions[] = is_string($permission)
-                ? $declared[$permission] ?? Str::chopStart($permission, self::SCOPE_ROOT.'.')
-                : $permission;
+            if (! is_string($permission)) {
+                $adminPermissions[] = $permission;
+
+                continue;
+            }
+
+            foreach ($declared[$permission] ?? [Str::chopStart($permission, self::SCOPE_ROOT.'.')] as $adminPermission) {
+                $adminPermissions[] = $adminPermission;
+            }
         }
 
         return $adminPermissions;
@@ -67,14 +75,20 @@ class ApiKeyAccessGuard
     /**
      * Admin permissions declared by the `api-acl` entries, keyed by scope.
      *
-     * @return array<string, string>
+     * @return array<string, list<string>>
      */
     protected function declaredAdminPermissions(): array
     {
-        return array_column(
-            array_filter((array) config('api-acl'), fn (array $scope): bool => isset($scope['admin_permission'])),
-            'admin_permission',
-            'key'
-        );
+        $declared = [];
+
+        foreach ((array) config('api-acl') as $scope) {
+            if (! isset($scope['key'], $scope['admin_permission'])) {
+                continue;
+            }
+
+            $declared[$scope['key']][] = $scope['admin_permission'];
+        }
+
+        return $declared;
     }
 }
