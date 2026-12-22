@@ -22,7 +22,7 @@ it('offers nothing while optional packages are disabled', function () {
     });
 
     $this->artisan('unopim:install', [
-        '--with-packages'       => 'dam,shopify',
+        '--with-packages'       => 'dam',
         '--skip-admin-creation' => true,
     ])
         ->expectsOutputToContain('Optional add-on packages are disabled in this release')
@@ -43,10 +43,10 @@ it('resolves valid --with-packages keys', function () {
     });
 
     $this->artisan('unopim:install', [
-        '--with-packages'       => 'dam,shopify',
+        '--with-packages'       => 'dam',
         '--skip-admin-creation' => true,
     ])
-        ->expectsOutputToContain('RESOLVED:dam,shopify')
+        ->expectsOutputToContain('RESOLVED:dam')
         ->assertExitCode(0);
 });
 

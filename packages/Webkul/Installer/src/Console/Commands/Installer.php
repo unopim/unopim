@@ -28,7 +28,7 @@ use function Laravel\Prompts\text;
         { --skip-env-check : Skip env check. }
         { --skip-admin-creation : Skip admin creation. }
         { --with-demo-data : Seed sample products and demo data. }
-        { --with-packages= : Comma-separated optional packages to install (dam, shopify, bagisto). }')]
+        { --with-packages= : Comma-separated optional packages to install (dam). }')]
 class Installer extends Command
 {
     /**

@@ -1,4 +1,4 @@
-# Unreleased
+# 3.1.5 — December 22nd, 2026
 
 ## Security
 
@@ -8,6 +8,7 @@
 
 ## Bug fixes
 
+- Removed the archived Shopify Connector repository from the installer package list, as the Shopify Connector is now available as a paid module through the Webkul Store: https://store.webkul.com/unopim-shopify-connector.html
 - Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
 - Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
