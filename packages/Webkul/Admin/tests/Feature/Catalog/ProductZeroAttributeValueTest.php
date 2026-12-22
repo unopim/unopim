@@ -1,9 +1,14 @@
 <?php
 
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
+
+uses(DatabaseTransactions::class);
 
 function productWithAttribute(Attribute $attribute): Product
 {
@@ -83,6 +88,57 @@ it('keeps a zero value for text attributes', function (string $validation, mixed
 })->with([
     'number' => ['number', 0],
     'text'   => ['', '0'],
+]);
+
+it('shows a numeric zero in the product grid with database results or a mocked Elasticsearch response', function (bool $elasticsearchEnabled) {
+    config(['elasticsearch.enabled' => false]);
+
+    $attribute = Attribute::factory()->create(['type' => 'text', 'validation' => 'number']);
+
+    $product = productWithAttribute($attribute);
+
+    $product->values = array_replace_recursive($product->values ?? [], [
+        'common' => [$attribute->code => 0],
+    ]);
+    $product->save();
+
+    if ($elasticsearchEnabled) {
+        config([
+            'elasticsearch.enabled'                     => true,
+            'elasticsearch.prefix'                      => 'zero-value-test',
+            'elasticsearch.connection'                  => 'default',
+            'elasticsearch.connections.default.hosts.0' => 'http://127.0.0.1:9201',
+        ]);
+
+        ElasticSearch::shouldReceive('makeConnection')
+            ->andReturn(Mockery::mock('Webkul\\ElasticSearch\\Client\\Fake\\FakeElasticClient'));
+
+        ElasticSearch::shouldReceive('search')
+            ->andReturn([
+                'hits' => [
+                    'total' => ['value' => 1],
+                    'hits'  => [['_id' => (string) $product->id]],
+                ],
+            ]);
+    }
+
+    request()->replace([
+        'managedColumns' => ['product_id', 'sku', $attribute->code],
+        'productIds'     => [$product->id],
+        'pagination'     => ['page' => 1, 'per_page' => 10],
+    ]);
+
+    $grid = app(ProductDataGrid::class);
+    $grid->prepare();
+
+    $record = collect(json_decode(json_encode($grid->formatData()['records']), true))
+        ->firstWhere('product_id', $product->id);
+
+    expect($record)->not->toBeNull()
+        ->and((string) ($record[$attribute->code] ?? null))->toBe('0');
+})->with([
+    'database query path'           => [false],
+    'mocked Elasticsearch response' => [true],
 ]);
 
 it('keeps a zero price and clears a blank currency over the stored price', function () {
