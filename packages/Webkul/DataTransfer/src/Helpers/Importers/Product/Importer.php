@@ -440,10 +440,6 @@ class Importer extends AbstractImporter
         $this->allAttributesByCode = [];
         $this->validColumnNames = self::BASE_COLUMN_NAMES;
 
-        /**
-         * Cached for the current job only: every batch of one import reuses the same
-         * catalogue, while the next job reloads it and sees attributes added meanwhile.
-         */
         if (self::$staticInitCache === null) {
             $channels = $this->channelRepository->all();
 
@@ -578,11 +574,6 @@ class Importer extends AbstractImporter
     {
         $source = $this->getSource();
 
-        /**
-         * First pass: collect SKUs in chunks to avoid holding all 1M SKUs in memory.
-         * Loads each chunk into SKUStorage and product cache progressively.
-         * Also counts total rows for parallel chunk splitting.
-         */
         $totalSourceRows = 0;
         $skuChunk = [];
         $skuChunkSize = 5000;
@@ -638,9 +629,6 @@ class Importer extends AbstractImporter
             $source->next();
         }
 
-        /**
-         * Load any remaining SKUs from the last partial chunk.
-         */
         if ($skuChunk !== []) {
             $uniqueChunk = array_unique($skuChunk);
             $this->skuStorage->load($uniqueChunk);
@@ -648,15 +636,8 @@ class Importer extends AbstractImporter
             unset($skuChunk, $uniqueChunk);
         }
 
-        /**
-         * Pre-load unique attribute values for duplicate detection.
-         */
         $this->preloadExistingUniqueValues();
 
-        /**
-         * Validate rows — parallel or sequential based on config and row count.
-         * Parallel uses pcntl_fork to split validation across CPU cores.
-         */
         $workerCount = $this->getValidationWorkerCount();
         $parallelThreshold = 1000;
 
@@ -666,10 +647,6 @@ class Importer extends AbstractImporter
             $this->sequentialValidateRows($source);
         }
 
-        /**
-         * Free validation-only caches before batch creation pass to reduce peak memory.
-         * These are no longer needed once validation is complete.
-         */
         $this->existingUniqueDBValues = [];
         $this->cachedUniqueValues = [];
         $this->channelCachedValues = [];
@@ -679,16 +656,8 @@ class Importer extends AbstractImporter
         $this->cachedValidators = [];
         $this->existingProductsCache = [];
 
-        /**
-         * A row whose parent's own row failed is unimportable too. Marking it
-         * here rather than at save time is what puts it in the error report:
-         * errors are only persisted once validation returns.
-         */
         $this->invalidateOrphanRows();
 
-        /**
-         * Create batch records for valid rows.
-         */
         $this->createBatchesFromValidRows($source);
 
         return $this;
@@ -815,9 +784,6 @@ class Importer extends AbstractImporter
             $pid = pcntl_fork();
 
             if ($pid === -1) {
-                /**
-                 * Fork failed — fallback to sequential validation.
-                 */
                 $this->cleanupTempDir($tempDir);
                 $this->sequentialValidateRows($source);
 
@@ -825,11 +791,6 @@ class Importer extends AbstractImporter
             }
 
             if ($pid === 0) {
-                /**
-                 * === CHILD PROCESS ===
-                 * Reconnect DB (connections can't be shared after fork).
-                 * Validate assigned chunk, write results, exit.
-                 */
                 $exitCode = 1;
 
                 try {
@@ -892,18 +853,12 @@ class Importer extends AbstractImporter
             $children[$w] = $pid;
         }
 
-        /**
-         * === PARENT: Wait for all children to complete ===
-         */
         $exitStatuses = [];
 
         foreach ($children as $w => $pid) {
             $exitStatuses[$w] = pcntl_waitpid($pid, $status) === $pid ? $status : null;
         }
 
-        /**
-         * Merge child results: collect invalid row numbers and processed counts.
-         */
         $allInvalidRows = [];
         $verifiedWorkers = [];
 
@@ -931,12 +886,6 @@ class Importer extends AbstractImporter
 
         $this->cleanupTempDir($tempDir);
 
-        /**
-         * Re-read source to populate parent state:
-         * - Valid rows: mark in $validatedRows without re-running validation
-         * - Invalid rows: re-validate in parent to capture error details
-         *   (typically <1% of total rows, so overhead is negligible)
-         */
         $source->rewind();
         $idx = 0;
 
@@ -997,9 +946,6 @@ class Importer extends AbstractImporter
     {
         $batchSize = $this->getEffectiveBatchSize();
 
-        /**
-         * Clean previous saved batches
-         */
         $this->importBatchRepository->deleteWhere([
             'job_track_id' => $this->import->id,
         ]);
@@ -1008,11 +954,6 @@ class Importer extends AbstractImporter
         $sourceLines = [];
         $this->processedRowsCount = 0;
 
-        /**
-         * Configurables first, then variant groups, then everything else: a parent is
-         * always batched before its children, so children never reference a row that
-         * has not been inserted yet — whatever order the file itself uses.
-         */
         foreach ([[ProductType::Configurable->value], [ProductType::VariantGroup->value], []] as $types) {
             $source->rewind();
 
@@ -1082,9 +1023,6 @@ class Importer extends AbstractImporter
             return $configured;
         }
 
-        /**
-         * Auto-detect CPU cores
-         */
         $cpuCount = (int) @shell_exec('nproc 2>/dev/null');
 
         return max(1, $cpuCount ?: 4);
@@ -1116,10 +1054,6 @@ class Importer extends AbstractImporter
     {
         $uniqueSkus = array_unique($skus);
 
-        /**
-         * Filter out already-cached SKUs to avoid redundant DB queries
-         * when called incrementally (chunked loading during validation).
-         */
         $uniqueSkus = array_filter($uniqueSkus, fn (string $sku): bool => ! isset($this->existingProductsCache[$sku]));
 
         if ($uniqueSkus === []) {
@@ -1127,10 +1061,6 @@ class Importer extends AbstractImporter
         }
 
         foreach (array_chunk($uniqueSkus, 1000) as $chunk) {
-            /**
-             * Select only columns needed for validation. Eager-load attribute_family
-             * (for family code checks) and super_attributes (for variant uniqueness checks).
-             */
             $products = ProductModel::query()
                 ->select('id', 'sku', 'type', 'attribute_family_id', 'parent_id', 'variant_structure_id')
                 ->with([
@@ -1288,10 +1218,6 @@ class Importer extends AbstractImporter
         $grammar = GrammarQueryManager::getGrammar();
         $jsonExpr = $grammar->jsonExtract('values', ...$pathSegments);
 
-        /**
-         * Use chunked queries to avoid loading the entire products table into memory.
-         * For large databases (500K+ products), a single ->get() can exhaust PHP memory.
-         */
         DB::table('products')
             ->select('id', DB::raw("{$jsonExpr} as attr_value"))
             ->whereNotNull(DB::raw($jsonExpr))
@@ -1330,18 +1256,12 @@ class Importer extends AbstractImporter
      */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
-        /**
-         * If row is already validated than no need for further validation
-         */
         if (isset($this->validatedRows[$rowNumber])) {
             return ! $this->errorHelper->isRowInvalid($rowNumber);
         }
 
         $this->validatedRows[$rowNumber] = true;
 
-        /**
-         * If import action is delete than no need for further validation
-         */
         if ($this->import->action == Import::ACTION_DELETE) {
             if (! $this->isSKUExist($rowData['sku'])) {
                 $this->skipRow($rowNumber, self::ERROR_SKU_NOT_FOUND_FOR_DELETE);
@@ -1356,18 +1276,12 @@ class Importer extends AbstractImporter
             return false;
         }
 
-        /**
-         * Check if product type exists
-         */
         if (! config('product_types.'.$rowData['type'])) {
             $this->skipRow($rowNumber, self::ERROR_INVALID_TYPE, 'type');
 
             return false;
         }
 
-        /**
-         * Check if attribute family exists
-         */
         if (! isset($this->attributeFamiliesByCode[$rowData[self::ATTRIBUTE_FAMILY_CODE]])) {
             $this->skipRow($rowNumber, self::ERROR_INVALID_ATTRIBUTE_FAMILY_CODE, self::ATTRIBUTE_FAMILY_CODE);
 
@@ -1423,10 +1337,6 @@ class Importer extends AbstractImporter
 
         $validationRules = $this->typeFamilyValidationRules[$rowData['type']][$structureKey];
 
-        /**
-         * Validate product attributes using cached Validator instance.
-         * Reuses Validator via setData() instead of creating 10K+ instances.
-         */
         $cacheKey = $rowData['type'].'|'.$structureKey;
 
         if (! isset($this->cachedValidators[$cacheKey])) {
@@ -1796,9 +1706,6 @@ class Importer extends AbstractImporter
 
     protected function updateRowMediaPath(array &$rowData): void
     {
-        /**
-         * Cache media attributes once instead of filtering per row
-         */
         $this->loadMediaAttributes();
 
         $imageDirPath = $this->import->images_directory_path ?? '';
@@ -1960,18 +1867,12 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Start the import process
+     * Import one batch and restore observer state for subsequent jobs in the same worker.
      */
     public function importBatch(JobTrackBatchContract $batch): bool
     {
         Event::dispatch('data_transfer.imports.batch.import.before', $batch);
 
-        /**
-         * Disabled only for the duration of the batch: these statics outlive the
-         * job in a long-running queue worker (or Octane), and leaving them off
-         * would silently stop indexing and completeness for every later save
-         * the same process handles.
-         */
         ElasticProductObserver::disable();
 
         CompletenessProductObserver::disable();
@@ -1992,9 +1893,6 @@ class Importer extends AbstractImporter
             CompletenessProductObserver::enable();
         }
 
-        /**
-         * Update import batch summary
-         */
         $batch = $this->importBatchRepository->update([
             'state' => Import::STATE_PROCESSED,
 
@@ -2018,9 +1916,6 @@ class Importer extends AbstractImporter
      */
     protected function deleteProducts(JobTrackBatchContract $batch): bool
     {
-        /**
-         * Load SKU storage with batch skus
-         */
         $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
 
         $idsToDelete = [];
@@ -2045,9 +1940,6 @@ class Importer extends AbstractImporter
 
         $this->removeFromIndex($idsToUnindex);
 
-        /**
-         * Remove product images from the storage
-         */
         foreach ($idsToDelete as $id) {
             $imageDirectory = 'product/'.$id;
 
@@ -2149,10 +2041,6 @@ class Importer extends AbstractImporter
     {
         $useBulkMode = config('import.mysql_bulk_mode', true);
 
-        /**
-         * MySQL bulk mode: temporarily disable unique_checks and foreign_key_checks
-         * for 2-3x faster INSERT/UPSERT. Safe because data is pre-validated.
-         */
         if ($useBulkMode) {
             $this->toggleMysqlBulkMode(false);
         }
@@ -2160,33 +2048,16 @@ class Importer extends AbstractImporter
         try {
             $batchSkus = Arr::pluck($batch->data, 'sku');
 
-            /**
-             * Load SKU storage with batch skus
-             */
             $this->skuStorage->load($batchSkus);
 
-            /**
-             * Bulk-load existing products with values + parent_id into cache.
-             * Uses a targeted raw query (no Eloquent relationships) to avoid
-             * the N+1 lazy-load issue that ->with(['attribute_family:id,code'])
-             * triggers (1000 individual lazy-loads instead of 1 batch query).
-             */
             $lookupSkus = array_values(array_filter(
                 array_merge($batchSkus, Arr::pluck($batch->data, 'parent')),
                 fn (mixed $sku): bool => is_string($sku) && $sku !== ''
             ));
             $this->preloadExistingProductsForImport($lookupSkus);
 
-            /**
-             * Batch-load the Eloquent models used by hierarchy checks. The lightweight cache above
-             * stores raw rows, so falling back to findOneByField() here would issue one query per SKU.
-             */
             $this->preloadProductModelsForImport($batch->data);
 
-            /**
-             * Pre-load category code cache to prevent N+1 queries in prepareOtherSections.
-             * Without this, each row with categories does: SELECT code FROM categories WHERE code IN (?).
-             */
             $this->preloadCategoryCodes();
 
             $products = [];
@@ -2195,14 +2066,8 @@ class Importer extends AbstractImporter
                 $this->associationWindow = $known;
                 $isExisting = $this->isSKUExist($rowData['sku']);
 
-                /**
-                 * Prepare products for import
-                 */
                 $this->prepareProducts($rowData, $products, $isExisting);
 
-                /**
-                 * Prepare Product Configurable Attributes
-                 */
                 $this->prepareConfigurableAttributes($rowData, $products, $isExisting);
             }
 
@@ -2257,9 +2122,6 @@ class Importer extends AbstractImporter
      */
     public function prepareProducts(array $rowData, array &$products, ?bool $isExisting = null): void
     {
-        /**
-         * O(1) indexed lookup instead of Collection->where('code', ...)->first()
-         */
         $attributeFamily = $this->attributeFamiliesByCode[$rowData[self::ATTRIBUTE_FAMILY_CODE]] ?? null;
         $attributeFamilyId = $attributeFamily?->id;
 
@@ -2283,14 +2145,8 @@ class Importer extends AbstractImporter
 
         $this->collectLevelWarnings($rowData, $products);
 
-        /**
-         * prepare and add attribute values to product data
-         */
         $this->prepareAttributeValues($rowData, $data['values']);
 
-        /**
-         * add category and associations sections data
-         */
         $this->prepareOtherSections($rowData, $data);
 
         if ($isExisting) {
@@ -2320,11 +2176,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save products from current batch
-     *
-     * Uses bulk upsert operations instead of individual saves for dramatically
-     * improved performance on large imports. Inspired by combined-insert techniques
-     * that can process millions of rows in seconds.
+     * Save products in bulk and synchronize association links explicitly because
+     * bulk writes bypass Eloquent events.
      */
     public function saveProducts(array $products): void
     {
@@ -2352,15 +2205,6 @@ class Importer extends AbstractImporter
 
         $this->relocateMediaValues($ids);
 
-        /**
-         * Mirror the legacy association sections (related_products/up_sells/cross_sells)
-         * written above into the `product_associations` link table.
-         *
-         * `bulkUpdateProducts()`/`bulkInsertProducts()` write `values['associations']`
-         * straight to the DB via `DB::table('products')`, bypassing Eloquent entirely,
-         * so this is the only place that can mirror bulk-imported products into the
-         * link table like admin/API/copy already do.
-         */
         $this->syncProductAssociationLinks($products);
 
         $this->syncSuperAttributes($products);
@@ -2680,7 +2524,8 @@ class Importer extends AbstractImporter
 
     /**
      * Fill parent ids that could not be resolved while preparing the row because
-     * the parent is created by an earlier tier of this same import.
+     * the parent is created by an earlier tier of this same import. Skip children
+     * whose parent is still missing.
      */
     protected function resolveParentIds(array $insertProducts): array
     {
@@ -2689,19 +2534,9 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            /**
-             * The batch storage only holds the skus of this batch, so a parent
-             * imported earlier or already in the catalogue is looked up second.
-             */
             $parentId = $this->skuStorage->get($productData['parent'])['id']
                 ?? $this->getExistingProduct($productData['parent'])?->id;
 
-            /**
-             * The row named a parent that never made it in — its own row was
-             * rejected, or it is absent from the file. Inserting the child would
-             * hang a variant group or simple outside any tree, so it is skipped
-             * the same way the validator skips a row naming an unknown parent.
-             */
             if (! $parentId) {
                 $this->skippedParents[$sku] = true;
                 unset($insertProducts[$sku]);
@@ -2898,20 +2733,12 @@ class Importer extends AbstractImporter
         }
 
         if ($insertData !== []) {
-            /**
-             * Insert all products in chunks using a single combined INSERT query per chunk.
-             * This is dramatically faster than individual INSERT statements.
-             */
             $chunkSize = (int) config('import.bulk_chunk_size', 500);
 
             foreach (array_chunk($insertData, $chunkSize) as $chunk) {
                 DB::table('products')->insert($chunk);
             }
 
-            /**
-             * Fetch all newly created product IDs in a single query
-             * instead of loading them one by one.
-             */
             $newProducts = DB::table('products')
                 ->whereIn('sku', $skusToInsert)
                 ->select('id', 'sku', 'type', 'attribute_family_id')
@@ -3028,11 +2855,6 @@ class Importer extends AbstractImporter
         $attributesByCode = $this->getTypeFamilyAttributesByCode($type, $familyCode, $familyAttributes);
         $imageDirPath = $this->import->images_directory_path;
 
-        /**
-         * Precompute scope strings for this type/family once.
-         * Bypasses Eloquent __get overhead (~54µs per setProductValue call)
-         * by replacing Eloquent scope-check methods with a plain string lookup.
-         */
         $scopePrefix = $type.'|'.$familyCode.'|';
 
         if (! isset($this->attributeScopeCache[$type.'|'.$familyCode])) {
@@ -3087,10 +2909,6 @@ class Importer extends AbstractImporter
 
             $value = EscapeFormulaOperators::unescapeValue($value);
 
-            /**
-             * Direct array assignment using precomputed scope — avoids Eloquent __get
-             * overhead in setProductValue (was ~54µs per call due to isLocaleBasedAttribute() etc.)
-             */
             switch ($this->attributeScopeCache[$scopePrefix.$attributeCode] ?? 'common') {
                 case 'channel_locale':
                     $attributeValues['channel_locale_specific'][$channel][$locale][$attributeCode] = $value;
@@ -3317,11 +3135,6 @@ class Importer extends AbstractImporter
 
             $categories = array_map(trim(...), $categories);
 
-            /**
-             * Use pre-loaded category codes cache for O(1) lookups
-             * instead of per-row DB queries. categoryCodes is flipped (code => index),
-             * so we check isset() for each code.
-             */
             $categoryCodes = $this->categoryCodes === []
                 ? $this->categoryRepository->whereIn('code', $categories)?->pluck('code')?->toArray()
                 : array_values(array_filter($categories, fn ($code): bool => isset($this->categoryCodes[$code])));
@@ -3360,17 +3173,10 @@ class Importer extends AbstractImporter
             return;
         }
 
-        /**
-         * Skip the image upload if product is already created
-         */
         if ($this->skuStorage->has($rowData['sku'])) {
             return;
         }
 
-        /**
-         * Reset the sku images data to prevent
-         * data duplication in case of multiple locales
-         */
         $imagesData[$rowData['sku']] = [];
 
         $imageNames = array_map(trim(...), explode(',', $rowData['images']));
@@ -3614,9 +3420,6 @@ class Importer extends AbstractImporter
             $notLoadedSkus[] = $sku;
         }
 
-        /**
-         * Load not loaded SKUs to the sku storage
-         */
         if ($notLoadedSkus !== []) {
             $this->skuStorage->load($notLoadedSkus);
         }
@@ -3834,9 +3637,6 @@ class Importer extends AbstractImporter
         }
 
         foreach ($this->cachedVariantValues[$parentProduct->sku] ?? [] as $variantSku => $variantValues) {
-            /**
-             * If same configurable attributes for a variant already exist then should skip this row
-             */
             if ($variantValues == $variantConfigValues && $variantSku != $productData['sku']) {
                 $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VARIANT, 'sku', trans($this->messages[self::ERROR_NOT_UNIQUE_VARIANT]));
 
@@ -4034,10 +3834,6 @@ class Importer extends AbstractImporter
             }
         }
 
-        /**
-         * Check DB uniqueness against pre-loaded values instead of
-         * running per-row `unique:products,...` queries via Validator.
-         */
         foreach ($familyAttributes as $attribute) {
             $attributeCode = $attribute->code;
 
@@ -4072,10 +3868,6 @@ class Importer extends AbstractImporter
             return false;
         }
 
-        /**
-         * Deferred indexing: skip per-batch ES indexing during import.
-         * Run `php artisan unopim:product:index` after import completes.
-         */
         if (config('import.deferred_indexing', false)) {
             return false;
         }
@@ -4099,10 +3891,6 @@ class Importer extends AbstractImporter
 
         $productIndex = strtolower(config('elasticsearch.prefix').'_products');
 
-        /**
-         * Select only the columns needed for indexing instead of SELECT *.
-         * This reduces I/O and memory usage significantly.
-         */
         $products = DB::table('products')
             ->whereIn('sku', Arr::pluck($batch->data, 'sku'))
             ->select('id', 'sku', 'type', 'parent_id', 'attribute_family_id', 'values', 'status', 'created_at', 'updated_at')
@@ -4117,11 +3905,6 @@ class Importer extends AbstractImporter
 
             $productDB['values'] = $productIndexingNormalizer->normalize($renderedValues[$productDB['id']]);
 
-            /**
-             * Use substr for ISO date format instead of Carbon::parse()
-             * when the format is known (Y-m-d H:i:s from MySQL).
-             * Fall back to Carbon only for non-standard formats.
-             */
             $productDB['created_at'] = $this->formatDateForIndex($productDB['created_at']);
             $productDB['updated_at'] = $this->formatDateForIndex($productDB['updated_at']);
             $productDB['status'] = (bool) ($productDB['status'] ?? true);
@@ -4165,10 +3948,6 @@ class Importer extends AbstractImporter
             return null;
         }
 
-        /**
-         * Standard MySQL format: "2025-01-15 10:30:00"
-         * Convert to ISO 8601: "2025-01-15T10:30:00.000000Z"
-         */
         if (strlen($date) === 19 && $date[4] === '-' && $date[10] === ' ') {
             return substr($date, 0, 10).'T'.substr($date, 11).'.000000Z';
         }
