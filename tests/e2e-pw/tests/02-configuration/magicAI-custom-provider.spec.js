@@ -53,10 +53,12 @@ test.describe('UnoPim Magic AI — Custom (OpenAI-compatible) provider', () => {
     await adminPage.getByRole('option', { name: /Custom \(OpenAI-compatible\)/ }).first().click();
 
     await adminPage.locator('input[name="api_url"]').fill('https://api.cerebras.ai/v1');
-    await adminPage.getByPlaceholder('Type custom model ID...').fill('cerebras-llama-4-scout-17b');
+    const modelId = 'cerebras-llama-4-scout-17b';
+    await adminPage.getByPlaceholder('Type custom model ID...').fill(modelId);
     await adminPage.getByRole('button', { name: '+ Add' }).click();
 
-    await expect(adminPage.locator('#app').getByText('cerebras-llama-4-scout-17b')).toBeVisible();
+    await expect(adminPage.getByRole('button', { name: `Remove model ${modelId}`, exact: true })).toBeVisible();
+    await expect(adminPage.getByText(`These models could not be verified and may fail when used: ${modelId}.`, { exact: true })).toBeVisible();
   });
 
   // NOTE: The earlier "Test Connection surfaces the upstream Cerebras 402 body"
