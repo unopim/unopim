@@ -230,7 +230,7 @@ it('rejects non-array permissions when updating an API key', function (): void {
     ])->assertSessionHasErrors(['permissions']);
 });
 
-it('forbids regenerating the secret of an OAuth client not owned by an API key', function (): void {
+it('refuses regenerating the secret of an OAuth client not owned by an API key', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $client = app(ClientRepository::class)->createPasswordGrantClient('Unowned Probe Client', 'admins');
@@ -238,7 +238,7 @@ it('forbids regenerating the secret of an OAuth client not owned by an API key',
 
     $this->post(route('admin.configuration.integrations.re_generate_secret_key'), [
         'oauth_client_id' => $client->id,
-    ])->assertForbidden();
+    ])->assertNotFound();
 
     expect(DB::table('oauth_clients')->where('id', $client->id)->value('secret'))->toBe($originalSecret);
 });
