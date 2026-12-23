@@ -248,6 +248,7 @@ class InstallerController extends Controller
      */
     public function index()
     {
+        $this->reloadDatabaseConfigFromEnv();
         $this->abortIfInstalled();
         $this->abortIfDatabasePopulated();
 
@@ -262,8 +263,6 @@ class InstallerController extends Controller
         $optionalPackages = $this->optionalPackages();
 
         $cloudHostingUrl = self::CLOUD_HOSTING_URL;
-
-        $this->reloadDatabaseConfigFromEnv();
 
         $connection = (string) config('database.default');
 

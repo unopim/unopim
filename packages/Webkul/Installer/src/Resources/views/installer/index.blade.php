@@ -499,10 +499,27 @@
                                                     @lang('installer::app.installer.index.environment-configuration.warning-message')
                                                 </div>
 
-                                                <label class="flex items-center gap-2 text-sm font-semibold">
-                                                    <input type="checkbox" v-model="enableElasticsearch" @disabled(config('elasticsearch.enabled'))>
-                                                    @lang('installer::app.installer.index.environment-configuration.elasticsearch-enable')
-                                                </label>
+                                                <x-installer::form.control-group class="flex items-center gap-2 !mb-0">
+                                                    <x-installer::form.control-group.control
+                                                        type="checkbox"
+                                                        id="enable_elasticsearch"
+                                                        name="enable_elasticsearch"
+                                                        aria-labelledby="enable_elasticsearch_label"
+                                                        for="enable_elasticsearch"
+                                                        ::checked="enableElasticsearch"
+                                                        :disabled="(bool) config('elasticsearch.enabled')"
+                                                        @change="enableElasticsearch = $event.target.checked"
+                                                    />
+
+                                                    <x-installer::form.control-group.label
+                                                        id="enable_elasticsearch_label"
+                                                        for="enable_elasticsearch"
+                                                        class="!text-[14px] !font-semibold cursor-pointer"
+                                                    >
+                                                        @lang('installer::app.installer.index.environment-configuration.elasticsearch-enable')
+                                                    </x-installer::form.control-group.label>
+                                                </x-installer::form.control-group>
+
                                                 <p class="text-sm text-gray-600">
                                                     @lang('installer::app.installer.index.environment-configuration.elasticsearch-info')
                                                 </p>
