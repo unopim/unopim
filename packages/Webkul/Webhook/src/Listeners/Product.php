@@ -71,7 +71,17 @@ class Product
             return;
         }
 
-        dispatch(new SendBulkProductWebhook($ids, auth('admin')?->user()?->id, $event))
+        $userId = auth('admin')?->id();
+
+        if ($event === WebhookService::EVENT_PRODUCT_CREATED) {
+            foreach ($this->webhookService->creationBatches($ids) as [$chunk, $changes]) {
+                dispatch(new SendBulkProductWebhook($chunk, $userId, $event, $changes))->onQueue('webhooks');
+            }
+
+            return;
+        }
+
+        dispatch(new SendBulkProductWebhook($ids, $userId, $event))
             ->onQueue('webhooks');
     }
 

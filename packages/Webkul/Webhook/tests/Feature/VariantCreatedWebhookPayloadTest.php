@@ -4,6 +4,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
@@ -16,6 +17,7 @@ use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 use Webkul\User\Tests\Concerns\UserAssertions;
+use Webkul\Webhook\Jobs\SendBulkProductWebhook;
 use Webkul\Webhook\Services\WebhookService;
 
 uses(UserAssertions::class, InteractsWithTemplates::class);
@@ -145,7 +147,9 @@ it('sends the parent common values in the product.created webhook of a variant a
         ->and($added['channel_locale_specific']['default']['en_US']['name'] ?? null)->toBe('Parent name');
 });
 
-it('includes each imported variant SKU, axis and inherited values in the created webhook without audits', function (): void {
+it('captures each imported variant before a parent edit and delivers its original values without audits', function (): void {
+    Queue::fake([SendBulkProductWebhook::class])->serializeAndRestore();
+
     $options = $this->configurable->super_attributes->sole()->options->take(2);
     $rows = [];
 
@@ -161,6 +165,18 @@ it('includes each imported variant SKU, axis and inherited values in the created
     }
 
     resolve(Importer::class)->saveProducts(['insert' => $rows]);
+
+    Queue::assertPushed(SendBulkProductWebhook::class, 1);
+    Http::assertNothingSent();
+
+    $values = $this->configurable->values;
+    $values['common']['material'] = 'aluminium';
+    $this->configurable->values = $values;
+    $this->configurable->save();
+
+    expect($this->configurable->fresh()->values['common']['material'])->toBe('aluminium');
+
+    Queue::pushed(SendBulkProductWebhook::class)->sole()->handle(app(WebhookService::class));
 
     Http::assertSentCount(1);
     $payload = Http::recorded()->sole()[0]->data();
@@ -188,6 +204,45 @@ it('includes each imported variant SKU, axis and inherited values in the created
             ->and($entry['variant_structure']['axes']['level_1'][$this->sizeCode])->toBe([$row['values']['common'][$this->sizeCode]]);
     }
 });
+
+it('reports inherited categories as additions for both variant creation paths', function (bool $import): void {
+    $categories = ['over_ear', 'headphones'];
+    $this->configurable->values = ['categories' => $categories];
+    $this->configurable->save();
+
+    if ($import) {
+        $sku = $this->configurable->sku.'-'.$this->sizeOption;
+        resolve(Importer::class)->saveProducts(['insert' => [$sku => [
+            'sku'                 => $sku,
+            'type'                => ProductType::Simple->value,
+            'parent_id'           => $this->configurable->id,
+            'attribute_family_id' => $this->configurable->attribute_family_id,
+            'values'              => ['common' => [$this->sizeCode => $this->sizeOption]],
+        ]]]);
+        $variant = Product::where('sku', $sku)->firstOrFail();
+    } else {
+        $this->loginAsAdmin();
+        $response = $this->postJson(route('admin.catalog.products.variant_node.create', $this->configurable->id), [
+            'role'   => ProductType::Simple->value,
+            'values' => [$this->sizeCode => $this->sizeOption],
+        ])->assertOk();
+        $variant = Product::findOrFail($response->json('data.id'));
+    }
+
+    $entry = webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED);
+
+    expect($entry['changes'])->toEqual([
+        'added' => [
+            'common'     => ['sku' => $variant->sku, $this->sizeCode => $this->sizeOption],
+            'categories' => $categories,
+            'sku'        => $variant->sku,
+            'type'       => ProductType::Simple->value,
+            'status'     => (bool) $variant->status,
+        ],
+        'removed' => [],
+        'changed' => [],
+    ]);
+})->with(['admin' => false, 'import' => true]);
 
 it('shares the rendering budget across created variants and leaves standalone products unchanged', function (): void {
     $this->variableAttribute('tpl_import_name');
@@ -385,7 +440,9 @@ it('preserves complete axis attributes for the caller after sending a webhook', 
     expect($root->variantStructure->axes->sole()->attribute->type)->toBe('select');
 });
 
-it('reports legacy configurable attributes under the first level without a structure', function (): void {
+it('sorts legacy axis codes alphabetically regardless of insertion order', function (): void {
+    $color = Attribute::factory()->create(['code' => 'color_'.Str::random(8), 'type' => 'select']);
+    $this->configurable->super_attributes()->attach($color->id);
     $this->configurable->update(['variant_structure_id' => null]);
 
     app(WebhookService::class)->sendBatchCreatedByIds([$this->configurable->id]);
@@ -393,7 +450,7 @@ it('reports legacy configurable attributes under the first level without a struc
     $entry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
     expect($entry)->not->toHaveKey('super_attributes')
-        ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => [$this->sizeCode]]);
+        ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => [$color->code, $this->sizeCode]]);
 });
 
 it('loads the axes of multiple configurable products in one batch query', function (): void {

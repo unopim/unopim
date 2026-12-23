@@ -121,6 +121,10 @@ class ProductVariantStructureResolver
             return null;
         }
 
+        if ($structure === null) {
+            sort($codes['level_1'], SORT_STRING);
+        }
+
         ksort($codes, SORT_NATURAL);
 
         return [

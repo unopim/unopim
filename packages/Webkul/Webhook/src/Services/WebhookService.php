@@ -3,6 +3,7 @@
 namespace Webkul\Webhook\Services;
 
 use Closure;
+use Generator;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -58,6 +59,43 @@ class WebhookService
     public function sendBatchByIds(array $ids): ?Response
     {
         return $this->deliverChunked('id', $ids, skipIfNoChanges: false);
+    }
+
+    /**
+     * Capture resolved creation values one import batch at a time.
+     */
+    public function creationBatches(array $ids): Generator
+    {
+        foreach (array_chunk($ids, $this->batchChunkSize()) as $chunk) {
+            $products = $this->productRepository->findWhereIn('id', $chunk);
+
+            yield [$chunk, $this->variantCreationChanges($products)];
+        }
+    }
+
+    /**
+     * Deliver a queued creation batch without resolving inherited values again.
+     */
+    public function sendCreationSnapshot(array $ids, array $changes): ?Response
+    {
+        $webhooks = $this->webhookRepository->getActiveForEvent(self::EVENT_PRODUCT_CREATED);
+
+        if ($webhooks->isEmpty()) {
+            return null;
+        }
+
+        $products = $this->productRepository->findWhereIn('id', $ids);
+
+        if ($products->isEmpty()) {
+            return null;
+        }
+
+        return $this->deliverProductBatch(
+            $webhooks,
+            self::EVENT_PRODUCT_CREATED,
+            $products,
+            $this->normalizeProducts($products->all(), $changes),
+        );
     }
 
     /**
@@ -205,7 +243,7 @@ class WebhookService
 
         $remainingBytes = null;
         $createdChanges = $computeChanges && $event === self::EVENT_PRODUCT_CREATED
-            ? $this->importedVariantChanges($products)
+            ? $this->variantCreationChanges($products)
             : [];
 
         foreach ($products as $product) {
@@ -227,10 +265,18 @@ class WebhookService
             return null;
         }
 
+        return $this->deliverProductBatch($webhooks, $event, $products, $this->normalizeProducts($included, $changes));
+    }
+
+    /**
+     * Deliver normalized products to each subscriber and log the batch.
+     */
+    protected function deliverProductBatch(Collection $webhooks, string $event, Collection $products, array $data): ?Response
+    {
         $payload = [
             'event'     => $event,
             'timestamp' => now()->toDateTimeString(),
-            'data'      => $this->normalizeProducts($included, $changes),
+            'data'      => $data,
         ];
 
         $lastResponse = null;
@@ -390,7 +436,7 @@ class WebhookService
     {
         $variants = resolve(ProductVariantStructureResolver::class)->resolve($products);
 
-        return array_map(fn (Product $product): array => $this->normalizeWebhookData($product, $changes[$product->id])
+        return array_map(fn (Product $product): array => $this->normalizeWebhookData($product, $changes[$product->id] ?? [])
             + ($variants[$product->id] ?? [])
             + ['parent' => null], $products);
     }
@@ -429,12 +475,12 @@ class WebhookService
     }
 
     /**
-     * Build creation diffs for imported variants without relying on audit records.
+     * Build creation diffs from the rendered values of new variants.
      *
      * Bulk inserts can store the SKU only in the product column. Supply it before
      * inheritance and template rendering so a child never inherits its parent's SKU.
      */
-    private function importedVariantChanges(Collection $products): array
+    private function variantCreationChanges(Collection $products): array
     {
         $variants = $products->whereNotNull('parent_id');
 
@@ -453,7 +499,16 @@ class WebhookService
         $changes = [];
 
         foreach ($variants as $variant) {
-            $diff = ProductComparer::compareValues('[]', json_encode($rendered[$variant->id]));
+            $values = $rendered[$variant->id];
+            $categories = $values['categories'] ?? [];
+            unset($values['categories']);
+
+            $diff = ProductComparer::compareValues('[]', json_encode($values));
+
+            if ($categories !== []) {
+                $diff['added']['categories'] = $categories;
+            }
+
             $changes[$variant->id] = $this->withCreationDetails($variant, $diff);
         }
 
@@ -473,10 +528,7 @@ class WebhookService
     }
 
     /**
-     * Build the product.created webhook diff with rendered variant values.
-     *
-     * The variant's resolved values already include inherited attributes.
-     * Pass a null parent ID so the renderer skips a second ancestor lookup.
+     * Use the same resolved creation diff for admin and imported variants.
      */
     public function getCreatedProductChangesForWebhook(Product $product): array
     {
@@ -486,17 +538,11 @@ class WebhookService
             return $changes;
         }
 
-        $renderedValues = $this->productValuesRenderer()->renderRows([[
-            'id'        => $product->id,
-            'parent_id' => null,
-            'values'    => $product->resolvedValues(),
-        ]])[$product->id];
+        if (! array_key_exists('status', $product->getAttributes())) {
+            $product->refresh();
+        }
 
-        $addedValues = ProductComparer::compareValues('[]', json_encode($renderedValues))['added'];
-
-        $changes['added'] = array_merge($changes['added'] ?? [], $addedValues);
-
-        return $changes;
+        return $this->variantCreationChanges(collect([$product]))[$product->id];
     }
 
     /**
