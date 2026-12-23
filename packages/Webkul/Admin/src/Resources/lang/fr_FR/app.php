@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Statut',
                     'delete-failed'       => 'Ce type d\'association ne peut pas être supprimé.',
                     'mass-delete-success' => 'Types d\'association sélectionnés supprimés avec succès',
+                    'mass-delete-partial' => 'Les types d’association disponibles ont été supprimés. Types ignorés car protégés ou déjà supprimés : :count.',
                     'mass-delete-failed'  => 'Les types d\'association sélectionnés ne peuvent pas être supprimés.',
                     'mass-update-success' => 'Mis à jour avec succès',
                     'mass-update-partial' => 'Les autres types d’association ont été mis à jour. Entrées déjà supprimées et ignorées : :count.',

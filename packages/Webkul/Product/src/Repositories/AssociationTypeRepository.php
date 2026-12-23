@@ -49,16 +49,15 @@ class AssociationTypeRepository extends Repository
     }
 
     /**
-     * Lock a batch in ID order until the status updates finish and return a lookup keyed by ID.
+     * Lock association types in ID order and return their user-defined flags keyed by ID.
      */
-    public function lockExistingIds(array $ids): array
+    public function lockUserDefinedFlags(array $ids): array
     {
         return $this->getModel()->newQuery()
             ->whereKey($ids)
             ->orderBy('id')
             ->lockForUpdate()
-            ->pluck('id')
-            ->flip()
+            ->pluck('is_user_defined', 'id')
             ->all();
     }
 

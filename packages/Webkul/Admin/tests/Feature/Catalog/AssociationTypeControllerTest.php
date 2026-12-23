@@ -356,6 +356,104 @@ it('should delete only the user-defined association type in a mixed massDestroy 
     $this->assertDatabaseMissing($this->getFullTableName(AssociationType::class), ['id' => $userDefined->id]);
 });
 
+it('returns a localized 404 without delete events for stale association types', function (bool $mass): void {
+    $this->loginAsAdmin();
+    $id = createAssociationType()->id;
+    $this->deleteJson(route('admin.catalog.association_types.delete', $id))->assertOk();
+
+    Event::fake(['catalog.association_type.delete.before', 'catalog.association_type.delete.after']);
+
+    $response = $mass
+        ? $this->postJson(route('admin.catalog.association_types.mass_delete'), ['indices' => [(string) $id]])
+        : $this->deleteJson(route('admin.catalog.association_types.delete', $id));
+
+    $response->assertNotFound()
+        ->assertExactJson(['message' => trans('admin::app.catalog.association_types.record-not-found')]);
+
+    Event::assertNotDispatched('catalog.association_type.delete.before');
+    Event::assertNotDispatched('catalog.association_type.delete.after');
+})->with(['single' => false, 'mass' => true]);
+
+it('deletes only remaining user-defined association types and reports skipped selections', function (bool $missingFirst): void {
+    $this->loginAsAdmin();
+    $missing = createAssociationType()->id;
+    $protected = createAssociationType(['is_user_defined' => 0]);
+    $remaining = createAssociationType();
+    $this->deleteJson(route('admin.catalog.association_types.delete', $missing))->assertOk();
+
+    Event::fake(['catalog.association_type.delete.before', 'catalog.association_type.delete.after']);
+
+    $ids = [$missing, $protected->id, $remaining->id];
+
+    $this->postJson(route('admin.catalog.association_types.mass_delete'), [
+        'indices' => $missingFirst ? $ids : array_reverse($ids),
+    ])->assertOk()->assertExactJson([
+        'message' => trans('admin::app.catalog.association_types.index.datagrid.mass-delete-partial', ['count' => 2]),
+    ]);
+
+    Event::assertDispatchedTimes('catalog.association_type.delete.before', 1);
+    Event::assertDispatchedTimes('catalog.association_type.delete.after', 1);
+    $this->assertModelMissing($remaining);
+    $this->assertModelExists($protected);
+})->with(['missing first' => true, 'missing last' => false]);
+
+it('returns a localized 404 when no association types match the delete filter', function (): void {
+    $this->loginAsAdmin();
+
+    $this->postJson(route('admin.catalog.association_types.mass_delete'), [
+        'select_all' => true,
+        'filters'    => ['code' => [uniqid('missing_')]],
+    ])->assertNotFound()->assertExactJson(['message' => trans('admin::app.catalog.association_types.record-not-found')]);
+});
+
+it('requires delete permissions before looking up association types', function (): void {
+    $this->loginWithPermissions('custom', ['catalog.association_types']);
+    $type = createAssociationType();
+
+    $this->deleteJson(route('admin.catalog.association_types.delete', $type->id))->assertForbidden();
+    $this->postJson(route('admin.catalog.association_types.mass_delete'), ['indices' => [$type->id]])->assertForbidden();
+
+    $this->assertModelExists($type);
+});
+
+it('rejects invalid association type IDs before deleting valid selections', function (): void {
+    $this->loginAsAdmin();
+    $type = createAssociationType();
+
+    $this->postJson(route('admin.catalog.association_types.mass_delete'), ['indices' => [$type->id, 'invalid']])
+        ->assertUnprocessable()->assertJsonValidationErrors('indices.1');
+
+    $this->assertModelExists($type);
+});
+
+it('deletes a repeated association type ID only once', function (): void {
+    $this->loginAsAdmin();
+    $type = createAssociationType();
+    Event::fake(['catalog.association_type.delete.before', 'catalog.association_type.delete.after']);
+
+    $this->postJson(route('admin.catalog.association_types.mass_delete'), ['indices' => [$type->id, (string) $type->id]])
+        ->assertOk()->assertExactJson(['message' => trans('admin::app.catalog.association_types.index.datagrid.mass-delete-success')]);
+
+    Event::assertDispatchedTimes('catalog.association_type.delete.before', 1);
+    Event::assertDispatchedTimes('catalog.association_type.delete.after', 1);
+    $this->assertModelMissing($type);
+});
+
+it('rolls back failed association type deletes without leaking exception details', function (): void {
+    $this->loginAsAdmin();
+    $type = createAssociationType();
+
+    Event::listen('catalog.association_type.delete.after', function (): void {
+        throw new RuntimeException('Internal listener details');
+    });
+
+    $this->postJson(route('admin.catalog.association_types.mass_delete'), ['indices' => [$type->id]])
+        ->assertInternalServerError()
+        ->assertExactJson(['message' => trans('admin::app.components.datagrid.index.action-failed')]);
+
+    $this->assertModelExists($type);
+});
+
 it('should mass update the status of association types', function () {
     $this->loginAsAdmin();
 

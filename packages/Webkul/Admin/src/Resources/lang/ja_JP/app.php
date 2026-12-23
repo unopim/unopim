@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => '更新ステータス',
                     'delete-failed'       => 'この関連タイプは削除できません。',
                     'mass-delete-success' => '選択された関連タイプが正常に削除されました',
+                    'mass-delete-partial' => '削除可能な関連タイプを削除しました。保護されているか削除済みのため、:count 件をスキップしました。',
                     'mass-delete-failed'  => '選択された関連タイプは削除できません。',
                     'mass-update-success' => '正常に更新されました',
                     'mass-update-partial' => '残りの関連タイプを更新しました。削除済みの :count 件はスキップしました。',

@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => '更新狀態',
                     'delete-failed'       => '此關聯類型無法刪除。',
                     'mass-delete-success' => '選定的關聯類型已成功刪除',
+                    'mass-delete-partial' => '已刪除其餘關聯類型。已略過 :count 個受保護或已刪除的關聯類型。',
                     'mass-delete-failed'  => '選定的關聯類型無法刪除。',
                     'mass-update-success' => '更新成功',
                     'mass-update-partial' => '已更新其餘關聯類型，略過了 :count 個已刪除的類型。',

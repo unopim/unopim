@@ -1129,6 +1129,7 @@ return [
                     'update-status'       => 'Atualizar Status',
                     'delete-failed'       => 'Este tipo de associação não pode ser excluído.',
                     'mass-delete-success' => 'Tipos de Associação Selecionados Excluídos com Sucesso',
+                    'mass-delete-partial' => 'Os tipos de associação disponíveis foram eliminados. Foram ignorados :count por estarem protegidos ou já terem sido eliminados.',
                     'mass-delete-failed'  => 'Os tipos de associação selecionados não podem ser excluídos.',
                     'mass-update-success' => 'Atualizado com Sucesso',
                     'mass-update-partial' => 'Os restantes tipos de associação foram atualizados. Tipos já eliminados e ignorados: :count.',

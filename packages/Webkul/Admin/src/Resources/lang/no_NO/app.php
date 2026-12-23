@@ -1129,6 +1129,7 @@ return [
                     'update-status'       => 'Oppdater status',
                     'delete-failed'       => 'Denne assosiasjonstypen kan ikke slettes.',
                     'mass-delete-success' => 'Valgte assosiasjonstyper ble slettet',
+                    'mass-delete-partial' => 'Tilgjengelige assosiasjonstyper ble slettet. :count ble hoppet over fordi de var beskyttet eller allerede slettet.',
                     'mass-delete-failed'  => 'Valgte assosiasjonstyper kan ikke slettes.',
                     'mass-update-success' => 'Oppdatert suksessfullt',
                     'mass-update-partial' => 'De resterende assosiasjonstypene ble oppdatert. Antall allerede slettede typer som ble hoppet over: :count.',

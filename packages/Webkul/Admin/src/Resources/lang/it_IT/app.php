@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Aggiorna stato',
                     'delete-failed'       => 'Impossibile eliminare questo tipo di associazione.',
                     'mass-delete-success' => 'I tipi di associazione selezionati sono stati eliminati con successo',
+                    'mass-delete-partial' => 'I tipi di associazione disponibili sono stati eliminati. Ne sono stati ignorati :count perché protetti o già eliminati.',
                     'mass-delete-failed'  => 'Impossibile eliminare i tipi di associazione selezionati.',
                     'mass-update-success' => 'Aggiornamento riuscito',
                     'mass-update-partial' => 'Gli altri tipi di associazione sono stati aggiornati. Tipi già eliminati e ignorati: :count.',

@@ -1129,6 +1129,7 @@ return [
                     'update-status'       => 'Actualizează statutul',
                     'delete-failed'       => 'Acest tip de asociere nu poate fi șters.',
                     'mass-delete-success' => 'Tipurile de asociere selectate au fost șterse cu succes',
+                    'mass-delete-partial' => 'Tipurile de asociere disponibile au fost șterse. Au fost omise :count deoarece erau protejate sau deja șterse.',
                     'mass-delete-failed'  => 'Tipurile de asociere selectate nu pot fi șterse.',
                     'mass-update-success' => 'Actualizat cu succes',
                     'mass-update-partial' => 'Celelalte tipuri de asociere au fost actualizate. Tipuri deja șterse și omise: :count.',

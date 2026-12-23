@@ -1129,6 +1129,7 @@ return [
                     'update-status'       => 'Status bijwerken',
                     'delete-failed'       => 'Dit associatietype kan niet worden verwijderd.',
                     'mass-delete-success' => 'Geselecteerde associatietypen succesvol verwijderd.',
+                    'mass-delete-partial' => 'De beschikbare associatietypen zijn verwijderd. Er zijn :count overgeslagen omdat ze beveiligd of al verwijderd waren.',
                     'mass-delete-failed'  => 'Geselecteerde associatietypen kunnen niet worden verwijderd.',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
                     'mass-update-partial' => 'De overige associatietypen zijn bijgewerkt. Aantal overgeslagen, eerder verwijderde typen: :count.',

@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Actualitzar Estat',
                     'delete-failed'       => 'Aquest tipus d\'associació no es pot eliminar.',
                     'mass-delete-success' => 'Tipus d\'Associació seleccionats eliminats correctament',
+                    'mass-delete-partial' => 'S’han suprimit els tipus d’associació disponibles. Se n’han omès :count perquè estaven protegits o ja s’havien suprimit.',
                     'mass-delete-failed'  => 'Els tipus d\'associació seleccionats no es poden eliminar.',
                     'mass-update-success' => 'Actualitzat amb èxit',
                     'mass-update-partial' => 'S’han actualitzat els tipus d’associació restants i se n’han omès :count que ja s’havien suprimit.',

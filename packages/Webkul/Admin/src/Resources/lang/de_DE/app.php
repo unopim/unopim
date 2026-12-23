@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Aktualisierungsstatus',
                     'delete-failed'       => 'Dieser Assoziationstyp kann nicht gelöscht werden.',
                     'mass-delete-success' => 'Ausgewählte Assoziationstypen erfolgreich gelöscht',
+                    'mass-delete-partial' => 'Die verfügbaren Assoziationstypen wurden gelöscht. :count wurden übersprungen, da sie geschützt oder bereits gelöscht waren.',
                     'mass-delete-failed'  => 'Ausgewählte Assoziationstypen können nicht gelöscht werden.',
                     'mass-update-success' => 'Erfolgreich aktualisiert',
                     'mass-update-partial' => 'Die übrigen Assoziationstypen wurden aktualisiert. Bereits gelöschte Einträge übersprungen: :count.',

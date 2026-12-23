@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => '更新状态',
                     'delete-failed'       => '该关联类型无法删除。',
                     'mass-delete-success' => '选定的关联类型成功删除',
+                    'mass-delete-partial' => '已删除其余关联类型。已跳过 :count 个受保护或已删除的关联类型。',
                     'mass-delete-failed'  => '所选关联类型无法删除。',
                     'mass-update-success' => '更新成功',
                     'mass-update-partial' => '已更新其余关联类型，跳过了 :count 个已删除的类型。',

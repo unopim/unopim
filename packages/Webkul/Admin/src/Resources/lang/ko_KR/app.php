@@ -1129,6 +1129,7 @@ return [
                     'update-status'       => '상태 업데이트',
                     'delete-failed'       => '이 연관 유형은 삭제할 수 없습니다.',
                     'mass-delete-success' => '선택한 연관 유형이 성공적으로 삭제되었습니다.',
+                    'mass-delete-partial' => '삭제 가능한 연관 유형을 삭제했습니다. 보호되었거나 이미 삭제된 :count개는 건너뛰었습니다.',
                     'mass-delete-failed'  => '선택한 연관 유형을 삭제할 수 없습니다.',
                     'mass-update-success' => '성공적으로 업데이트되었습니다.',
                     'mass-update-partial' => '나머지 연관 유형을 업데이트했습니다. 이미 삭제된 :count개는 건너뛰었습니다.',

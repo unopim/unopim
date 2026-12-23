@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Päivitä tila',
                     'delete-failed'       => 'Tätä assosiaatiotyyppiä ei voida poistaa.',
                     'mass-delete-success' => 'Valitut assosiaatiotyypit poistettiin onnistuneesti',
+                    'mass-delete-partial' => 'Käytettävissä olevat assosiaatiotyypit poistettiin. :count ohitettiin, koska ne oli suojattu tai jo poistettu.',
                     'mass-delete-failed'  => 'Valittuja assosiaatiotyyppejä ei voida poistaa.',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
                     'mass-update-partial' => 'Muut assosiaatiotyypit päivitettiin. Jo poistettuja ohitettiin :count.',

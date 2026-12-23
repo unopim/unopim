@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Ažuriraj Status',
                     'delete-failed'       => 'Ova vrsta povezivanja ne može biti izbrisana.',
                     'mass-delete-success' => 'Odabrane Vrste Povezivanja Su Uspješno Izbrisane',
+                    'mass-delete-partial' => 'Dostupne vrste povezivanja su izbrisane. Broj preskočenih vrsta koje su zaštićene ili već izbrisane: :count.',
                     'mass-delete-failed'  => 'Odabrane vrste povezivanja ne mogu biti izbrisane.',
                     'mass-update-success' => 'Ažurirano Uspješno',
                     'mass-update-partial' => 'Preostale vrste povezivanja su ažurirane. Broj preskočenih, već izbrisanih vrsta: :count.',

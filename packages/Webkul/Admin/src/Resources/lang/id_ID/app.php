@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Memperbaharui status',
                     'delete-failed'       => 'Jenis asosiasi ini tidak dapat dihapus.',
                     'mass-delete-success' => 'Jenis asosiasi yang dipilih berhasil dihapus',
+                    'mass-delete-partial' => 'Jenis asosiasi yang tersedia telah dihapus. :count dilewati karena dilindungi atau sudah dihapus.',
                     'mass-delete-failed'  => 'Jenis asosiasi yang dipilih tidak dapat dihapus.',
                     'mass-update-success' => 'Diperbarui dengan sukses',
                     'mass-update-partial' => 'Jenis asosiasi lainnya telah diperbarui. Sebanyak :count jenis yang sudah dihapus dilewati.',

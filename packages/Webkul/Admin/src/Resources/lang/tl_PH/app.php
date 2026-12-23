@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'I-update ang status',
                     'delete-failed'       => 'Ang uri ng asosasyon na ito ay hindi maaaring tanggalin.',
                     'mass-delete-success' => 'Ang napiling mga uri ng asosasyon ay matagumpay na natanggal.',
+                    'mass-delete-partial' => 'Tinanggal ang mga natitirang uri ng asosasyon. Nilaktawan ang :count dahil protektado o natanggal na ang mga ito.',
                     'mass-delete-failed'  => 'Ang mga napiling uri ng asosasyon ay hindi maaaring tanggalin.',
                     'mass-update-success' => 'Matagumpay na na-update.',
                     'mass-update-partial' => 'Na-update ang mga natitirang uri ng asosasyon. Nilaktawan ang :count na nabura na.',

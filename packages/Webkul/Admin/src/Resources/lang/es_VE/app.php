@@ -1128,6 +1128,7 @@ return [
                     'update-status'       => 'Actualizar Estado',
                     'delete-failed'       => 'No se puede eliminar este tipo de asociación.',
                     'mass-delete-success' => 'Tipos de asociación seleccionados eliminados correctamente',
+                    'mass-delete-partial' => 'Se eliminaron los tipos de asociación disponibles. Se omitieron :count porque estaban protegidos o ya se habían eliminado.',
                     'mass-delete-failed'  => 'No se pueden eliminar los tipos de asociación seleccionados.',
                     'mass-update-success' => 'Actualización exitosa',
                     'mass-update-partial' => 'Se actualizaron los tipos de asociación restantes. Se omitieron :count que ya se habían eliminado.',
