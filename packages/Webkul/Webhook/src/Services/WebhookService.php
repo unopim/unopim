@@ -3,15 +3,12 @@
 namespace Webkul\Webhook\Services;
 
 use Closure;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Webkul\Product\Contracts\Product;
 use Webkul\Product\Contracts\ProductValuesRenderer;
-use Webkul\Product\Contracts\VariantStructurePlanner;
-use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Webhook\Helpers\ProductComparer;
@@ -31,8 +28,6 @@ class WebhookService
     public const EVENT_PRODUCT_UPDATED = 'product.updated';
 
     protected ?ProductValuesRenderer $productValuesRenderer = null;
-
-    private ?VariantStructurePlanner $variantStructurePlanner = null;
 
     public function __construct(
         protected WebhookRepository $webhookRepository,
@@ -177,16 +172,11 @@ class WebhookService
             return null;
         }
 
-        $product = $product->withoutRelations();
-        $this->loadVariantRelations(new EloquentCollection([$product]));
-
         $payload = [
             'event'         => $event,
             'timestamp'     => now()->toDateTimeString(),
             'user_timezone' => $this->actingTimezone(),
-            'data'          => [
-                $this->normalizeWebhookData($product, $productChanges),
-            ],
+            'data'          => $this->normalizeProducts([$product], [$product->id => $productChanges]),
         ];
 
         $lastResponse = null;
@@ -210,8 +200,9 @@ class WebhookService
             return null;
         }
 
-        $selected = new EloquentCollection;
-        $changesById = [];
+        $included = [];
+        $changes = [];
+
         $remainingBytes = null;
         $createdChanges = $computeChanges && $event === self::EVENT_PRODUCT_CREATED
             ? $this->importedVariantChanges($products)
@@ -228,26 +219,18 @@ class WebhookService
                 continue;
             }
 
-            $selected->push($product);
-            $changesById[$product->id] = $productChanges;
+            $included[] = $product;
+            $changes[$product->id] = $productChanges;
         }
 
-        if ($changesById === []) {
+        if ($included === []) {
             return null;
-        }
-
-        $this->loadVariantRelations($selected);
-
-        $normalized = [];
-
-        foreach ($selected as $product) {
-            $normalized[] = $this->normalizeWebhookData($product, $changesById[$product->id]);
         }
 
         $payload = [
             'event'     => $event,
             'timestamp' => now()->toDateTimeString(),
-            'data'      => $normalized,
+            'data'      => $this->normalizeProducts($included, $changes),
         ];
 
         $lastResponse = null;
@@ -401,89 +384,29 @@ class WebhookService
     }
 
     /**
-     * Load variant metadata together after audit processing has refreshed the products.
+     * Resolve shared variant data once for the products included in this delivery.
      */
-    private function loadVariantRelations(EloquentCollection $products): void
+    protected function normalizeProducts(array $products, array $changes): array
     {
-        $products->loadMissing('parent.parent');
-        $products->where('type', ProductType::Configurable->value)->loadMissing('variants:id,parent_id,sku,status');
+        $variants = resolve(ProductVariantStructureResolver::class)->resolve($products);
 
-        $roots = $products->map(fn (Product $product): Product => $this->rootProduct($product))
-            ->where('type', ProductType::Configurable->value);
-
-        $roots->loadMissing('variantStructure.axes.attribute:id,code');
-        $roots->whereNull('variantStructure')->loadMissing('super_attributes');
+        return array_map(fn (Product $product): array => $this->normalizeWebhookData($product, $changes[$product->id])
+            + ($variants[$product->id] ?? [])
+            + ['parent' => null], $products);
     }
 
-    /**
-     * Group axis codes by hierarchy level, preserving configured positions within each level.
-     */
-    private function variantAxes(Product $root): array
-    {
-        if (! $root->variantStructure) {
-            return ['level_1' => $root->super_attributes->pluck('code')->all()];
-        }
-
-        $planner = $this->variantStructurePlanner ??= resolve(VariantStructurePlanner::class);
-        $axes = $planner->axisCodesByLevel($root->variantStructure);
-        ksort($axes, SORT_NATURAL);
-
-        return $axes;
-    }
-
-    /**
-     * Build the payload entry of one product.
-     *
-     * `parent` is the SKU directly above the product, as in the API. A variant also carries
-     * `root_parent`, the configurable at the top of its chain, which differs from `parent` under
-     * a variant group, and `variant_axes`, the attribute codes grouped by level.
-     */
     protected function normalizeWebhookData(Product $product, array $productChanges = []): array
     {
         $sku = $product->sku ?? ($product['sku'] ?? null);
         $type = $product->type ?? ($product['type'] ?? null);
 
-        $normalized = [
+        return [
             'id'      => $product->id,
             'status'  => (bool) ($product->status ?? ($product['status'])),
             'sku'     => $sku,
             'type'    => $type,
-            'parent'  => $product->parent?->sku,
             'changes' => $productChanges,
         ];
-
-        $root = $this->rootProduct($product);
-
-        if ($product->parent) {
-            $normalized['root_parent'] = $root->sku;
-        }
-
-        if ($root->type === ProductType::Configurable->value) {
-            $normalized['variant_axes'] = $this->variantAxes($root);
-        }
-
-        if ($type === ProductType::Configurable->value) {
-            $normalized['variants'] = $product->variants->map(fn ($variant): array => [
-                'sku'    => $variant->sku,
-                'status' => (bool) $variant->status,
-            ])->toArray();
-        }
-
-        return $normalized;
-    }
-
-    /**
-     * The product at the top of the given product's parent chain, or the product itself.
-     */
-    private function rootProduct(Product $product): Product
-    {
-        $depth = 0;
-
-        while ($product->parent_id && $depth++ < 10 && $product->parent) {
-            $product = $product->parent;
-        }
-
-        return $product;
     }
 
     private function normalizeResponseForLog($response): mixed

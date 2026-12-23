@@ -184,7 +184,9 @@ it('includes each imported variant SKU, axis and inherited values in the created
             ->and($added['channel_locale_specific']['default']['en_US']['name'])->toBe('Parent name')
             ->and($entry['parent'])->toBe($this->configurable->sku)
             ->and($entry['root_parent'])->toBe($this->configurable->sku)
-            ->and($entry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]]);
+            ->and($entry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]])
+            ->and($entry['variant_structure']['parent_sku'])->toBe($this->configurable->sku)
+            ->and($entry['variant_structure']['axes']['level_1'][$this->sizeCode])->toBe([$row['values']['common'][$this->sizeCode]]);
     }
 });
 
