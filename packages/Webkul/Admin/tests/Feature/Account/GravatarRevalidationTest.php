@@ -20,7 +20,7 @@ function gravatarCacheEntry(array $overrides = []): array
 }
 
 describe('Gravatar revalidation', function () {
-    it('keeps avatar requests separate from the OAuth token rate limit', function () {
+    it('keeps avatar requests separate from the OAuth token rate limit', function (): void {
         $hash = hash('sha256', 'avatar@example.com');
         $url = route('admin.avatar.public', ['hash' => $hash]);
 
