@@ -1511,3 +1511,19 @@ it('should patch sanitize textarea fields when updating a product', function () 
     $this->assertStringContainsString('<strong>updated description</strong>', $description);
     $this->assertStringContainsString('<img src="https://devdocs.unopim.com/logo.png"', $description);
 });
+
+it('rejects a malformed scoped value at its exact path', function (string $path): void {
+    $values = ['common' => ['sku' => 'invalid-scope']];
+    data_set($values, $path, 'invalid');
+
+    $this->withHeaders($this->headers)->postJson(route('admin.api.products.store'), [
+        'family' => AttributeFamily::firstOrFail()->code,
+        'values' => $values,
+    ])->assertUnprocessable()->assertJsonValidationErrors($path);
+
+    $this->assertDatabaseMissing('products', ['sku' => 'invalid-scope']);
+})->with([
+    'locale_specific', 'locale_specific.en_US',
+    'channel_specific', 'channel_specific.default',
+    'channel_locale_specific', 'channel_locale_specific.default', 'channel_locale_specific.default.en_US',
+]);

@@ -36,6 +36,7 @@ class StoreConfigurableProductRequest extends ApiFormRequest
             'values.common.sku' => ['bail', 'required', new Sku, 'unique:products,sku'],
             'variant_structure' => ['nullable', 'string'],
             'super_attributes'  => [Rule::requiredIf(! $isVariantGroup && ! $hasVariantStructure), 'array'],
+            'variants'          => ['nullable', 'array'],
             'associations'      => ['nullable', 'array'],
         ];
     }

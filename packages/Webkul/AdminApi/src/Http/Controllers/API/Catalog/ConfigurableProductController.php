@@ -17,6 +17,7 @@ use Webkul\AdminApi\Http\Requests\Catalog\UpdateConfigurableProductRequest;
 use Webkul\Core\Rules\Sku;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Repositories\VariantStructureRepository;
 use Webkul\Product\Services\VariantStructurePlanner;
 use Webkul\Product\Type\AbstractType;
@@ -28,9 +29,9 @@ class ConfigurableProductController extends ProductController
      * Resolves the `variant_structure` code on a create request to a structure owned
      * by the resolved family and reconciles it with the optional `super_attributes`
      * list. Returns the validation-failure response when the code is unknown for that
-     * family or the two disagree, and null once `$data` is consistent.
+     * family or the two disagree, and the resolved structure otherwise.
      */
-    protected function applyVariantStructureReference(array &$data, string $structureCode, string $familyCode, int $familyId): ?JsonResponse
+    protected function applyVariantStructureReference(array &$data, string $structureCode, string $familyCode, int $familyId): VariantStructure|JsonResponse
     {
         $structure = app(VariantStructureRepository::class)->findOneWhere([
             'attribute_family_id' => $familyId,
@@ -63,7 +64,7 @@ class ConfigurableProductController extends ProductController
 
         $data['variant_structure_id'] = $structure->id;
 
-        return null;
+        return $structure;
     }
 
     /**
@@ -128,15 +129,16 @@ class ConfigurableProductController extends ProductController
             $family = $this->findFamilyOr404($data['family']);
             $data['type'] = ProductType::Configurable->value;
 
+            $structure = null;
             $structureCode = $data['variant_structure'] ?? null;
 
             unset($data['variant_structure']);
 
             if (filled($structureCode)) {
-                $failure = $this->applyVariantStructureReference($data, $structureCode, $family->code, $family->id);
+                $structure = $this->applyVariantStructureReference($data, $structureCode, $family->code, $family->id);
 
-                if ($failure) {
-                    return $failure;
+                if ($structure instanceof JsonResponse) {
+                    return $structure;
                 }
             }
 
@@ -149,7 +151,9 @@ class ConfigurableProductController extends ProductController
             try {
                 $this->valuesValidator->validate(
                     data: $data[AbstractType::PRODUCT_VALUES_KEY],
-                    attributeFamilyId: $family->id
+                    attributeFamilyId: $family->id,
+                    variantStructure: $structure,
+                    variantAttributes: $this->variantAttributes($data)
                 );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
@@ -210,7 +214,8 @@ class ConfigurableProductController extends ProductController
         try {
             $this->valuesValidator->validate(
                 data: $request->input(AbstractType::PRODUCT_VALUES_KEY, []),
-                attributeFamilyId: $parent->attribute_family_id
+                attributeFamilyId: $parent->attribute_family_id,
+                variantStructure: $parent->variantStructure
             );
         } catch (ValidationException $e) {
             return $this->validateErrorResponse($e->validator->errors()->messages());
@@ -296,7 +301,9 @@ class ConfigurableProductController extends ProductController
                 $this->valuesValidator->validate(
                     data: $data[AbstractType::PRODUCT_VALUES_KEY],
                     productId: $id,
-                    attributeFamilyId: $product->attribute_family_id
+                    attributeFamilyId: $product->attribute_family_id,
+                    variantStructure: app(VariantStructurePlanner::class)->structureFor($product),
+                    variantAttributes: $this->variantAttributes($data)
                 );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
@@ -341,7 +348,8 @@ class ConfigurableProductController extends ProductController
                 $this->valuesValidator->validateOnlyExistingSectionData(
                     data: $data[AbstractType::PRODUCT_VALUES_KEY],
                     productId: $product->id,
-                    attributeFamilyId: $product->attribute_family_id
+                    attributeFamilyId: $product->attribute_family_id,
+                    variantStructure: app(VariantStructurePlanner::class)->structureFor($product)
                 );
             }
 
@@ -413,6 +421,22 @@ class ConfigurableProductController extends ProductController
         } catch (\Exception $e) {
             return $this->storeExceptionLog($e);
         }
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function variantAttributes(array $data): array
+    {
+        $attributes = [];
+
+        foreach ($data['variants'] ?? [] as $index => $variant) {
+            if (is_array($variant['attributes'] ?? null)) {
+                $attributes['variants.'.$index.'.attributes'] = $variant['attributes'];
+            }
+        }
+
+        return $attributes;
     }
 
     /**

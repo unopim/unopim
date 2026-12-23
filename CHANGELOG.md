@@ -56,6 +56,7 @@
 - The password and confirm password fields of the web installer each have a button to show or hide what was typed.
 
 ## Bug fixes
+- Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.

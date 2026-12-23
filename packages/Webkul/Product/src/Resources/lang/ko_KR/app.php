@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => '속성 ":attribute"은(는) 유형이 지원되지 않으므로 템플릿에서 사용할 수 없습니다.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => '":attribute" 속성은 ":family" 제품군에 속하지 않습니다.',
+        'parent-family-mismatch'  => '하위 제품은 상위 제품과 동일한 제품군에 속해야 합니다.',
+    ],
 ];

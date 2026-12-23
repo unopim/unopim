@@ -12,6 +12,7 @@ use Webkul\AdminApi\Http\Requests\Catalog\StoreSimpleProductRequest;
 use Webkul\AdminApi\Http\Requests\Catalog\UpdateSimpleProductRequest;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Services\VariantStructurePlanner;
 use Webkul\Product\Type\AbstractType;
 
 class SimpleProductController extends ProductController
@@ -88,6 +89,14 @@ class SimpleProductController extends ProductController
 
         try {
             $family = $this->findFamilyOr404($data['family']);
+            $parent = empty($data['parent']) ? null : $this->findParentProductOr404($data['parent']);
+
+            if ($parent && $parent->attribute_family_id !== $family->id) {
+                return $this->validateErrorResponse([
+                    'family' => [trans('product::app.validation.parent-family-mismatch')],
+                ]);
+            }
+
             $data['attribute_family_id'] = $family->id;
             unset($data['family']);
 
@@ -97,7 +106,9 @@ class SimpleProductController extends ProductController
             try {
                 $this->valuesValidator->validate(
                     data: $data[AbstractType::PRODUCT_VALUES_KEY],
-                    attributeFamilyId: $family->id
+                    attributeFamilyId: $family->id,
+                    variantStructure: $parent ? app(VariantStructurePlanner::class)->structureFor($parent) : null,
+                    variantAttributes: $parent ? ['variant.attributes' => $data['variant']['attributes'] ?? []] : []
                 );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
@@ -105,7 +116,7 @@ class SimpleProductController extends ProductController
 
             $this->validateRichAssociationsBeforeCreate($data);
 
-            $this->persistProductAsOneUnit(fn (): Product => $this->persistNewSimpleProduct($data));
+            $this->persistProductAsOneUnit(fn (): Product => $this->persistNewSimpleProduct($data, $parent));
 
             return $this->successResponse(
                 trans('admin::app.catalog.products.create-success'),
@@ -121,17 +132,17 @@ class SimpleProductController extends ProductController
      *
      * @param  array<string, mixed>  $data
      */
-    protected function persistNewSimpleProduct(array $data): Product
+    protected function persistNewSimpleProduct(array $data, ?Product $parent): Product
     {
         $product = null;
 
-        if (! empty($data['parent'])) {
+        if ($parent) {
             $data[AbstractType::PRODUCT_VALUES_KEY][AbstractType::COMMON_VALUES_KEY] = array_merge(
                 $data[AbstractType::PRODUCT_VALUES_KEY][AbstractType::COMMON_VALUES_KEY],
                 ($data['variant']['attributes'] ?? [])
             );
 
-            $product = $this->createOrUpdateVariant($data);
+            $product = $this->createOrUpdateVariant($data, $parent);
             unset($data['variant']);
         }
 
@@ -168,7 +179,8 @@ class SimpleProductController extends ProductController
                 $this->valuesValidator->validate(
                     data: $data[AbstractType::PRODUCT_VALUES_KEY],
                     productId: $id,
-                    attributeFamilyId: $product->parent?->attribute_family_id ?? $product->attribute_family_id
+                    attributeFamilyId: $product->parent?->attribute_family_id ?? $product->attribute_family_id,
+                    variantStructure: app(VariantStructurePlanner::class)->structureFor($product)
                 );
             } catch (ValidationException $e) {
                 return $this->validateErrorResponse($e->validator->errors()->messages());
@@ -208,7 +220,8 @@ class SimpleProductController extends ProductController
                 $this->valuesValidator->validateOnlyExistingSectionData(
                     data: $data[AbstractType::PRODUCT_VALUES_KEY],
                     productId: $product->id,
-                    attributeFamilyId: $product->parent?->attribute_family_id ?? $product->attribute_family_id
+                    attributeFamilyId: $product->parent?->attribute_family_id ?? $product->attribute_family_id,
+                    variantStructure: app(VariantStructurePlanner::class)->structureFor($product)
                 );
             }
 

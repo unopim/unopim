@@ -23,7 +23,15 @@ class SectionsValidator extends ValuesValidator
     protected function generateRules(mixed $data, ?string $productId, array $options): array
     {
         return [
-            '*' => new KeyExistsRule(self::ALLOWED_SECTIONS),
+            '*'                                            => new KeyExistsRule(self::ALLOWED_SECTIONS),
+            AbstractType::COMMON_VALUES_KEY                => ['sometimes', 'array'],
+            AbstractType::LOCALE_VALUES_KEY                => ['sometimes', 'array'],
+            AbstractType::LOCALE_VALUES_KEY.'.*'           => ['array'],
+            AbstractType::CHANNEL_VALUES_KEY               => ['sometimes', 'array'],
+            AbstractType::CHANNEL_VALUES_KEY.'.*'          => ['array'],
+            AbstractType::CHANNEL_LOCALE_VALUES_KEY        => ['sometimes', 'array'],
+            AbstractType::CHANNEL_LOCALE_VALUES_KEY.'.*'   => ['array'],
+            AbstractType::CHANNEL_LOCALE_VALUES_KEY.'.*.*' => ['array'],
         ];
     }
 }

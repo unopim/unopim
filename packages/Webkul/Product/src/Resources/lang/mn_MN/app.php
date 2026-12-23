@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => '":attribute" шинж чанарын төрлийг дэмждэггүй тул загварт ашиглах боломжгүй.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => '“:attribute” шинж чанар нь “:family” бүтээгдэхүүний бүлэгт хамаарахгүй.',
+        'parent-family-mismatch'  => 'Дэд бүтээгдэхүүн нь эх бүтээгдэхүүнтэйгээ ижил бүлэгт хамаарах ёстой.',
+    ],
 ];
