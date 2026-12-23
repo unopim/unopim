@@ -455,11 +455,10 @@ class WebhookService
     }
 
     /**
-     * The diff a product.created webhook should report for a product.
+     * Build the product.created webhook diff with rendered variant values.
      *
-     * A variant stores only the values it owns (axis options, sku) and inherits the rest
-     * from its ancestors at read time, so its added values are its resolved values: the
-     * parent's common attributes reach consumers along with the variant's own.
+     * The variant's resolved values already include inherited attributes.
+     * Pass a null parent ID so the renderer skips a second ancestor lookup.
      */
     public function getCreatedProductChangesForWebhook(Product $product): array
     {
@@ -469,7 +468,6 @@ class WebhookService
             return $changes;
         }
 
-        // Inheritance is already resolved. Render the full row once within the renderer's byte budget.
         $renderedValues = $this->productValuesRenderer()->renderRows([[
             'id'        => $product->id,
             'parent_id' => null,
