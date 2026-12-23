@@ -11,7 +11,7 @@ use Webkul\Webhook\Models\Webhook;
 use Webkul\Webhook\Services\ProductVariantStructureResolver;
 use Webkul\Webhook\Services\WebhookService;
 
-beforeEach(function () {
+beforeEach(function (): void {
     Webhook::query()->update(['is_active' => false]);
     Webhook::create([
         'name'      => 'Variant structure',
@@ -53,7 +53,7 @@ function webhookVariant(Product $parent, array $values, ProductType $type = Prod
     ]);
 }
 
-it('reports the configured axes before variants exist and only assigned options after an update', function () {
+it('reports the configured axes before variants exist and only assigned options after an update', function (): void {
     Http::fake();
     [$root, $structure, $color] = webhookConfigurable(1);
     $service = app(WebhookService::class);
@@ -75,7 +75,7 @@ it('reports the configured axes before variants exist and only assigned options 
         ->and($requests[2]['variant_structure'])->toEqual($expected + ['parent_sku' => $root->sku]);
 });
 
-it('keeps inherited axes and sibling assignments separate in bulk payloads', function () {
+it('keeps inherited axes and sibling assignments separate in bulk payloads', function (): void {
     Http::fake();
     [$root, $structure, $color, $size] = webhookConfigurable(2);
     $group = webhookVariant($root, [$color => 'red'], ProductType::VariantGroup);
@@ -106,7 +106,7 @@ it('keeps inherited axes and sibling assignments separate in bulk payloads', fun
     expect($rows[$leaf->id]['variant_structure'])->toEqual($expected);
 });
 
-it('falls back to super attributes for legacy configurable products', function () {
+it('falls back to super attributes for legacy configurable products', function (): void {
     Http::fake();
     [$root, $structure, $color] = webhookConfigurable(1);
     $structure->delete();
@@ -120,7 +120,7 @@ it('falls back to super attributes for legacy configurable products', function (
     ]);
 });
 
-it('omits the structure for an invalid hierarchy without losing the webhook', function () {
+it('omits the structure for an invalid hierarchy without losing the webhook', function (): void {
     Http::fake();
     [$root, , $color] = webhookConfigurable(2);
     $child = webhookVariant($root, [$color => 'red']);
@@ -132,7 +132,7 @@ it('omits the structure for an invalid hierarchy without losing the webhook', fu
         ->not->toHaveKey('variant_structure');
 });
 
-it('loads multiple axes and configurable trees without per-product queries', function () {
+it('loads multiple axes and configurable trees without per-product queries', function (): void {
     [$root, $structure, $color] = webhookConfigurable(1);
     $size = Attribute::factory()->create(['code' => 'size_'.Str::random(8), 'type' => 'select']);
     $structure->axes()->create(['attribute_id' => $size->id, 'level' => 'level_1', 'position' => 1]);
