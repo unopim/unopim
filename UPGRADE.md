@@ -348,6 +348,8 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
   category field option `create`/`delete` scopes also require the parent `edit`
   permission.
 
+If you are upgrading from an earlier 3.1.x release, follow the [3.1.4 patch upgrade instructions](https://github.com/unopim/unopim/blob/1bcbf14c9/UPGRADE.md#upgrading-to-314), including the cleanup of old AI exports.
+
 ### Admin sign-in, sessions and import profiles
 
 - Admin logout now invalidates the session and rotates the CSRF token. Scripts or
@@ -358,8 +360,9 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
 - Post-login, forgot-password and password-reset redirects accept a remembered URL
   only when it is a GET route behind the `admin` middleware on the same scheme, host
   and port as `APP_URL` (including its base path). Other `url.intended` values are
-  dropped and the admin lands on their first allowed menu page. A signed-out visitor
-  completing a password reset is sent to the sign-in page.
+  dropped and the admin lands on their first allowed menu page. A successful password
+  reset signs an active admin in and redirects them to a permitted admin page; if the
+  account remains signed out, the browser returns to the sign-in page.
 - Forgot-password sends the reset mail after the response and gives the same generic
   answer for every email. A transport failure is logged instead of showing a warning
   flash; tests or custom code expecting the old warning must check the log instead.
