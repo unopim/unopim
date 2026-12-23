@@ -98,9 +98,11 @@ import Axios from "./plugins/axios";
  * Global components registration;
  */
 import { Field, Form, ErrorMessage } from "vee-validate";
+import Multiselect from "vue-multiselect";
 
 app.component("VForm", Form);
 app.component("VField", Field);
+app.component("VMultiselect", Multiselect);
 app.component("VErrorMessage", ErrorMessage);
 
 

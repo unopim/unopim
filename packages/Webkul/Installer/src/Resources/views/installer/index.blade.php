@@ -94,6 +94,9 @@
             'USD' => 'usd',
         ];
 
+        $localeLabels = array_combine($locales, array_map(fn (string $code): string => Locale::getDisplayName($code, app()->getLocale()), $locales));
+        $currencyLabels = array_map(fn (string $label): string => trans("installer::app.installer.index.environment-configuration.$label"), $currencies);
+
         $addOnIcons = [
             'dam' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
         ];
@@ -140,17 +143,16 @@
                                 </span>
                             </div>
 
-                            <select
-                                class="min-w-0 max-w-[38%] sm:max-w-none sm:shrink-0 h-[30px] rounded-lg border-0 bg-white/[0.18] text-white text-[12.5px] font-semibold px-2 cursor-pointer focus:outline-none [&>option]:text-gray-800"
-                                onchange="window.location.href = window.location.pathname + '?locale=' + this.value"
-                                aria-label="@lang('installer::app.installer.index.wizard-language')"
-                            >
-                                @foreach ($locales as $value)
-                                    <option value="{{ $value }}" @selected(app()->getLocale() === $value)>
-                                        {{ Locale::getDisplayName($value, app()->getLocale()) }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <x-installer::form.control-group.control
+                                type="select"
+                                name="wizard_language"
+                                class="wizard-language"
+                                :value="app()->getLocale()"
+                                :label="trans('installer::app.installer.index.wizard-language')"
+                                ::options="Object.keys(localeLabels)"
+                                ::custom-label="code => localeLabels[code]"
+                                @select="setLocale"
+                            />
 
                             <a
                                 href="{{ $cloudHostingUrl }}"
@@ -241,9 +243,8 @@
                                         ref="start"
                                     >
                                         <form class="flex min-h-0 flex-col"
-                                            @submit.prevent="handleSubmit($event, setLocale)"
+                                            @submit.prevent
                                             enctype="multipart/form-data"
-                                            ref="multiLocaleForm"
                                         >
                                             <div class="flex shrink-0 justify-between items-center gap-2.5 px-6 py-4 border-b border-gray-200">
                                                 <p class="text-[18px] text-gray-800 font-bold">
@@ -264,24 +265,14 @@
                                                     <x-installer::form.control-group.control
                                                         type="select"
                                                         name="locale"
-                                                        rules="required"
                                                         :value="app()->getLocale()"
-                                                        :label="trans('installer::app.installer.index.start.locale')"
-                                                        @change="$refs.multiLocaleForm.submit();"
-                                                    >
-                                                        <option
-                                                            value=""
-                                                            disabled
-                                                        >
-                                                            @lang('installer::app.installer.index.start.select-locale')
-                                                        </option>
-
-                                                        @foreach ($locales as $value)
-                                                            <option value="{{ $value }}">
-                                                                {{ Locale::getDisplayName($value, app()->getLocale()) }}
-                                                            </option>
-                                                        @endforeach
-                                                    </x-installer::form.control-group.control>
+                                                        rules="required"
+                                                        :label="trans('installer::app.installer.index.wizard-language')"
+                                                        ::options="Object.keys(localeLabels)"
+                                                        ::custom-label="code => localeLabels[code]"
+                                                        ::use-teleport="true"
+                                                        @select="setLocale"
+                                                    />
 
                                                     <x-installer::form.control-group.error control-name="locale" />
                                                 </x-installer::form.control-group>
@@ -563,17 +554,12 @@
                                                         <x-installer::form.control-group.control
                                                             type="select"
                                                             name="app_locale"
-                                                            value="{{ app()->getLocale() }}"
+                                                            ::value="envConfigData.app_locale ?? currentLocale"
                                                             rules="required"
-                                                            :aria-label="trans('installer::app.installer.index.environment-configuration.default-locale')"
                                                             :label="trans('installer::app.installer.index.environment-configuration.default-locale')"
-                                                        >
-                                                            @foreach ($locales as $value)
-                                                                <option value="{{ $value }}">
-                                                                {{ Locale::getDisplayName($value, app()->getLocale()) }}
-                                                                </option>
-                                                            @endforeach
-                                                        </x-installer::form.control-group.control>
+                                                            ::options="Object.keys(localeLabels)"
+                                                            ::custom-label="code => localeLabels[code]"
+                                                        />
 
                                                         <x-installer::form.control-group.error control-name="app_locale" />
                                                     </x-installer::form.control-group>
@@ -588,18 +574,11 @@
                                                             type="select"
                                                             name="app_currency"
                                                             ::value="envConfigData.app_currency ?? 'USD'"
-                                                            :aria-label="trans('installer::app.installer.index.environment-configuration.default-currency')"
                                                             rules="required"
                                                             :label="trans('installer::app.installer.index.environment-configuration.default-currency')"
-                                                        >
-                                                            <option value="" disabled>@lang('installer::app.installer.index.environment-configuration.default-currency')</option>
-
-                                                            @foreach ($currencies as $value => $label)
-                                                                <option value="{{ $value }}" @if($value == 'USD') selected @endif>
-                                                                    @lang("installer::app.installer.index.environment-configuration.$label")
-                                                                </option>
-                                                            @endforeach
-                                                        </x-installer::form.control-group.control>
+                                                            ::options="Object.keys(currencyLabels)"
+                                                            ::custom-label="code => currencyLabels[code]"
+                                                        />
 
                                                         <x-installer::form.control-group.error control-name="app_currency" />
                                                     </x-installer::form.control-group>
@@ -814,38 +793,14 @@
                                                         @lang('installer::app.installer.index.environment-configuration.default-timezone')
                                                     </x-installer::form.control-group.label>
 
-                                                    @php
-                                                        date_default_timezone_set('UTC');
-
-                                                        $tzlist = DateTimeZone::listIdentifiers(DateTimeZone::ALL);
-
-                                                        $current = date_default_timezone_get();
-                                                    @endphp
-
                                                     <x-installer::form.control-group.control
                                                         type="select"
                                                         name="timezone"
-                                                        ::value="'{{ $current }}'"
+                                                        ::value="adminParams.timezone ?? 'UTC'"
                                                         rules="required"
-                                                        :aria-label="trans('installer::app.installer.index.environment-configuration.default-timezone')"
                                                         :label="trans('installer::app.installer.index.environment-configuration.default-timezone')"
-                                                    >
-                                                        <option
-                                                            value=""
-                                                            disabled
-                                                        >
-                                                            @lang('installer::app.installer.index.environment-configuration.select-timezone')
-                                                        </option>
-
-                                                        @foreach($tzlist as $key => $value)
-                                                            <option
-                                                                value="{{ $value }}"
-                                                                {{ $value === $current ? 'selected' : '' }}
-                                                            >
-                                                                {{ $value }}
-                                                            </option>
-                                                        @endforeach
-                                                    </x-installer::form.control-group.control>
+                                                        ::options="timezones"
+                                                    />
 
                                                     <x-installer::form.control-group.error control-name="timezone" />
                                                 </x-installer::form.control-group>
@@ -859,17 +814,12 @@
                                                     <x-installer::form.control-group.control
                                                         type="select"
                                                         name="locale"
-                                                        value="{{ app()->getLocale() }}"
+                                                        ::value="adminParams.locale ?? currentLocale"
                                                         rules="required"
-                                                        :aria-label="trans('installer::app.installer.index.environment-configuration.default-locale')"
                                                         :label="trans('installer::app.installer.index.environment-configuration.default-locale')"
-                                                    >
-                                                        @foreach ($locales as $value)
-                                                            <option value="{{ $value }}">
-                                                                {{ Locale::getDisplayName($value, app()->getLocale()) }}
-                                                            </option>
-                                                        @endforeach
-                                                    </x-installer::form.control-group.control>
+                                                        ::options="Object.keys(localeLabels)"
+                                                        ::custom-label="code => localeLabels[code]"
+                                                    />
 
                                                     <x-installer::form.control-group.error control-name="locale" />
                                                 </x-installer::form.control-group>
@@ -1180,6 +1130,10 @@
                             currentStep: 'start',
 
                             envConfigData: {},
+                            currentLocale: @js(app()->getLocale()),
+                            localeLabels: @js($localeLabels),
+                            currencyLabels: @js($currencyLabels),
+                            timezones: @js(DateTimeZone::listIdentifiers()),
                             databaseCredentialsComplete: @js($environmentSummary['credentials_complete']),
                             databaseError: @js($environmentSummary['credentials_complete'] ? '' : trans('installer::app.installer.index.environment-configuration.database-required')),
                             checkingDatabase: false,
@@ -1553,14 +1507,8 @@
                             };
                         },
 
-                        setLocale(params) {
-                            const newLocale = params.locale;
-                            const url = new URL(window.location.href);
-
-                            if (! url.searchParams.has('locale')) {
-                                url.searchParams.set('locale', newLocale);
-                                window.location.href = url.toString();
-                            }
+                        setLocale(locale) {
+                            window.location.href = window.location.pathname + '?locale=' + encodeURIComponent(locale);
                         },
 
                         back() {
