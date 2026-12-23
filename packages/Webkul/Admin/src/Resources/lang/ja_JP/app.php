@@ -1129,8 +1129,10 @@ return [
                     'update-status'       => '更新ステータス',
                     'delete-failed'       => 'この関連タイプは削除できません。',
                     'mass-delete-success' => '選択された関連タイプが正常に削除されました',
+                    'mass-delete-partial' => '削除可能な関連タイプを削除しました。保護されているか削除済みのため、:count 件をスキップしました。',
                     'mass-delete-failed'  => '選択された関連タイプは削除できません。',
                     'mass-update-success' => '正常に更新されました',
+                    'mass-update-partial' => '残りの関連タイプを更新しました。削除済みの :count 件はスキップしました。',
                 ],
             ],
 
@@ -1141,6 +1143,7 @@ return [
             'user-define-error' => 'システム関連タイプを削除できません',
             'unknown-fields'    => 'コード ":fields" の関連タイプフィールドが見つかりませんでした',
             'not-found'         => 'コード ":code" の関連タイプが見つかりませんでした',
+            'record-not-found'  => '関連タイプが見つかりません。',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
 
             'create' => [

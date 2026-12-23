@@ -1129,8 +1129,10 @@ return [
                     'update-status'       => 'Cập Nhật Trạng Thái',
                     'delete-failed'       => 'Không thể xóa loại liên kết này.',
                     'mass-delete-success' => 'Đã Xóa Loại Liên Kết Chọn',
+                    'mass-delete-partial' => 'Đã xóa các loại liên kết còn lại. Đã bỏ qua :count loại vì được bảo vệ hoặc đã bị xóa trước đó.',
                     'mass-delete-failed'  => 'Không thể xóa các loại liên kết đã chọn.',
                     'mass-update-success' => 'Cập Nhật Thành Công',
+                    'mass-update-partial' => 'Đã cập nhật các loại liên kết còn lại và bỏ qua :count loại đã bị xóa.',
                 ],
             ],
 
@@ -1141,6 +1143,7 @@ return [
             'user-define-error' => 'Không thể xóa Loại Liên Kết hệ thống',
             'unknown-fields'    => 'Không tìm thấy trường Loại Liên Kết với mã ":fields"',
             'not-found'         => 'Không tìm thấy Loại Liên Kết với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy loại liên kết.',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
 
             'create' => [

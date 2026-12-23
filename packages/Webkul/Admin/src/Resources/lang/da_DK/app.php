@@ -1129,8 +1129,10 @@ return [
                     'update-status'       => 'Opdater Status',
                     'delete-failed'       => 'Denne associationstype kan ikke slettes.',
                     'mass-delete-success' => 'Valgte Associationstyper Slettet Med Succes',
+                    'mass-delete-partial' => 'De tilgængelige associationstyper er slettet. :count blev sprunget over, fordi de var beskyttet eller allerede slettet.',
                     'mass-delete-failed'  => 'Valgte associationstyper kan ikke slettes.',
                     'mass-update-success' => 'Opdateret Med Succes',
+                    'mass-update-partial' => 'De resterende associationstyper blev opdateret. Antal allerede slettede, der blev sprunget over: :count.',
                 ],
             ],
 
@@ -1141,6 +1143,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Associationstype',
             'unknown-fields'    => 'Associationstype-felt med kode ":fields" kunne ikke findes',
             'not-found'         => 'Associationstype med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Associationstypen blev ikke fundet.',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
 
             'create' => [

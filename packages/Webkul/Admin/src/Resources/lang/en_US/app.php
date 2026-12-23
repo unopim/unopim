@@ -1197,8 +1197,10 @@ return [
                     'update-status'       => 'Update Status',
                     'delete-failed'       => 'This association type can not be deleted.',
                     'mass-delete-success' => 'Selected Association Types Deleted Successfully',
+                    'mass-delete-partial' => 'Deleted the available association types. Skipped :count because they were protected or already deleted.',
                     'mass-delete-failed'  => 'Selected association types can not be deleted.',
                     'mass-update-success' => 'Updated Successfully',
+                    'mass-update-partial' => 'Updated the remaining association types. Skipped :count because they were already deleted.',
                 ],
             ],
 
@@ -1209,6 +1211,7 @@ return [
             'user-define-error' => 'Can not delete system Association Type',
             'unknown-fields'    => 'Association Type Field with code ":fields" could not be found',
             'not-found'         => 'Association type with code ":code" could not be found',
+            'record-not-found'  => 'Association type not found.',
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
 
             'create' => [
