@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count개의 레코드에 첫 번째 기록 버전이 생성되었습니다.',
+        'demo-data' => '데모 데이터의 첫 번째 기록 버전을 저장하는 중...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim 업그레이드',
         'complete'              => '업그레이드가 완료되었습니다. 애플리케이션이 다시 온라인 상태입니다.',
@@ -211,14 +216,30 @@ return [
             'body'    => '되돌리는 방법: 데이터베이스 백업을 복원하고, 웹 서버를 이전 릴리스 디렉터리로 되돌린 뒤 그곳에서 「php artisan up」을 실행하세요.',
         ],
 
+        'history-baseline' => [
+            'failed' => '기존 레코드의 첫 번째 기록 버전이 저장되지 않았습니다(:error). 사이트가 다시 온라인 상태가 된 후 다음 명령을 실행할 때까지 기록 탭은 비어 있습니다:',
+        ],
+
         'reindex'               => [
 
-            'too-large' => '--with-reindex 를 무시합니다: 상품 :count개는 즉시 재구성 한도인 :limit개를 초과합니다.',
-            'deferred'  => 'Elasticsearch 색인을 다시 만들지 않았습니다. 상품 :count개 규모에서는 업그레이드 자체보다 오래 걸리며, 완료될 때까지 검색은 데이터베이스로 대체됩니다. 사이트가 복구되면 다음을 실행하세요:',
+            'too-large'       => '--with-reindex 를 무시합니다: 상품 :count개는 즉시 재구성 한도인 :limit개를 초과합니다.',
+            'deferred'        => 'Elasticsearch 색인을 다시 만들지 않았습니다. 상품 :count개 규모에서는 업그레이드 자체보다 오래 걸리며, 완료될 때까지 검색은 데이터베이스로 대체됩니다. 사이트가 복구되면 다음을 실행하세요:',
+            'render-deferred' => '데이터베이스 검색용 템플릿 값을 생성하지 않았습니다. 템플릿이 있는 상품 :count개에서는 업그레이드 자체보다 오래 걸리며, 완료될 때까지 검색은 템플릿 텍스트와 일치합니다. 사이트가 다시 온라인 상태가 되면 다음을 실행하세요:',
+            'render-failed'   => '데이터베이스 검색용 템플릿 값 생성에 실패했습니다: :error. 다음을 실행할 때까지 검색은 템플릿 텍스트와 일치합니다:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => '이 테이블을 삭제하고 다시 설치하시겠습니까?',
+            'drop-aborted'        => '설치가 중단되었습니다. 삭제된 테이블이 없습니다.',
+            'invalid-modules'     => '잘못된 플랫폼 모듈 ":modules"입니다. 허용되는 값: :allowed.',
+            'select-modules'      => '어떤 플랫폼 모듈을 활성화하시겠습니까?',
+            'force-required'      => '테이블 접두사가 설정되지 않아 다른 설치에서 사용하지 않는 모든 테이블이 삭제됩니다. 삭제하려면 --force 옵션으로 다시 실행하거나 DB_PREFIX를 설정하세요.',
+            'outside-references'  => '테이블 접두사 외부의 테이블이 삭제할 테이블을 참조하고 있습니다: :references. 먼저 이 외래 키를 제거하세요.',
+            'tables-to-drop'      => '다음 :count개 테이블이 삭제됩니다: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => '관리자',
@@ -227,6 +248,9 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => '이메일',
                 'password'                => '비밀번호',
+                'password-max-bytes'      => ':attribute은(는) :max바이트를 초과할 수 없습니다(일부 문자는 둘 이상의 바이트를 사용합니다).',
+                'show-password'           => '비밀번호 표시',
+                'hide-password'           => '비밀번호 숨기기',
                 'title'                   => '관리자 생성',
                 'seed-sample-data'        => '샘플 제품 및 데모 데이터 설치',
                 'seeding-sample-data'     => '샘플 제품 및 데모 데이터를 생성 중입니다. 몇 분 정도 걸릴 수 있습니다...',
@@ -248,14 +272,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => '제품 이미지와 미디어 자산을 중앙에서 관리하고 정리하며 재사용하세요.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'UnoPim과 Shopify 간에 제품, 카테고리, 재고를 동기화합니다.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => '강화된 카탈로그를 UnoPim에서 Bagisto 스토어프론트로 전송합니다.',
                     ],
                 ],
                 'title-step' => '추가 기능',
@@ -326,24 +342,25 @@ return [
                 'title'       => '설치 중',
             ],
             'terminal' => [
-                'title'              => 'UnoPim 설치 중...',
-                'preparing-database' => '→ 데이터베이스 준비 중...',
-                'database-ready'     => '✓ 데이터베이스 준비 완료',
-                'migrating'          => '→ 테이블 마이그레이션 중...',
-                'migrated'           => '✓ 마이그레이션 완료',
-                'seeding'            => '→ 기본 데이터 시딩 중...',
-                'seeded'             => '✓ 시딩 완료',
-                'creating-admin'     => '→ 관리자 생성 중...',
-                'admin-created'      => '✓ 관리자 생성됨',
-                'installing-sample'  => '→ 샘플 데이터 설치 중...',
-                'sample-done'        => '✓ 샘플 데이터',
-                'sample-failed'      => '✗ 샘플 데이터 실패: :message',
-                'installing-package' => '→ :label 설치 중 (composer require :composer)...',
-                'package-installed'  => '✓ :label 설치됨',
-                'package-failed'     => '✗ :label 실패: :message',
-                'package-manual'     => '! 이 서버에서는 :label을(를) 자동으로 설치할 수 없습니다 (셸 접근 불가). 셸 접근이 가능한 머신에서 다음을 실행하세요:',
-                'install-failed'     => '✗ 설치에 실패했습니다. 자세한 내용은 storage/logs/laravel.log를 확인하세요.',
-                'stream-interrupted' => '! 설치 프로그램과의 연결이 끊어졌습니다. 설치가 아직 완료 중일 수 있습니다 — 잠시 기다린 후 이 페이지를 새로고침하세요.',
+                'title'                  => 'UnoPim 설치 중...',
+                'preparing-database'     => '→ 데이터베이스 준비 중...',
+                'database-ready'         => '✓ 데이터베이스 준비 완료',
+                'migrating'              => '→ 테이블 마이그레이션 중...',
+                'migrated'               => '✓ 마이그레이션 완료',
+                'seeding'                => '→ 기본 데이터 시딩 중...',
+                'seeded'                 => '✓ 시딩 완료',
+                'creating-admin'         => '→ 관리자 생성 중...',
+                'admin-created'          => '✓ 관리자 생성됨',
+                'state-file-not-deleted' => '⚠ 관리자 비밀번호가 포함된 :path 을(를) 삭제하지 못했습니다. 수동으로 삭제해 주세요.',
+                'installing-sample'      => '→ 샘플 데이터 설치 중...',
+                'sample-done'            => '✓ 샘플 데이터',
+                'sample-failed'          => '✗ 샘플 데이터 실패: :message',
+                'installing-package'     => '→ :label 설치 중 (composer require :composer)...',
+                'package-installed'      => '✓ :label 설치됨',
+                'package-failed'         => '✗ :label 실패: :message',
+                'package-manual'         => '! 이 서버에서는 :label을(를) 자동으로 설치할 수 없습니다 (셸 접근 불가). 셸 접근이 가능한 머신에서 다음을 실행하세요:',
+                'install-failed'         => '✗ 설치에 실패했습니다. 자세한 내용은 storage/logs/laravel.log를 확인하세요.',
+                'stream-interrupted'     => '! 설치 프로그램과의 연결이 끊어졌습니다. 설치가 아직 완료 중일 수 있습니다 — 잠시 기다린 후 이 페이지를 새로고침하세요.',
             ],
             'installation-completed' => [
                 'admin-panel'               => '관리자 패널',

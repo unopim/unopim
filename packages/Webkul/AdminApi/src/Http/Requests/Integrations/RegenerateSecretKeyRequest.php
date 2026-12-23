@@ -4,7 +4,6 @@ namespace Webkul\AdminApi\Http\Requests\Integrations;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Webkul\AdminApi\Http\Requests\Integrations\Concerns\RefusesUnheldAccess;
-use Webkul\AdminApi\Models\Apikey;
 use Webkul\AdminApi\Repositories\ApiKeyRepository;
 
 class RegenerateSecretKeyRequest extends FormRequest
@@ -20,17 +19,11 @@ class RegenerateSecretKeyRequest extends FormRequest
     }
 
     /**
-     * Issuing credentials hands out the key's access, so the client must belong to an API key the admin can grant.
+     * Issuing credentials hands out the key's access, so the admin must be able to grant it.
      */
     protected function passedValidation(): void
     {
-        $apiKey = app(ApiKeyRepository::class)->findOneByField('oauth_client_id', $this->validated('oauth_client_id'));
-
-        if (! $apiKey instanceof Apikey) {
-            $this->failedAuthorization();
-        }
-
-        $this->refuseUnheldAccess($apiKey);
+        $this->refuseUnheldAccess(app(ApiKeyRepository::class)->findOneByField('oauth_client_id', $this->validated('oauth_client_id')));
     }
 
     /**

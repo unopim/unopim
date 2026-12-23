@@ -22,8 +22,8 @@ function makeTwoLevelConfigurable(): array
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'blue'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s', 'm'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 
@@ -198,8 +198,8 @@ it('leaves the legacy flat variants update path untouched for a 1-level/legacy c
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['red', 'blue'])->create(['code' => $colorCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['s', 'm'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 
@@ -283,8 +283,8 @@ it('fails loudly when a legacy 1-level updateVariant call omits a required axis'
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['red', 'blue'])->create(['code' => $colorCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['s', 'm'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 

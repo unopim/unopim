@@ -12,8 +12,14 @@ use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Models\Locale;
+use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Models\VariantStructure;
+use Webkul\Product\Models\VariantStructureAttribute;
+use Webkul\Product\Models\VariantStructureAxis;
+use Webkul\Product\Repositories\ProductRepository;
 use Webkul\ProductPassport\Models\PassportTemplate;
 use Webkul\Publication\DataTransferObjects\PublicationContext;
 use Webkul\Publication\Models\PublicationVersion;
@@ -105,6 +111,25 @@ class ProductPassportTestCase extends TestCase
     }
 
     /**
+     * The publication context a payload builder receives for $product. Without an
+     * explicit channel/locale it creates a channel and uses (or attaches) a locale.
+     */
+    protected function publicationContextFor(Product $product, ?Channel $channel = null, ?Locale $locale = null): PublicationContext
+    {
+        $channel ??= ChannelProxy::factory()->create();
+        $locale ??= $channel->locales()->first() ?: tap(Locale::factory()->create(), function (Locale $created) use ($channel): void {
+            $channel->locales()->attach($created);
+        });
+
+        return new PublicationContext(
+            uuid: (string) Str::uuid(),
+            channel: $channel,
+            locale: $locale,
+            url: 'https://example.test/p/'.$product->id.'/'.$locale->code,
+        );
+    }
+
+    /**
      * A product carrying a passport value plus an unrelated "secret" attribute the
      * template never lists, proving only template fields reach a payload. The demo
      * document is a consumer-tier repair guide, not compliance evidence, so generic
@@ -149,12 +174,7 @@ class ProductPassportTestCase extends TestCase
             'values'              => $values,
         ]);
 
-        $context = new PublicationContext(
-            uuid: (string) Str::uuid(),
-            channel: $channel,
-            locale: $locale,
-            url: 'https://example.test/p/'.$product->id.'/'.$locale->code,
-        );
+        $context = $this->publicationContextFor($product, $channel, $locale);
 
         return $withDocument ? [$product, $context, $sourcePath] : [$product, $context];
     }
@@ -177,9 +197,6 @@ class ProductPassportTestCase extends TestCase
             'dpp_country_of_origin' => ['attribute' => $country, 'label' => 'Country of Origin'],
         ]);
 
-        $channel = ChannelProxy::factory()->create();
-        $locale = $channel->locales()->first() ?: tap(Locale::factory()->create(), fn ($l) => $channel->locales()->attach($l));
-
         $mapped = [];
 
         foreach (array_filter($values, fn ($value): bool => $value !== null) as $code => $value) {
@@ -191,12 +208,7 @@ class ProductPassportTestCase extends TestCase
             'values'              => ['common' => $mapped],
         ]);
 
-        $context = new PublicationContext(
-            uuid: (string) Str::uuid(),
-            channel: $channel,
-            locale: $locale,
-            url: 'https://example.test/p/'.$product->id.'/'.$locale->code,
-        );
+        $context = $this->publicationContextFor($product);
 
         return [$product, $context];
     }
@@ -218,9 +230,6 @@ class ProductPassportTestCase extends TestCase
             'dpp_manufacturer_name' => ['attribute' => $manufacturer, 'label' => 'Manufacturer Name'],
         ]);
 
-        $channel = ChannelProxy::factory()->create();
-        $locale = $channel->locales()->first() ?: tap(Locale::factory()->create(), fn ($l) => $channel->locales()->attach($l));
-
         $parent = ProductProxy::factory()->configurable()->create([
             'attribute_family_id' => $family->id,
             'values'              => ['common' => [$manufacturer->code => 'Acme Corp']],
@@ -232,14 +241,50 @@ class ProductPassportTestCase extends TestCase
             'values'              => ['common' => []],
         ]);
 
-        $context = new PublicationContext(
-            uuid: (string) Str::uuid(),
-            channel: $channel,
-            locale: $locale,
-            url: 'https://example.test/p/'.$variant->id.'/'.$locale->code,
-        );
+        $context = $this->publicationContextFor($variant);
 
         return [$variant, $context];
+    }
+
+    /**
+     * A product whose template sources one field from a WYSIWYG `textarea` attribute
+     * — the fixture the rich-text rendering/XSS tests drive. `$html` lets a caller
+     * inject a hostile payload to prove the purifier, not just the formatter, gates it.
+     *
+     * @return array{0: Product, 1: PublicationContext}
+     */
+    protected function productWithRichTextPassportField(string $html = '<p>Hand wash only.</p><ul><li>Do not bleach</li></ul>'): array
+    {
+        $careInstructions = $this->passportSourceAttribute(['type' => 'textarea', 'enable_wysiwyg' => true]);
+
+        $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create();
+
+        $this->passportTemplateFor($family, [
+            'dpp_care_instructions' => ['attribute' => $careInstructions, 'label' => 'Care Instructions'],
+        ]);
+
+        $product = ProductProxy::factory()->create([
+            'attribute_family_id' => $family->id,
+            'values'              => ['common' => [$careInstructions->code => $html]],
+        ]);
+
+        $context = $this->publicationContextFor($product);
+
+        return [$product, $context];
+    }
+
+    /**
+     * Publishes {@see productWithRichTextPassportField()} through the real `Publisher`,
+     * for the page-render/JSON-LD tests that need a public route to hit.
+     */
+    protected function publishedRichTextPassportFixture(string $html = '<p>Hand wash only.</p><ul><li>Do not bleach</li></ul>'): PublicationVersion
+    {
+        [$product, $context] = $this->productWithRichTextPassportField($html);
+
+        $this->enablePublicTier($context->channel->code);
+        $this->enablePassportPublishing($context->channel->code);
+
+        return resolve(Publisher::class)->publish($product, $context->channel, $context->locale, 'dpp');
     }
 
     /**
@@ -393,7 +438,7 @@ class ProductPassportTestCase extends TestCase
      * the shape the per-locale readiness assertions need now that publishing is
      * gated on the template's required fields rather than a completeness score.
      *
-     * @return array{0: Product, 1: Channel, 2: Locale, 3: Locale}
+     * @return array{0: Product, 1: Channel, 2: Locale, 3: Locale, 4: Attribute}
      */
     protected function productWithTwoDppLocales(): array
     {
@@ -416,6 +461,62 @@ class ProductPassportTestCase extends TestCase
             'values'              => ['locale_specific' => [$complete->code => [$material->code => 'Recycled cotton, 80%']]],
         ]);
 
-        return [$product, $channel->refresh(), $incomplete, $complete];
+        return [$product, $channel->refresh(), $incomplete, $complete, $material];
+    }
+
+    /**
+     * A configurable product whose required passport attribute is placed at the
+     * variant level, with one variant that leaves it empty.
+     *
+     * @return array{0: Product, 1: Product, 2: Channel, 3: Locale, 4: Attribute}
+     */
+    protected function configurableWithVariantLevelDppField(): array
+    {
+        $axis = $this->passportSourceAttribute(['type' => 'select']);
+        $material = $this->passportSourceAttribute();
+
+        $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes($axis)->create();
+
+        AttributeFamilyProxy::factory()->linkAttributesToFamily($family, $material);
+
+        $this->passportTemplateFor($family, [
+            'dpp_material_composition' => ['attribute' => $material, 'label' => 'Material Composition', 'required' => true],
+        ]);
+
+        $structure = VariantStructure::create([
+            'attribute_family_id' => $family->id,
+            'code'                => 'vs_'.Str::random(8),
+            'name'                => 'VS',
+            'levels'              => 1,
+        ]);
+
+        VariantStructureAxis::insert([
+            ['variant_structure_id' => $structure->id, 'attribute_id' => $axis->id, 'level' => 'level_1', 'position' => 0],
+        ]);
+
+        VariantStructureAttribute::create([
+            'variant_structure_id' => $structure->id,
+            'attribute_id'         => $material->id,
+            'level'                => VariantLevel::Variant->value,
+        ]);
+
+        $parent = app(ProductRepository::class)->create([
+            'type'                 => ProductType::Configurable->value,
+            'attribute_family_id'  => $family->id,
+            'sku'                  => 'CFG-'.Str::random(8),
+            'variant_structure_id' => $structure->id,
+            'super_attributes'     => [$axis->code],
+        ]);
+
+        $variant = $parent->getTypeInstance()->createVariant($parent, $parent->super_attributes, [
+            'parent_id' => $parent->id,
+            'sku'       => $parent->sku.'-v1',
+            'values'    => ['common' => [$axis->code => $axis->options->first()->code]],
+        ]);
+
+        $channel = ChannelProxy::factory()->create();
+        $locale = $channel->locales()->first() ?: tap(Locale::factory()->create(), fn ($l) => $channel->locales()->attach($l));
+
+        return [ProductProxy::find($parent->id), ProductProxy::find($variant->id), $channel->refresh(), $locale, $material];
     }
 }

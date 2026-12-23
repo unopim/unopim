@@ -16,7 +16,7 @@ beforeEach(function (): void {
  *
  * @return array<string, mixed>
  */
-function importProfilePayload(string $entityType, string $code): array
+function accessImportProfilePayload(string $entityType, string $code): array
 {
     return [
         'code'                => $code,
@@ -36,7 +36,7 @@ it('refuses a role or user import profile saved by an admin without full access'
 
     $code = 'access_'.uniqid();
 
-    post(route('admin.settings.data_transfer.imports.store'), importProfilePayload($entityType, $code))
+    post(route('admin.settings.data_transfer.imports.store'), accessImportProfilePayload($entityType, $code))
         ->assertSessionHas('error', trans('admin::app.common.unauthorized'));
 
     $this->assertDatabaseMissing($this->getFullTableName(JobInstances::class), ['code' => $code]);
@@ -47,7 +47,7 @@ it('refuses switching an import profile to or from role and user imports without
 
     $this->loginWithPermissions('custom', $importManager);
 
-    put(route('admin.settings.data_transfer.imports.update', $import->id), importProfilePayload($to, $import->code))
+    put(route('admin.settings.data_transfer.imports.update', $import->id), accessImportProfilePayload($to, $import->code))
         ->assertSessionHas('error', trans('admin::app.common.unauthorized'));
 
     expect($import->fresh()->entity_type)->toBe($from)
@@ -63,7 +63,7 @@ it('lets a full-access admin save role and user import profiles', function (): v
 
     $code = 'access_'.uniqid();
 
-    post(route('admin.settings.data_transfer.imports.store'), importProfilePayload('users', $code))
+    post(route('admin.settings.data_transfer.imports.store'), accessImportProfilePayload('users', $code))
         ->assertSessionHas('success');
 
     $this->assertDatabaseHas($this->getFullTableName(JobInstances::class), ['code' => $code, 'entity_type' => 'users']);
@@ -74,7 +74,7 @@ it('still lets an import manager save other import profiles', function () use ($
 
     $code = 'access_'.uniqid();
 
-    post(route('admin.settings.data_transfer.imports.store'), importProfilePayload('categories', $code))
+    post(route('admin.settings.data_transfer.imports.store'), accessImportProfilePayload('categories', $code))
         ->assertSessionHas('success');
 
     $this->assertDatabaseHas($this->getFullTableName(JobInstances::class), ['code' => $code]);

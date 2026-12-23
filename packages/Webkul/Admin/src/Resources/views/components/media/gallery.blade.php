@@ -704,6 +704,16 @@
             },
 
             watch: {
+                images: {
+                    deep: true,
+                    handler(images) {
+                        this.$emitter.emit('media-image:change', {
+                            name: this.name,
+                            url: images.find((image) => ! image.type?.startsWith('video/'))?.url ?? null,
+                        });
+                    },
+                },
+
                 'ai.model': function (newVal, oldVal) {
                     try {
                         this.ai.model = JSON.parse(newVal)?.id

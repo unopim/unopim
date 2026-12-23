@@ -9,6 +9,7 @@
     'completenessAttributes' => [],
     'lockedFields'           => [],
     'requirementIndicators'  => [],
+    'templateProductId'      => null,
 ])
 
 @php
@@ -61,6 +62,20 @@
             ->get()
             ->groupBy('attribute_id')
         : collect();
+
+    $templateCurrencies = $templateProductId
+        ? collect($channelCurrencies)
+            ->map(fn (\Webkul\Core\Contracts\Currency $currency): array => [
+                'code'   => $currency->code,
+                'symbol' => core()->currencySymbol($currency),
+            ])
+            ->values()
+            ->all()
+        : [];
+
+    $templateFilters = $templateProductId
+        ? app(\Webkul\Product\Templates\Filters\FilterRegistry::class)->suggestions()
+        : [];
 @endphp
 
 @foreach($fields as $field)
@@ -121,21 +136,30 @@
 
         $fieldInstructions = $field->translate($currentLocaleCode)['instructions'] ?? '';
 
-        $imageExtensions = ! empty($field->allowed_extensions)
-            ? $field->allowed_extensions
-            : \Webkul\Core\Rules\FileOrImageValidValue::IMAGE_ALLOWED_EXTENSIONS;
+        $customExtensions = $field->resolvedAllowedExtensions();
 
-        $galleryExtensions = ! empty($field->allowed_extensions)
-            ? $field->allowed_extensions
-            : array_merge(\Webkul\Core\Rules\FileOrImageValidValue::IMAGE_ALLOWED_EXTENSIONS, \Webkul\Core\Rules\FileOrImageValidValue::VIDEO_ALLOWED_EXTENSIONS);
+        $imageExtensions = $customExtensions ?: \Webkul\Core\Rules\FileOrImageValidValue::IMAGE_ALLOWED_EXTENSIONS;
 
-        $fileExtensions = ! empty($field->allowed_extensions)
-            ? $field->allowed_extensions
-            : \Webkul\Core\Rules\FileOrImageValidValue::FILE_ALLOWED_EXTENSION;
+        $galleryExtensions = $customExtensions ?: array_merge(\Webkul\Core\Rules\FileOrImageValidValue::IMAGE_ALLOWED_EXTENSIONS, \Webkul\Core\Rules\FileOrImageValidValue::VIDEO_ALLOWED_EXTENSIONS);
+
+        $fileExtensions = $customExtensions ?: \Webkul\Core\Rules\FileOrImageValidValue::FILE_ALLOWED_EXTENSION;
 
         $fieldType = $field->type;
 
         $isDisabled = $isLocked && ! $isReadOnlyMedia;
+
+        $hasTemplatePreview = $templateProductId
+            && $field->canHoldTemplate();
+
+        $hasTemplateAssist = $hasTemplatePreview
+            && ! $isDisabled;
+
+        $hasTemplateValue = $hasTemplatePreview
+            && app(\Webkul\Product\Templates\TemplateParser::class)->containsTemplate($value);
+
+        $hasEditorTemplateToggle = $hasTemplatePreview
+            && ! $isDisabled
+            && $field->isRichText();
     @endphp
 
     {!! view_render_event('unopim.admin.products.dynamic-attribute-fields.field.before', ['field' => $field]) !!}
@@ -160,7 +184,24 @@
             <div class="self-end mb-2 text-xs flex gap-1 items-center">
                 <x-admin::products.attribute-requirements
                     :requirements="$requirementIndicators[$field->id] ?? []"
+                    :attribute-id="$field->id"
                 />
+
+                @if ($hasTemplateAssist)
+                    <x-admin::products.template-assist
+                        :product-id="$templateProductId"
+                        :field="$field"
+                        :field-name="$fieldName"
+                        :locale-code="$currentLocaleCode"
+                        :currencies="$templateCurrencies"
+                        :filters="$templateFilters"
+                        :rich="$field->isRichText()"
+                    />
+                @endif
+
+                @if ($hasTemplatePreview)
+                    <x-admin::products.template-preview :wysiwyg="$hasEditorTemplateToggle" />
+                @endif
 
                 @if ($isLocked && $lockLabel)
                     <a
@@ -214,6 +255,14 @@
         @endif
 
         {!! view_render_event('unopim.admin.products.dynamic-attribute-fields.control.'.$fieldType.'.before', ['field' => $field, 'value' => $value, 'fieldName' => $fieldName]) !!}
+        @if ($hasTemplatePreview)
+            <v-product-template-preview
+                preview-url="{{ route('admin.catalog.products.template_preview', ['id' => $templateProductId, 'channel' => $currentChannelCode, 'locale' => $currentLocaleCode]) }}"
+                attribute="{{ $field->code }}"
+                :templated="@json($hasTemplateValue)"
+                :wysiwyg="@json($hasEditorTemplateToggle)"
+            >
+        @endif
         @switch ($fieldType)
             @case ('checkbox')
                 @if (! empty($value))
@@ -537,6 +586,9 @@
                 </x-admin::form.control-group.control>
 
         @endswitch
+        @if ($hasTemplatePreview)
+            </v-product-template-preview>
+        @endif
         @if ($isLocked && ! $isReadOnlyMedia)
             </div>
         @endif

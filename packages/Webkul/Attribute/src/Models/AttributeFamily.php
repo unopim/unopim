@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Contracts\AttributeFamily as AttributeFamilyContract;
 use Webkul\Attribute\Database\Factories\AttributeFamilyFactory;
 use Webkul\Core\Eloquent\TranslatableModel;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Product\Models\ProductProxy;
@@ -20,9 +22,11 @@ use Webkul\Product\Models\ProductProxy;
 #[Fillable([
     'code',
     'status',
+    'title_attribute_id',
+    'image_attribute_id',
 ])]
 #[WithoutTimestamps]
-class AttributeFamily extends TranslatableModel implements AttributeFamilyContract, HistoryAuditable
+class AttributeFamily extends TranslatableModel implements AttributeFamilyContract, HasBaselineHistoryRelations, HistoryAuditable
 {
     use HasFactory;
     use HistoryTrait;
@@ -30,6 +34,11 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     const ALLOWED_VARIANT_OPTION_TYPES = [
         'select',
     ];
+
+    /**
+     * Attribute types a family may show as the product title.
+     */
+    public const array TITLE_ATTRIBUTE_TYPES = ['text'];
 
     public $translatedAttributes = ['name'];
 
@@ -84,6 +93,7 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     {
         return $this->customAttributesByGroup ??= $this->customAttributes()
             ->orderBy('attribute_group_mappings.position')
+            ->orderBy('attributes.id')
             ->get()
             ->groupBy('group_id');
     }
@@ -126,6 +136,7 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
             ->where('attribute_family_group_mappings.attribute_family_id', $this->id)
             ->when($groupId, fn ($builder) => $builder->where('attribute_family_group_mappings.attribute_group_id', $groupId))
             ->orderBy('attribute_group_mappings.position')
+            ->orderBy('attributes.id')
             ->select([
                 'attributes.id',
                 'attributes.code',
@@ -202,6 +213,7 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
         $attributes = $this->customAttributes()
             ->where('attribute_groups.id', $groupId)
             ->orderBy('attribute_group_mappings.position')
+            ->orderBy('attributes.id')
             ->get();
 
         if ($attributes->isEmpty()) {
@@ -287,6 +299,7 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
             )
             ->where('attribute_family_group_mappings.attribute_family_id', $this->id)
             ->orderBy('attribute_family_group_mappings.position')
+            ->orderBy('attribute_family_group_mappings.id')
             ->select([
                 'attribute_groups.id',
                 'attribute_groups.code',
@@ -401,6 +414,7 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
             )
             ->where('attribute_family_group_mappings.attribute_family_id', $this->id)
             ->orderBy('attribute_family_group_mappings.position')
+            ->orderBy('attribute_family_group_mappings.id')
             ->select([
                 'attribute_groups.id',
                 'attribute_groups.code',
@@ -419,7 +433,8 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     public function attributeFamilyGroupMappings()
     {
         return $this->hasMany(AttributeFamilyGroupMappingProxy::modelClass())
-            ->orderBy('position');
+            ->orderBy('position')
+            ->orderBy('id');
     }
 
     public function familyGroups()
@@ -440,6 +455,22 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     }
 
     /**
+     * Get the attribute shown as the product title on the product edit page.
+     */
+    public function titleAttribute(): BelongsTo
+    {
+        return $this->belongsTo(AttributeProxy::modelClass(), 'title_attribute_id');
+    }
+
+    /**
+     * Get the attribute whose media is shown first beside the product title.
+     */
+    public function imageAttribute(): BelongsTo
+    {
+        return $this->belongsTo(AttributeProxy::modelClass(), 'image_attribute_id');
+    }
+
+    /**
      * Get all the products.
      */
     public function products(): HasMany
@@ -453,5 +484,15 @@ class AttributeFamily extends TranslatableModel implements AttributeFamilyContra
     protected static function newFactory(): Factory
     {
         return AttributeFamilyFactory::new();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'attributeFamilyGroupMappings',
+        ];
     }
 }

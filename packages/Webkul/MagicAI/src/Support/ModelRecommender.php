@@ -37,6 +37,8 @@ class ModelRecommender
         '/(^|[-_])tts([-_]|$)/i',
         '/text-to-speech/i',
 
+        '/(^|[-_])ocr([-_]|$)/i',
+
         // Content moderation / safety
         '/moderation/i',
         '/(^|[-_])guard([-_]|$)/i',
@@ -123,6 +125,20 @@ class ModelRecommender
         '/(^|[-_])image([-_]|$)/i',
         '/(^|[-_])image-?\d/i',
         '/(^|[-_])video-?\d/i',
+        '/nano-?banana/i',
+    ];
+
+    /**
+     * Patterns identifying the video generation models among the image-only
+     * ones, which the image tools must never call.
+     *
+     * @var string[]
+     */
+    protected const VIDEO_PATTERNS = [
+        '/(^|[-_])(sora|veo|kling|luma|pika|runway)([-_]|$)/i',
+        '/video/i',
+        '/(^|[-_])wan-?\d/i',
+        '/animate-?diff/i',
     ];
 
     /**
@@ -193,7 +209,7 @@ class ModelRecommender
      */
     public static function chatCapable(array $models): array
     {
-        $capable = array_values(array_filter($models, static fn (string $model): bool => array_all(self::EXCLUDE_PATTERNS, fn (string $pattern): bool => ! preg_match($pattern, $model))));
+        $capable = array_values(array_filter($models, static fn (string $model): bool => ! self::isExcluded($model)));
 
         return $capable ?: array_values($models);
     }
@@ -296,9 +312,10 @@ class ModelRecommender
     }
 
     /**
-     * The models safe to send a text prompt to, in the given order. When every
-     * model looks image-only the first one is returned alone, so the caller
-     * can still attempt the request and surface the provider's error.
+     * The models safe to send a text prompt to, chat-capable ones first and
+     * otherwise in the given order. When every model looks image-only the
+     * first one is returned alone, so the caller can still attempt the request
+     * and surface the provider's error.
      *
      * @param  string[]  $models
      * @return string[]
@@ -311,11 +328,46 @@ class ModelRecommender
 
         $textModels = array_values(array_filter($models, static fn (string $model): bool => ! self::isImageOnly($model)));
 
-        return $textModels ?: [$models[0]];
+        if ($textModels === []) {
+            return [$models[0]];
+        }
+
+        $chat = array_filter($textModels, static fn (string $model): bool => ! self::isExcluded($model));
+
+        return array_values(array_unique([...$chat, ...$textModels]));
+    }
+
+    /**
+     * The image generation models among $models, newest first by the release
+     * timestamp the provider reports, then by the version in the model name.
+     *
+     * @param  string[]  $models
+     * @param  array<string, int|null>  $released
+     * @return string[]
+     */
+    public static function imageModels(array $models, array $released = []): array
+    {
+        $imageModels = array_values(array_filter(array_map(strval(...), $models), self::isImageModel(...)));
+
+        return self::newestFirst($imageModels, $released);
+    }
+
+    /**
+     * Whether the model generates images, as opposed to text or video.
+     */
+    public static function isImageModel(string $model): bool
+    {
+        return self::isImageOnly($model)
+            && ! array_any(self::VIDEO_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
+    }
+
+    protected static function isExcluded(string $model): bool
+    {
+        return array_any(self::EXCLUDE_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
     }
 
     protected static function isImageOnly(string $model): bool
     {
-        return array_any(self::IMAGE_ONLY_PATTERNS, fn (string $pattern): int|false => preg_match($pattern, $model));
+        return array_any(self::IMAGE_ONLY_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
     }
 }

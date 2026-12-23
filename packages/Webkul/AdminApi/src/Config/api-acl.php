@@ -242,10 +242,11 @@ return [
         'route'  => 'admin.api.category-fields.index',
         'sort'   => 3,
     ], [
-        'key'   => 'api.catalog.category_fields.create',
-        'name'  => 'admin::app.acl.create',
-        'route' => 'admin.api.category-fields.store',
-        'sort'  => 1,
+        'key'              => 'api.catalog.category_fields.create',
+        'admin_permission' => 'catalog.category_fields.create',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.category-fields.store',
+        'sort'             => 1,
     ], [
         'key'   => 'api.catalog.category_fields.edit',
         'name'  => 'admin::app.acl.edit',
@@ -257,10 +258,11 @@ return [
         'route' => 'admin.api.category-fields.patch',
         'sort'  => 2,
     ], [
-        'key'   => 'api.catalog.category_fields.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.category-fields.delete',
-        'sort'  => 3,
+        'key'              => 'api.catalog.category_fields.delete',
+        'admin_permission' => 'catalog.category_fields.delete',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.category-fields.delete',
+        'sort'             => 3,
     ],
 
     // Category field options — map to category_fields permissions
@@ -270,20 +272,22 @@ return [
         'route' => 'admin.api.category-fields_options.get',
         'sort'  => 3,
     ], [
-        'key'   => 'api.catalog.category_fields.create',
-        'name'  => 'admin::app.acl.create',
-        'route' => 'admin.api.category-fields-options.store_option',
-        'sort'  => 1,
+        'key'              => 'api.catalog.category_fields.create',
+        'admin_permission' => 'catalog.category_fields.edit',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.category-fields-options.store_option',
+        'sort'             => 1,
     ], [
         'key'   => 'api.catalog.category_fields.edit',
         'name'  => 'admin::app.acl.edit',
         'route' => 'admin.api.category-fields-options.update_option',
         'sort'  => 2,
     ], [
-        'key'   => 'api.catalog.category_fields.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.category-fields-options.delete_option',
-        'sort'  => 3,
+        'key'              => 'api.catalog.category_fields.delete',
+        'admin_permission' => 'catalog.category_fields.edit',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.category-fields-options.delete_option',
+        'sort'             => 3,
     ],
 
     [
@@ -347,10 +351,11 @@ return [
         'route' => 'admin.api.attributes.index',
         'sort'  => 4,
     ], [
-        'key'   => 'api.catalog.attributes.create',
-        'name'  => 'admin::app.acl.create',
-        'route' => 'admin.api.attributes.store',
-        'sort'  => 1,
+        'key'              => 'api.catalog.attributes.create',
+        'admin_permission' => 'catalog.attributes.create',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.attributes.store',
+        'sort'             => 1,
     ], [
         'key'   => 'api.catalog.attributes.edit',
         'name'  => 'admin::app.acl.edit',
@@ -362,10 +367,11 @@ return [
         'route' => 'admin.api.attributes.patch',
         'sort'  => 2,
     ], [
-        'key'   => 'api.catalog.attributes.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.attributes.delete',
-        'sort'  => 3,
+        'key'              => 'api.catalog.attributes.delete',
+        'admin_permission' => 'catalog.attributes.delete',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.attributes.delete',
+        'sort'             => 3,
     ],
 
     // Attribute options — map to attributes permissions
@@ -375,20 +381,22 @@ return [
         'route' => 'admin.api.attribute_options.get',
         'sort'  => 4,
     ], [
-        'key'   => 'api.catalog.attributes.create',
-        'name'  => 'admin::app.acl.create',
-        'route' => 'admin.api.attribute_options.store_option',
-        'sort'  => 1,
+        'key'              => 'api.catalog.attributes.create',
+        'admin_permission' => 'catalog.attributes.edit',
+        'name'             => 'admin::app.acl.create',
+        'route'            => 'admin.api.attribute_options.store_option',
+        'sort'             => 1,
     ], [
         'key'   => 'api.catalog.attributes.edit',
         'name'  => 'admin::app.acl.edit',
         'route' => 'admin.api.attribute_options.update_option',
         'sort'  => 2,
     ], [
-        'key'   => 'api.catalog.attributes.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.attribute_options.delete_option',
-        'sort'  => 3,
+        'key'              => 'api.catalog.attributes.delete',
+        'admin_permission' => 'catalog.attributes.edit',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.attribute_options.delete_option',
+        'sort'             => 3,
     ],
 
     // Swatch media uploads — require attribute edit permission
@@ -403,10 +411,11 @@ return [
         'route' => 'admin.api.media-files.attribute.options.get',
         'sort'  => 4,
     ], [
-        'key'   => 'api.catalog.attributes.delete',
-        'name'  => 'admin::app.acl.delete',
-        'route' => 'admin.api.media-files.attribute.options.delete',
-        'sort'  => 3,
+        'key'              => 'api.catalog.attributes.delete',
+        'admin_permission' => 'catalog.attributes.edit',
+        'name'             => 'admin::app.acl.delete',
+        'route'            => 'admin.api.media-files.attribute.options.delete',
+        'sort'             => 3,
     ],
 
     // ── Attribute Groups ────────────────────────────────────

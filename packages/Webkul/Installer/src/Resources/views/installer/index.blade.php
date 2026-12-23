@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html
-    lang="{{ app()->getLocale() }}"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
     dir="{{ in_array(app()->getLocale(), ['ar_AE']) ? 'rtl' : 'ltr' }}"
 >
     <head>
@@ -14,6 +14,19 @@
         <meta name="base-url" content="{{ url()->to('/') }}">
 
         @stack('meta')
+
+        @php
+            $validationPlaceholders = ['attribute' => '{field}', 'max' => '{0}'];
+
+            $validationMessages = [
+                'no_surrounding_space' => trans('core::validation.password-surrounding-whitespace', $validationPlaceholders),
+                'max_bytes'            => trans('installer::app.installer.index.create-administrator.password-max-bytes', $validationPlaceholders),
+            ];
+        @endphp
+
+        <script>
+            window.installerValidationMessages = {!! json_encode($validationMessages, JSON_HEX_TAG | JSON_HEX_AMP) !!};
+        </script>
 
         @unoPimVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'installer')
 
@@ -82,9 +95,7 @@
         ];
 
         $addOnIcons = [
-            'dam'     => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
-            'shopify' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18 M16 10a4 4 0 0 1-8 0"></path></svg>',
-            'bagisto' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path></svg>',
+            'dam' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
         ];
 
         // Config first, install last. Order MUST match the Vue `steps` navigation order.
@@ -668,7 +679,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="admin"
-                                                        rules="required"
+                                                        rules="required|min:2|max:60|regex:^[a-zA-Z0-9\s'\u0600-\u06FF\u0750-\u077F]+$"
                                                         value="Admin"
                                                         :label="trans('installer::app.installer.index.create-administrator.admin')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.unopim')"
@@ -686,7 +697,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="text"
                                                         name="email"
-                                                        rules="required"
+                                                        rules="required|email|max:191"
                                                         value="admin@example.com"
                                                         :label="trans('installer::app.installer.index.create-administrator.email')"
                                                         :placeholder="trans('installer::app.installer.index.create-administrator.email-address')"
@@ -704,9 +715,10 @@
                                                     <x-installer::form.control-group.control
                                                         type="password"
                                                         name="password"
-                                                        rules="required|min:{{ config('admin.auth.password_min') }}"
-                                                        :value="old('password')"
+                                                        rules="required|min:{{ config('admin.auth.password_min', 8) }}|max_bytes:72|no_surrounding_space"
                                                         :label="trans('installer::app.installer.index.create-administrator.password')"
+                                                        autocomplete="new-password"
+                                                        reveal
                                                     />
 
                                                     <x-installer::form.control-group.error control-name="password" />
@@ -722,8 +734,9 @@
                                                         type="password"
                                                         name="confirm_password"
                                                         rules="required|confirmed:@password"
-                                                        :value="old('confirm_password')"
                                                         :label="trans('installer::app.installer.index.create-administrator.confirm-password')"
+                                                        autocomplete="new-password"
+                                                        reveal
                                                     />
 
                                                     <x-installer::form.control-group.error control-name="confirm_password" />
@@ -1116,6 +1129,8 @@
 
                             installStage: '',
 
+                            revealed: {},
+
                             seedSampleData: false,
 
                             seedSampleDataMessage: '',
@@ -1132,14 +1147,10 @@
 
                             addOnLabels: {
                                 dam: "@lang('installer::app.installer.index.add-ons.packages.dam.label')",
-                                shopify: "@lang('installer::app.installer.index.add-ons.packages.shopify.label')",
-                                bagisto: "@lang('installer::app.installer.index.add-ons.packages.bagisto.label')",
                             },
 
                             addOnDescriptions: {
                                 dam: "@lang('installer::app.installer.index.add-ons.packages.dam.description')",
-                                shopify: "@lang('installer::app.installer.index.add-ons.packages.shopify.description')",
-                                bagisto: "@lang('installer::app.installer.index.add-ons.packages.bagisto.description')",
                             },
 
                             locales: {

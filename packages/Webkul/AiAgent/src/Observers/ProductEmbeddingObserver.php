@@ -24,23 +24,23 @@ class ProductEmbeddingObserver
     public function created(Products $product): void
     {
         if ($this->productEmbeddingIndex->isEnabled()) {
-            dispatch(new IndexProductEmbeddingsJob([$product->id]));
+            dispatch(new IndexProductEmbeddingsJob([$product->id]))->afterCommit();
         }
     }
 
     /**
      * Queue embedding re-indexing for an updated product. Skipped entirely
-     * when no embeddable column changed, so bulk status/stock updates don't
+     * when no indexed column changed, so bulk status/stock updates don't
      * flood the queue; the job additionally skips unchanged content hashes.
      */
     public function updated(Products $product): void
     {
-        if (! $product->wasChanged(['values', 'sku'])) {
+        if (! $product->wasChanged(['values', 'sku', 'attribute_family_id'])) {
             return;
         }
 
         if ($this->productEmbeddingIndex->isEnabled()) {
-            dispatch(new IndexProductEmbeddingsJob([$product->id]));
+            dispatch(new IndexProductEmbeddingsJob([$product->id]))->afterCommit();
         }
     }
 
@@ -50,7 +50,7 @@ class ProductEmbeddingObserver
     public function deleted(Products $product): void
     {
         if ($this->productEmbeddingIndex->isEnabled()) {
-            dispatch(new DeleteProductEmbeddingJob($product->id));
+            dispatch(new DeleteProductEmbeddingJob($product->id))->afterCommit();
         }
     }
 }

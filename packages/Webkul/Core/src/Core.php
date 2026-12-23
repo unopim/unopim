@@ -25,7 +25,7 @@ class Core
      *
      * @var string
      */
-    const VERSION = '3.1.5';
+    const VERSION = '3.1.3';
 
     /**
      * Current Channel.
@@ -456,7 +456,7 @@ class Core
      */
     public function currency($amount = 0): string|false
     {
-        if (is_null($amount)) {
+        if ($amount === null) {
             $amount = 0;
         }
 
@@ -464,14 +464,38 @@ class Core
     }
 
     /**
-     * Return currency symbol from currency code.
-     *
-     * @param  string|Contracts\Currency  $currency
+     * Return the stored symbol of the given currency, or the locale symbol when none is stored.
      */
-    public function currencySymbol($currency): string
+    public function currencySymbol(Contracts\Currency|string $currency): string
     {
         $code = $currency instanceof Contracts\Currency ? $currency->code : $currency;
 
+        $symbol = $currency instanceof Contracts\Currency ? $currency->symbol : ($this->storedCurrencySymbols()[$code] ?? null);
+
+        return $symbol && $symbol !== $code ? $symbol : $this->localeCurrencySymbol($code);
+    }
+
+    /**
+     * Return the stored currency symbols keyed by currency code, read from the database (not the repository cache) once per request.
+     *
+     * @return array<string, string|null>
+     */
+    protected function storedCurrencySymbols(): array
+    {
+        $memo = resolve(RequestMemo::class);
+
+        if (! $memo->has('core.currency_symbols')) {
+            $memo->set('core.currency_symbols', $this->currencyRepository->pluck('symbol', 'code')->all());
+        }
+
+        return $memo->get('core.currency_symbols');
+    }
+
+    /**
+     * Return the symbol the current locale uses for the given currency code.
+     */
+    protected function localeCurrencySymbol(string $code): string
+    {
         $formatter = new \NumberFormatter(app()->getLocale().'@currency='.$code, \NumberFormatter::CURRENCY);
 
         return $formatter->getSymbol(\NumberFormatter::CURRENCY_SYMBOL);
@@ -485,7 +509,7 @@ class Core
      */
     public function formatPrice($price, $currencyCode = null): string|false
     {
-        if (is_null($price)) {
+        if ($price === null) {
             $price = 0;
         }
 
@@ -502,7 +526,7 @@ class Core
         }
 
         if ($symbol = $currency->symbol) {
-            if ($this->currencySymbol($currency) == $symbol) {
+            if ($this->localeCurrencySymbol($currency->code) == $symbol) {
                 return $formatter->formatCurrency($price, $currency->code);
             }
 
@@ -524,14 +548,14 @@ class Core
      */
     public function formatBasePrice($price, $isEncoded = false)
     {
-        if (is_null($price)) {
+        if ($price === null) {
             $price = 0;
         }
 
         $formatter = new \NumberFormatter(app()->getLocale(), \NumberFormatter::CURRENCY);
 
         if ($symbol = $this->getBaseCurrency()->symbol) {
-            if ($this->currencySymbol($this->getBaseCurrencyCode()) == $symbol) {
+            if ($this->localeCurrencySymbol($this->getBaseCurrencyCode()) == $symbol) {
                 $content = $formatter->formatCurrency($price, $this->getBaseCurrencyCode());
             } else {
                 $formatter->setSymbol(\NumberFormatter::CURRENCY_SYMBOL, $symbol);
@@ -583,7 +607,7 @@ class Core
      */
     public function formatDate($date = null, string $format = 'd-m-Y H:i:s'): string
     {
-        if (is_null($date)) {
+        if ($date === null) {
             $date = Date::now();
         }
 
@@ -601,19 +625,35 @@ class Core
      */
     public function formatDateWithTimeZone($date = null, string $format = 'd-m-Y H:i:s'): string
     {
-        if (is_null($date)) {
+        if ($date === null) {
             $date = Date::now();
         }
-
-        $userTimeZone = auth('admin')?->user()?->timezone ?? config('app.timezone', 'UTC');
 
         if (is_string($date)) {
             $date = Date::parse($date);
         }
 
-        $date->setTimezone($userTimeZone);
+        $date->setTimezone($this->resolveTimezone(auth('admin')?->user()?->timezone));
 
         return $date->format($format);
+    }
+
+    /**
+     * Return the given timezone when it is valid, otherwise the application timezone.
+     */
+    public function resolveTimezone(?string $timezone): string
+    {
+        $fallback = (string) (config('app.timezone') ?: 'UTC');
+
+        if ($timezone === null || $timezone === '') {
+            return $fallback;
+        }
+
+        try {
+            return new \DateTimeZone($timezone)->getName();
+        } catch (\DateInvalidTimeZoneException) {
+            return $fallback;
+        }
     }
 
     /**
@@ -777,7 +817,7 @@ class Core
      */
     public function array_set(array &$array, $key, array $value): array
     {
-        if (is_null($key)) {
+        if ($key === null) {
             return $array = $value;
         }
 

@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count Datensatz/Datensätze haben ihre erste Verlaufsversion erhalten.',
+        'demo-data' => 'Erste Verlaufsversion der Demodaten wird erfasst...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim-Upgrade',
         'complete'              => 'Upgrade abgeschlossen. Die Anwendung ist wieder online.',
@@ -211,14 +216,30 @@ return [
             'body'    => 'So machen Sie es rückgängig: Spielen Sie die Datenbanksicherung ein, richten Sie Ihren Webserver wieder auf das bisherige Release-Verzeichnis aus und führen Sie dort "php artisan up" aus.',
         ],
 
+        'history-baseline' => [
+            'failed' => 'Die erste Verlaufsversion der vorhandenen Datensätze wurde nicht erfasst (:error). Der Tab „Verlauf“ bleibt leer, bis Sie Folgendes ausführen, sobald die Website wieder online ist:',
+        ],
+
         'reindex'               => [
 
-            'too-large' => '--with-reindex wird ignoriert: :count Produkt(e) überschreiten das Limit von :limit Produkten für eine sofortige Neuindexierung.',
-            'deferred'  => 'Elasticsearch wurde nicht neu indexiert. Bei :count Produkt(en) dauert das länger als das Upgrade selbst, und die Suche greift bis zum Abschluss auf die Datenbank zurück. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'too-large'       => '--with-reindex wird ignoriert: :count Produkt(e) überschreiten das Limit von :limit Produkten für eine sofortige Neuindexierung.',
+            'deferred'        => 'Elasticsearch wurde nicht neu indexiert. Bei :count Produkt(en) dauert das länger als das Upgrade selbst, und die Suche greift bis zum Abschluss auf die Datenbank zurück. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'render-deferred' => 'Vorlagenwerte wurden für die Datenbanksuche nicht generiert. Bei :count Produkt(en) mit Vorlagen dauert das länger als das Upgrade selbst, und die Suche findet bis zum Abschluss den Vorlagentext. Führen Sie dies aus, sobald die Website wieder online ist:',
+            'render-failed'   => 'Das Generieren der Vorlagenwerte für die Datenbanksuche ist fehlgeschlagen: :error. Die Suche findet den Vorlagentext, bis Sie Folgendes ausführen:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Diese Tabellen löschen und neu installieren?',
+            'drop-aborted'        => 'Installation abgebrochen. Es wurden keine Tabellen gelöscht.',
+            'invalid-modules'     => 'Ungültige Plattformmodule ":modules". Zulässige Werte: :allowed.',
+            'select-modules'      => 'Welche Plattformmodule möchten Sie aktivieren?',
+            'force-required'      => 'Es ist kein Tabellenpräfix festgelegt, daher würde jede Tabelle gelöscht, die keine andere Installation beansprucht. Führen Sie den Befehl erneut mit --force aus, um sie zu löschen, oder legen Sie DB_PREFIX fest.',
+            'outside-references'  => 'Tabellen außerhalb des Tabellenpräfixes verweisen auf die zu löschenden Tabellen: :references. Entfernen Sie zuerst diese Fremdschlüssel.',
+            'tables-to-drop'      => 'Diese :count Tabellen werden gelöscht: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Admin',
@@ -227,6 +248,9 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-Mail',
                 'password'                => 'Passwort',
+                'password-max-bytes'      => ':attribute darf nicht länger als :max Bytes sein (manche Zeichen belegen mehr als ein Byte).',
+                'show-password'           => 'Passwort anzeigen',
+                'hide-password'           => 'Passwort verbergen',
                 'title'                   => 'Erstellen Sie einen Administrator',
                 'seed-sample-data'        => 'Beispielprodukte und Demodaten installieren',
                 'seeding-sample-data'     => 'Beispielprodukte und Demodaten werden geladen, dies kann einige Minuten dauern...',
@@ -248,14 +272,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Zentralisieren, organisieren und nutzen Sie Ihre Produktbilder und Medien-Assets wieder.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify-Connector',
-                        'description'  => 'Synchronisieren Sie Produkte, Kategorien und Bestände zwischen UnoPim und Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto-Connector',
-                        'description'  => 'Übertragen Sie Ihren angereicherten Katalog von UnoPim in Ihren Bagisto-Shop.',
                     ],
                 ],
                 'title-step' => 'Add-ons',
@@ -326,24 +342,25 @@ return [
                 'title'       => 'Installation',
             ],
             'terminal' => [
-                'title'              => 'UnoPim wird installiert...',
-                'preparing-database' => '→ Datenbank wird vorbereitet...',
-                'database-ready'     => '✓ Datenbank bereit',
-                'migrating'          => '→ Tabellen werden migriert...',
-                'migrated'           => '✓ Migriert',
-                'seeding'            => '→ Basisdaten werden eingespielt...',
-                'seeded'             => '✓ Eingespielt',
-                'creating-admin'     => '→ Administrator wird erstellt...',
-                'admin-created'      => '✓ Administrator erstellt',
-                'installing-sample'  => '→ Beispieldaten werden installiert...',
-                'sample-done'        => '✓ Beispieldaten',
-                'sample-failed'      => '✗ Beispieldaten fehlgeschlagen: :message',
-                'installing-package' => '→ :label wird installiert (composer require :composer)...',
-                'package-installed'  => '✓ :label installiert',
-                'package-failed'     => '✗ :label fehlgeschlagen: :message',
-                'package-manual'     => '! :label kann auf diesem Server nicht automatisch installiert werden (kein Shell-Zugriff). Führen Sie dies auf einem Rechner mit Shell-Zugriff aus:',
-                'install-failed'     => '✗ Installation fehlgeschlagen. Prüfen Sie storage/logs/laravel.log für Details.',
-                'stream-interrupted' => '! Die Verbindung zum Installationsprogramm wurde unterbrochen. Die Installation wird möglicherweise noch abgeschlossen — warten Sie einen Moment und laden Sie diese Seite dann neu.',
+                'title'                  => 'UnoPim wird installiert...',
+                'preparing-database'     => '→ Datenbank wird vorbereitet...',
+                'database-ready'         => '✓ Datenbank bereit',
+                'migrating'              => '→ Tabellen werden migriert...',
+                'migrated'               => '✓ Migriert',
+                'seeding'                => '→ Basisdaten werden eingespielt...',
+                'seeded'                 => '✓ Eingespielt',
+                'creating-admin'         => '→ Administrator wird erstellt...',
+                'admin-created'          => '✓ Administrator erstellt',
+                'state-file-not-deleted' => '⚠ :path, das das Administratorpasswort enthält, konnte nicht gelöscht werden. Bitte entfernen Sie die Datei manuell.',
+                'installing-sample'      => '→ Beispieldaten werden installiert...',
+                'sample-done'            => '✓ Beispieldaten',
+                'sample-failed'          => '✗ Beispieldaten fehlgeschlagen: :message',
+                'installing-package'     => '→ :label wird installiert (composer require :composer)...',
+                'package-installed'      => '✓ :label installiert',
+                'package-failed'         => '✗ :label fehlgeschlagen: :message',
+                'package-manual'         => '! :label kann auf diesem Server nicht automatisch installiert werden (kein Shell-Zugriff). Führen Sie dies auf einem Rechner mit Shell-Zugriff aus:',
+                'install-failed'         => '✗ Installation fehlgeschlagen. Prüfen Sie storage/logs/laravel.log für Details.',
+                'stream-interrupted'     => '! Die Verbindung zum Installationsprogramm wurde unterbrochen. Die Installation wird möglicherweise noch abgeschlossen — warten Sie einen Moment und laden Sie diese Seite dann neu.',
             ],
             'installation-completed' => [
                 'admin-panel'               => 'Admin-Panel',

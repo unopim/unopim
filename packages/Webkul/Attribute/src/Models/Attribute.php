@@ -13,15 +13,18 @@ use Webkul\Attribute\Presenters\AttributeHistoryPresenter;
 use Webkul\Attribute\Rules\AttributeTypes;
 use Webkul\Core\Eloquent\TranslatableModel;
 use Webkul\Core\Helpers\ClientValidationRules;
+use Webkul\Core\Helpers\MediaContent;
 use Webkul\Core\Rules\BooleanString;
 use Webkul\Core\Rules\Decimal;
 use Webkul\Core\Rules\FileOrImageValidValue;
 use Webkul\Core\Rules\Sku;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Interfaces\PresentableHistoryInterface;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Product\Validator\Rule\AttributeOptionRule;
 use Webkul\Product\Validator\Rule\Elasticsearch\UniqueAttributeValue;
+use Webkul\Product\Validator\Rule\TemplateExpressionRule;
 
 #[Fillable([
     'code',
@@ -37,11 +40,12 @@ use Webkul\Product\Validator\Rule\Elasticsearch\UniqueAttributeValue;
     'value_per_channel',
     'is_filterable',
     'ai_translate',
+    'enable_templates',
     'usable_in_grid',
     'allowed_extensions',
     'max_file_size',
 ])]
-class Attribute extends TranslatableModel implements AttributeContract, HistoryContract, PresentableHistoryInterface
+class Attribute extends TranslatableModel implements AttributeContract, HasBaselineHistoryRelations, HistoryContract, PresentableHistoryInterface
 {
     use HasFactory;
     use HistoryTrait;
@@ -119,14 +123,23 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
     }
 
     /**
-     * Per-attribute allowed extensions, or an empty array to fall back to the
+     * Per-attribute allowed extensions, normalised and stripped of anything
+     * MediaContent blocks, or an empty array to fall back to the
      * FileOrImageValidValue defaults.
      *
      * @return array<int, string>
      */
     public function resolvedAllowedExtensions(): array
     {
-        return empty($this->allowed_extensions) ? [] : array_values($this->allowed_extensions);
+        $extensions = array_map(
+            fn (mixed $extension): string => strtolower(ltrim(trim((string) $extension), '.')),
+            (array) ($this->allowed_extensions ?? []),
+        );
+
+        return array_values(array_unique(array_filter(
+            $extensions,
+            fn (string $extension): bool => $extension !== '' && ! MediaContent::isBlockedExtension($extension),
+        )));
     }
 
     const NON_DELETABLE_ATTRIBUTE_CODE = 'sku';
@@ -219,7 +232,30 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
             $validations[] = new Sku;
         }
 
+        if ($this->canHoldTemplate()) {
+            $validations[] = new TemplateExpressionRule($this);
+        }
+
         return $validations;
+    }
+
+    /**
+     * Determine if templates are enabled and allowed by the attribute's type, validation and uniqueness.
+     */
+    public function canHoldTemplate(): bool
+    {
+        return (bool) $this->enable_templates
+            && in_array($this->type, [self::TEXT_TYPE, self::TEXTAREA_TYPE], true)
+            && blank($this->validation)
+            && ! $this->is_unique;
+    }
+
+    /**
+     * Determine if the attribute is a textarea with the WYSIWYG editor enabled.
+     */
+    public function isRichText(): bool
+    {
+        return $this->type === self::TEXTAREA_TYPE && (bool) $this->enable_wysiwyg;
     }
 
     /**
@@ -266,7 +302,7 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
                 allowedPathPrefixes: $id ? ['product/'.$id.'/'.$this->code] : [],
             );
 
-            if (empty($this->allowed_extensions)) {
+            if ($this->resolvedAllowedExtensions() === []) {
                 $galleryValue->mergeAllowedExtensions(FileOrImageValidValue::VIDEO_ALLOWED_EXTENSIONS);
             }
 
@@ -410,6 +446,7 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
             'value_per_channel' => AttributeHistoryPresenter::class,
             'is_filterable'     => AttributeHistoryPresenter::class,
             'ai_translate'      => AttributeHistoryPresenter::class,
+            'enable_templates'  => AttributeHistoryPresenter::class,
         ];
     }
 
@@ -507,7 +544,7 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
                     allowedPathPrefixes: $mediaPathPrefixes,
                 );
 
-                if (empty($this->allowed_extensions)) {
+                if ($this->resolvedAllowedExtensions() === []) {
                     $galleryRule->mergeAllowedExtensions(FileOrImageValidValue::VIDEO_ALLOWED_EXTENSIONS);
                 }
 
@@ -577,5 +614,15 @@ class Attribute extends TranslatableModel implements AttributeContract, HistoryC
             })
             ->select('attribute_options.*', 'aot.label')
             ->get();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'options',
+        ];
     }
 }

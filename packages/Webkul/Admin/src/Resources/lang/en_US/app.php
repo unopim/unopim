@@ -238,7 +238,7 @@ return [
                     'copy-of-slug'           => 'copy-of-:value',
                     'delete'                 => 'Delete',
                     'edit'                   => 'Edit',
-                    'copy'                   => 'Copy',
+                    'copy'                   => 'Duplicate',
                     'disable'                => 'Disable',
                     'id'                     => 'ID',
                     'id-value'               => 'ID - :id',
@@ -293,9 +293,25 @@ return [
                 'save-btn'   => 'Save Product',
                 'title'      => 'Edit Product',
 
+                'product-level' => [
+                    'simple'    => 'Simple product',
+                    'model'     => 'Product model',
+                    'sub-model' => 'Sub-model',
+                    'variant'   => 'Variant',
+                ],
+
                 'categories' => [
                     'title'            => 'Categories',
                     'root-not-allowed' => 'Root category cannot be assigned to a product.',
+                ],
+
+                'templates' => [
+                    'preview' => [
+                        'show-template' => 'Show template',
+                        'show-rendered' => 'Show rendered value',
+                        'empty'         => 'The template renders an empty value.',
+                        'failed'        => 'The preview could not be loaded. Please try again.',
+                    ],
                 ],
 
                 'attribute-groups' => [
@@ -490,6 +506,7 @@ return [
                     'change'                      => 'Change',
                     'overwrite-warning'           => 'Existing content in the selected target locales will be replaced.',
                     'incomplete-source'           => 'Select a source channel, a locale and at least one attribute to continue.',
+                    'model-required'              => 'Select an AI model before translating, or set a default translation model in the Magic AI configuration.',
                 ],
 
                 'product-info' => [
@@ -616,15 +633,17 @@ return [
             'create-success'          => 'Product created successfully',
             'delete-failed'           => 'Product deleted Failed',
             'delete-success'          => 'Product deleted successfully',
-            'product-copied'          => 'Product copied successfully',
+            'product-copied'          => 'Product duplicated successfully',
             'saved-inventory-message' => 'Product saved successfully',
             'update-success'          => 'Product updated successfully',
             'unique-validation'       => 'This value is already taken.',
             'invalid-type'            => 'Product type with value ":type" could not be found',
+            'not-found'               => 'Product not found',
             'product-not-found'       => 'Product with sku ":sku" could not be found',
             'parent-not-found'        => 'Parent with sku ":sku" could not be found',
             'upload-success'          => 'Product file uploaded successfully.',
             'update-failure'          => 'Product could not be updated.',
+            'no-longer-exists'        => 'The product you are trying to update no longer exists. It may have been deleted.',
             'immutable-fields'        => 'The following fields cannot be modified: :fields.',
 
             'variant-structure-not-found'     => 'Variant structure with code ":code" could not be found in family ":family"',
@@ -718,6 +737,9 @@ return [
                 'usable-in-grid'         => 'Usable in grid',
                 'is-filterable'          => 'Is Filterable',
                 'ai-translate'           => 'AI Translate',
+                'dynamic-references'     => 'Allow Dynamic Attribute References',
+                'references-hint'        => 'Allows you to insert dynamic references to other product attributes using @ in the template. Referenced values are automatically updated when the source attribute values change.',
+                'templates-unsupported'  => 'Templates can only be enabled on text and textarea attributes that have no input validation and are not unique.',
                 'invalid-swatch-type'    => 'The :attribute is not allowed for attribute type :type with swatch type :swatch_type.',
 
                 'single-object-only' => 'Each create request must send a single attribute object.',
@@ -795,6 +817,7 @@ return [
                     'sort-update-success'  => 'Sort Order Updated Successfully',
                     'sort-update-failure'  => 'Failed to Update Sort Order',
                     'delete-success'       => 'Attribute Option Deleted Successfully',
+                    'delete-in-use'        => 'This option cannot be deleted because products are using it.',
                     'invalid-swatch-image' => 'The swatch image is invalid or contains unsafe content.',
                     'color'                => 'Color Swatch',
                     'dropdown'             => 'Dropdown',
@@ -811,10 +834,12 @@ return [
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
             'not-found'         => 'Attribute with code ":code" could not be found',
+            'record-not-found'  => 'Attribute not found. It may have been deleted, please reload the page.',
         ],
 
         'attribute-options' => [
             'delete-success'       => 'Attribute Option Deleted Successfully',
+            'in-use'               => 'This attribute option is assigned to a product. Remove it from all products before deleting it.',
             'swatch-not-found'     => 'No swatch image found for this option.',
             'create-success'       => 'Attribute Option Created Successfully',
             'update-success'       => 'Attribute Option Updated Successfully',
@@ -864,6 +889,7 @@ return [
             'user-define-error'     => 'Can not delete system Attribute Group',
             'attribute-group-error' => 'group is used in families.',
             'not-found'             => 'Attribute group with code ":code" could not be found',
+            'record-not-found'      => 'Attribute group not found. It may have been deleted, please reload the page.',
         ],
 
         'categories' => [
@@ -955,21 +981,25 @@ return [
                 'left-section'           => 'General Section',
             ],
 
-            'category'             => 'Category',
-            'create-success'       => 'category created successfully.',
-            'delete-category-root' => 'You cannot delete the root category that is associated with a channel.',
-            'delete-failed'        => 'Error encountered while deleting category',
-            'delete-success'       => 'The category has been successfully deleted.',
-            'update-success'       => 'Category updated successfully.',
-            'can-not-update'       => 'This root category is related to a channel and can not have parent category.',
-            'invalid-parent'       => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
-            'unique-validation'    => 'This value is already taken.',
-            'not-found'            => 'Category with code ":code" could not be found',
-            'unknown-fields'       => 'Category Field with code ":fields" could not be found',
-            'upload-success'       => 'Category file uploaded successfully.',
-            'upload-failure'       => 'Category file could not be uploaded.',
-            'create-failure'       => 'Category could not be created.',
-            'update-failure'       => 'Category could not be updated.',
+            'category'                 => 'Category',
+            'create-success'           => 'category created successfully.',
+            'delete-category-root'     => 'You cannot delete the root category that is associated with a channel.',
+            'delete-category-in-use'   => 'This category cannot be deleted because it or one of its child categories is assigned to products.',
+            'delete-categories-in-use' => 'The categories :codes cannot be deleted because they or one of their child categories are assigned to products.',
+            'delete-failed'            => 'Error encountered while deleting category',
+            'delete-success'           => 'The category has been successfully deleted.',
+            'update-success'           => 'Category updated successfully.',
+            'can-not-update'           => 'This root category is related to a channel and can not have parent category.',
+            'invalid-parent'           => 'The selected parent category is invalid. A category cannot be its own parent or a descendant of itself.',
+            'unique-validation'        => 'This value is already taken.',
+            'not-found'                => 'Category with code ":code" could not be found',
+            'unknown-fields'           => 'Category Field with code ":fields" could not be found',
+            'locale-specific-fields'   => 'Category field ":fields" is locale specific and must be sent under "locale_specific".',
+            'common-fields'            => 'Category field ":fields" is not locale specific and must be sent under "common".',
+            'upload-success'           => 'Category file uploaded successfully.',
+            'upload-failure'           => 'Category file could not be uploaded.',
+            'create-failure'           => 'Category could not be created.',
+            'update-failure'           => 'Category could not be updated.',
         ],
 
         'category_fields' => [
@@ -997,10 +1027,13 @@ return [
                     'disabled'            => 'Disabled',
                     'update-status'       => 'Update Status',
                     'mass-update-success' => 'Updated Successfully',
+                    'mass-update-failed'  => 'Selected category fields could not be updated.',
                     'status'              => 'Status',
                     'position'            => 'Position',
                     'delete-failed'       => 'This category field can not be deleted.',
                     'mass-delete-failed'  => 'Selected category fields can not be deleted.',
+                    'mass-delete-partial' => 'Selected category fields were deleted. Skipped: :count (protected or already deleted).',
+                    'mass-update-partial' => 'Selected category fields were updated. Skipped: :count (already deleted).',
                 ],
             ],
 
@@ -1139,6 +1172,7 @@ return [
             'update-success'    => 'Category Field Updated Successfully',
             'user-define-error' => 'Can not delete system Category Field',
             'not-found'         => 'Category Field with code ":code" could not be found',
+            'record-not-found'  => 'Category field not found. It may have been deleted, please reload the page.',
 
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
         ],
@@ -1247,6 +1281,15 @@ return [
 
             'edit' => [
                 'locale'                           => 'Locale',
+                'product-display'                  => [
+                    'title'                => 'Product Display',
+                    'title-attribute'      => 'Title attribute',
+                    'use-sku'              => 'SKU',
+                    'title-attribute-info' => 'Shown as the product title on the edit page. Empty shows the SKU.',
+                    'image-attribute'      => 'Main image attribute',
+                    'first-image'          => 'First image on the form',
+                    'image-attribute-info' => 'Shown beside the product title. Empty uses the first image on the form.',
+                ],
                 'assign-group-btn'                 => 'Assign Attribute Group',
                 'assign-group-title'               => 'Assign Attribute Group',
                 'back-btn'                         => 'Back',
@@ -1391,6 +1434,8 @@ return [
             'update-success'                  => 'Family updated successfully.',
             'user-define-error'               => 'Can not delete system Attribute family',
             'not-found'                       => 'Attribute family with code ":code" could not be found',
+            'record-not-found'                => 'Attribute family not found. It may have been deleted, please reload the page.',
+            'variant-structure-not-found'     => 'Variant structure not found. It may have been deleted, please reload the page.',
             'can-not-update-variant-options'  => 'Can not update configurable options as this family already has variant products.',
             'variant-axis-attribute-required' => 'The attribute(s) ":attributes" cannot be removed because they are used as a variant axis in this family.',
         ],
@@ -1677,9 +1722,11 @@ return [
                     'zip-upload-success'  => 'ZIP uploaded and extracted successfully.',
                     'zip-upload-error'    => 'Failed to upload ZIP. Please try again.',
                     'invalid-zip'         => 'The uploaded file is not a valid ZIP archive.',
-                    'zip-upload-or'       => 'or upload a ZIP of images',
-                    'zip-click-upload'    => 'Click to upload a ZIP of images',
+                    'zip-upload-or'       => 'or upload a ZIP of images and documents',
+                    'zip-click-upload'    => 'Click to upload a ZIP of images and documents',
                     'zip-files-extracted' => 'files extracted',
+                    'zip-files-skipped'   => ':skipped (unsupported type, invalid content or too large):',
+                    'zip-accepted-types'  => 'Accepted in the ZIP: :types',
                     'zip-drop-hint'       => 'Click or drag & drop a ZIP file here',
                     'images-directory'    => 'Path',
                     'process-in-queue'    => 'Process In Queue',
@@ -1806,6 +1853,9 @@ return [
                 'setup-queue-error'          => 'Please change your queue driver to "database" or "redis" to start the import process.',
                 'update-success'             => 'Import updated successfully.',
                 'zip-upload-success'         => 'ZIP uploaded and extracted successfully.',
+                'zip-extracted-count'        => '{1} :count file extracted|[0,*] :count files extracted',
+                'zip-skipped-count'          => '{1} :count skipped|[0,*] :count skipped',
+                'zip-upload-partial'         => 'ZIP uploaded. :extracted, :skipped.',
             ],
 
             'exports' => [
@@ -2169,20 +2219,24 @@ return [
         ],
 
         'appearance' => [
-            'title'          => 'Appearance',
-            'info'           => 'Logo and favicon.',
-            'section-title'  => 'Visual Branding',
-            'section-info'   => 'Customize how the admin panel looks by uploading your own logo and favicon. Changes preview instantly and apply once saved.',
-            'logo'           => 'Logo',
-            'logo-size'      => 'Recommended image resolution: 192px X 50px',
-            'favicon'        => 'Favicon',
-            'favicon-size'   => 'Recommended image resolution: 16px X 16px',
-            'no-logo'        => 'No logo uploaded yet.',
-            'no-favicon'     => 'No favicon uploaded yet.',
-            'upload-cta'     => 'Click to upload',
-            'upload-hint'    => ' or drag and drop',
-            'save-btn'       => 'Save Appearance',
-            'update-success' => 'Appearance updated successfully.',
+            'title'             => 'Appearance',
+            'info'              => 'Logo and favicon.',
+            'section-title'     => 'Visual Branding',
+            'section-info'      => 'Upload your own logo and favicon, with optional dark-mode versions. Changes apply once saved.',
+            'logo'              => 'Logo',
+            'logo-size'         => 'Recommended image resolution: 192px X 50px',
+            'favicon'           => 'Favicon',
+            'favicon-size'      => 'Recommended image resolution: 16px X 16px',
+            'dark-logo'         => 'Dark Mode Logo',
+            'dark-logo-info'    => 'Shown in dark mode. Leave empty to use the logo above.',
+            'dark-favicon'      => 'Dark Mode Favicon',
+            'dark-favicon-info' => 'Shown in dark mode. Leave empty to use the favicon above.',
+            'no-logo'           => 'No logo uploaded yet.',
+            'no-favicon'        => 'No favicon uploaded yet.',
+            'upload-cta'        => 'Click to upload',
+            'upload-hint'       => ' or drag and drop',
+            'save-btn'          => 'Save Appearance',
+            'update-success'    => 'Appearance updated successfully.',
         ],
 
         'roles' => [
@@ -2236,6 +2290,7 @@ return [
             'delete-failed'                     => 'Roles is deleted failed',
             'delete-success'                    => 'Roles is deleted successfully',
             'last-delete-error'                 => 'Last Roles can not be deleted',
+            'last-full-access'                  => 'At least one active user must keep full access.',
             'update-success'                    => 'Roles is updated successfully',
         ],
     ],
@@ -2280,6 +2335,26 @@ return [
                 'general' => [
                     'info'  => '',
                     'title' => 'General',
+                ],
+
+                'platform' => [
+                    'info'  => 'Choose which platform modules are switched on.',
+                    'title' => 'Platform',
+
+                    'settings' => [
+                        'info'  => 'Run any module on its own or several together; a module that needs another can only be switched on with it.',
+                        'title' => 'Module selection',
+                    ],
+
+                    'modules' => [
+                        'info'  => 'Switching a module off hides its menus, pages and API routes; its data is kept.',
+                        'title' => 'Modules',
+                    ],
+
+                    'hidden-sections' => [
+                        'info'  => 'Applies only while Product Information (PIM) is switched off. Selected sections are removed from the menu and their admin pages are blocked; their data is kept and their Admin API routes stay available.',
+                        'title' => 'Hidden sections',
+                    ],
                 ],
 
                 'debug' => [
@@ -2349,26 +2424,30 @@ return [
                     ],
 
                     'agentic-pim' => [
-                        'title'                     => 'Agentic PIM',
-                        'title-info'                => 'Configure the AI Agent Chat, autonomous enrichment workflows, and quality monitoring. These features enable conversational product management and proactive catalog maintenance.',
-                        'enabled'                   => 'Enable AI Agent Chat',
-                        'enabled-info'              => 'Enable the floating AI chat widget for conversational product management with 27+ tool actions.',
-                        'open-by-default'           => 'Open Chat Panel on Page Load',
-                        'open-by-default-info'      => 'When enabled, the AI Agent chat panel opens automatically the first time an admin lands on a page. Users can still close it manually — the preference is remembered for the rest of the browser session.',
-                        'max-steps'                 => 'Max Agent Steps Per Turn',
-                        'max-steps-info'            => 'Maximum number of tool-call iterations the AI agent can perform per user message. Higher values allow more complex multi-step operations.',
-                        'daily-token-budget'        => 'Daily Token Budget',
-                        'daily-token-budget-info'   => 'Maximum AI tokens (input + output) that can be consumed per day across all users. Set to 0 for unlimited. Helps control API costs.',
-                        'auto-enrichment'           => 'Auto-Enrichment on Product Create',
-                        'auto-enrichment-info'      => 'Automatically generate missing descriptions, categories, and SEO content when new products are created or imported.',
-                        'quality-monitor'           => 'Catalog Quality Monitor',
-                        'quality-monitor-info'      => 'Run scheduled scans to detect incomplete products, missing translations, duplicate entries, and pricing anomalies.',
-                        'confidence-threshold'      => 'Confidence Threshold',
-                        'confidence-threshold-info' => 'Minimum confidence score (0-1) for AI-generated changes to be auto-applied. Below this threshold, changes are queued for human review.',
-                        'approval-mode'             => 'Change Approval Mode',
-                        'approval-mode-info'        => 'Controls how the AI agent handles write operations. "Confirm & apply": agent proposes values in chat, waits for confirmation, then executes. "Strict confirm": same but also verifies after every change. "Suggest only": describes changes but never executes (read-only).',
-                        'custom-instructions'       => 'Custom Agent Instructions',
-                        'custom-instructions-info'  => 'Extra instructions appended to the AI agent system prompt — use it for company conventions, tone, or catalog rules the agent must always follow.',
+                        'title'                        => 'Agentic PIM',
+                        'title-info'                   => 'Configure the AI Agent Chat, autonomous enrichment workflows, and quality monitoring. These features enable conversational product management and proactive catalog maintenance.',
+                        'enabled'                      => 'Enable AI Agent Chat',
+                        'enabled-info'                 => 'Enable the floating AI chat widget for conversational product management with 27+ tool actions.',
+                        'open-by-default'              => 'Open Chat Panel on Page Load',
+                        'open-by-default-info'         => 'When enabled, the AI Agent chat panel opens automatically the first time an admin lands on a page. Users can still close it manually — the preference is remembered for the rest of the browser session.',
+                        'max-steps'                    => 'Max Agent Steps Per Turn',
+                        'max-steps-info'               => 'Maximum number of tool-call iterations the AI agent can perform per user message. Higher values allow more complex multi-step operations.',
+                        'daily-token-budget'           => 'Daily Token Budget',
+                        'daily-token-budget-info'      => 'Maximum AI tokens (input + output) that can be consumed per day across all users. Set to 0 for unlimited. Helps control API costs.',
+                        'bulk-estimate-enabled'        => 'Bulk AI Usage Estimate',
+                        'bulk-estimate-enabled-info'   => 'Before bulk AI content generation, show the estimated token usage in a review card with confirm and cancel buttons. When off, the agent asks for confirmation without an estimate.',
+                        'bulk-estimate-threshold'      => 'Bulk Estimate Threshold',
+                        'bulk-estimate-threshold-info' => 'Show the estimate when a bulk AI request covers more than this number of products. Default: 10.',
+                        'auto-enrichment'              => 'Auto-Enrichment on Product Create',
+                        'auto-enrichment-info'         => 'Automatically generate missing descriptions, categories, and SEO content when new products are created or imported.',
+                        'quality-monitor'              => 'Catalog Quality Monitor',
+                        'quality-monitor-info'         => 'Run scheduled scans to detect incomplete products, missing translations, duplicate entries, and pricing anomalies.',
+                        'confidence-threshold'         => 'Confidence Threshold',
+                        'confidence-threshold-info'    => 'Minimum confidence score (0-1) for AI-generated changes to be auto-applied. Below this threshold, changes are queued for human review.',
+                        'approval-mode'                => 'Change Approval Mode',
+                        'approval-mode-info'           => 'Controls how the AI agent handles write operations. "Confirm & apply": agent proposes values in chat, waits for confirmation, then executes. "Strict confirm": same but also verifies after every change. "Suggest only": describes changes but never executes (read-only).',
+                        'custom-instructions'          => 'Custom Agent Instructions',
+                        'custom-instructions-info'     => 'Extra instructions appended to the AI agent system prompt — use it for company conventions, tone, or catalog rules the agent must always follow.',
                     ],
                 ],
             ],
@@ -2439,6 +2518,7 @@ return [
             're-generate-secret-key-success' => 'API secret key is regenerated successfully',
             'client-not-found'               => 'Client Not Found',
             'oauth-keys-missing'             => 'The API signing keys are missing or must be replaced. Run "php artisan unopim:passport:keys" to create new ones.',
+            'secret-shown-once'              => 'The client secret will not be shown again, so store it securely now.',
         ],
 
         'prompt' => [
@@ -2469,6 +2549,7 @@ return [
                 'title'               => 'Prompt',
                 'create-btn'          => 'Create Prompt',
                 'edit-title'          => 'Edit Prompt',
+                'insert-attribute'    => 'Insert attribute',
                 'create-title'        => 'Create New Prompt',
                 'label-title'         => 'Title',
                 'purpose'             => 'Purpose',
@@ -2686,6 +2767,10 @@ return [
     ],
 
     'components' => [
+        'scope-picker' => [
+            'default' => 'Default',
+        ],
+
         'accordion' => [
             'expand'   => 'Expand',
             'collapse' => 'Collapse',
@@ -2755,6 +2840,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Skip to main content',
+
             'side-rail' => [
                 'collapse' => 'Collapse panel',
                 'expand'   => 'Expand panel',
@@ -2771,9 +2858,8 @@ return [
                 'my-account'    => 'My Account',
                 'notifications' => 'Notifications',
                 'visit-shop'    => 'Visit Shop',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Switch to Dark Theme',
+                'theme-light'   => 'Switch to Light Theme',
             ],
 
             'sidebar' => [
@@ -2826,9 +2912,13 @@ return [
                 'must-select-a-mass-action'        => 'You must select a mass action.',
                 'link-copied'                      => 'Link copied to clipboard.',
                 'copy-failed'                      => 'Copy failed. Please copy the link manually.',
+                'action-failed'                    => 'The action could not be completed. Please try again.',
             ],
 
             'toolbar' => [
+                'channel'             => 'Channel',
+                'locale'              => 'Locale',
+                'scope'               => 'Channel and locale',
                 'length-of'           => ':length of',
                 'of'                  => 'of',
                 'per-page'            => 'Per Page',
@@ -2942,6 +3032,8 @@ return [
         ],
 
         'modal' => [
+            'close' => 'Close',
+
             'confirm' => [
                 'agree-btn'    => 'Agree',
                 'disagree-btn' => 'Disagree',
@@ -3290,6 +3382,7 @@ return [
 
     'errors' => [
         'dashboard' => 'Dashboard',
+        'home'      => 'Home',
         'go-back'   => 'Go Back',
         'support'   => 'If the problem persists, reach out to us at <a href=":link" class=":class">:email</a> for assistance.',
 

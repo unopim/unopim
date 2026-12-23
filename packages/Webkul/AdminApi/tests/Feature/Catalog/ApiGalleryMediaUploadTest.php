@@ -530,3 +530,29 @@ it('keys product media on the stored channel and locale codes when the request s
         ->and($values['channel_locale_specific'][$channel->code])->toHaveKey($locale)
         ->and($values['channel_locale_specific'][$channel->code][$locale][$gallery->code])->toHaveCount(1);
 })->skip(fn (): bool => DB::getDriverName() === 'pgsql', 'PostgreSQL compares codes case-sensitively, so the request is refused before anything is stored');
+
+it('removes the replaced file when an image attribute gets a new upload', function (): void {
+    $image = apiGalleryMediaAttribute('image');
+
+    $first = $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.product.store'), [
+            'sku'       => $this->product->sku,
+            'attribute' => $image->code,
+            'file'      => UploadedFile::fake()->image('old.png'),
+        ])
+        ->assertOk()
+        ->json('data.filePath');
+
+    $second = $this->withHeaders($this->headers)
+        ->post(route('admin.api.media-files.product.store'), [
+            'sku'       => $this->product->sku,
+            'attribute' => $image->code,
+            'file'      => UploadedFile::fake()->image('new.png'),
+        ])
+        ->assertOk()
+        ->json('data.filePath');
+
+    Storage::assertMissing($first);
+    Storage::assertExists($second);
+    expect($this->product->fresh()->values['common'][$image->code])->toBe($second);
+});

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'externally_managed' => env('UNOPIM_SKIP_MIGRATIONS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Default Admin Credentials
@@ -42,12 +44,6 @@ return [
                 'label'    => 'Digital Asset Management (DAM)',
                 'install'  => 'dam-package:install',
             ],
-
-            // 'bagisto' => [
-            //     'composer' => 'unopim/bagisto-connector',
-            //     'label'    => 'Bagisto Connector',
-            //     'install'  => 'bagisto-package:install',
-            // ],
         ],
     ],
 ];

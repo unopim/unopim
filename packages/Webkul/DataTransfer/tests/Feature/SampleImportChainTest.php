@@ -98,6 +98,7 @@ function importSample(string $entityType, string $samplePath, string $action = I
         'images_directory_path' => $imagesDirectory,
         'state'                 => Import::STATE_PENDING,
         'user_id'               => $fullAccessAdminId,
+        'meta'                  => ['batch_count' => 0, 'updated_by' => $fullAccessAdminId],
     ]);
 
     Storage::forgetDisk(['public', 'local', 'private']);

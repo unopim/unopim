@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count 件のレコードに最初の履歴バージョンが記録されました。',
+        'demo-data' => 'デモデータの最初の履歴バージョンを記録しています...',
+    ],
+
     'upgrade' => [
         'title'                 => 'UnoPim のアップグレード',
         'complete'              => 'アップグレードが完了しました。アプリケーションはオンラインに復帰しました。',
@@ -211,14 +216,30 @@ return [
             'body'    => 'ロールバック手順: データベースのバックアップを復元し、Web サーバーを以前のリリースディレクトリに戻したうえで、そこで「php artisan up」を実行してください。',
         ],
 
+        'history-baseline' => [
+            'failed' => '既存レコードの最初の履歴バージョンを記録できませんでした（:error）。サイトの再開後に次のコマンドを実行するまで、履歴タブは空のままです:',
+        ],
+
         'reindex'               => [
 
-            'too-large' => '--with-reindex を無視します: 商品 :count 件はインライン再構築の上限 :limit 件を超えています。',
-            'deferred'  => 'Elasticsearch の再インデックスは実行していません。商品 :count 件ではアップグレード本体より時間がかかり、完了するまで検索はデータベースにフォールバックします。サイト復帰後に次を実行してください:',
+            'too-large'       => '--with-reindex を無視します: 商品 :count 件はインライン再構築の上限 :limit 件を超えています。',
+            'deferred'        => 'Elasticsearch の再インデックスは実行していません。商品 :count 件ではアップグレード本体より時間がかかり、完了するまで検索はデータベースにフォールバックします。サイト復帰後に次を実行してください:',
+            'render-deferred' => 'データベース検索用のテンプレート値は生成していません。テンプレートを含む商品 :count 件ではアップグレード本体より時間がかかり、完了するまで検索はテンプレートの文字列に一致します。サイト復帰後に次を実行してください:',
+            'render-failed'   => 'データベース検索用のテンプレート値の生成に失敗しました: :error。次を実行するまで、検索はテンプレートの文字列に一致します:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'これらのテーブルを削除して再インストールしますか?',
+            'drop-aborted'        => 'インストールを中止しました。テーブルは削除されていません。',
+            'invalid-modules'     => '無効なプラットフォームモジュール「:modules」です。使用できる値: :allowed。',
+            'select-modules'      => '有効にするプラットフォームモジュールを選択してください。',
+            'force-required'      => 'テーブルプレフィックスが設定されていないため、他のインストールが使用していないすべてのテーブルが削除されます。削除するには --force を付けて再実行するか、DB_PREFIX を設定してください。',
+            'outside-references'  => 'テーブルプレフィックス外のテーブルが、削除対象のテーブルを参照しています: :references。先にこれらの外部キーを削除してください。',
+            'tables-to-drop'      => '次の :count 個のテーブルが削除されます: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => '管理者',
@@ -227,6 +248,9 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => '電子メール',
                 'password'                => 'パスワード',
+                'password-max-bytes'      => ':attribute は :max バイト以内で入力してください(一部の文字は複数バイトを使用します)。',
+                'show-password'           => 'パスワードを表示',
+                'hide-password'           => 'パスワードを非表示',
                 'title'                   => '管理者の作成',
                 'seed-sample-data'        => 'サンプル商品とデモデータをインストール',
                 'seeding-sample-data'     => 'サンプル商品とデモデータを生成しています。数分かかる場合があります…',
@@ -248,14 +272,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => '商品画像やメディアアセットを一元管理、整理、再利用できます。',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify コネクタ',
-                        'description' => 'UnoPim と Shopify の間で商品、カテゴリ、在庫を同期します。',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto コネクタ',
-                        'description' => '充実したカタログを UnoPim から Bagisto ストアフロントへ送信します。',
                     ],
                 ],
                 'title-step' => 'アドオン',
@@ -326,24 +342,25 @@ return [
                 'title'       => 'インストール',
             ],
             'terminal' => [
-                'title'              => 'UnoPim をインストールしています...',
-                'preparing-database' => '→ データベースを準備しています...',
-                'database-ready'     => '✓ データベースの準備完了',
-                'migrating'          => '→ テーブルを移行しています...',
-                'migrated'           => '✓ 移行完了',
-                'seeding'            => '→ 基本データを投入しています...',
-                'seeded'             => '✓ 投入完了',
-                'creating-admin'     => '→ 管理者を作成しています...',
-                'admin-created'      => '✓ 管理者を作成しました',
-                'installing-sample'  => '→ サンプルデータをインストールしています...',
-                'sample-done'        => '✓ サンプルデータ',
-                'sample-failed'      => '✗ サンプルデータに失敗しました: :message',
-                'installing-package' => '→ :label をインストールしています (composer require :composer)...',
-                'package-installed'  => '✓ :label をインストールしました',
-                'package-failed'     => '✗ :label に失敗しました: :message',
-                'package-manual'     => '! :label はこのサーバーでは自動インストールできません（シェルアクセスがありません）。シェルアクセスのあるマシンで次のコマンドを実行してください：',
-                'install-failed'     => '✗ インストールに失敗しました。詳細は storage/logs/laravel.log を確認してください。',
-                'stream-interrupted' => '! インストーラーへの接続が失われました。インストールはまだ完了処理中の可能性があります — 少し待ってから、このページを再読み込みしてください。',
+                'title'                  => 'UnoPim をインストールしています...',
+                'preparing-database'     => '→ データベースを準備しています...',
+                'database-ready'         => '✓ データベースの準備完了',
+                'migrating'              => '→ テーブルを移行しています...',
+                'migrated'               => '✓ 移行完了',
+                'seeding'                => '→ 基本データを投入しています...',
+                'seeded'                 => '✓ 投入完了',
+                'creating-admin'         => '→ 管理者を作成しています...',
+                'admin-created'          => '✓ 管理者を作成しました',
+                'state-file-not-deleted' => '⚠ 管理者パスワードを含む :path を削除できませんでした。手動で削除してください。',
+                'installing-sample'      => '→ サンプルデータをインストールしています...',
+                'sample-done'            => '✓ サンプルデータ',
+                'sample-failed'          => '✗ サンプルデータに失敗しました: :message',
+                'installing-package'     => '→ :label をインストールしています (composer require :composer)...',
+                'package-installed'      => '✓ :label をインストールしました',
+                'package-failed'         => '✗ :label に失敗しました: :message',
+                'package-manual'         => '! :label はこのサーバーでは自動インストールできません（シェルアクセスがありません）。シェルアクセスのあるマシンで次のコマンドを実行してください：',
+                'install-failed'         => '✗ インストールに失敗しました。詳細は storage/logs/laravel.log を確認してください。',
+                'stream-interrupted'     => '! インストーラーへの接続が失われました。インストールはまだ完了処理中の可能性があります — 少し待ってから、このページを再読み込みしてください。',
             ],
             'installation-completed' => [
                 'admin-panel'               => '管理者パネル',

@@ -8,6 +8,17 @@
         @lang('admin::app.configuration.integrations.edit.title')
     </x-slot>
 
+    <x-slot:pageHeader>
+        <x-admin::layouts.edit-page-header
+            :title="trans('admin::app.configuration.integrations.edit.title')"
+            :back-url="route('admin.configuration.integrations.index')"
+            :back-label="trans('admin::app.configuration.integrations.edit.back-btn')"
+            :save-label="trans('admin::app.configuration.integrations.edit.save-btn')"
+            form="integration-edit-form"
+            :sticky="false"
+        />
+    </x-slot>
+
     {!! view_render_event('unopim.admin.configuration.integrations.edit.before') !!}
 
     <!-- Edit API Integration for  -->
@@ -22,36 +33,13 @@
         >
             <div>
                 <x-admin::form
+                    id="integration-edit-form"
                     ajax
                     method="PUT"
                     :action="route('admin.configuration.integrations.update', $apiKey->id)"
                 >
 
                 {!! view_render_event('unopim.admin.configuration.integrations.edit.edit_form_controls.before') !!}
-
-                <div class="flex justify-between items-center">
-                    <p class="text-xl text-gray-800 dark:text-slate-50 font-bold">
-                        @lang('admin::app.configuration.integrations.edit.title')
-                    </p>
-
-                    <div class="flex gap-x-2.5 items-center">
-                        <!-- Cancel Button -->
-                        <a
-                            href="{{ route('admin.configuration.integrations.index') }}"
-                            class="transparent-button"
-                        >
-                            @lang('admin::app.configuration.integrations.edit.back-btn')
-                        </a>
-
-                        <!-- Save Button -->
-                        <button
-                            type="submit"
-                            class="primary-button"
-                        >
-                            @lang('admin::app.configuration.integrations.edit.save-btn')
-                        </button>
-                    </div>
-                </div>
 
                 <!-- body content -->
                 <div class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
@@ -96,7 +84,7 @@
                                     input-type="checkbox"
                                     value-field="key"
                                     id-field="key"
-                                    :items="json_encode($acl->items)"
+                                    :items="json_encode(app(\Webkul\Core\Platform\ModuleGate::class)->pruneTree($acl->items))"
                                     :value="json_encode($apiKey->permissions)"
                                     :fallback-locale="config('app.fallback_locale')"
                                 />
@@ -228,9 +216,9 @@
                                     </div>
                                 </div>
 
-                                <p v-if="oauth_client_id" class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                                <x-admin::form.control-group.help v-if="oauth_client_id">
                                     @lang('admin::app.configuration.integrations.edit.password-forgot-note')
-                                </p>
+                                </x-admin::form.control-group.help>
                             </x-slot>
                         </x-admin::accordion>
 

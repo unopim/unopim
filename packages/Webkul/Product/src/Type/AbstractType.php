@@ -148,7 +148,7 @@ abstract class AbstractType
                 self::UP_SELLS_ASSOCIATION_KEY    => $data[self::UP_SELLS_ASSOCIATION_KEY] ?? null,
                 self::CROSS_SELLS_ASSOCIATION_KEY => $data[self::CROSS_SELLS_ASSOCIATION_KEY] ?? null,
             ],
-            fn ($skus): bool => ! empty($skus)
+            fn (mixed $skus): bool => ! empty($skus)
         ));
 
         if (is_array($productValues[self::ASSOCIATION_VALUES_KEY] ?? null) && ! empty($data[self::PRODUCT_VALUES_KEY])) {

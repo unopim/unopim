@@ -10,13 +10,12 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AttributeDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
-use Webkul\Attribute\Rules\NotSupportedAttributes;
-use Webkul\Attribute\Rules\SwatchTypes;
 use Webkul\Core\Repositories\LocaleRepository;
-use Webkul\Core\Rules\Code;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 use Webkul\Product\Repositories\ProductRepository;
 
 class AttributeController extends Controller
@@ -67,19 +66,9 @@ class AttributeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse
+    public function store(AttributeForm $request): RedirectResponse
     {
-        $this->validate(request(), [
-            'code'        => ['required', 'unique:attributes,code', new Code, new NotSupportedAttributes],
-            'type'        => 'required',
-            'swatch_type' => [
-                'required_if:type,select,multiselect',
-                'prohibited_unless:type,select,multiselect',
-                new SwatchTypes,
-            ],
-        ]);
-
-        $requestData = request()->all();
+        $requestData = $request->all();
 
         if (($requestData['validation'] ?? null) === 'none') {
             $requestData['validation'] = null;
@@ -109,9 +98,13 @@ class AttributeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|JsonResponse|RedirectResponse
     {
-        $attribute = $this->attributeRepository->findOrFail($id);
+        $attribute = $this->attributeRepository->find($id);
+
+        if (! $attribute) {
+            return $this->attributeNotFound();
+        }
 
         $locales = $this->localeRepository->getActiveLocales();
 
@@ -123,19 +116,25 @@ class AttributeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(AttributeForm $request, int $id): JsonResponse|RedirectResponse
     {
-        $this->validate(request(), [
-            'code'        => ['required', 'unique:attributes,code,'.$id, new Code],
-            'type'        => 'required',
-            'swatch_type' => [
-                'required_if:type,select,multiselect',
-                'prohibited_unless:type,select,multiselect',
-                new SwatchTypes,
-            ],
-        ]);
+        $attribute = $this->attributeRepository->find($id);
 
-        $requestData = request()->except(['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique']);
+        if (! $attribute) {
+            return $this->attributeNotFound();
+        }
+
+        $immutable = ['type', 'code', 'value_per_locale', 'value_per_channel', 'is_unique'];
+
+        if (! in_array($attribute->type, ['select', 'multiselect'], true) || $attribute->swatch_type) {
+            $immutable[] = 'swatch_type';
+        }
+
+        $requestData = $request->except($immutable);
+
+        if (($requestData['validation'] ?? null) === 'none') {
+            $requestData['validation'] = null;
+        }
 
         if (empty($requestData['ai_translate'])) {
             $requestData['ai_translate'] = self::AI_TRANSLATE_DISABLED;
@@ -143,7 +142,13 @@ class AttributeController extends Controller
 
         Event::dispatch('catalog.attribute.update.before', $id);
 
-        $attribute = $this->attributeRepository->update($requestData, $id);
+        try {
+            $attribute = $this->attributeRepository->update($requestData, $id);
+        } catch (ProductOptionInUseException) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attribute-options.in-use'),
+            ], JsonResponse::HTTP_CONFLICT);
+        }
 
         Event::dispatch('catalog.attribute.update.after', $attribute);
 
@@ -155,9 +160,13 @@ class AttributeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
-        $attribute = $this->attributeRepository->findOrFail($id);
+        $attribute = $this->attributeRepository->find($id);
+
+        if (! $attribute) {
+            return $this->attributeNotFound();
+        }
 
         if (! $attribute->canBeDeleted()) {
             return new JsonResponse([
@@ -184,7 +193,9 @@ class AttributeController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attributes.delete-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -199,12 +210,16 @@ class AttributeController extends Controller
     }
 
     /**
-     * Remove the specified resources from database.
+     * Remove the specified resources from database. Attributes already deleted elsewhere
+     * are skipped; when nothing was deleted and some of the selected attributes no longer
+     * exist the request fails with a not found error, unless a protected one was selected.
      */
-    public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse
+    public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse|RedirectResponse
     {
         $deleted = 0;
         $inUse = 0;
+        $missing = 0;
+        $hasProtected = false;
 
         foreach ($massDestroyRequest->selectedIds(AttributeDataGrid::class)->chunk(500) as $chunk) {
             $indices = $chunk->values()->all();
@@ -220,10 +235,15 @@ class AttributeController extends Controller
             foreach ($indices as $index) {
                 $attribute = $attributes->get($index);
 
-                if (
-                    ! $attribute
-                    || ! $attribute->canBeDeleted()
-                ) {
+                if (! $attribute) {
+                    $missing++;
+
+                    continue;
+                }
+
+                if (! $attribute->canBeDeleted()) {
+                    $hasProtected = true;
+
                     continue;
                 }
 
@@ -255,6 +275,10 @@ class AttributeController extends Controller
             ], $deleted > 0 ? JsonResponse::HTTP_OK : JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($deleted === 0 && $missing > 0 && ! $hasProtected) {
+            return $this->attributeNotFound();
+        }
+
         if ($deleted === 0) {
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.index.datagrid.mass-delete-failed'),
@@ -278,5 +302,14 @@ class AttributeController extends Controller
         return response()->json([
             'data'  => $superAttributes,
         ]);
+    }
+
+    /**
+     * Answer a request for an attribute that no longer exists: a 404 for JSON callers,
+     * otherwise a redirect to the attributes listing with an error flash.
+     */
+    private function attributeNotFound(): JsonResponse|RedirectResponse
+    {
+        return $this->respondError(trans('admin::app.catalog.attributes.record-not-found'), JsonResponse::HTTP_NOT_FOUND, route('admin.catalog.attributes.index'));
     }
 }

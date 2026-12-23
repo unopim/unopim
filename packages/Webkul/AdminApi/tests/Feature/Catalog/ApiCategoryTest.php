@@ -237,11 +237,49 @@ it('should partially update the category and its parent', function () {
     );
 });
 
+it('should keep the existing parent when patching without the parent field', function () {
+    $parent = Category::factory()->create();
+    $category = Category::factory()->create(['parent_id' => $parent->id]);
+    $locale = Locale::where('status', 1)->first();
+
+    $this->withHeaders($this->headers)
+        ->json('PATCH', route('admin.api.categories.patch', ['code' => $category->code]), [
+            'additional_data' => [
+                'locale_specific' => [
+                    $locale->code => [
+                        'name' => 'Updated Category Name',
+                    ],
+                ],
+            ],
+        ])
+        ->assertOk()
+        ->assertJsonFragment(['success' => true]);
+
+    $category->refresh();
+
+    expect($category->parent_id)->toBe($parent->id)
+        ->and($category->additional_data['locale_specific'][$locale->code]['name'] ?? null)->toBe('Updated Category Name');
+});
+
+it('should detach the parent when patching with an explicit null parent', function () {
+    $parent = Category::factory()->create();
+    $category = Category::factory()->create(['parent_id' => $parent->id]);
+
+    $this->withHeaders($this->headers)
+        ->json('PATCH', route('admin.api.categories.patch', ['code' => $category->code]), [
+            'parent' => null,
+        ])
+        ->assertOk()
+        ->assertJsonFragment(['success' => true]);
+
+    expect($category->refresh()->parent_id)->toBeNull();
+});
+
 it('should return 404 if category not found for patch', function () {
     $nonExistingCode = 'non-existing-code';
     $response = $this->withHeaders($this->headers)
         ->json('PATCH', route('admin.api.categories.patch', ['code' => 'non-existing-code']), [
-            'parent' => 'null',
+            'parent' => null,
         ]);
     $response->assertStatus(404)
         ->assertJsonStructure([
@@ -256,7 +294,7 @@ it('should successfully patch the category', function () {
     $category = Category::factory()->create(['code' => 'existing-code']);
     $response = $this->withHeaders($this->headers)
         ->json('PATCH', route('admin.api.categories.patch', ['code' => 'existing-code']), [
-            'parent' => 'null',
+            'parent' => null,
         ]);
     $response->assertStatus(200)
         ->assertJsonStructure([
@@ -272,7 +310,7 @@ it('should return 401 if user is unauthorized', function () {
 
     $response = $this->withHeaders($this->headers)
         ->json('PATCH', route('admin.api.categories.patch', ['code' => 'existing-code']), [
-            'parent' => 'null',
+            'parent' => null,
         ]);
     $response->assertStatus(401)
         ->assertJsonFragment(['error' => trans('admin::app.errors.401.message')]);
@@ -684,9 +722,7 @@ it('should give validation message for boolean type field in the category', func
             'common' => [
                 $categoryField->code => 'string',
             ],
-            'locale_specific' => [
-
-            ],
+            'locale_specific' => [],
         ],
     ];
 
@@ -713,9 +749,7 @@ it('should update the select type category fields value in the category', functi
             'common' => [
                 $categoryField->code => $categoryField->options()->first()->code,
             ],
-            'locale_specific' => [
-
-            ],
+            'locale_specific' => [],
         ],
     ];
 
@@ -746,9 +780,7 @@ it('should give validation message if code not exists in the select type categor
             'common' => [
                 $categoryField->code => fake()->word(),
             ],
-            'locale_specific' => [
-
-            ],
+            'locale_specific' => [],
         ],
     ];
 

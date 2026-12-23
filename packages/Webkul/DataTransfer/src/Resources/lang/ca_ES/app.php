@@ -32,6 +32,8 @@ return [
                     'incorrect-family-for-variant'             => 'La família ha de ser la mateixa que la família parent',
                     'parent-not-exist'                         => 'El parent no existeix.',
                     'variant-structure-not-found'              => 'L\'estructura de variants :code no existeix per a aquesta família d\'atributs.',
+                    'variant-structure-levels-mismatch'        => 'L\'estructura de variants :code només té un nivell, per tant no pot contenir files variant_group. Establiu-ne els nivells a 2 o importeu les variants com a productes simples sota el producte configurable.',
+                    'variant-structure-two-levels-mismatch'    => 'L\'estructura de variants :code té dos nivells, per tant les files de productes simples han d\'anar sota una fila variant_group, no directament sota el producte configurable.',
                 ],
             ],
         ],
@@ -40,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'No pots eliminar la categoria arrel associada amb un canal',
+                    'used-by-products'              => 'Aquesta categoria o alguna de les seves subcategories està assignada a productes i no es pot eliminar.',
                 ],
             ],
         ],
@@ -59,6 +62,7 @@ return [
                     'duplicate-code'                       => 'El codi d\'atribut :code ja està en ús.',
                     'code_not_found_to_delete'             => 'Codi d\'atribut no trobat per a supressió.',
                     'code_is_system_and_cannot_be_deleted' => 'L\'atribut del sistema no es pot eliminar.',
+                    'templates-unsupported'                => 'Les plantilles només es poden habilitar en atributs de text i àrea de text que no tinguin validació d\'entrada i no siguin únics.',
                 ],
             ],
         ],
@@ -103,6 +107,8 @@ return [
                 'errors' => [
                     'duplicate-code'           => 'El codi d\'opció d\'atribut :code ja està en ús.',
                     'code_not_found_to_delete' => 'Codi d\'opció d\'atribut no trobat per a supressió.',
+                    'ambiguous-code-to-delete' => 'El codi d\'opció :code existeix en més d\'un atribut; afegiu attribute_code.',
+                    'used-by-products'         => 'L\'opció d\'atribut :code la fan servir productes i no es pot eliminar.',
                     'locale-not-exist'         => 'L\'idioma ":code" no existeix.',
                     'invalid-attribute'        => 'L\'atribut ":code" no existeix.',
                 ],
@@ -173,8 +179,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Aquesta exportació és massa gran per executar-se: s\'estimen :rows files × :columns columnes (~:estimated), que superen l\'espai disponible (~:available). Reduïu l\'exportació seleccionant menys canals/idiomes (i atributs) i torneu-ho a provar.',
-        'fields'           => [
+        'export-too-large'      => 'Aquesta exportació és massa gran per executar-se: s\'estimen :rows files × :columns columnes (~:estimated), que superen l\'espai disponible (~:available). Reduïu l\'exportació seleccionant menys canals/idiomes (i atributs) i torneu-ho a provar.',
+        'xls-too-many-columns'  => 'Aquesta exportació té més de :limit columnes, el màxim que pot contenir un fitxer XLS. Trieu XLSX o CSV, o seleccioneu menys atributs, i torneu-ho a provar.',
+        'xls-too-many-rows'     => 'Aquesta exportació té més de :limit files, el màxim que pot contenir un fitxer XLS. Trieu XLSX o CSV, o reduïu l\'exportació, i torneu-ho a provar.',
+        'xls-too-large'         => 'Aquesta exportació és massa gran per convertir-la a XLS: :rows files × :columns columnes supera les :limit cel·les que aquest servidor pot convertir. Trieu XLSX o CSV, o reduïu l\'exportació, i torneu-ho a provar.',
+        'xls-conversion-failed' => 'No s\'ha pogut substituir el fitxer d\'exportació per la seva versió XLS. Torneu-ho a provar o trieu XLSX o CSV.',
+        'fields'                => [
             'file-format'            => 'Format de fitxer',
             'with-media'             => 'Amb mèdia',
             'with-associations'      => 'Amb associacions',
@@ -299,6 +309,7 @@ return [
             'column-not-found'       => 'Columnes requerides no trobades: %s.',
             'column-numbers'         => 'El nombre de columnes no correspon al nombre de files a la capçalera.',
             'invalid-attribute'      => 'Capçalera conté atribut(s) invàlid(s): "%s".',
+            'invalid-boolean'        => 'La columna ":column" té el valor ":value", que no és un booleà. Utilitzeu true, false, yes, no, on, off, 1 o 0.',
             'system'                 => 'S\'ha produït un error de sistema inesperat.',
             'wrong-quotes'           => 'S\'han utilitzat guions curts en lloc de guions rectes.',
             'file-empty'             => 'El fitxer està buit o no conté una fila de capçalera. Si us plau, pengeu un fitxer vàlid amb dades.',
@@ -306,10 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'   => 'Inici de l\'execució de la feina',
-        'completed' => 'Finalització de l\'execució de la feina',
-        'stalled'   => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
-        'reaped'    => 'S\'han marcat :count tasques aturades com a fallides.',
-        'stopped'   => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
+        'started'                  => 'Inici de l\'execució de la feina',
+        'completed'                => 'Finalització de l\'execució de la feina',
+        'stalled'                  => 'La tasca ha deixat de respondre durant més de :minutes minuts i s\'ha marcat com a fallida. Probablement el procés que l\'executava s\'ha aturat.',
+        'reaped'                   => 'S\'han marcat :count tasques aturades com a fallides.',
+        'stopped'                  => 'La importació s\'ha aturat després de la validació amb :count errors. No s\'ha importat cap fila.',
+        'rows-skipped'             => ':count de :total files no han superat la validació i s\'han omès. Baixeu l\'informe d\'errors per veure les files afectades.',
+        'trailing-rows-ignored'    => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
+        'module-disabled'          => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
+        'search-index-out-of-sync' => 'No s’ha pogut actualitzar l’índex de cerca per a :count productes eliminats. Executeu la reindexació de productes per treure’ls de la cerca.',
+        'buffer-requeued'          => 'No s\'ha trobat la memòria intermèdia de l\'exportació en reprendre-la, per això es tornen a exportar :count lots ja processats.',
     ],
 ];

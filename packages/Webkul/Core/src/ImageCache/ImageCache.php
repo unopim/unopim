@@ -56,7 +56,7 @@ class ImageCache
     {
         $this->manager = $manager ?: $this->createManager();
 
-        if (is_null($cache)) {
+        if ($cache === null) {
             $app = function_exists('app') ? app() : null;
 
             if (is_a($app, 'Illuminate\Foundation\Application')) {
@@ -146,7 +146,7 @@ class ImageCache
         $properties = serialize($this->properties);
         $calls = serialize($this->getSanitizedCalls());
 
-        return md5($properties.$calls);
+        return hash('xxh128', $properties.$calls);
     }
 
     /**

@@ -15,6 +15,8 @@ use Webkul\Admin\Http\Requests\MagicAI\TranslateAllAttributesRequest;
 use Webkul\Admin\Http\Requests\MagicAI\TranslateResourceRequest;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Repositories\CategoryFieldRepository;
+use Webkul\Core\Contracts\Locale;
+use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\MagicAI\Jobs\SaveTranslatedAllAttributesJob;
 use Webkul\MagicAI\Jobs\SaveTranslatedDataJob;
@@ -30,6 +32,21 @@ use Webkul\Product\Repositories\ProductRepository;
 
 class MagicAIController extends Controller
 {
+    /**
+     * Locale options of the requested channel, for the Magic AI translation settings.
+     */
+    public function channelLocales(ChannelRepository $channelRepository): JsonResponse
+    {
+        $channel = $channelRepository->findOneByField('code', (string) request()->query('channel'));
+
+        return new JsonResponse([
+            'locales' => $channel?->locales()->get()
+                ->map(fn (Locale $locale): array => ['id' => $locale->code, 'label' => $locale->name])
+                ->values()
+                ->all() ?? [],
+        ]);
+    }
+
     /**
      * Rich-text (WYSIWYG textarea) flag per attribute code, resolved once per request.
      *
@@ -411,7 +428,7 @@ class MagicAIController extends Controller
 
         foreach ($targetLocales as $locale) {
             $p = $this->translationInstruction($field, $locale);
-            $prompt = $this->promptService->getPrompt(
+            $prompt = $this->promptService->getSourcePrompt(
                 $p,
                 $request->validated('resource_id'),
                 $request->validated('resource_type')
@@ -512,7 +529,7 @@ class MagicAIController extends Controller
 
                 $p = $this->translationInstruction($field, $locale);
 
-                $prompt = $this->promptService->getPrompt(
+                $prompt = $this->promptService->getSourcePrompt(
                     $p,
                     $request->validated('resource_id'),
                     $request->validated('resource_type')

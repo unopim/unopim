@@ -32,6 +32,8 @@ return [
                     'incorrect-family-for-variant'             => 'Perheen on oltava sama kuin vanhemman perhe',
                     'parent-not-exist'                         => 'Vanhempaa ei ole olemassa.',
                     'variant-structure-not-found'              => 'Varianttirakennetta :code ei ole tälle attribuuttiperheelle.',
+                    'variant-structure-levels-mismatch'        => 'Varianttirakenteessa :code on vain yksi taso, joten se ei voi sisältää variant_group-rivejä. Aseta sen tasoiksi 2 tai tuo variantit yksinkertaisina tuotteina konfiguroitavan tuotteen alle.',
+                    'variant-structure-two-levels-mismatch'    => 'Varianttirakenteessa :code on kaksi tasoa, joten yksinkertaisten rivien on oltava variant_group-rivin alla eikä suoraan konfiguroitavan tuotteen alla.',
                 ],
             ],
         ],
@@ -40,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Et voi poistaa juurikategoriaa, joka on liitetty kanavaan',
+                    'used-by-products'              => 'Tämä kategoria tai jokin sen alakategorioista on liitetty tuotteisiin, eikä sitä voi poistaa.',
                 ],
             ],
         ],
@@ -59,6 +62,7 @@ return [
                     'duplicate-code'                       => 'Attribuuttikoodi :code on jo käytössä.',
                     'code_not_found_to_delete'             => 'Attribuuttikoodia ei löytynyt poistettavaksi.',
                     'code_is_system_and_cannot_be_deleted' => 'Järjestelmäattribuuttia ei voi poistaa.',
+                    'templates-unsupported'                => 'Mallipohjat voidaan ottaa käyttöön vain teksti- ja tekstikenttäattribuuteille, joilla ei ole syötteen validointia ja jotka eivät ole ainutlaatuisia.',
                 ],
             ],
         ],
@@ -103,6 +107,8 @@ return [
                 'errors' => [
                     'duplicate-code'           => 'Attribuuttivaihtoehdon koodi :code on jo käytössä.',
                     'code_not_found_to_delete' => 'Attribuuttivaihtoehdon koodia ei löytynyt poistettavaksi.',
+                    'ambiguous-code-to-delete' => 'Vaihtoehtokoodi :code on käytössä useammassa kuin yhdessä attribuutissa; lisää attribute_code.',
+                    'used-by-products'         => 'Ominaisuuden vaihtoehto :code on tuotteiden käytössä, eikä sitä voi poistaa.',
                     'locale-not-exist'         => 'Kieltä ":code" ei ole olemassa.',
                     'invalid-attribute'        => 'Attribuuttia ":code" ei ole olemassa.',
                 ],
@@ -173,8 +179,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Tämä vienti on liian suuri suoritettavaksi: arvioidut :rows riviä × :columns saraketta (~:estimated) ylittävät käytettävissä olevan tilan (~:available). Rajaa vientiä valitsemalla vähemmän kanavia/kieliä (ja attribuutteja) ja yritä uudelleen.',
-        'fields'           => [
+        'export-too-large'      => 'Tämä vienti on liian suuri suoritettavaksi: arvioidut :rows riviä × :columns saraketta (~:estimated) ylittävät käytettävissä olevan tilan (~:available). Rajaa vientiä valitsemalla vähemmän kanavia/kieliä (ja attribuutteja) ja yritä uudelleen.',
+        'xls-too-many-columns'  => 'Tässä viennissä on yli :limit saraketta, mikä on XLS-tiedoston enimmäismäärä. Valitse XLSX tai CSV tai valitse vähemmän attribuutteja ja yritä uudelleen.',
+        'xls-too-many-rows'     => 'Tässä viennissä on yli :limit riviä, mikä on XLS-tiedoston enimmäismäärä. Valitse XLSX tai CSV tai rajaa vientiä ja yritä uudelleen.',
+        'xls-too-large'         => 'Tämä vienti on liian suuri muunnettavaksi XLS-muotoon: :rows riviä × :columns saraketta on enemmän kuin :limit solua, jotka tämä palvelin pystyy muuntamaan. Valitse XLSX tai CSV tai rajaa vientiä ja yritä uudelleen.',
+        'xls-conversion-failed' => 'Vientitiedostoa ei voitu korvata sen XLS-versiolla. Yritä uudelleen tai valitse XLSX tai CSV.',
+        'fields'                => [
             'file-format'            => 'Tiedostomuoto',
             'with-media'             => 'Median kanssa',
             'with-associations'      => 'Liitoksineen',
@@ -299,6 +309,7 @@ return [
             'column-not-found'       => 'Vaadittuja sarakkeita ei löytynyt: %s.',
             'column-numbers'         => 'Sarakkeiden määrä ei vastaa otsikoiden rivien määrää.',
             'invalid-attribute'      => 'Otsikko sisältää virheellisiä attribuutteja: "%s".',
+            'invalid-boolean'        => 'Sarakkeen ":column" arvo on ":value", joka ei ole totuusarvo. Käytä arvoja true, false, yes, no, on, off, 1 tai 0.',
             'system'                 => 'Odottamaton järjestelmävirhe tapahtui.',
             'wrong-quotes'           => 'Käyrät lainausmerkit käytetty suoran lainausmerkin sijaan.',
             'file-empty'             => 'Tiedosto on tyhjä tai siinä ei ole otsikkoriviä. Lataa kelvollinen tiedosto, jossa on tietoja.',
@@ -306,10 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'   => 'Työn suoritus aloitettiin',
-        'completed' => 'Työn suoritus saatiin päätökseen',
-        'stalled'   => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
-        'reaped'    => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
-        'stopped'   => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
+        'started'                  => 'Työn suoritus aloitettiin',
+        'completed'                => 'Työn suoritus saatiin päätökseen',
+        'stalled'                  => 'Työ lakkasi vastaamasta yli :minutes minuutin ajan ja merkittiin epäonnistuneeksi. Sen suoritusprosessi todennäköisesti keskeytyi.',
+        'reaped'                   => ':count jumittunutta työtä merkittiin epäonnistuneiksi.',
+        'stopped'                  => 'Tuonti pysäytettiin validoinnin jälkeen, virheitä :count. Yhtään riviä ei tuotu.',
+        'rows-skipped'             => ':count / :total riviä ei läpäissyt validointia ja ne ohitettiin. Lataa virheraportti nähdäksesi kyseiset rivit.',
+        'trailing-rows-ignored'    => 'Rivit rivistä :row alkaen eivät sisällä arvoa yhdessäkään sarakkeista :columns, joten ne ohitettiin.',
+        'module-disabled'          => 'Työtyyppi :type kuuluu alustan moduuliin, joka on poistettu käytöstä, joten sitä ei voi suorittaa.',
+        'search-index-out-of-sync' => 'Hakuindeksiä ei voitu päivittää :count poistetulle tuotteelle. Suorita tuotteiden uudelleenindeksointi, jotta ne poistuvat hausta.',
+        'buffer-requeued'          => 'Vientipuskuria ei löytynyt jatkettaessa, joten :count jo käsiteltyä erää viedään uudelleen.',
     ],
 ];

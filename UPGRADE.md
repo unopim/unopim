@@ -5,181 +5,44 @@
 >
 > Read the [CHANGELOG](CHANGELOG.md) and the
 > [release notes](https://github.com/unopim/unopim/releases) before you start.
-
-- [Upgrading from 3.1.x to 3.1.4](#upgrading-to-314)
-- [Upgrading from 2.x to 3.x](#upgrading-to-3x)
-  - [Before you start](#before-you-start)
-  - [How the upgrade works](#how-the-upgrade-works)
-  - [Track A — release archive](#track-a)
-  - [Track B — Git checkout](#track-b)
-  - [Track C — Docker](#track-c)
-  - [After the upgrade](#after-the-upgrade)
-  - [Rollback](#rollback)
-  - [How long will it take?](#how-long)
-  - [Command reference](#command-reference)
-  - [Where this is going](#roadmap)
-
----
-
-<a name="upgrading-to-314"></a>
-## 🩹 Upgrading from 3.1.x to 3.1.4
-
-3.1.4 is a security release. Several actions now require a permission they did
-not check before, and some Magic AI platform and import settings that were
-accepted before are now refused. Follow these steps in order.
-
-### 1. Back up and pull the release
-
-Take a backup of the database and storage before you start (see
-[Before you start](#before-you-start)), then pull or extract the 3.1.4 release
-the same way you installed 3.1.x.
-
-### 2. Run the migrations and regenerate the OAuth keys
-
-Run the migrations, then make sure the OAuth signing keys exist. The installer,
-`unopim:upgrade` and the Docker entrypoint already run
-`unopim:passport:keys`; run it yourself if you upgrade by hand.
-
-```bash
-php artisan migrate
-php artisan unopim:passport:keys
-```
-
-Keys are read only from `api.oauth_key_path` (default
-`storage/app/private/oauth`). `packages/Webkul/AdminApi/src/Secrets/Oauth` is
-never read and can be deleted. If the stored pair is the one older releases
-shipped, `unopim:passport:keys` replaces it, tokens signed with it stop
-validating, and API clients must request a new token.
-
-### 3. Move old AI exports off the public disk
-
-AI exports created before this release are still in the public storage folder.
-Run this once after upgrading, or delete `storage/app/public/ai-agent/exports`:
-
-```bash
-php artisan ai-agent:cleanup --days=0
-```
-
-`--days=0` also clears every other temporary AI agent file the command manages.
-
-### 4. Review custom roles
-
-Review custom roles that use data transfer, AI agent, Magic AI or REST API keys.
-
-**Data transfer**
-
-| Action | Permission now required |
-|---|---|
-| Export listing data and link routes; downloading export or import files, error reports, job tracker files and archives and job logs | `data_transfer.export.execute` or `data_transfer.imports.execute` |
-
-Grant Execute where a role needs them.
-
-**AI agent**
-
-| Tool | Permission now required |
-|---|---|
-| `create_attribute` | `catalog.attributes.create` |
-| `export_products` | `data_transfer.export.execute` |
-| `bulk_edit` | `catalog.products.edit` and `catalog.products.bulk_edit` |
-| `update_product`, `assign_categories` on several SKUs | `catalog.products.bulk_edit` |
-| `delete_products` on several SKUs | `catalog.products.mass_delete` |
-| `manage_attribute_options` adding options | `catalog.attributes.edit` |
-| `manage_families` creating a family | `catalog.families.create` |
-| Rolling back an AI change set from the AI dashboard | `catalog.products.edit` |
-
-**Magic AI**
-
-| Action | Permission now required |
-|---|---|
-| Translate, content and image generation | `catalog.products` or `catalog.categories` for the resource they read |
-| Image-to-product | `catalog.products.create` |
-| Model listing and connection tests with a saved key | `ai-agent.platform.edit` |
-| Saving translated values | `ai-agent` and `catalog.products.edit` |
-| Magic AI configuration section | `ai-agent.general` |
-
-**REST API**
-
-| Request | Permission now required |
-|---|---|
-| `isNew` and `isDelete` entries in `PUT /attributes/{code}` options, `PUT /category-fields/{code}` options and `PUT /association-types/{code}` fields | The matching create or delete API permission |
-| Rewriting an existing association type field | `api.catalog.association_types.fields.edit` (cannot change its `code` or `type`) |
-| `POST /association-types` with `fields` | `api.catalog.association_types.fields.create` |
-| `PUT /attributes/{code}/options` creating an unknown option code | `api.catalog.attributes.create` |
-
-A non-object option item returns 422, an option id that belongs to another
-attribute returns 422, `attribute_id` / `category_field_id` in the body are
-ignored, and a `labels` key that is not an active locale code is ignored.
-
-### 5. Check your Magic AI platforms
-
-- `extras` keys outside `deployment`, `embedding_deployment`,
-  `image_deployment`, `api_version`, `organization`, `project` and
-  `anthropic_beta` are rejected on save, and dropped from platforms saved
-  earlier when a provider call is made.
-- A platform URL that does not resolve to a public address (unresolvable hosts,
-  `.test` / `.invalid` names, loopback, private ranges and metadata addresses)
-  is refused for provider calls and model listing. Change it to a public,
-  resolvable endpoint.
-- The local Ollama default `http://localhost:11434`, used when the URL is empty
-  or set to that default, is the only exception.
-- The platform modal no longer shows the provider's own error text. Model
-  listing shows the host and HTTP status; a failed connection test shows a
-  known-error message or a generic one.
-
-### 6. Check your webhooks
-
-Webhooks to a host that cannot be pinned to a public address are refused.
-
-### 7. Check role and user imports
-
-- Each row needs the `settings.users.users.*` or `settings.roles.*` permission
-  the matching admin screen requires, and is checked against the admin who
-  started the job. Imports started without an admin are rejected;
-  `unopim:queue:work {jobId} {userEmailId}` uses the given admin's access.
-- Only a full-access admin can save a role or user import profile.
-- A role import cannot delete a role still assigned to admins.
-- Deleting a role is refused when the role's access is wider than the acting
-  admin's.
-
-### 8. Behaviour changes to be aware of
-
-- The AI agent's `remember_fact` stores catalog-wide and global facts only for
-  admins with `ai-agent.system-prompt.edit`; for everyone else they are saved
-  as personal facts.
-- Zero and false values are now kept on product save and import, and
-  completeness counts them as filled, so scores can rise on the next
-  recalculation. Import values are kept as given, so the CSV text `false` is
-  still imported as text.
-- Attribute and category field regex patterns now reach the browser with their
-  backslashes, so a pattern that used them may reject input the form used to
-  let through.
-- Magic AI translations of rich text attributes go through the product form's
-  HTML allowlist, so tags and attributes outside it are removed.
-- Admins stay signed in through the upgrade. From now on, changing or
-  resetting a password signs that account out of every other session.
-- The forgot-password form no longer reports mail errors; check the
-  application log if reset emails do not arrive.
-- `enshrined/svg-sanitize` moved from `^0.22` to `^1.0`. UnoPim uses only
-  `new Sanitizer()` and `sanitize()`, which are unchanged; extensions that use
-  other parts of the library should check its changelog.
-
-### 9. Docker: rebuild your images
-
-Docker images are pinned by digest to PHP 8.4.28; rebuild your images to pick
-it up.
-
----
-
-<a name="upgrading-to-3x"></a>
-## 🚀 Upgrading from 2.x to 3.x
-
 > This is a major release: it changes the PHP requirement, invalidates existing
 > API tokens, and runs migrations that cannot be reversed.
+
+- [Before you start](#before-you-start)
+- [How the upgrade works](#how-the-upgrade-works)
+- [Track A — release archive](#track-a)
+- [Track B — Git checkout](#track-b)
+- [Track C — Docker](#track-c)
+- [After the upgrade](#after-the-upgrade)
+- [Rollback](#rollback)
+- [How long will it take?](#how-long)
+- [Command reference](#command-reference)
+- [Where this is going](#roadmap)
+
+---
 
 <a name="before-you-start"></a>
 ## ⚠️ Before you start
 
 Each of these needs a decision or an action **before** you book downtime.
+
+<a name="classify-custom-admin-routes"></a>
+### Custom admin routes must be classified
+
+A route behind the `admin` middleware that no ACL entry names was open to every signed-in user. It now returns 403 to every role without full access. If an extension or customisation adds admin routes, give each one either an entry in its `acl.php` (or `also_authorizes`), or an entry in the `route_access` config:
+
+```php
+// In the package's service provider register()
+$this->mergeConfigFrom(__DIR__.'/../Config/route-access.php', 'route_access');
+
+// Config/route-access.php
+return [
+    'acme.widget.options' => ['catalog.products', 'catalog.products.edit'],
+    'acme.widget.ping'    => '*',
+];
+```
+
+`*` opens a route to every signed-in user; a list opens it to a role holding any one of those permissions. Routes without a name cannot be listed, so name them.
 
 ### PHP 8.4.1 is required
 
@@ -232,6 +95,19 @@ most often bite:
 | AJAX navigation and the global save bar | Browser tests and extensions that assume full-page reloads or old DOM IDs |
 | Variant value storage | Extensions reading `products.values` directly must use `Product::resolvedValues()` |
 | Removed classes and services | `Webkul\FPC`, `spatie/laravel-responsecache`, `ThemeCustomizationRepository`, old webhook settings classes |
+| Prefixed index names | With a `DB_PREFIX` set and `prefix_indexes` on, an explicit index, unique or foreign key name gets the table prefix on fresh installs (`products_type_status_idx` becomes `3X_products_type_status_idx`). Installs that ran a migration before keep the old name. Check names with `PrefixedIndexNameBlueprint::indexExists()` and drop them through the Blueprint `drop*` methods instead of `Schema::hasIndex()`, raw `DROP INDEX` or `information_schema` lookups on a literal name. Names that already start with the prefix are left as they are. |
+| Unattended reinstall without a table prefix | `unopim:install` with an empty `DB_PREFIX` lists every table no other install claims and, without a terminal, now stops instead of dropping them. Scripts that reinstall over an existing unprefixed database must pass `--force`. Installs into an empty database are not affected. |
+| Menu parents with no visible child | A parent menu item now disappears when the platform module gate removed all of its children, even if it has its own route. Parents whose children were only hidden by role permissions stay as before. |
+| Platform module tags on Magic AI tools | Tools registered in `ai-agent.tools` without a `module` key are always offered. Product, category and family tools in core are tagged `'module' => 'pim'` and are hidden while PIM is switched off; tag your own product tools the same way. |
+| Platform module route gating | `platform_modules.<module>.route_prefixes` and ACL routes only gate named routes. Name every route your package wants hidden with its module. |
+| Dropdown alignment in RTL | `x-admin::dropdown` now mirrors `position` itself when the admin page is right-to-left, for both inline and teleported panels. A plugin that picks `bottom-left` or `bottom-right` (or `top-*`) from the locale direction gets flipped twice and opens outward. Pass the LTR position and drop the direction check. |
+| Custom data grids | A grid that filters by `productIds` must override `supportsProductIdScope()` to return `true`. Sorting only accepts columns marked sortable; any other column falls back to the grid's default sort. Page size is capped at `max(DataGrid::PER_PAGE_OPTIONS)` (50). Saving a product grid view with a `perPage` above 50 now returns 422. |
+| Product save events in the REST API | `POST` to `products` and `configurable-products`, and `PUT` and `PATCH` to `products` and `configurable-products`, now save the product, its variants and its values as one unit, and a variant SKU that is already taken is rejected with a 422 before anything is saved. A save that fails part way saves nothing, and `catalog.product.create.after` / `catalog.product.update.after` fire only after the whole save has committed, never for a rejected one. A listener that expected the event before the values were saved now sees the saved values. The completeness and AI embedding jobs for a product saved inside a transaction are queued after that transaction commits. `catalog.product.create.before`, `catalog.product.update.before` and product model observers that do not implement `ShouldHandleEventsAfterCommit` now run inside that transaction: their database writes roll back with a failed save, so keep outbound calls in an `.after` listener. |
+| Variant create scope in the REST API | `POST /products` with a `parent`, and `POST /configurable-products` with `type: variant_group`, add a child to an existing product, so the API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create`; a create-only key gets 403 and nothing is saved. A `POST /products` without `parent` still needs only the create permission. |
+| Agentic PIM settings permission | The Agentic PIM settings group on the Magic AI settings page is owned by the new `ai-agent.general.agentic-pim` permission. The upgrade grants it to every custom role holding `ai-agent.general`, so nothing changes until you remove it from roles that should not write the custom instructions every admin's AI agent follows. A role without it still opens the page and saves the other groups; the Agentic PIM group is hidden and a direct save returns 403. A settings page now hides the groups whose own `acl` the admin lacks and returns 403 only when none is left. |
+| AI agent product delete confirmation | `delete_products` no longer accepts `confirmed`. Its first call deletes nothing and returns `awaiting_confirmation` with the SKUs; the products are deleted only when the same admin asks again for the same SKUs in a later message of the same conversation that answers yes. This applies in every approval mode. Extensions that call the tool directly must run that second turn. Destructive tools of your own can use `Webkul\AiAgent\Chat\ToolConfirmation` the same way. |
+| Import sources in parallel validation | A custom source extending `AbstractSource` that reads from a file handle must override `reopen()` to open its own handle. Otherwise forked validation workers share one read offset and can validate each other's rows; the import process only re-validates a worker's slice when that worker runs out of rows early. The product importer's `sequentialValidateRows()`, `parallelValidateRows()` and `createBatchesFromValidRows()` now type `$source` as `AbstractSource`. |
+| Repository cache invalidation | Repositories extending `Webkul\Core\Eloquent\Repository` no longer record their cache keys in prettus' `repository-cache-keys.json`, so looping over `CacheKeys::getKeys()` clears nothing. Call `refreshCacheGeneration()` on the repository instead. Writes that bypass the repository (`$model->save()`, `DB::table()`) still do not clear its cache; go through the repository or fire its `RepositoryEntity*` event. |
 
 ### Take a backup you have restored before
 
@@ -249,8 +125,8 @@ The new release is installed **beside** the current one, not on top of it:
 ```
 /var/www/unopim/
 ├── releases/2.1.6/     ← keeps running while you prepare
-├── releases/3.1.5/     ← the new release
-└── current -> releases/3.1.5
+├── releases/3.1.3/     ← the new release
+└── current -> releases/3.1.3
 ```
 
 Your web server document root points at `current/public`. Cutover is a symlink
@@ -299,16 +175,16 @@ has changed yet — the same code is serving from a new path.
 ```bash
 cd /var/www/unopim/releases
 
-curl -fL -o unopim.zip https://github.com/unopim/unopim/archive/refs/tags/v3.1.5.zip
+curl -fL -o unopim.zip https://github.com/unopim/unopim/archive/refs/tags/v3.1.3.zip
 unzip -q unopim.zip
-mv unopim-3.1.5 3.1.5
+mv unopim-3.1.3 3.1.3
 rm unopim.zip
 ```
 
 ### 3. Bring over your environment and files
 
 ```bash
-cd /var/www/unopim/releases/3.1.5
+cd /var/www/unopim/releases/3.1.3
 
 cp ../2.1.6/.env .env
 cp -a ../2.1.6/storage/app/. storage/app/
@@ -346,7 +222,7 @@ command aborts on its own if a tracked import or export job is still running.
 
 ```bash
 cd /var/www/unopim
-ln -sfn releases/3.1.5 current
+ln -sfn releases/3.1.3 current
 
 sudo systemctl reload php8.4-fpm
 sudo systemctl reload nginx        # or: sudo systemctl reload apache2
@@ -365,7 +241,7 @@ commits.
 cd /var/www/unopim/releases/2.1.6
 
 git fetch --tags
-git worktree add ../3.1.5 v3.1.5
+git worktree add ../3.1.3 v3.1.3
 ```
 
 Then continue from **Track A step 3**. Your local commits stay on their branch;
@@ -464,10 +340,33 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
 
 - Creating, updating, or regenerating credentials for an API key now requires the acting
   admin role to hold every admin permission behind the key's current and requested
-  scopes. Shared measurement `create` requires the family create, unit create, and
-  `catalog.attributes.edit` permissions; shared measurement `edit` requires the family
-  edit, unit create/edit/delete, and `catalog.attributes.edit` permissions. Secret
-  regeneration only accepts OAuth clients owned by an API key.
+  scopes. Shared measurement read (`api.catalog.measurements`) requires
+  `catalog.measurements.families` and `catalog.attributes.edit`; shared measurement
+  `create` requires the family create, unit create, and `catalog.attributes.edit`
+  permissions; shared measurement `edit` requires the family edit, unit
+  create/edit/delete, and `catalog.attributes.edit` permissions; shared attribute and
+  category field option `create`/`delete` scopes also require the parent `edit`
+  permission.
+
+### Admin sign-in, sessions and import profiles
+
+- Admin logout now invalidates the session and rotates the CSRF token. Scripts or
+  clients that reuse the old token after logout must sign in again before posting.
+- Admin sessions are bound to the password hash they signed in with. Changing or
+  resetting an admin's password signs out that admin's other sessions; existing
+  sessions record the hash on their next request and stay signed in.
+- Post-login, forgot-password and password-reset redirects accept a remembered URL
+  only when it is a GET route behind the `admin` middleware on the same scheme, host
+  and port as `APP_URL` (including its base path). Other `url.intended` values are
+  dropped and the admin lands on their first allowed menu page. A signed-out visitor
+  completing a password reset is sent to the sign-in page.
+- Forgot-password sends the reset mail after the response and gives the same generic
+  answer for every email. A transport failure is logged instead of showing a warning
+  flash; tests or custom code expecting the old warning must check the log instead.
+- Saving an import profile for roles or users now requires a full-access admin role.
+  A limited admin can still save other import profiles, but is refused with the
+  standard unauthorized message when a profile is, or is changed to or from, roles
+  or users.
 
 ### Re-cache configuration and routes
 
@@ -480,6 +379,48 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 ```
+
+### Clean up misplaced category values
+
+Category values must sit in the section that matches the field's
+`value_per_locale` setting: `common` or `locale_specific`. Earlier releases also
+stored values sent under the wrong one. The API still returns those values, so
+sending a fetched category back with `PUT` now fails with a 422. Updates merge
+into what is stored, so they cannot remove such a value either.
+
+List the affected categories in `php artisan tinker`:
+
+```php
+$fix = false;
+$perLocale = \Webkul\Category\Models\CategoryFieldProxy::modelClass()::query()->pluck('value_per_locale', 'code');
+
+\Webkul\Category\Models\CategoryProxy::modelClass()::query()->lazyById()->each(function ($category) use ($perLocale, $fix): void {
+    $data = $category->additional_data ?? [];
+    $misplaced = array_filter(array_keys($data['common'] ?? []), fn ($code) => (bool) $perLocale->get($code));
+
+    foreach ($misplaced as $code) {
+        dump([$category->code, "common.{$code}", $data['common'][$code]]);
+        unset($data['common'][$code]);
+    }
+
+    foreach ($data['locale_specific'] ?? [] as $locale => $values) {
+        foreach (array_keys((array) $values) as $code) {
+            if ($perLocale->has($code) && ! $perLocale->get($code)) {
+                dump([$category->code, "locale_specific.{$locale}.{$code}", $values[$code]]);
+                unset($data['locale_specific'][$locale][$code]);
+            }
+        }
+    }
+
+    if ($fix && $data !== ($category->additional_data ?? [])) {
+        $category->additional_data = $data;
+        $category->save();
+    }
+});
+```
+
+Re-enter any value you want to keep on the category's edit page, then run it
+again with `$fix = true` to remove the misplaced copies.
 
 ### Reissue API credentials
 

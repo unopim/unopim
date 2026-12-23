@@ -29,9 +29,9 @@
         </span>
     </div>
 
-    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+    <x-admin::form.control-group.help>
         @lang('admin::app.configuration.index.general.microsoft-sso.settings.redirect-uri-info')
-    </p>
+    </x-admin::form.control-group.help>
 </x-admin::form.control-group>
 
 @pushOnce('scripts')
@@ -39,9 +39,7 @@
         function copyMicrosoftSsoRedirectUri(trigger) {
             const field = trigger.parentElement.querySelector('input');
 
-            field.select();
-
-            navigator.clipboard.writeText(field.value).then(() => {
+            const showCopied = () => {
                 const originalTitle = trigger.getAttribute('title');
 
                 trigger.classList.replace('icon-copy', 'icon-done');
@@ -53,7 +51,22 @@
 
                     trigger.setAttribute('title', originalTitle);
                 }, 2000);
-            });
+            };
+
+            field.select();
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(field.value).then(showCopied).catch(() => {
+                    if (document.execCommand('copy')) {
+                        showCopied();
+                    }
+                });
+                return;
+            }
+
+            if (document.execCommand('copy')) {
+                showCopied();
+            }
         }
     </script>
 @endPushOnce

@@ -32,6 +32,8 @@ return [
                     'incorrect-family-for-variant'             => 'Die Familie muss mit der Elternfamilie identisch sein',
                     'parent-not-exist'                         => 'Das übergeordnete Element existiert nicht.',
                     'variant-structure-not-found'              => 'Die Variantenstruktur :code existiert für diese Attributfamilie nicht.',
+                    'variant-structure-levels-mismatch'        => 'Die Variantenstruktur :code hat nur eine Ebene und kann daher keine variant_group-Zeilen enthalten. Setzen Sie die Ebenen auf 2 oder importieren Sie die Varianten als einfache Produkte unter dem konfigurierbaren Produkt.',
+                    'variant-structure-two-levels-mismatch'    => 'Die Variantenstruktur :code hat zwei Ebenen, daher müssen einfache Zeilen unter einer variant_group-Zeile stehen und nicht direkt unter dem konfigurierbaren Produkt.',
                 ],
             ],
         ],
@@ -40,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Sie können die Stammkategorie, die einem Kanal zugeordnet ist, nicht löschen',
+                    'used-by-products'              => 'Diese Kategorie oder eine ihrer Unterkategorien ist Produkten zugeordnet und kann nicht gelöscht werden.',
                 ],
             ],
         ],
@@ -59,6 +62,7 @@ return [
                     'duplicate-code'                       => 'Attributcode :code wird bereits verwendet.',
                     'code_not_found_to_delete'             => 'Attributcode zum Löschen nicht gefunden.',
                     'code_is_system_and_cannot_be_deleted' => 'Systemattribut kann nicht gelöscht werden.',
+                    'templates-unsupported'                => 'Vorlagen können nur für Text- und Textbereich-Attribute aktiviert werden, die keine Eingabevalidierung haben und nicht eindeutig sind.',
                 ],
             ],
         ],
@@ -103,6 +107,8 @@ return [
                 'errors' => [
                     'duplicate-code'           => 'Attributoptionscode :code wird bereits verwendet.',
                     'code_not_found_to_delete' => 'Attributoptionscode zum Löschen nicht gefunden.',
+                    'ambiguous-code-to-delete' => 'Optionscode :code existiert bei mehr als einem Attribut; bitte attribute_code angeben.',
+                    'used-by-products'         => 'Die Attributoption :code wird von Produkten verwendet und kann nicht gelöscht werden.',
                     'locale-not-exist'         => 'Gebietsschema ":code" existiert nicht.',
                     'invalid-attribute'        => 'Attribut ":code" existiert nicht.',
                 ],
@@ -173,8 +179,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Dieser Export ist zu groß: geschätzte :rows Zeilen × :columns Spalten (~:estimated) überschreiten den verfügbaren Speicherplatz (~:available). Schränken Sie den Export ein, indem Sie weniger Kanäle/Sprachen (und Attribute) auswählen, und versuchen Sie es erneut.',
-        'fields'           => [
+        'export-too-large'      => 'Dieser Export ist zu groß: geschätzte :rows Zeilen × :columns Spalten (~:estimated) überschreiten den verfügbaren Speicherplatz (~:available). Schränken Sie den Export ein, indem Sie weniger Kanäle/Sprachen (und Attribute) auswählen, und versuchen Sie es erneut.',
+        'xls-too-many-columns'  => 'Dieser Export hat mehr als :limit Spalten, das Maximum, das eine XLS-Datei aufnehmen kann. Wählen Sie XLSX oder CSV oder weniger Attribute aus und versuchen Sie es erneut.',
+        'xls-too-many-rows'     => 'Dieser Export hat mehr als :limit Zeilen, das Maximum, das eine XLS-Datei aufnehmen kann. Wählen Sie XLSX oder CSV oder grenzen Sie den Export ein und versuchen Sie es erneut.',
+        'xls-too-large'         => 'Dieser Export ist zu groß für die Umwandlung in XLS: :rows Zeilen × :columns Spalten sind mehr als die :limit Zellen, die dieser Server umwandeln kann. Wählen Sie XLSX oder CSV oder grenzen Sie den Export ein und versuchen Sie es erneut.',
+        'xls-conversion-failed' => 'Die Exportdatei konnte nicht durch ihre XLS-Version ersetzt werden. Versuchen Sie es erneut oder wählen Sie XLSX oder CSV.',
+        'fields'                => [
             'file-format'            => 'Dateiformat',
             'with-media'             => 'Mit Medien',
             'with-associations'      => 'Mit Verknüpfungen',
@@ -299,6 +309,7 @@ return [
             'column-not-found'       => 'Erforderliche Spalten nicht gefunden: %s.',
             'column-numbers'         => 'Die Anzahl der Spalten entspricht nicht der Anzahl der Zeilen in der Kopfzeile.',
             'invalid-attribute'      => 'Header enthält ungültige Attribute: „%s“.',
+            'invalid-boolean'        => 'Die Spalte ":column" hat den Wert ":value", der kein Boolean ist. Verwenden Sie true, false, yes, no, on, off, 1 oder 0.',
             'system'                 => 'Es ist ein unerwarteter Systemfehler aufgetreten.',
             'wrong-quotes'           => 'Anstelle von geraden Anführungszeichen werden geschweifte Anführungszeichen verwendet.',
             'file-empty'             => 'Die Datei ist leer oder enthält keine Kopfzeile. Bitte laden Sie eine gültige Datei mit Daten hoch.',
@@ -306,10 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'   => 'Jobausführung gestartet',
-        'completed' => 'Jobausführung abgeschlossen',
-        'stalled'   => 'Der Auftrag hat länger als :minutes Minuten nicht reagiert und wurde als fehlgeschlagen markiert. Der ausführende Worker wurde vermutlich beendet.',
-        'reaped'    => ':count hängengebliebene Aufträge wurden als fehlgeschlagen markiert.',
-        'stopped'   => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
+        'started'                  => 'Jobausführung gestartet',
+        'completed'                => 'Jobausführung abgeschlossen',
+        'stalled'                  => 'Der Auftrag hat länger als :minutes Minuten nicht reagiert und wurde als fehlgeschlagen markiert. Der ausführende Worker wurde vermutlich beendet.',
+        'reaped'                   => ':count hängengebliebene Aufträge wurden als fehlgeschlagen markiert.',
+        'stopped'                  => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
+        'rows-skipped'             => ':count von :total Zeilen haben die Validierung nicht bestanden und wurden übersprungen. Laden Sie den Fehlerbericht herunter, um die betroffenen Zeilen zu sehen.',
+        'trailing-rows-ignored'    => 'Zeilen ab Zeile :row haben in keiner der Spalten :columns einen Wert und wurden ignoriert.',
+        'module-disabled'          => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
+        'search-index-out-of-sync' => 'Der Suchindex konnte für :count gelöschte Produkte nicht aktualisiert werden. Führen Sie die Produkt-Neuindizierung aus, um sie aus der Suche zu entfernen.',
+        'buffer-requeued'          => 'Der Exportpuffer wurde beim Fortsetzen nicht gefunden, daher werden :count bereits verarbeitete Stapel erneut exportiert.',
     ],
 ];

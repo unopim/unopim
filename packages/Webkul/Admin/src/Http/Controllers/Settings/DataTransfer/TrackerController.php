@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Settings\DataTransfer\JobTrackerGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Traits\GatesJobTypes;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Enums\JobType;
 use Webkul\DataTransfer\Helpers\Export;
@@ -20,6 +21,8 @@ use ZipArchive;
 
 class TrackerController extends Controller
 {
+    use GatesJobTypes;
+
     /**
      * Create a new controller instance.
      *
@@ -56,7 +59,7 @@ class TrackerController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $import = $this->jobTrackRepository->findOrFail($batchId);
+        $import = $this->findVisibleJobTrack($batchId);
 
         if ($this->jobHealth->isStalled($import)) {
             $this->jobHealth->fail($import);
@@ -137,7 +140,7 @@ class TrackerController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $jobTrack = $this->jobTrackRepository->findOrFail($id);
+        $jobTrack = $this->findVisibleJobTrack($id);
 
         $this->abortIfDownloadForbidden($jobTrack);
 
@@ -162,7 +165,7 @@ class TrackerController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $jobTrack = $this->jobTrackRepository->findOrFail($id);
+        $jobTrack = $this->findVisibleJobTrack($id);
 
         $this->abortIfDownloadForbidden($jobTrack);
 
@@ -250,7 +253,7 @@ class TrackerController extends Controller
             abort(403, trans('admin::app.common.unauthorized'));
         }
 
-        $this->abortIfDownloadForbidden($this->jobTrackRepository->findOrFail($id));
+        $this->abortIfDownloadForbidden($this->findVisibleJobTrack($id));
 
         $path = JobLogger::getJobLogPath($id);
 

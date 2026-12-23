@@ -3,6 +3,7 @@
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
@@ -66,7 +67,7 @@ describe('updateStatus', function () {
 
         $updated = $this->productRepository->updateStatus(false, $product->id);
 
-        expect($updated->status)->toBe(0);
+        expect($updated->status)->toBeFalse();
 
         $this->assertDatabaseHas('products', [
             'id'     => $product->id,
@@ -79,7 +80,7 @@ describe('updateStatus', function () {
 
         $updated = $this->productRepository->updateStatus(true, $product->id);
 
-        expect($updated->status)->toBe(1);
+        expect($updated->status)->toBeTrue();
 
         $this->assertDatabaseHas('products', [
             'id'     => $product->id,
@@ -158,12 +159,17 @@ describe('findOrFail', function () {
 });
 
 describe('isUniqueVariantForProduct', function () {
+    beforeEach(function () {
+        $this->axisCode = Attribute::factory()->withOptionCodes(['red', 'blue', 'green', 'yellow'])
+            ->create(['type' => 'select'])->code;
+    });
+
     it('returns true when no duplicate variant exists', function () {
         $parent = Product::factory()->configurable()->create();
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'red']
+            [$this->axisCode => 'red']
         );
 
         expect($result)->toBeTrue();
@@ -175,13 +181,13 @@ describe('isUniqueVariantForProduct', function () {
         $variant = Product::factory()->create([
             'parent_id' => $parent->id,
             'values'    => [
-                'common' => ['color' => 'blue'],
+                'common' => [$this->axisCode => 'blue'],
             ],
         ]);
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'blue'],
+            [$this->axisCode => 'blue'],
             null,
             $variant->id
         );
@@ -195,13 +201,13 @@ describe('isUniqueVariantForProduct', function () {
         Product::factory()->create([
             'parent_id' => $parent->id,
             'values'    => [
-                'common' => ['color' => 'red'],
+                'common' => [$this->axisCode => 'red'],
             ],
         ]);
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'red']
+            [$this->axisCode => 'red']
         );
 
         expect($result)->toBeFalse();
@@ -213,13 +219,13 @@ describe('isUniqueVariantForProduct', function () {
         $variant = Product::factory()->create([
             'parent_id' => $parent->id,
             'values'    => [
-                'common' => ['color' => 'green'],
+                'common' => [$this->axisCode => 'green'],
             ],
         ]);
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'green'],
+            [$this->axisCode => 'green'],
             null,
             $variant->id
         );
@@ -234,13 +240,13 @@ describe('isUniqueVariantForProduct', function () {
             'parent_id' => $parent->id,
             'sku'       => 'duplicate-sku',
             'values'    => [
-                'common' => ['color' => 'blue'],
+                'common' => [$this->axisCode => 'blue'],
             ],
         ]);
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'yellow'],
+            [$this->axisCode => 'yellow'],
             'duplicate-sku'
         );
 
@@ -255,7 +261,7 @@ describe('isUniqueVariantForProduct', function () {
             'type'      => ProductType::Simple->value,
             'sku'       => 'shared-sku',
             'values'    => [
-                'common' => ['color' => 'red'],
+                'common' => [$this->axisCode => 'red'],
             ],
         ]);
 
@@ -263,13 +269,13 @@ describe('isUniqueVariantForProduct', function () {
             'type'   => ProductType::Simple->value,
             'sku'    => 'shared-sku-elsewhere',
             'values' => [
-                'common' => ['color' => 'blue'],
+                'common' => [$this->axisCode => 'blue'],
             ],
         ]);
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'green'],
+            [$this->axisCode => 'green'],
             'shared-sku-elsewhere',
             '',
             ProductType::Simple->value
@@ -312,7 +318,7 @@ describe('isUniqueVariantForProduct', function () {
 
         $result = $this->productRepository->isUniqueVariantForProduct(
             $parent->id,
-            ['color' => 'red', 'size_1' => 'xl', 'Brand2' => 'acme']
+            [$this->axisCode => 'red', 'size_1' => 'xl', 'Brand2' => 'acme']
         );
 
         expect($result)->toBeTrue();

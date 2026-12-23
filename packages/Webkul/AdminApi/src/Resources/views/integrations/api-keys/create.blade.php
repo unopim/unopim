@@ -20,29 +20,13 @@
                 <x-admin::form ajax :action="route('admin.configuration.integrations.store')">
                     {!! view_render_event('unopim.admin.configuration.integrations.create.create_form_controls.before') !!}
 
-                    <div class="flex justify-between items-center">
-                        <p class="text-xl text-gray-800 dark:text-slate-50 font-bold">
-                            @lang('admin::app.configuration.integrations.create.title')
-                        </p>
-
-                        <div class="flex gap-x-2.5 items-center">
-                            <!-- Cancel Button -->
-                            <a
-                                href="{{ route('admin.configuration.integrations.index') }}"
-                                class="transparent-button"
-                            >
-                                @lang('admin::app.configuration.integrations.create.back-btn')
-                            </a>
-
-                            <!-- Save Button -->
-                            <button
-                                type="submit"
-                                class="primary-button"
-                            >
-                                @lang('admin::app.configuration.integrations.create.save-btn')
-                            </button>
-                        </div>
-                    </div>
+                    <x-admin::layouts.edit-page-header
+                        :title="trans('admin::app.configuration.integrations.create.title')"
+                        :back-url="route('admin.configuration.integrations.index')"
+                        :back-label="trans('admin::app.configuration.integrations.create.back-btn')"
+                        :save-label="trans('admin::app.configuration.integrations.create.save-btn')"
+                        :sticky="false"
+                    />
 
                     <!-- body content -->
                     <div class="flex gap-2.5 mt-3.5 max-xl:flex-wrap">
@@ -85,7 +69,7 @@
                                         input-type="checkbox"
                                         value-field="key"
                                         id-field="key"
-                                        :items="json_encode($acl->items)"
+                                        :items="json_encode(app(\Webkul\Core\Platform\ModuleGate::class)->pruneTree($acl->items))"
                                         :fallback-locale="config('app.fallback_locale')"
                                     />
                                 </div>

@@ -32,6 +32,8 @@ return [
                     'incorrect-family-for-variant'             => 'Ang pamilya ay dapat na parehong-pareho sa pangunahing pamilya',
                     'parent-not-exist'                         => 'Walang magulang.',
                     'variant-structure-not-found'              => 'Walang variant structure na :code para sa attribute family na ito.',
+                    'variant-structure-levels-mismatch'        => 'Isang level lang ang variant structure na :code, kaya hindi ito maaaring maglaman ng mga hilera ng variant_group. Itakda ang mga level nito sa 2 o i-import ang mga variant bilang simpleng produkto sa ilalim ng configurable na produkto.',
+                    'variant-structure-two-levels-mismatch'    => 'Dalawang level ang variant structure na :code, kaya ang mga hilera ng simpleng produkto ay dapat nasa ilalim ng isang hilera ng variant_group, hindi direkta sa ilalim ng configurable na produkto.',
                 ],
             ],
         ],
@@ -40,6 +42,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Hindi mo maaaring burahin ang ugat na kategorya na nauugnay sa isang channel',
+                    'used-by-products'              => 'Ang kategoryang ito o isa sa mga subkategorya nito ay nakatalaga sa mga produkto at hindi mabubura.',
                 ],
             ],
         ],
@@ -59,6 +62,7 @@ return [
                     'duplicate-code'                       => 'Ang code ng tampok na :code ay ginagamit na.',
                     'code_not_found_to_delete'             => 'Hindi natagpuan ang code ng tampok para burahin.',
                     'code_is_system_and_cannot_be_deleted' => 'Hindi maaaring burahin ang system feature.',
+                    'templates-unsupported'                => 'Maaari lamang i-enable ang mga template sa mga katangiang text at textarea na walang pag-validate ng input at hindi natatangi.',
                 ],
             ],
         ],
@@ -103,6 +107,8 @@ return [
                 'errors' => [
                     'duplicate-code'           => 'Ang code ng opsyon ng tampok na :code ay ginagamit na.',
                     'code_not_found_to_delete' => 'Hindi natagpuan ang code ng opsyon ng tampok para burahin.',
+                    'ambiguous-code-to-delete' => 'Ang code ng opsyon na :code ay nasa higit sa isang tampok; idagdag ang attribute_code.',
+                    'used-by-products'         => 'Ang opsyon ng attribute na :code ay ginagamit ng mga produkto at hindi mabubura.',
                     'locale-not-exist'         => 'Ang locale na ":code" ay hindi umiiral.',
                     'invalid-attribute'        => 'Ang tampok na ":code" ay hindi umiiral.',
                 ],
@@ -173,8 +179,12 @@ return [
         ],
     ],
     'exporters' => [
-        'export-too-large' => 'Masyadong malaki ang export na ito para patakbuhin: tinatayang :rows na hilera × :columns na kolum (~:estimated) ay lumalampas sa magagamit na espasyo (~:available). Paliitin ang export sa pamamagitan ng pagpili ng mas kaunting channel/locale (at attribute) at subukang muli.',
-        'fields'           => [
+        'export-too-large'      => 'Masyadong malaki ang export na ito para patakbuhin: tinatayang :rows na hilera × :columns na kolum (~:estimated) ay lumalampas sa magagamit na espasyo (~:available). Paliitin ang export sa pamamagitan ng pagpili ng mas kaunting channel/locale (at attribute) at subukang muli.',
+        'xls-too-many-columns'  => 'Ang export na ito ay may higit sa :limit na column, ang pinakamarami na kayang hawakan ng isang XLS file. Piliin ang XLSX o CSV, o pumili ng mas kaunting attribute, at subukang muli.',
+        'xls-too-many-rows'     => 'Ang export na ito ay may higit sa :limit na row, ang pinakamarami na kayang hawakan ng isang XLS file. Piliin ang XLSX o CSV, o paliitin ang export, at subukang muli.',
+        'xls-too-large'         => 'Masyadong malaki ang export na ito para i-convert sa XLS: ang :rows row × :columns column ay higit sa :limit cell na kayang i-convert ng server na ito. Pumili ng XLSX o CSV, o paliitin ang export, at subukang muli.',
+        'xls-conversion-failed' => 'Hindi mapalitan ang export file ng XLS na bersyon nito. Subukang muli, o pumili ng XLSX o CSV.',
+        'fields'                => [
             'file-format'            => 'Format ng File',
             'with-media'             => 'May Media',
             'with-associations'      => 'May mga Asosasyon',
@@ -299,6 +309,7 @@ return [
             'column-not-found'       => 'Hindi natagpuan ang mga kinakailangang kolum: %s.',
             'column-numbers'         => 'Ang bilang ng mga kolum ay hindi tumutugma sa bilang ng mga linya sa ulo.',
             'invalid-attribute'      => 'Ang ulo ay may hindi wasto na mga attribute: "%s".',
+            'invalid-boolean'        => 'Ang column na ":column" ay may value na ":value", na hindi boolean. Gamitin ang true, false, yes, no, on, off, 1 o 0.',
             'system'                 => 'Isang hindi inaasahang error ng sistema ang nangyari.',
             'wrong-quotes'           => 'Ginamit ang mga kurbadong mga quote sa halip na mga tuwid na quote.',
             'file-empty'             => 'Ang file ay walang laman o walang header row. Mangyaring mag-upload ng wastong file na may datos.',
@@ -306,10 +317,15 @@ return [
         ],
     ],
     'job' => [
-        'started'   => 'Nagsimula ang trabaho sa trabaho',
-        'completed' => 'Nagtapos ang trabaho sa trabaho',
-        'stalled'   => 'Huminto sa pagtugon ang trabaho nang mahigit :minutes minuto at minarkahan itong nabigo. Malamang na natapos ang proseso na nagpapatakbo nito.',
-        'reaped'    => 'Minarkahang nabigo ang :count na na-stuck na trabaho.',
-        'stopped'   => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
+        'started'                  => 'Nagsimula ang trabaho sa trabaho',
+        'completed'                => 'Nagtapos ang trabaho sa trabaho',
+        'stalled'                  => 'Huminto sa pagtugon ang trabaho nang mahigit :minutes minuto at minarkahan itong nabigo. Malamang na natapos ang proseso na nagpapatakbo nito.',
+        'reaped'                   => 'Minarkahang nabigo ang :count na na-stuck na trabaho.',
+        'stopped'                  => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
+        'rows-skipped'             => ':count sa :total na row ang hindi pumasa sa validation at nilaktawan. I-download ang error report para makita ang mga apektadong row.',
+        'trailing-rows-ignored'    => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
+        'module-disabled'          => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
+        'search-index-out-of-sync' => 'Hindi na-update ang search index para sa :count na binurang produkto. Patakbuhin ang product reindex para alisin ang mga ito sa search.',
+        'buffer-requeued'          => 'Hindi nakita ang export buffer sa pagpapatuloy, kaya muling ine-export ang :count batch na naproseso na.',
     ],
 ];

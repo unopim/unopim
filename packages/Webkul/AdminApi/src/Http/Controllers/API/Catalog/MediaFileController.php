@@ -25,6 +25,7 @@ use Webkul\Attribute\Contracts\AttributeOption;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\AttributeTypes;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Category\Repositories\CategoryFieldRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Category\Validator\Catalog\CategoryMediaValidator;
@@ -249,6 +250,9 @@ class MediaFileController extends ApiController
 
     /**
      * Delete a product attribute's media file(s) from storage and clear the value.
+     *
+     * Only file-like attributes own files on disk, and only inside this product's own upload folder;
+     * any other stored string (e.g. a path typed into a text attribute) is cleared but never deleted.
      */
     public function deleteProductMedia(ProductMediaRequest $request): JsonResponse
     {
@@ -257,7 +261,9 @@ class MediaFileController extends ApiController
             return $this->modelNotFoundResponse(trans('admin::app.catalog.products.product-not-found', ['sku' => $request->input('sku')]));
         }
 
-        [$attribute, $values, $path] = $this->resolveProductMediaSlot($product, (string) $request->input('attribute'));
+        $attributeCode = (string) $request->input('attribute');
+
+        [$attribute, $values, $path] = $this->resolveProductMediaSlot($product, $attributeCode);
 
         $stored = $this->splitPaths(Arr::get($values, $path));
         if ($stored === []) {
@@ -265,7 +271,10 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles($stored, $this->productMediaFolder($product->id, $attribute?->code ?? (string) $request->input('attribute')).'/');
+            if (in_array($attribute?->type, [AttributeTypes::FILE_ATTRIBUTE_TYPE, AttributeTypes::IMAGE_ATTRIBUTE_TYPE, AttributeTypes::GALLERY_ATTRIBUTE_TYPE], true)) {
+                $this->deleteFiles($stored, $this->productMediaFolder($product->id, $attribute->code).'/');
+            }
+
             Arr::forget($values, $path);
             $product->values = $values;
             $product->save();
@@ -355,7 +364,7 @@ class MediaFileController extends ApiController
         }
 
         try {
-            $this->deleteFiles(array_filter($stored, fn (string $path): bool => $this->isOwnSwatchFile($path, $option->id)), 'attribute_option/');
+            $this->deleteFiles(array_filter($stored, fn (string $path): bool => $this->isOwnSwatchFile($path, $option->id)), ConfinedSwatchPath::DIRECTORY.'/');
             $this->attributeOptionRepository->update(['swatch_value' => null], $option->id);
 
             return $this->successResponse(trans('admin::app.catalog.attribute-options.delete-success'));
@@ -447,9 +456,9 @@ class MediaFileController extends ApiController
      */
     private function isOwnSwatchFile(string $path, int $optionId): bool
     {
-        $relative = substr($path, strlen('attribute_option/'));
+        $relative = substr($path, strlen(ConfinedSwatchPath::DIRECTORY.'/'));
 
-        return str_starts_with($path, 'attribute_option/')
+        return str_starts_with($path, ConfinedSwatchPath::DIRECTORY.'/')
             && (! str_contains($relative, '/') || str_starts_with($relative, $optionId.'/'));
     }
 
@@ -493,7 +502,9 @@ class MediaFileController extends ApiController
             ? $this->mediaFileSizes($this->splitPaths(Arr::get($product->values ?? [], $path)))
             : [];
 
-        DB::transaction(function () use ($product, $attribute, $path, $filePaths, $storedSizes): void {
+        $replacedPaths = [];
+
+        DB::transaction(function () use ($product, $attribute, $path, $filePaths, $storedSizes, &$replacedPaths): void {
             $lockedProduct = $this->productRepository->getModel()::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
             $values = $lockedProduct->values ?? [];
@@ -505,12 +516,21 @@ class MediaFileController extends ApiController
 
                 Arr::set($values, $path, $gallery);
             } else {
+                $replacedPaths = array_values(array_diff(
+                    $this->splitPaths(Arr::get($values, $path)),
+                    $filePaths,
+                ));
+
                 Arr::set($values, $path, implode(',', $filePaths));
             }
 
             $lockedProduct->values = $values;
             $lockedProduct->save();
         });
+
+        if ($replacedPaths !== []) {
+            $this->deleteFiles($replacedPaths, $this->productMediaFolder($product->id, $attribute->code).'/');
+        }
     }
 
     /**

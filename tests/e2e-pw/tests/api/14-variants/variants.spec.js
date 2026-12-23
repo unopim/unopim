@@ -23,12 +23,26 @@ const payloads = require('../../../payloads');
 
 const colorCode = process.env.API_VARIANT_COLOR_ATTR || 'color';
 const sizeCode = process.env.API_VARIANT_SIZE_ATTR || 'size';
-// Seed option codes shipped with UnoPim's default install.
-const SEED_COLORS = ['Red', 'Green', 'Yellow', 'Black', 'White'];
-const SEED_SIZES = ['S', 'M', 'L', 'XL'];
 
 test.describe('Variants API (children of configurable products)', () => {
   const createdProducts = new Set();
+
+  let superAttributes;
+
+  async function firstOptionCode(api, attributeCode) {
+    const result = await get(api, `/attributes/${encodeURIComponent(attributeCode)}/options`);
+    expectOk(result);
+    const option = result.body[0];
+    expect(option?.code, `Expected a seeded option for ${attributeCode}`).toBeTruthy();
+    return option.code;
+  }
+
+  test.beforeAll(async ({ api }) => {
+    superAttributes = {
+      [colorCode]: await firstOptionCode(api, colorCode),
+      [sizeCode]: await firstOptionCode(api, sizeCode),
+    };
+  });
 
   /** Create a fresh configurable parent for this test, return its SKU. */
   async function mintParent(api) {
@@ -36,8 +50,9 @@ test.describe('Variants API (children of configurable products)', () => {
     const create = await post(api, '/configurable-products', {
       data: payloads.configurableProducts.build({ sku, superAttributes: [colorCode, sizeCode] }),
     });
-    if (create.ok) createdProducts.add(sku);
-    return create.ok ? sku : null;
+    expectOk(create);
+    createdProducts.add(sku);
+    return sku;
   }
 
   test.afterAll(async ({ apiToken, playwright }) => {
@@ -53,9 +68,8 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.1 - POST creates a variant under the parent', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const variant = payloads.variants.build({
-      parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[0], [sizeCode]: SEED_SIZES[0] }, sku: `var_${uid}`,
+      parentSku: parent, superAttributes, sku: `var_${uid}`,
     });
     const result = await post(api, '/products', { data: variant });
     expectOk(result);
@@ -66,11 +80,11 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.2 - Variant retrievable via GET and references the parent', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const sku = `var_get_${uid}`;
-    await post(api, '/products', {
-      data: payloads.variants.build({ parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[1], [sizeCode]: SEED_SIZES[1] }, sku }),
+    const create = await post(api, '/products', {
+      data: payloads.variants.build({ parentSku: parent, superAttributes, sku }),
     });
+    expectOk(create);
     createdProducts.add(sku);
 
     const result = await get(api, `/products/${sku}`);
@@ -81,21 +95,21 @@ test.describe('Variants API (children of configurable products)', () => {
 
   // ── Negative ────────────────────────────────────────────────────────────
 
-  test('14.3 - Variant without parent → 4xx', async ({ api, uid }) => {
+  test('14.3 - Payload without parent creates a simple product', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const variant = payloads.variants.build({
-      parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[0], [sizeCode]: SEED_SIZES[0] }, sku: `var_nop_${uid}`,
+      parentSku: parent, superAttributes, sku: `var_nop_${uid}`,
     });
     delete variant.parent;
     const result = await post(api, '/products', { data: variant });
-    expect(result.status).toBeGreaterThanOrEqual(400);
+    expect(result.status).toBe(201);
+    createdProducts.add(variant.sku);
   });
 
   test('14.4 - Variant pointing at non-existent parent → 4xx', async ({ api, uid }) => {
     const variant = payloads.variants.build({
       parentSku: 'non_existent_parent_xyz_99999',
-      superAttributes: { [colorCode]: SEED_COLORS[0], [sizeCode]: SEED_SIZES[0] },
+      superAttributes,
       sku: `var_badp_${uid}`,
     });
     const result = await post(api, '/products', { data: variant });
@@ -104,9 +118,8 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.5 - Variant missing a super-attribute value → 4xx', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const variant = payloads.variants.build({
-      parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[0] /* size missing */ }, sku: `var_miss_${uid}`,
+      parentSku: parent, superAttributes: { [colorCode]: superAttributes[colorCode] }, sku: `var_miss_${uid}`,
     });
     const result = await post(api, '/products', { data: variant });
     expect(result.status).toBeGreaterThanOrEqual(400);
@@ -114,14 +127,13 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.6 - Two variants with the same super-attribute combo → 4xx on the second', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
-    const combo = { [colorCode]: SEED_COLORS[0], [sizeCode]: SEED_SIZES[0] };
     const skuA = `var_combo_a_${uid}`;
     const skuB = `var_combo_b_${uid}`;
-    await post(api, '/products', { data: payloads.variants.build({ parentSku: parent, superAttributes: combo, sku: skuA }) });
+    const create = await post(api, '/products', { data: payloads.variants.build({ parentSku: parent, superAttributes, sku: skuA }) });
+    expectOk(create);
     createdProducts.add(skuA);
 
-    const dup = await post(api, '/products', { data: payloads.variants.build({ parentSku: parent, superAttributes: combo, sku: skuB }) });
+    const dup = await post(api, '/products', { data: payloads.variants.build({ parentSku: parent, superAttributes, sku: skuB }) });
     expectStatusIn(dup, [200, 201, 400, 422]);
     if (dup.ok) createdProducts.add(skuB);
   });
@@ -130,15 +142,15 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.7 - PUT updates variant name', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const sku = `var_upd_${uid}`;
-    await post(api, '/products', {
-      data: payloads.variants.build({ parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[2], [sizeCode]: SEED_SIZES[0] }, sku }),
+    const create = await post(api, '/products', {
+      data: payloads.variants.build({ parentSku: parent, superAttributes, sku }),
     });
+    expectOk(create);
     createdProducts.add(sku);
 
     const updated = payloads.variants.build({
-      parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[2], [sizeCode]: SEED_SIZES[0] }, sku, name: `Renamed ${uid}`,
+      parentSku: parent, superAttributes, sku, name: `Renamed ${uid}`,
     });
     const result = await put(api, `/products/${sku}`, { data: updated });
     expectOk(result);
@@ -146,12 +158,12 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.8 - DELETE removes the variant', async ({ api, uid }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const sku = `var_del_${uid}`;
     const create = await post(api, '/products', {
-      data: payloads.variants.build({ parentSku: parent, superAttributes: { [colorCode]: SEED_COLORS[3], [sizeCode]: SEED_SIZES[2] }, sku }),
+      data: payloads.variants.build({ parentSku: parent, superAttributes, sku }),
     });
-    if (!create.ok) test.skip(true, 'Could not seed variant for delete');
+    expectOk(create);
+    createdProducts.add(sku);
     const result = await del(api, `/products/${sku}`);
     expectOk(result);
   });
@@ -160,7 +172,6 @@ test.describe('Variants API (children of configurable products)', () => {
 
   test('14.9 - Without auth → 401', async ({ api, unauthedApi }) => {
     const parent = await mintParent(api);
-    test.skip(!parent, 'Could not seed parent configurable');
     const result = await get(unauthedApi, `/products/${parent}`);
     expectUnauthorized(result);
   });

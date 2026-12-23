@@ -213,13 +213,9 @@
 
                 <template v-else-if="attributeValueControl(column) === 'date_range'">
                     <div class="col-span-2 flex items-center gap-2">
-                        <label :for="`filter-${column.index}-date-from`" class="sr-only">
-                            @lang('admin::app.settings.data-transfer.exports.create.range-from')
-                        </label>
-
                         <x-admin::flat-picker.date ::allow-input="false">
                             <input
-                                :id="`filter-${column.index}-date-from`"
+                                aria-label="@lang('admin::app.settings.data-transfer.exports.create.range-from')"
                                 data-filter-value
                                 autocomplete="off"
                                 class="flex min-h-[39px] w-full rounded-md border px-3 py-1.5 text-sm leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
@@ -231,13 +227,9 @@
 
                         <span class="text-gray-400">&ndash;</span>
 
-                        <label :for="`filter-${column.index}-date-to`" class="sr-only">
-                            @lang('admin::app.settings.data-transfer.exports.create.range-to')
-                        </label>
-
                         <x-admin::flat-picker.date ::allow-input="false">
                             <input
-                                :id="`filter-${column.index}-date-to`"
+                                aria-label="@lang('admin::app.settings.data-transfer.exports.create.range-to')"
                                 data-filter-value2
                                 autocomplete="off"
                                 class="flex min-h-[39px] w-full rounded-md border px-3 py-1.5 text-sm leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
@@ -251,12 +243,8 @@
 
                 <template v-else-if="attributeValueControl(column) === 'number_range'">
                     <div class="col-span-2 flex items-center gap-2">
-                        <label :for="`filter-${column.index}-number-from`" class="sr-only">
-                            @lang('admin::app.settings.data-transfer.exports.create.range-from')
-                        </label>
-
                         <input
-                            :id="`filter-${column.index}-number-from`"
+                            aria-label="@lang('admin::app.settings.data-transfer.exports.create.range-from')"
                             type="number"
                             data-filter-value
                             class="flex min-h-[39px] w-full rounded-md border px-3 py-1.5 text-sm leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
@@ -267,12 +255,8 @@
 
                         <span class="text-gray-400">&ndash;</span>
 
-                        <label :for="`filter-${column.index}-number-to`" class="sr-only">
-                            @lang('admin::app.settings.data-transfer.exports.create.range-to')
-                        </label>
-
                         <input
-                            :id="`filter-${column.index}-number-to`"
+                            aria-label="@lang('admin::app.settings.data-transfer.exports.create.range-to')"
                             type="number"
                             data-filter-value2
                             class="flex min-h-[39px] w-full rounded-md border px-3 py-1.5 text-sm leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
@@ -284,11 +268,9 @@
                 </template>
 
                 <template v-else-if="attributeValueControl(column) === 'date'">
-                    <label :for="`filter-${column.index}-date`" class="sr-only" v-text="filterLabel(column)"></label>
-
                     <x-admin::flat-picker.date ::allow-input="false">
                         <input
-                            :id="`filter-${column.index}-date`"
+                            :aria-label="filterLabel(column)"
                             data-filter-value
                             autocomplete="off"
                             class="flex min-h-[39px] w-full rounded-md border px-3 py-1.5 text-sm leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
@@ -300,10 +282,8 @@
                 </template>
 
                 <template v-else>
-                    <label :for="`filter-${column.index}-value`" class="sr-only" v-text="filterLabel(column)"></label>
-
                     <input
-                        :id="`filter-${column.index}-value`"
+                        :aria-label="filterLabel(column)"
                         :type="attributeValueControl(column)"
                         data-filter-value
                         :class="attributeValueSpansRow(column) ? 'col-span-2' : ''"
@@ -450,11 +430,9 @@
                 >
                 </p>
 
-                <label :for="`filter-${column.index}-from`" class="sr-only" v-text="filterLabel(column)"></label>
-
                 <x-admin::flat-picker.date ::allow-input="false">
                     <input
-                        :id="`filter-${column.index}-from`"
+                        :aria-label="filterLabel(column)"
                         value=""
                         class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300"
                         :type="column.input_type"
@@ -469,11 +447,9 @@
                     />
                 </x-admin::flat-picker.date>
 
-                <label :for="`filter-${column.index}-to`" class="sr-only" v-text="filterLabel(column)"></label>
-
                 <x-admin::flat-picker.date ::allow-input="false">
                     <input
-                        :id="`filter-${column.index}-to`"
+                        :aria-label="filterLabel(column)"
                         type="column.input_type"
                         value=""
                         class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300"
@@ -508,10 +484,8 @@
         <!-- Price -->
         <div v-else-if="column.type === 'price'">
             <div class="grid grid-cols-2 gap-2">
-                    <label :for="`filter-${column.index}-price`" class="sr-only" v-text="filterLabel(column)"></label>
-
                     <input
-                        :id="`filter-${column.index}-price`"
+                        :aria-label="filterLabel(column)"
                         type="text"
                         class="flex min-h-[39px] w-full rounded-md border px-3 py-1.5 text-sm leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300 dark:hover:border-gray-400"
                         :name="column.index"
@@ -581,11 +555,9 @@
                 >
                 </p>
 
-                <label :for="`filter-${column.index}-datetime-from`" class="sr-only" v-text="filterLabel(column)"></label>
-
                 <x-admin::flat-picker.datetime ::allow-input="false">
                     <input
-                        :id="`filter-${column.index}-datetime-from`"
+                        :aria-label="filterLabel(column)"
                         value=""
                         class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300"
                         :type="column.input_type"
@@ -600,11 +572,9 @@
                     />
                 </x-admin::flat-picker.datetime>
 
-                <label :for="`filter-${column.index}-datetime-to`" class="sr-only" v-text="filterLabel(column)"></label>
-
                 <x-admin::flat-picker.datetime ::allow-input="false">
                     <input
-                        :id="`filter-${column.index}-datetime-to`"
+                        :aria-label="filterLabel(column)"
                         type="column.input_type"
                         value=""
                         class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-400 dark:border-cherry-800 dark:bg-cherry-800 dark:text-gray-300"

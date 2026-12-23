@@ -17,10 +17,21 @@ class StoreApiKeyRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return app(ApiKeyAccessGuard::class)->grantError(
-            auth()->guard('admin')->user(),
+        $guard = app(ApiKeyAccessGuard::class);
+
+        $actor = auth()->guard('admin')->user();
+
+        $permissions = $this->input('permissions', []);
+
+        if (! is_array($permissions)) {
+            return $this->input('permission_type') !== 'all'
+                && $guard->grantError($actor, 'custom', []) === null;
+        }
+
+        return $guard->grantError(
+            $actor,
             $this->input('permission_type'),
-            (array) $this->input('permissions', [])
+            $permissions
         ) === null;
     }
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Webkul\Admin\Tests\AdminTestCase;
@@ -55,6 +56,7 @@ uses(CoreTestCase::class)->in('../packages/Webkul/AiAgent/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/MagicAI/tests');
 uses(CoreTestCase::class)->in('../packages/Webkul/Webhook/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/AppUrlGuard/tests');
+uses(AdminTestCase::class)->in('../packages/Webkul/SmartImport/tests');
 uses(ResourceTestCase::class)->in('../packages/Webkul/Resource/tests/Feature');
 uses(PublicationTestCase::class)->in('../packages/Webkul/Publication/tests');
 uses(ProductPassportTestCase::class)->in('../packages/Webkul/ProductPassport/tests');
@@ -117,6 +119,25 @@ foreach ($packageTestPaths as $testPath) {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Create a factory product whose values reference the given catalog codes.
+ *
+ * @param  array<string, mixed>  $values
+ */
+function productReferencingCatalogValues(array $values): Product
+{
+    $product = Product::factory()->create();
+
+    $values['common']['sku'] = $product->sku;
+
+    $product->values = $values;
+    DB::table($product->getTable())
+        ->where('id', $product->id)
+        ->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
+
+    return $product;
+}
 
 /**
  * Seed the family's required attribute values on a factory product.
@@ -198,5 +219,27 @@ function aiAgentToolContext(array $permissions): ChatContext
         uploadedFilePaths: [],
         currentPage: null,
         user: Admin::factory()->create(['role_id' => $role->id]),
+    );
+}
+
+/**
+ * Copy an AI agent chat context into one admin message of a conversation, keeping its admin.
+ */
+function aiAgentToolTurn(ChatContext $context, string $message, ?string $requestId, string $conversationId = 'tool-turn-conversation'): ChatContext
+{
+    return new ChatContext(
+        message: $message,
+        history: $context->history,
+        productId: $context->productId,
+        productSku: $context->productSku,
+        productName: $context->productName,
+        locale: $context->locale,
+        channel: $context->channel,
+        platform: $context->platform,
+        model: $context->model,
+        currentPage: $context->currentPage,
+        user: $context->user,
+        conversationId: $conversationId,
+        requestId: $requestId,
     );
 }

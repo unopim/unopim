@@ -14,6 +14,7 @@ use Webkul\Admin\Http\Controllers\User\AccountController;
 use Webkul\Admin\Http\Controllers\User\AclVersionController;
 use Webkul\Admin\Http\Controllers\User\SessionController;
 use Webkul\Admin\Http\Controllers\VueJsSelect\SelectOptionsController;
+use Webkul\Admin\Http\Middleware\AuthorizeHistoryEntity;
 use Webkul\HistoryControl\Http\Controllers\HistoryController;
 
 /**
@@ -67,6 +68,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
      */
     Route::controller(MagicAIController::class)->prefix('magic-ai')->group(function () {
         Route::get('model', 'model')->name('admin.magic_ai.model');
+
+        Route::get('channel-locales', 'channelLocales')->name('admin.magic_ai.channel_locales');
 
         Route::get('validate-credential', 'validateCredential')->name('admin.magic_ai.validate_credential');
 
@@ -147,7 +150,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
     /**
      * History routes.
      */
-    Route::controller(HistoryController::class)->prefix('history')->group(function () {
+    Route::controller(HistoryController::class)->prefix('history')->middleware(AuthorizeHistoryEntity::class)->whereNumber('id')->group(function () {
         Route::get('view/{entity}/{id}', 'get')->name('admin.history.index');
 
         Route::get('view/{entity}/{id}/{historyId}', 'getHistoryView')->name('admin.history.view');

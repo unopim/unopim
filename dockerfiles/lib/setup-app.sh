@@ -14,34 +14,39 @@ setup_app() {
     echo "→ Ensuring API signing keys..."
     php artisan unopim:passport:keys --no-interaction || return 1
 
-    if [[ "${UNOPIM_SKIP_MIGRATIONS:-false}" = "true" ]]; then
+    if [ "${UNOPIM_SKIP_MIGRATIONS:-false}" = "true" ]; then
         echo "→ UNOPIM_SKIP_MIGRATIONS=true — schema is managed outside the container."
-        touch "$lock_file"
-
-        return 0
+        php artisan unopim:install:mark-complete --if-populated --no-interaction || return 1
+    else
+        _setup_schema "$lock_file" || return 1
+        php artisan unopim:install:mark-complete --no-interaction || return 1
     fi
+
+    echo 'Your UnoPim App is Successfully Installed' > "${root}/storage/installed" || return 1
+    touch "$lock_file"
+}
+
+_setup_schema() {
+    local lock_file="$1"
 
     if php artisan migrate:status --no-interaction >/dev/null 2>&1; then
         echo "→ Applying pending migrations..."
-        php artisan migrate --force --no-interaction
+        php artisan migrate --force --no-interaction || return 1
     else
         echo "→ First-time setup — migrating and seeding..."
-        php artisan migrate --force --no-interaction
-        php artisan db:seed --force --no-interaction
+        php artisan migrate --force --no-interaction || return 1
+        php artisan db:seed --force --no-interaction || return 1
     fi
 
     php artisan storage:link --relative --no-interaction >/dev/null 2>&1 || true
 
-    if [[ "${ELASTICSEARCH_ENABLED:-false}" = "true" && ! -f "$lock_file" ]]; then
+    if [ "${ELASTICSEARCH_ENABLED:-false}" = "true" ] && [ ! -f "$lock_file" ]; then
         _wait_for_elasticsearch || return 1
 
         echo "→ Building search indexes..."
         php artisan unopim:product:index --no-interaction || true
         php artisan unopim:category:index --no-interaction || true
     fi
-
-    echo 'Your UnoPim App is Successfully Installed' > "${root}/storage/installed"
-    touch "$lock_file"
 }
 
 # Waits for at least yellow cluster health so the first index build does not
@@ -86,9 +91,9 @@ _wait_for_elasticsearch() {
 # It is piped to curl -K - so ELASTICSEARCH_USER, ELASTICSEARCH_PASS and
 # ELASTICSEARCH_API_KEY never appear in a process argument list.
 _elasticsearch_curl_auth() {
-    if [[ -n "${ELASTICSEARCH_API_KEY:-}" && "${ELASTICSEARCH_CONNECTION:-default}" != "default" ]]; then
+    if [ -n "${ELASTICSEARCH_API_KEY:-}" ] && [ "${ELASTICSEARCH_CONNECTION:-default}" != "default" ]; then
         printf 'header = "Authorization: ApiKey %s"\n' "$(_curl_config_escape "$ELASTICSEARCH_API_KEY")"
-    elif [[ -n "${ELASTICSEARCH_USER:-}" ]]; then
+    elif [ -n "${ELASTICSEARCH_USER:-}" ]; then
         printf 'user = "%s:%s"\n' "$(_curl_config_escape "$ELASTICSEARCH_USER")" "$(_curl_config_escape "${ELASTICSEARCH_PASS:-}")"
     fi
 }

@@ -98,11 +98,11 @@ class ProductCompletenessJob implements ShouldQueue
                 ->delete();
         }
 
-        $changedRows = $this->changedScoreRows($scoreRows);
+        $scoreRows = $this->changedScoreRows($scoreRows);
 
-        if ($changedRows !== []) {
+        if ($scoreRows !== []) {
             DB::table('product_completeness')->upsert(
-                $changedRows,
+                $scoreRows,
                 ['product_id', 'channel_id', 'locale_id'],
                 ['score', 'missing_count', 'updated_at']
             );
@@ -116,22 +116,19 @@ class ProductCompletenessJob implements ShouldQueue
                 $cases .= ' WHEN '.((int) $pid).' THEN '.($score === null ? 'NULL' : (int) $score);
             }
 
-            $prefix = DB::getTablePrefix();
+            $productsTable = DB::getQueryGrammar()->wrapTable('products');
             $castType = DB::getDriverName() === 'pgsql' ? 'INTEGER' : 'SIGNED';
-            DB::statement("UPDATE {$prefix}products SET avg_completeness_score = CAST(CASE id {$cases} END AS {$castType}) WHERE id IN ({$idList})");
+            DB::statement("UPDATE {$productsTable} SET avg_completeness_score = CAST(CASE id {$cases} END AS {$castType}) WHERE id IN ({$idList})");
         }
 
-        if ($changedRows !== [] || $deleteQueue !== []) {
+        if ($scoreRows !== [] || $deleteQueue !== []) {
             Event::dispatch('completeness.product.calculate.after', ['ids' => array_keys($avgScores)]);
         }
     }
 
     /**
-     * Keep only new rows and rows whose score moved, stamped with the time of the
-     * change, so updated_at records when a product's completeness last changed.
-     *
-     * @param  array<int, array{product_id: int, channel_id: int, locale_id: int, score: int, missing_count: int}>  $scoreRows
-     * @return array<int, array<string, mixed>>
+     * Keep only the rows whose score or missing count differs from the stored one and stamp them,
+     * so updated_at records when a score last changed rather than when it was last recalculated.
      */
     protected function changedScoreRows(array $scoreRows): array
     {
@@ -139,29 +136,29 @@ class ProductCompletenessJob implements ShouldQueue
             return [];
         }
 
-        $existing = DB::table('product_completeness')
-            ->whereIn('product_id', array_values(array_unique(array_column($scoreRows, 'product_id'))))
+        $stored = DB::table('product_completeness')
+            ->whereIn('product_id', array_unique(array_column($scoreRows, 'product_id')))
             ->get(['product_id', 'channel_id', 'locale_id', 'score', 'missing_count'])
             ->keyBy(fn (object $row): string => $row->product_id.'-'.$row->channel_id.'-'.$row->locale_id);
 
         $now = now();
-        $changedRows = [];
+        $changed = [];
 
         foreach ($scoreRows as $row) {
-            $current = $existing->get($row['product_id'].'-'.$row['channel_id'].'-'.$row['locale_id']);
+            $existing = $stored->get($row['product_id'].'-'.$row['channel_id'].'-'.$row['locale_id']);
 
             if (
-                $current !== null
-                && (int) $current->score === (int) $row['score']
-                && (int) $current->missing_count === (int) $row['missing_count']
+                $existing
+                && (int) $existing->score === (int) $row['score']
+                && (int) $existing->missing_count === (int) $row['missing_count']
             ) {
                 continue;
             }
 
-            $changedRows[] = $row + ['created_at' => $now, 'updated_at' => $now];
+            $changed[] = $row + ['created_at' => $now, 'updated_at' => $now];
         }
 
-        return $changedRows;
+        return $changed;
     }
 
     protected function resolveDependencies(): void
@@ -206,11 +203,9 @@ class ProductCompletenessJob implements ShouldQueue
             return [[], null, []];
         }
 
-        if (! isset($this->completenessSettings[$familyId])) {
-            $this->completenessSettings[$familyId] = $this->completenessSettingsRepository
-                ->findWhere(['family_id' => $familyId])
-                ->groupBy('channel_id');
-        }
+        $this->completenessSettings[$familyId] ??= $this->completenessSettingsRepository
+            ->findWhere(['family_id' => $familyId])
+            ->groupBy('channel_id');
 
         $settingsByChannel = $this->completenessSettings[$familyId];
 
@@ -236,11 +231,9 @@ class ProductCompletenessJob implements ShouldQueue
 
             $cacheKey = implode(',', $attributeIds);
 
-            if (! isset($this->attributeCache[$cacheKey])) {
-                $this->attributeCache[$cacheKey] = $this->attributeRepository
-                    ->findWhereIn('id', $attributeIds)
-                    ->keyBy('id');
-            }
+            $this->attributeCache[$cacheKey] ??= $this->attributeRepository
+                ->findWhereIn('id', $attributeIds)
+                ->keyBy('id');
 
             $attributes = $this->ownedAttributes($this->attributeCache[$cacheKey], $model);
 
@@ -257,7 +250,7 @@ class ProductCompletenessJob implements ShouldQueue
             $scoreRows = array_merge($scoreRows, $channelRows);
         }
 
-        $avgScore = $channelCount !== 0 ? round($averageScore / $channelCount) : null;
+        $avgScore = $channelCount !== 0 ? (int) round($averageScore / $channelCount) : null;
 
         return [$scoreRows, $avgScore, $deleteQueue];
     }

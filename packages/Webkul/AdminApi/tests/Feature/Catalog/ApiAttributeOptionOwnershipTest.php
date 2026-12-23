@@ -2,6 +2,7 @@
 
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Models\Product;
 
 beforeEach(function () {
     $this->headers = $this->getAuthenticationHeaders();
@@ -37,6 +38,25 @@ it('keeps options updated or added through the REST API on the attribute in the 
 
     expect(apiOptionOwner($option->code))->toBe([$this->attribute->id])
         ->and(apiOptionOwner('api_owned_upsert'))->toBe([$this->attribute->id]);
+});
+
+it('rejects options of another attribute in a REST attribute update', function () {
+    $foreignDelete = AttributeOption::create(['code' => 'api_foreign_delete', 'sort_order' => 10, 'attribute_id' => $this->other->id]);
+    $foreignUpdate = AttributeOption::create(['code' => 'api_foreign_update', 'sort_order' => 11, 'attribute_id' => $this->other->id]);
+
+    $this->withHeaders($this->headers)
+        ->json('PUT', route('admin.api.attributes.update', $this->attribute->code), [
+            'options' => [
+                $foreignDelete->id => ['isNew' => false, 'isDelete' => true],
+                $foreignUpdate->id => ['isNew' => false, 'isDelete' => false, 'code' => 'api_hijacked', 'attribute_id' => $this->attribute->id],
+            ],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.options.0', trans('validation.exists', ['attribute' => 'options']));
+
+    expect(AttributeOption::whereKey($foreignDelete->id)->exists())->toBeTrue()
+        ->and(apiOptionOwner('api_foreign_update'))->toBe([$this->other->id])
+        ->and(apiOptionOwner('api_hijacked'))->toBe([]);
 });
 
 it('does not let an edit-only API key add options through the REST option update', function () {
@@ -106,41 +126,6 @@ it('lets an API key holding the create and delete permissions change options thr
         ->and(AttributeOption::whereKey($option->id)->exists())->toBeFalse();
 });
 
-it('rejects options of another attribute in a REST attribute update', function () {
-    $foreignDelete = AttributeOption::create(['code' => 'api_foreign_delete', 'sort_order' => 10, 'attribute_id' => $this->other->id]);
-    $foreignUpdate = AttributeOption::create(['code' => 'api_foreign_update', 'sort_order' => 11, 'attribute_id' => $this->other->id]);
-
-    $this->withHeaders($this->headers)
-        ->json('PUT', route('admin.api.attributes.update', $this->attribute->code), [
-            'options' => [
-                $foreignDelete->id => ['isNew' => false, 'isDelete' => true],
-                $foreignUpdate->id => ['isNew' => false, 'isDelete' => false, 'code' => 'api_hijacked', 'attribute_id' => $this->attribute->id],
-            ],
-        ])
-        ->assertUnprocessable()
-        ->assertJsonPath('errors.options.0', trans('validation.exists', ['attribute' => 'options']));
-
-    expect(AttributeOption::whereKey($foreignDelete->id)->exists())->toBeTrue()
-        ->and(apiOptionOwner('api_foreign_update'))->toBe([$this->other->id])
-        ->and(apiOptionOwner('api_hijacked'))->toBe([]);
-});
-
-it('keeps options written through a REST attribute update on the attribute in the URL', function () {
-    $owned = AttributeOption::create(['code' => 'api_owned_moved', 'sort_order' => 10, 'attribute_id' => $this->attribute->id]);
-
-    $this->withHeaders($this->headers)
-        ->json('PUT', route('admin.api.attributes.update', $this->attribute->code), [
-            'options' => [
-                $owned->id  => ['isNew' => false, 'isDelete' => false, 'code' => 'api_owned_moved', 'attribute_id' => $this->other->id],
-                'option_0'  => ['isNew' => true, 'isDelete' => false, 'code' => 'api_owned_added', 'attribute_id' => $this->other->id],
-            ],
-        ])
-        ->assertOk();
-
-    expect(apiOptionOwner('api_owned_moved'))->toBe([$this->attribute->id])
-        ->and(apiOptionOwner('api_owned_added'))->toBe([$this->attribute->id]);
-});
-
 it('does not let a labels wrapper smuggle options past the edit-only gate on the REST attribute update', function () {
     $headers = $this->getAuthenticationHeaders('custom', ['api.catalog.attributes.edit']);
 
@@ -188,3 +173,26 @@ it('validates options carried by the REST attribute update like the option route
     expect(apiOptionOwner('bad code!'))->toBe([])
         ->and(apiOptionOwner('api_valid_existing'))->toBe([$this->attribute->id]);
 });
+
+it('keeps an option assigned to a product when deleted through the REST API', function (bool $inline): void {
+    [$option, $unused] = $this->attribute->options()->orderBy('id')->get()->all();
+    $values = ['common' => [$this->attribute->code => $option->code]];
+    $product = Product::factory()->create(['values' => $values]);
+
+    $response = $inline
+        ? $this->withHeaders($this->headers)->putJson(route('admin.api.attributes.update', $this->attribute->code), [
+            'options' => [
+                $unused->id => ['isNew' => false, 'isDelete' => true],
+                $option->id => ['isNew' => false, 'isDelete' => true],
+            ],
+        ])
+        : $this->withHeaders($this->headers)->deleteJson(route('admin.api.attribute_options.delete_option', [$this->attribute->code, $option->code]));
+
+    $response->assertConflict()
+        ->assertJsonPath('success', false)
+        ->assertJsonPath('message', trans('admin::app.catalog.attribute-options.in-use'));
+
+    expect($option->fresh())->not->toBeNull()
+        ->and($unused->fresh())->not->toBeNull()
+        ->and($product->fresh()->values['common'][$this->attribute->code])->toBe($option->code);
+})->with(['standalone deletion' => [false], 'inline attribute update' => [true]]);

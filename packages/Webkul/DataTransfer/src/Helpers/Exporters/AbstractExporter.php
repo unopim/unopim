@@ -4,7 +4,9 @@ namespace Webkul\DataTransfer\Helpers\Exporters;
 
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
 use Webkul\Core\Eloquent\Repository as SourceRepository;
 use Webkul\DataTransfer\Buffer\FileBuffer;
@@ -13,12 +15,15 @@ use Webkul\DataTransfer\Contracts\JobTrackBatch;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Helpers\Concerns\TracksJobHeartbeat;
 use Webkul\DataTransfer\Helpers\Error;
+use Webkul\DataTransfer\Helpers\Export;
 use Webkul\DataTransfer\Jobs\Export\Completed as CompletedJob;
 use Webkul\DataTransfer\Jobs\Export\ExportBatch as ExportBatchJob;
 use Webkul\DataTransfer\Jobs\Export\File\FlatItemBuffer as FileExportFileBuffer;
 use Webkul\DataTransfer\Jobs\Export\File\JSONFileBuffer;
 use Webkul\DataTransfer\Jobs\Export\File\SpoutWriterFactory;
+use Webkul\DataTransfer\Jobs\Export\File\XlsFileConverter;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
+use Webkul\DataTransfer\Services\JobHealth;
 use Webkul\User\Models\AdminProxy;
 
 abstract class AbstractExporter
@@ -74,6 +79,11 @@ abstract class AbstractExporter
     ];
 
     public const BATCH_SIZE = 1000;
+
+    /**
+     * Job track meta key holding the token of the latest dispatched run, so jobs of a superseded run stand down.
+     */
+    public const RUN_META_KEY = 'export_run';
 
     protected const ESTIMATED_BYTES_PER_CELL = 32;
 
@@ -234,7 +244,7 @@ abstract class AbstractExporter
             'fieldEnclosure' => '"',
             'shouldAddBOM'   => false,
             'type'           => $filters['file_format'] ?? SpoutWriterFactory::CSV,
-            'writeHeaders'   => ($filters['header_row'] ?? '1') !== '0',
+            'writeHeaders'   => $this->writesHeaderRow(),
             'headerLabels'   => $this->getHeaderLabels(),
         ];
     }
@@ -338,7 +348,7 @@ abstract class AbstractExporter
 
         $filters = $this->getFilters();
 
-        $timezone = AdminProxy::find($this->export->user_id)?->timezone ?? config('app.timezone', 'UTC');
+        $timezone = core()->resolveTimezone(AdminProxy::find($this->export->user_id)?->timezone);
 
         $now = Date::now()->setTimezone($timezone);
 
@@ -384,7 +394,7 @@ abstract class AbstractExporter
             $this->filters = $this->export->jobInstance->filters ?? [];
 
             if ($this->exportsFile) {
-                $this->exportBuffer = JSONFileBuffer::initialize($this->export);
+                $this->exportBuffer = $this->resolveExportBuffer();
             }
 
             $fileBuffer = $this->initializeFileBuffer();
@@ -398,29 +408,101 @@ abstract class AbstractExporter
             return true;
         }
 
+        $this->releaseAbandonedBatches();
+
+        $runToken = (string) Str::uuid();
+
+        $this->export->forceFill([
+            'meta' => array_merge((array) $this->export->meta, [self::RUN_META_KEY => $runToken]),
+        ])->save();
+
         $chain = [];
 
-        $pendingBatches = $this->export->batches()->where('state', 'pending')->get();
+        $pendingBatches = $this->export->batches()->where('state', Export::STATE_PENDING)->get();
 
         if ($pendingBatches->isNotEmpty()) {
             $exportJobs = [];
             foreach ($pendingBatches as $batch) {
-                $exportJobs[] = new ExportBatchJob($batch, $filePath, $this->export->id, $this->exportBuffer);
+                $exportJobs[] = new ExportBatchJob($batch, $filePath, $this->export->id, $this->exportBuffer, $runToken);
             }
             $chain[] = Bus::batch($exportJobs);
         }
 
-        $chain[] = new CompletedJob($this->export, $this->export->id, $this->exportBuffer);
+        $chain[] = new CompletedJob($this->export, $this->export->id, $this->exportBuffer, $runToken);
 
         $queueName = $this->getQueue();
 
-        if ($queueName) {
-            Bus::chain($chain)->onQueue($queueName)->dispatch();
-        } else {
-            Bus::chain($chain)->dispatch();
-        }
+        DB::afterCommit(function () use ($chain, $queueName): void {
+            $pendingChain = Bus::chain($chain);
+
+            if ($queueName) {
+                $pendingChain->onQueue($queueName);
+            }
+
+            $pendingChain->dispatch();
+        });
 
         return true;
+    }
+
+    /**
+     * Reopen the buffer of an interrupted run so a resumed export keeps its earlier rows.
+     */
+    protected function resolveExportBuffer(): JSONFileBuffer
+    {
+        $buffer = JSONFileBuffer::reopen($this->export);
+
+        if ($buffer instanceof JSONFileBuffer) {
+            return $buffer;
+        }
+
+        if (JSONFileBuffer::isRememberedOn($this->export)) {
+            $this->requeueProcessedBatches();
+        }
+
+        $buffer = JSONFileBuffer::initialize($this->export);
+
+        $buffer->rememberOn($this->export);
+
+        return $buffer;
+    }
+
+    /**
+     * Export the already processed batches again when the buffer holding their rows is gone,
+     * e.g. the temp directory was cleaned or the export resumed on another host.
+     */
+    protected function requeueProcessedBatches(): void
+    {
+        $requeued = $this->export->batches()
+            ->where('state', Export::STATE_PROCESSED)
+            ->update(['state' => Export::STATE_PENDING]);
+
+        $this->jobLogger?->warning(trans('data_transfer::app.job.buffer-requeued', ['count' => $requeued]));
+    }
+
+    /**
+     * Hand batches left processing back to the queue once the export stopped reporting in, since their worker died.
+     * Batches whose worker is still alive keep running and are not dispatched again.
+     */
+    protected function releaseAbandonedBatches(): void
+    {
+        $heartbeat = $this->export->heartbeat_at;
+
+        if ($heartbeat !== null && $heartbeat->gte(resolve(JobHealth::class)->stalledBefore())) {
+            return;
+        }
+
+        $this->export->batches()
+            ->where('state', Export::STATE_PROCESSING)
+            ->update(['state' => Export::STATE_PENDING]);
+    }
+
+    /**
+     * Discard the buffer left by an earlier run before the export starts from scratch.
+     */
+    public function resetExportBuffer(): void
+    {
+        JSONFileBuffer::discard($this->export);
     }
 
     /**
@@ -489,7 +571,47 @@ abstract class AbstractExporter
         return $this;
     }
 
-    protected function assertExportIsFeasible($results): void {}
+    /**
+     * Reject an export that cannot be produced, before any batch is dispatched.
+     */
+    protected function assertExportIsFeasible(mixed $results): void
+    {
+        if ($results instanceof \Countable) {
+            $this->guardXlsLimits(count($results), 1);
+        }
+    }
+
+    /**
+     * Whether the export file starts with a header row.
+     */
+    protected function writesHeaderRow(): bool
+    {
+        return ($this->getFilters()['header_row'] ?? '1') !== '0';
+    }
+
+    /**
+     * Whether the export is written as an Excel 97-2003 file.
+     */
+    protected function exportsXls(): bool
+    {
+        return SpoutWriterFactory::normalizeType((string) ($this->getFilters()['file_format'] ?? '')) === SpoutWriterFactory::XLS;
+    }
+
+    /**
+     * Reject an XLS export whose estimated size an XLS sheet cannot hold or that cannot be converted.
+     *
+     * @throws \RuntimeException
+     */
+    protected function guardXlsLimits(int $rows, int $columns): void
+    {
+        if (! $this->exportsXls()) {
+            return;
+        }
+
+        $headerRows = $this->writesHeaderRow() ? 1 : 0;
+
+        resolve(XlsFileConverter::class)->assertFits($rows + $headerRows, $columns);
+    }
 
     protected function getHeartbeatTrack(): mixed
     {
@@ -498,6 +620,8 @@ abstract class AbstractExporter
 
     protected function guardAgainstOversizedExport(int $rows, int $columns): void
     {
+        $this->guardXlsLimits($rows, $columns);
+
         $freeBytes = @disk_free_space(sys_get_temp_dir());
 
         if ($freeBytes === false || $freeBytes <= 0) {

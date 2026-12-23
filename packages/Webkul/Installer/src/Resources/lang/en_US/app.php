@@ -124,6 +124,11 @@ return [
         ],
     ],
 
+    'history-baseline' => [
+        'recorded'  => ':count record(s) received their first history version.',
+        'demo-data' => 'Recording the first history version of the demo data...',
+    ],
+
     'upgrade' => [
         'title'    => 'UnoPim Upgrade',
         'complete' => 'Upgrade complete. The application is back online.',
@@ -234,13 +239,29 @@ return [
             'body'    => 'To roll back: restore the database backup, point your web server back at the previous release directory, then run "php artisan up" there.',
         ],
 
+        'history-baseline' => [
+            'failed' => 'The first history version of existing records was not recorded (:error). Their History tab stays empty until you run this once the site is back up:',
+        ],
+
         'reindex' => [
-            'too-large' => 'Ignoring --with-reindex: :count product(s) is above the :limit product limit for an inline rebuild.',
-            'deferred'  => 'Elasticsearch was not reindexed. With :count product(s) this runs longer than the upgrade itself, and search falls back to the database until it finishes. Run these once the site is back up:',
+            'too-large'       => 'Ignoring --with-reindex: :count product(s) is above the :limit product limit for an inline rebuild.',
+            'deferred'        => 'Elasticsearch was not reindexed. With :count product(s) this runs longer than the upgrade itself, and search falls back to the database until it finishes. Run these once the site is back up:',
+            'render-deferred' => 'Template values were not rendered for database search. With :count product(s) holding templates this runs longer than the upgrade itself, and search matches the template text until it finishes. Run this once the site is back up:',
+            'render-failed'   => 'Rendering template values for database search failed: :error. Search matches the template text until you run:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Drop these tables and reinstall?',
+            'drop-aborted'        => 'Installation aborted. No tables were dropped.',
+            'invalid-modules'     => 'Invalid platform modules ":modules". Allowed values: :allowed.',
+            'select-modules'      => 'Which platform modules do you want to enable?',
+            'force-required'      => 'No table prefix is set, so every table that no other install claims would be dropped. Re-run with --force to drop them, or set DB_PREFIX.',
+            'outside-references'  => 'Tables outside the table prefix reference the tables to drop: :references. Remove these foreign keys first.',
+            'tables-to-drop'      => 'These :count tables will be dropped: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                    => 'Admin',
@@ -249,6 +270,9 @@ return [
                 'email-address'            => 'admin@example.com',
                 'email'                    => 'Email',
                 'password'                 => 'Password',
+                'password-max-bytes'       => 'The :attribute must not be longer than :max bytes (some characters use more than one byte).',
+                'show-password'            => 'Show password',
+                'hide-password'            => 'Hide password',
                 'title'                    => 'Create Administrator',
                 'seed-sample-data'         => 'Install sample products and demo data',
                 'seeding-sample-data'      => 'Seeding sample products and demo data, this may take a few minutes...',
@@ -271,14 +295,6 @@ return [
                     'dam' => [
                         'label'        => 'Digital Asset Management (DAM)',
                         'description'  => 'Centralize, organize, and reuse your product images and media assets.',
-                    ],
-                    'shopify' => [
-                        'label'        => 'Shopify Connector',
-                        'description'  => 'Sync products, categories, and inventory between UnoPim and Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'        => 'Bagisto Connector',
-                        'description'  => 'Push your enriched catalog from UnoPim to your Bagisto storefront.',
                     ],
                 ],
                 'title-step' => 'Add-ons',
@@ -351,24 +367,25 @@ return [
             ],
 
             'terminal' => [
-                'title'              => 'Installing UnoPim...',
-                'preparing-database' => '→ Preparing database...',
-                'database-ready'     => '✓ Database ready',
-                'migrating'          => '→ Migrating tables...',
-                'migrated'           => '✓ Migrated',
-                'seeding'            => '→ Seeding base data...',
-                'seeded'             => '✓ Seeded',
-                'creating-admin'     => '→ Creating administrator...',
-                'admin-created'      => '✓ Admin created',
-                'installing-sample'  => '→ Installing sample data...',
-                'sample-done'        => '✓ Sample data',
-                'sample-failed'      => '✗ Sample data failed: :message',
-                'installing-package' => '→ Installing :label (composer require :composer)...',
-                'package-installed'  => '✓ :label installed',
-                'package-failed'     => '✗ :label failed: :message',
-                'package-manual'     => '! :label cannot be auto-installed on this server (no shell access). Run this from a machine with shell access:',
-                'install-failed'     => '✗ Installation failed. Check storage/logs/laravel.log for details.',
-                'stream-interrupted' => '! The connection to the installer was lost. Installation may still be finishing — wait a moment, then reload this page.',
+                'title'                  => 'Installing UnoPim...',
+                'preparing-database'     => '→ Preparing database...',
+                'database-ready'         => '✓ Database ready',
+                'migrating'              => '→ Migrating tables...',
+                'migrated'               => '✓ Migrated',
+                'seeding'                => '→ Seeding base data...',
+                'seeded'                 => '✓ Seeded',
+                'creating-admin'         => '→ Creating administrator...',
+                'admin-created'          => '✓ Admin created',
+                'state-file-not-deleted' => '⚠ Could not delete :path, which contains the administrator password. Please remove it manually.',
+                'installing-sample'      => '→ Installing sample data...',
+                'sample-done'            => '✓ Sample data',
+                'sample-failed'          => '✗ Sample data failed: :message',
+                'installing-package'     => '→ Installing :label (composer require :composer)...',
+                'package-installed'      => '✓ :label installed',
+                'package-failed'         => '✗ :label failed: :message',
+                'package-manual'         => '! :label cannot be auto-installed on this server (no shell access). Run this from a machine with shell access:',
+                'install-failed'         => '✗ Installation failed. Check storage/logs/laravel.log for details.',
+                'stream-interrupted'     => '! The connection to the installer was lost. Installation may still be finishing — wait a moment, then reload this page.',
             ],
 
             'installation-completed' => [

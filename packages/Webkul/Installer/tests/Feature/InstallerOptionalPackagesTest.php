@@ -4,8 +4,8 @@ use Illuminate\Console\Attributes\Signature;
 use Webkul\Installer\Console\Commands\Installer;
 
 /**
- * The `unopim:install` command can optionally pull in official open-source
- * add-on packages (DAM, Shopify, Bagisto connectors) and always advertises
+ * The `unopim:install` command can optionally pull in the official open-source
+ * DAM add-on package and always advertises
  * UnoPim cloud hosting at the end. These tests drive the new package-resolution
  * and banner methods in isolation by overriding handle(), so the heavy
  * migrate:fresh + seed pipeline never runs.
@@ -22,11 +22,36 @@ it('offers nothing while optional packages are disabled', function () {
     });
 
     $this->artisan('unopim:install', [
-        '--with-packages'       => 'dam',
+        '--with-packages'       => 'dam,shopify',
         '--skip-admin-creation' => true,
     ])
         ->expectsOutputToContain('Optional add-on packages are disabled in this release')
         ->expectsOutputToContain('RESOLVED:')
+        ->assertExitCode(0);
+});
+
+it('offers only the DAM add-on during installation', function () {
+    expect(array_keys(config('installer.optional_packages.packages')))->toBe(['dam']);
+});
+
+it('skips the paid Shopify and Bagisto connectors passed to --with-packages', function () {
+    config(['installer.optional_packages.enabled' => true]);
+
+    $this->app->extend(Installer::class, fn () => new #[Signature('unopim:install {--skip-env-check} {--skip-admin-creation} {--with-demo-data} {--with-packages=}')] class extends Installer
+    {
+        public function handle(): void
+        {
+            $this->line('RESOLVED:'.implode(',', $this->resolveSelectedPackages()));
+        }
+    });
+
+    $this->artisan('unopim:install', [
+        '--with-packages'       => 'dam,shopify,bagisto',
+        '--skip-admin-creation' => true,
+    ])
+        ->expectsOutputToContain('Skipping unknown package: shopify')
+        ->expectsOutputToContain('Skipping unknown package: bagisto')
+        ->expectsOutputToContain('RESOLVED:dam')
         ->assertExitCode(0);
 });
 

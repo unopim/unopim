@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count registro(s) han recibido su primera versión en el historial.',
+        'demo-data' => 'Registrando la primera versión del historial de los datos de demostración...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Actualización de UnoPim',
         'complete'              => 'Actualización completada. La aplicación vuelve a estar en línea.',
@@ -211,14 +216,30 @@ return [
             'body'    => 'Para revertir: restaura la copia de seguridad de la base de datos, apunta de nuevo el servidor web al directorio de la versión anterior y ejecuta allí «php artisan up».',
         ],
 
+        'history-baseline' => [
+            'failed' => 'No se ha registrado la primera versión del historial de los registros existentes (:error). La pestaña Historial seguirá vacía hasta que ejecutes esto cuando el sitio vuelva a estar en línea:',
+        ],
+
         'reindex'               => [
 
-            'too-large' => 'Se ignora --with-reindex: :count producto(s) supera el límite de :limit productos para una reconstrucción en línea.',
-            'deferred'  => 'Elasticsearch no se reindexó. Con :count producto(s) esta tarea dura más que la propia actualización, y mientras tanto la búsqueda recurre a la base de datos. Ejecuta esto cuando el sitio vuelva a estar en línea:',
+            'too-large'       => 'Se ignora --with-reindex: :count producto(s) supera el límite de :limit productos para una reconstrucción en línea.',
+            'deferred'        => 'Elasticsearch no se reindexó. Con :count producto(s) esta tarea dura más que la propia actualización, y mientras tanto la búsqueda recurre a la base de datos. Ejecuta esto cuando el sitio vuelva a estar en línea:',
+            'render-deferred' => 'Los valores de plantilla no se renderizaron para la búsqueda en base de datos. Con :count producto(s) con plantillas esto tarda más que la propia actualización, y la búsqueda coincide con el texto de la plantilla hasta que termine. Ejecute esto cuando el sitio vuelva a estar en línea:',
+            'render-failed'   => 'No se pudieron renderizar los valores de plantilla para la búsqueda en base de datos: :error. La búsqueda coincide con el texto de la plantilla hasta que ejecute:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => '¿Eliminar estas tablas y reinstalar?',
+            'drop-aborted'        => 'Instalación cancelada. No se eliminó ninguna tabla.',
+            'invalid-modules'     => 'Módulos de plataforma no válidos ":modules". Valores permitidos: :allowed.',
+            'select-modules'      => '¿Qué módulos de la plataforma desea activar?',
+            'force-required'      => 'No se ha definido ningún prefijo de tabla, por lo que se eliminarían todas las tablas que ninguna otra instalación reclame. Vuelva a ejecutar con --force para eliminarlas, o defina DB_PREFIX.',
+            'outside-references'  => 'Hay tablas fuera del prefijo de tabla que hacen referencia a las tablas que se van a eliminar: :references. Elimine primero estas claves foráneas.',
+            'tables-to-drop'      => 'Se eliminarán estas :count tablas: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administración',
@@ -227,6 +248,9 @@ return [
                 'email-address'           => 'administrador@ejemplo.com',
                 'email'                   => 'Correo electrónico',
                 'password'                => 'Contraseña',
+                'password-max-bytes'      => 'El campo :attribute no puede superar los :max bytes (algunos caracteres ocupan más de un byte).',
+                'show-password'           => 'Mostrar contraseña',
+                'hide-password'           => 'Ocultar contraseña',
                 'title'                   => 'Crear administrador',
                 'seed-sample-data'        => 'Instalar productos de muestra y datos de demostración',
                 'seeding-sample-data'     => 'Sembrando productos de muestra y datos de demostración, esto puede tardar unos minutos...',
@@ -248,14 +272,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centraliza, organiza y reutiliza las imágenes y los recursos multimedia de tus productos.',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Conector de Shopify',
-                        'description' => 'Sincroniza productos, categorías e inventario entre UnoPim y Shopify.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Conector de Bagisto',
-                        'description' => 'Envía tu catálogo enriquecido desde UnoPim a tu tienda de Bagisto.',
                     ],
                 ],
                 'title-step' => 'Complementos',
@@ -326,24 +342,25 @@ return [
                 'title'       => 'Instalación',
             ],
             'terminal' => [
-                'title'              => 'Instalando UnoPim...',
-                'preparing-database' => '→ Preparando la base de datos...',
-                'database-ready'     => '✓ Base de datos lista',
-                'migrating'          => '→ Migrando tablas...',
-                'migrated'           => '✓ Migrado',
-                'seeding'            => '→ Sembrando datos base...',
-                'seeded'             => '✓ Sembrado',
-                'creating-admin'     => '→ Creando administrador...',
-                'admin-created'      => '✓ Administrador creado',
-                'installing-sample'  => '→ Instalando datos de muestra...',
-                'sample-done'        => '✓ Datos de muestra',
-                'sample-failed'      => '✗ Error en datos de muestra: :message',
-                'installing-package' => '→ Instalando :label (composer require :composer)...',
-                'package-installed'  => '✓ :label instalado',
-                'package-failed'     => '✗ :label falló: :message',
-                'package-manual'     => '! :label no se puede instalar automáticamente en este servidor (sin acceso a la consola). Ejecuta esto desde una máquina con acceso a la consola:',
-                'install-failed'     => '✗ La instalación ha fallado. Consulta storage/logs/laravel.log para más detalles.',
-                'stream-interrupted' => '! Se perdió la conexión con el instalador. Es posible que la instalación aún se esté completando — espera un momento y luego recarga esta página.',
+                'title'                  => 'Instalando UnoPim...',
+                'preparing-database'     => '→ Preparando la base de datos...',
+                'database-ready'         => '✓ Base de datos lista',
+                'migrating'              => '→ Migrando tablas...',
+                'migrated'               => '✓ Migrado',
+                'seeding'                => '→ Sembrando datos base...',
+                'seeded'                 => '✓ Sembrado',
+                'creating-admin'         => '→ Creando administrador...',
+                'admin-created'          => '✓ Administrador creado',
+                'state-file-not-deleted' => '⚠ No se pudo eliminar :path, que contiene la contraseña del administrador. Elimínelo manualmente.',
+                'installing-sample'      => '→ Instalando datos de muestra...',
+                'sample-done'            => '✓ Datos de muestra',
+                'sample-failed'          => '✗ Error en datos de muestra: :message',
+                'installing-package'     => '→ Instalando :label (composer require :composer)...',
+                'package-installed'      => '✓ :label instalado',
+                'package-failed'         => '✗ :label falló: :message',
+                'package-manual'         => '! :label no se puede instalar automáticamente en este servidor (sin acceso a la consola). Ejecuta esto desde una máquina con acceso a la consola:',
+                'install-failed'         => '✗ La instalación ha fallado. Consulta storage/logs/laravel.log para más detalles.',
+                'stream-interrupted'     => '! Se perdió la conexión con el instalador. Es posible que la instalación aún se esté completando — espera un momento y luego recarga esta página.',
             ],
             'installation-completed' => [
                 'admin-panel'               => 'Panel de administración',

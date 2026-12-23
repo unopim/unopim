@@ -2,7 +2,7 @@ name: TIA Baseline
 
 on:
   push:
-    branches: [master, 3.x, '3.1']
+    branches: [master, 3.x]
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   baseline:
+    if: github.repository == 'unopim/unopim'
     runs-on: ubuntu-24.04
     name: Record the test impact baseline
 
@@ -37,12 +38,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: curl, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, zip
@@ -56,7 +57,7 @@ jobs:
           composer-options: "--optimize-autoloader"
 
       - name: Setup Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
 
@@ -68,7 +69,7 @@ jobs:
           restore-keys: ${{ runner.os }}-npm-
 
       - name: Install Node dependencies
-        run: npm install --omit=dev --no-audit --no-fund --no-progress --prefer-offline
+        run: npm ci --omit=dev --no-audit --no-fund --no-progress --prefer-offline
 
       - name: Set up environment
         run: |

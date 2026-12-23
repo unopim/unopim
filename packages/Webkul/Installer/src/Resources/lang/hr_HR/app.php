@@ -114,6 +114,11 @@ return [
             ],
         ],
     ],
+    'history-baseline' => [
+        'recorded'  => ':count zapis(a) dobilo je svoju prvu verziju povijesti.',
+        'demo-data' => 'Bilježi se prva verzija povijesti demo podataka...',
+    ],
+
     'upgrade' => [
         'title'                 => 'Nadogradnja UnoPima',
         'complete'              => 'Nadogradnja je dovršena. Aplikacija je ponovno dostupna.',
@@ -211,14 +216,30 @@ return [
             'body'    => 'Za povratak: vratite sigurnosnu kopiju baze podataka, usmjerite web-poslužitelj natrag na mapu prethodnog izdanja i ondje pokrenite «php artisan up».',
         ],
 
+        'history-baseline' => [
+            'failed' => 'Prva verzija povijesti postojećih zapisa nije zabilježena (:error). Kartica Povijest ostat će prazna dok ovo ne pokrenete kada stranica ponovno bude dostupna:',
+        ],
+
         'reindex'               => [
 
-            'too-large' => 'Zanemarujem --with-reindex: :count proizvoda premašuje ograničenje od :limit proizvoda za izravnu ponovnu izgradnju.',
-            'deferred'  => 'Elasticsearch nije ponovno indeksiran. Uz :count proizvoda to traje dulje od same nadogradnje, a pretraga se do završetka oslanja na bazu podataka. Pokrenite ovo kada stranica ponovno bude dostupna:',
+            'too-large'       => 'Zanemarujem --with-reindex: :count proizvoda premašuje ograničenje od :limit proizvoda za izravnu ponovnu izgradnju.',
+            'deferred'        => 'Elasticsearch nije ponovno indeksiran. Uz :count proizvoda to traje dulje od same nadogradnje, a pretraga se do završetka oslanja na bazu podataka. Pokrenite ovo kada stranica ponovno bude dostupna:',
+            'render-deferred' => 'Vrijednosti predložaka nisu generirane za pretraživanje baze podataka. S :count proizvod(a) s predlošcima to traje dulje od same nadogradnje, a pretraživanje pronalazi tekst predloška dok ne završi. Pokrenite ovo kada stranica ponovno bude dostupna:',
+            'render-failed'   => 'Generiranje vrijednosti predložaka za pretraživanje baze podataka nije uspjelo: :error. Pretraživanje pronalazi tekst predloška dok ne pokrenete:',
         ],
     ],
 
     'installer' => [
+        'console' => [
+            'confirm-drop'        => 'Izbrisati ove tablice i ponovno instalirati?',
+            'drop-aborted'        => 'Instalacija je prekinuta. Nijedna tablica nije izbrisana.',
+            'invalid-modules'     => 'Nevažeći moduli platforme ":modules". Dopuštene vrijednosti: :allowed.',
+            'select-modules'      => 'Koje module platforme želite omogućiti?',
+            'force-required'      => 'Prefiks tablica nije postavljen, pa bi se izbrisale sve tablice koje nijedna druga instalacija ne potražuje. Ponovno pokrenite s --force za brisanje ili postavite DB_PREFIX.',
+            'outside-references'  => 'Tablice izvan prefiksa tablica upućuju na tablice koje treba izbrisati: :references. Najprije uklonite ove strane ključeve.',
+            'tables-to-drop'      => 'Ove tablice (:count) bit će izbrisane: :tables',
+        ],
+
         'index' => [
             'create-administrator' => [
                 'admin'                   => 'Administrator',
@@ -227,6 +248,9 @@ return [
                 'email-address'           => 'admin@example.com',
                 'email'                   => 'E-mail',
                 'password'                => 'Lozinka',
+                'password-max-bytes'      => 'Polje :attribute ne smije biti dulje od :max bajtova (neki znakovi zauzimaju više od jednog bajta).',
+                'show-password'           => 'Prikaži lozinku',
+                'hide-password'           => 'Sakrij lozinku',
                 'title'                   => 'Kreiraj Administratora',
                 'seed-sample-data'        => 'Instaliraj ogledne proizvode i demo podatke',
                 'seeding-sample-data'     => 'Stvaranje oglednih proizvoda i demo podataka, ovo može potrajati nekoliko minuta...',
@@ -248,14 +272,6 @@ return [
                     'dam' => [
                         'label'       => 'Digital Asset Management (DAM)',
                         'description' => 'Centralizirajte, organizirajte i ponovno koristite slike proizvoda i medijske resurse.',
-                    ],
-                    'shopify' => [
-                        'label'       => 'Shopify Konektor',
-                        'description' => 'Sinkronizirajte proizvode, kategorije i zalihe između UnoPim-a i Shopify-ja.',
-                    ],
-                    'bagisto' => [
-                        'label'       => 'Bagisto Konektor',
-                        'description' => 'Prenesite svoj obogaćeni katalog iz UnoPim-a u svoju Bagisto trgovinu.',
                     ],
                 ],
                 'title-step' => 'Dodatni Paketi',
@@ -326,24 +342,25 @@ return [
                 'title'       => 'Instalacija',
             ],
             'terminal' => [
-                'title'              => 'Instaliranje UnoPima...',
-                'preparing-database' => '→ Priprema baze podataka...',
-                'database-ready'     => '✓ Baza podataka spremna',
-                'migrating'          => '→ Migracija tablica...',
-                'migrated'           => '✓ Migrirano',
-                'seeding'            => '→ Sijanje osnovnih podataka...',
-                'seeded'             => '✓ Posijano',
-                'creating-admin'     => '→ Stvaranje administratora...',
-                'admin-created'      => '✓ Administrator stvoren',
-                'installing-sample'  => '→ Instaliranje oglednih podataka...',
-                'sample-done'        => '✓ Ogledni podaci',
-                'sample-failed'      => '✗ Ogledni podaci nisu uspjeli: :message',
-                'installing-package' => '→ Instaliranje :label (composer require :composer)...',
-                'package-installed'  => '✓ :label instaliran',
-                'package-failed'     => '✗ :label nije uspio: :message',
-                'package-manual'     => '! :label nije moguće automatski instalirati na ovom poslužitelju (nema pristupa ljusci). Pokrenite ovo s računala koje ima pristup ljusci:',
-                'install-failed'     => '✗ Instalacija nije uspjela. Pogledajte storage/logs/laravel.log za detalje.',
-                'stream-interrupted' => '! Veza s instalacijskim programom je prekinuta. Instalacija se možda još dovršava — pričekajte trenutak, a zatim ponovno učitajte ovu stranicu.',
+                'title'                  => 'Instaliranje UnoPima...',
+                'preparing-database'     => '→ Priprema baze podataka...',
+                'database-ready'         => '✓ Baza podataka spremna',
+                'migrating'              => '→ Migracija tablica...',
+                'migrated'               => '✓ Migrirano',
+                'seeding'                => '→ Sijanje osnovnih podataka...',
+                'seeded'                 => '✓ Posijano',
+                'creating-admin'         => '→ Stvaranje administratora...',
+                'admin-created'          => '✓ Administrator stvoren',
+                'state-file-not-deleted' => '⚠ Nije moguće izbrisati :path, koji sadrži lozinku administratora. Izbrišite ga ručno.',
+                'installing-sample'      => '→ Instaliranje oglednih podataka...',
+                'sample-done'            => '✓ Ogledni podaci',
+                'sample-failed'          => '✗ Ogledni podaci nisu uspjeli: :message',
+                'installing-package'     => '→ Instaliranje :label (composer require :composer)...',
+                'package-installed'      => '✓ :label instaliran',
+                'package-failed'         => '✗ :label nije uspio: :message',
+                'package-manual'         => '! :label nije moguće automatski instalirati na ovom poslužitelju (nema pristupa ljusci). Pokrenite ovo s računala koje ima pristup ljusci:',
+                'install-failed'         => '✗ Instalacija nije uspjela. Pogledajte storage/logs/laravel.log za detalje.',
+                'stream-interrupted'     => '! Veza s instalacijskim programom je prekinuta. Instalacija se možda još dovršava — pričekajte trenutak, a zatim ponovno učitajte ovu stranicu.',
             ],
             'installation-completed' => [
                 'admin-panel'               => 'Administratorska Ploča',

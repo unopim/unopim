@@ -4,21 +4,22 @@ namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
-use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
+use Webkul\Installer\Http\Requests\AdminConfigSetupRequest;
+use Webkul\Installer\Http\Requests\PrepareInstallRequest;
+use Webkul\User\Models\AdminProxy;
 
 class InstallerController extends Controller
 {
@@ -92,11 +93,7 @@ class InstallerController extends Controller
      */
     protected function abortIfInstalled(): void
     {
-        abort_if(
-            file_exists(storage_path('installed'))
-                || $this->databaseManager->isMarkedInstalled(),
-            403
-        );
+        abort_if($this->databaseManager->isWebInstallerClosed(), 403);
     }
 
     /**
@@ -129,9 +126,7 @@ class InstallerController extends Controller
             abort(403);
         }
 
-        if ($existing === null) {
-            return;
-        }
+        abort_if($existing === null, 403);
 
         $createdAt = isset($existing->created_at)
             ? strtotime((string) $existing->created_at)
@@ -142,33 +137,6 @@ class InstallerController extends Controller
                 || (time() - $createdAt) > self::ADMIN_SEED_PROMOTION_WINDOW,
             403
         );
-    }
-
-    /**
-     * Reject an admin password that opens or closes with whitespace, before
-     * any install state is written.
-     *
-     * Every other password entry point (user forms, account settings, reset)
-     * applies the same rule, and the login page strips a leading space on the
-     * assumption that no stored password starts with one — so the installer
-     * must never mint the account that breaks that assumption.
-     */
-    protected function validateAdminPassword(array $payload, string $attribute): ?JsonResponse
-    {
-        $validator = Validator::make($payload, [
-            $attribute => ['nullable', 'string', new PasswordWithoutSurroundingWhitespace],
-        ], [], [
-            $attribute => trans('installer::app.installer.index.create-administrator.password'),
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'error'  => $validator->errors()->first($attribute),
-                'errors' => $validator->errors()->toArray(),
-            ], 422);
-        }
-
-        return null;
     }
 
     /**
@@ -278,6 +246,8 @@ class InstallerController extends Controller
      */
     public function index()
     {
+        $this->abortIfInstalled();
+
         $phpVersion = $this->serverRequirements->checkPHPversion(self::MIN_PHP_VERSION);
 
         $requirements = $this->serverRequirements->validate();
@@ -348,6 +318,8 @@ class InstallerController extends Controller
             return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
         }
 
+        abort_unless($this->databaseManager->canStartMigration(), 403);
+
         return $this->databaseManager->migration();
     }
 
@@ -360,6 +332,8 @@ class InstallerController extends Controller
         $this->abortIfDatabasePopulated();
 
         $this->reloadDatabaseConfigFromEnv();
+
+        abort_unless($this->databaseManager->canStartMigration(), 403);
 
         $selectedParameters = request()->selectedParameters;
         $allParameters = request()->allParameters;
@@ -394,7 +368,7 @@ class InstallerController extends Controller
      *
      * @return void
      */
-    public function adminConfigSetup()
+    public function adminConfigSetup(AdminConfigSetupRequest $request)
     {
         $this->abortIfInstalled();
 
@@ -404,29 +378,27 @@ class InstallerController extends Controller
         // Only ever promote the seeder's freshly-created default admin.
         $this->abortUnlessAdminIsFreshlySeeded();
 
-        if (($invalid = $this->validateAdminPassword(request()->all(), 'password')) instanceof JsonResponse) {
-            return $invalid;
-        }
-
         $this->reloadDatabaseConfigFromEnv();
 
-        $password = password_hash((string) request()->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
-        $uiLocaleId = DB::table('locales')->where('code', request()->input('locale'))->where('status', 1)->first()?->id ?? 58;
+        $password = password_hash((string) $request->input('password'), PASSWORD_BCRYPT, ['cost' => 10]);
+        $uiLocaleId = DB::table('locales')->where('code', $request->input('locale'))->where('status', 1)->first()?->id ?? 58;
 
         try {
             DB::table('admins')->updateOrInsert(
                 [
                     'id' => self::USER_ID,
                 ], [
-                    'name'         => request()->input('admin'),
-                    'email'        => request()->input('email'),
-                    'timezone'     => request()->input('timezone'),
+                    'name'         => $request->input('admin'),
+                    'email'        => $request->input('email'),
+                    'timezone'     => $request->input('timezone'),
                     'ui_locale_id' => $uiLocaleId,
                     'password'     => $password,
                     'role_id'      => 1,
                     'status'       => 1,
                 ]
             );
+
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
         } catch (\Throwable $th) {
             report($th);
 
@@ -437,7 +409,7 @@ class InstallerController extends Controller
             ], 500);
         }
 
-        if (! request()->boolean('seed_sample_data')) {
+        if (! $request->boolean('seed_sample_data')) {
             $this->markInstalled();
         }
     }
@@ -447,11 +419,17 @@ class InstallerController extends Controller
      *
      * Invoked from the UI installer when the operator opts into sample
      * data on the create-admin step. Returns 200 with `success: true`
-     * on success, 500 with the seeder error message otherwise.
+     * on success, 500 with the seeder error message otherwise. Requires the
+     * same proof of an unfinished install as the admin step, because the demo
+     * seeders create admins with a published password.
      */
     public function seedSampleData(DemoDataInstaller $installer): JsonResponse
     {
         $this->abortIfInstalled();
+
+        abort_unless($this->databaseManager->canConfirmNotInstalled(), 403);
+
+        $this->abortUnlessAdminIsFreshlySeeded();
 
         $this->reloadDatabaseConfigFromEnv();
 
@@ -480,7 +458,7 @@ class InstallerController extends Controller
      * travels in a query string; it is read back from the state file inside
      * the SSE stream.
      */
-    public function prepareInstall(Request $request): JsonResponse
+    public function prepareInstall(PrepareInstallRequest $request): JsonResponse
     {
         $this->abortIfInstalled();
 
@@ -489,12 +467,6 @@ class InstallerController extends Controller
         $this->abortIfDatabasePopulated();
 
         $this->reloadDatabaseConfigFromEnv();
-
-        $payload = $request->all();
-
-        if (($invalid = $this->validateAdminPassword($payload, 'admin.password')) instanceof JsonResponse) {
-            return $invalid;
-        }
 
         $admin = $request->input('admin', []);
 
@@ -541,12 +513,49 @@ class InstallerController extends Controller
     }
 
     /**
+     * Delete the transient installer state file (it holds the admin password
+     * in plaintext). Idempotent; a failed delete is reported rather than hidden.
+     *
+     * @return bool True when the file is gone, false when it could not be deleted.
+     */
+    protected function deleteInstallerState(string $path): bool
+    {
+        if (! file_exists($path)) {
+            return true;
+        }
+
+        if (! @unlink($path) && file_exists($path)) {
+            report(new \RuntimeException("Could not delete installer state file [{$path}]; remove it manually, it contains the admin password."));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Path of the transient installer state file written by prepareInstall and
      * consumed (then deleted) by processInstall.
      */
     protected function installerStatePath(): string
     {
         return storage_path('app/installer-state.json');
+    }
+
+    /**
+     * Prepare the process for a long-running, live-streamed response.
+     */
+    protected function prepareStreamOutput(): void
+    {
+        @set_time_limit(0);
+        @ignore_user_abort(true);
+
+        @ini_set('zlib.output_compression', '0');
+        @ini_set('output_buffering', '0');
+        while (ob_get_level() > 0) {
+            @ob_end_flush();
+        }
+        @ob_implicit_flush(true);
     }
 
     /**
@@ -564,10 +573,6 @@ class InstallerController extends Controller
     {
         $this->abortIfInstalled();
 
-        // processInstall runs `migrate:fresh` (drops every table). Guard it the
-        // same way runMigration() does: if the DB is already populated (an
-        // installed instance whose storage marker was lost), refuse — otherwise a
-        // reachable install endpoint would wipe the live database.
         $this->abortIfDatabasePopulated();
 
         $statePath = $this->installerStatePath();
@@ -606,19 +611,7 @@ class InstallerController extends Controller
                 }
             };
 
-            // Best effort for shared hosting: lift the execution-time limit and
-            // keep running even if the browser disconnects mid-install.
-            @set_time_limit(0);
-            @ignore_user_abort(true);
-
-            // Disable output buffering/compression so the terminal streams live
-            // where the host permits; the install still completes if it buffers.
-            @ini_set('zlib.output_compression', '0');
-            @ini_set('output_buffering', '0');
-            while (ob_get_level() > 0) {
-                @ob_end_flush();
-            }
-            @ob_implicit_flush(true);
+            $this->prepareStreamOutput();
 
             // Once the admin is committed, a later failure must still seal the
             // installer so the half-completed install cannot be re-driven.
@@ -643,7 +636,9 @@ class InstallerController extends Controller
 
                 // b. Migrate
                 $emit(trans('installer::app.installer.index.terminal.migrating'));
-                Artisan::call('migrate:fresh', ['--force' => true]);
+                abort_unless($this->databaseManager->canStartMigration(), 403);
+                $this->databaseManager->dropCurrentPrefixTables();
+                Artisan::call('migrate', ['--force' => true]);
                 $emitLines(Artisan::output());
                 $emit(trans('installer::app.installer.index.terminal.migrated'));
 
@@ -668,6 +663,11 @@ class InstallerController extends Controller
                 $emit(trans('installer::app.installer.index.terminal.creating-admin'));
                 $this->createAdminFromSession($admin);
                 $administratorCreated = true;
+
+                if (! $this->deleteInstallerState($statePath)) {
+                    $emit(trans('installer::app.installer.index.terminal.state-file-not-deleted', ['path' => $statePath]));
+                }
+
                 $emit(trans('installer::app.installer.index.terminal.admin-created'));
 
                 // e. Sample data (optional)
@@ -719,9 +719,7 @@ class InstallerController extends Controller
                 @ob_flush();
                 @flush();
             } finally {
-                // Always remove the transient state file — it holds the admin
-                // password — whatever the outcome of the stream.
-                @unlink($statePath);
+                $this->deleteInstallerState($statePath);
             }
         });
 
@@ -763,6 +761,8 @@ class InstallerController extends Controller
                 'status'       => 1,
             ]
         );
+
+        resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
     }
 
     /**

@@ -3,7 +3,6 @@
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Testing\TestResponse;
 use Webkul\Core\Models\Locale;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
@@ -12,7 +11,7 @@ use function Pest\Laravel\deleteJson;
 
 uses(DatabaseTransactions::class);
 
-beforeEach(function (): void {
+beforeEach(function () {
     $this->withoutMiddleware(PreventRequestForgery::class);
 
     $this->fullRole = Role::factory()->create(['permission_type' => 'all', 'permissions' => null]);
@@ -31,7 +30,7 @@ beforeEach(function (): void {
     ]);
 });
 
-function takeOverUser(Admin $target, int $roleId): TestResponse
+function takeOverUser(Admin $target, int $roleId)
 {
     return test()->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-Ajax-Form' => 'true'])
         ->put(route('admin.settings.users.update'), [
@@ -48,7 +47,7 @@ function takeOverUser(Admin $target, int $roleId): TestResponse
         ]);
 }
 
-it('blocks a user manager from editing an admin whose current role it could not assign', function (string $targetRole): void {
+it('blocks a user manager from editing an admin whose current role it could not assign', function (string $targetRole) {
     $target = Admin::factory()->create([
         'role_id'  => $this->{$targetRole}->id,
         'status'   => 1,
@@ -64,7 +63,7 @@ it('blocks a user manager from editing an admin whose current role it could not 
         ->and(Hash::check('original', $target->password))->toBeTrue();
 })->with(['full access' => 'fullRole', 'wider custom access' => 'widerRole']);
 
-it('lets a user manager edit an admin whose current role it could assign', function (): void {
+it('lets a user manager edit an admin whose current role it could assign', function () {
     $target = Admin::factory()->create(['role_id' => $this->heldRole->id, 'status' => 1]);
 
     takeOverUser($target, $this->heldRole->id)->assertOk();
@@ -72,7 +71,7 @@ it('lets a user manager edit an admin whose current role it could assign', funct
     expect($target->fresh()->email)->toBe('taken-over-'.$target->id.'@example.com');
 });
 
-it('blocks a user manager from deleting an admin whose current role it could not assign', function (string $targetRole): void {
+it('blocks a user manager from deleting an admin whose current role it could not assign', function (string $targetRole) {
     $target = Admin::factory()->create(['role_id' => $this->{$targetRole}->id, 'status' => 1]);
 
     deleteJson(route('admin.settings.users.delete', $target->id))
@@ -82,7 +81,7 @@ it('blocks a user manager from deleting an admin whose current role it could not
     expect(Admin::find($target->id))->not->toBeNull();
 })->with(['full access' => 'fullRole', 'wider custom access' => 'widerRole']);
 
-it('lets a user manager delete an admin whose current role it could assign', function (): void {
+it('lets a user manager delete an admin whose current role it could assign', function () {
     $target = Admin::factory()->create(['role_id' => $this->heldRole->id, 'status' => 1]);
 
     deleteJson(route('admin.settings.users.delete', $target->id))->assertOk();

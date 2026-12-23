@@ -55,6 +55,33 @@ enum AiProvider: string
         ]);
     }
 
+    /**
+     * Whether laravel/ai exposes an embeddings API for this provider's driver.
+     */
+    public function supportsEmbeddings(): bool
+    {
+        return in_array($this, [
+            self::OpenAI,
+            self::Gemini,
+            self::Mistral,
+            self::Ollama,
+            self::Azure,
+            self::OpenRouter,
+        ]);
+    }
+
+    /**
+     * The vector size of a provider whose embeddings API ignores the requested
+     * size (laravel/ai's Mistral gateway never sends it), or null when honoured.
+     */
+    public function fixedEmbeddingDimensions(): ?int
+    {
+        return match ($this) {
+            self::Mistral => 1024,
+            default       => null,
+        };
+    }
+
     public function defaultUrl(): string
     {
         return match ($this) {

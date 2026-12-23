@@ -2,13 +2,16 @@
 
 namespace Webkul\Webhook\Services;
 
+use Closure;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Webkul\Product\Contracts\Product;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Type\AbstractType;
 use Webkul\Webhook\Helpers\ProductComparer;
 use Webkul\Webhook\Models\Webhook;
 use Webkul\Webhook\Repositories\LogsRepository;
@@ -16,14 +19,16 @@ use Webkul\Webhook\Repositories\WebhookRepository;
 use Webkul\Webhook\Validators\SafeWebhookUrl;
 
 /**
- * Sends product data to every active webhook subscribed to the fired event
- * and records a per-webhook delivery log.
+ * Sends product data, or any registered entity's event through deliverEvent(), to every
+ * active webhook subscribed to the fired event and records a per-webhook delivery log.
  */
 class WebhookService
 {
     public const EVENT_PRODUCT_CREATED = 'product.created';
 
     public const EVENT_PRODUCT_UPDATED = 'product.updated';
+
+    protected ?ProductValuesRenderer $productValuesRenderer = null;
 
     public function __construct(
         protected WebhookRepository $webhookRepository,
@@ -72,6 +77,56 @@ class WebhookService
     public function sendBatchBySkus(array $skus): ?Response
     {
         return $this->deliverChunked('sku', $skus);
+    }
+
+    /**
+     * Deliver one entity of any registered event to a single webhook, signed, SSRF-guarded and logged like products.
+     *
+     * @param  array<string, mixed>  $data  The entity body, sent as the only element of the envelope's `data` list.
+     * @param  string|null  $code  Identifier written to the delivery log.
+     * @param  string|null  $actor  Name written to the delivery log; defaults to the authenticated admin.
+     */
+    public function deliverEvent(Webhook $webhook, string $event, array $data, ?string $code = null, ?string $actor = null): ?Response
+    {
+        return $this->deliverEvents($webhook, $event, [['code' => $code, 'data' => $data, 'actor' => $actor]]);
+    }
+
+    /**
+     * Deliver several entities of one registered event to a single webhook in one request, with a log row per entity.
+     *
+     * @param  list<array{code?: ?string, data: array<string, mixed>, actor?: ?string}>  $items  Each entity's body, its
+     *                                                                                           log identifier and the name
+     *                                                                                           logged as its author.
+     */
+    public function deliverEvents(Webhook $webhook, string $event, array $items): ?Response
+    {
+        if ($items === []) {
+            return null;
+        }
+
+        $envelope = [
+            'event'         => $event,
+            'timestamp'     => now()->toDateTimeString(),
+            'user_timezone' => $this->actingTimezone(),
+        ];
+
+        $payload = $envelope + ['data' => array_values(array_map(fn (array $item): array => $item['data'], $items))];
+
+        return $this->deliver($webhook, $payload, null, $event, logWriter: function (int $status, ?int $httpCode, mixed $response) use ($webhook, $event, $items, $envelope): void {
+            $fallbackActor = null;
+
+            foreach ($items as $item) {
+                $this->logsRepository->create([
+                    'webhook_id' => $webhook->id,
+                    'user'       => $item['actor'] ?? ($fallbackActor ??= $this->actingName()),
+                    'sku'        => $item['code'] ?? null,
+                    'event'      => $event,
+                    'status'     => $status,
+                    'http_code'  => $httpCode,
+                    'extra'      => ['payload' => $envelope + ['data' => [$item['data']]], 'response' => $response],
+                ]);
+            }
+        });
     }
 
     /**
@@ -147,9 +202,11 @@ class WebhookService
 
         $normalized = [];
 
+        $remainingBytes = null;
+
         foreach ($products as $product) {
             $productChanges = $computeChanges
-                ? $this->getProductChangesForWebhook($product)
+                ? $this->getProductChangesForWebhook($product, $remainingBytes)
                 : [];
 
             if ($skipIfNoChanges && $productChanges === []) {
@@ -183,8 +240,9 @@ class WebhookService
      *
      * @param  Collection|null  $batchProducts  When set, a
      *                                          log row is written per product.
+     * @param  Closure(int, ?int, mixed): void|null  $logWriter  When set, writes the delivery logs instead.
      */
-    protected function deliver(Webhook $webhook, array $payload, ?string $sku, string $event, $batchProducts = null): ?Response
+    protected function deliver(Webhook $webhook, array $payload, ?string $sku, string $event, $batchProducts = null, ?Closure $logWriter = null): ?Response
     {
         $pinned = SafeWebhookUrl::pinnedHttpOptions((string) $webhook->url);
 
@@ -219,7 +277,9 @@ class WebhookService
         $httpCode = $response?->status() ?? ($exception?->getCode() ?: null);
         $logResponse = $this->normalizeResponseForLog($response ?? $exception);
 
-        if ($batchProducts !== null) {
+        if ($logWriter instanceof Closure) {
+            $logWriter($status, $httpCode, $logResponse);
+        } elseif ($batchProducts !== null) {
             $this->storeBatchLogs($webhook, $batchProducts, $status, $httpCode, $event, $logResponse, $payload);
         } else {
             $this->storeLogs($webhook, $sku, $status, $httpCode, $event, $logResponse, $payload);
@@ -365,7 +425,7 @@ class WebhookService
      * one, so a slow write cannot lose its payload. Queued batches have no such record
      * and fall back to the newest audit by id, still bounded by product freshness.
      */
-    public function getProductChangesForWebhook(Product $product): array
+    public function getProductChangesForWebhook(Product $product, ?int &$remainingBytes = null): array
     {
         $latestChanges = $this->recentProductAudits->for($product->getKey())
             ?? $product->audits()->orderByDesc('id')->first();
@@ -381,7 +441,18 @@ class WebhookService
         $oldRaw = $latestChanges->old_values ?? [];
         $newRaw = $latestChanges->new_values ?? [];
 
-        $diff = ProductComparer::compare($oldRaw, $newRaw);
+        [$oldRendered, $newRendered] = $this->renderAuditValues($product, [$oldRaw, $newRaw], $remainingBytes);
+
+        $diff = ProductComparer::compare($oldRendered, $newRendered);
+
+        if ($oldRendered !== $oldRaw || $newRendered !== $newRaw) {
+            $diff['changed'] = $this->withSourceChanges(
+                $diff['changed'],
+                ProductComparer::compare($oldRaw, $newRaw)['changed'],
+                $oldRendered,
+                $newRendered,
+            );
+        }
 
         if ($latestChanges->event === 'created') {
             $product->refresh();
@@ -398,5 +469,91 @@ class WebhookService
         }
 
         return [];
+    }
+
+    /**
+     * Get the product values renderer instance.
+     */
+    protected function productValuesRenderer(): ProductValuesRenderer
+    {
+        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
+    }
+
+    /**
+     * Render the template sources in the audited product values, keeping only the keys the product owns.
+     */
+    protected function renderAuditValues(Product $product, array $audits, ?int &$remainingBytes = null): array
+    {
+        $rows = [];
+
+        foreach ($audits as $index => $auditValues) {
+            $values = $auditValues['values'] ?? null;
+
+            $ownValues = is_string($values) && str_contains($values, '{{') ? json_decode($values, true) : null;
+
+            if (is_array($ownValues)) {
+                $rows[] = ['id' => $index, 'parent_id' => $product->parent_id, 'values' => $ownValues];
+            }
+        }
+
+        if ($rows === []) {
+            return $audits;
+        }
+
+        foreach ($this->productValuesRenderer()->renderOwnRows($rows, remainingBytes: $remainingBytes) as $index => $rendered) {
+            $audits[$index]['values'] = json_encode($rendered);
+        }
+
+        return $audits;
+    }
+
+    /**
+     * Add the rendered old and new values of every template source edit the rendered diff does not show.
+     */
+    protected function withSourceChanges(array $changed, array $sourceChanged, array $oldRendered, array $newRendered): array
+    {
+        $oldValues = json_decode((string) ($oldRendered['values'] ?? ''), true) ?: [];
+        $newValues = json_decode((string) ($newRendered['values'] ?? ''), true) ?: [];
+
+        foreach ($this->changedValuePaths($sourceChanged) as $path) {
+            if (data_get($changed, $path) === null) {
+                data_set($changed, $path, [
+                    'old' => data_get($oldValues, $path),
+                    'new' => data_get($newValues, $path),
+                ]);
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Get the value path of every attribute in the changed values of each scope.
+     */
+    protected function changedValuePaths(array $changed): array
+    {
+        $paths = [];
+
+        foreach (array_keys($changed[AbstractType::COMMON_VALUES_KEY] ?? []) as $code) {
+            $paths[] = [AbstractType::COMMON_VALUES_KEY, (string) $code];
+        }
+
+        foreach ([AbstractType::LOCALE_VALUES_KEY, AbstractType::CHANNEL_VALUES_KEY] as $section) {
+            foreach ($changed[$section] ?? [] as $scope => $codes) {
+                foreach (array_keys($codes) as $code) {
+                    $paths[] = [$section, (string) $scope, (string) $code];
+                }
+            }
+        }
+
+        foreach ($changed[AbstractType::CHANNEL_LOCALE_VALUES_KEY] ?? [] as $channel => $locales) {
+            foreach ($locales as $locale => $codes) {
+                foreach (array_keys($codes) as $code) {
+                    $paths[] = [AbstractType::CHANNEL_LOCALE_VALUES_KEY, (string) $channel, (string) $locale, (string) $code];
+                }
+            }
+        }
+
+        return $paths;
     }
 }

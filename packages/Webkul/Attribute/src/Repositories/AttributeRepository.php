@@ -5,6 +5,7 @@ namespace Webkul\Attribute\Repositories;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -12,12 +13,15 @@ use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\HtmlPurifier;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeRepository extends Repository
 {
     use HtmlPurifier;
 
-    const BOOLEAN_FIELDS = ['is_required', 'is_unique', 'enable_wysiwyg', 'is_filterable', 'ai_translate'];
+    const BOOLEAN_FIELDS = ['is_required', 'is_unique', 'enable_wysiwyg', 'is_filterable', 'ai_translate', 'enable_templates'];
+
+    const TEMPLATE_SETTINGS = ['type', 'validation', 'is_unique', 'enable_templates'];
 
     protected $attributes = [];
 
@@ -48,6 +52,8 @@ class AttributeRepository extends Repository
     {
         $validatedData = $this->validateUserInput($data);
 
+        $this->ensureTemplatesAreSupported($validatedData);
+
         $options = $validatedData['options'] ?? [];
 
         unset($validatedData['options']);
@@ -56,9 +62,9 @@ class AttributeRepository extends Repository
 
         if (in_array($attribute->type, ['select', 'multiselect', 'checkbox']) && $options) {
             foreach ($options as $optionInputs) {
-                $this->attributeOptionRepository->create(array_merge([
+                $this->attributeOptionRepository->create(array_merge($optionInputs, [
                     'attribute_id' => $attribute->id,
-                ], $optionInputs));
+                ]));
             }
         }
 
@@ -78,19 +84,29 @@ class AttributeRepository extends Repository
 
         $attribute = $this->find($id);
 
+        $this->ensureTemplatesAreSupported($validatedData, $attribute);
+
         $hasOptions = in_array($attribute->type, ['select', 'multiselect', 'checkbox']) && isset($data['options']);
 
         if ($hasOptions) {
             $this->ensureOptionsBelongToAttribute($data['options'], $attribute);
+
+            $this->ensureUsedOptionsAreKept($data['options']);
         }
 
         if ($attribute->code === 'sku' && isset($data['is_filterable']) && $data['is_filterable'] === 0) {
             $data['is_filterable'] = 1;
         }
 
-        $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+        if (! $hasOptions) {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
 
-        if ($hasOptions) {
+            return $attribute;
+        }
+
+        $attribute->getConnection()->transaction(function () use ($attribute, $validatedData, $data): void {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+
             foreach ($data['options'] as $optionId => $optionInputs) {
                 if ($optionInputs['isNew'] == 'true') {
                     if (empty($optionInputs['code'])) {
@@ -107,15 +123,46 @@ class AttributeRepository extends Repository
                     ]), $optionId);
                 }
             }
-        }
+        });
 
         return $attribute;
     }
 
     /**
-     * Reject existing option ids that do not belong to the attribute, before anything is written.
+     * Postgres hands these columns back as PHP booleans, so submitting the same
+     * flag as 0/1 reads as dirty and rewrites the row — plus an audit entry —
+     * on every save, even a label-only one.
      *
-     * @throws ValidationException
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withoutUnchangedFlags(array $data, Attribute $attribute): array
+    {
+        foreach (self::BOOLEAN_FIELDS as $field) {
+            if (
+                array_key_exists($field, $data)
+                && (int) $attribute->{$field} === (int) $data[$field]
+            ) {
+                unset($data[$field]);
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Determine if the given settings leave templates disabled or describe an attribute that can hold them.
+     */
+    public function supportsTemplates(array $data, ?Attribute $attribute = null): bool
+    {
+        $candidate = ($attribute ? clone $attribute : $this->model->newInstance())
+            ->forceFill(Arr::only($data, self::TEMPLATE_SETTINGS));
+
+        return ! $candidate->enable_templates || $candidate->canHoldTemplate();
+    }
+
+    /**
+     * Reject existing option ids that do not belong to the attribute, before anything is written.
      */
     private function ensureOptionsBelongToAttribute(array $options, Attribute $attribute): void
     {
@@ -142,25 +189,29 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Postgres hands these columns back as PHP booleans, so submitting the same
-     * flag as 0/1 reads as dirty and rewrites the row — plus an audit entry —
-     * on every save, even a label-only one.
-     *
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * Reject an update that deletes an option products still hold, reading the flags as the option loop does.
      */
-    private function withoutUnchangedFlags(array $data, Attribute $attribute): array
+    private function ensureUsedOptionsAreKept(array $options): void
     {
-        foreach (self::BOOLEAN_FIELDS as $field) {
-            if (
-                array_key_exists($field, $data)
-                && (int) $attribute->{$field} === (int) $data[$field]
-            ) {
-                unset($data[$field]);
-            }
-        }
+        $deletedIds = array_keys(array_filter(
+            $options,
+            fn (mixed $optionInputs): bool => is_array($optionInputs)
+                && ($optionInputs['isNew'] ?? null) != 'true'
+                && ($optionInputs['isDelete'] ?? null) == 'true',
+        ));
 
-        return $data;
+        if ($deletedIds !== [] && $this->attributeOptionRepository->usedByProducts($deletedIds) !== []) {
+            throw new ProductOptionInUseException;
+        }
+    }
+
+    private function ensureTemplatesAreSupported(array $data, ?Attribute $attribute = null): void
+    {
+        if (! $this->supportsTemplates($data, $attribute)) {
+            throw ValidationException::withMessages([
+                'enable_templates' => trans('admin::app.catalog.attributes.create.templates-unsupported'),
+            ]);
+        }
     }
 
     /**

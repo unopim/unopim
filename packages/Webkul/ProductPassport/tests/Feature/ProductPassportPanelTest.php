@@ -1,12 +1,16 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Webkul\Admin\Helpers\BadgeVariants;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
+use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\ProductProxy;
 use Webkul\ProductPassport\Services\PassportFeature;
+use Webkul\ProductPassport\Services\PassportReadinessService;
 use Webkul\Publication\Jobs\PublishPassportForProductChannelJob;
 use Webkul\Publication\Services\Publisher;
 
@@ -85,6 +89,82 @@ it('shows per-locale passport status with missing field counts', function (): vo
         ]);
 });
 
+it('returns the missing fields themselves so the panel can refresh without a reload', function (): void {
+    [$product, $channel, $incomplete, $complete] = $this->productWithTwoDppLocales();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('all');
+
+    $rows = collect($this->getJson(route('admin.catalog.products.passport.show', ['product' => $product, 'channel' => $channel->code]))
+        ->assertOk()
+        ->json('rows'));
+
+    $blocked = $rows->firstWhere('locale_code', $incomplete->code);
+    $ready = $rows->firstWhere('locale_code', $complete->code);
+
+    expect($blocked['missing_fields'])->toHaveCount($blocked['missing_count'])
+        ->and($blocked['missing_fields'][0])->toHaveKeys(['code', 'label', 'source', 'action_url', 'attribute_id'])
+        ->and($blocked['locale_id'])->toBe($incomplete->id)
+        ->and($ready['missing_fields'])->toBe([]);
+});
+
+it('returns the required-attribute badge per locale and the shared variant classes', function (): void {
+    [$product, $channel, $incomplete, $complete] = $this->productWithTwoDppLocales();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('all');
+
+    $response = $this->getJson(route('admin.catalog.products.passport.show', ['product' => $product, 'channel' => $channel->code]))->assertOk();
+
+    $rows = collect($response->json('rows'));
+    $attributeId = passportMaterialAttributeId();
+
+    expect($rows->firstWhere('locale_code', $incomplete->code)['requirements'][$attributeId]['variant'])->toBe('danger')
+        ->and($rows->firstWhere('locale_code', $complete->code)['requirements'][$attributeId]['variant'])->toBe('info')
+        ->and($rows->firstWhere('locale_code', $incomplete->code)['missing_fields'][0]['attribute_id'])->toBe($attributeId)
+        ->and($response->json('variants'))->toBe(BadgeVariants::all());
+});
+
+it('gives an admin without template permissions no template link', function (): void {
+    [$product, $channel] = $this->productWithTwoDppLocales();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('custom', ['dashboard', 'catalog', 'catalog.passport', 'catalog.passport.view']);
+
+    $rows = $this->getJson(route('admin.catalog.products.passport.show', ['product' => $product, 'channel' => $channel->code]))
+        ->assertOk()
+        ->json('rows');
+
+    foreach ($rows as $row) {
+        expect($row['template_url'])->toBeNull();
+
+        foreach ($row['missing_fields'] as $field) {
+            expect($field['action_url'])->not->toContain('/templates/');
+        }
+    }
+});
+
+it('renders the missing-fields cell as a component that re-reads readiness after a save', function (): void {
+    [$product, $channel, $incomplete] = $this->productWithTwoDppLocales();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('all');
+
+    $this->get(route('admin.catalog.products.edit', [
+        'id'      => $product->id,
+        'channel' => $channel->code,
+        'locale'  => $incomplete->code,
+    ]))
+        ->assertOk()
+        ->assertSee('<v-passport-missing', false)
+        ->assertSee(':initial="JSON.parse(', false)
+        ->assertSee(json_encode(route('admin.catalog.products.passport.show', ['product' => $product->id, 'channel' => $channel->code])), false);
+});
+
 it('refuses to publish a locale that fails the completeness gate', function (): void {
     [$product, $channel, $incomplete] = $this->productWithTwoDppLocales();
 
@@ -142,6 +222,7 @@ it('shows actionable DPP requirements and disables blocked publish actions', fun
     ]))
         ->assertOk()
         ->assertSee('data-requirement="dpp"', false)
+        ->assertSee('data-attribute-id="'.passportMaterialAttributeId().'"', false)
         ->assertSee(trans('passport::app.catalog.products.edit.passport.required-badge'))
         ->assertSee('Material Composition')
         ->assertSee('passport-publish-all-btn primary-button shrink-0', false)
@@ -277,4 +358,80 @@ it('explains that an enabled template is required before publishing', function (
         ->and($publishResponse->json('blocked_locales.0.status'))->toBe('missing_template');
 
     $this->assertDatabaseMissing('publications', ['product_id' => $product->id]);
+});
+
+/**
+ * Return the id of the `src_` attribute the DPP fixture seeds.
+ */
+function passportMaterialAttributeId(): int
+{
+    return (int) AttributeProxy::modelClass()::query()->where('code', 'like', 'src\_%')->latest('id')->value('id');
+}
+
+it('tells the panel which group holds a missing field and that it is localizable', function (): void {
+    [$product, $channel, $incomplete, , $material] = $this->productWithTwoDppLocales();
+
+    $this->loginWithPermissions('all');
+
+    $groupId = DB::table('attribute_group_mappings')
+        ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+        ->where('attribute_family_group_mappings.attribute_family_id', $product->attribute_family_id)
+        ->where('attribute_group_mappings.attribute_id', $material->id)
+        ->value('attribute_family_group_mappings.attribute_group_id');
+
+    $missing = resolve(PassportReadinessService::class)->rowsFor($product, $channel)->get($incomplete->id)['missing_fields'];
+
+    expect($missing)->toHaveCount(1)
+        ->and($missing[0]['attribute_id'])->toBe($material->id)
+        ->and($missing[0]['field_group'])->toBe((int) $groupId)
+        ->and($missing[0]['per_locale'])->toBeTrue();
+});
+
+it('marks a non-localizable missing field in every locale row so each can jump on the page', function (): void {
+    $material = $this->passportSourceAttribute();
+
+    $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes($material)->create();
+
+    $this->passportTemplateFor($family, [
+        'dpp_material_composition' => ['attribute' => $material, 'label' => 'Material Composition', 'required' => true],
+    ]);
+
+    $channel = ChannelProxy::factory()->create();
+    $channel->locales()->syncWithoutDetaching(Locale::factory()->count(2)->create());
+
+    $product = ProductProxy::factory()->create(['attribute_family_id' => $family->id]);
+
+    $this->loginWithPermissions('all');
+
+    $rows = resolve(PassportReadinessService::class)->rowsFor($product, $channel->refresh());
+
+    expect($rows->count())->toBeGreaterThan(1)
+        ->and($rows->pluck('missing_fields.0.per_locale')->unique()->all())->toBe([false]);
+});
+
+it('does not hold a configurable parent back on an attribute placed at variant level', function (): void {
+    [$parent, $variant, $channel, $locale, $material] = $this->configurableWithVariantLevelDppField();
+
+    $readiness = resolve(PassportReadinessService::class);
+
+    expect($readiness->assess($parent, $channel, $locale)->isReady())->toBeTrue()
+        ->and($readiness->assess($variant, $channel, $locale)->missingFields->pluck('attribute_id')->all())->toBe([$material->id]);
+});
+
+it('lists a variant-level missing field on the variant but not on its parent', function (): void {
+    [$parent, $variant, $channel, $locale, $material] = $this->configurableWithVariantLevelDppField();
+
+    $this->enablePassportPublishing($channel->code);
+
+    $this->loginWithPermissions('all');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $parent->id, 'channel' => $channel->code, 'locale' => $locale->code]))
+        ->assertOk()
+        ->assertSee('id="passport-panel"', false)
+        ->assertDontSee('Material Composition');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $variant->id, 'channel' => $channel->code, 'locale' => $locale->code]))
+        ->assertOk()
+        ->assertSee('Material Composition')
+        ->assertSee('id="attribute-'.$material->id.'"', false);
 });

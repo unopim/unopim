@@ -13,6 +13,8 @@ export default function initAjaxNavigation() {
 
     let navToken = 0;
 
+    let shownUrl = withoutHash(window.location.href);
+
     window.unopim = window.unopim || {};
     window.unopim.visit = (url) => visit(url, true);
 
@@ -24,7 +26,23 @@ export default function initAjaxNavigation() {
 
     document.addEventListener('click', onDocumentClick, true);
 
-    window.addEventListener('popstate', () => visit(window.location.href, false));
+    window.addEventListener('popstate', onPopState);
+
+    /**
+     * Following an in-page anchor such as the skip link also fires popstate;
+     * only a change of page is a visit, or focus would be lost to a reload.
+     */
+    function onPopState() {
+        if (withoutHash(window.location.href) === shownUrl) {
+            return;
+        }
+
+        visit(window.location.href, false).catch(() => window.location.reload());
+    }
+
+    function withoutHash(url) {
+        return url.split('#')[0];
+    }
 
     function onDocumentClick(event) {
         if (
@@ -46,7 +64,7 @@ export default function initAjaxNavigation() {
 
         event.preventDefault();
 
-        visit(link.href, true);
+        visit(link.href, true).catch(() => window.location.assign(link.href));
     }
 
     function isEligible(link) {
@@ -170,6 +188,8 @@ export default function initAjaxNavigation() {
             if (push) {
                 window.history.pushState({ ajaxNav: true }, '', finalUrl);
             }
+
+            shownUrl = withoutHash(window.location.href);
 
             removePageScripts();
 
@@ -338,12 +358,26 @@ export default function initAjaxNavigation() {
                 return;
             }
 
-            try {
-                new Function(remapReferences(original.textContent))();
-            } catch (error) {
-                console.error('Ajax navigation: a page script failed to run', error);
-            }
+            runInlineScript(original, remapReferences(original.textContent));
         });
+    }
+
+    /**
+     * Runs a page script through a <script> element instead of eval so a nonce-based CSP applies.
+     * The function wrapper keeps top-level let/const local, so revisiting a page cannot redeclare them.
+     */
+    function runInlineScript(original, source) {
+        const script = document.createElement('script');
+
+        if (original.nonce) {
+            script.nonce = original.nonce;
+        }
+
+        script.textContent = '(function () {\ntry {\n' + source + '\n} catch (error) {\n'
+            + "console.error('Ajax navigation: a page script failed to run', error);\n}\n})();";
+
+        document.body.appendChild(script);
+        script.remove();
     }
 
     function toggleProgress(active) {

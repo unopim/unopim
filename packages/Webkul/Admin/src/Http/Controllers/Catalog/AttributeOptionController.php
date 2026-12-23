@@ -2,7 +2,9 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Webkul\Admin\DataGrids\Catalog\AttributeOptionDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -12,6 +14,7 @@ use Webkul\Admin\Http\Requests\AttributeOptionUpdateForm;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeOptionController extends Controller
 {
@@ -36,15 +39,23 @@ class AttributeOptionController extends Controller
     /**
      * Store a newly created option.
      */
-    public function store(int $attributeId, AttributeOptionForm $request): JsonResponse
+    public function store(int $attributeId, AttributeOptionForm $request): JsonResponse|RedirectResponse
     {
+        $attribute = $this->attributeRepository->find($attributeId);
+
+        if (! $attribute) {
+            return $this->respondError(
+                trans('admin::app.catalog.attributes.record-not-found'),
+                JsonResponse::HTTP_NOT_FOUND,
+                route('admin.catalog.attributes.index')
+            );
+        }
+
         $requestData = $request->input('locales');
 
         $requestData['attribute_id'] = $attributeId;
 
         $requestData['code'] = $request->input('code');
-
-        $attribute = $this->attributeRepository->find($attributeId);
 
         if (in_array($attribute->swatch_type, SwatchTypeEnum::getValues(), true)) {
             $swatchValue = $request->file('swatch_value') ?? $request->input('swatch_value');
@@ -63,7 +74,9 @@ class AttributeOptionController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return new JsonResponse(['message' => $e->getMessage()], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            return new JsonResponse([
+                'message' => trans('admin::app.components.form.ajax-error'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         Event::dispatch('catalog.attribute.option.create.after', $attribute);
@@ -99,6 +112,8 @@ class AttributeOptionController extends Controller
         abort_if(! $this->attributeOptionRepository->findOneWhere(['id' => $id, 'attribute_id' => $attributeId]), 404);
 
         $requestData = $request->input('locales') ?? [];
+
+        $requestData['attribute_id'] = $attributeId;
 
         $attribute = $this->attributeRepository->find($attributeId);
 
@@ -148,19 +163,30 @@ class AttributeOptionController extends Controller
      */
     public function destroy(int $attributeId, int $id): JsonResponse
     {
-        abort_if(! $this->attributeOptionRepository->findOneWhere(['id' => $id, 'attribute_id' => $attributeId]), 404);
+        $option = $this->attributeOptionRepository->findOneWhere(['id' => $id, 'attribute_id' => $attributeId]);
 
-        // TODO: add validation before delete to check if it is not being used in any product
+        abort_if(! $option, 404);
+
         try {
-            Event::dispatch('catalog.attribute.option.delete.before', $id);
-
-            $this->attributeOptionRepository->delete($id);
-
-            Event::dispatch('catalog.attribute.option.delete.after', $id);
+            $this->attributeOptionRepository->deleteWithEvents(
+                $id,
+                function () use ($id): void {
+                    Event::dispatch('catalog.attribute.option.delete.before', $id);
+                },
+                function () use ($id): void {
+                    Event::dispatch('catalog.attribute.option.delete.after', $id);
+                },
+            );
 
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.edit.option.delete-success'),
             ]);
+        } catch (ModelNotFoundException) {
+            abort(404);
+        } catch (ProductOptionInUseException) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attribute-options.in-use'),
+            ], JsonResponse::HTTP_CONFLICT);
         } catch (\Exception $e) {
             report($e);
 

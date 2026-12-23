@@ -4,6 +4,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Webkul\AiAgent\Chat\AgentRunner;
 use Webkul\AiAgent\Chat\ChatContext;
+use Webkul\AiAgent\Services\EmbeddingSimilarityService;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Services\LaravelAiAdapter;
 use Webkul\User\Models\Admin;
@@ -82,6 +83,12 @@ it('pins image generation to the platform address with redirects off', function 
         model: 'dall-e-3',
         prompt: 'a red apple',
     ))->images(['size' => '1024x1024']), report: false);
+
+    expectPinnedWithoutRedirects($this->sentOptions);
+});
+
+it('pins embeddings to the platform address with redirects off', function (): void {
+    rescue(fn () => app(EmbeddingSimilarityService::class)->generateEmbeddings(['a red apple'], $this->platform), report: false);
 
     expectPinnedWithoutRedirects($this->sentOptions);
 });

@@ -104,10 +104,10 @@ it('checks every admin permission a shared scope declares when its name differs'
         'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements', 'api.catalog.measurements.create'],
     ])->assertStatus($status);
 })->with([
-    'held'                   => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.attributes', 'catalog.attributes.edit'], 302],
-    'missing unit create'    => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.attributes', 'catalog.attributes.edit'], 403],
-    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families.create', 'catalog.measurements.units', 'catalog.measurements.units.create'], 403],
-    'missing family create'  => [['catalog.measurements', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'held'                   => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.create', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.attributes', 'catalog.attributes.edit'], 302],
+    'missing unit create'    => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.create', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.create', 'catalog.measurements.units', 'catalog.measurements.units.create'], 403],
+    'missing family create'  => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.attributes', 'catalog.attributes.edit'], 403],
     'not held'               => [['catalog.measurements'], 403],
 ]);
 
@@ -120,12 +120,27 @@ it('requires family, unit, and attribute permissions for measurement edit scope'
         'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements', 'api.catalog.measurements.edit'],
     ])->assertStatus($status);
 })->with([
-    'held'                   => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 302],
-    'missing unit create'    => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
-    'missing unit edit'      => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
-    'missing unit delete'    => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.attributes', 'catalog.attributes.edit'], 403],
-    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete'], 403],
-    'missing family edit'    => [['catalog.measurements', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'held'                   => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 302],
+    'missing unit create'    => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing unit edit'      => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing unit delete'    => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.families.edit', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete'], 403],
+    'missing family edit'    => [['catalog.measurements', 'catalog.measurements.families', 'catalog.measurements.units', 'catalog.measurements.units.create', 'catalog.measurements.units.edit', 'catalog.measurements.units.delete', 'catalog.attributes', 'catalog.attributes.edit'], 403],
+]);
+
+it('refuses granting measurement read scope with only the container permission', function (array $held, int $status): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', ...$held]));
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => 'ZZ-Test-'.uniqid(),
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', 'api.catalog.measurements'],
+    ])->assertStatus($status);
+})->with([
+    'held'                   => [['catalog.measurements', 'catalog.measurements.families', 'catalog.attributes', 'catalog.attributes.edit'], 302],
+    'container only'         => [['catalog.measurements'], 403],
+    'missing attribute edit' => [['catalog.measurements', 'catalog.measurements.families'], 403],
+    'missing families'       => [['catalog.measurements', 'catalog.attributes', 'catalog.attributes.edit'], 403],
 ]);
 
 it('declares only admin permissions that exist', function (): void {
@@ -230,7 +245,7 @@ it('rejects non-array permissions when updating an API key', function (): void {
     ])->assertSessionHasErrors(['permissions']);
 });
 
-it('forbids regenerating the secret of an OAuth client not owned by an API key', function (): void {
+it('refuses regenerating the secret of an OAuth client not owned by an API key', function (): void {
     $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
 
     $client = app(ClientRepository::class)->createPasswordGrantClient('Unowned Probe Client', 'admins');
@@ -238,7 +253,44 @@ it('forbids regenerating the secret of an OAuth client not owned by an API key',
 
     $this->post(route('admin.configuration.integrations.re_generate_secret_key'), [
         'oauth_client_id' => $client->id,
-    ])->assertForbidden();
+    ])->assertNotFound();
 
     expect(DB::table('oauth_clients')->where('id', $client->id)->value('secret'))->toBe($originalSecret);
+});
+
+it('requires edit permission alongside create or delete for shared option scopes', function (string $scope, array $held, int $status): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions(['catalog', ...$held]));
+
+    $this->post(route('admin.configuration.integrations.store'), [
+        'name'            => 'ZZ-Test-'.uniqid(),
+        'permission_type' => 'custom',
+        'permissions'     => ['api', 'api.catalog', $scope],
+    ])->assertStatus($status);
+})->with([
+    'attribute create held'            => ['api.catalog.attributes.create', ['catalog.attributes', 'catalog.attributes.create', 'catalog.attributes.edit'], 302],
+    'attribute create missing edit'    => ['api.catalog.attributes.create', ['catalog.attributes', 'catalog.attributes.create'], 403],
+    'attribute delete held'            => ['api.catalog.attributes.delete', ['catalog.attributes', 'catalog.attributes.delete', 'catalog.attributes.edit'], 302],
+    'attribute delete missing edit'    => ['api.catalog.attributes.delete', ['catalog.attributes', 'catalog.attributes.delete'], 403],
+    'category field create held'       => ['api.catalog.category_fields.create', ['catalog.category_fields', 'catalog.category_fields.create', 'catalog.category_fields.edit'], 302],
+    'category field create no edit'    => ['api.catalog.category_fields.create', ['catalog.category_fields', 'catalog.category_fields.create'], 403],
+    'category field delete held'       => ['api.catalog.category_fields.delete', ['catalog.category_fields', 'catalog.category_fields.delete', 'catalog.category_fields.edit'], 302],
+    'category field delete no edit'    => ['api.catalog.category_fields.delete', ['catalog.category_fields', 'catalog.category_fields.delete'], 403],
+]);
+
+it('rejects non-array permissions with 422 for a limited admin on a held key', function (): void {
+    $this->loginWithPermissions('custom', apiKeyGrantManagerPermissions());
+
+    $robot = Admin::factory()->create(['type' => 'api']);
+
+    $apiKey = Apikey::factory()->create([
+        'admin_id'        => $robot->id,
+        'permission_type' => 'custom',
+        'permissions'     => ['api'],
+    ]);
+
+    $this->put(route('admin.configuration.integrations.update', $apiKey->id), [
+        'name'            => $apiKey->name,
+        'permission_type' => 'custom',
+        'permissions'     => 'not-an-array',
+    ])->assertSessionHasErrors(['permissions']);
 });
