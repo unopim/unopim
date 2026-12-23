@@ -299,6 +299,14 @@ class ProductDataSource extends ApiDataSource
         $filterTable = isset($this->fieldFiltersAndOperators[$requestedColumn]['filterTable']) ? $this->fieldFiltersAndOperators[$requestedColumn]['filterTable'].'.' : 'products.';
 
         switch ($requestedColumn) {
+            case 'sku':
+                $column = $filterTable.'sku';
+
+                return match ($value['operator']) {
+                    $this->operators['IN_LIST']     => $scopeQueryBuilder->whereIn($column, $value['value']),
+                    $this->operators['NOT_IN_LIST'] => $scopeQueryBuilder->whereNotIn($column, $value['value']),
+                    $this->operators['EQUALS']      => $scopeQueryBuilder->where($column, $value['value']),
+                };
             case 'parent':
                 $scopeQueryBuilder->where($filterTable.'parent_id', $this->getParentIdByCode($scopeQueryBuilder, $value['value']));
                 break;

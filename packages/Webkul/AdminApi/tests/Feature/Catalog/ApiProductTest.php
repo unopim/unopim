@@ -122,6 +122,24 @@ it('rejects malformed product status values with 422', function (mixed $value) {
     'nested list'      => [[1]],
 ]);
 
+it('filters every SKU in a list regardless of its order', function (string $route, ProductType $type, string $operator): void {
+    [$first, $second, $third] = Product::factory()->count(3)->create(['type' => $type->value]);
+    $skus = [$first->sku, $second->sku];
+    $expected = $operator === 'IN' ? $skus : [$third->sku];
+
+    foreach ([$skus, array_reverse($skus)] as $list) {
+        $response = $this->withHeaders($this->headers)->getJson(route($route, [
+            'search_after' => $first->id - 1,
+            'filters'      => json_encode(['sku' => [['operator' => $operator, 'value' => $list]]]),
+        ]))->assertOk();
+
+        expect(array_column($response->json('data'), 'sku'))->toEqualCanonicalizing($expected);
+    }
+})->with([
+    'simple'       => ['admin.api.products.index', ProductType::Simple],
+    'configurable' => ['admin.api.configrable_products.index', ProductType::Configurable],
+])->with(['IN', 'NOT IN']);
+
 it('rejects nested members in product SKU list filters with 422', function (mixed $member) {
     $this->withHeaders($this->headers)->json('GET', route('admin.api.products.index', [
         'filters' => json_encode(['sku' => [['operator' => 'IN', 'value' => ['SKU-1', $member]]]]),
