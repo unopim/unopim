@@ -41,6 +41,7 @@ class ProductVariantStructureResolver
                 continue;
             }
 
+            $fields[$node->id]['parent'] = $node->parent?->sku;
             $root = $node->parent?->type === ProductType::VariantGroup->value ? $node->parent->parent : $node->parent;
 
             if ($root?->type === ProductType::Configurable->value && $node->attribute_family_id === $root->attribute_family_id) {
@@ -120,10 +121,17 @@ class ProductVariantStructureResolver
             return null;
         }
 
+        if ($structure === null) {
+            sort($codes['level_1'], SORT_STRING);
+        }
+
+        ksort($codes, SORT_NATURAL);
+
         return [
-            'code'   => $structure?->code,
-            'levels' => $structure?->levels ?? 1,
-            'axes'   => array_map(fn (array $level): array => array_fill_keys($level, []), $codes),
+            'code'       => $structure?->code,
+            'levels'     => $structure?->levels ?? 1,
+            'axis_order' => $codes,
+            'axes'       => array_map(fn (array $level): array => array_fill_keys($level, []), $codes),
         ];
     }
 

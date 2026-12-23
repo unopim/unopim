@@ -71,6 +71,9 @@
 - REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
 - Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
+- The `product.created` webhook now includes each variant’s own SKU, assigned values, inherited attributes and resolved categories in `changes.added` for both admin creation and bulk imports. Imports capture these values before queuing delivery.
+- Product webhooks identify the immediate parent SKU in `parent` and the root configurable SKU in `variant_structure.parent_sku` for variants. Each list in `variant_structure.axis_order` gives the configured order of the axis codes in `variant_structure.axes` for that level. Configurable products without a variant structure list their axis codes alphabetically under `level_1`.
+- Admin avatar requests and OAuth token requests from the same IP address now use separate rate limit counters. Loading avatars could previously block token requests with HTTP 429. Both rate limits remain unchanged.
 - Fixed the Product Grid displaying numeric attribute values of `0` as blank.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
 - Fixed the admin theme toggle tooltip to show which theme will be applied when clicked.

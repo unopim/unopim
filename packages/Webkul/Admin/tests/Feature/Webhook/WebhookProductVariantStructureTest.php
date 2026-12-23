@@ -77,7 +77,12 @@ it('reports the configured axes before variants exist and only assigned options 
 
     Http::assertSentCount(3);
     $requests = Http::recorded()->map(fn (array $pair): array => $pair[0]->data()['data'][0]);
-    $expected = ['code' => $structure->code, 'levels' => 1, 'axes' => ['level_1' => [$color => []]]];
+    $expected = [
+        'code'       => $structure->code,
+        'levels'     => 1,
+        'axis_order' => ['level_1' => [$color]],
+        'axes'       => ['level_1' => [$color => []]],
+    ];
 
     expect($requests[0]['variant_structure'])->toEqual($expected);
     $expected['axes']['level_1'][$color] = ['0'];
@@ -102,12 +107,21 @@ it('keeps inherited axes and sibling assignments separate in bulk payloads', fun
     Http::assertSentCount(1);
     $rows = collect(Http::recorded()->first()[0]->data()['data'])->keyBy('id');
     $expected = [
-        'code'   => $structure->code,
-        'levels' => 2,
-        'axes'   => ['level_1' => [$color => ['red', 'blue']], 'level_2' => [$size => ['s', 'm']]],
+        'code'       => $structure->code,
+        'levels'     => 2,
+        'axis_order' => ['level_1' => [$color], 'level_2' => [$size]],
+        'axes'       => ['level_1' => [$color => ['red', 'blue']], 'level_2' => [$size => ['s', 'm']]],
     ];
 
-    expect($rows[$root->id]['variant_structure'])->toEqual($expected)
+    foreach ($rows as $row) {
+        expect($row)->not->toHaveKey('root_parent')
+            ->not->toHaveKey('variant_axes');
+    }
+
+    expect($rows[$root->id])->toHaveKey('parent', null)
+        ->and($rows[$group->id]['parent'])->toBe($root->sku)
+        ->and($rows[$leaf->id]['parent'])->toBe($group->sku)
+        ->and($rows[$root->id]['variant_structure'])->toEqual($expected)
         ->and($rows[$simple->id])->not->toHaveKey('variant_structure');
 
     $expected['parent_sku'] = $root->sku;
@@ -128,7 +142,11 @@ it('falls back to super attributes for legacy configurable products', function (
 
     Http::assertSentCount(1);
     expect(Http::recorded()->first()[0]->data()['data'][0]['variant_structure'])->toEqual([
-        'code' => null, 'levels' => 1, 'parent_sku' => $root->sku, 'axes' => ['level_1' => [$color => ['red']]],
+        'code'       => null,
+        'levels'     => 1,
+        'parent_sku' => $root->sku,
+        'axis_order' => ['level_1' => [$color]],
+        'axes'       => ['level_1' => [$color => ['red']]],
     ]);
 });
 
