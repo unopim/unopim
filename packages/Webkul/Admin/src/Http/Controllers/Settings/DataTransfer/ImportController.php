@@ -225,6 +225,9 @@ class ImportController extends Controller
         return redirect()->route('admin.settings.data_transfer.imports.import-view', $import->id);
     }
 
+    /**
+     * Allow role and user import profiles only for admins with full access.
+     */
     protected function canSaveImportProfile(?string ...$entityTypes): bool
     {
         if (array_intersect($entityTypes, ['roles', 'role', 'users', 'user']) === []) {
@@ -234,6 +237,9 @@ class ImportController extends Controller
         return $this->roleAccessGuard->hasFullAccess(auth()->guard('admin')->user()?->role);
     }
 
+    /**
+     * Redirect back with an unauthorized flash error when saving a restricted import profile.
+     */
     protected function unauthorizedProfileResponse(): RedirectResponse
     {
         session()->flash('error', trans('admin::app.common.unauthorized'));

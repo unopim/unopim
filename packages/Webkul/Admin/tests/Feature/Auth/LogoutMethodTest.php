@@ -29,7 +29,7 @@ it('logs the admin out on a DELETE to the logout route', function () {
     $this->assertGuest('admin');
 });
 
-it('gives the visitor a fresh session id and csrf token on logout', function () {
+it('gives the visitor a fresh session id and csrf token on logout', function (): void {
     $admin = Admin::factory()->create([
         'email'    => 'logout-rotate@example.com',
         'password' => Hash::make('password'),

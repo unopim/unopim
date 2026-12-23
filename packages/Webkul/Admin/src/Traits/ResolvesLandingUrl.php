@@ -83,11 +83,17 @@ trait ResolvesLandingUrl
             && preg_match('/\{\w+\}/', ($route->getDomain() ?? '').'/'.$route->uri()) === 0;
     }
 
+    /**
+     * Consume the remembered page and return it when safe, else the landing URL.
+     */
     protected function intendedOrLandingUrl(): string
     {
         return $this->safeIntendedUrl(session()->pull('url.intended')) ?? $this->firstAllowedUrl();
     }
 
+    /**
+     * Return the remembered URL only when it is a same-origin GET route behind the admin middleware.
+     */
     protected function safeIntendedUrl(mixed $url): ?string
     {
         if (! is_string($url) || $url === '') {
@@ -128,6 +134,8 @@ trait ResolvesLandingUrl
     }
 
     /**
+     * Build a normalized scheme, host, and port origin string from parsed URL parts.
+     *
      * @param  array{scheme?: string, host?: string, port?: int}  $parts
      */
     private function originOf(array $parts): string

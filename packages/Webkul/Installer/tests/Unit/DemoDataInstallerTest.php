@@ -135,7 +135,7 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->and($messages)->toContain('Recalculating product completeness...');
     });
 
-    it('announces a successful seed so cached dashboard figures are dropped', function () {
+    it('announces a successful seed so cached dashboard figures are dropped', function (): void {
         $calls = [];
         bindDemoSeederSpies($calls);
 

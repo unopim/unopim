@@ -22,7 +22,7 @@ function loginRefererUrl(string $originType, string $path): string
     return $origin.$basePath.'/'.ltrim($path, '/');
 }
 
-it('remembers a referring admin page on the same origin', function () {
+it('remembers a referring admin page on the same origin', function (): void {
     $referer = url('/admin/catalog/products');
 
     $this->withHeader('referer', $referer)
@@ -31,7 +31,7 @@ it('remembers a referring admin page on the same origin', function () {
         ->assertSessionHas('url.intended', $referer);
 });
 
-it('ignores a referer that is not a safe admin page', function (string $originType, string $path) {
+it('ignores a referer that is not a safe admin page', function (string $originType, string $path): void {
     $this->withHeader('referer', loginRefererUrl($originType, $path))
         ->get(route('admin.session.create'))
         ->assertOk()
@@ -46,14 +46,14 @@ it('ignores a referer that is not a safe admin page', function (string $originTy
     'a page outside /admin' => ['same', '/api/v1/rest/locales'],
 ]);
 
-it('ignores an unsafe referer on the forgot password page too', function () {
+it('ignores an unsafe referer on the forgot password page too', function (): void {
     $this->withHeader('referer', loginRefererUrl('port', '/admin/catalog/products'))
         ->get(route('admin.forget_password.create'))
         ->assertOk()
         ->assertSessionMissing('url.intended');
 });
 
-it('sends the admin to the landing page when the remembered page is unsafe', function () {
+it('sends the admin to the landing page when the remembered page is unsafe', function (): void {
     $admin = $this->createAdminWithPermissions(permissions: ['dashboard']);
 
     $this->withSession(['url.intended' => loginRefererUrl('port', '/admin/phish')])

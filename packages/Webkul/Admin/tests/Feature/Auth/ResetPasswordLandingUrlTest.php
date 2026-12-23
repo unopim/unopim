@@ -34,11 +34,11 @@ function resetPasswordUrlOnDifferentOrigin(string $path): string
     return $origin.$basePath.'/'.ltrim($path, '/');
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->withoutMiddleware(ThrottleRequests::class);
 });
 
-it('returns to the remembered admin page after a password reset', function () {
+it('returns to the remembered admin page after a password reset', function (): void {
     $admin = $this->createAdminWithPermissions(permissions: ['dashboard', 'catalog', 'catalog.products']);
     $intendedUrl = url('/admin/catalog/products');
 
@@ -47,7 +47,7 @@ it('returns to the remembered admin page after a password reset', function () {
     resetPasswordFor($admin)->assertRedirect($intendedUrl);
 });
 
-it('ignores a remembered page on another origin after a password reset', function () {
+it('ignores a remembered page on another origin after a password reset', function (): void {
     $admin = $this->createAdminWithPermissions(permissions: ['dashboard']);
 
     $this->withSession(['url.intended' => resetPasswordUrlOnDifferentOrigin('/admin/phish')]);
@@ -57,13 +57,13 @@ it('ignores a remembered page on another origin after a password reset', functio
         ->assertJson(['redirect_url' => route('admin.dashboard.index')]);
 });
 
-it('lands a role without dashboard access on its first permitted page after a password reset', function () {
+it('lands a role without dashboard access on its first permitted page after a password reset', function (): void {
     $admin = $this->createAdminWithPermissions(permissions: ['data_transfer', 'data_transfer.export']);
 
     resetPasswordFor($admin)->assertRedirect(route('admin.settings.data_transfer.exports.index'));
 });
 
-it('sends a deactivated admin to the sign-in page after a password reset', function () {
+it('sends a deactivated admin to the sign-in page after a password reset', function (): void {
     $admin = $this->createAdminWithPermissions(permissions: ['dashboard']);
 
     $admin->forceFill(['status' => 0])->save();
