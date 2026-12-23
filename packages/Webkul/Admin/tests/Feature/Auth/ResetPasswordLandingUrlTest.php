@@ -22,24 +22,35 @@ function resetPasswordFor(Admin $admin, bool $json = false): TestResponse
         : test()->post(route('admin.reset_password.store'), $payload);
 }
 
-beforeEach(function () {
-    config(['app.url' => 'https://pim.example.com']);
+function resetPasswordUrlOnDifferentOrigin(string $path): string
+{
+    $app = parse_url((string) config('app.url'));
+    $scheme = $app['scheme'] ?? 'http';
+    $host = $app['host'] ?? 'localhost';
+    $port = $app['port'] ?? ($scheme === 'https' ? 443 : 80);
+    $origin = $scheme.'://'.($host === 'localhost' ? '127.0.0.1' : 'localhost').':'.$port;
+    $basePath = rtrim($app['path'] ?? '', '/');
 
+    return $origin.$basePath.'/'.ltrim($path, '/');
+}
+
+beforeEach(function () {
     $this->withoutMiddleware(ThrottleRequests::class);
 });
 
 it('returns to the remembered admin page after a password reset', function () {
     $admin = $this->createAdminWithPermissions(permissions: ['dashboard', 'catalog', 'catalog.products']);
+    $intendedUrl = url('/admin/catalog/products');
 
-    $this->withSession(['url.intended' => 'https://pim.example.com/admin/catalog/products']);
+    $this->withSession(['url.intended' => $intendedUrl]);
 
-    resetPasswordFor($admin)->assertRedirect('https://pim.example.com/admin/catalog/products');
+    resetPasswordFor($admin)->assertRedirect($intendedUrl);
 });
 
 it('ignores a remembered page on another origin after a password reset', function () {
     $admin = $this->createAdminWithPermissions(permissions: ['dashboard']);
 
-    $this->withSession(['url.intended' => 'https://pim.example.com:6666/admin/phish']);
+    $this->withSession(['url.intended' => resetPasswordUrlOnDifferentOrigin('/admin/phish')]);
 
     resetPasswordFor($admin, json: true)
         ->assertOk()
