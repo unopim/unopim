@@ -10,11 +10,14 @@
             id="passport"
             :title="trans('passport::app.catalog.products.edit.passport.title')"
             icon="icon-file"
-            :summary="trans('passport::app.catalog.products.edit.passport.published-summary', [
-                'published' => $passportPublishedCount,
-                'total'     => $passportRows->count(),
-            ])"
-        />
+        >
+            <span data-passport-summary>
+                {{ trans('passport::app.catalog.products.edit.passport.published-summary', [
+                    'published' => $passportPublishedIds->count(),
+                    'total'     => $passportRows->count(),
+                ]) }}
+            </span>
+        </x-admin::product.section-card>
     </x-slot:toggle>
 
     <x-slot:headerActions>
@@ -627,10 +630,17 @@
             focusField(field);
         });
 
+        var publishedLocaleIds = new Set(@json($passportPublishedIds));
+        var summaryLabel = @json(trans('passport::app.catalog.products.edit.passport.published-summary', ['total' => $passportRows->count()]));
+
         function applyLocaleState(locales) {
             locales.forEach(function (locale) {
                 var version = document.querySelector('[data-passport-version="' + locale.locale_id + '"]');
                 var publishedAt = document.querySelector('[data-passport-published-at="' + locale.locale_id + '"]');
+
+                if (locale.version) {
+                    publishedLocaleIds.add(locale.locale_id);
+                }
 
                 if (version && locale.version) {
                     version.textContent = locale.version;
@@ -646,6 +656,8 @@
                     publishButton.textContent = @json(trans('passport::app.catalog.products.edit.passport.republish'));
                 }
             });
+
+            document.querySelector('[data-passport-summary]').textContent = summaryLabel.replace(':published', publishedLocaleIds.size);
         }
 
         {{-- Publishing runs on the queue, so the panel follows the attempt the request created rather than claiming a result the worker has not reached yet. --}}
