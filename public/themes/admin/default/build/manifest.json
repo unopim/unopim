@@ -1,17 +1,17 @@
 {
-  "_veeValidate-CVG4wPK-.js": {
-    "file": "assets/veeValidate-CVG4wPK-.js",
+  "_veeValidate-D-Kh1TW-.js": {
+    "file": "assets/veeValidate-D-Kh1TW-.js",
     "name": "veeValidate",
     "imports": [
-      "_vue-TESB3Rqj.js"
+      "_vue-BeDc9BBX.js"
     ]
   },
-  "_vendor-Bs8XrSn0.js": {
-    "file": "assets/vendor-Bs8XrSn0.js",
+  "_vendor-CTz6f4Wg.js": {
+    "file": "assets/vendor-CTz6f4Wg.js",
     "name": "vendor"
   },
-  "_vue-TESB3Rqj.js": {
-    "file": "assets/vue-TESB3Rqj.js",
+  "_vue-BeDc9BBX.js": {
+    "file": "assets/vue-BeDc9BBX.js",
     "name": "vue"
   },
   "node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff": {
@@ -336,14 +336,14 @@
     "src": "src/Resources/assets/images/favicon.svg"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-BThba2u3.js",
+    "file": "assets/app-BDftnHQM.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true,
     "imports": [
-      "_vue-TESB3Rqj.js",
-      "_vendor-Bs8XrSn0.js",
-      "_veeValidate-CVG4wPK-.js"
+      "_vue-BeDc9BBX.js",
+      "_vendor-CTz6f4Wg.js",
+      "_veeValidate-D-Kh1TW-.js"
     ]
   }
 }
