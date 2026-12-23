@@ -197,7 +197,7 @@
 
 This is a security release. Upgrade promptly and follow the upgrade steps: several actions now require a permission they did not check before, and some Magic AI platform and import settings that were accepted before are now refused.
 
-> Upgrading? This release needs action after the update — follow [Upgrading from 3.1.x to 3.1.4](UPGRADE.md#upgrading-to-314).
+> Upgrading? This release needs action after the update — follow [Upgrading from 3.1.x to 3.1.4](https://github.com/unopim/unopim/blob/1bcbf14c9/UPGRADE.md#upgrading-to-314).
 
 ## Security
 
