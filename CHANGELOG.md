@@ -1,6 +1,7 @@
 # Unreleased
 
 ## Security
+
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
@@ -12,6 +13,8 @@
 - Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, and role and user imports require role and user rights.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
 - Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
+- Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including `catalog.measurements.families` and `catalog.attributes.edit` for shared measurement read, unit permissions and `catalog.attributes.edit` for shared measurement write scopes, and edit permission for shared attribute and category field option write scopes).
+- Preserved literal category name text in the category tree overview and create/edit parent label views.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
 - The Agentic PIM settings, including the custom instructions added to every admin's AI agent prompt and the approval mode, now need their own `ai-agent.general.agentic-pim` permission. The Magic AI general permission alone no longer shows or saves them, while the other Magic AI settings on the page stay available. The upgrade grants the new permission to roles that already hold `ai-agent.general`.
@@ -70,6 +73,7 @@
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
 - Fixed the `product.created` webhook of a variant missing the values inherited from its parent.
 - Fixed product webhooks not identifying a variant's parent; they now send `parent`, `root_parent` and `super_attributes`.
+- Fixed the Product Grid displaying numeric attribute values of `0` as blank.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
 - Fixed the admin theme toggle tooltip to show which theme will be applied when clicked.
 - Fixed searching the Exports, Imports and Job Tracker grids by job type. The search box and the Type filter now match the title a row shows, such as "Category Fields", as well as its stored key, ignoring case; the Exports and Imports search box did not look at the Type column before. The Job Tracker also shows the title of export job types instead of their key. Grids can search a column their own way by overriding `DataGrid::searchColumn()`.
@@ -102,12 +106,14 @@
 - Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
 - Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
 - Fixed false boolean values in imports; invalid boolean values are now reported.
+- Product imports now normalize valid boolean values in the `status` column and report invalid values as row errors. A blank or missing `status` preserves the existing product’s status.
 - Fixed deleting an attribute already deleted in another tab showing a raw database error; it now shows "Attribute not found".
 - Fixed saving an attribute deleted in another tab failing with a server error; it now shows "Attribute not found".
 - Fixed opening the edit link of an attribute deleted in another tab showing a 404 page; it now returns to the attributes list with "Attribute not found".
 - Fixed adding an option to an attribute deleted in another tab failing with a server error and no message; it now shows "Attribute not found".
 - Fixed mass deleting already deleted attributes reporting "can not be deleted"; it now reports "Attribute not found" and still deletes the rest.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
+- Fixed deleting attribute options that are assigned to products or variants. Admin and REST API requests now return HTTP 409, and delete imports skip and log assigned options. Product saves and imports require newly assigned option values to exist on their attribute, including when an option is deleted during editing or import validation. Existing legacy values can still be retained.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
 - Fixed imports that skip invalid rows logging only INFO lines; the first 100 validation errors and a "N of M rows failed validation" summary are now written to the job log.
 - Fixed the `variant_structure` header being required in product imports.
@@ -243,6 +249,7 @@
 - Fixed gallery MIME metadata being resolved inconsistently, and file previews not covering every supported type.
 - Fixed the tags field diverging from the shared multiselect: chip styling and metrics did not match, and the typing area could be pushed out of view.
 - Fixed the product export file name label, and restored the legacy file path labels alongside it.
+
 ## Improvements
 
 - Made the Elasticsearch mapped field limit configurable, so installations with very wide attribute sets can raise it without patching the index definition.

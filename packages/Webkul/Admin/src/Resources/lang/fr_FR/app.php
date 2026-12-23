@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Option d\'attribut supprimée avec succès',
+            'in-use'               => 'Cette option d’attribut est associée à un produit. Retirez-la de tous les produits avant de la supprimer.',
             'swatch-not-found'     => 'Aucune image de nuancier trouvée pour cette option.',
             'create-success'       => 'Option d\'attribut créée avec succès',
             'update-success'       => 'Option d\'attribut mise à jour avec succès',

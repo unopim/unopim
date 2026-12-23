@@ -48,7 +48,7 @@ it('rejects a change to a non-axis attribute the simple does not own at its own 
 
 it('allows and persists an own-axis rename through AbstractType::update()', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'ag2_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'green'])->create(['code' => 'ag2_color_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id,
@@ -83,7 +83,7 @@ it('allows and persists an own-axis rename through AbstractType::update()', func
 
 it("does not guard a root configurable's own update() call via AbstractType::update() (parent_id gate)", function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'ag3_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'ag3_color_'.uniqid(), 'type' => 'select']);
     $size = Attribute::factory()->create(['code' => 'ag3_size_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([

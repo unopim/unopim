@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributindstilling slettet',
+            'in-use'               => 'Denne attributindstilling er tildelt et produkt. Fjern den fra alle produkter, før du sletter den.',
             'swatch-not-found'     => 'Der blev ikke fundet noget farveprøvebillede for denne indstilling.',
             'create-success'       => 'Attributmulighed oprettet succesfuldt',
             'update-success'       => 'Attributmulighed opdateret succesfuldt',

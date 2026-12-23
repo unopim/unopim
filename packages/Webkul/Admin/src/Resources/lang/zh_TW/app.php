@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '屬性選項刪除成功',
+            'in-use'               => '此屬性選項已指派給商品。刪除前，請先從所有商品中移除此選項。',
             'swatch-not-found'     => '找不到此選項的色票圖片。',
             'create-success'       => '屬性選項已成功創建',
             'update-success'       => '屬性選項已成功更新',

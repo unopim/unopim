@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribuutoptie succesvol verwijderd',
+            'in-use'               => 'Deze attribuutoptie is aan een product toegewezen. Haal de optie uit alle producten voordat je deze verwijdert.',
             'swatch-not-found'     => 'Geen staalafbeelding gevonden voor deze optie.',
             'create-success'       => 'Attribuutoptie succesvol aangemaakt.',
             'update-success'       => 'Attribuutoptie succesvol bijgewerkt.',

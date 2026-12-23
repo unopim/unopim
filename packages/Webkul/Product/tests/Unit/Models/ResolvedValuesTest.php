@@ -7,18 +7,18 @@ uses(DatabaseTransactions::class);
 
 it('exposes resolvedValues on the product model, inheriting from the parent', function () {
     $parent = Product::factory()->configurable()->create([
-        'values' => ['common' => ['brand' => 'Nike', 'material' => 'Cotton']],
+        'values' => ['common' => ['fixture_brand' => 'Nike', 'fixture_material' => 'Cotton']],
     ]);
 
     $variant = Product::factory()->create([
         'parent_id' => $parent->id,
-        'values'    => ['common' => ['size' => 'S', 'sku' => $parent->sku.'-S']],
+        'values'    => ['common' => ['fixture_size' => 'S', 'sku' => $parent->sku.'-S']],
     ]);
 
     expect($variant->resolvedValues()['common'])->toMatchArray([
-        'brand'    => 'Nike',
-        'material' => 'Cotton',
-        'size'     => 'S',
+        'fixture_brand'         => 'Nike',
+        'fixture_material'      => 'Cotton',
+        'fixture_size'          => 'S',
     ]);
 });
 
