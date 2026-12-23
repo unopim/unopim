@@ -22,12 +22,25 @@ class VersionCheck
 
     /**
      * Whether the running version is older than the latest released version.
+     *
+     * A development branch build such as "3.x" is ahead of every 3.* release,
+     * so it is only outdated once a newer major version ships.
      */
     public function isOutdated(): bool
     {
         $latest = $this->latestVersion();
 
-        return $latest !== null && version_compare($this->currentVersion(), $latest, '<');
+        if ($latest === null) {
+            return false;
+        }
+
+        $current = $this->currentVersion();
+
+        if (preg_match('/^(\d+)\.x$/', $current, $branch)) {
+            return (int) $latest > (int) $branch[1];
+        }
+
+        return version_compare($current, $latest, '<');
     }
 
     /**
