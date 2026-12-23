@@ -130,7 +130,19 @@ trait ResolvesLandingUrl
             return null;
         }
 
-        return in_array('admin', $route->gatherMiddleware(), true) ? $url : null;
+        if (! in_array('admin', $route->gatherMiddleware(), true)) {
+            return null;
+        }
+
+        if (auth()->guard('admin')->check()) {
+            $routeName = $route->getName();
+
+            if (! $routeName || ! resolve(ModuleGate::class)->allowsRoute($routeName) || ! bouncer()->canAccessRoute($routeName)) {
+                return null;
+            }
+        }
+
+        return $url;
     }
 
     /**

@@ -262,3 +262,37 @@ it('announces completeness recalculation only when a product score changes', fun
 
     Event::assertNotDispatched('completeness.product.calculate.after');
 });
+
+it('does not announce completeness recalculation when an unconfigured channel has no rows to delete', function (): void {
+    $configuredChannel = ChannelProxy::first();
+    ChannelProxy::factory()->create();
+
+    $attribute = AttributeProxy::factory()->create([
+        'type'              => 'text',
+        'is_required'       => 1,
+        'value_per_channel' => 1,
+        'value_per_locale'  => 0,
+    ]);
+
+    $familyId = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create()->id;
+
+    $product = ProductProxy::factory()->create(['attribute_family_id' => $familyId]);
+
+    CompletenessSettingProxy::factory()->create([
+        'family_id'    => $familyId,
+        'attribute_id' => $attribute->id,
+        'channel_id'   => $configuredChannel->id,
+    ]);
+
+    Event::fake(['completeness.product.calculate.after']);
+
+    ProductCompletenessJob::dispatchSync([$product->id]);
+
+    Event::assertDispatched('completeness.product.calculate.after');
+
+    Event::fake(['completeness.product.calculate.after']);
+
+    ProductCompletenessJob::dispatchSync([$product->id]);
+
+    Event::assertNotDispatched('completeness.product.calculate.after');
+});

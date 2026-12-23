@@ -148,7 +148,7 @@ abstract class AbstractType
                 self::UP_SELLS_ASSOCIATION_KEY    => $data[self::UP_SELLS_ASSOCIATION_KEY] ?? null,
                 self::CROSS_SELLS_ASSOCIATION_KEY => $data[self::CROSS_SELLS_ASSOCIATION_KEY] ?? null,
             ],
-            fn (mixed $skus): bool => ! empty($skus)
+            fn (mixed $skus): bool => is_array($skus)
         ));
 
         if (is_array($productValues[self::ASSOCIATION_VALUES_KEY] ?? null) && ! empty($data[self::PRODUCT_VALUES_KEY])) {
@@ -175,25 +175,14 @@ abstract class AbstractType
             }
         }
 
-        if (
-            ! array_key_exists(self::UP_SELLS_ASSOCIATION_KEY, $unifiedAssociations)
-            && ! empty($data[self::UP_SELLS_ASSOCIATION_KEY])
-        ) {
-            $productValues[self::ASSOCIATION_VALUES_KEY][self::UP_SELLS_ASSOCIATION_KEY] = $data[self::UP_SELLS_ASSOCIATION_KEY];
-        }
-
-        if (
-            ! array_key_exists(self::CROSS_SELLS_ASSOCIATION_KEY, $unifiedAssociations)
-            && ! empty($data[self::CROSS_SELLS_ASSOCIATION_KEY])
-        ) {
-            $productValues[self::ASSOCIATION_VALUES_KEY][self::CROSS_SELLS_ASSOCIATION_KEY] = $data[self::CROSS_SELLS_ASSOCIATION_KEY];
-        }
-
-        if (
-            ! array_key_exists(self::RELATED_ASSOCIATION_KEY, $unifiedAssociations)
-            && ! empty($data[self::RELATED_ASSOCIATION_KEY])
-        ) {
-            $productValues[self::ASSOCIATION_VALUES_KEY][self::RELATED_ASSOCIATION_KEY] = $data[self::RELATED_ASSOCIATION_KEY];
+        foreach ([
+            self::UP_SELLS_ASSOCIATION_KEY,
+            self::CROSS_SELLS_ASSOCIATION_KEY,
+            self::RELATED_ASSOCIATION_KEY,
+        ] as $section) {
+            if (! array_key_exists($section, $unifiedAssociations) && is_array($data[$section] ?? null)) {
+                $productValues[self::ASSOCIATION_VALUES_KEY][$section] = $data[$section];
+            }
         }
 
         if (! isset($productValues[self::COMMON_VALUES_KEY]['sku'])) {

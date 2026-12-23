@@ -63,3 +63,14 @@ it('sends the admin to the landing page when the remembered page is unsafe', fun
         ])
         ->assertRedirect(route('admin.dashboard.index'));
 });
+
+it('falls back to the landing page when the admin lacks permission for the remembered page', function (): void {
+    $admin = $this->createAdminWithPermissions(permissions: ['dashboard']);
+
+    $this->withSession(['url.intended' => url('/admin/catalog/products')])
+        ->post(route('admin.session.store'), [
+            'email'    => $admin->email,
+            'password' => 'password',
+        ])
+        ->assertRedirect(route('admin.dashboard.index'));
+});
