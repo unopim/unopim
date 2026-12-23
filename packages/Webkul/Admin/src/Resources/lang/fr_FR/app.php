@@ -1129,8 +1129,10 @@ return [
                     'update-status'       => 'Statut',
                     'delete-failed'       => 'Ce type d\'association ne peut pas être supprimé.',
                     'mass-delete-success' => 'Types d\'association sélectionnés supprimés avec succès',
+                    'mass-delete-partial' => 'Les types d’association disponibles ont été supprimés. Types ignorés car protégés ou déjà supprimés : :count.',
                     'mass-delete-failed'  => 'Les types d\'association sélectionnés ne peuvent pas être supprimés.',
                     'mass-update-success' => 'Mis à jour avec succès',
+                    'mass-update-partial' => 'Les autres types d’association ont été mis à jour. Entrées déjà supprimées et ignorées : :count.',
                 ],
             ],
 
@@ -1141,6 +1143,7 @@ return [
             'user-define-error' => 'Impossible de supprimer un type d\'association système',
             'unknown-fields'    => 'Le champ de type d\'association avec le code ":fields" est introuvable',
             'not-found'         => 'Le type d\'association avec le code ":code" est introuvable',
+            'record-not-found'  => 'Type d’association introuvable.',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
 
             'create' => [

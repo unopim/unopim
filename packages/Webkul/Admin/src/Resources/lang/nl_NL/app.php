@@ -1130,8 +1130,10 @@ return [
                     'update-status'       => 'Status bijwerken',
                     'delete-failed'       => 'Dit associatietype kan niet worden verwijderd.',
                     'mass-delete-success' => 'Geselecteerde associatietypen succesvol verwijderd.',
+                    'mass-delete-partial' => 'De beschikbare associatietypen zijn verwijderd. Er zijn :count overgeslagen omdat ze beveiligd of al verwijderd waren.',
                     'mass-delete-failed'  => 'Geselecteerde associatietypen kunnen niet worden verwijderd.',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
+                    'mass-update-partial' => 'De overige associatietypen zijn bijgewerkt. Aantal overgeslagen, eerder verwijderde typen: :count.',
                 ],
             ],
 
@@ -1142,6 +1144,7 @@ return [
             'user-define-error' => 'Kan het systeemassociatietype niet verwijderen.',
             'unknown-fields'    => 'Associatietype-veld met code ":fields" kon niet worden gevonden.',
             'not-found'         => 'Associatietype met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Associatietype niet gevonden.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
 
             'create' => [

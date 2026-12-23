@@ -1130,8 +1130,10 @@ return [
                     'update-status'       => 'Aktualizuj status',
                     'delete-failed'       => 'Nie można usunąć tego typu powiązania.',
                     'mass-delete-success' => 'Wybrane Typy Powiązań zostały pomyślnie usunięte',
+                    'mass-delete-partial' => 'Usunięto dostępne typy powiązań. Liczba pominiętych typów chronionych lub już usuniętych: :count.',
                     'mass-delete-failed'  => 'Nie można usunąć wybranych typów powiązań.',
                     'mass-update-success' => 'Zaktualizowano pomyślnie',
+                    'mass-update-partial' => 'Zaktualizowano pozostałe typy powiązań. Liczba pominiętych, wcześniej usuniętych typów: :count.',
                 ],
             ],
 
@@ -1142,6 +1144,7 @@ return [
             'user-define-error' => 'Nie można usunąć systemowego typu powiązania',
             'unknown-fields'    => 'Nie znaleziono pola typu powiązania o kodzie ":fields"',
             'not-found'         => 'Nie znaleziono typu powiązania o kodzie ":code"',
+            'record-not-found'  => 'Nie znaleziono typu powiązania.',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
 
             'create' => [
