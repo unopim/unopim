@@ -7,15 +7,18 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Tests\Concerns\InteractsWithTemplates;
 use Webkul\User\Tests\Concerns\UserAssertions;
 use Webkul\Webhook\Services\WebhookService;
 
-uses(UserAssertions::class);
+uses(UserAssertions::class, InteractsWithTemplates::class);
 
 beforeEach(function (): void {
     $this->withoutMiddleware(PreventRequestForgery::class);
@@ -140,6 +143,76 @@ it('sends the parent common values in the product.created webhook of a variant a
         'material'      => 'stainless_steel',
     ])
         ->and($added['channel_locale_specific']['default']['en_US']['name'] ?? null)->toBe('Parent name');
+});
+
+it('includes each imported variant SKU, axis and inherited values in the created webhook without audits', function (): void {
+    $options = $this->configurable->super_attributes->sole()->options->take(2);
+    $rows = [];
+
+    foreach ($options as $option) {
+        $sku = $this->configurable->sku.'-'.$option->code;
+        $rows[$sku] = [
+            'sku'                 => $sku,
+            'type'                => ProductType::Simple->value,
+            'parent_id'           => $this->configurable->id,
+            'attribute_family_id' => $this->configurable->attribute_family_id,
+            'values'              => ['common' => [$this->sizeCode => $option->code]],
+        ];
+    }
+
+    resolve(Importer::class)->saveProducts(['insert' => $rows]);
+
+    Http::assertSentCount(1);
+    $payload = Http::recorded()->sole()[0]->data();
+    $entries = collect($payload['data'])->keyBy('sku');
+
+    expect($payload['event'])->toBe(WebhookService::EVENT_PRODUCT_CREATED)
+        ->and($entries)->toHaveCount(2);
+
+    expect(Product::whereIn('sku', array_keys($rows))->whereHas('audits')->exists())->toBeFalse();
+
+    foreach ($rows as $sku => $row) {
+        $entry = $entries->get($sku);
+        $added = $entry['changes']['added'];
+
+        expect($added['sku'])->toBe($sku)
+            ->and($added['common'])->toMatchArray([
+                'sku'           => $sku,
+                $this->sizeCode => $row['values']['common'][$this->sizeCode],
+                'material'      => 'stainless_steel',
+            ])
+            ->and($added['channel_locale_specific']['default']['en_US']['name'])->toBe('Parent name')
+            ->and($entry['parent'])->toBe($this->configurable->sku)
+            ->and($entry['root_parent'])->toBe($this->configurable->sku)
+            ->and($entry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]]);
+    }
+});
+
+it('shares the rendering budget across created variants and leaves standalone products unchanged', function (): void {
+    $this->variableAttribute('tpl_import_name');
+    $this->templateAttribute('tpl_import_title');
+
+    $this->configurable->values = ['common' => [
+        'tpl_import_name'  => 'Lamp',
+        'tpl_import_title' => '{{ tpl_import_name }} deal',
+    ]];
+    $this->configurable->save();
+
+    $variants = Product::factory()->simple()->count(2)->create([
+        'parent_id'           => $this->configurable->id,
+        'attribute_family_id' => $this->configurable->attribute_family_id,
+    ]);
+    $simple = Product::factory()->simple()->create();
+
+    app()->instance(ProductValuesRenderer::class, resolve(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => 9]));
+
+    resolve(WebhookService::class)->sendBatchCreatedByIds([...$variants->modelKeys(), $simple->id]);
+
+    $entries = collect(Http::recorded()->sole()[0]->data()['data'])->keyBy('id');
+
+    expect($entries->get($simple->id)['changes'])->toBe([])
+        ->and($entries->only($variants->modelKeys())->pluck('changes.added.common.tpl_import_title')->all())
+        ->toEqualCanonicalizing(['Lamp deal', '{{ tpl_import_name }} deal']);
 });
 
 it('keeps the product.created webhook of a product without a parent to its own values', function (): void {

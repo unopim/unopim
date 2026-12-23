@@ -65,9 +65,12 @@ class WebhookService
         return $this->deliverChunked('id', $ids, skipIfNoChanges: false);
     }
 
+    /**
+     * Deliver imported products with the resolved values of each new variant.
+     */
     public function sendBatchCreatedByIds(array $ids): ?Response
     {
-        return $this->deliverChunked('id', $ids, computeChanges: false, event: self::EVENT_PRODUCT_CREATED, skipIfNoChanges: false);
+        return $this->deliverChunked('id', $ids, event: self::EVENT_PRODUCT_CREATED, skipIfNoChanges: false);
     }
 
     public function sendBatchForBulkEdit(array $ids): ?Response
@@ -210,11 +213,16 @@ class WebhookService
         $selected = new EloquentCollection;
         $changesById = [];
         $remainingBytes = null;
+        $createdChanges = $computeChanges && $event === self::EVENT_PRODUCT_CREATED
+            ? $this->importedVariantChanges($products)
+            : [];
 
         foreach ($products as $product) {
-            $productChanges = $computeChanges
-                ? $this->getProductChangesForWebhook($product, $remainingBytes)
-                : [];
+            $productChanges = match (true) {
+                ! $computeChanges                      => [],
+                $event === self::EVENT_PRODUCT_CREATED => $createdChanges[$product->id] ?? [],
+                default                                => $this->getProductChangesForWebhook($product, $remainingBytes),
+            };
 
             if ($skipIfNoChanges && $productChanges === []) {
                 continue;
@@ -498,6 +506,50 @@ class WebhookService
     }
 
     /**
+     * Build creation diffs for imported variants without relying on audit records.
+     *
+     * Bulk inserts can store the SKU only in the product column. Supply it before
+     * inheritance and template rendering so a child never inherits its parent's SKU.
+     */
+    private function importedVariantChanges(Collection $products): array
+    {
+        $variants = $products->whereNotNull('parent_id');
+
+        if ($variants->isEmpty()) {
+            return [];
+        }
+
+        $rows = $variants->map(function (Product $variant): array {
+            $values = $variant->values ?? [];
+            $values[AbstractType::COMMON_VALUES_KEY]['sku'] = $variant->sku;
+
+            return ['id' => $variant->id, 'parent_id' => $variant->parent_id, 'values' => $values];
+        });
+
+        $rendered = $this->productValuesRenderer()->renderRows($rows);
+        $changes = [];
+
+        foreach ($variants as $variant) {
+            $diff = ProductComparer::compareValues('[]', json_encode($rendered[$variant->id]));
+            $changes[$variant->id] = $this->withCreationDetails($variant, $diff);
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Include the product identity and status in creation diffs.
+     */
+    private function withCreationDetails(Product $product, array $diff): array
+    {
+        $diff['added']['sku'] = $product->sku;
+        $diff['added']['type'] = $product->type;
+        $diff['added']['status'] = (bool) $product->status;
+
+        return $diff;
+    }
+
+    /**
      * Build the product.created webhook diff with rendered variant values.
      *
      * The variant's resolved values already include inherited attributes.
@@ -563,11 +615,7 @@ class WebhookService
         if ($latestChanges->event === 'created') {
             $product->refresh();
 
-            $diff['added']['sku'] = $product->sku;
-            $diff['added']['type'] = $product->type;
-            $diff['added']['status'] = (bool) $product->status;
-
-            return $diff;
+            return $this->withCreationDetails($product, $diff);
         }
 
         if (! empty($diff['added']) || ! empty($diff['removed']) || ! empty($diff['changed'])) {
