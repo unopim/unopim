@@ -46,7 +46,6 @@ class ProductVariantStructureResolver
 
             if ($root?->type === ProductType::Configurable->value && $node->attribute_family_id === $root->attribute_family_id) {
                 $roots->put($root->id, $root);
-                $fields[$node->id]['root_parent'] = $root->sku;
                 $children[$root->id][] = $node;
             }
         }
@@ -61,10 +60,7 @@ class ProductVariantStructureResolver
                 continue;
             }
 
-            $axes = array_map(array_keys(...), $definition['axes']);
-
             if (isset($parents[$id])) {
-                $fields[$id]['variant_axes'] = $axes;
                 $fields[$id]['variant_structure'] = $definition;
             }
 
@@ -72,7 +68,6 @@ class ProductVariantStructureResolver
                 $data = $this->childStructure($child, $root, $definition);
 
                 if ($data) {
-                    $fields[$child->id]['variant_axes'] = $axes;
                     $fields[$child->id]['variant_structure'] = $data;
                 }
             }
@@ -129,9 +124,10 @@ class ProductVariantStructureResolver
         ksort($codes, SORT_NATURAL);
 
         return [
-            'code'   => $structure?->code,
-            'levels' => $structure?->levels ?? 1,
-            'axes'   => array_map(fn (array $level): array => array_fill_keys($level, []), $codes),
+            'code'       => $structure?->code,
+            'levels'     => $structure?->levels ?? 1,
+            'axis_order' => $codes,
+            'axes'       => array_map(fn (array $level): array => array_fill_keys($level, []), $codes),
         ];
     }
 

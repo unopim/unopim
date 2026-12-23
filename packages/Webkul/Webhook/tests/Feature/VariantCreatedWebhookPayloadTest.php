@@ -183,8 +183,7 @@ it('includes each imported variant SKU, axis and inherited values in the created
             ])
             ->and($added['channel_locale_specific']['default']['en_US']['name'])->toBe('Parent name')
             ->and($entry['parent'])->toBe($this->configurable->sku)
-            ->and($entry['root_parent'])->toBe($this->configurable->sku)
-            ->and($entry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]])
+            ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => [$this->sizeCode]])
             ->and($entry['variant_structure']['parent_sku'])->toBe($this->configurable->sku)
             ->and($entry['variant_structure']['axes']['level_1'][$this->sizeCode])->toBe([$row['values']['common'][$this->sizeCode]]);
     }
@@ -299,22 +298,25 @@ it('identifies the configurable product a variant belongs to in created, updated
 
     app(WebhookService::class)->sendDataToWebhook($variant);
 
-    $expected = [
-        'parent'       => $this->configurable->sku,
-        'root_parent'  => $this->configurable->sku,
-        'variant_axes' => ['level_1' => [$this->sizeCode]],
-    ];
-
-    expect(webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED))->toMatchArray($expected)
-        ->and(webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_UPDATED))->toMatchArray($expected);
-
     Http::assertSentCount(2);
 
     app(WebhookService::class)->sendBatchByIds([$id]);
 
     Http::assertSentCount(3);
 
-    expect(Http::recorded()->last()[0]->data()['data'][0])->toMatchArray($expected);
+    $entries = [
+        webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED),
+        webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_UPDATED),
+        Http::recorded()->last()[0]->data()['data'][0],
+    ];
+
+    foreach ($entries as $entry) {
+        expect($entry['parent'])->toBe($this->configurable->sku)
+            ->and($entry['variant_structure']['parent_sku'])->toBe($this->configurable->sku)
+            ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => [$this->sizeCode]])
+            ->and($entry)->not->toHaveKey('root_parent')
+            ->not->toHaveKey('variant_axes');
+    }
 });
 
 it('reports both the variant group and the configurable product of a variant in a two level structure', function (): void {
@@ -340,9 +342,9 @@ it('reports both the variant group and the configurable product of a variant in 
     $entry = webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
     expect($entry['parent'])->toBe($group->sku)
-        ->and($entry['root_parent'])->toBe($this->configurable->sku)
+        ->and($entry['variant_structure']['parent_sku'])->toBe($this->configurable->sku)
         ->and($entry)->not->toHaveKey('super_attributes')
-        ->and($entry['variant_axes'])->toBe(['level_1' => ['finish'], 'level_2' => ['size']]);
+        ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => ['finish'], 'level_2' => ['size']]);
 });
 
 it('orders axes within a level by configured position', function (): void {
@@ -356,7 +358,7 @@ it('orders axes within a level by configured position', function (): void {
     $entry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
     expect($entry)->not->toHaveKey('super_attributes')
-        ->and($entry['variant_axes'])->toBe(['level_1' => ['size', 'color']]);
+        ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => ['size', 'color']]);
 });
 
 it('uses the current structure when the caller has already loaded the previous axes', function (): void {
@@ -369,7 +371,7 @@ it('uses the current structure when the caller has already loaded the previous a
 
     $entry = webhookEntryFor($root->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
-    expect($entry['variant_axes'])->toBe(['level_1' => ['color']])
+    expect($entry['variant_structure']['axis_order'])->toBe(['level_1' => ['color']])
         ->and($root->variantStructure)->toBe($previous);
 });
 
@@ -391,7 +393,7 @@ it('reports legacy configurable attributes under the first level without a struc
     $entry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
     expect($entry)->not->toHaveKey('super_attributes')
-        ->and($entry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]]);
+        ->and($entry['variant_structure']['axis_order'])->toBe(['level_1' => [$this->sizeCode]]);
 });
 
 it('loads the axes of multiple configurable products in one batch query', function (): void {
@@ -420,8 +422,8 @@ it('loads the axes of multiple configurable products in one batch query', functi
     $variantEntry = webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
     expect($axisQueries)->toHaveCount(1)
-        ->and($rootEntry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]])
-        ->and($variantEntry['variant_axes'])->toBe(['level_1' => ['color']]);
+        ->and($rootEntry['variant_structure']['axis_order'])->toBe(['level_1' => [$this->sizeCode]])
+        ->and($variantEntry['variant_structure']['axis_order'])->toBe(['level_1' => ['color']]);
 });
 
 it('sends a null parent for products that are not variants', function (): void {
@@ -434,9 +436,13 @@ it('sends a null parent for products that are not variants', function (): void {
     $configurableEntry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
 
     expect($simpleEntry)->toHaveKey('parent', null)
-        ->not->toHaveKeys(['root_parent'])
+        ->not->toHaveKey('root_parent')
+        ->not->toHaveKey('variant_structure')
         ->not->toHaveKey('super_attributes')
         ->not->toHaveKey('variant_axes')
-        ->and($configurableEntry)->toMatchArray(['parent' => null, 'variant_axes' => ['level_1' => [$this->sizeCode]]])
-        ->not->toHaveKey('root_parent');
+        ->and($configurableEntry)->toHaveKey('parent', null)
+        ->not->toHaveKey('root_parent')
+        ->not->toHaveKey('variant_axes')
+        ->and($configurableEntry['variant_structure'])->not->toHaveKey('parent_sku')
+        ->and($configurableEntry['variant_structure']['axis_order'])->toBe(['level_1' => [$this->sizeCode]]);
 });
