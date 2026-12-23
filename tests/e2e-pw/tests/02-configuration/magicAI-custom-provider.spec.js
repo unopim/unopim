@@ -69,3 +69,82 @@ test.describe('UnoPim Magic AI — Custom (OpenAI-compatible) provider', () => {
   // feature tests). That's the right layer for this behaviour.
 
 });
+
+test('Changing provider ignores late model discovery responses', async ({ adminPage: page }) => {
+  let releaseFirst;
+  const pending = new Promise(resolve => { releaseFirst = resolve; });
+  await page.route('**/magic-ai/platforms/fetch-models', async route => {
+    const first = route.request().postDataJSON().provider === 'custom';
+    if (first) await pending;
+    const models = first ? ['old-chat'] : ['new-chat'];
+    await route.fulfill({ json: { models, recommended: models } });
+  });
+
+  await page.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Add Platform' }).first().click();
+  const provider = page.locator('input[name="provider"]').first().locator('..');
+  await provider.locator('.multiselect__placeholder').click();
+  await page.getByRole('option', { name: /Custom \(OpenAI-compatible\)/ }).click();
+  const key = page.locator('input[name="api_key"]');
+  const firstRequest = page.waitForRequest('**/magic-ai/platforms/fetch-models');
+  await key.fill('first-test-key');
+  await key.press('Tab');
+  await firstRequest;
+
+  await provider.locator('.multiselect__single').click();
+  await page.getByRole('option', { name: /^OpenAI$/ }).click();
+  await key.fill('second-test-key');
+  const current = page.getByRole('checkbox', { name: 'new-chat' });
+  await expect(current).toBeChecked();
+
+  const late = page.waitForResponse(response => response.url().endsWith('/fetch-models')
+    && response.request().postDataJSON().provider === 'custom');
+  releaseFirst();
+  await (await late).finished();
+  await expect(current).toBeChecked();
+  await expect(page.getByText('old-chat', { exact: true })).toHaveCount(0);
+});
+
+test('Removing a rejected model clears its field error through save and reopen', async ({ adminPage: page }) => {
+  const url = MAGIC_AI_PLATFORM_URL + '/123';
+  const platform = {
+    id: 123, label: 'Review platform', provider: 'custom', api_key: '********',
+    api_url: 'https://example.com/v1', models: 'team-chat,gpt-5-live', status: true,
+    actions: [{ index: 'edit', icon: 'icon-edit', url }],
+  };
+  await page.route('**/magic-ai/platforms?*', route => route.fulfill({
+    json: {
+      columns: [{ index: 'label', label: 'Label' }],
+      actions: platform.actions,
+      mass_actions: [],
+      records: [platform],
+      meta: { total: 1, current_page: 1, last_page: 1, per_page: 10 },
+    },
+  }));
+  await page.route('**/magic-ai/platforms/fetch-models', route =>
+    route.fulfill({ json: { models: ['team-chat'], recommended: ['team-chat'] } }));
+  await page.route(url, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { data: platform } });
+    if (route.request().postData().includes('gpt-5-live')) {
+      return route.fulfill({ status: 422, json: { errors: { models: ['Unsupported gpt-5-live'] } } });
+    }
+    platform.models = 'team-chat';
+    return route.fulfill({ json: { message: 'Saved' } });
+  });
+
+  await page.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
+  const row = page.getByText(platform.label, { exact: true });
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  const error = page.locator('form').getByText('Unsupported gpt-5-live', { exact: true });
+  await row.click();
+  await save.click();
+  await expect(error).toBeVisible();
+  await page.getByRole('button', { name: 'Remove model gpt-5-live' }).click();
+  await expect(error).toBeHidden();
+  await save.click();
+  await expect(save).toBeHidden();
+  await expect(page.getByTitle('team-chat', { exact: true })).toBeVisible();
+  await row.click();
+  await expect(page.getByRole('button', { name: 'Remove model team-chat' })).toBeVisible();
+  await expect(error).toBeHidden();
+});

@@ -264,7 +264,7 @@ enum AiProvider: string
         foreach ($rows as $row) {
             if (($row['deprecated'] ?? false) === true
                 || ($row['active'] ?? true) === false
-                || in_array(strtolower((string) ($row['status'] ?? '')), ['deprecated', 'retired', 'disabled'], true)
+                || in_array(strtolower((string) ($row['status'] ?? '')), ['deprecated', 'retired', 'disabled', 'inactive'], true)
                 || ! empty($row['deprecation'])) {
                 continue;
             }

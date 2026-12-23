@@ -60,6 +60,7 @@
 - The password and confirm password fields of the web installer each have a button to show or hide what was typed.
 
 ## Bug fixes
+- Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 
 - Fixed the Agentic PIM chat failing with "Malformed UTF-8 characters" after a long Chinese or other multibyte reply was rated helpful; the system prompt now cuts text by characters, not bytes. The `manage_users` tool also masks emails with a multibyte local part without breaking its reply.
 - Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.

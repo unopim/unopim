@@ -372,6 +372,7 @@
                     return {
                         isEditing: false,
                         saving: false,
+                        modelRequestId: 0,
                         fetchingModels: false,
                         fetchError: '',
                         customModel: '',
@@ -428,6 +429,15 @@
 
                 },
 
+                watch: {
+                    selectedModels: {
+                        deep: true,
+                        handler() {
+                            this.$refs.modalform.setFieldError('models', undefined);
+                        },
+                    },
+                },
+
                 methods: {
                     openCreateModal() {
                         this.isEditing = false;
@@ -439,11 +449,20 @@
                     },
 
                     resetForm() {
+                        this.$refs.modalform.resetForm();
+                        this.resetModelPicker();
                         this.form = {
                             id: null, label: '', provider: '', api_url: '', api_key: '',
                             azure_deployment: 'gpt-4o', azure_api_version: '2024-10-21',
                             is_default: false, is_managed: false, status: true,
                         };
+                    },
+
+                    resetModelPicker() {
+                        clearTimeout(this._apiKeyInputTimer);
+                        clearTimeout(this._apiUrlInputTimer);
+                        this.modelRequestId++;
+                        this.fetchingModels = false;
                         this.selectedModels = [];
                         this.fetchedModels = [];
                         this.customModel = '';
@@ -465,10 +484,8 @@
                         if (!this.isEditing) {
                             this.form.label = this.providerLabels[this.form.provider] || this.form.provider;
                         }
-                        this.selectedModels = [];
-                        this.fetchedModels = [];
+                        this.resetModelPicker();
                         this.form.api_url = this.providerDefaultUrls[this.form.provider] || '';
-                        this.fetchError = '';
                     },
 
                     onApiKeyEntered() {
@@ -516,6 +533,8 @@
                     },
 
                     fetchModels() {
+                        const requestId = ++this.modelRequestId;
+
                         this.fetchedModels = [];
                         this.fetchingModels = true;
                         this.fetchError = '';
@@ -528,6 +547,10 @@
                             api_url: requestedUrl || undefined,
                             id: this.form.id || undefined,
                         }).then((response) => {
+                            if (requestId !== this.modelRequestId) {
+                                return;
+                            }
+
                             this.fetchingModels = false;
                             let models = response.data.models || [];
                             let recommended = response.data.recommended || [];
@@ -549,6 +572,10 @@
                                 this.fetchError = "@lang('admin::app.configuration.platform.errors.no-models-returned')";
                             }
                         }).catch(error => {
+                            if (requestId !== this.modelRequestId) {
+                                return;
+                            }
+
                             this.fetchingModels = false;
                             this.fetchError = error.response?.data?.message || "@lang('admin::app.configuration.platform.errors.fetch-failed')";
                         });
@@ -689,6 +716,7 @@
                     },
 
                     editModal(url) {
+                        this.resetForm();
                         this.isEditing = true;
                         this.$axios.get(url).then((response) => {
                             let data = response.data.data;
@@ -705,7 +733,6 @@
                                 is_default: data.is_default, is_managed: data.is_managed, status: data.status,
                             };
                             this.selectedModels = data.models ? data.models.split(',').map(m => m.trim()).filter(m => m) : [];
-                            this.fetchedModels = [];
                             this.$refs.platformModal.toggle();
                             this.fetchModels();
                         });

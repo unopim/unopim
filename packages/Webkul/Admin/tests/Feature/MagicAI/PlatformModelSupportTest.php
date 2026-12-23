@@ -1,5 +1,9 @@
 <?php
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
+use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\MagicAI\Services\ModelDiscovery;
 use Webkul\MagicAI\Support\ModelRecommender;
@@ -14,6 +18,26 @@ it('never restores unsupported models when discovery has no other candidates', f
     'text-davinci-003', 'gpt-4-32k', 'openai/gpt-4-32k-0613', 'gpt-4-vision-preview',
     'claude-2.1', 'gemini-pro-vision',
 ]);
+
+it('checks unsupported families only in the model name', function (): void {
+    expect(ModelRecommender::supportedModels(['live/team-chat', 'openai/gpt-4-32k']))->toBe(['live/team-chat']);
+});
+
+it('returns no models or recommendations for an inactive-only catalog', function (): void {
+    $this->loginAsAdmin();
+
+    $client = new Client(['handler' => new MockHandler([
+        new Response(200, [], json_encode(['data' => [['id' => 'team-chat', 'status' => 'inactive']]])),
+    ])]);
+
+    $this->mock(ModelDiscovery::class)->shouldReceive('discover')->once()
+        ->andReturn(AiProvider::Mistral->discoverModels('test-key', null, $client));
+
+    $this->postJson(route('admin.magic_ai.platform.fetch_models'), ['provider' => 'mistral', 'api_key' => 'test-key'])
+        ->assertOk()
+        ->assertJsonPath('models', [])
+        ->assertJsonPath('recommended', []);
+});
 
 it('filters both the visible list and defaults while keeping chat and image models', function (): void {
     $this->loginAsAdmin();
@@ -37,7 +61,7 @@ it('rejects unsupported manual entries on create, connection test and edit', fun
 
     $this->postJson(route('admin.magic_ai.platform.store'), $data)
         ->assertJsonValidationErrors('models')
-        ->assertJsonPath('errors.models.0', fn ($message) => str_contains($message, 'GPT-5-LIVE, text-davinci-003'));
+        ->assertJsonPath('errors.models.0', fn (string $message): bool => str_contains($message, 'GPT-5-LIVE, text-davinci-003'));
 
     $this->postJson(route('admin.magic_ai.platform.test'), $data)->assertJsonValidationErrors('models');
 

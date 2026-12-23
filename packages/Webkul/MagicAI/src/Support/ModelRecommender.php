@@ -358,13 +358,22 @@ class ModelRecommender
             && ! array_any(self::VIDEO_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
     }
 
+    /**
+     * Check the model name against known unsupported families, ignoring its namespace.
+     */
     public static function isUnsupported(string $model): bool
     {
-        $model = ltrim(trim($model), '~');
+        $model = basename(ltrim(trim($model), '~'));
 
         return array_any(self::UNSUPPORTED_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
     }
 
+    /**
+     * Remove known unsupported IDs while preserving the provider's model order.
+     *
+     * @param  array<int, string>  $models
+     * @return list<string>
+     */
     public static function supportedModels(array $models): array
     {
         return array_values(array_filter($models, static fn (string $model): bool => ! self::isUnsupported($model)));
