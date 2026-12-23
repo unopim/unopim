@@ -72,7 +72,7 @@
 - Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
 - Fixed the `product.created` webhook of a variant missing the values inherited from its parent.
-- Fixed product webhooks not identifying a variant's parent; they now send `parent`, `root_parent` and `super_attributes`.
+- Fixed product webhooks not identifying a variant's parent; they now send `parent`, `root_parent` and `variant_axes`. Axis codes are grouped by hierarchy level and ordered by configured position. Configurable products without a variant structure report their existing axes under `level_1`.
 - Admin avatar requests and OAuth token requests from the same IP address now use separate rate limit counters. Loading avatars could previously block token requests with HTTP 429. Both rate limits remain unchanged.
 - Fixed the Product Grid displaying numeric attribute values of `0` as blank.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.

@@ -3,12 +3,14 @@
 namespace Webkul\Webhook\Services;
 
 use Closure;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Webkul\Product\Contracts\Product;
 use Webkul\Product\Contracts\ProductValuesRenderer;
+use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Type\AbstractType;
@@ -29,6 +31,8 @@ class WebhookService
     public const EVENT_PRODUCT_UPDATED = 'product.updated';
 
     protected ?ProductValuesRenderer $productValuesRenderer = null;
+
+    private ?VariantStructurePlanner $variantStructurePlanner = null;
 
     public function __construct(
         protected WebhookRepository $webhookRepository,
@@ -141,11 +145,7 @@ class WebhookService
 
         foreach (array_chunk($values, $this->batchChunkSize()) as $chunk) {
             $lastResponse = $this->sendBatch(
-                $this->productRepository->findWhereIn($field, $chunk)->loadMissing([
-                    'super_attributes',
-                    'parent.super_attributes',
-                    'parent.parent.super_attributes',
-                ]),
+                $this->productRepository->findWhereIn($field, $chunk),
                 $computeChanges,
                 $event,
                 $skipIfNoChanges,
@@ -173,6 +173,9 @@ class WebhookService
         if ($webhooks->isEmpty()) {
             return null;
         }
+
+        $product = $product->withoutRelations();
+        $this->loadVariantRelations(new EloquentCollection([$product]));
 
         $payload = [
             'event'         => $event,
@@ -204,8 +207,8 @@ class WebhookService
             return null;
         }
 
-        $normalized = [];
-
+        $selected = new EloquentCollection;
+        $changesById = [];
         $remainingBytes = null;
 
         foreach ($products as $product) {
@@ -217,11 +220,20 @@ class WebhookService
                 continue;
             }
 
-            $normalized[] = $this->normalizeWebhookData($product, $productChanges);
+            $selected->push($product);
+            $changesById[$product->id] = $productChanges;
         }
 
-        if ($normalized === []) {
+        if ($changesById === []) {
             return null;
+        }
+
+        $this->loadVariantRelations($selected);
+
+        $normalized = [];
+
+        foreach ($selected as $product) {
+            $normalized[] = $this->normalizeWebhookData($product, $changesById[$product->id]);
         }
 
         $payload = [
@@ -381,11 +393,42 @@ class WebhookService
     }
 
     /**
+     * Load variant metadata together after audit processing has refreshed the products.
+     */
+    private function loadVariantRelations(EloquentCollection $products): void
+    {
+        $products->loadMissing('parent.parent');
+        $products->where('type', ProductType::Configurable->value)->loadMissing('variants:id,parent_id,sku,status');
+
+        $roots = $products->map(fn (Product $product): Product => $this->rootProduct($product))
+            ->where('type', ProductType::Configurable->value);
+
+        $roots->loadMissing('variantStructure.axes.attribute:id,code');
+        $roots->whereNull('variantStructure')->loadMissing('super_attributes');
+    }
+
+    /**
+     * Group axis codes by hierarchy level, preserving configured positions within each level.
+     */
+    private function variantAxes(Product $root): array
+    {
+        if (! $root->variantStructure) {
+            return ['level_1' => $root->super_attributes->pluck('code')->all()];
+        }
+
+        $planner = $this->variantStructurePlanner ??= resolve(VariantStructurePlanner::class);
+        $axes = $planner->axisCodesByLevel($root->variantStructure);
+        ksort($axes, SORT_NATURAL);
+
+        return $axes;
+    }
+
+    /**
      * Build the payload entry of one product.
      *
      * `parent` is the SKU directly above the product, as in the API. A variant also carries
      * `root_parent`, the configurable at the top of its chain, which differs from `parent` under
-     * a variant group, and `super_attributes`, the codes that tell its options from other values.
+     * a variant group, and `variant_axes`, the attribute codes grouped by level.
      */
     protected function normalizeWebhookData(Product $product, array $productChanges = []): array
     {
@@ -408,7 +451,7 @@ class WebhookService
         }
 
         if ($root->type === ProductType::Configurable->value) {
-            $normalized['super_attributes'] = $root->super_attributes->pluck('code')->all();
+            $normalized['variant_axes'] = $this->variantAxes($root);
         }
 
         if ($type === ProductType::Configurable->value) {
@@ -428,7 +471,7 @@ class WebhookService
     {
         $depth = 0;
 
-        while ($product->parent && $depth++ < 10) {
+        while ($product->parent_id && $depth++ < 10 && $product->parent) {
             $product = $product->parent;
         }
 
@@ -539,7 +582,7 @@ class WebhookService
      */
     protected function productValuesRenderer(): ProductValuesRenderer
     {
-        return $this->productValuesRenderer ??= app(ProductValuesRenderer::class);
+        return $this->productValuesRenderer ??= resolve(ProductValuesRenderer::class);
     }
 
     /**

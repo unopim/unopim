@@ -169,6 +169,44 @@ function webhookEntryFor(string $sku, string $event): array
     return $entry;
 }
 
+function configureWebhookAxes(Product $root, int $levels, array $axes): void
+{
+    $structure = VariantStructure::create([
+        'attribute_family_id' => $root->attribute_family_id,
+        'code'                => 'bp_'.Str::random(8),
+        'levels'              => $levels,
+    ]);
+
+    $root->update(['variant_structure_id' => $structure->id]);
+
+    $codes = array_column($axes, 0);
+    $attributeIds = Attribute::whereIn('code', $codes)->pluck('id', 'code')->all();
+    $missingCodes = array_diff($codes, array_keys($attributeIds));
+
+    if ($missingCodes !== []) {
+        $created = Attribute::factory()->createMany(array_map(
+            fn (string $code): array => ['code' => $code, 'type' => 'select'],
+            $missingCodes
+        ));
+
+        $attributeIds += $created->pluck('id', 'code')->all();
+    }
+
+    $rows = [];
+
+    foreach ($axes as [$code, $level, $position]) {
+        $rows[] = [
+            'variant_structure_id' => $structure->id,
+            'attribute_id'         => $attributeIds[$code],
+            'level'                => $level,
+            'position'             => $position,
+        ];
+    }
+
+    VariantStructureAxis::insert($rows);
+    $root->super_attributes()->sync(array_column($rows, 'attribute_id'));
+}
+
 it('identifies the configurable product a variant belongs to in created, updated and batch webhooks', function (): void {
     DB::table('webhooks')->update(['events' => json_encode([
         WebhookService::EVENT_PRODUCT_CREATED,
@@ -187,9 +225,9 @@ it('identifies the configurable product a variant belongs to in created, updated
     app(WebhookService::class)->sendDataToWebhook($variant);
 
     $expected = [
-        'parent'           => $this->configurable->sku,
-        'root_parent'      => $this->configurable->sku,
-        'super_attributes' => [$this->sizeCode],
+        'parent'       => $this->configurable->sku,
+        'root_parent'  => $this->configurable->sku,
+        'variant_axes' => ['level_1' => [$this->sizeCode]],
     ];
 
     expect(webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED))->toMatchArray($expected)
@@ -205,6 +243,11 @@ it('identifies the configurable product a variant belongs to in created, updated
 });
 
 it('reports both the variant group and the configurable product of a variant in a two level structure', function (): void {
+    configureWebhookAxes($this->configurable, 2, [
+        ['size', 'level_2', 1],
+        ['finish', 'level_1', 2],
+    ]);
+
     $group = Product::factory()->create([
         'type'                => ProductType::VariantGroup->value,
         'parent_id'           => $this->configurable->id,
@@ -219,11 +262,91 @@ it('reports both the variant group and the configurable product of a variant in 
 
     app(WebhookService::class)->sendBatchCreatedByIds([$variant->id]);
 
-    expect(webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED))->toMatchArray([
-        'parent'           => $group->sku,
-        'root_parent'      => $this->configurable->sku,
-        'super_attributes' => [$this->sizeCode],
+    $entry = webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED);
+
+    expect($entry['parent'])->toBe($group->sku)
+        ->and($entry['root_parent'])->toBe($this->configurable->sku)
+        ->and($entry)->not->toHaveKey('super_attributes')
+        ->and($entry['variant_axes'])->toBe(['level_1' => ['finish'], 'level_2' => ['size']]);
+});
+
+it('orders axes within a level by configured position', function (): void {
+    configureWebhookAxes($this->configurable, 1, [
+        ['color', 'level_1', 2],
+        ['size', 'level_1', 1],
     ]);
+
+    app(WebhookService::class)->sendCreatedToWebhook($this->configurable->fresh());
+
+    $entry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
+
+    expect($entry)->not->toHaveKey('super_attributes')
+        ->and($entry['variant_axes'])->toBe(['level_1' => ['size', 'color']]);
+});
+
+it('uses the current structure when the caller has already loaded the previous axes', function (): void {
+    $root = $this->configurable->fresh(['variantStructure.axes.attribute']);
+    $previous = $root->variantStructure;
+
+    configureWebhookAxes($root, 1, [['color', 'level_1', 1]]);
+
+    app(WebhookService::class)->sendCreatedToWebhook($root);
+
+    $entry = webhookEntryFor($root->sku, WebhookService::EVENT_PRODUCT_CREATED);
+
+    expect($entry['variant_axes'])->toBe(['level_1' => ['color']])
+        ->and($root->variantStructure)->toBe($previous);
+});
+
+it('preserves complete axis attributes for the caller after sending a webhook', function (): void {
+    $root = $this->configurable->fresh();
+
+    app(WebhookService::class)->sendCreatedToWebhook($root);
+
+    $root->loadMissing('variantStructure.axes.attribute');
+
+    expect($root->variantStructure->axes->sole()->attribute->type)->toBe('select');
+});
+
+it('reports legacy configurable attributes under the first level without a structure', function (): void {
+    $this->configurable->update(['variant_structure_id' => null]);
+
+    app(WebhookService::class)->sendBatchCreatedByIds([$this->configurable->id]);
+
+    $entry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
+
+    expect($entry)->not->toHaveKey('super_attributes')
+        ->and($entry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]]);
+});
+
+it('loads the axes of multiple configurable products in one batch query', function (): void {
+    $other = Product::factory()->configurable()->create();
+    configureWebhookAxes($other, 1, [['color', 'level_1', 1]]);
+
+    $variant = Product::factory()->simple()->create([
+        'parent_id'           => $other->id,
+        'attribute_family_id' => $other->attribute_family_id,
+    ]);
+
+    DB::enableQueryLog();
+
+    try {
+        app(WebhookService::class)->sendBatchCreatedByIds([$this->configurable->id, $variant->id]);
+
+        $axisQueries = collect(DB::getQueryLog())->filter(
+            fn (array $query): bool => str_contains($query['query'], 'variant_structure_axes')
+        );
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+
+    $rootEntry = webhookEntryFor($this->configurable->sku, WebhookService::EVENT_PRODUCT_CREATED);
+    $variantEntry = webhookEntryFor($variant->sku, WebhookService::EVENT_PRODUCT_CREATED);
+
+    expect($axisQueries)->toHaveCount(1)
+        ->and($rootEntry['variant_axes'])->toBe(['level_1' => [$this->sizeCode]])
+        ->and($variantEntry['variant_axes'])->toBe(['level_1' => ['color']]);
 });
 
 it('sends a null parent for products that are not variants', function (): void {
@@ -237,7 +360,8 @@ it('sends a null parent for products that are not variants', function (): void {
 
     expect($simpleEntry)->toHaveKey('parent', null)
         ->not->toHaveKeys(['root_parent'])
-        ->not->toHaveKeys(['super_attributes'])
-        ->and($configurableEntry)->toMatchArray(['parent' => null, 'super_attributes' => [$this->sizeCode]])
+        ->not->toHaveKey('super_attributes')
+        ->not->toHaveKey('variant_axes')
+        ->and($configurableEntry)->toMatchArray(['parent' => null, 'variant_axes' => ['level_1' => [$this->sizeCode]]])
         ->not->toHaveKey('root_parent');
 });
