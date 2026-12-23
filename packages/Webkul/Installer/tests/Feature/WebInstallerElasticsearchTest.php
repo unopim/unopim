@@ -1,12 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Controllers\InstallerController;
+use Webkul\Installer\Http\Requests\PrepareInstallRequest;
 
 beforeEach(function (): void {
     $this->database = $this->mock(DatabaseManager::class);
@@ -36,7 +38,7 @@ it('blocks the installer summary when the reloaded connection is already install
     });
 })->with(['marked', 'populated']);
 
-it('renders a labelled Elasticsearch checkbox locked only when already enabled', function (bool $enabled): void {
+it('uses the Elasticsearch setting as an editable checkbox default', function (bool $enabled): void {
     config(['elasticsearch.enabled' => $enabled]);
     $this->database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
 
@@ -46,12 +48,49 @@ it('renders a labelled Elasticsearch checkbox locked only when already enabled',
 
     expect($input[0] ?? '')->toContain('type="checkbox"', 'class="sr-only peer"', 'aria-labelledby="enable_elasticsearch_label"')
         ->and($html)->toContain('id="enable_elasticsearch_label"', 'for="enable_elasticsearch"')
-        ->and(str_contains($input[0], 'disabled'))->toBe($enabled);
+        ->and($input[0])->not->toContain('disabled')
+        ->and($html)->toContain('enableElasticsearch: '.json_encode($enabled));
 })->with([true, false]);
 
-it('runs the category and product indexers after demo seeding only when enabled', function (bool $enabled): void {
-    config(['elasticsearch.enabled' => $enabled]);
+it('checks connectivity and stores the selected Elasticsearch setting during preparation', function (bool $configured, array $input, bool $enabled): void {
+    config(['elasticsearch.enabled' => $configured]);
     $statePath = tempnam(sys_get_temp_dir(), 'installer-');
+
+    $this->database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
+    $this->controller->shouldReceive('databaseConfigurationError')->andReturnNull();
+    $this->controller->shouldReceive('installerStatePath')->andReturn($statePath);
+    $this->controller->shouldReceive('elasticsearchConnectionError')->times($enabled ? 1 : 0)->andReturnNull();
+
+    try {
+        $request = PrepareInstallRequest::create('/install/api/prepare', 'POST', $input);
+        $this->controller->prepareInstall($request);
+
+        expect(json_decode(file_get_contents($statePath), true)['enable_elasticsearch'])->toBe($enabled);
+    } finally {
+        unlink($statePath);
+    }
+})->with([
+    'opt out'          => [true, ['enable_elasticsearch' => false], false],
+    'opt in'           => [false, ['enable_elasticsearch' => true], true],
+    'omitted enabled'  => [true, [], true],
+    'omitted disabled' => [false, [], false],
+]);
+
+it('rejects invalid Elasticsearch choices', function (): void {
+    $validator = Validator::make(['enable_elasticsearch' => 'invalid'], (new PrepareInstallRequest)->rules());
+
+    expect($validator->errors()->has('enable_elasticsearch'))->toBeTrue();
+});
+
+it('runs the category and product indexers after demo seeding only when enabled', function (bool $enabled): void {
+    config(['elasticsearch.enabled' => ! $enabled]);
+    $statePath = tempnam(sys_get_temp_dir(), 'installer-');
+    $envPath = tempnam(sys_get_temp_dir(), 'installer-env-');
+    $originalPath = app()->environmentPath();
+    $originalFile = app()->environmentFile();
+
+    file_put_contents($envPath, 'ELASTICSEARCH_ENABLED='.json_encode(! $enabled).PHP_EOL);
+    app()->useEnvironmentPath(dirname($envPath))->loadEnvironmentFrom(basename($envPath));
 
     $this->database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
     $this->database->shouldReceive('canStartMigration')->andReturnTrue();
@@ -87,7 +126,13 @@ it('runs the category and product indexers after demo seeding only when enabled'
 
     try {
         $this->controller->processInstall()->sendContent();
+
+        expect(config('elasticsearch.enabled'))->toBe($enabled)
+            ->and(trim(file_get_contents($envPath)))->toBe('ELASTICSEARCH_ENABLED='.json_encode($enabled));
     } finally {
+        app()->useEnvironmentPath($originalPath)->loadEnvironmentFrom($originalFile);
+        unlink($envPath);
+
         while (ob_get_level() > $level) {
             ob_end_clean();
         }

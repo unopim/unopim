@@ -521,19 +521,16 @@ class InstallerController extends Controller
      */
     public function prepareInstall(PrepareInstallRequest $request): JsonResponse
     {
-        $this->abortIfInstalled();
-
-        // Precedes migration/seeding; refuse on a populated DB so a marker-lost
-        // instance cannot have its .env repointed by an unauthenticated request.
-        $this->abortIfDatabasePopulated();
-
         $this->reloadDatabaseConfigFromEnv();
+        $this->abortIfInstalled();
+        $this->abortIfDatabasePopulated();
 
         if (($error = $this->databaseConfigurationError()) instanceof JsonResponse) {
             return $error;
         }
 
-        $enableElasticsearch = config('elasticsearch.enabled') || $request->boolean('enable_elasticsearch');
+        $enableElasticsearch = $request->boolean('enable_elasticsearch', config('elasticsearch.enabled'));
+
         if ($enableElasticsearch && ($error = $this->elasticsearchConnectionError())) {
             return $error;
         }
@@ -642,8 +639,8 @@ class InstallerController extends Controller
      */
     public function processInstall(): StreamedResponse
     {
+        $this->reloadDatabaseConfigFromEnv();
         $this->abortIfInstalled();
-
         $this->abortIfDatabasePopulated();
 
         $statePath = $this->installerStatePath();
@@ -691,16 +688,17 @@ class InstallerController extends Controller
             $administratorCreated = false;
 
             try {
-                if ($enableElasticsearch && ! config('elasticsearch.enabled')) {
-                    Env::writeVariable('ELASTICSEARCH_ENABLED', 'true', app()->environmentFilePath(), true);
+                if ($enableElasticsearch !== config('elasticsearch.enabled')) {
+                    Env::writeVariable('ELASTICSEARCH_ENABLED', $enableElasticsearch ? 'true' : 'false', app()->environmentFilePath(), true);
+
                     if (app()->configurationIsCached()) {
                         Artisan::call('config:clear');
                     }
-                    config(['elasticsearch.enabled' => true]);
+
+                    config(['elasticsearch.enabled' => $enableElasticsearch]);
                 }
 
                 // a. Database
-                $this->reloadDatabaseConfigFromEnv();
                 $emit(trans('installer::app.installer.index.terminal.preparing-database'));
 
                 try {

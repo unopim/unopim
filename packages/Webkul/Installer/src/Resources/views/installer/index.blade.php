@@ -498,7 +498,6 @@
                                                         aria-labelledby="enable_elasticsearch_label"
                                                         for="enable_elasticsearch"
                                                         ::checked="enableElasticsearch"
-                                                        :disabled="(bool) config('elasticsearch.enabled')"
                                                         @change="enableElasticsearch = $event.target.checked"
                                                     />
 
@@ -544,9 +543,9 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="flex gap-2.5">
+                                                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                                     <!-- Application Default Locale -->
-                                                    <x-installer::form.control-group class="w-full">
+                                                    <x-installer::form.control-group class="min-w-0">
                                                         <x-installer::form.control-group.label class="required">
                                                             @lang('installer::app.installer.index.environment-configuration.default-locale')
                                                         </x-installer::form.control-group.label>
@@ -565,7 +564,7 @@
                                                     </x-installer::form.control-group>
 
                                                     <!-- Application Default Currency -->
-                                                    <x-installer::form.control-group class="w-full">
+                                                    <x-installer::form.control-group class="min-w-0">
                                                         <x-installer::form.control-group.label class="required">
                                                             @lang('installer::app.installer.index.environment-configuration.default-currency')
                                                         </x-installer::form.control-group.label>
