@@ -21,19 +21,31 @@ beforeEach(function (): void {
     ]);
 });
 
-function webhookConfigurable(int $levels): array
+function webhookAxis(array $optionCodes): Attribute
+{
+    $attribute = Attribute::factory()->make(['code' => 'axis_'.Str::random(8), 'type' => 'select']);
+    $attribute->save();
+    $attribute->options()->createMany(array_map(
+        fn (string $code): array => ['code' => $code],
+        $optionCodes
+    ));
+
+    return $attribute;
+}
+
+function webhookConfigurable(array ...$optionsByLevel): array
 {
     $root = Product::factory()->configurable()->create();
     $structure = VariantStructure::create([
         'attribute_family_id' => $root->attribute_family_id,
         'code'                => 'structure_'.Str::random(8),
-        'levels'              => $levels,
+        'levels'              => count($optionsByLevel),
     ]);
     $codes = [];
 
-    foreach (range(1, $levels) as $level) {
-        $attribute = Attribute::factory()->create(['code' => 'axis_'.Str::random(8), 'type' => 'select']);
-        $structure->axes()->create(['attribute_id' => $attribute->id, 'level' => 'level_'.$level, 'position' => 0]);
+    foreach ($optionsByLevel as $index => $optionCodes) {
+        $attribute = webhookAxis($optionCodes);
+        $structure->axes()->create(['attribute_id' => $attribute->id, 'level' => 'level_'.($index + 1), 'position' => 0]);
         $root->super_attributes()->attach($attribute->id);
         $codes[] = $attribute->code;
     }
@@ -55,7 +67,7 @@ function webhookVariant(Product $parent, array $values, ProductType $type = Prod
 
 it('reports the configured axes before variants exist and only assigned options after an update', function (): void {
     Http::fake();
-    [$root, $structure, $color] = webhookConfigurable(1);
+    [$root, $structure, $color] = webhookConfigurable(['0', 'unused']);
     $service = app(WebhookService::class);
     $service->sendCreatedToWebhook($root);
 
@@ -77,7 +89,7 @@ it('reports the configured axes before variants exist and only assigned options 
 
 it('keeps inherited axes and sibling assignments separate in bulk payloads', function (): void {
     Http::fake();
-    [$root, $structure, $color, $size] = webhookConfigurable(2);
+    [$root, $structure, $color, $size] = webhookConfigurable(['red', 'blue'], ['s', 'm']);
     $group = webhookVariant($root, [$color => 'red'], ProductType::VariantGroup);
     $leaf = webhookVariant($group, [$size => 's', 'private_note' => 'hidden']);
     webhookVariant($group, [$size => 'm']);
@@ -108,7 +120,7 @@ it('keeps inherited axes and sibling assignments separate in bulk payloads', fun
 
 it('falls back to super attributes for legacy configurable products', function (): void {
     Http::fake();
-    [$root, $structure, $color] = webhookConfigurable(1);
+    [$root, $structure, $color] = webhookConfigurable(['red']);
     $structure->delete();
     $child = webhookVariant($root, [$color => 'red']);
 
@@ -122,7 +134,7 @@ it('falls back to super attributes for legacy configurable products', function (
 
 it('omits the structure for an invalid hierarchy without losing the webhook', function (): void {
     Http::fake();
-    [$root, , $color] = webhookConfigurable(2);
+    [$root, , $color] = webhookConfigurable(['red'], ['s']);
     $child = webhookVariant($root, [$color => 'red']);
 
     app(WebhookService::class)->sendDataToWebhook($child);
@@ -133,11 +145,11 @@ it('omits the structure for an invalid hierarchy without losing the webhook', fu
 });
 
 it('loads multiple axes and configurable trees without per-product queries', function (): void {
-    [$root, $structure, $color] = webhookConfigurable(1);
-    $size = Attribute::factory()->create(['code' => 'size_'.Str::random(8), 'type' => 'select']);
+    [$root, $structure, $color] = webhookConfigurable(['red']);
+    $size = webhookAxis(['m']);
     $structure->axes()->create(['attribute_id' => $size->id, 'level' => 'level_1', 'position' => 1]);
     $child = webhookVariant($root, [$color => 'red', $size->code => 'm']);
-    [$other, , $finish] = webhookConfigurable(1);
+    [$other, , $finish] = webhookConfigurable(['black']);
     $otherChild = webhookVariant($other, [$finish => 'black']);
     $resolver = app(ProductVariantStructureResolver::class);
 
