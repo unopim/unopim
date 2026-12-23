@@ -139,6 +139,11 @@ class PublicationController extends Controller
             ->where('type', $attempt->type)
             ->first();
 
+        $canShareLinks = $publication !== null
+            && $attempt->requested_by_id !== null
+            && $attempt->requested_by_id === auth()->guard('admin')->id()
+            && bouncer()->hasPermission('catalog.passport.publish');
+
         $versions = $publication
             ?->versions()
             ->where('is_current', true)
@@ -164,21 +169,21 @@ class PublicationController extends Controller
                     'version'       => $versions?->get($localeId)?->version,
                     'published_at'  => (string) $versions?->get($localeId)?->published_at,
                     'published'     => in_array($localeId, $attempt->publishedLocaleIds(), true),
-                    'operator_link' => $publication !== null && $versions?->has($localeId)
+                    'operator_link' => $canShareLinks && $versions?->has($localeId)
                         ? URL::temporarySignedRoute('publication.public.dpp.show.locale', now()->addDays(30), [
                             'uuid'   => $publication->uuid,
                             'locale' => $locales->get($localeId)?->code,
                             'tier'   => 'operator',
                         ])
                         : null,
-                    'authority_link' => $publication !== null && $versions?->has($localeId)
+                    'authority_link' => $canShareLinks && $versions?->has($localeId)
                         ? URL::temporarySignedRoute('publication.public.dpp.show.locale', now()->addDays(30), [
                             'uuid'   => $publication->uuid,
                             'locale' => $locales->get($localeId)?->code,
                             'tier'   => 'authority',
                         ])
                         : null,
-                    'carrier_link' => $publication !== null && $versions?->has($localeId)
+                    'carrier_link' => $canShareLinks && $versions?->has($localeId)
                         ? route('publication.public.dpp.carrier', ['uuid' => $publication->uuid])
                         : null,
                 ])
