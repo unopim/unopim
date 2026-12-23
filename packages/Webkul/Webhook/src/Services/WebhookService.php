@@ -469,9 +469,16 @@ class WebhookService
             return $changes;
         }
 
-        $resolvedValues = ProductComparer::compareValues('[]', json_encode($product->resolvedValues()))['added'];
+        // Inheritance is already resolved. Render the full row once within the renderer's byte budget.
+        $renderedValues = $this->productValuesRenderer()->renderRows([[
+            'id'        => $product->id,
+            'parent_id' => null,
+            'values'    => $product->resolvedValues(),
+        ]])[$product->id];
 
-        $changes['added'] = array_merge($changes['added'] ?? [], $resolvedValues);
+        $addedValues = ProductComparer::compareValues('[]', json_encode($renderedValues))['added'];
+
+        $changes['added'] = array_merge($changes['added'] ?? [], $addedValues);
 
         return $changes;
     }
