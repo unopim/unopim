@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => '无法删除系统关联类型',
             'unknown-fields'    => '无法找到代码为":fields"的关联类型字段',
             'not-found'         => '无法找到代码为":code"的关联类型',
-            'record-not-found'  => '找不到关联类型。该类型可能已被删除，请刷新页面。',
+            'record-not-found'  => '找不到关联类型。',
             'immutable-fields'  => '以下字段无法修改：:fields。',
 
             'create' => [

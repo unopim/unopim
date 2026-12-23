@@ -1143,7 +1143,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Assosiasjonstype',
             'unknown-fields'    => 'Assosiasjonstype-felt med kode ":fields" ble ikke funnet',
             'not-found'         => 'Fant ikke assosiasjonstype med kode ":code"',
-            'record-not-found'  => 'Fant ikke assosiasjonstypen. Den kan ha blitt slettet. Last inn siden på nytt.',
+            'record-not-found'  => 'Fant ikke assosiasjonstypen.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
 
             'create' => [

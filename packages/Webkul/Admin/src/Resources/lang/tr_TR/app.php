@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Sistem tanımlı ilişki türü silinemez',
             'unknown-fields'    => '":fields" koduna sahip ilişki türü alanı bulunamadı',
             'not-found'         => '":code" koduna sahip ilişki türü bulunamadı',
-            'record-not-found'  => 'İlişki türü bulunamadı. Silinmiş olabilir. Lütfen sayfayı yenileyin.',
+            'record-not-found'  => 'İlişki türü bulunamadı.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
 
             'create' => [

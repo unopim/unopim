@@ -1143,7 +1143,7 @@ return [
             'user-define-error' => 'Nie można usunąć systemowego typu powiązania',
             'unknown-fields'    => 'Nie znaleziono pola typu powiązania o kodzie ":fields"',
             'not-found'         => 'Nie znaleziono typu powiązania o kodzie ":code"',
-            'record-not-found'  => 'Nie znaleziono typu powiązania. Mógł zostać usunięty. Odśwież stronę.',
+            'record-not-found'  => 'Nie znaleziono typu powiązania.',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
 
             'create' => [

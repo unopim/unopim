@@ -1143,7 +1143,7 @@ return [
             'user-define-error' => '시스템 연관 유형은 삭제할 수 없습니다.',
             'unknown-fields'    => '필드 코드 ":fields"인 연관 유형 필드를 찾을 수 없습니다.',
             'not-found'         => '코드 ":code"에 해당하는 연관 유형을 찾을 수 없습니다',
-            'record-not-found'  => '연관 유형을 찾을 수 없습니다. 이미 삭제되었을 수 있습니다. 페이지를 새로 고치세요.',
+            'record-not-found'  => '연관 유형을 찾을 수 없습니다.',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
 
             'create' => [

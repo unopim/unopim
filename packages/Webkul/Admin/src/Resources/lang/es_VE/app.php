@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'No se puede eliminar un Tipo de Asociación del sistema',
             'unknown-fields'    => 'No se pudo encontrar el campo del tipo de asociación con código ":fields"',
             'not-found'         => 'No se encuentra el Tipo de Asociación con el código ":code"',
-            'record-not-found'  => 'No se encontró el tipo de asociación. Es posible que se haya eliminado. Vuelva a cargar la página.',
+            'record-not-found'  => 'No se encontró el tipo de asociación.',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
 
             'create' => [

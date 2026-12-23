@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemsku Vrstu Povezivanja',
             'unknown-fields'    => 'Polje vrste povezivanja s kodom ":fields" nije pronađeno',
             'not-found'         => 'Vrsta povezivanja s kodom ":code" nije pronađena',
-            'record-not-found'  => 'Vrsta povezivanja nije pronađena. Možda je izbrisana. Ponovno učitajte stranicu.',
+            'record-not-found'  => 'Vrsta povezivanja nije pronađena.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
 
             'create' => [

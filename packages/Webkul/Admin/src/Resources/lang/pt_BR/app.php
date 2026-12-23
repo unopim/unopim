@@ -1143,7 +1143,7 @@ return [
             'user-define-error' => 'Não é possível excluir o tipo de associação do sistema',
             'unknown-fields'    => 'Campo do tipo de associação com código ":fields" não encontrado',
             'not-found'         => 'Tipo de associação com o código ":code" não encontrado',
-            'record-not-found'  => 'Tipo de associação não encontrado. Ele pode ter sido excluído. Recarregue a página.',
+            'record-not-found'  => 'Tipo de associação não encontrado.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
 
             'create' => [

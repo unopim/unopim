@@ -1210,7 +1210,7 @@ return [
             'user-define-error' => 'Can not delete system Association Type',
             'unknown-fields'    => 'Association Type Field with code ":fields" could not be found',
             'not-found'         => 'Association type with code ":code" could not be found',
-            'record-not-found'  => 'Association type not found. Reload the page to see the current list.',
+            'record-not-found'  => 'Association type not found.',
             'immutable-fields'  => 'The following fields cannot be modified: :fields.',
 
             'create' => [

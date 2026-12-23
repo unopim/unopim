@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Associationstype',
             'unknown-fields'    => 'Associationstype-felt med kode ":fields" kunne ikke findes',
             'not-found'         => 'Associationstype med kode ":code" blev ikke fundet',
-            'record-not-found'  => 'Associationstypen blev ikke fundet. Den kan være slettet. Genindlæs siden.',
+            'record-not-found'  => 'Associationstypen blev ikke fundet.',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
 
             'create' => [

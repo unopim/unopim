@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Tidak dapat menghapus jenis asosiasi sistem',
             'unknown-fields'    => 'Bidang jenis asosiasi dengan kode ":fields" tidak dapat ditemukan',
             'not-found'         => 'Jenis asosiasi dengan kode ":code" tidak dapat ditemukan',
-            'record-not-found'  => 'Jenis asosiasi tidak ditemukan. Mungkin sudah dihapus. Muat ulang halaman.',
+            'record-not-found'  => 'Jenis asosiasi tidak ditemukan.',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
 
             'create' => [

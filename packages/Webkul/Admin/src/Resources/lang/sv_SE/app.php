@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Det går inte att radera systemdefinierad associationstyp',
             'unknown-fields'    => 'Fält för associationstyp med kod ":fields" kunde inte hittas',
             'not-found'         => 'Associationstyp med kod ":code" hittades inte',
-            'record-not-found'  => 'Associationstypen hittades inte. Den kan ha tagits bort. Läs in sidan igen.',
+            'record-not-found'  => 'Associationstypen hittades inte.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
 
             'create' => [

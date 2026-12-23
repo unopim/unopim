@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Không thể xóa Loại Liên Kết hệ thống',
             'unknown-fields'    => 'Không tìm thấy trường Loại Liên Kết với mã ":fields"',
             'not-found'         => 'Không tìm thấy Loại Liên Kết với mã ":code"',
-            'record-not-found'  => 'Không tìm thấy loại liên kết. Loại này có thể đã bị xóa. Vui lòng tải lại trang.',
+            'record-not-found'  => 'Không tìm thấy loại liên kết.',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
 
             'create' => [

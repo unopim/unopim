@@ -1143,7 +1143,7 @@ return [
             'user-define-error' => 'Nu se poate șterge tipul de asociere sistem',
             'unknown-fields'    => 'Câmpul tipului de asociere cu codul ":fields" nu a fost găsit',
             'not-found'         => 'Tipul de asociere cu codul ":code" nu a fost găsit',
-            'record-not-found'  => 'Tipul de asociere nu a fost găsit. Este posibil să fi fost șters. Reîncărcați pagina.',
+            'record-not-found'  => 'Tipul de asociere nu a fost găsit.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
 
             'create' => [

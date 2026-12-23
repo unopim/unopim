@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Hindi maaaring tanggalin ang uri ng asosasyon ng sistema',
             'unknown-fields'    => 'Hindi natagpuan ang field ng uri ng asosasyon na may kodigong ":fields"',
             'not-found'         => 'Hindi natagpuan ang uri ng asosasyon na may code ":code"',
-            'record-not-found'  => 'Hindi nakita ang uri ng asosasyon. Maaaring nabura na ito. I-reload ang pahina.',
+            'record-not-found'  => 'Hindi nakita ang uri ng asosasyon.',
             'immutable-fields'  => 'Ang mga sumusunod na field ay hindi maaaring baguhin: :fields.',
 
             'create' => [

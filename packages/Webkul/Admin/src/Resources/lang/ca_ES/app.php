@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'No es pot eliminar un Tipus d\'Associació del sistema',
             'unknown-fields'    => 'No s\'ha pogut trobar el camp de tipus d\'associació amb codi ":fields"',
             'not-found'         => 'No s\'ha trobat el Tipus d\'Associació amb codi ":code"',
-            'record-not-found'  => 'No s’ha trobat el tipus d’associació. Pot ser que s’hagi suprimit. Torneu a carregar la pàgina.',
+            'record-not-found'  => 'No s’ha trobat el tipus d’associació.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
 
             'create' => [

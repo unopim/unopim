@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'Impossible de supprimer un type d\'association système',
             'unknown-fields'    => 'Le champ de type d\'association avec le code ":fields" est introuvable',
             'not-found'         => 'Le type d\'association avec le code ":code" est introuvable',
-            'record-not-found'  => 'Type d’association introuvable. Il a peut-être été supprimé. Rechargez la page.',
+            'record-not-found'  => 'Type d’association introuvable.',
             'immutable-fields'  => 'Les champs suivants ne peuvent pas être modifiés : :fields.',
 
             'create' => [

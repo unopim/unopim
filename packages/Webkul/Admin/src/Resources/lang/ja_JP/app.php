@@ -1142,7 +1142,7 @@ return [
             'user-define-error' => 'システム関連タイプを削除できません',
             'unknown-fields'    => 'コード ":fields" の関連タイプフィールドが見つかりませんでした',
             'not-found'         => 'コード ":code" の関連タイプが見つかりませんでした',
-            'record-not-found'  => '関連タイプが見つかりません。削除された可能性があります。ページを再読み込みしてください。',
+            'record-not-found'  => '関連タイプが見つかりません。',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
 
             'create' => [
