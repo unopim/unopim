@@ -30,6 +30,25 @@ function accountPasswordPayload(Admin $admin, string $password): array
     ];
 }
 
+/**
+ * Payload for an admin record updated from the user settings page.
+ */
+function settingsPasswordPayload(Admin $admin, string $password): array
+{
+    return [
+        'id'                    => $admin->id,
+        'name'                  => $admin->name,
+        'email'                 => $admin->email,
+        'role_id'               => $admin->role_id,
+        'ui_locale_id'          => $admin->ui_locale_id ?: Locale::where('status', 1)->value('id'),
+        'timezone'              => 'Asia/Kolkata',
+        'status'                => '1',
+        'current_password'      => 'password',
+        'password'              => $password,
+        'password_confirmation' => $password,
+    ];
+}
+
 beforeEach(function () {
     $this->withoutMiddleware(PreventRequestForgery::class);
 });
@@ -62,6 +81,29 @@ it('signs out other sessions when the admin changes their own password', functio
     $this->assertGuest('admin');
 });
 
+it('keeps the current session signed in when an admin changes their own password from settings', function (): void {
+    $admin = $this->loginAsAdmin(Admin::factory()->create([
+        'name'     => 'Settings Admin',
+        'password' => Hash::make('password'),
+    ]));
+
+    $oldHash = $admin->password;
+
+    $this->put(route('admin.settings.users.update'), settingsPasswordPayload($admin, 'NewPassw0rd!'))
+        ->assertOk();
+
+    $this->get(route('admin.dashboard.index'))->assertOk();
+
+    $this->flushSession();
+
+    $this->actingAs($admin->fresh(), 'admin')
+        ->withSession(sessionOpenedWith($oldHash))
+        ->get(route('admin.dashboard.index'))
+        ->assertRedirect(route('admin.session.create'));
+
+    $this->assertGuest('admin');
+});
+
 it('signs out the sessions of a user whose password another admin changes', function () {
     $this->loginAsAdmin();
 
@@ -73,18 +115,7 @@ it('signs out the sessions of a user whose password another admin changes', func
         'Accept'           => 'application/json',
         'X-Requested-With' => 'XMLHttpRequest',
         'X-Ajax-Form'      => 'true',
-    ])->put(route('admin.settings.users.update'), [
-        'id'                    => $target->id,
-        'name'                  => $target->name,
-        'email'                 => $target->email,
-        'role_id'               => $target->role_id,
-        'ui_locale_id'          => $target->ui_locale_id ?: Locale::where('status', 1)->value('id'),
-        'timezone'              => 'Asia/Kolkata',
-        'password'              => 'NewPassw0rd!',
-        'password_confirmation' => 'NewPassw0rd!',
-        'status'                => '1',
-        'current_password'      => 'password',
-    ])->assertOk();
+    ])->put(route('admin.settings.users.update'), settingsPasswordPayload($target, 'NewPassw0rd!'))->assertOk();
 
     $this->flushHeaders()->flushSession();
 
