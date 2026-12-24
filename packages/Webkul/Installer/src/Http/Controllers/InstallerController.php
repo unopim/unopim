@@ -3,7 +3,9 @@
 namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\SQLiteDatabaseDoesNotExistException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -11,6 +13,7 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Webkul\Core\ElasticSearch;
 use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Commands\Installer;
 use Webkul\Installer\Helpers\DatabaseManager;
@@ -168,15 +171,15 @@ class InstallerController extends Controller
 
         $connection = $env['DB_CONNECTION'] ?? config('database.default');
 
-        config([
-            'database.default'                                    => $connection,
-            "database.connections.{$connection}.host"             => $env['DB_HOST'] ?? '127.0.0.1',
-            "database.connections.{$connection}.port"             => $env['DB_PORT'] ?? '3306',
-            "database.connections.{$connection}.database"         => $env['DB_DATABASE'] ?? '',
-            "database.connections.{$connection}.username"         => $env['DB_USERNAME'] ?? '',
-            "database.connections.{$connection}.password"         => $env['DB_PASSWORD'] ?? '',
-            "database.connections.{$connection}.prefix"           => $env['DB_PREFIX'] ?? '',
-        ]);
+        config(['database.default' => $connection]);
+
+        foreach (['host', 'port', 'database', 'username', 'password', 'prefix'] as $field) {
+            $key = 'DB_'.strtoupper($field);
+
+            if (array_key_exists($key, $env)) {
+                config(["database.connections.{$connection}.{$field}" => $env[$key]]);
+            }
+        }
 
         DB::purge($connection);
     }
@@ -246,7 +249,7 @@ class InstallerController extends Controller
      */
     public function index()
     {
-        $this->abortIfInstalled();
+        $this->guardFreshInstallation();
 
         $phpVersion = $this->serverRequirements->checkPHPversion(self::MIN_PHP_VERSION);
 
@@ -260,21 +263,163 @@ class InstallerController extends Controller
 
         $cloudHostingUrl = self::CLOUD_HOSTING_URL;
 
-        $this->reloadDatabaseConfigFromEnv();
-
-        $connection = (string) config('database.default');
+        $database = $this->databaseManager->connectionSettings();
 
         $environmentSummary = [
-            'app_url'    => (string) config('app.url'),
-            'connection' => $connection,
-            'host'       => (string) config("database.connections.{$connection}.host"),
-            'port'       => (string) config("database.connections.{$connection}.port"),
-            'database'   => (string) config("database.connections.{$connection}.database"),
-            'username'   => (string) config("database.connections.{$connection}.username"),
-            'prefix'     => (string) config("database.connections.{$connection}.prefix"),
+            'credentials_complete' => $this->hasRequiredDatabaseSettings($database),
+            'app_url'              => (string) config('app.url'),
+            'connection'           => (string) ($database['driver'] ?? config('database.default')),
+            'host'                 => (string) ($database['host'] ?? ''),
+            'port'                 => (string) ($database['port'] ?? ''),
+            'database'             => (string) ($database['database'] ?? ''),
+            'username'             => (string) ($database['username'] ?? ''),
+            'prefix'               => (string) ($database['prefix'] ?? ''),
         ];
 
-        return view('installer::installer.index', ['requirements' => $requirements, 'phpVersion' => $phpVersion, 'optionalPackages' => $optionalPackages, 'cloudHostingUrl' => $cloudHostingUrl, 'environmentSummary' => $environmentSummary]);
+        $mode = config('elasticsearch.connection');
+        $settings = config("elasticsearch.connections.{$mode}", []);
+        $searchSummary = [
+            'ELASTICSEARCH_CONNECTION'   => $mode,
+            'ELASTICSEARCH_INDEX_PREFIX' => config('elasticsearch.prefix'),
+        ];
+
+        if ($mode === 'cloud') {
+            $searchSummary['ELASTICSEARCH_CLOUD_ID'] = filled($settings['id'] ?? null);
+        } else {
+            $address = $settings['hosts'][0] ?? '';
+            $host = parse_url(str_contains($address, '://') ? $address : '//'.$address);
+            $searchSummary['ELASTICSEARCH_HOST'] = isset($host['host'])
+                ? ($host['scheme'] ?? 'http').'://'.$host['host'].(isset($host['port']) ? ':'.$host['port'] : '')
+                : '';
+        }
+
+        if ($mode !== 'api') {
+            $searchSummary['ELASTICSEARCH_USER'] = $settings['user'] ?? '';
+            $searchSummary['ELASTICSEARCH_PASS'] = filled($settings['pass'] ?? null);
+        }
+
+        if ($mode !== 'default') {
+            $searchSummary['ELASTICSEARCH_API_KEY'] = filled($settings['key'] ?? $settings['api_key'] ?? null);
+        }
+
+        return view('installer::installer.index', [
+            'requirements'         => $requirements,
+            'phpVersion'           => $phpVersion,
+            'optionalPackages'     => $optionalPackages,
+            'cloudHostingUrl'      => $cloudHostingUrl,
+            'environmentSummary'   => $environmentSummary,
+            'searchSummary'        => $searchSummary,
+            'canEditElasticsearch' => $this->canEditElasticsearch(),
+        ]);
+    }
+
+    /**
+     * Reload database settings and block installation on a marked or populated database.
+     */
+    protected function guardFreshInstallation(): void
+    {
+        $this->reloadDatabaseConfigFromEnv();
+        $this->abortIfInstalled();
+        $this->abortIfDatabasePopulated();
+    }
+
+    /**
+     * Check whether the installer can persist the Elasticsearch setting.
+     *
+     * The immutable environment repository accepts the existing value only
+     * for keys loaded from the file, even when a server value matches it.
+     */
+    protected function canEditElasticsearch(): bool
+    {
+        $path = app()->environmentFilePath();
+
+        if (! is_file($path) || ! File::isReadable($path) || ! File::isWritable($path)) {
+            return false;
+        }
+
+        $repository = Env::getRepository();
+        $value = $repository->get('ELASTICSEARCH_ENABLED');
+
+        return $value === null || $repository->set('ELASTICSEARCH_ENABLED', $value);
+    }
+
+    /**
+     * Check whether the installer can reach the configured Elasticsearch cluster.
+     */
+    public function checkElasticsearch(): JsonResponse
+    {
+        $this->guardFreshInstallation();
+
+        return $this->elasticsearchConnectionError() ?? response()->json(['success' => true]);
+    }
+
+    /**
+     * Return an error response if the Elasticsearch connection check fails.
+     */
+    protected function elasticsearchConnectionError(): ?JsonResponse
+    {
+        $alreadyEnabled = config('elasticsearch.enabled');
+        config(['elasticsearch.enabled' => true]);
+
+        try {
+            if (ElasticSearch::testConnection()) {
+                return null;
+            }
+
+            return response()->json([
+                'step'  => 'envConfiguration',
+                'error' => trans('installer::app.installer.index.environment-configuration.search-failed'),
+            ], 422);
+        } finally {
+            config(['elasticsearch.enabled' => $alreadyEnabled]);
+        }
+    }
+
+    /**
+     * Validate the configured database connection before installation.
+     */
+    public function checkDatabase(): JsonResponse
+    {
+        $this->guardFreshInstallation();
+
+        return $this->databaseConfigurationError() ?? response()->json(['success' => true]);
+    }
+
+    /**
+     * Check that the selected database driver has its required settings.
+     */
+    protected function hasRequiredDatabaseSettings(array $settings): bool
+    {
+        return filled($settings['database'] ?? null)
+            && (($settings['driver'] ?? '') === 'sqlite'
+                || (filled($settings['username'] ?? null) && filled($settings['password'] ?? null)));
+    }
+
+    /**
+     * Return an error response for incomplete settings or a failed database connection.
+     */
+    protected function databaseConfigurationError(): ?JsonResponse
+    {
+        $message = 'installer::app.installer.index.environment-configuration.database-unavailable';
+
+        if (! $this->hasRequiredDatabaseSettings($this->databaseManager->connectionSettings())) {
+            return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
+        }
+
+        try {
+            DB::connection()->getPdo();
+        } catch (SQLiteDatabaseDoesNotExistException) {
+            return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
+        } catch (\PDOException) {
+            try {
+                $this->databaseManager->createDatabaseIfNotExists();
+                DB::connection()->getPdo();
+            } catch (\Throwable) {
+                return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -287,9 +432,7 @@ class InstallerController extends Controller
      */
     public function envFileSetup(): JsonResponse
     {
-        $this->abortIfInstalled();
-
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         $result = $this->environmentManager->generateEnv([]);
 
@@ -302,10 +445,7 @@ class InstallerController extends Controller
 
     public function runMigration()
     {
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
-
-        $this->reloadDatabaseConfigFromEnv();
+        $this->guardFreshInstallation();
 
         try {
             $this->databaseManager->createDatabaseIfNotExists();
@@ -322,10 +462,7 @@ class InstallerController extends Controller
 
     public function runSeeder(): ?string
     {
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
-
-        $this->reloadDatabaseConfigFromEnv();
+        $this->guardFreshInstallation();
 
         abort_unless($this->databaseManager->canStartMigration(), 403);
 
@@ -403,42 +540,7 @@ class InstallerController extends Controller
             ], 500);
         }
 
-        if (! $request->boolean('seed_sample_data')) {
-            $this->markInstalled();
-        }
-    }
-
-    /**
-     * Run the demo extras, demo categories, and sample product seeders.
-     *
-     * Invoked from the UI installer when the operator opts into sample
-     * data on the create-admin step. Returns 200 with `success: true`
-     * on success, 500 with the seeder error message otherwise. Requires the
-     * same proof of an unfinished install as the admin step, because the demo
-     * seeders create admins with a published password.
-     */
-    public function seedSampleData(DemoDataInstaller $installer): JsonResponse
-    {
-        $this->abortIfInstalled();
-
-        abort_unless($this->databaseManager->canConfirmNotInstalled(), 403);
-
-        $this->abortUnlessAdminIsFreshlySeeded();
-
-        $this->reloadDatabaseConfigFromEnv();
-
-        $result = $installer->seed();
-
         $this->markInstalled();
-
-        if (! ($result['success'] ?? false)) {
-            return new JsonResponse([
-                'success' => false,
-                'error'   => $result['error'] ?? 'Failed to seed sample data.',
-            ], 500);
-        }
-
-        return new JsonResponse(['success' => true]);
     }
 
     /**
@@ -454,16 +556,28 @@ class InstallerController extends Controller
      */
     public function prepareInstall(PrepareInstallRequest $request): JsonResponse
     {
-        $this->abortIfInstalled();
+        $this->guardFreshInstallation();
 
-        // Precedes migration/seeding; refuse on a populated DB so a marker-lost
-        // instance cannot have its .env repointed by an unauthenticated request.
-        $this->abortIfDatabasePopulated();
+        if (($error = $this->databaseConfigurationError()) instanceof JsonResponse) {
+            return $error;
+        }
 
-        $this->reloadDatabaseConfigFromEnv();
+        $enableElasticsearch = $request->boolean('enable_elasticsearch', config('elasticsearch.enabled'));
+
+        if ($enableElasticsearch !== config('elasticsearch.enabled') && ! $this->canEditElasticsearch()) {
+            return response()->json([
+                'step'  => 'envConfiguration',
+                'error' => trans('installer::app.installer.index.environment-configuration.search-locked'),
+            ], 422);
+        }
+
+        if ($enableElasticsearch && ($error = $this->elasticsearchConnectionError())) {
+            return $error;
+        }
 
         $admin = $request->input('admin', []);
 
+        $normalizeCode = fn (mixed $value): string => strip_tags((string) $value);
         $allowedLocales = (array) $request->input('allowed_locales', []);
         $allowedCurrencies = (array) $request->input('allowed_currencies', []);
 
@@ -487,15 +601,16 @@ class InstallerController extends Controller
                     'admin'    => strip_tags((string) ($admin['admin'] ?? '')),
                     'email'    => strip_tags((string) ($admin['email'] ?? '')),
                     'password' => (string) ($admin['password'] ?? ''),
-                    'timezone' => strip_tags((string) ($admin['timezone'] ?? 'UTC')),
+                    'timezone' => strip_tags((string) ($admin['timezone'] ?? config('app.timezone', 'UTC'))),
                     'locale'   => strip_tags((string) ($admin['locale'] ?? 'en_US')),
                 ],
-                'sample'             => $request->boolean('sample'),
-                'packages'           => $packages,
-                'app_locale'         => strip_tags((string) $request->input('app_locale', 'en_US')),
-                'app_currency'       => strip_tags((string) $request->input('app_currency', 'USD')),
-                'allowed_locales'    => array_map(fn ($v): string => strip_tags((string) $v), $allowedLocales),
-                'allowed_currencies' => array_map(fn ($v): string => strip_tags((string) $v), $allowedCurrencies),
+                'enable_elasticsearch' => $enableElasticsearch,
+                'sample'               => $request->boolean('sample'),
+                'packages'             => $packages,
+                'app_locale'           => strip_tags((string) $request->input('app_locale', 'en_US')),
+                'app_currency'         => strip_tags((string) $request->input('app_currency', 'USD')),
+                'allowed_locales'      => array_map($normalizeCode, $allowedLocales),
+                'allowed_currencies'   => array_map($normalizeCode, $allowedCurrencies),
             ])
         );
 
@@ -565,13 +680,12 @@ class InstallerController extends Controller
      */
     public function processInstall(): StreamedResponse
     {
-        $this->abortIfInstalled();
-
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         $statePath = $this->installerStatePath();
         $state = file_exists($statePath) ? (json_decode(File::get($statePath), true) ?: []) : [];
 
+        $enableElasticsearch = $state['enable_elasticsearch'] ?? config('elasticsearch.enabled');
         $admin = (array) ($state['admin'] ?? []);
         $sample = (bool) ($state['sample'] ?? false);
         $packages = (array) ($state['packages'] ?? []);
@@ -582,6 +696,7 @@ class InstallerController extends Controller
 
         $response = new StreamedResponse(function () use (
             $statePath,
+            $enableElasticsearch,
             $admin,
             $sample,
             $packages,
@@ -612,8 +727,19 @@ class InstallerController extends Controller
             $administratorCreated = false;
 
             try {
+                if ($enableElasticsearch !== config('elasticsearch.enabled')) {
+                    throw_unless($this->canEditElasticsearch(), \RuntimeException::class, trans('installer::app.installer.index.environment-configuration.search-locked'));
+
+                    Env::writeVariable('ELASTICSEARCH_ENABLED', $enableElasticsearch ? 'true' : 'false', app()->environmentFilePath(), true);
+
+                    if (app()->configurationIsCached()) {
+                        Artisan::call('config:clear');
+                    }
+
+                    config(['elasticsearch.enabled' => $enableElasticsearch]);
+                }
+
                 // a. Database
-                $this->reloadDatabaseConfigFromEnv();
                 $emit(trans('installer::app.installer.index.terminal.preparing-database'));
 
                 try {
@@ -668,7 +794,7 @@ class InstallerController extends Controller
                 if ($sample) {
                     $emit(trans('installer::app.installer.index.terminal.installing-sample'));
 
-                    $result = resolve(DemoDataInstaller::class)->seed();
+                    $result = resolve(DemoDataInstaller::class)->seedWithDeferredIndexing();
 
                     if (! ($result['success'] ?? false)) {
                         $emit(trans('installer::app.installer.index.terminal.sample-failed', [
@@ -688,6 +814,10 @@ class InstallerController extends Controller
                     $package = $this->optionalPackages()[$key];
 
                     $this->installPackageStreamed($package, $emit, $emitLines);
+                }
+
+                if ($enableElasticsearch) {
+                    resolve(DemoDataInstaller::class)->indexElasticsearch($emit);
                 }
 
                 // g. Seal the installation.
@@ -748,7 +878,7 @@ class InstallerController extends Controller
             [
                 'name'         => $admin['admin'] ?? 'Admin',
                 'email'        => $admin['email'] ?? 'admin@example.com',
-                'timezone'     => $admin['timezone'] ?? 'UTC',
+                'timezone'     => $admin['timezone'] ?? config('app.timezone', 'UTC'),
                 'ui_locale_id' => $uiLocaleId,
                 'password'     => $password,
                 'role_id'      => 1,
@@ -920,16 +1050,16 @@ class InstallerController extends Controller
      */
     protected function resolvedDatabaseEnv(): array
     {
-        $connection = config('database.default');
+        $settings = $this->databaseManager->connectionSettings();
 
         return [
-            'DB_CONNECTION' => (string) $connection,
-            'DB_HOST'       => (string) config("database.connections.{$connection}.host"),
-            'DB_PORT'       => (string) config("database.connections.{$connection}.port"),
-            'DB_DATABASE'   => (string) config("database.connections.{$connection}.database"),
-            'DB_USERNAME'   => (string) config("database.connections.{$connection}.username"),
-            'DB_PASSWORD'   => (string) config("database.connections.{$connection}.password"),
-            'DB_PREFIX'     => (string) config("database.connections.{$connection}.prefix"),
+            'DB_CONNECTION' => (string) config('database.default'),
+            'DB_HOST'       => (string) ($settings['host'] ?? ''),
+            'DB_PORT'       => (string) ($settings['port'] ?? ''),
+            'DB_DATABASE'   => (string) ($settings['database'] ?? ''),
+            'DB_USERNAME'   => (string) ($settings['username'] ?? ''),
+            'DB_PASSWORD'   => (string) ($settings['password'] ?? ''),
+            'DB_PREFIX'     => (string) ($settings['prefix'] ?? ''),
         ];
     }
 }

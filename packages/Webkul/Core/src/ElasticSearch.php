@@ -4,6 +4,7 @@ namespace Webkul\Core;
 
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\ClientBuilder;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -24,11 +25,24 @@ class ElasticSearch
      */
     protected function makeConnection(?string $name = null): Client
     {
+        $client = $this->buildClient($name);
+        $this->updateMaxResultWindow($client);
+
+        return $client;
+    }
+
+    /**
+     * Build a client with bounded timeouts for connection probes.
+     */
+    private function buildClient(?string $name = null, bool $probe = false): Client
+    {
         throw_unless(config('elasticsearch.enabled'), \Exception::class, 'ElasticSearch is disabled in the env file.');
 
         $connection = $name ?: $this->getDefaultConnection();
 
         $config = $this->getConnectionConfig($connection);
+
+        throw_unless($this->hasConnectionSettings($connection, $config), \InvalidArgumentException::class, "Incomplete Elasticsearch settings for [{$connection}].");
 
         $clientBuilder = ClientBuilder::create();
 
@@ -50,7 +64,7 @@ class ElasticSearch
              */
             $clientBuilder->setElasticCloudId($config['id']);
 
-            if ($config['api_key']) {
+            if (filled($config['api_key'] ?? null)) {
                 $clientBuilder->setApiKey($config['api_key']);
             } else {
                 $clientBuilder->setBasicAuthentication($config['user'], $config['pass']);
@@ -68,12 +82,28 @@ class ElasticSearch
             }
         }
 
-        $client = $clientBuilder->build();
+        if ($probe) {
+            $clientBuilder->setHttpClient(new GuzzleClient)
+                ->setHttpClientOptions(['connect_timeout' => 2, 'timeout' => 5]);
+        }
 
-        // Now, after establishing the connection, update the index settings
-        $this->updateMaxResultWindow($client);
+        return $clientBuilder->build();
+    }
 
-        return $client;
+    /**
+     * Check the host and credentials required by the selected client mode.
+     */
+    private function hasConnectionSettings(string $connection, array $config): bool
+    {
+        $hasHost = filled($config['hosts'][0] ?? null);
+
+        return match ($connection) {
+            'default' => $hasHost,
+            'api'     => $hasHost && filled($config['key'] ?? null),
+            'cloud'   => filled($config['id'] ?? null) && (filled($config['api_key'] ?? null)
+                || (filled($config['user'] ?? null) && filled($config['pass'] ?? null))),
+            default => false,
+        };
     }
 
     private function updateMaxResultWindow(Client $client): void
@@ -123,7 +153,8 @@ class ElasticSearch
     {
         try {
             $instance = new self;
-            $client = $instance->makeConnection();
+            $client = $instance->buildClient(probe: true);
+            $client->getTransport()->setRetries(0);
             $client->info();
 
             return true;

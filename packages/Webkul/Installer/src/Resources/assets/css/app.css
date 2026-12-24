@@ -2,6 +2,7 @@
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
 @import "@fontsource/inter/700.css";
+@import "vue-multiselect/dist/vue-multiselect.css";
 
 @tailwind base;
 @tailwind components;
@@ -18,6 +19,7 @@
 	--c-primary-700: 109 40 217;
 	--c-primary-800: 91 33 182;
 	--c-primary-900: 76 29 149;
+	--c-danger: 220 38 38;
 	--c-warning: 245 158 11;
 	--c-cloud-start: #5B41D6;
 	--c-cloud-end: #8367F0;
@@ -99,4 +101,41 @@
 	.required:after {
         @apply content-['*'];
 	}
+}
+
+.multiselect__tags,
+.multiselect__input,
+.multiselect__single,
+.multiselect__option {
+    @apply text-sm text-gray-800;
+}
+
+.multiselect__single {
+    @apply truncate;
+}
+
+.multiselect__option--highlight,
+.multiselect__option--selected.multiselect__option--highlight {
+    @apply bg-primary-100 text-primary-700;
+}
+
+.multiselect--active .multiselect__tags {
+    @apply border-primary-600 ring-2 ring-primary-100;
+}
+
+.wizard-language {
+    @apply min-w-0 w-52 max-w-[38%] sm:shrink-0;
+}
+
+.wizard-language .multiselect__tags {
+    @apply bg-white/20 border-0;
+}
+
+.wizard-language .multiselect__single,
+.wizard-language .multiselect__input {
+    @apply bg-transparent text-white;
+}
+
+.wizard-language .multiselect__select::before {
+    @apply border-t-white;
 }

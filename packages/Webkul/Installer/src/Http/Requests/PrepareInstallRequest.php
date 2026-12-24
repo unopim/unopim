@@ -14,7 +14,9 @@ class PrepareInstallRequest extends AdminCredentialsRequest
      */
     public function rules(): array
     {
-        return $this->credentialRules('admin.');
+        return $this->credentialRules('admin.') + [
+            'enable_elasticsearch' => ['sometimes', 'boolean'],
+        ];
     }
 
     /**

@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
+use Webkul\Installer\Helpers\DatabaseManager;
+use Webkul\Installer\Http\Controllers\InstallerController;
 
 it('names a text control after its label', function (): void {
     expect(Blade::render('<x-installer::form.control-group.control name="db_name" label="Database Name" />'))
@@ -79,4 +81,16 @@ it('does not render a toggle on a password control without reveal', function ():
 
     expect($html)->not->toContain('<button')
         ->and($html)->toContain('type="password"');
+});
+
+it('renders the wizard configuration fields as searchable single selects', function (): void {
+    $database = $this->partialMock(DatabaseManager::class);
+    $database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
+
+    $html = app(InstallerController::class)->index()->render();
+
+    expect($html)->not->toContain('<select')
+        ->and(substr_count($html, '<v-multiselect'))->toBe(6)
+        ->and(substr_count($html, ':searchable="true"'))->toBe(6)
+        ->and($html)->toContain('Kolkata', 'Paris', 'en_US', 'USD');
 });

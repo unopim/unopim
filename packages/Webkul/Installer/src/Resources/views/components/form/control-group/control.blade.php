@@ -66,18 +66,25 @@
     @case('select')
         <v-field
             name="{{ $name }}"
-            v-slot="{ field }"
+            v-slot="{ field, handleChange }"
             {{ $attributes->only(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
         >
-            <select
-                @if ('' !== $controlId) id="{{ $controlId }}" @endif
+            <v-multiselect
+                id="{{ $controlId ?: $name }}"
                 name="{{ $name }}"
-                v-bind="field"
-                :class="[errors['{{ $name }}'] ? 'border border-red-500' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'inline-flex gap-x-1 items-center justify-between text-gray-600 text-[14px] font-normal py-[0.8rem] px-3 w-full bg-white border border-gray-300 rounded-md cursor-pointer transition-all hover:border-gray-400'] + $accessibleName) }}
+                :model-value="field.value"
+                :searchable="true"
+                :allow-empty="false"
+                :show-labels="false"
+                :max-height="200"
+                placeholder="{{ trans('admin::app.configuration.index.search') }}"
+                @update:model-value="handleChange($event)"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge($accessibleName) }}
             >
-                {{ $slot }}
-            </select>
+                <template v-slot:noResult>
+                    @lang('admin::app.configuration.index.no-result-found')
+                </template>
+            </v-multiselect>
         </v-field>
 
         @break
@@ -107,7 +114,7 @@
         </v-field>
 
         <label
-            class="icon-checkbox-normal text-[24px] peer-checked:icon-checkbox-active peer-checked:text-primary-700  cursor-pointer"
+            class="icon-checkbox-normal text-[24px] peer-checked:icon-checkbox-active peer-checked:text-primary-700 cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
             {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
         >
         </label>

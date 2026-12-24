@@ -30,6 +30,16 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
+it('denies the installer landing page when completion markers are missing but admins exist', function (): void {
+    if (file_exists($this->marker)) {
+        unlink($this->marker);
+    }
+
+    expect(DB::table('admins')->exists())->toBeTrue();
+
+    $this->get('/install')->assertForbidden();
+});
+
 /**
  * Pre-authentication administrative takeover via the installer.
  *
@@ -186,6 +196,10 @@ describe('Installer endpoints sealed once installed', function () {
         file_put_contents($this->marker, 'installed');
     });
 
+    it('forbids the environment summary even without installer middleware', function (): void {
+        $this->withoutMiddleware()->get('/install')->assertForbidden();
+    });
+
     it('forbids env-file-setup once installed', function () {
         $this->withoutMiddleware()
             ->postJson('/install/api/env-file-setup', ['db_prefix' => 'ab'])
@@ -204,13 +218,12 @@ describe('Installer endpoints sealed once installed', function () {
             ->assertForbidden();
     });
 
-    it('forbids seed-sample-data once installed', function () {
-        $this->withoutMiddleware()
-            ->postJson('/install/api/seed-sample-data')
-            ->assertForbidden();
+    it('does not register a standalone sample-data seeding route', function (): void {
+        expect(app('router')->has('installer.seed_sample_data'))->toBeFalse();
+        $this->withoutMiddleware()->postJson('/install/api/seed-sample-data')->assertNotFound();
     });
 
-    it('forbids seed-sample-data on a live instance whose install seals were lost', function () {
+    it('returns 404 for sample seeding when install seals are lost and the admin is established', function (): void {
         unlink($this->marker);
 
         DB::table('admins')->where('id', 1)->update(['created_at' => now()->subDays(30)]);
@@ -231,7 +244,7 @@ describe('Installer endpoints sealed once installed', function () {
 
         $this->withoutMiddleware()
             ->postJson('/install/api/seed-sample-data')
-            ->assertForbidden();
+            ->assertNotFound();
 
         expect($installer->seeded)->toBeFalse()
             ->and(file_exists($this->marker))->toBeFalse();
@@ -253,7 +266,7 @@ describe('Installer endpoints sealed once installed', function () {
         $this->assertDatabaseMissing('admins', ['email' => 'missing-admin@example.test']);
     });
 
-    it('forbids seed-sample-data when the install seals were lost and the default admin is gone', function () {
+    it('returns 404 for sample seeding when install seals and the default admin are missing', function (): void {
         unlink($this->marker);
 
         DB::table('admins')->where('id', 1)->delete();
@@ -274,7 +287,7 @@ describe('Installer endpoints sealed once installed', function () {
 
         $this->withoutMiddleware()
             ->postJson('/install/api/seed-sample-data')
-            ->assertForbidden();
+            ->assertNotFound();
 
         expect($installer->seeded)->toBeFalse();
     });
@@ -308,7 +321,7 @@ describe('Installer completion marker', function () {
         expect(file_exists($this->marker))->toBeTrue();
     });
 
-    it('defers sealing past admin setup when demo data is requested', function () {
+    it('seals legacy admin setup even when demo data is requested', function (): void {
         DB::table('admins')->where('id', 1)->update(['created_at' => now()]);
 
         $this->withoutMiddleware()
@@ -322,8 +335,7 @@ describe('Installer completion marker', function () {
             ])
             ->assertSuccessful();
 
-        // Not sealed yet — the demo-data step still needs to run.
-        expect(file_exists($this->marker))->toBeFalse();
+        expect(file_exists($this->marker))->toBeTrue();
     });
 });
 
