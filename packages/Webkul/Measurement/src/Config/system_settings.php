@@ -26,7 +26,7 @@ return [
                 'type'          => 'number',
                 'info'          => 'measurement::app.config.catalog.measurement.precision.amount-info',
                 'default_value' => '4',
-                'validation'    => 'numeric|min:0|max_value:10',
+                'validation'    => 'numeric|min:0|max:10',
             ],
             [
                 'name'          => 'base',
@@ -34,7 +34,7 @@ return [
                 'type'          => 'number',
                 'info'          => 'measurement::app.config.catalog.measurement.precision.base-info',
                 'default_value' => '6',
-                'validation'    => 'numeric|min:0|max_value:10',
+                'validation'    => 'numeric|min:0|max:10',
             ],
             [
                 'name'          => 'display_unit_symbol',
