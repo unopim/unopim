@@ -14,6 +14,8 @@ class ProxyValueSyncEventListener
 
     /**
      * Handle the event.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function handle($event, array $data): void
     {

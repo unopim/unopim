@@ -212,6 +212,8 @@ class ImageCache
 
     /**
      * Process a single call on the current image.
+     *
+     * @param  array<string, mixed>  $call
      */
     protected function processCall(array $call): void
     {

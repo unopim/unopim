@@ -461,12 +461,12 @@ it('rejects a child family that differs from the group before validating its val
 
 it('rejects nested attributes outside the configurable family before creating either SKU', function (): void {
     $payload = apiVariantRollbackConfigurablePayload(apiVariantRollbackConfigurableFamily(), 'nested-parent', 'nested-child');
-    $attribute = Attribute::factory()->create(['code' => 'battery_life_hours', 'type' => 'text']);
+    $attribute = Attribute::factory()->create(['code' => 'battery_life_hours_'.uniqid(), 'type' => 'text']);
     $payload['variants'][0]['attributes'][$attribute->code] = '24';
 
     $this->withHeaders($this->headers)->postJson(route('admin.api.configurable_products.store'), $payload)
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('variants.0.attributes.battery_life_hours');
+        ->assertJsonValidationErrors('variants.0.attributes.'.$attribute->code);
 
     $this->assertDatabaseMissing('products', ['sku' => 'nested-parent']);
     $this->assertDatabaseMissing('products', ['sku' => 'nested-child']);

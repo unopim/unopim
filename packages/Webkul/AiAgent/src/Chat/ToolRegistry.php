@@ -51,6 +51,8 @@ class ToolRegistry
      *
      * A tool tagged with a platform `module` is only offered while that module is
      * switched on; an untagged tool is always offered, like untagged menus and ACL.
+     *
+     * @param  array<string, mixed>  $metadata
      */
     public function register(PimTool $tool, array $metadata = []): static
     {

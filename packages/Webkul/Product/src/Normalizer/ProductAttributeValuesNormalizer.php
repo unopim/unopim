@@ -22,6 +22,8 @@ class ProductAttributeValuesNormalizer
 
     /**
      * Normalize attribute data with options for product
+     *
+     * @param  array<string, mixed>  $options
      */
     public function normalizeAttributes(array $attributeValues, array $options = []): array
     {
