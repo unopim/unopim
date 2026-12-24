@@ -348,6 +348,29 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
   category field option `create`/`delete` scopes also require the parent `edit`
   permission.
 
+If you are upgrading from an earlier 3.1.x release, follow the [3.1.4 patch upgrade instructions](https://github.com/unopim/unopim/blob/1bcbf14c9/UPGRADE.md#upgrading-to-314), including the cleanup of old AI exports.
+
+### Admin sign-in, sessions and import profiles
+
+- Admin logout now invalidates the session and rotates the CSRF token. Scripts or
+  clients that reuse the old token after logout must sign in again before posting.
+- Admin sessions are bound to the password hash they signed in with. Changing or
+  resetting an admin's password signs out that admin's other sessions; existing
+  sessions record the hash on their next request and stay signed in.
+- Post-login, forgot-password and password-reset redirects accept a remembered URL
+  only when it is a GET route behind the `admin` middleware on the same scheme, host
+  and port as `APP_URL` (including its base path). Other `url.intended` values are
+  dropped and the admin lands on their first allowed menu page. A successful password
+  reset signs an active admin in and redirects them to a permitted admin page; if the
+  account remains signed out, the browser returns to the sign-in page.
+- Forgot-password sends the reset mail after the response and gives the same generic
+  answer for every email. A transport failure is logged instead of showing a warning
+  flash; tests or custom code expecting the old warning must check the log instead.
+- Saving an import profile for roles or users now requires a full-access admin role.
+  A limited admin can still save other import profiles, but is refused with the
+  standard unauthorized message when a profile is, or is changed to or from, roles
+  or users.
+
 ### Re-cache configuration and routes
 
 The upgrade runs `optimize:clear` and does not re-cache, so the new release

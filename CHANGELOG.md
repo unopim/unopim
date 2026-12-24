@@ -10,7 +10,12 @@
 - The Docker PHP image disables session upload progress as interim hardening for CVE-2026-109618 and CVE-2026-109619; UnoPim uses Laravel sessions and never read it.
 - Gravatar URLs no longer expose `md5(email)`. The avatar proxy, its cache keys and its route now use a SHA-256 hash; legacy 32-character URLs return 404 and the cache refills once. Cache keys, ETags, upload directories and draft ids that only need a fast digest use xxh128.
 - AI agent tools and Magic AI endpoints that write data now require the matching create or edit permission instead of the view permission of the area: creating attributes and families, adding attribute options, rolling back an AI changeset, saving Magic AI translations, the Magic AI settings, export links and memories stored for every user.
-- Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, and role and user imports require role and user rights.
+- Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, role and user imports require role and user rights, and saving a role or user import profile requires a full-access admin so the file it runs was prepared by an admin with full access.
+- Admin logout now invalidates the session and rotates the CSRF token, so a stale tab cannot stay signed in or reuse the old token.
+- Admin sessions are now bound to the password hash the admin signed in with. Changing an admin's password, from My Account, by another admin or by a password reset, signs out that admin's other sessions.
+- After login, forgot-password and password reset, UnoPIM uses the remembered URL only for a GET admin route on the same scheme, host and port as `APP_URL`. Otherwise it uses the role’s landing page. A successful password reset signs an active admin in and redirects them to a permitted admin page. If the account remains signed out, the browser returns to sign-in.
+- Forgot-password now returns the same generic response and timing for existing and unknown emails, sending the reset mail after the response and only logging a mail-transport failure.
+- The show/hide password controls on the login and reset-password pages are now keyboard-accessible buttons with `aria-pressed`, and their labels point at their fields.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
 - Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
 - Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including `catalog.measurements.families` and `catalog.attributes.edit` for shared measurement read, unit permissions and `catalog.attributes.edit` for shared measurement write scopes, and edit permission for shared attribute and category field option write scopes).
@@ -64,6 +69,8 @@
 
 ## Bug fixes
 
+- Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
+- Fixed dashboard figures staying stale for up to an hour after imports, bulk product edits, completeness recalculations and demo data seeding by flushing the cached figures when those writes finish; a completeness recalculation drops only product figures and only when a score changed.
 - Fixed the Agentic PIM chat failing with "Malformed UTF-8 characters" after a long Chinese or other multibyte reply was rated helpful; the system prompt now cuts text by characters, not bytes. The `manage_users` tool also masks emails with a multibyte local part without breaking its reply.
 - Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
 - Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
@@ -173,6 +180,81 @@
 - `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::assignMediaToProductAttribute()` now takes `Product $product` and `array $filePaths` instead of an untyped product and a comma-joined `string $filePath`, and throws `ValidationException` when a gallery would exceed its limits. Update overrides and callers.
 - `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::getProductMedia()` and `deleteProductMedia()` now take a `ProductMediaRequest`, `getCategoryMedia()` and `deleteCategoryMedia()` a `CategoryMediaRequest`, and `getSwatchMedia()` and `deleteSwatchMedia()` a `SwatchMediaRequest`, instead of no parameters. Update overrides to the new signatures.
 - `Webkul\ProductPassport\Http\Controllers\PublicationController` now takes `PassportPublishGuard` instead of `PassportReadinessService` in its constructor (`PassportFeature $feature, PublicAccessGate $publicAccess, PassportPublishGuard $publishGuard`). Subclasses calling `parent::__construct()` must pass the new arguments.
+
+# 3.1.5 — December 22nd, 2026
+
+## Security
+
+- Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
+- Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including unit permissions and `catalog.attributes.edit` for shared measurement write scopes), and secret regeneration rejects OAuth clients not owned by an API key.
+- Preserved literal category name text in the category tree overview and create/edit parent label views.
+
+## Bug fixes
+
+- Removed the archived Shopify Connector repository from the installer package list, as the Shopify Connector is now available as a paid module through the Webkul Store: https://store.webkul.com/unopim-shopify-connector.html
+- Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
+- Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
+- Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
+- The REST API media endpoints now return 422 for an upload that would take a gallery past `media.gallery.max_files` or `max_total_size_kilobytes`, a `channel` or `locale` that does not exist or a locale the channel does not hold for an attribute stored per channel and locale, an `attribute` that is not an existing image, file or gallery attribute, a category field that is not an image or file field, a product or category upload whose file name contains a comma, a product media request without a `sku`, and a swatch media request without an existing `attribute_code` and option `code` (previously 404).
+- REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
+
+# 3.1.4 — November 23rd, 2026
+
+This is a security release. Upgrade promptly and follow the upgrade steps: several actions now require a permission they did not check before, and some Magic AI platform and import settings that were accepted before are now refused.
+
+> Upgrading? This release needs action after the update — follow [Upgrading from 3.1.x to 3.1.4](https://github.com/unopim/unopim/blob/1bcbf14c9/UPGRADE.md#upgrading-to-314).
+
+## Security
+
+- Fixed security issues in access control, server-side request forgery and stored cross-site scripting.
+- Tightened permission checks on data transfer downloads. Export and import files, error reports, job tracker files and archives and job logs now require the job type's Execute permission, and the download links are hidden without it. A job track without a file path returns 404.
+- Tightened permission checks in the AI agent and Magic AI. Each AI tool now requires the same permission as the matching admin action, and changing or deleting several products at once requires the bulk edit or mass delete permission. Translating, generating content for or reading a product or category requires view access to it, saving translated values requires product edit, and image-to-product requires product create.
+- AI product exports are stored on the private disk and can be downloaded only by the admin who created them.
+- Role and user imports follow the same access rules as the admin screens: each row needs the matching users or roles permission, cannot grant a permission or assign a role the importing admin does not hold, and cannot change or delete a user or role beyond that admin's access. A role import no longer deletes a role that admins still hold, and only a full-access admin can save a role or user import profile.
+- Admins can no longer edit or delete a user whose current role they could not assign, or edit or delete a role whose access goes beyond their own.
+- The REST API keeps attribute options, category field options and association type fields under the parent named in the URL. Adding, editing or deleting them through the parent update requires the matching child permission, and ids belonging to another parent are rejected.
+- OAuth signing keys are read only from the configured key path. The keypair that older releases shipped in the source tree is never used, and a stored copy of it is refused and replaced by `unopim:passport:keys`.
+- Magic AI platform calls only reach public addresses, are pinned to the validated address and never follow redirects; the built-in local Ollama default is the only exception. A saved API key is sent only to its saved provider and URL, testing a connection or listing models with a saved key requires the platform edit permission, platform `extras` are limited to an allowlist, and connection tests and model listing no longer echo the provider response or the key. Gemini model listing sends the key in a header instead of the URL.
+- The Magic AI configuration section now requires the AI agent general permission (`ai-agent.general`).
+- The outbound URL guard used by Magic AI and webhooks now also refuses shared address space and IPv6 prefixes that embed an IPv4 host, and webhook delivery is refused when the URL cannot be pinned to its validated address.
+- Client-side validation rules are encoded safely, so a regex pattern can no longer inject markup into admin forms.
+- Hardened the rich text editor against known XSS issues, and Magic AI translations of rich text values are purified like the product form.
+- Deleting an admin also deletes their AI agent memories instead of sharing them with every other admin's agent.
+- Executable and markup file extensions are always refused on upload.
+- Disabled session upload progress in the Docker PHP configuration.
+- Signing out now ends the session and issues a new CSRF token, so requests still in flight cannot keep the admin signed in.
+- Changing or resetting a password signs the account out everywhere else, including when another admin changes it.
+- The forgot-password form gives the same answer, in about the same time, whether or not the account exists. Mail failures are logged instead of shown.
+- After signing in or resetting a password, admins only return to an admin page on the same scheme, host and port as the application; otherwise they land on their first permitted page.
+- Updated `symfony/http-foundation` to 8.1.11 and `enshrined/svg-sanitize` to 1.1.1, and patched other vulnerable Composer packages.
+
+## Bug fixes
+
+- Fixed unticking rows after "select all matching" leaving select-all mode instead of excluding those rows from the mass action or export.
+- Fixed `0`, `"0"` and `false` values being dropped on product save and on import. Import values are kept as given, so the CSV text `false` is still imported as text.
+- Fixed imports whose validation fails or exceeds the error limit staying pending instead of failing.
+- Fixed scoped variant-level values being dropped on import, and the `variant_structure` import header being required.
+- Fixed product media paths that are resubmitted unchanged being rejected.
+- Fixed uploads ignoring an attribute's allowed file extensions.
+- Fixed lazy-loaded attribute groups on the product edit page ignoring the selected channel.
+- Fixed the code generator overwriting a disabled code input.
+- Fixed the family form not being marked as changed when attribute groups are reordered.
+- Fixed the applied date-range filter pill not spanning the filter panel.
+- Fixed the dashboard channel readiness widget not showing the translated channel name.
+- Fixed public product passport fields being rendered more than once.
+- Fixed configuration file downloads for an unknown path returning a server error instead of 404.
+- Fixed the REST option endpoints returning a server error for malformed payloads; they now return 422.
+- Fixed client-side regex validation losing backslashes, so a pattern such as `\d` now reaches the browser exactly as configured.
+- Fixed the installer reporting a fixed country instead of deriving it from the admin's timezone.
+- Fixed the Docker Elasticsearch readiness check ignoring the configured credentials.
+- Fixed saving a product without its associations section deleting its related, up-sell and cross-sell links.
+- Fixed the password show/hide toggle on the sign-in and reset-password forms not working from the keyboard, and the sign-in form labels not being linked to their fields.
+- Fixed dashboard figures staying stale for up to an hour after imports, bulk edits or demo data installation.
+- Fixed the dashboard "Enriched" figure always showing 0.
+
+## Docker
+
+- Base images are pinned by digest; the PHP images run PHP 8.4.28.
 
 # 3.1.3 — September 29th, 2026
 
