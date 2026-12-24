@@ -21,8 +21,8 @@ it('keeps shared import/export types available when PIM is off', function () use
         $visible = array_keys($gate->visible($registry));
 
         foreach ($shared as $type) {
-            expect(in_array($type, $visible, true))->toBeTrue("$type should stay in $registry with PIM off");
-            expect($gate->hides($type))->toBeFalse("$type must not 404 with PIM off");
+            expect(in_array($type, $visible, true))->toBeTrue("{$type} should stay in {$registry} with PIM off");
+            expect($gate->hides($type))->toBeFalse("{$type} must not 404 with PIM off");
         }
     }
 });
@@ -36,8 +36,8 @@ it('removes PIM-data import/export types when PIM is off', function () use ($pim
         $visible = array_keys($gate->visible($registry));
 
         foreach ($pimOnly as $type) {
-            expect(in_array($type, $visible, true))->toBeFalse("$type should be removed from $registry with PIM off");
-            expect($gate->hides($type))->toBeTrue("$type should 404 with PIM off");
+            expect(in_array($type, $visible, true))->toBeFalse("{$type} should be removed from {$registry} with PIM off");
+            expect($gate->hides($type))->toBeTrue("{$type} should 404 with PIM off");
         }
     }
 });
@@ -51,7 +51,7 @@ it('keeps every type available when PIM is on', function () use ($shared, $pimOn
         $visible = array_keys($gate->visible($registry));
 
         foreach ([...$shared, ...$pimOnly] as $type) {
-            expect(in_array($type, $visible, true))->toBeTrue("$type should be present in $registry with PIM on");
+            expect(in_array($type, $visible, true))->toBeTrue("{$type} should be present in {$registry} with PIM on");
         }
     }
 });

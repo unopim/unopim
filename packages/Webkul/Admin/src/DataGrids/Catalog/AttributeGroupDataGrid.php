@@ -31,10 +31,10 @@ class AttributeGroupDataGrid extends DataGrid
                 'attribute_groups.code',
                 DB::raw(
                     "(CASE 
-                        WHEN $nameField IS NULL 
-                            OR ".$grammar->length("TRIM($nameField)").' < 1 
+                        WHEN {$nameField} IS NULL 
+                            OR ".$grammar->length("TRIM({$nameField})").' < 1 
                         THEN '.$grammar->concat("'['", $codeField, "']'")."
-                        ELSE $nameField 
+                        ELSE {$nameField} 
                     END) as name"
                 )
             );

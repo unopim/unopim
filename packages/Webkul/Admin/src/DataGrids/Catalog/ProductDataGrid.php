@@ -719,12 +719,12 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
             if ($castType) {
                 return $this->queryBuilder->orderByRaw(
-                    $this->numericSortExpression($jsonCondition, $castType)." $sortOrder",
+                    $this->numericSortExpression($jsonCondition, $castType)." {$sortOrder}",
                 )->orderBy('products.id', $sortOrder);
             }
 
             return $this->queryBuilder->orderByRaw(
-                "LOWER($jsonCondition) $sortOrder",
+                "LOWER({$jsonCondition}) {$sortOrder}",
             )->orderBy('products.id', $sortOrder);
         }
 
@@ -768,11 +768,11 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     protected function numericSortExpression(string $expression, string $castType): string
     {
         if (DB::getDriverName() === 'pgsql') {
-            return "CASE WHEN CAST($expression AS TEXT) ~ '^-?[0-9]+(\\.[0-9]+)?$' "
-                ."THEN CAST($expression AS $castType) END";
+            return "CASE WHEN CAST({$expression} AS TEXT) ~ '^-?[0-9]+(\\.[0-9]+)?$' "
+                ."THEN CAST({$expression} AS {$castType}) END";
         }
 
-        return "CAST($expression AS $castType)";
+        return "CAST({$expression} AS {$castType})";
     }
 
     /**

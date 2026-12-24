@@ -844,7 +844,7 @@ class Import
                 break;
 
             default:
-                throw new \InvalidArgumentException("Unsupported file type: $fileType");
+                throw new \InvalidArgumentException("Unsupported file type: {$fileType}");
         }
         $errorFilePath = $path ?? 'imports/'.time().'-error-report.'.$fileType;
 

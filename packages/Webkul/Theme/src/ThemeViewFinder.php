@@ -91,7 +91,7 @@ class ThemeViewFinder extends FileViewFinder
         ) {
             $searchPaths = array_diff($this->paths, Themes::getLaravelViewPaths());
 
-            $addPaths = array_map(fn (string $path): string => base_path().'/'."$path/$namespace", $searchPaths);
+            $addPaths = array_map(fn (string $path): string => base_path().'/'."{$path}/{$namespace}", $searchPaths);
 
             $this->prependNamespace($namespace, $addPaths);
         }

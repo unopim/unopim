@@ -130,7 +130,7 @@ class CategoryFieldDataGrid extends DataGrid
             'label'      => trans('admin::app.catalog.category_fields.index.datagrid.type'),
             'type'       => 'string',
             'searchable' => true,
-            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[$row->type]"),
+            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[{$row->type}]"),
             'filterable' => true,
             'sortable'   => true,
         ]);

@@ -113,7 +113,7 @@ class JSONFileBuffer implements \Iterator
 
     public static function load(string $filename): self
     {
-        throw_unless(file_exists($filename), \InvalidArgumentException::class, "File not found: $filename");
+        throw_unless(file_exists($filename), \InvalidArgumentException::class, "File not found: {$filename}");
 
         $instance = (new \ReflectionClass(self::class))->newInstanceWithoutConstructor();
         $instance->filename = $filename;

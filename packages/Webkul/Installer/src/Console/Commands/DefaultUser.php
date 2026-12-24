@@ -509,7 +509,7 @@ class DefaultUser extends Command
         $timezone = $this->option('timezone');
 
         if ($timezone && ! array_key_exists($timezone, $this->getTimeZones())) {
-            $this->generateWarnings("The specified timezone '$timezone' is not valid. Please select a valid timezone.");
+            $this->generateWarnings("The specified timezone '{$timezone}' is not valid. Please select a valid timezone.");
             $timezone = null;
         }
 
@@ -528,7 +528,7 @@ class DefaultUser extends Command
         $uiLocale = $this->option('ui_locale');
 
         if ($uiLocale && ! in_array($uiLocale, $this->localCodes)) {
-            $this->generateWarnings("The specified locale code '$uiLocale' is not valid. Please select a valid locale.");
+            $this->generateWarnings("The specified locale code '{$uiLocale}' is not valid. Please select a valid locale.");
             $uiLocale = null;
         }
 

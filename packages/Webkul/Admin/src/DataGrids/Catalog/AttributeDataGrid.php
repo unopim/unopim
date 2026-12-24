@@ -90,7 +90,7 @@ class AttributeDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[$row->type]"),
+            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[{$row->type}]"),
         ]);
 
         $this->addColumn([
