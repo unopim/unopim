@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opțiunea de atribut a fost ștearsă cu succes',
+            'in-use'               => 'Această opțiune de atribut este atribuită unui produs. Eliminați-o din toate produsele înainte de a o șterge.',
             'swatch-not-found'     => 'Nu s-a găsit nicio imagine de mostră pentru această opțiune.',
             'create-success'       => 'Opțiunea atributului a fost creată cu succes',
             'update-success'       => 'Opțiunea atributului a fost actualizată cu succes',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => 'Actualizează statutul',
                     'delete-failed'       => 'Acest tip de asociere nu poate fi șters.',
                     'mass-delete-success' => 'Tipurile de asociere selectate au fost șterse cu succes',
+                    'mass-delete-partial' => 'Tipurile de asociere disponibile au fost șterse. Au fost omise :count deoarece erau protejate sau deja șterse.',
                     'mass-delete-failed'  => 'Tipurile de asociere selectate nu pot fi șterse.',
                     'mass-update-success' => 'Actualizat cu succes',
+                    'mass-update-partial' => 'Celelalte tipuri de asociere au fost actualizate. Tipuri deja șterse și omise: :count.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => 'Nu se poate șterge tipul de asociere sistem',
             'unknown-fields'    => 'Câmpul tipului de asociere cu codul ":fields" nu a fost găsit',
             'not-found'         => 'Tipul de asociere cu codul ":code" nu a fost găsit',
+            'record-not-found'  => 'Tipul de asociere nu a fost găsit.',
             'immutable-fields'  => 'Următoarele câmpuri nu pot fi modificate: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Modelele nu au putut fi obținute',
                 'fetch-models-http-error'             => 'Punctul final de la :host a returnat HTTP :status.',
                 'fetch-models-unreachable'            => 'Punctul final de la :host nu a putut fi accesat.',
+                'unsupported-models'                  => 'Înainte de a salva, eliminați aceste modele învechite sau neacceptate: :names.',
+                'unverified-models'                   => 'Aceste modele nu au putut fi verificate și este posibil să nu funcționeze: :names.',
                 'invalid-model-names'                 => 'Nume de model invalide: :names. Numele de model trebuie să înceapă cu o literă sau un număr și să conțină doar litere, cifre, cratime, puncte, două puncte și bare oblice.',
                 'managed-connection-locked'           => 'Această cheie API poate fi folosită doar cu propriul furnizor și propriul endpoint.',
                 'managed-models-only'                 => 'Această cheie API poate folosi doar aceste modele: :allowed.',

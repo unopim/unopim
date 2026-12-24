@@ -439,8 +439,9 @@ function fakeCategoryRelevance(array $scores): EmbeddingSimilarityService
         /**
          * @param  array<string, float>  $scores
          */
-        public function __construct(protected array $scores)
-        {
+        public function __construct(
+            protected array $scores
+        ) {
             parent::__construct();
         }
 

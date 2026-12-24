@@ -329,12 +329,47 @@ Remove `RESPONSE_CACHE_ENABLED`. It no longer has any effect.
 
 - Redact now needs its own **Redact** permission. The upgrade does not grant it
   automatically, so existing **Withdraw** permissions remain unchanged and integrations
-  with **Withdraw** can no longer redact. Redacting is irreversible, so administrators
-  must explicitly grant **Redact** only for integrations that need it.
+  with **Withdraw** can no longer redact. Redacting is irreversible, and granting
+  **Redact** requires a full-access admin role.
 - Reinstate now needs **Withdraw** instead of **Publish**, as in the admin panel. An
   integration that only has **Publish** can no longer reinstate; tick **Withdraw** for it.
 - Publish now returns 422 instead of 202 for the same requests the admin refuses, and
   `locale_ids` must be distinct locales of the given `channel_id`.
+
+### Integration API key permissions
+
+- Creating, updating, or regenerating credentials for an API key now requires the acting
+  admin role to hold every admin permission behind the key's current and requested
+  scopes. Shared measurement read (`api.catalog.measurements`) requires
+  `catalog.measurements.families` and `catalog.attributes.edit`; shared measurement
+  `create` requires the family create, unit create, and `catalog.attributes.edit`
+  permissions; shared measurement `edit` requires the family edit, unit
+  create/edit/delete, and `catalog.attributes.edit` permissions; shared attribute and
+  category field option `create`/`delete` scopes also require the parent `edit`
+  permission.
+
+If you are upgrading from an earlier 3.1.x release, follow the [3.1.4 patch upgrade instructions](https://github.com/unopim/unopim/blob/1bcbf14c9/UPGRADE.md#upgrading-to-314), including the cleanup of old AI exports.
+
+### Admin sign-in, sessions and import profiles
+
+- Admin logout now invalidates the session and rotates the CSRF token. Scripts or
+  clients that reuse the old token after logout must sign in again before posting.
+- Admin sessions are bound to the password hash they signed in with. Changing or
+  resetting an admin's password signs out that admin's other sessions; existing
+  sessions record the hash on their next request and stay signed in.
+- Post-login, forgot-password and password-reset redirects accept a remembered URL
+  only when it is a GET route behind the `admin` middleware on the same scheme, host
+  and port as `APP_URL` (including its base path). Other `url.intended` values are
+  dropped and the admin lands on their first allowed menu page. A successful password
+  reset signs an active admin in and redirects them to a permitted admin page; if the
+  account remains signed out, the browser returns to the sign-in page.
+- Forgot-password sends the reset mail after the response and gives the same generic
+  answer for every email. A transport failure is logged instead of showing a warning
+  flash; tests or custom code expecting the old warning must check the log instead.
+- Saving an import profile for roles or users now requires a full-access admin role.
+  A limited admin can still save other import profiles, but is refused with the
+  standard unauthorized message when a profile is, or is changed to or from, roles
+  or users.
 
 ### Re-cache configuration and routes
 

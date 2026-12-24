@@ -260,6 +260,10 @@ class UserController extends Controller
         $admin->save();
 
         if (! empty($data['password'])) {
+            if (auth()->guard('admin')->id() === $admin->id) {
+                auth()->guard('admin')->setUser($admin);
+            }
+
             Event::dispatch('admin.password.update.after', $admin);
         }
 

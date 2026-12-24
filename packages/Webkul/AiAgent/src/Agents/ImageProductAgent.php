@@ -145,7 +145,7 @@ class ImageProductAgent
         return <<<PROMPT
             Analyze this product image:
 
-            [IMAGE: $imageContent]
+            [IMAGE: {$imageContent}]
 
             Extract all relevant product data and return as valid JSON.
             PROMPT;

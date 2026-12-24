@@ -10,8 +10,9 @@ class ValidSwatchValue implements ValidationRule
 {
     protected AttributeRepository $attributeRepository;
 
-    public function __construct(protected int $attributeId)
-    {
+    public function __construct(
+        protected int $attributeId
+    ) {
         $this->attributeRepository = resolve(AttributeRepository::class);
     }
 

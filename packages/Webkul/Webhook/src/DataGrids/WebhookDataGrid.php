@@ -9,8 +9,6 @@ use Webkul\DataGrid\DataGrid;
 class WebhookDataGrid extends DataGrid
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -112,9 +110,6 @@ class WebhookDataGrid extends DataGrid
         ]);
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         if (bouncer()->hasPermission('configuration.webhook.edit')) {
@@ -138,9 +133,6 @@ class WebhookDataGrid extends DataGrid
         }
     }
 
-    /**
-     * Prepare mass actions.
-     */
     public function prepareMassActions(): void
     {
         if (bouncer()->hasPermission('configuration.webhook.delete')) {

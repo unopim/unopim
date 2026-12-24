@@ -10,7 +10,9 @@ use Webkul\AiAgent\Chat\ChatContext;
 
 abstract class ContextualTool implements Tool
 {
-    public function __construct(protected ChatContext $context) {}
+    public function __construct(
+        protected ChatContext $context
+    ) {}
 
     abstract public function name(): string;
 

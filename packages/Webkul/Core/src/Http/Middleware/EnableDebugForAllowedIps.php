@@ -14,14 +14,14 @@ class EnableDebugForAllowedIps
      * Turn on debug output (and the debug bar) for the current request when the
      * admin has enabled IP-based debugging and the caller's IP is allow-listed.
      *
-     * The config read fails while the database is empty or unreachable — most
-     * notably on the installer routes before migrations exist — so a
-     * QueryException degrades to "feature off" instead of failing the request.
+     * Installer routes run before the configuration and cache tables exist.
+     * Even a caught query failure aborts an active PostgreSQL transaction.
      */
     public function handle(Request $request, Closure $next): Response
     {
         try {
-            $featureEnabled = (bool) core()->getConfigData('general.debug.settings.enabled');
+            $featureEnabled = ! $request->routeIs('installer.*')
+                && (bool) core()->getConfigData('general.debug.settings.enabled');
         } catch (QueryException) {
             $featureEnabled = false;
         }

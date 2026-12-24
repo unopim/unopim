@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkty',
+            'filters'    => [
+                'clear-blank-values'      => 'Czyść istniejące wartości dla pustych komórek',
+                'clear-blank-values-info' => 'Gdy włączone, puste komórki w importowanym pliku czyszczą odpowiadające im istniejące wartości atrybutów produktu. Gdy wyłączone, istniejące wartości są zachowywane. Kolumny nieujęte w pliku importu pozostają bez zmian.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Jednostka ":unit" nie jest prawidłową jednostką dla atrybutu pomiaru ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Atrybuty konfigurowalne są wymagane do tworzenia modelu produktu',
                     'configurable-attributes-wrong-type'       => 'Tylko atrybuty typu, które nie są oparte na lokalizacji lub kanale, mogą być konfigurowalnymi atrybutami dla produktu konfigurowalnego',
                     'variant-configurable-attribute-not-found' => 'Wariant konfigurowalnego atrybutu: :code jest wymagany do stworzenia',
+                    'value-skipped-for-level'                  => ':sku: pominięto wartość :code, ponieważ należy do innego poziomu wariantu.',
                     'not-unique-variant-product'               => 'Produkt z tymi samymi atrybutami konfigurowalnymi już istnieje.',
                     'channel-not-exist'                        => 'Ten kanał nie istnieje.',
                     'locale-not-in-channel'                    => 'Ta lokalizacja nie jest wybrana w kanale.',

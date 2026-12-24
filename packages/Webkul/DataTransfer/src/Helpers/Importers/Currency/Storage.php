@@ -22,7 +22,9 @@ class Storage
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected CurrencyRepository $currencyRepository) {}
+    public function __construct(
+        protected CurrencyRepository $currencyRepository
+    ) {}
 
     /**
      * Initialize storage

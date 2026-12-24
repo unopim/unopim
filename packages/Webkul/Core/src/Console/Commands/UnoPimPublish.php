@@ -39,9 +39,6 @@ class UnoPimPublish extends Command
         $this->publishAllPackages();
     }
 
-    /**
-     * Publish all packages.
-     */
     public function publishAllPackages(): void
     {
         collect($this->providers)->each(function (array $provider): void {
@@ -49,9 +46,6 @@ class UnoPimPublish extends Command
         });
     }
 
-    /**
-     * Publish package.
-     */
     public function publishPackage(array $provider): void
     {
         $this->line('');

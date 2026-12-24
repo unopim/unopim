@@ -81,7 +81,7 @@ trait CoreConfigField
         if (isset($field['repository'])) {
             [$class, $method] = Str::parseCallback($field['repository']);
 
-            return resolve($class)->$method();
+            return resolve($class)->{$method}();
         }
 
         return null;
@@ -101,7 +101,7 @@ trait CoreConfigField
 
         [$class, $method] = Str::parseCallback($field['visible']);
 
-        return (bool) resolve($class)->$method();
+        return (bool) resolve($class)->{$method}();
     }
 
     /**
@@ -112,7 +112,7 @@ trait CoreConfigField
         if (isset($field['default_repository'])) {
             [$class, $method] = Str::parseCallback($field['default_repository']);
 
-            return resolve($class)->$method();
+            return resolve($class)->{$method}();
         }
 
         return $field['default_value'] ?? null;
@@ -133,8 +133,6 @@ trait CoreConfigField
     }
 
     /**
-     * Get dependent field options.
-     *
      * @param  array  $dependentValues
      */
     public function getDependentFieldOptions(array $field, $dependentValues): string|array

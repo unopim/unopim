@@ -23,7 +23,9 @@ class Outcome
     /**
      * Recalculate review totals after applying the importer result to staged rows.
      */
-    public function __construct(protected RunChecker $checker) {}
+    public function __construct(
+        protected RunChecker $checker
+    ) {}
 
     /**
      * Update a run whose import has ended; anything else is left alone.

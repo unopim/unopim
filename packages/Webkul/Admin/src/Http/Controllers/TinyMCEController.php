@@ -21,7 +21,9 @@ class TinyMCEController extends Controller
     /**
      * Return controller instance
      */
-    public function __construct(protected FileStorer $fileStorer) {}
+    public function __construct(
+        protected FileStorer $fileStorer
+    ) {}
 
     /**
      * Upload file from tinymce.
@@ -39,9 +41,6 @@ class TinyMCEController extends Controller
         return response()->json([]);
     }
 
-    /**
-     * Store media.
-     */
     public function storeMedia(?Request $request = null): array
     {
         $request ??= request();

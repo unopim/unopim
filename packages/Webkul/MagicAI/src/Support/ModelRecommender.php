@@ -16,6 +16,18 @@ namespace Webkul\MagicAI\Support;
 class ModelRecommender
 {
     /**
+     * These families cannot be used even as a fallback or a manual entry.
+     * Match namespaced IDs too, e.g. openai/gpt-4-32k.
+     */
+    private const UNSUPPORTED_PATTERNS = [
+        '/(?:^|[-_.\/:])(?:live|voice|realtime|audio|tts|whisper|voxtral|transcribe|speech)(?:[-_.\/:]|$)/i',
+        '/(?:^|\/)(?:text-|code-)?(?:ada|babbage|curie|davinci|cushman)(?:-|$)/i',
+        '/(?:^|\/)gpt-4-(?:32k|vision-preview|0314|1106-vision-preview)(?:-|$)/i',
+        '/(?:^|\/)claude-(?:instant|v?[12])(?:[.-]|$)/i',
+        '/(?:^|\/)gemini-(?:1\.0-)?pro-vision(?:-|$)/i',
+    ];
+
+    /**
      * Patterns matched against the model ID (case-insensitive). A hit on any
      * pattern removes the model from the recommendation list.
      *
@@ -28,26 +40,12 @@ class ModelRecommender
         // Embeddings — text, image, code
         '/embed/i',
 
-        // Speech-to-text
-        '/whisper/i',
-        '/voxtral/i',
-        '/transcribe/i',
-
-        // Text-to-speech
-        '/(^|[-_])tts([-_]|$)/i',
-        '/text-to-speech/i',
-
         '/(^|[-_])ocr([-_]|$)/i',
 
         // Content moderation / safety
         '/moderation/i',
         '/(^|[-_])guard([-_]|$)/i',
         '/safeguard/i',
-
-        // Realtime / audio API variants (different API surface — not usable
-        // as regular chat completions)
-        '/-realtime(-|$)/i',
-        '/-audio(-|$)/i',
 
         // Computer-use / tool-specific preview families (niche)
         '/computer-use/i',
@@ -68,9 +66,6 @@ class ModelRecommender
         // we already auto-select the rolling alias, so snapshots are noise.
         '/-\d{4}-\d{2}-\d{2}$/',
         '/-\d{8}$/',
-
-        // Legacy OpenAI GPT-3 completion bases (deprecated for chat use)
-        '/^(ada|babbage|curie|davinci)(-\d+)?$/i',
 
         // Legacy "text-*" families (text-embedding, text-search, etc.)
         '/^text-(embedding|moderation|similarity|search|davinci-edit)/i',
@@ -167,7 +162,7 @@ class ModelRecommender
      *
      * Models are ordered by the release timestamp the provider's API reports,
      * falling back to the version in the model name for providers that report
-     * none. Falls back to the unfiltered list when the category filter removes
+     * none. Falls back to supported models when the category filter removes
      * everything, so an unusual provider still yields a selection.
      *
      * @param  string[]  $models
@@ -201,17 +196,17 @@ class ModelRecommender
 
     /**
      * The chat- and image-capable subset of $models, in the provider's own
-     * order. Returns the input untouched when every model is filtered out, so
-     * an unusual provider still yields a usable list.
+     * order. Only supported IDs may re-enter the list as a fallback.
      *
      * @param  string[]  $models
      * @return string[]
      */
     public static function chatCapable(array $models): array
     {
+        $models = self::supportedModels($models);
         $capable = array_values(array_filter($models, static fn (string $model): bool => ! self::isExcluded($model)));
 
-        return $capable ?: array_values($models);
+        return $capable ?: $models;
     }
 
     /**
@@ -322,6 +317,8 @@ class ModelRecommender
      */
     public static function textModels(array $models): array
     {
+        $models = self::supportedModels($models);
+
         if ($models === []) {
             return [];
         }
@@ -359,6 +356,27 @@ class ModelRecommender
     {
         return self::isImageOnly($model)
             && ! array_any(self::VIDEO_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
+    }
+
+    /**
+     * Check the model name against known unsupported families, ignoring its namespace.
+     */
+    public static function isUnsupported(string $model): bool
+    {
+        $model = basename(ltrim(trim($model), '~'));
+
+        return array_any(self::UNSUPPORTED_PATTERNS, fn (string $pattern): bool => preg_match($pattern, $model) === 1);
+    }
+
+    /**
+     * Remove known unsupported IDs while preserving the provider's model order.
+     *
+     * @param  array<int, string>  $models
+     * @return list<string>
+     */
+    public static function supportedModels(array $models): array
+    {
+        return array_values(array_filter($models, static fn (string $model): bool => ! self::isUnsupported($model)));
     }
 
     protected static function isExcluded(string $model): bool

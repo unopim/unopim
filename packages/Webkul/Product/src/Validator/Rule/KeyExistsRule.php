@@ -11,7 +11,10 @@ class KeyExistsRule implements ValidationRule
     /**
      * create validation rule object
      */
-    public function __construct(protected array $keys, protected string $removeFromKey = '') {}
+    public function __construct(
+        protected array $keys,
+        protected string $removeFromKey = ''
+    ) {}
 
     /**
      * Run the validation rule.

@@ -169,7 +169,7 @@ class EnrichmentService
 
         $extra = '';
         if ($instruction !== '' && $instruction !== '0') {
-            $extra = "\n\nAdditional instructions from the user:\n$instruction";
+            $extra = "\n\nAdditional instructions from the user:\n{$instruction}";
         }
 
         $productInfo = '';
@@ -187,7 +187,7 @@ class EnrichmentService
                     You are a professional product content writer for an e-commerce PIM.
                     Generate only the requested attributes for the product catalog.
                     Base your response on the provided product data.
-                    Target locale: $locale.
+                    Target locale: {$locale}.
                     Return a single flat JSON object with exactly the requested keys.
                     Use concise, conversion-focused copy.
                     SYSTEM,
@@ -196,11 +196,11 @@ class EnrichmentService
                 'role'    => 'user',
                 'content' => <<<USER
                     Existing product data:
-                    $existingJson
-                    $productInfo
-                    $extra
+                    {$existingJson}
+                    {$productInfo}
+                    {$extra}
 
-                    Generate values for these missing attributes: $targetKeys
+                    Generate values for these missing attributes: {$targetKeys}
 
                     Return ONLY a JSON object with those keys and no other text.
                     USER,

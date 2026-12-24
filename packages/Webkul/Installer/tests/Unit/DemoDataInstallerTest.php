@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Event;
 use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Database\Seeders\Demo\DemoAssociationSeeder;
 use Webkul\Installer\Database\Seeders\Demo\DemoAttributeSeeder;
@@ -52,7 +53,10 @@ function bindDemoSeederSpies(array &$calls): void
     foreach (demoSeederOrder() as $class) {
         app()->instance($class, new class($calls, $class)
         {
-            public function __construct(private array &$calls, private string $name) {}
+            public function __construct(
+                private array &$calls,
+                private string $name
+            ) {}
 
             public function run(): void
             {
@@ -134,6 +138,21 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->and($messages)->toContain('Recalculating product completeness...');
     });
 
+    it('announces a successful seed so cached dashboard figures are dropped', function (): void {
+        $calls = [];
+        bindDemoSeederSpies($calls);
+
+        Event::fake(['installer.demo_data.seeded']);
+
+        config(['elasticsearch.enabled' => 'false']);
+        Artisan::shouldReceive('registerCommand')->andReturnNull();
+        Artisan::shouldReceive('call')->andReturn(0);
+
+        expect(demoInstaller(alreadySeeded: false)->seed())->toBe(['success' => true]);
+
+        Event::assertDispatched('installer.demo_data.seeded');
+    });
+
     it('reports the seeder failure message instead of bubbling the exception', function () {
         app()->instance(DemoCoreSeeder::class, new class
         {
@@ -196,6 +215,40 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
         expect($result['success'])->toBeFalse()
             ->and($result['error'])->toContain('default attribute family has no group mappings');
     });
+
+    it('defers both indexes when the web installer will build them after seeding', function (): void {
+        $calls = [];
+        bindDemoSeederSpies($calls);
+        config(['elasticsearch.enabled' => true]);
+
+        Artisan::shouldReceive('registerCommand')->andReturnNull();
+        Artisan::shouldReceive('call')->with('unopim:category:index')->never();
+        Artisan::shouldReceive('call')->with('unopim:product:index')->never();
+        Artisan::shouldReceive('call')
+            ->with('unopim:completeness:recalculate', ['--all' => true])
+            ->once()->andReturn(0);
+
+        expect(demoInstaller(alreadySeeded: false)->seedWithDeferredIndexing())
+            ->toBe(['success' => true]);
+    });
+
+    it('reports localized Elasticsearch progress and failures', function (string $index): void {
+        app()->setLocale('fr_FR');
+        $messages = [];
+        Artisan::shouldReceive('registerCommand')->andReturnNull();
+        Artisan::shouldReceive('call')->with('unopim:category:index')->once()->andReturn($index === 'categories' ? 1 : 0);
+        Artisan::shouldReceive('call')->with('unopim:product:index')->times($index === 'products' ? 1 : 0)->andReturn(1);
+
+        $report = function (string $message) use (&$messages): void {
+            $messages[] = $message;
+        };
+
+        expect(function () use ($report): void {
+            resolve(DemoDataInstaller::class)->indexElasticsearch($report);
+        })->toThrow(RuntimeException::class, trans("installer::app.installer.index.terminal.{$index}-failed"));
+
+        expect(end($messages))->toBe(trans("installer::app.installer.index.terminal.indexing-{$index}"));
+    })->with(['categories', 'products']);
 
     it('also reindexes elasticsearch when it is enabled', function () {
         $calls = [];

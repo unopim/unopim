@@ -11,8 +11,6 @@ class AttributeFamilyDataGrid extends DataGrid
     protected bool $plainTextColumns = true;
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -80,8 +78,6 @@ class AttributeFamilyDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Ürünler',
+            'filters'    => [
+                'clear-blank-values'      => 'Boş hücreler için mevcut değerleri temizle',
+                'clear-blank-values-info' => 'Etkinleştirildiğinde, içe aktarılan dosyadaki boş hücreler karşılık gelen mevcut ürün özniteliği değerlerini temizler. Devre dışı bırakıldığında mevcut değerler korunur. İçe aktarma dosyasında yer almayan sütunlar değişmeden kalır.',
+            ],
             'validation' => [
                 'invalid-unit' => '":unit" birimi, ":attribute" ölçüm özelliği için geçerli bir birim değil.',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigürasyonel attributlar, ürün modeli oluşturmak için gereklidir',
                     'configurable-attributes-wrong-type'       => 'Seçenekli attribut türleri, sadece yer veya kanal bazlı olmayanlar, konfigürasyonel attributlar için seçilebilir',
                     'variant-configurable-attribute-not-found' => 'Seçenekli konfigürasyonel attribut: :code gereklidir',
+                    'value-skipped-for-level'                  => ':sku: :code değeri başka bir varyant düzeyine ait olduğu için atlandı.',
                     'not-unique-variant-product'               => 'Aynı konfigürasyonel attributlara sahip bir ürün zaten mevcut.',
                     'channel-not-exist'                        => 'Bu kanal mevcut değil.',
                     'locale-not-in-channel'                    => 'Bu dil kanalda seçilmemiş.',

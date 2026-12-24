@@ -13,9 +13,6 @@ use Webkul\User\Models\Admin;
  */
 class UserRepository extends BaseUserRepository
 {
-    /**
-     * Get a user entity by user credentials.
-     */
     public function getUserEntityByUserCredentials(
         $username,
         $password,

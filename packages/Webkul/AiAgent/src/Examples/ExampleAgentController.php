@@ -100,8 +100,6 @@ class ExampleAgentController extends Controller
     }
 
     /**
-     * Categorize a product.
-     *
      * POST /api/ai-agent/categorize-product
      * {
      *   "productData": {...},

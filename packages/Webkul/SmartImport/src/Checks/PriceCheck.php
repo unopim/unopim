@@ -11,7 +11,9 @@ class PriceCheck implements RowCheck
     /**
      * Use family metadata to identify price attributes independently of their codes.
      */
-    public function __construct(protected Catalog $catalog) {}
+    public function __construct(
+        protected Catalog $catalog
+    ) {}
 
     /**
      * Warn on nonpositive prices and selling prices below cost in the same currency.

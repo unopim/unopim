@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '속성 옵션이 성공적으로 삭제되었습니다',
+            'in-use'               => '이 속성 옵션은 상품에 할당되어 있습니다. 삭제하기 전에 모든 상품에서 이 옵션을 제거하세요.',
             'swatch-not-found'     => '이 옵션에 대한 견본 이미지를 찾을 수 없습니다.',
             'create-success'       => '속성 옵션이 성공적으로 생성되었습니다.',
             'update-success'       => '속성 옵션이 성공적으로 업데이트되었습니다.',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => '상태 업데이트',
                     'delete-failed'       => '이 연관 유형은 삭제할 수 없습니다.',
                     'mass-delete-success' => '선택한 연관 유형이 성공적으로 삭제되었습니다.',
+                    'mass-delete-partial' => '삭제 가능한 연관 유형을 삭제했습니다. 보호되었거나 이미 삭제된 :count개는 건너뛰었습니다.',
                     'mass-delete-failed'  => '선택한 연관 유형을 삭제할 수 없습니다.',
                     'mass-update-success' => '성공적으로 업데이트되었습니다.',
+                    'mass-update-partial' => '나머지 연관 유형을 업데이트했습니다. 이미 삭제된 :count개는 건너뛰었습니다.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => '시스템 연관 유형은 삭제할 수 없습니다.',
             'unknown-fields'    => '필드 코드 ":fields"인 연관 유형 필드를 찾을 수 없습니다.',
             'not-found'         => '코드 ":code"에 해당하는 연관 유형을 찾을 수 없습니다',
+            'record-not-found'  => '연관 유형을 찾을 수 없습니다.',
             'immutable-fields'  => '다음 필드는 수정할 수 없습니다: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => '모델을 가져올 수 없습니다',
                 'fetch-models-http-error'             => ':host 엔드포인트가 HTTP :status 를 반환했습니다.',
                 'fetch-models-unreachable'            => ':host 엔드포인트에 연결할 수 없습니다.',
+                'unsupported-models'                  => '저장하기 전에 다음 사용 중단 예정이거나 지원되지 않는 모델을 제거하세요: :names.',
+                'unverified-models'                   => '다음 모델은 확인할 수 없어 사용 시 오류가 발생할 수 있습니다: :names.',
                 'invalid-model-names'                 => '잘못된 모델 이름: :names. 모델 이름은 문자 또는 숫자로 시작해야 하며 문자, 숫자, 하이픈, 점, 콜론, 슬래시만 포함해야 합니다.',
                 'managed-connection-locked'           => '이 API 키는 자체 공급자와 엔드포인트에서만 사용할 수 있습니다.',
                 'managed-models-only'                 => '이 API 키는 다음 모델만 사용할 수 있습니다: :allowed.',

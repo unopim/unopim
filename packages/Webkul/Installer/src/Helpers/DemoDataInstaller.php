@@ -5,6 +5,7 @@ namespace Webkul\Installer\Helpers;
 use Closure;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Throwable;
 use Webkul\Completeness\Console\RecalculateCompletenessCommand;
 use Webkul\ElasticSearch\Console\Command\CategoryIndexer;
@@ -34,6 +35,23 @@ use Webkul\Product\Templates\RenderedValueIndexer;
  */
 class DemoDataInstaller
 {
+    private bool $deferSearchIndex = false;
+
+    /**
+     * Run the bound seeder and leave indexing to the web installer.
+     */
+    public function seedWithDeferredIndexing(): array
+    {
+        $previous = $this->deferSearchIndex;
+        $this->deferSearchIndex = true;
+
+        try {
+            return $this->seed();
+        } finally {
+            $this->deferSearchIndex = $previous;
+        }
+    }
+
     /**
      * Run every demo seeder synchronously.
      *
@@ -104,19 +122,9 @@ class DemoDataInstaller
 
             if (config('elasticsearch.enabled') == 'true') {
                 try {
-                    // These indexers are only auto-registered in the console, so
-                    // register them for the web installer. Indexing is an
-                    // optimization — never fail the whole seed if it errors
-                    // (e.g. Elasticsearch unreachable); the data is already in
-                    // the database and can be re-indexed later.
-                    Artisan::registerCommand(resolve(CategoryIndexer::class));
-                    Artisan::registerCommand(resolve(ProductIndexer::class));
-
-                    $report('Re-indexing categories to Elasticsearch...');
-                    Artisan::call('unopim:category:index');
-
-                    $report('Re-indexing products to Elasticsearch...');
-                    Artisan::call('unopim:product:index');
+                    if (! $this->deferSearchIndex) {
+                        $this->indexElasticsearch($report);
+                    }
                 } catch (Throwable $e) {
                     $report('Elasticsearch re-indexing skipped: '.$e->getMessage());
                 }
@@ -143,9 +151,24 @@ class DemoDataInstaller
                 ];
             }
 
+            Event::dispatch('installer.demo_data.seeded');
+
             return ['success' => true];
         } catch (Throwable $e) {
             return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Run the category and product Elasticsearch indexers and report progress.
+     */
+    public function indexElasticsearch(Closure $report): void
+    {
+        foreach (['categories' => CategoryIndexer::class, 'products' => ProductIndexer::class] as $label => $class) {
+            $command = resolve($class);
+            Artisan::registerCommand($command);
+            $report(trans("installer::app.installer.index.terminal.indexing-{$label}"));
+            throw_if(Artisan::call($command->getName()) !== 0, \RuntimeException::class, trans("installer::app.installer.index.terminal.{$label}-failed"));
         }
     }
 

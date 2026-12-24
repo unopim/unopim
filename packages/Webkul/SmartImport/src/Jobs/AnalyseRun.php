@@ -13,8 +13,10 @@ class AnalyseRun extends RunJob
     /**
      * Analyse a requested worksheet or let table detection choose one.
      */
-    public function __construct(SmartImportRun $run, public ?string $sheet = null)
-    {
+    public function __construct(
+        SmartImportRun $run,
+        public ?string $sheet = null
+    ) {
         parent::__construct($run);
     }
 

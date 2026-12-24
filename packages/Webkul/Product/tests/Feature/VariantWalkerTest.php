@@ -92,7 +92,9 @@ it('lets a package replace how the image that stands for a product is picked', f
 
     app()->bind(DisplayImageResolver::class, fn (): DisplayImageResolver => new class(app(ProductDisplayImage::class)) implements DisplayImageResolver
     {
-        public function __construct(protected ProductDisplayImage $default) {}
+        public function __construct(
+            protected ProductDisplayImage $default
+        ) {}
 
         public function types(): array
         {

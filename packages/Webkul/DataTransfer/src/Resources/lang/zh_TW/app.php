@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '產品',
+            'filters'    => [
+                'clear-blank-values'      => '清除空白儲存格對應的現有值',
+                'clear-blank-values-info' => '啟用後，匯入檔案中的空白儲存格會清除相應的現有產品屬性值。停用後，保留現有值。匯入檔案中未包含的欄位保持不變。',
+            ],
             'validation' => [
                 'invalid-unit' => '單位「:unit」不是測量屬性「:attribute」的有效單位。',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => '配置屬性需要用於建立產品模型',
                     'configurable-attributes-wrong-type'       => '僅支持類型選擇屬性，不基於位置或渠道，可以作為配置屬性',
                     'variant-configurable-attribute-not-found' => '變量配置屬性: :code 需要建立',
+                    'value-skipped-for-level'                  => ':sku:已略過 :code 的值,因為它屬於其他變體層級。',
                     'not-unique-variant-product'               => '已存在具有相同配置屬性的產品。',
                     'channel-not-exist'                        => '此頻道不存在。',
                     'locale-not-in-channel'                    => '此位置未在頻道中選擇。',

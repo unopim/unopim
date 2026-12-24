@@ -14,7 +14,9 @@ class PassportFeature
 
     private const string ENABLED = 'catalog.product_passport.settings.enabled';
 
-    public function __construct(private readonly ScopedConfig $config) {}
+    public function __construct(
+        private readonly ScopedConfig $config
+    ) {}
 
     /**
      * Whether the admin surface (menu item, grid, product panel, routes) is open

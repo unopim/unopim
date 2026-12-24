@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcja atrybutu została pomyślnie usunięta',
+            'in-use'               => 'Ta opcja atrybutu jest przypisana do produktu. Usuń ją ze wszystkich produktów, zanim ją usuniesz.',
             'swatch-not-found'     => 'Nie znaleziono obrazu próbki dla tej opcji.',
             'create-success'       => 'Opcja atrybutu została utworzona',
             'update-success'       => 'Opcja atrybutu została zaktualizowana',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => 'Aktualizuj status',
                     'delete-failed'       => 'Nie można usunąć tego typu powiązania.',
                     'mass-delete-success' => 'Wybrane Typy Powiązań zostały pomyślnie usunięte',
+                    'mass-delete-partial' => 'Usunięto dostępne typy powiązań. Liczba pominiętych typów chronionych lub już usuniętych: :count.',
                     'mass-delete-failed'  => 'Nie można usunąć wybranych typów powiązań.',
                     'mass-update-success' => 'Zaktualizowano pomyślnie',
+                    'mass-update-partial' => 'Zaktualizowano pozostałe typy powiązań. Liczba pominiętych, wcześniej usuniętych typów: :count.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => 'Nie można usunąć systemowego typu powiązania',
             'unknown-fields'    => 'Nie znaleziono pola typu powiązania o kodzie ":fields"',
             'not-found'         => 'Nie znaleziono typu powiązania o kodzie ":code"',
+            'record-not-found'  => 'Nie znaleziono typu powiązania.',
             'immutable-fields'  => 'Następujących pól nie można zmodyfikować: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Nie udało się pobrać modeli',
                 'fetch-models-http-error'             => 'Punkt końcowy pod adresem :host zwrócił HTTP :status.',
                 'fetch-models-unreachable'            => 'Nie można połączyć się z punktem końcowym pod adresem :host.',
+                'unsupported-models'                  => 'Przed zapisaniem usuń następujące przestarzałe lub nieobsługiwane modele: :names.',
+                'unverified-models'                   => 'Nie udało się zweryfikować następujących modeli i mogą one nie działać: :names.',
                 'invalid-model-names'                 => 'Nieprawidłowe nazwy modeli: :names. Nazwy modeli muszą zaczynać się od litery lub cyfry i zawierać tylko litery, cyfry, myślniki, kropki, dwukropki i ukośniki.',
                 'managed-connection-locked'           => 'Tego klucza API można używać tylko z jego własnym dostawcą i punktem końcowym.',
                 'managed-models-only'                 => 'Ten klucz API może używać tylko tych modeli: :allowed.',

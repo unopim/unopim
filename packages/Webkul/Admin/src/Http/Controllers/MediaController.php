@@ -19,7 +19,9 @@ use Webkul\Core\Rules\FileOrImageValidValue;
 
 class MediaController extends Controller
 {
-    public function __construct(protected AttributeRepository $attributeRepository) {}
+    public function __construct(
+        protected AttributeRepository $attributeRepository
+    ) {}
 
     /**
      * Run the save-time upload rule against a file the media widget has just

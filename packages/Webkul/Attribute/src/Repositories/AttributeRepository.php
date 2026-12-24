@@ -13,6 +13,7 @@ use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\HtmlPurifier;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeRepository extends Repository
 {
@@ -97,9 +98,15 @@ class AttributeRepository extends Repository
             $data['is_filterable'] = 1;
         }
 
-        $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+        if (! $hasOptions) {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
 
-        if ($hasOptions) {
+            return $attribute;
+        }
+
+        $attribute->getConnection()->transaction(function () use ($attribute, $validatedData, $data): void {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+
             foreach ($data['options'] as $optionId => $optionInputs) {
                 if ($optionInputs['isNew'] == 'true') {
                     if (empty($optionInputs['code'])) {
@@ -116,7 +123,7 @@ class AttributeRepository extends Repository
                     ]), $optionId);
                 }
             }
-        }
+        });
 
         return $attribute;
     }
@@ -194,9 +201,7 @@ class AttributeRepository extends Repository
         ));
 
         if ($deletedIds !== [] && $this->attributeOptionRepository->usedByProducts($deletedIds) !== []) {
-            throw ValidationException::withMessages([
-                'options' => trans('admin::app.catalog.attributes.edit.option.delete-in-use'),
-            ]);
+            throw new ProductOptionInUseException;
         }
     }
 
@@ -209,9 +214,6 @@ class AttributeRepository extends Repository
         }
     }
 
-    /**
-     * Validate user input.
-     */
     public function validateUserInput(array $data): array
     {
         if (isset($data['type']) && $data['type'] !== 'text') {
@@ -238,8 +240,6 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Get product default attributes.
-     *
      * @param  array  $codes
      * @return Collection
      */
@@ -278,8 +278,6 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Get family attributes.
-     *
      * @param  \Webkul\Attribute\Contracts\AttributeFamily  $attributeFamily
      * @return Attribute
      */

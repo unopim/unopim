@@ -299,7 +299,7 @@ class MediaFileController extends ApiController
         $values = $category->additional_data ?? [];
 
         return response()->json([
-            'data' => $this->splitPaths(Arr::get($values, "common.$field") ?? Arr::get($values, 'locale_specific.'.core()->getDefaultLocaleCodeFromDefaultChannel().".$field")),
+            'data' => $this->splitPaths(Arr::get($values, "common.{$field}") ?? Arr::get($values, 'locale_specific.'.core()->getDefaultLocaleCodeFromDefaultChannel().".{$field}")),
         ]);
     }
 
@@ -316,7 +316,7 @@ class MediaFileController extends ApiController
         $field = $this->storedCategoryFieldCode((string) $request->input('category_field'));
         $values = $category->additional_data ?? [];
         $locale = core()->getDefaultLocaleCodeFromDefaultChannel();
-        $key = Arr::has($values, "common.$field") ? "common.$field" : "locale_specific.$locale.$field";
+        $key = Arr::has($values, "common.{$field}") ? "common.{$field}" : "locale_specific.{$locale}.{$field}";
 
         $stored = $this->splitPaths(Arr::get($values, $key));
         if ($stored === []) {
@@ -418,10 +418,10 @@ class MediaFileController extends ApiController
         $locale = $this->storedLocaleCode((string) (request()->input('locale') ?: core()->getDefaultLocaleCodeFromDefaultChannel()));
 
         return match (true) {
-            $attribute?->value_per_channel && $attribute?->value_per_locale => "channel_locale_specific.$channel.$locale.$attributeCode",
-            (bool) $attribute?->value_per_channel                           => "channel_specific.$channel.$attributeCode",
-            (bool) $attribute?->value_per_locale                            => "locale_specific.$locale.$attributeCode",
-            default                                                         => "common.$attributeCode",
+            $attribute?->value_per_channel && $attribute?->value_per_locale => "channel_locale_specific.{$channel}.{$locale}.{$attributeCode}",
+            (bool) $attribute?->value_per_channel                           => "channel_specific.{$channel}.{$attributeCode}",
+            (bool) $attribute?->value_per_locale                            => "locale_specific.{$locale}.{$attributeCode}",
+            default                                                         => "common.{$attributeCode}",
         };
     }
 

@@ -316,8 +316,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare columns.
-     *
      * @return void
      */
     public function prepareColumns()
@@ -447,8 +445,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -496,8 +492,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()
@@ -550,9 +544,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         return true;
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         if (! config('elasticsearch.enabled')) {
@@ -728,12 +719,12 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
             if ($castType) {
                 return $this->queryBuilder->orderByRaw(
-                    $this->numericSortExpression($jsonCondition, $castType)." $sortOrder",
+                    $this->numericSortExpression($jsonCondition, $castType)." {$sortOrder}",
                 )->orderBy('products.id', $sortOrder);
             }
 
             return $this->queryBuilder->orderByRaw(
-                "LOWER($jsonCondition) $sortOrder",
+                "LOWER({$jsonCondition}) {$sortOrder}",
             )->orderBy('products.id', $sortOrder);
         }
 
@@ -777,11 +768,11 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     protected function numericSortExpression(string $expression, string $castType): string
     {
         if (DB::getDriverName() === 'pgsql') {
-            return "CASE WHEN CAST($expression AS TEXT) ~ '^-?[0-9]+(\\.[0-9]+)?$' "
-                ."THEN CAST($expression AS $castType) END";
+            return "CASE WHEN CAST({$expression} AS TEXT) ~ '^-?[0-9]+(\\.[0-9]+)?$' "
+                ."THEN CAST({$expression} AS {$castType}) END";
         }
 
-        return "CAST($expression AS $castType)";
+        return "CAST({$expression} AS {$castType})";
     }
 
     /**
@@ -1354,9 +1345,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             ->all();
     }
 
-    /**
-     * Format data.
-     */
     public function formatData(): array
     {
         $paginator = $this->paginator->toArray();

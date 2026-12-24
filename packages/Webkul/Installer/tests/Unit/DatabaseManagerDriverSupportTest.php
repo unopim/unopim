@@ -35,3 +35,16 @@ it('creates the database for a pgsql connection', function () {
 it('skips drivers that need no explicit create statement', function () {
     attemptDatabaseCreation('sqlite')();
 })->throwsNoExceptions();
+
+it('validates the database selected by the URL before trying to create it', function (): void {
+    config([
+        'database.default'                   => 'installer_url',
+        'database.connections.installer_url' => [
+            'driver'   => 'mysql',
+            'database' => '',
+            'url'      => 'postgres://installer:password@db.example.test/not%20valid',
+        ],
+    ]);
+
+    app(DatabaseManager::class)->createDatabaseIfNotExists();
+})->throws(Exception::class, "The database name 'not valid' is invalid");

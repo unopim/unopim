@@ -166,7 +166,7 @@ class AbstractOptionsController extends Controller
 
         return $repository->where(function ($queryBuilder) use ($search, $column) {
             $queryBuilder->whereHas('translations', function ($translations) use ($search, $column) {
-                $translations->whereRaw("LOWER($column) LIKE ?", [$search]);
+                $translations->whereRaw("LOWER({$column}) LIKE ?", [$search]);
             })->orWhereRaw('LOWER(code) LIKE ?', [$search]);
         });
     }

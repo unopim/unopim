@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributindstilling slettet',
+            'in-use'               => 'Denne attributindstilling er tildelt et produkt. Fjern den fra alle produkter, før du sletter den.',
             'swatch-not-found'     => 'Der blev ikke fundet noget farveprøvebillede for denne indstilling.',
             'create-success'       => 'Attributmulighed oprettet succesfuldt',
             'update-success'       => 'Attributmulighed opdateret succesfuldt',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Opdater Status',
                     'delete-failed'       => 'Denne associationstype kan ikke slettes.',
                     'mass-delete-success' => 'Valgte Associationstyper Slettet Med Succes',
+                    'mass-delete-partial' => 'De tilgængelige associationstyper er slettet. :count blev sprunget over, fordi de var beskyttet eller allerede slettet.',
                     'mass-delete-failed'  => 'Valgte associationstyper kan ikke slettes.',
                     'mass-update-success' => 'Opdateret Med Succes',
+                    'mass-update-partial' => 'De resterende associationstyper blev opdateret. Antal allerede slettede, der blev sprunget over: :count.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Associationstype',
             'unknown-fields'    => 'Associationstype-felt med kode ":fields" kunne ikke findes',
             'not-found'         => 'Associationstype med kode ":code" blev ikke fundet',
+            'record-not-found'  => 'Associationstypen blev ikke fundet.',
             'immutable-fields'  => 'Følgende felter kan ikke ændres: :fields.',
 
             'create' => [
@@ -2599,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'Kunne ikke hente modeller',
                 'fetch-models-http-error'             => 'Endpointet på :host returnerede HTTP :status.',
                 'fetch-models-unreachable'            => 'Endpointet på :host kunne ikke nås.',
+                'unsupported-models'                  => 'Fjern disse forældede eller ikke-understøttede modeller, før du gemmer: :names.',
+                'unverified-models'                   => 'Disse modeller kunne ikke verificeres og fungerer muligvis ikke: :names.',
                 'invalid-model-names'                 => 'Ugyldige modelnavne: :names. Modelnavne skal starte med et bogstav eller tal og kun indeholde bogstaver, tal, bindestreger, punktummer, koloner og skråstreger.',
                 'managed-connection-locked'           => 'Denne API-nøgle kan kun bruges med sin egen udbyder og sit eget endpoint.',
                 'managed-models-only'                 => 'Denne API-nøgle kan kun bruge disse modeller: :allowed.',

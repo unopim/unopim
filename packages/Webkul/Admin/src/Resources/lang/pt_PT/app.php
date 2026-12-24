@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opção de atributo excluída com sucesso',
+            'in-use'               => 'Esta opção de atributo está atribuída a um produto. Retire-a de todos os produtos antes de a eliminar.',
             'swatch-not-found'     => 'Nenhuma imagem de amostra encontrada para esta opção.',
             'create-success'       => 'Opção de atributo criada com sucesso',
             'update-success'       => 'Opção de atributo atualizada com sucesso',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => 'Atualizar Status',
                     'delete-failed'       => 'Este tipo de associação não pode ser excluído.',
                     'mass-delete-success' => 'Tipos de Associação Selecionados Excluídos com Sucesso',
+                    'mass-delete-partial' => 'Os tipos de associação disponíveis foram eliminados. Foram ignorados :count por estarem protegidos ou já terem sido eliminados.',
                     'mass-delete-failed'  => 'Os tipos de associação selecionados não podem ser excluídos.',
                     'mass-update-success' => 'Atualizado com Sucesso',
+                    'mass-update-partial' => 'Os restantes tipos de associação foram atualizados. Tipos já eliminados e ignorados: :count.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => 'Não é possível excluir um Tipo de Associação do sistema',
             'unknown-fields'    => 'Campo do tipo de associação com código ":fields" não encontrado',
             'not-found'         => 'Tipo de Associação com código ":code" não encontrado',
+            'record-not-found'  => 'Tipo de associação não encontrado.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Não foi possível obter os modelos',
                 'fetch-models-http-error'             => 'O ponto final em :host devolveu HTTP :status.',
                 'fetch-models-unreachable'            => 'Não foi possível alcançar o ponto final em :host.',
+                'unsupported-models'                  => 'Antes de guardar, remova estes modelos obsoletos ou não suportados: :names.',
+                'unverified-models'                   => 'Não foi possível verificar estes modelos e poderão ocorrer falhas ao utilizá-los: :names.',
                 'invalid-model-names'                 => 'Nomes de modelo inválidos: :names. Os nomes de modelo devem começar com uma letra ou número e conter apenas letras, números, hífens, pontos, dois pontos e barras.',
                 'managed-connection-locked'           => 'Esta chave de API só pode ser utilizada com o próprio fornecedor e endpoint.',
                 'managed-models-only'                 => 'Esta chave de API só pode utilizar estes modelos: :allowed.',
