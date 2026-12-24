@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opcija atributa uspješno izbrisana',
+            'in-use'               => 'Ova je opcija atributa dodijeljena proizvodu. Uklonite je iz svih proizvoda prije brisanja.',
             'swatch-not-found'     => 'Nije pronađena slika uzorka za ovu opciju.',
             'create-success'       => 'Opcija atributa uspješno stvorena',
             'update-success'       => 'Opcija atributa uspješno ažurirana',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Ažuriraj Status',
                     'delete-failed'       => 'Ova vrsta povezivanja ne može biti izbrisana.',
                     'mass-delete-success' => 'Odabrane Vrste Povezivanja Su Uspješno Izbrisane',
+                    'mass-delete-partial' => 'Dostupne vrste povezivanja su izbrisane. Broj preskočenih vrsta koje su zaštićene ili već izbrisane: :count.',
                     'mass-delete-failed'  => 'Odabrane vrste povezivanja ne mogu biti izbrisane.',
                     'mass-update-success' => 'Ažurirano Uspješno',
+                    'mass-update-partial' => 'Preostale vrste povezivanja su ažurirane. Broj preskočenih, već izbrisanih vrsta: :count.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Ne možete obrisati sistemsku Vrstu Povezivanja',
             'unknown-fields'    => 'Polje vrste povezivanja s kodom ":fields" nije pronađeno',
             'not-found'         => 'Vrsta povezivanja s kodom ":code" nije pronađena',
+            'record-not-found'  => 'Vrsta povezivanja nije pronađena.',
             'immutable-fields'  => 'Sljedeća polja ne mogu se mijenjati: :fields.',
 
             'create' => [

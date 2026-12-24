@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Webkul\Admin\Tests\AdminTestCase;
@@ -131,7 +132,9 @@ function productReferencingCatalogValues(array $values): Product
     $values['common']['sku'] = $product->sku;
 
     $product->values = $values;
-    $product->save();
+    DB::table($product->getTable())
+        ->where('id', $product->id)
+        ->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
 
     return $product;
 }

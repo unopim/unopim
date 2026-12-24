@@ -116,7 +116,7 @@ class PassportPanelComposer
             'passportRows'            => $rows,
             'passportCurrentLocaleId' => core()->getRequestedLocale()?->id,
             'passportReadinessUrl'    => route('admin.catalog.products.passport.show', ['product' => $product->id, 'channel' => $channel->code]),
-            'passportPublishedCount'  => $rows->whereNotNull('version')->count(),
+            'passportPublishedIds'    => $rows->whereNotNull('version')->pluck('locale_id'),
             'passportViews'           => $passportViews,
             'passportVersions'        => $versions,
             'passportHistoryTotal'    => $publication === null ? 0 : $publication->versions()->count(),

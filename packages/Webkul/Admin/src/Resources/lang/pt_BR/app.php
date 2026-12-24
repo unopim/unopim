@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opção de atributo excluída com sucesso',
+            'in-use'               => 'Esta opção de atributo está atribuída a um produto. Remova-a de todos os produtos antes de excluí-la.',
             'swatch-not-found'     => 'Nenhuma imagem de amostra encontrada para esta opção.',
             'create-success'       => 'Opção de atributo criada com sucesso',
             'update-success'       => 'Opção de atributo atualizada com sucesso',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => 'Atualizar Status',
                     'delete-failed'       => 'Este tipo de associação não pode ser excluído.',
                     'mass-delete-success' => 'Os tipos de associação selecionados foram excluídos com sucesso',
+                    'mass-delete-partial' => 'Os tipos de associação disponíveis foram excluídos. Foram ignorados :count por estarem protegidos ou já terem sido excluídos.',
                     'mass-delete-failed'  => 'Os tipos de associação selecionados não podem ser excluídos.',
                     'mass-update-success' => 'Atualizado com sucesso',
+                    'mass-update-partial' => 'Os demais tipos de associação foram atualizados. Tipos ignorados por já terem sido excluídos: :count.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => 'Não é possível excluir o tipo de associação do sistema',
             'unknown-fields'    => 'Campo do tipo de associação com código ":fields" não encontrado',
             'not-found'         => 'Tipo de associação com o código ":code" não encontrado',
+            'record-not-found'  => 'Tipo de associação não encontrado.',
             'immutable-fields'  => 'Os seguintes campos não podem ser modificados: :fields.',
 
             'create' => [

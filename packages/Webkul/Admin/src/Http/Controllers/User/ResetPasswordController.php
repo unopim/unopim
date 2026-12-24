@@ -18,8 +18,7 @@ use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 
 class ResetPasswordController extends Controller
 {
-    use ResetsPasswords;
-    use ResolvesLandingUrl;
+    use ResetsPasswords, ResolvesLandingUrl;
 
     /**
      * Display the password reset view for the given token.
@@ -58,7 +57,7 @@ class ResetPasswordController extends Controller
 
             if ($response == Password::PASSWORD_RESET) {
                 $redirectUrl = auth()->guard('admin')->check()
-                    ? $this->firstAllowedUrl()
+                    ? $this->intendedOrLandingUrl()
                     : route('admin.session.create');
 
                 if ($wantsJson) {

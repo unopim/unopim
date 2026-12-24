@@ -49,6 +49,19 @@ class AssociationTypeRepository extends Repository
     }
 
     /**
+     * Lock association types in ID order and return their user-defined flags keyed by ID.
+     */
+    public function lockUserDefinedFlags(array $ids): array
+    {
+        return $this->getModel()->newQuery()
+            ->whereKey($ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('is_user_defined', 'id')
+            ->all();
+    }
+
+    /**
      * Update an association type along with its translations and fields.
      *
      * @param  int  $id

@@ -5,8 +5,7 @@ namespace Webkul\Admin\Traits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
-use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Webkul\Core\Platform\ModuleGate;
 
 trait ResolvesLandingUrl
@@ -64,49 +63,6 @@ trait ResolvesLandingUrl
     }
 
     /**
-     * Consume the return URL and fall back when the user cannot open that page.
-     */
-    protected function postLoginUrl(): string
-    {
-        $intended = session()->pull('url.intended');
-
-        if (is_string($intended) && auth()->guard('admin')->check()) {
-            $routeName = $this->adminPageRoute($intended);
-
-            if ($routeName !== null && bouncer()->canAccessRoute($routeName)) {
-                return $intended;
-            }
-        }
-
-        return $this->firstAllowedUrl();
-    }
-
-    /**
-     * Resolve a local URL to an enabled admin GET route.
-     */
-    protected function adminPageRoute(string $url): ?string
-    {
-        $baseUrl = rtrim(url('/'), '/');
-
-        if (! str_starts_with($url, $baseUrl.'/')) {
-            return null;
-        }
-
-        try {
-            $origin = Request::create($baseUrl)->getSchemeAndHttpHost();
-            $route = Route::getRoutes()->match(Request::create($origin.substr($url, strlen($baseUrl))));
-        } catch (BadRequestException|NotFoundHttpException|MethodNotAllowedHttpException) {
-            return null;
-        }
-
-        $name = $route->getName();
-
-        return $name !== null && in_array('admin', $route->middleware(), true) && resolve(ModuleGate::class)->allowsRoute($name)
-            ? $name
-            : null;
-    }
-
-    /**
      * Determine whether the user may be sent to the item's route: it must be
      * reachable by a redirect and both the item's ACL key and the route's own
      * permission (or an `also_authorizes` alternate) must be granted.
@@ -138,5 +94,85 @@ trait ResolvesLandingUrl
         return $route !== null
             && in_array('GET', $route->methods(), true)
             && preg_match('/\{\w+\}/', ($route->getDomain() ?? '').'/'.$route->uri()) === 0;
+    }
+
+    /**
+     * Consume the remembered page and return it when safe, else the landing URL.
+     */
+    protected function intendedOrLandingUrl(): string
+    {
+        return $this->safeIntendedUrl(session()->pull('url.intended')) ?? $this->firstAllowedUrl();
+    }
+
+    /**
+     * Return the remembered URL only when it is a same-origin GET route behind the admin middleware.
+     */
+    protected function safeIntendedUrl(mixed $url): ?string
+    {
+        if (! is_string($url) || $url === '') {
+            return null;
+        }
+
+        $target = parse_url($url);
+        $app = parse_url((string) config('app.url'));
+
+        if (
+            ! is_array($target)
+            || ! is_array($app)
+            || isset($target['user'])
+            || isset($target['pass'])
+            || $this->originOf($target) !== $this->originOf($app)
+        ) {
+            return null;
+        }
+
+        $basePath = rtrim($app['path'] ?? (string) parse_url(url('/'), PHP_URL_PATH), '/');
+        $path = $target['path'] ?? '/';
+
+        if ($basePath !== '') {
+            if (! str_starts_with($path, $basePath.'/')) {
+                return null;
+            }
+
+            $path = substr($path, strlen($basePath));
+        }
+
+        try {
+            $route = Route::getRoutes()->match(Request::create($path, 'GET'));
+        } catch (BadRequestException|HttpExceptionInterface) {
+            return null;
+        }
+
+        if (! in_array('admin', $route->gatherMiddleware(), true)) {
+            return null;
+        }
+
+        if (auth()->guard('admin')->check()) {
+            $routeName = $route->getName();
+
+            if (! $routeName || ! resolve(ModuleGate::class)->allowsRoute($routeName) || ! bouncer()->canAccessRoute($routeName)) {
+                return null;
+            }
+        }
+
+        return $url;
+    }
+
+    /**
+     * Build a normalized scheme, host, and port origin string from parsed URL parts.
+     *
+     * @param  array{scheme?: string, host?: string, port?: int}  $parts
+     */
+    private function originOf(array $parts): string
+    {
+        $scheme = strtolower($parts['scheme'] ?? '');
+
+        $port = $parts['port'] ?? match ($scheme) {
+            'https' => 443,
+            'http'  => 80,
+            default => 0,
+        };
+
+        return $scheme.'://'.strtolower($parts['host'] ?? '').':'.$port;
     }
 }

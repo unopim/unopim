@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributalternativ har tagits bort',
+            'in-use'               => 'Det här attributalternativet är tilldelat en produkt. Ta bort det från alla produkter innan du raderar det.',
             'swatch-not-found'     => 'Ingen färgrutebild hittades för detta alternativ.',
             'create-success'       => 'Attributalternativ skapades',
             'update-success'       => 'Attributalternativ uppdaterades',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Uppdatera status',
                     'delete-failed'       => 'Denna associationstyp kan inte raderas.',
                     'mass-delete-success' => 'Valda associationstyper raderade framgångsrikt',
+                    'mass-delete-partial' => 'Tillgängliga associationstyper har tagits bort. :count hoppades över eftersom de var skyddade eller redan borttagna.',
                     'mass-delete-failed'  => 'De valda associationstyperna kan inte raderas.',
                     'mass-update-success' => 'Uppdaterad framgångsrikt',
+                    'mass-update-partial' => 'Övriga associationstyper har uppdaterats. Antal redan borttagna typer som hoppades över: :count.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Det går inte att radera systemdefinierad associationstyp',
             'unknown-fields'    => 'Fält för associationstyp med kod ":fields" kunde inte hittas',
             'not-found'         => 'Associationstyp med kod ":code" hittades inte',
+            'record-not-found'  => 'Associationstypen hittades inte.',
             'immutable-fields'  => 'Följande fält kan inte ändras: :fields.',
 
             'create' => [

@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opción de atributo eliminada correctamente',
+            'in-use'               => 'Esta opción de atributo está asignada a un producto. Retírala de todos los productos antes de eliminarla.',
             'swatch-not-found'     => 'No se encontró ninguna imagen de muestra para esta opción.',
             'create-success'       => 'Opción de atributo creada correctamente',
             'update-success'       => 'Opción de atributo actualizada correctamente',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Estado de actualización',
                     'delete-failed'       => 'Este tipo de asociación no se puede eliminar.',
                     'mass-delete-success' => 'Tipos de asociación seleccionados eliminados con éxito',
+                    'mass-delete-partial' => 'Se eliminaron los tipos de asociación disponibles. Se omitieron :count porque estaban protegidos o ya se habían eliminado.',
                     'mass-delete-failed'  => 'No se pueden eliminar los tipos de asociación seleccionados.',
                     'mass-update-success' => 'Actualizado con éxito',
+                    'mass-update-partial' => 'Se actualizaron los tipos de asociación restantes. Se omitieron :count que ya se habían eliminado.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'No puede eliminar el tipo de asociación del sistema',
             'unknown-fields'    => 'Campo de tipo de asociación con código ":fields" no se pudo encontrar',
             'not-found'         => 'Tipo de asociación con código ":code" no se pudo encontrar',
+            'record-not-found'  => 'No se encontró el tipo de asociación.',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
 
             'create' => [

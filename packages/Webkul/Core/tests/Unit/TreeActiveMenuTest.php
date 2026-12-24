@@ -41,11 +41,13 @@ describe('Tree::getActive — path-boundary matching', function () {
     });
 
     it('matches on the path when a proxy serves the request on another host and scheme than APP_URL', function () {
+        $app = parse_url((string) config('app.url'));
+        $origin = (($app['scheme'] ?? 'http') === 'https' ? 'http' : 'https').'://'.($app['host'] ?? 'localhost');
         $tree = new Tree;
         $tree->current = 'http://127.0.0.1:8000/admin/catalog/products/edit/42';
 
-        expect($tree->getActive(menuItem('catalog.products', 'https://pim.example.com/admin/catalog/products')))->toBeTrue();
-        expect($tree->getActive(menuItem('catalog.categories', 'https://pim.example.com/admin/catalog/categories')))->toBeNull();
+        expect($tree->getActive(menuItem('catalog.products', $origin.'/admin/catalog/products')))->toBeTrue();
+        expect($tree->getActive(menuItem('catalog.categories', $origin.'/admin/catalog/categories')))->toBeNull();
     });
 });
 

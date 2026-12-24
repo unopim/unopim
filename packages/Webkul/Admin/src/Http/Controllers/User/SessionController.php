@@ -26,10 +26,8 @@ class SessionController extends Controller
             return redirect()->to($this->firstAllowedUrl());
         }
 
-        $previous = url()->previous();
-
-        if (! session()->has('url.intended') && $this->adminPageRoute($previous) !== null) {
-            session()->put('url.intended', $previous);
+        if (! session()->has('url.intended') && ($intendedUrl = $this->safeIntendedUrl(url()->previous()))) {
+            session()->put('url.intended', $intendedUrl);
         }
 
         return view('admin::users.sessions.create', [
@@ -91,12 +89,10 @@ class SessionController extends Controller
             return redirect()->route('admin.session.create')->withInput(request()->only('email'));
         }
 
-        $redirectUrl = $this->postLoginUrl();
+        $redirectUrl = $this->intendedOrLandingUrl();
 
         if ($wantsJson) {
-            return response()->json([
-                'redirect_url' => $redirectUrl,
-            ]);
+            return response()->json(['redirect_url' => $redirectUrl]);
         }
 
         return redirect()->to($redirectUrl);
@@ -108,6 +104,10 @@ class SessionController extends Controller
     public function destroy(): RedirectResponse
     {
         auth()->guard('admin')->logout();
+
+        session()->invalidate();
+
+        session()->regenerateToken();
 
         return redirect()->route('admin.session.create');
     }
