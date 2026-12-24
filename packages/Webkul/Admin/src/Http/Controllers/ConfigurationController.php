@@ -64,14 +64,14 @@ class ConfigurationController extends Controller
      */
     public function index(): View|RedirectResponse
     {
-        $this->enforceSectionAccess(
-            $this->systemSettings->aclKeysForConfigGroup($this->requestedGroupKey())
-        );
+        $groupKey = $this->requestedGroupKey();
 
-        $groups = Arr::get(
+        $this->enforceSectionAccess($this->systemSettings->aclKeysForConfigCodes([$groupKey]));
+
+        $groups = $this->accessibleGroups((array) Arr::get(
             $this->configTree->items,
             request()->route('slug').'.children.'.request()->route('slug2').'.children'
-        );
+        ));
 
         if ($groups) {
             return view('admin::configuration.edit', [
@@ -80,11 +80,39 @@ class ConfigurationController extends Controller
             ]);
         }
 
-        if (! $groups) {
-            return back();
+        $this->enforceSectionAccess($this->systemSettings->aclKeysForConfigGroup($groupKey));
+
+        return back();
+    }
+
+    /**
+     * Drop the groups whose own ACL key the admin lacks, so one restricted group
+     * hides itself instead of closing every other group on the page.
+     *
+     * @param  array<string, array<string, mixed>>  $groups
+     * @return array<string, array<string, mixed>>
+     */
+    protected function accessibleGroups(array $groups): array
+    {
+        return array_filter($groups, fn (array $group): bool => $this->canAccessSections(
+            $this->systemSettings->aclKeysForConfigGroup((string) ($group['key'] ?? ''))
+        ));
+    }
+
+    /**
+     * Whether the admin holds every given ACL key and its module is switched on.
+     *
+     * @param  array<int, string>  $aclKeys
+     */
+    protected function canAccessSections(array $aclKeys): bool
+    {
+        foreach ($aclKeys as $aclKey) {
+            if (! app(ModuleGate::class)->allowsKey($aclKey) || ! bouncer()->hasPermission($aclKey)) {
+                return false;
+            }
         }
 
-        return view('admin::configuration.index', ['config' => $this->configTree]);
+        return true;
     }
 
     /**
@@ -99,12 +127,13 @@ class ConfigurationController extends Controller
         ]);
     }
 
-    /** Config group addressed by the request slugs. */
+    /** Config group addressed by the request slugs, narrowed to one section when the route names it. */
     protected function requestedGroupKey(): string
     {
         return implode('.', array_filter([
             request()->route('slug'),
             request()->route('slug2'),
+            request()->route('section'),
         ]));
     }
 

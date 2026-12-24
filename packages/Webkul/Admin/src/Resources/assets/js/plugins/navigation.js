@@ -159,7 +159,11 @@ export default function initAjaxNavigation() {
                 redirect: 'follow',
             });
 
-            if (! response.ok) {
+            const isNotFoundPage = response.status === 404
+                && new URL(response.url).origin === window.location.origin
+                && response.headers.get('Content-Type')?.split(';')[0] === 'text/html';
+
+            if (! response.ok && ! isNotFoundPage) {
                 throw new Error('Request failed with status ' + response.status);
             }
 
@@ -173,6 +177,10 @@ export default function initAjaxNavigation() {
 
             if (! nextApp) {
                 throw new Error('Missing #app in response');
+            }
+
+            if (isNotFoundPage && ! nextApp.querySelector('[data-error-code="404"]')) {
+                throw new Error('Missing admin 404 page');
             }
 
             const scripts = collectPageScripts(doc);

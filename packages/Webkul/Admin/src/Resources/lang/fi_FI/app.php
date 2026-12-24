@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Määriteoptio poistettu onnistuneesti',
+            'in-use'               => 'Tämä määritteen vaihtoehto on liitetty tuotteeseen. Irrota se kaikista tuotteista ennen sen poistamista.',
             'swatch-not-found'     => 'Tälle vaihtoehdolle ei löytynyt värimallikuvaa.',
             'create-success'       => 'Attribuuttivaihtoehto luotiin onnistuneesti',
             'update-success'       => 'Attribuuttivaihtoehto päivitettiin onnistuneesti',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Päivitä tila',
                     'delete-failed'       => 'Tätä assosiaatiotyyppiä ei voida poistaa.',
                     'mass-delete-success' => 'Valitut assosiaatiotyypit poistettiin onnistuneesti',
+                    'mass-delete-partial' => 'Käytettävissä olevat assosiaatiotyypit poistettiin. :count ohitettiin, koska ne oli suojattu tai jo poistettu.',
                     'mass-delete-failed'  => 'Valittuja assosiaatiotyyppejä ei voida poistaa.',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
+                    'mass-update-partial' => 'Muut assosiaatiotyypit päivitettiin. Jo poistettuja ohitettiin :count.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Ei voida poistaa järjestelmän assosiaatiotyyppiä',
             'unknown-fields'    => 'Assosiaatiotyypin kenttää koodilla ":fields" ei löytynyt',
             'not-found'         => 'Assosiaatiotyyppiä koodilla ":code" ei löytynyt',
+            'record-not-found'  => 'Assosiaatiotyyppiä ei löytynyt.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
 
             'create' => [
@@ -2599,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'Mallien haku epäonnistui',
                 'fetch-models-http-error'             => 'Päätepiste osoitteessa :host palautti HTTP :status.',
                 'fetch-models-unreachable'            => 'Päätepisteeseen osoitteessa :host ei saatu yhteyttä.',
+                'unsupported-models'                  => 'Poista seuraavat vanhentuneet tai tuen ulkopuolella olevat mallit ennen tallentamista: :names.',
+                'unverified-models'                   => 'Seuraavia malleja ei voitu vahvistaa, eivätkä ne välttämättä toimi: :names.',
                 'invalid-model-names'                 => 'Virheelliset mallien nimet: :names. Mallien nimien on alettava kirjaimella tai numerolla ja sisällettävä vain kirjaimia, numeroita, väliviivoja, pisteitä, kaksoispisteitä ja kauttaviivoja.',
                 'managed-connection-locked'           => 'Tätä API-avainta voi käyttää vain sen omalla palveluntarjoajalla ja päätepisteellä.',
                 'managed-models-only'                 => 'Tämä API-avain voi käyttää vain näitä malleja: :allowed.',
@@ -3105,6 +3111,7 @@ return [
         'passports'                => 'Tuotepassit',
         'publish'                  => 'Julkaise',
         'withdraw'                 => 'Peru',
+        'redact'                   => 'Poista tiedot (peruuttamaton)',
         'addresses'                => 'Osoitteet',
         'attribute-families'       => 'Attribuuttiperheet',
         'attribute-groups'         => 'Attribuuttiryhmät',

@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Özellik seçeneği başarıyla silindi',
+            'in-use'               => 'Bu öznitelik seçeneği bir ürüne atanmış. Silmeden önce tüm ürünlerden kaldırın.',
             'swatch-not-found'     => 'Bu seçenek için renk örneği görseli bulunamadı.',
             'create-success'       => 'Öznitelik seçeneği başarıyla oluşturuldu',
             'update-success'       => 'Öznitelik seçeneği başarıyla güncellendi',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Durum Güncelle',
                     'delete-failed'       => 'Bu ilişki türü silinemiyor.',
                     'mass-delete-success' => 'Seçilen ilişki türleri başarıyla silindi.',
+                    'mass-delete-partial' => 'Silinebilen ilişki türleri silindi. Korunan veya daha önce silinmiş olan :count ilişki türü atlandı.',
                     'mass-delete-failed'  => 'Seçilen ilişki türleri silinemiyor.',
                     'mass-update-success' => 'Başarıyla güncellendi.',
+                    'mass-update-partial' => 'Kalan ilişki türleri güncellendi. Daha önce silinen :count tür atlandı.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Sistem tanımlı ilişki türü silinemez',
             'unknown-fields'    => '":fields" koduna sahip ilişki türü alanı bulunamadı',
             'not-found'         => '":code" koduna sahip ilişki türü bulunamadı',
+            'record-not-found'  => 'İlişki türü bulunamadı.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Modeller alınamadı',
                 'fetch-models-http-error'             => ':host adresindeki uç nokta HTTP :status döndürdü.',
                 'fetch-models-unreachable'            => ':host adresindeki uç noktaya ulaşılamadı.',
+                'unsupported-models'                  => 'Kaydetmeden önce kullanım dışı bırakılan veya desteklenmeyen şu modelleri kaldırın: :names.',
+                'unverified-models'                   => 'Şu modeller doğrulanamadı ve kullanım sırasında hata verebilir: :names.',
                 'invalid-model-names'                 => 'Geçersiz model adları: :names. Model adları bir harf veya rakamla başlamalı ve yalnızca harf, rakam, tire, nokta, iki nokta üst üste ve eğik çizgi içermelidir.',
                 'managed-connection-locked'           => 'Bu API anahtarı yalnızca kendi sağlayıcısı ve uç noktasıyla kullanılabilir.',
                 'managed-models-only'                 => 'Bu API anahtarı yalnızca şu modelleri kullanabilir: :allowed.',
@@ -3108,6 +3114,7 @@ return [
         'passports'                => 'Ürün Pasaportları',
         'publish'                  => 'Yayınla',
         'withdraw'                 => 'Geri Çek',
+        'redact'                   => 'Kalıcı Olarak Sil (geri alınamaz)',
         'addresses'                => 'Adresler',
         'attribute-families'       => 'Özellik Aileleri',
         'attribute-groups'         => 'Özellik Grupları',

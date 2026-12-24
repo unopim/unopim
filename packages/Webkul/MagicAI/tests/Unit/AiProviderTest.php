@@ -240,3 +240,15 @@ it('lists Ollama models from the local daemon default url without pinning it', f
         ->and($history[0]['options']['allow_redirects'])->toBeFalse()
         ->and($history[0]['options'])->not->toHaveKey('curl');
 });
+
+it('skips models marked unavailable by the provider even for unfamiliar IDs', function (): void {
+    $client = fakeProviderClient([new Response(200, [], json_encode(['data' => [
+        ['id' => 'old-model', 'deprecated' => true],
+        ['id' => 'retired-model', 'status' => 'RETIRED'],
+        ['id' => 'disabled-model', 'active' => false],
+        ['id' => 'legacy-model', 'deprecation' => '2025-01-01T00:00:00Z'],
+        ['id' => 'new-model', 'deprecation' => null],
+    ]]))]);
+
+    expect(AiProvider::Mistral->fetchModels('test-key', null, $client))->toBe(['new-model']);
+});

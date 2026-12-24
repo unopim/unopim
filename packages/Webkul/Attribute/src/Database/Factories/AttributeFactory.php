@@ -106,6 +106,15 @@ class AttributeFactory extends Factory
         ]);
     }
 
+    public function withOptionCodes(array $codes): AttributeFactory
+    {
+        return $this->afterCreating(function (Attribute $attribute) use ($codes): void {
+            foreach ($codes as $index => $code) {
+                $attribute->options()->firstOrCreate(['code' => $code], ['sort_order' => $index + 1]);
+            }
+        });
+    }
+
     /**
      * Configure the model
      */
