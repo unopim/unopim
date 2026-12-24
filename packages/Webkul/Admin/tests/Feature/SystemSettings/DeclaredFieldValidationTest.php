@@ -2,11 +2,16 @@
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
+use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Repositories\CoreConfigRepository;
 
 beforeEach(fn () => $this->loginAsAdmin());
 
 it('rejects a value outside the declared rules and saves nothing', function (string $key, string $code, string $invalid, array $valid): void {
+    $stored = fn (): array => CoreConfig::query()->whereIn('code', [$code, ...array_keys($valid)])->pluck('value', 'code')->all();
+
+    $before = $stored();
+
     $this->putJson(route('admin.settings.system.update', $key), Arr::undot([...$valid, $code => $invalid]))
         ->assertUnprocessable()
         ->assertOnlyJsonValidationErrors($code);
@@ -14,13 +19,11 @@ it('rejects a value outside the declared rules and saves nothing', function (str
     $this->put(route('admin.settings.system.update', $key), Arr::undot([...$valid, $code => $invalid]))
         ->assertSessionHasErrors($code);
 
-    foreach ([$code, ...array_keys($valid)] as $unsaved) {
-        $this->assertDatabaseMissing('core_config', ['code' => $unsaved]);
-    }
+    expect($stored())->toEqual($before);
 })->with([
     'core group'   => ['system.email', 'emails.configure.email_settings.shop_email_from', 'not-an-email', ['emails.configure.email_settings.sender_name' => 'Sender']],
     'inline group' => ['system.measurement', 'system.measurement.amount', '11', ['system.measurement.base' => '7']],
-    'package rule' => ['digital_product_passport.publication', 'general.publication.settings.rate_limit', '0', ['general.publication.settings.cache_ttl' => '300']],
+    'package rule' => ['digital_product_passport.publication', 'general.publication.settings.rate_limit', '0', ['general.publication.settings.cache_ttl' => '600']],
     'left empty'   => ['digital_product_passport.publication', 'general.publication.settings.cache_ttl', '', ['general.publication.settings.rate_limit' => '60']],
 ]);
 
@@ -33,7 +36,7 @@ it('saves values within the declared rules', function (string $key, string $code
 })->with([
     'email'                  => ['system.email', 'emails.configure.email_settings.shop_email_from', 'shop@example.com'],
     'highest precision'      => ['system.measurement', 'system.measurement.amount', '10'],
-    'other required missing' => ['digital_product_passport.publication', 'general.publication.settings.cache_ttl', '300'],
+    'other required missing' => ['digital_product_passport.publication', 'general.publication.settings.cache_ttl', '600'],
 ]);
 
 it('lets an optional field be cleared', function (): void {
