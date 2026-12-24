@@ -176,6 +176,10 @@ it('throttles before migrations when the database cache table is missing', funct
     app()->forgetInstance('session.store');
     $this->withMiddleware();
 
+    DB::connection()->beforeExecuting(function (string $query): void {
+        expect($query)->not->toContain('missing_installer_cache');
+    });
+
     try {
         for ($i = 0; $i < 5; $i++) {
             $this->postJson('/install/api/check-database')->assertOk()->assertJsonPath('success', true);
