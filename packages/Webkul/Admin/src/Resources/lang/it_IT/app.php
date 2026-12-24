@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opzione attributo eliminata con successo',
+            'in-use'               => 'Questa opzione di attributo è assegnata a un prodotto. Rimuovila da tutti i prodotti prima di eliminarla.',
             'swatch-not-found'     => 'Nessuna immagine campione trovata per questa opzione.',
             'create-success'       => 'Opzione attributo creata con successo',
             'update-success'       => 'Opzione attributo aggiornata con successo',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Aggiorna stato',
                     'delete-failed'       => 'Impossibile eliminare questo tipo di associazione.',
                     'mass-delete-success' => 'I tipi di associazione selezionati sono stati eliminati con successo',
+                    'mass-delete-partial' => 'I tipi di associazione disponibili sono stati eliminati. Ne sono stati ignorati :count perché protetti o già eliminati.',
                     'mass-delete-failed'  => 'Impossibile eliminare i tipi di associazione selezionati.',
                     'mass-update-success' => 'Aggiornamento riuscito',
+                    'mass-update-partial' => 'Gli altri tipi di associazione sono stati aggiornati. Tipi già eliminati e ignorati: :count.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Non puoi eliminare il tipo di associazione di sistema',
             'unknown-fields'    => 'Campo del tipo di associazione con codice ":fields" non trovato',
             'not-found'         => 'Tipo di Associazione con codice ":code" non trovato',
+            'record-not-found'  => 'Tipo di associazione non trovato.',
             'immutable-fields'  => 'I seguenti campi non possono essere modificati: :fields.',
 
             'create' => [
@@ -3105,6 +3109,7 @@ return [
         'passports'                => 'Passaporti prodotto',
         'publish'                  => 'Pubblica',
         'withdraw'                 => 'Ritira',
+        'redact'                   => 'Oscura (irreversibile)',
         'addresses'                => 'Indirizzi',
         'attribute-families'       => 'Famiglie di attributi',
         'attribute-groups'         => 'Gruppi di attributi',

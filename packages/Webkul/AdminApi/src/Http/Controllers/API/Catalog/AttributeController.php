@@ -21,6 +21,7 @@ use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Attribute\Rules\ValidSwatchValue;
 use Webkul\Core\Rules\Code;
 use Webkul\Core\Rules\WithoutUploadedFiles;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeController extends ApiController
 {
@@ -130,6 +131,10 @@ class AttributeController extends ApiController
                 Response::HTTP_OK
             );
         } catch (\Exception $e) {
+            if ($e instanceof ProductOptionInUseException) {
+                return $this->optionInUseResponse();
+            }
+
             return $this->storeExceptionLog($e);
         }
     }
@@ -299,6 +304,10 @@ class AttributeController extends ApiController
                 Response::HTTP_OK
             );
         } catch (\Exception $e) {
+            if ($e instanceof ProductOptionInUseException) {
+                return $this->optionInUseResponse();
+            }
+
             return $this->storeExceptionLog($e);
         }
     }
@@ -323,20 +332,25 @@ class AttributeController extends ApiController
             );
         }
 
-        if ($this->attributeOptionRepository->isUsedByProducts($option)) {
-            return response()->json([
-                'success' => false,
-                'message' => trans('admin::app.catalog.attributes.edit.option.delete-in-use'),
-            ], JsonResponse::HTTP_BAD_REQUEST);
-        }
-
         try {
             $this->attributeOptionRepository->delete($option->id);
 
             return $this->successResponse(trans('admin::app.catalog.attribute-options.delete-success'));
         } catch (\Exception $e) {
+            if ($e instanceof ProductOptionInUseException) {
+                return $this->optionInUseResponse();
+            }
+
             return $this->storeExceptionLog($e);
         }
+    }
+
+    private function optionInUseResponse(): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => trans('admin::app.catalog.attribute-options.in-use'),
+        ], JsonResponse::HTTP_CONFLICT);
     }
 
     /**

@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opsi atribut berhasil dihapus',
+            'in-use'               => 'Opsi atribut ini ditetapkan pada suatu produk. Lepaskan opsi ini dari semua produk sebelum menghapusnya.',
             'swatch-not-found'     => 'Tidak ada gambar contoh warna untuk opsi ini.',
             'create-success'       => 'Opsi atribut berhasil dibuat',
             'update-success'       => 'Opsi atribut berhasil diperbarui',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Memperbaharui status',
                     'delete-failed'       => 'Jenis asosiasi ini tidak dapat dihapus.',
                     'mass-delete-success' => 'Jenis asosiasi yang dipilih berhasil dihapus',
+                    'mass-delete-partial' => 'Jenis asosiasi yang tersedia telah dihapus. :count dilewati karena dilindungi atau sudah dihapus.',
                     'mass-delete-failed'  => 'Jenis asosiasi yang dipilih tidak dapat dihapus.',
                     'mass-update-success' => 'Diperbarui dengan sukses',
+                    'mass-update-partial' => 'Jenis asosiasi lainnya telah diperbarui. Sebanyak :count jenis yang sudah dihapus dilewati.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Tidak dapat menghapus jenis asosiasi sistem',
             'unknown-fields'    => 'Bidang jenis asosiasi dengan kode ":fields" tidak dapat ditemukan',
             'not-found'         => 'Jenis asosiasi dengan kode ":code" tidak dapat ditemukan',
+            'record-not-found'  => 'Jenis asosiasi tidak ditemukan.',
             'immutable-fields'  => 'Field berikut tidak dapat diubah: :fields.',
 
             'create' => [
@@ -3105,6 +3109,7 @@ return [
         'passports'                => 'Paspor Produk',
         'publish'                  => 'Terbitkan',
         'withdraw'                 => 'Tarik',
+        'redact'                   => 'Hapus permanen (tidak dapat dibatalkan)',
         'addresses'                => 'Alamat',
         'attribute-families'       => 'Keluarga atribut',
         'attribute-groups'         => 'Grup atribut',

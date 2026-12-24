@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Webkul\Admin\Tests\AdminTestCase;
@@ -131,7 +132,9 @@ function productReferencingCatalogValues(array $values): Product
     $values['common']['sku'] = $product->sku;
 
     $product->values = $values;
-    $product->save();
+    DB::table($product->getTable())
+        ->where('id', $product->id)
+        ->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
 
     return $product;
 }
@@ -216,5 +219,27 @@ function aiAgentToolContext(array $permissions): ChatContext
         uploadedFilePaths: [],
         currentPage: null,
         user: Admin::factory()->create(['role_id' => $role->id]),
+    );
+}
+
+/**
+ * Copy an AI agent chat context into one admin message of a conversation, keeping its admin.
+ */
+function aiAgentToolTurn(ChatContext $context, string $message, ?string $requestId, string $conversationId = 'tool-turn-conversation'): ChatContext
+{
+    return new ChatContext(
+        message: $message,
+        history: $context->history,
+        productId: $context->productId,
+        productSku: $context->productSku,
+        productName: $context->productName,
+        locale: $context->locale,
+        channel: $context->channel,
+        platform: $context->platform,
+        model: $context->model,
+        currentPage: $context->currentPage,
+        user: $context->user,
+        conversationId: $conversationId,
+        requestId: $requestId,
     );
 }

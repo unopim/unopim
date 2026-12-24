@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Đã xóa tùy chọn thuộc tính thành công',
+            'in-use'               => 'Tùy chọn thuộc tính này đã được gán cho một sản phẩm. Hãy gỡ tùy chọn khỏi tất cả sản phẩm trước khi xóa.',
             'swatch-not-found'     => 'Không tìm thấy hình ảnh mẫu cho tùy chọn này.',
             'create-success'       => 'Tùy chọn thuộc tính đã được tạo thành công',
             'update-success'       => 'Tùy chọn thuộc tính đã được cập nhật thành công',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Cập Nhật Trạng Thái',
                     'delete-failed'       => 'Không thể xóa loại liên kết này.',
                     'mass-delete-success' => 'Đã Xóa Loại Liên Kết Chọn',
+                    'mass-delete-partial' => 'Đã xóa các loại liên kết còn lại. Đã bỏ qua :count loại vì được bảo vệ hoặc đã bị xóa trước đó.',
                     'mass-delete-failed'  => 'Không thể xóa các loại liên kết đã chọn.',
                     'mass-update-success' => 'Cập Nhật Thành Công',
+                    'mass-update-partial' => 'Đã cập nhật các loại liên kết còn lại và bỏ qua :count loại đã bị xóa.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Không thể xóa Loại Liên Kết hệ thống',
             'unknown-fields'    => 'Không tìm thấy trường Loại Liên Kết với mã ":fields"',
             'not-found'         => 'Không tìm thấy Loại Liên Kết với mã ":code"',
+            'record-not-found'  => 'Không tìm thấy loại liên kết.',
             'immutable-fields'  => 'Không thể sửa các trường sau: :fields.',
 
             'create' => [
@@ -3108,6 +3112,7 @@ return [
         'passports'                => 'Hộ chiếu sản phẩm',
         'publish'                  => 'Xuất bản',
         'withdraw'                 => 'Thu hồi',
+        'redact'                   => 'Xóa dữ liệu (không thể hoàn tác)',
         'addresses'                => 'Địa chỉ',
         'attribute-families'       => 'Nhóm thuộc tính',
         'attribute-groups'         => 'Nhóm thuộc tính',

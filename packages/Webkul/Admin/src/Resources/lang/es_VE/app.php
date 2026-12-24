@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opción de atributo eliminada correctamente',
+            'in-use'               => 'Esta opción de atributo está asignada a un producto. Retírala de todos los productos antes de eliminarla.',
             'swatch-not-found'     => 'No se encontró ninguna imagen de muestra para esta opción.',
             'create-success'       => 'La opción de atributo ha sido creada con éxito',
             'update-success'       => 'La opción de atributo ha sido actualizada con éxito',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Actualizar Estado',
                     'delete-failed'       => 'No se puede eliminar este tipo de asociación.',
                     'mass-delete-success' => 'Tipos de asociación seleccionados eliminados correctamente',
+                    'mass-delete-partial' => 'Se eliminaron los tipos de asociación disponibles. Se omitieron :count porque estaban protegidos o ya se habían eliminado.',
                     'mass-delete-failed'  => 'No se pueden eliminar los tipos de asociación seleccionados.',
                     'mass-update-success' => 'Actualización exitosa',
+                    'mass-update-partial' => 'Se actualizaron los tipos de asociación restantes. Se omitieron :count que ya se habían eliminado.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'No se puede eliminar un Tipo de Asociación del sistema',
             'unknown-fields'    => 'No se pudo encontrar el campo del tipo de asociación con código ":fields"',
             'not-found'         => 'No se encuentra el Tipo de Asociación con el código ":code"',
+            'record-not-found'  => 'No se encontró el tipo de asociación.',
             'immutable-fields'  => 'Los siguientes campos no se pueden modificar: :fields.',
 
             'create' => [
@@ -3105,6 +3109,7 @@ return [
         'passports'                => 'Pasaportes de producto',
         'publish'                  => 'Publicar',
         'withdraw'                 => 'Retirar',
+        'redact'                   => 'Censurar (irreversible)',
         'addresses'                => 'Direcciones',
         'attribute-families'       => 'Familias de atributos',
         'attribute-groups'         => 'Grupos de atributos',

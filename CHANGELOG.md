@@ -1,6 +1,7 @@
 # Unreleased
 
 ## Security
+
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
@@ -9,11 +10,22 @@
 - The Docker PHP image disables session upload progress as interim hardening for CVE-2026-109618 and CVE-2026-109619; UnoPim uses Laravel sessions and never read it.
 - Gravatar URLs no longer expose `md5(email)`. The avatar proxy, its cache keys and its route now use a SHA-256 hash; legacy 32-character URLs return 404 and the cache refills once. Cache keys, ETags, upload directories and draft ids that only need a fast digest use xxh128.
 - AI agent tools and Magic AI endpoints that write data now require the matching create or edit permission instead of the view permission of the area: creating attributes and families, adding attribute options, rolling back an AI changeset, saving Magic AI translations, the Magic AI settings, export links and memories stored for every user.
-- Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, and role and user imports require role and user rights.
+- Editing roles and users, and importing them, can no longer leave the installation without an active user holding full access. An admin can only manage users whose current role they could assign, role and user imports require role and user rights, and saving a role or user import profile requires a full-access admin so the file it runs was prepared by an admin with full access.
+- Admin logout now invalidates the session and rotates the CSRF token, so a stale tab cannot stay signed in or reuse the old token.
+- Admin sessions are now bound to the password hash the admin signed in with. Changing an admin's password, from My Account, by another admin or by a password reset, signs out that admin's other sessions.
+- After login, forgot-password and password reset, UnoPIM uses the remembered URL only for a GET admin route on the same scheme, host and port as `APP_URL`. Otherwise it uses the role’s landing page. A successful password reset signs an active admin in and redirects them to a permitted admin page. If the account remains signed out, the browser returns to sign-in.
+- Forgot-password now returns the same generic response and timing for existing and unknown emails, sending the reset mail after the response and only logging a mail-transport failure.
+- The show/hide password controls on the login and reset-password pages are now keyboard-accessible buttons with `aria-pressed`, and their labels point at their fields.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
+- Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
+- Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including `catalog.measurements.families` and `catalog.attributes.edit` for shared measurement read, unit permissions and `catalog.attributes.edit` for shared measurement write scopes, and edit permission for shared attribute and category field option write scopes).
+- Preserved literal category name text in the category tree overview and create/edit parent label views.
 - Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
 - An API key now needs `api.catalog.products.edit` as well as `api.catalog.products.create` to add a variant to an existing product, through `POST /products` with a `parent` or `POST /configurable-products` with `type: variant_group`. A create-only key gets 403 and nothing is saved.
+- The Agentic PIM settings, including the custom instructions added to every admin's AI agent prompt and the approval mode, now need their own `ai-agent.general.agentic-pim` permission. The Magic AI general permission alone no longer shows or saves them, while the other Magic AI settings on the page stay available. The upgrade grants the new permission to roles that already hold `ai-agent.general`.
+- The AI agent can no longer delete products on its own say-so. `delete_products` no longer takes a `confirmed` argument: its first call only lists the SKUs, and it deletes them only when the same admin repeats the request in a later message of the same conversation that answers yes, such as the chat's confirm button. The install-wide custom instructions are now introduced in the prompt as administrator rules that never confirm a tool call or lift a permission check.
 - Webhook history no longer shows custom header values such as `Authorization` tokens, or the userinfo, path and query values of the webhook URL. They are masked, keeping only the scheme, host, port and query keys readable, and the upgrade masks those already stored, which cannot be undone.
+- The Agentic PIM chat now passes the open product's SKU, type and name to the model as quoted values in a section labelled as catalog data, so instructions written into a product SKU or name are not followed as system instructions.
 - `admin.vue_js_select.select.options` and the datagrid column picker (`admin.datagrid.available_columns`) now return an entity's options only to an admin holding a permission for it, such as `catalog.attributes` or `catalog.products` for attributes, and reject unsafe filter columns and operators with a 422. Upgrade note: a package calling either route for admins without one of the permissions in `SelectOptionsForm::ENTITY_PERMISSIONS` now gets a 403.
 - Datagrid exports (CSV, XLS and XLSX, including the queued "select all matching" export) escape text cells starting with `=`, `+`, `-` or `@`, so a stored value cannot run as a spreadsheet formula. Upgrade note: such text now exports wrapped in single quotes, for example a SKU `-ABC-1` as `'-ABC-1'`; the UnoPim importer removes them again. Numbers, negative ones included, are unchanged.
 - Admin routes that no ACL entry names are now denied to custom roles instead of open to every signed-in user. Data endpoints behind the selects, category tree, attribute families, completeness, measurements, passport preview and job stats now require a permission of the page that uses them. Extensions must name their routes in `acl` or `route_access`, see [UPGRADE.md](UPGRADE.md#classify-custom-admin-routes).
@@ -58,7 +70,19 @@
 ## Bug fixes
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 
+- Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
+- Fixed dashboard figures staying stale for up to an hour after imports, bulk product edits, completeness recalculations and demo data seeding by flushing the cached figures when those writes finish; a completeness recalculation drops only product figures and only when a score changed.
+- Fixed the Agentic PIM chat failing with "Malformed UTF-8 characters" after a long Chinese or other multibyte reply was rated helpful; the system prompt now cuts text by characters, not bytes. The `manage_users` tool also masks emails with a multibyte local part without breaking its reply.
+- Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
+- Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
+- The REST API media endpoints now return 422 for an upload that would take a gallery past `media.gallery.max_files` or `max_total_size_kilobytes`, a `channel` or `locale` that does not exist or a locale the channel does not hold for an attribute stored per channel and locale, an `attribute` that is not an existing image, file or gallery attribute, a category field that is not an image or file field, a product or category upload whose file name contains a comma, a product media request without a `sku`, and a swatch media request without an existing `attribute_code` and option `code` (previously 404).
+- REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
+- Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
+- The `product.created` webhook now includes each variant’s own SKU, assigned values, inherited attributes and resolved categories in `changes.added` for both admin creation and bulk imports. Imports capture these values before queuing delivery.
+- Product webhooks identify the immediate parent SKU in `parent` and the root configurable SKU in `variant_structure.parent_sku` for variants. Each list in `variant_structure.axis_order` gives the configured order of the axis codes in `variant_structure.axes` for that level. Configurable products without a variant structure list their axis codes alphabetically under `level_1`.
+- Admin avatar requests and OAuth token requests from the same IP address now use separate rate limit counters. Loading avatars could previously block token requests with HTTP 429. Both rate limits remain unchanged.
+- Fixed the Product Grid displaying numeric attribute values of `0` as blank.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
 - Fixed the admin theme toggle tooltip to show which theme will be applied when clicked.
 - Fixed searching the Exports, Imports and Job Tracker grids by job type. The search box and the Type filter now match the title a row shows, such as "Category Fields", as well as its stored key, ignoring case; the Exports and Imports search box did not look at the Type column before. The Job Tracker also shows the title of export job types instead of their key. Grids can search a column their own way by overriding `DataGrid::searchColumn()`.
@@ -66,6 +90,7 @@
 - Fixed Enter in an admin select picking the previously highlighted option instead of the top search match.
 - Fixed the category field API returning a 500 when `enable_wysiwyg` was left out of a textarea update. `enable_wysiwyg` must now be a boolean, and only textarea fields can enable it. Each category value must be sent under the section that matches the field's `value_per_locale` setting (`common` or `locale_specific`); a misplaced value now returns a 422 instead of being saved unsanitized. Values saved under the wrong section earlier need a one-time cleanup, see [UPGRADE.md](UPGRADE.md#clean-up-misplaced-category-values).
 - Fixed the integration edit page header layout: the back and save actions now use the shared page header, and the save action is connected to the integration update form.
+- Fixed the Digital Product Passport locale actions dropdown appearing only after a page refresh. Its actions now update as soon as publishing completes.
 - Fixed new or changed currencies, channels and locales missing from cached lists (such as the Create Channel currency picker) for up to 7 days under concurrent requests.
 - Fixed the AI agent's generate and edit image tools sending shut down image models (such as `dall-e-3` or `gpt-image-1`) or, for Gemini and xAI, the chat's text model. No model name is hardcoded any more: the tools use only models the provider still lists, read through model discovery and cached per platform for `AI_AGENT_MODEL_CATALOG_CACHE_TTL` seconds (6 hours by default), and pick the configured image generation model, an image chat model, the newest image model saved on the platform, then the newest image model the provider serves. A managed platform stays on its saved models. A failed call refreshes the list, so a model the provider has just shut down is dropped on the next request, and a platform with no image model left reports that instead of calling the provider. The edit image tool now uses the configured image generation platform and model, as the generate image tool does. Both tools now pass the platform's extra provider settings with each call and name the image model they used in their result. Gemini "nano banana" models now count as image models, so the Magic AI platform form no longer pre-selects one as a text model.
 - Fixed a REST API product create or update that failed part way leaving a half-saved product or variant behind, so a retry failed with "SKU already taken". Product, variant and value writes on `products` and `configurable-products` now save as one unit, the save events fire only after it commits, and a variant SKU that is duplicated, already taken or equal to the parent SKU returns 422 instead of 500.
@@ -84,6 +109,7 @@
 - Fixed saving a product with an unchanged status recording a status change in its history on PostgreSQL. `status` is now cast to a boolean on every database, so code comparing it with `=== 1` or `=== 0` should use a truthy check instead.
 - Fixed the Magic AI system prompt form accepting a Max Tokens value outside the 100 to 5000 range its help text gives; the server allowed 1 to 32768. A saved prompt already outside the range keeps its value and is still used as is when generating content, but its Max Tokens must be brought within 100 to 5000 before the prompt can be saved again.
 - Fixed bulk deleting category fields failing with a server error when a selected field had already been deleted in another tab or by another admin. Fields that no longer exist are skipped and the rest are deleted; when none of the selected fields exists, a "Category field not found" message is shown and the list refreshes.
+- Updating association type statuses now skips types deleted in another tab and reports how many were skipped. If all selected types were deleted, the grid refreshes and shows a not-found message.
 - Fixed bulk updating the status of category fields failing with a server error and a raw database message when a selected field had already been deleted. The remaining fields are updated, and a "Category field not found" message is shown when none of them exists.
 - Fixed bulk deleting or updating category fields reporting full success when some of the selected fields were skipped. The message now says how many were skipped because they are protected or already deleted.
 - Fixed opening, saving, deleting or loading the options of a category field that was deleted in another tab showing a raw "No query results for model" message. Opening it now returns to the category fields list with a "Category field not found" message, saving it shows the same message and keeps the page open, and deleting shows the same message and refreshes the list.
@@ -91,12 +117,14 @@
 - Fixed a product quick search none of whose fields resolves to an attribute returning the entire catalogue instead of no products. The database path dropped the empty condition group; the Elasticsearch path emitted an empty `should`, which Elasticsearch answers with a match_all because it applies `minimum_should_match` only once there are `should` clauses to count. Both now refuse the term, with `1 = 0` and with `match_none`.
 - Fixed zero values being dropped. A select option coded `0`, a number or text `0`, a zero price and a zero measurement amount are kept on product save, and `0`, `"0"` and `false` survive imports, including updates of existing products and categories.
 - Fixed false boolean values in imports; invalid boolean values are now reported.
+- Product imports now normalize valid boolean values in the `status` column and report invalid values as row errors. A blank or missing `status` preserves the existing product’s status.
 - Fixed deleting an attribute already deleted in another tab showing a raw database error; it now shows "Attribute not found".
 - Fixed saving an attribute deleted in another tab failing with a server error; it now shows "Attribute not found".
 - Fixed opening the edit link of an attribute deleted in another tab showing a 404 page; it now returns to the attributes list with "Attribute not found".
 - Fixed adding an option to an attribute deleted in another tab failing with a server error and no message; it now shows "Attribute not found".
 - Fixed mass deleting already deleted attributes reporting "can not be deleted"; it now reports "Attribute not found" and still deletes the rest.
 - Fixed imported attribute options being matched by code alone; options are now scoped to their attribute, and a code-only delete that matches several attributes asks for `attribute_code`.
+- Fixed deleting attribute options that are assigned to products or variants. Admin and REST API requests now return HTTP 409, and delete imports skip and log assigned options. Product saves and imports require newly assigned option values to exist on their attribute, including when an option is deleted during editing or import validation. Existing legacy values can still be retained.
 - Fixed queued import batches continuing after validation failed, and a cancelled or finished import being run again by a late job.
 - Fixed imports that skip invalid rows logging only INFO lines; the first 100 validation errors and a "N of M rows failed validation" summary are now written to the job log.
 - Fixed the `variant_structure` header being required in product imports.
@@ -145,6 +173,89 @@
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 - Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+
+## BC Breaks
+
+### Classes
+
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::assignMediaToProductAttribute()` now takes `Product $product` and `array $filePaths` instead of an untyped product and a comma-joined `string $filePath`, and throws `ValidationException` when a gallery would exceed its limits. Update overrides and callers.
+- `Webkul\AdminApi\Http\Controllers\API\Catalog\MediaFileController::getProductMedia()` and `deleteProductMedia()` now take a `ProductMediaRequest`, `getCategoryMedia()` and `deleteCategoryMedia()` a `CategoryMediaRequest`, and `getSwatchMedia()` and `deleteSwatchMedia()` a `SwatchMediaRequest`, instead of no parameters. Update overrides to the new signatures.
+- `Webkul\ProductPassport\Http\Controllers\PublicationController` now takes `PassportPublishGuard` instead of `PassportReadinessService` in its constructor (`PassportFeature $feature, PublicAccessGate $publicAccess, PassportPublishGuard $publishGuard`). Subclasses calling `parent::__construct()` must pass the new arguments.
+
+# 3.1.5 — December 22nd, 2026
+
+## Security
+
+- Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
+- Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including unit permissions and `catalog.attributes.edit` for shared measurement write scopes), and secret regeneration rejects OAuth clients not owned by an API key.
+- Preserved literal category name text in the category tree overview and create/edit parent label views.
+
+## Bug fixes
+
+- Removed the archived Shopify Connector repository from the installer package list, as the Shopify Connector is now available as a paid module through the Webkul Store: https://store.webkul.com/unopim-shopify-connector.html
+- Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
+- Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
+- Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
+- The REST API media endpoints now return 422 for an upload that would take a gallery past `media.gallery.max_files` or `max_total_size_kilobytes`, a `channel` or `locale` that does not exist or a locale the channel does not hold for an attribute stored per channel and locale, an `attribute` that is not an existing image, file or gallery attribute, a category field that is not an image or file field, a product or category upload whose file name contains a comma, a product media request without a `sku`, and a swatch media request without an existing `attribute_code` and option `code` (previously 404).
+- REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
+
+# 3.1.4 — November 23rd, 2026
+
+This is a security release. Upgrade promptly and follow the upgrade steps: several actions now require a permission they did not check before, and some Magic AI platform and import settings that were accepted before are now refused.
+
+> Upgrading? This release needs action after the update — follow [Upgrading from 3.1.x to 3.1.4](https://github.com/unopim/unopim/blob/1bcbf14c9/UPGRADE.md#upgrading-to-314).
+
+## Security
+
+- Fixed security issues in access control, server-side request forgery and stored cross-site scripting.
+- Tightened permission checks on data transfer downloads. Export and import files, error reports, job tracker files and archives and job logs now require the job type's Execute permission, and the download links are hidden without it. A job track without a file path returns 404.
+- Tightened permission checks in the AI agent and Magic AI. Each AI tool now requires the same permission as the matching admin action, and changing or deleting several products at once requires the bulk edit or mass delete permission. Translating, generating content for or reading a product or category requires view access to it, saving translated values requires product edit, and image-to-product requires product create.
+- AI product exports are stored on the private disk and can be downloaded only by the admin who created them.
+- Role and user imports follow the same access rules as the admin screens: each row needs the matching users or roles permission, cannot grant a permission or assign a role the importing admin does not hold, and cannot change or delete a user or role beyond that admin's access. A role import no longer deletes a role that admins still hold, and only a full-access admin can save a role or user import profile.
+- Admins can no longer edit or delete a user whose current role they could not assign, or edit or delete a role whose access goes beyond their own.
+- The REST API keeps attribute options, category field options and association type fields under the parent named in the URL. Adding, editing or deleting them through the parent update requires the matching child permission, and ids belonging to another parent are rejected.
+- OAuth signing keys are read only from the configured key path. The keypair that older releases shipped in the source tree is never used, and a stored copy of it is refused and replaced by `unopim:passport:keys`.
+- Magic AI platform calls only reach public addresses, are pinned to the validated address and never follow redirects; the built-in local Ollama default is the only exception. A saved API key is sent only to its saved provider and URL, testing a connection or listing models with a saved key requires the platform edit permission, platform `extras` are limited to an allowlist, and connection tests and model listing no longer echo the provider response or the key. Gemini model listing sends the key in a header instead of the URL.
+- The Magic AI configuration section now requires the AI agent general permission (`ai-agent.general`).
+- The outbound URL guard used by Magic AI and webhooks now also refuses shared address space and IPv6 prefixes that embed an IPv4 host, and webhook delivery is refused when the URL cannot be pinned to its validated address.
+- Client-side validation rules are encoded safely, so a regex pattern can no longer inject markup into admin forms.
+- Hardened the rich text editor against known XSS issues, and Magic AI translations of rich text values are purified like the product form.
+- Deleting an admin also deletes their AI agent memories instead of sharing them with every other admin's agent.
+- Executable and markup file extensions are always refused on upload.
+- Disabled session upload progress in the Docker PHP configuration.
+- Signing out now ends the session and issues a new CSRF token, so requests still in flight cannot keep the admin signed in.
+- Changing or resetting a password signs the account out everywhere else, including when another admin changes it.
+- The forgot-password form gives the same answer, in about the same time, whether or not the account exists. Mail failures are logged instead of shown.
+- After signing in or resetting a password, admins only return to an admin page on the same scheme, host and port as the application; otherwise they land on their first permitted page.
+- Updated `symfony/http-foundation` to 8.1.11 and `enshrined/svg-sanitize` to 1.1.1, and patched other vulnerable Composer packages.
+
+## Bug fixes
+
+- Fixed unticking rows after "select all matching" leaving select-all mode instead of excluding those rows from the mass action or export.
+- Fixed `0`, `"0"` and `false` values being dropped on product save and on import. Import values are kept as given, so the CSV text `false` is still imported as text.
+- Fixed imports whose validation fails or exceeds the error limit staying pending instead of failing.
+- Fixed scoped variant-level values being dropped on import, and the `variant_structure` import header being required.
+- Fixed product media paths that are resubmitted unchanged being rejected.
+- Fixed uploads ignoring an attribute's allowed file extensions.
+- Fixed lazy-loaded attribute groups on the product edit page ignoring the selected channel.
+- Fixed the code generator overwriting a disabled code input.
+- Fixed the family form not being marked as changed when attribute groups are reordered.
+- Fixed the applied date-range filter pill not spanning the filter panel.
+- Fixed the dashboard channel readiness widget not showing the translated channel name.
+- Fixed public product passport fields being rendered more than once.
+- Fixed configuration file downloads for an unknown path returning a server error instead of 404.
+- Fixed the REST option endpoints returning a server error for malformed payloads; they now return 422.
+- Fixed client-side regex validation losing backslashes, so a pattern such as `\d` now reaches the browser exactly as configured.
+- Fixed the installer reporting a fixed country instead of deriving it from the admin's timezone.
+- Fixed the Docker Elasticsearch readiness check ignoring the configured credentials.
+- Fixed saving a product without its associations section deleting its related, up-sell and cross-sell links.
+- Fixed the password show/hide toggle on the sign-in and reset-password forms not working from the keyboard, and the sign-in form labels not being linked to their fields.
+- Fixed dashboard figures staying stale for up to an hour after imports, bulk edits or demo data installation.
+- Fixed the dashboard "Enriched" figure always showing 0.
+
+## Docker
+
+- Base images are pinned by digest; the PHP images run PHP 8.4.28.
 
 # 3.1.3 — September 29th, 2026
 
@@ -224,6 +335,7 @@
 - Fixed gallery MIME metadata being resolved inconsistently, and file previews not covering every supported type.
 - Fixed the tags field diverging from the shared multiselect: chip styling and metrics did not match, and the typing area could be pushed out of view.
 - Fixed the product export file name label, and restored the legacy file path labels alongside it.
+
 ## Improvements
 
 - Made the Elasticsearch mapped field limit configurable, so installations with very wide attribute sets can raise it without patching the index definition.
