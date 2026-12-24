@@ -5,16 +5,24 @@
             class="group flex items-center gap-0.5 ltr:pr-1 rtl:pl-1 rounded-md"
             :class="rowClasses"
         >
-            <i
-                :class="toggleIconClasses"
+            <button
+                v-if="toggleLabel"
+                type="button"
+                :title="toggleLabel"
+                :aria-label="toggleLabel"
+                :aria-expanded="String(showChildren)"
                 @click="toggleBranch"
-            ></i>
+            >
+                <i :class="toggleIconClasses" aria-hidden="true"></i>
+            </button>
+            <i v-else :class="toggleIconClasses" aria-hidden="true"></i>
 
             <i
                 :class="folderIconClasses"
                 :role="folderInteractive ? 'button' : null"
                 :tabindex="folderInteractive ? 0 : null"
-                :aria-label="folderInteractive ? label : null"
+                :title="folderActionLabel"
+                :aria-label="folderActionLabel"
                 @click="onFolderClick"
                 @keydown.enter.prevent="onFolderClick"
                 @keydown.space.prevent="onFolderClick"
@@ -53,6 +61,7 @@
                 class="icon-delete invisible opacity-0 flex shrink-0 items-center justify-center w-6 h-6 text-xl text-gray-600 dark:text-gray-300 rounded cursor-pointer transition-opacity group-hover:visible group-hover:opacity-100 hover:bg-primary-50 dark:hover:bg-cherry-800"
                 v-if="categorytree.allowDelete"
                 title="@lang('admin::app.catalog.categories.index.datagrid.delete')"
+                aria-label="@lang('admin::app.catalog.categories.index.datagrid.delete')"
                 @click.stop="categorytree.destroyCategory(item)"
             ></span>
         </div>
@@ -220,8 +229,31 @@
                 return [
                     (this.hasChildren || this.hasFetchedChildren) ? 'icon-folder' : 'icon-attribute',
                     'shrink-0 text-2xl',
-                    this.folderLoading ? 'cursor-wait pointer-events-none opacity-50' : 'cursor-pointer'
+                    this.folderLoading ? 'cursor-wait pointer-events-none opacity-50' : 'cursor-pointer',
+                    this.folderInteractive ? 'rounded-md hover:bg-primary-50 dark:hover:bg-primary-900' : '',
                 ];
+            },
+
+            folderActionLabel() {
+                if (! this.folderInteractive) {
+                    return null;
+                }
+
+                if (! this.hasChildren && ! this.hasFetchedChildren) {
+                    return this.label;
+                }
+
+                const template = this.hasSelectedValue
+                    ? @json(trans('admin::app.catalog.categories.browse.deselect-branch'))
+                    : @json(trans('admin::app.catalog.categories.browse.select-branch'));
+
+                return template.replace(':name', () => this.label);
+            },
+
+            toggleLabel() {
+                return (this.hasChildren || this.hasFetchedChildren)
+                    ? @json(trans('admin::app.common.expand-collapse'))
+                    : null;
             },
 
             folderInteractive() {
