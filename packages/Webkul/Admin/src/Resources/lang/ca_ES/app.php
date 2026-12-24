@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Opció d\'atribut eliminada correctament',
+            'in-use'               => 'Aquesta opció d’atribut està assignada a un producte. Traieu-la de tots els productes abans de suprimir-la.',
             'swatch-not-found'     => 'No s\'ha trobat cap imatge de mostra per a aquesta opció.',
             'create-success'       => 'Opció d\'atribut creada amb èxit',
             'update-success'       => 'Opció d\'atribut actualitzada amb èxit',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Actualitzar Estat',
                     'delete-failed'       => 'Aquest tipus d\'associació no es pot eliminar.',
                     'mass-delete-success' => 'Tipus d\'Associació seleccionats eliminats correctament',
+                    'mass-delete-partial' => 'S’han suprimit els tipus d’associació disponibles. Se n’han omès :count perquè estaven protegits o ja s’havien suprimit.',
                     'mass-delete-failed'  => 'Els tipus d\'associació seleccionats no es poden eliminar.',
                     'mass-update-success' => 'Actualitzat amb èxit',
+                    'mass-update-partial' => 'S’han actualitzat els tipus d’associació restants i se n’han omès :count que ja s’havien suprimit.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'No es pot eliminar un Tipus d\'Associació del sistema',
             'unknown-fields'    => 'No s\'ha pogut trobar el camp de tipus d\'associació amb codi ":fields"',
             'not-found'         => 'No s\'ha trobat el Tipus d\'Associació amb codi ":code"',
+            'record-not-found'  => 'No s’ha trobat el tipus d’associació.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
 
             'create' => [

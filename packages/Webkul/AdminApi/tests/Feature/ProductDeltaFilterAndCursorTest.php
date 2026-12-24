@@ -106,6 +106,14 @@ it('rejects BETWEEN without exactly two values with 422', function () {
     ]))->assertUnprocessable();
 });
 
+it('rejects malformed members in a datetime range with 422', function () {
+    $headers = $this->getAuthenticationHeaders();
+
+    $this->withHeaders($headers)->json('GET', route('admin.api.products.index', [
+        'filters' => json_encode(['updated_at' => [['operator' => 'BETWEEN', 'value' => ['2030-01-01', ['2030-02-01']]]]]),
+    ]))->assertUnprocessable();
+});
+
 it('walks the full result set through search_after cursor pages without overlap', function () {
     $headers = $this->getAuthenticationHeaders();
 

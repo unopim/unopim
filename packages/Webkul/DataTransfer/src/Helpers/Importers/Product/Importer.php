@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use stdClass;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
@@ -51,6 +52,7 @@ use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Services\ProductOptionReferences;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Product\Validator\ProductTemplatesValidator;
 use Webkul\Product\Validator\Rule\TemplateExpressionRule;
@@ -1352,6 +1354,10 @@ class Importer extends AbstractImporter
             return true;
         }
 
+        if ($this->skipRowWithInvalidBooleans($rowData, $rowNumber, ['status'])) {
+            return false;
+        }
+
         if (! $this->validChannelsAndLocale($rowData, $rowNumber)) {
             return false;
         }
@@ -2302,17 +2308,17 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Format Product Status
+     * Normalize an explicit status or keep the existing status for a blank cell.
      */
-    protected function getProductStatus(array $rowData, bool $isExisting, $product = null): int
+    protected function getProductStatus(array $rowData, bool $isExisting, Product|stdClass|null $product = null): int
     {
-        $status = $rowData['status'] ?? ($isExisting ? $product?->status : 0);
+        $status = $rowData['status'] ?? '';
 
-        return match (true) {
-            is_string($status) && strtolower($status) === 'true' => 1,
-            is_bool($status)                                     => (int) $status,
-            default                                              => 0,
-        };
+        if ($status === '') {
+            $status = $isExisting ? $product?->status : 0;
+        }
+
+        return (int) filter_var($status, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 
     /**
@@ -2326,27 +2332,42 @@ class Importer extends AbstractImporter
     {
         Event::dispatch('data_transfer.imports.batch.product.save.before');
 
-        $ids = [];
-
         $updatedIds = [];
 
         $createdIds = [];
 
-        if (! empty($products['update'])) {
-            $this->bulkUpdateProducts($products['update'], $updatedIds);
+        $writes = [];
+
+        foreach ($products['update'] ?? [] as $product) {
+            $writes[] = [
+                'id'     => (int) $this->skuStorage->get($product['sku'])['id'],
+                'values' => $product['values'],
+            ];
         }
 
-        if (! empty($products['insert'])) {
-            foreach ($this->groupInsertsByHierarchy($products['insert']) as $tier) {
-                $this->bulkInsertProducts($this->resolveParentIds($tier), $createdIds);
-            }
+        foreach ($products['insert'] ?? [] as $product) {
+            $writes[] = ['id' => null, 'values' => $product['values']];
         }
+
+        app(ProductOptionReferences::class)->write(DB::connection(), $writes, function () use ($products, &$updatedIds, &$createdIds): void {
+            if (! empty($products['update'])) {
+                $this->bulkUpdateProducts($products['update'], $updatedIds);
+            }
+
+            if (! empty($products['insert'])) {
+                foreach ($this->groupInsertsByHierarchy($products['insert']) as $tier) {
+                    $this->bulkInsertProducts($this->resolveParentIds($tier), $createdIds);
+                }
+            }
+
+            $ids = array_merge($updatedIds, $createdIds);
+
+            $this->stripUnownedValues($ids);
+
+            $this->relocateMediaValues($ids);
+        });
 
         $ids = array_merge($updatedIds, $createdIds);
-
-        $this->stripUnownedValues($ids);
-
-        $this->relocateMediaValues($ids);
 
         /**
          * Mirror the legacy association sections (related_products/up_sells/cross_sells)

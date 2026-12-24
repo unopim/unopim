@@ -24,8 +24,8 @@ it('materializes configurable → variant_group → simple and resolves the chai
     $sizeCode = 'size_'.Str::random(8);
     $swatchCode = 'swatch_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'green', 'pink'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s'])->create(['code' => $sizeCode, 'type' => 'select']);
     $swatch = Attribute::factory()->create(['code' => $swatchCode, 'type' => 'text']);
 
     $family = AttributeFamily::factory()->create();
@@ -51,7 +51,7 @@ it('materializes configurable → variant_group → simple and resolves the chai
         'variant_structure_id' => $structure->id,
         'super_attributes'     => [$colorCode, $sizeCode],
     ]);
-    $configurable->values = ['common' => ['brand' => 'Acme', 'sku' => $configurable->sku]];
+    $configurable->values = ['common' => ['fixture_brand' => 'Acme', 'sku' => $configurable->sku]];
     $configurable->save();
 
     $type = $configurable->getTypeInstance();
@@ -78,9 +78,9 @@ it('materializes configurable → variant_group → simple and resolves the chai
     $resolved = app(VariantValueResolver::class)->resolve($variant->refresh());
 
     expect($resolved['common'])->toMatchArray([
-        'brand'     => 'Acme',
-        $swatchCode => 'red.png',
-        $sizeCode   => 's',
+        'fixture_brand'     => 'Acme',
+        $swatchCode         => 'red.png',
+        $sizeCode           => 's',
     ]);
 });
 
@@ -88,8 +88,8 @@ it('rejects an ancestor-owned field change through updateVariant() bulk path', f
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'green', 'pink'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 
@@ -136,7 +136,7 @@ it('rejects an ancestor-owned field change through updateVariant() bulk path', f
 it('allows an own-axis rename through updateVariantGroupValues() with no collision', function () {
     $colorCode = 'color_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'green', 'pink'])->create(['code' => $colorCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 
@@ -177,7 +177,7 @@ it('allows an own-axis rename through updateVariantGroupValues() with no collisi
 it('rejects an own-axis rename through updateVariantGroupValues() that collides with a sibling', function () {
     $colorCode = 'color_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red', 'green', 'pink'])->create(['code' => $colorCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 
@@ -222,8 +222,8 @@ it('fails loudly when a legacy 1-level createVariant call omits a required axis'
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['red', 'green', 'pink'])->create(['code' => $colorCode, 'type' => 'select']);
+    Attribute::factory()->withOptionCodes(['s'])->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
 

@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributoption erfolgreich gelöscht',
+            'in-use'               => 'Diese Attributoption ist einem Produkt zugewiesen. Entfernen Sie sie vor dem Löschen aus allen Produkten.',
             'swatch-not-found'     => 'Für diese Option wurde kein Farbfeldbild gefunden.',
             'create-success'       => 'Attributoption erfolgreich erstellt',
             'update-success'       => 'Attributoption erfolgreich aktualisiert',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => 'Aktualisierungsstatus',
                     'delete-failed'       => 'Dieser Assoziationstyp kann nicht gelöscht werden.',
                     'mass-delete-success' => 'Ausgewählte Assoziationstypen erfolgreich gelöscht',
+                    'mass-delete-partial' => 'Die verfügbaren Assoziationstypen wurden gelöscht. :count wurden übersprungen, da sie geschützt oder bereits gelöscht waren.',
                     'mass-delete-failed'  => 'Ausgewählte Assoziationstypen können nicht gelöscht werden.',
                     'mass-update-success' => 'Erfolgreich aktualisiert',
+                    'mass-update-partial' => 'Die übrigen Assoziationstypen wurden aktualisiert. Bereits gelöschte Einträge übersprungen: :count.',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'Systemassoziationstyp kann nicht gelöscht werden',
             'unknown-fields'    => 'Assoziationstyp-Feld mit Code „:fields“ konnte nicht gefunden werden',
             'not-found'         => 'Assoziationstyp mit Code „:code“ konnte nicht gefunden werden',
+            'record-not-found'  => 'Assoziationstyp nicht gefunden.',
             'immutable-fields'  => 'Die folgenden Felder können nicht geändert werden: :fields.',
 
             'create' => [

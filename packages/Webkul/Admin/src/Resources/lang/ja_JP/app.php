@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '属性オプションが正常に削除されました',
+            'in-use'               => 'この属性オプションは商品に割り当てられています。削除する前に、すべての商品から割り当てを解除してください。',
             'swatch-not-found'     => 'このオプションのスウォッチ画像が見つかりません。',
             'create-success'       => '属性オプションが正常に作成されました',
             'update-success'       => '属性オプションが正常に更新されました',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => '更新ステータス',
                     'delete-failed'       => 'この関連タイプは削除できません。',
                     'mass-delete-success' => '選択された関連タイプが正常に削除されました',
+                    'mass-delete-partial' => '削除可能な関連タイプを削除しました。保護されているか削除済みのため、:count 件をスキップしました。',
                     'mass-delete-failed'  => '選択された関連タイプは削除できません。',
                     'mass-update-success' => '正常に更新されました',
+                    'mass-update-partial' => '残りの関連タイプを更新しました。削除済みの :count 件はスキップしました。',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => 'システム関連タイプを削除できません',
             'unknown-fields'    => 'コード ":fields" の関連タイプフィールドが見つかりませんでした',
             'not-found'         => 'コード ":code" の関連タイプが見つかりませんでした',
+            'record-not-found'  => '関連タイプが見つかりません。',
             'immutable-fields'  => '次のフィールドは変更できません: :fields。',
 
             'create' => [

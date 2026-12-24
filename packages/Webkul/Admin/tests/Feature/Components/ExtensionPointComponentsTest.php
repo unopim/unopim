@@ -142,14 +142,19 @@ it('treats the current breadcrumb as the leaf when only the host differs from AP
     app()->instance('request', Request::create('http://127.0.0.1:8000/admin/catalog/products'));
     Facade::clearResolvedInstance('request');
 
+    $app = parse_url((string) config('app.url'));
+    $origin = (($app['scheme'] ?? 'http') === 'https' ? 'http' : 'https').'://'.($app['host'] ?? 'localhost');
+    $catalogUrl = $origin.'/admin/catalog';
+    $productsUrl = $catalogUrl.'/products';
+
     $tree = new Tree;
     $tree->items = [
         'catalog' => [
             'key'      => 'catalog',
             'name'     => 'Catalog',
-            'url'      => 'https://pim.example.com/admin/catalog',
+            'url'      => $catalogUrl,
             'children' => [
-                'products' => ['key' => 'catalog.products', 'name' => 'Products', 'url' => 'https://pim.example.com/admin/catalog/products', 'children' => []],
+                'products' => ['key' => 'catalog.products', 'name' => 'Products', 'url' => $productsUrl, 'children' => []],
             ],
         ],
     ];
@@ -158,7 +163,7 @@ it('treats the current breadcrumb as the leaf when only the host differs from AP
 
     $html = Blade::render('<x-admin::breadcrumbs leaf="Edit" />');
 
-    expect($html)->toContain('href="https://pim.example.com/admin/catalog"')
-        ->and($html)->not->toContain('href="https://pim.example.com/admin/catalog/products"')
+    expect($html)->toContain('href="'.$catalogUrl.'"')
+        ->and($html)->not->toContain('href="'.$productsUrl.'"')
         ->and($html)->toMatch('/<span[^>]*aria-current="page"[^>]*>\s*Products\s*<\/span>/');
 });
