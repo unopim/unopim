@@ -35,8 +35,9 @@ class ExportTrackBatch implements ShouldQueue
      *
      * @param  mixed  $exportBatch
      */
-    public function __construct(protected $exportBatch)
-    {
+    public function __construct(
+        protected $exportBatch
+    ) {
         $count = (int) ($exportBatch->summary['total'] ?? $exportBatch->totalCount ?? 0);
 
         $this->timeout = min(max(3600, $count), self::MAX_TIMEOUT);

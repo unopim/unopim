@@ -13,8 +13,11 @@ class LocalTemporaryFile extends TemporaryFile
     /**
      * @param  string  $writerType
      */
-    public function __construct(private readonly string $filePath, private readonly string $temporaryPath, private $writerType = SpoutWriterFactory::CSV)
-    {
+    public function __construct(
+        private readonly string $filePath,
+        private readonly string $temporaryPath,
+        private $writerType = SpoutWriterFactory::CSV
+    ) {
         $this->LocalFilePath = storage_path(FileBuffer::PRIVATE_STORAGE_PATH.$this->filePath);
 
         // Ensure the writer's dir exists; Storage::makeDirectory() targets the default disk and can miss app/private.

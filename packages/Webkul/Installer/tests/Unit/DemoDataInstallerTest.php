@@ -53,7 +53,10 @@ function bindDemoSeederSpies(array &$calls): void
     foreach (demoSeederOrder() as $class) {
         app()->instance($class, new class($calls, $class)
         {
-            public function __construct(private array &$calls, private string $name) {}
+            public function __construct(
+                private array &$calls,
+                private string $name
+            ) {}
 
             public function run(): void
             {

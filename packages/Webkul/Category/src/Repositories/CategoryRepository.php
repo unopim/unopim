@@ -30,8 +30,10 @@ class CategoryRepository extends Repository
      */
     const MAX_DESCENDANTS = 5000;
 
-    public function __construct(Container $app, protected FileStorer $fileStorer)
-    {
+    public function __construct(
+        Container $app,
+        protected FileStorer $fileStorer
+    ) {
         parent::__construct($app);
     }
 

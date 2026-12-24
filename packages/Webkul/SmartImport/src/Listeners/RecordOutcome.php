@@ -11,7 +11,9 @@ class RecordOutcome
     /**
      * Record import completion against the Smart Import run linked to the job.
      */
-    public function __construct(protected Outcome $outcome) {}
+    public function __construct(
+        protected Outcome $outcome
+    ) {}
 
     /**
      * Record the outcome of the run the finished import belongs to.

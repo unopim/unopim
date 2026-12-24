@@ -13,7 +13,9 @@ final class TemplateDependencyGraph
     /**
      * Create a new dependency graph instance from the attribute references.
      */
-    public function __construct(private readonly array $references) {}
+    public function __construct(
+        private readonly array $references
+    ) {}
 
     /**
      * Find every circular reference path in the graph.

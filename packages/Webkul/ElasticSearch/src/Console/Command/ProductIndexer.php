@@ -34,8 +34,9 @@ class ProductIndexer extends Command
      */
     protected ?ProductValuesRenderer $productValuesRenderer = null;
 
-    public function __construct(protected ProductNormalizer $productIndexingNormalizer)
-    {
+    public function __construct(
+        protected ProductNormalizer $productIndexingNormalizer
+    ) {
         parent::__construct();
     }
 

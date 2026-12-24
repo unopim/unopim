@@ -12,7 +12,9 @@ class ChannelLocalesRule implements ValidationRule
     /**
      * create validation rule object
      */
-    public function __construct(protected array $channels) {}
+    public function __construct(
+        protected array $channels
+    ) {}
 
     /**
      * Run the validation rule.

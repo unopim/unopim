@@ -15,8 +15,10 @@ function sizerWithPending(array $pending): MigrationSizer
 {
     $inspector = new class(app('migrator'), $pending) extends MigrationInspector
     {
-        public function __construct(Migrator $migrator, private array $stubbed)
-        {
+        public function __construct(
+            Migrator $migrator,
+            private array $stubbed
+        ) {
             parent::__construct($migrator);
         }
 

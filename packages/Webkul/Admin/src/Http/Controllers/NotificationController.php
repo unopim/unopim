@@ -13,7 +13,9 @@ class NotificationController extends Controller
      *
      * @return void
      */
-    public function __construct(protected NotificationRepository $notificationRepository) {}
+    public function __construct(
+        protected NotificationRepository $notificationRepository
+    ) {}
 
     /**
      * Display a listing of the resource.

@@ -10,7 +10,9 @@ class CategoryFieldValueService
 {
     const CHUNK_SIZE = 200;
 
-    public function __construct(protected LocaleRepository $localeRepository) {}
+    public function __construct(
+        protected LocaleRepository $localeRepository
+    ) {}
 
     public function moveValues(string $code, bool $toPerLocale): void
     {

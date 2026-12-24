@@ -16,7 +16,9 @@ class ChannelDataSource extends ApiDataSource
      *
      * @return void
      */
-    public function __construct(protected ChannelRepository $channelRepository) {}
+    public function __construct(
+        protected ChannelRepository $channelRepository
+    ) {}
 
     /**
      * Prepares the query builder for API requests.

@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Schema;
  */
 class PreflightChecker
 {
-    public function __construct(protected MigrationInspector $migrations) {}
+    public function __construct(
+        protected MigrationInspector $migrations
+    ) {}
 
     /**
      * @return array<int, CheckResult>

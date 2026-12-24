@@ -21,7 +21,9 @@ class AccountController extends Controller
      *
      * @return void
      */
-    public function __construct(protected FileStorer $fileStorer) {}
+    public function __construct(
+        protected FileStorer $fileStorer
+    ) {}
 
     /**
      * Show the form for creating a new resource.

@@ -42,7 +42,9 @@ class Targets
     /**
      * Build mapping choices from the selected family's attributes and the structural product fields.
      */
-    public function __construct(protected Catalog $catalog) {}
+    public function __construct(
+        protected Catalog $catalog
+    ) {}
 
     /**
      * Targets of a family with their names, for the mapping screen.
