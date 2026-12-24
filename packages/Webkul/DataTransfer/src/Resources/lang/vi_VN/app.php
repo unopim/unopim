@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Các sản phẩm',
+            'filters'    => [
+                'clear-blank-values'      => 'Xóa giá trị hiện có đối với ô trống',
+                'clear-blank-values-info' => 'Khi bật, các ô trống trong tệp được nhập sẽ xóa giá trị thuộc tính sản phẩm hiện có tương ứng. Khi tắt, giá trị hiện có được giữ nguyên. Các cột không có trong tệp nhập sẽ không thay đổi.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Đơn vị ":unit" không phải là đơn vị hợp lệ cho thuộc tính đo lường ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Thuộc tính có thể cấu hình yêu cầu để tạo mô hình sản phẩm',
                     'configurable-attributes-wrong-type'       => 'Chỉ các loại thuộc tính đã chọn không dựa trên vị trí hoặc kênh mới có thể được chọn làm thuộc tính có thể cấu hình cho sản phẩm cấu hình',
                     'variant-configurable-attribute-not-found' => 'Thuộc tính cấu hình biến thể: :code cần thiết để tạo ra',
+                    'value-skipped-for-level'                  => ':sku: giá trị :code đã bị bỏ qua vì thuộc cấp biến thể khác.',
                     'not-unique-variant-product'               => 'Sản phẩm với các thuộc tính cấu hình giống nhau đã tồn tại.',
                     'channel-not-exist'                        => 'Kênh này không tồn tại.',
                     'locale-not-in-channel'                    => 'Ngôn ngữ này không được chọn trong kênh.',

@@ -316,8 +316,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare columns.
-     *
      * @return void
      */
     public function prepareColumns()
@@ -447,8 +445,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -496,8 +492,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()
@@ -550,9 +544,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         return true;
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         if (! config('elasticsearch.enabled')) {
@@ -1354,9 +1345,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             ->all();
     }
 
-    /**
-     * Format data.
-     */
     public function formatData(): array
     {
         $paginator = $this->paginator->toArray();

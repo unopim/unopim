@@ -23,10 +23,10 @@ class ForgetPasswordController extends Controller
     public function create(): View|RedirectResponse
     {
         if (auth()->guard('admin')->check()) {
-            return redirect()->route('admin.dashboard.index');
+            return redirect()->to($this->firstAllowedUrl());
         }
 
-        if ($intendedUrl = $this->safeIntendedUrl(url()->previous())) {
+        if (! session()->has('url.intended') && ($intendedUrl = $this->safeIntendedUrl(url()->previous()))) {
             session()->put('url.intended', $intendedUrl);
         }
 

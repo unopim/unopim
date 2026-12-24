@@ -25,7 +25,7 @@ it('does not auto-login a deactivated admin after password reset', function () {
         'email'                 => 'inactive-reset@example.com',
         'password'              => 'new-password-123',
         'password_confirmation' => 'new-password-123',
-    ]);
+    ])->assertOk()->assertJsonPath('redirect_url', route('admin.session.create'));
 
     $this->assertGuest('admin');
 });

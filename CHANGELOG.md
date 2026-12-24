@@ -2,8 +2,8 @@
 
 ## Security
 
-- The web installer limits database and Elasticsearch connection checks to five requests per minute per IP address combined. Installation preparation has a separate limit of five requests per minute per IP address.
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
+- The web installer limits database and Elasticsearch connection checks to five requests per minute per IP address combined. Installation preparation has a separate limit of five requests per minute per IP address.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
 - Updated `symfony/http-foundation` to 8.1.9 for CVE-2026-108082, a ReDoS in `HeaderUtils::split()` reachable without authentication through the `Cache-Control` request header.
@@ -34,6 +34,7 @@
 
 ## New features
 
+- Product import has a **Clear Existing Values for Blank Cells** option. When it is on, a blank cell in an attribute column clears the stored value for that channel and locale, and a `variant_group` row with a blank axis cell is rejected. It is off by default, so blank cells keep the stored value. Values a row cannot set because another variant level owns them are listed in the `error` column of the downloadable report.
 - The web installer can enable Elasticsearch, test the connection, and index categories and products after seeding, including any sample data.
 - The product grid's quick search reads the attribute codes it looks in from `products.search_fields`, so an EAN, a GTIN or a supplier article number can be searched from the one search box. An attribute marked `is_filterable` could already be filtered by substring on its own grid column with the `contains` operator; this saves adding the column and picking the operator, and covers identifier attributes that are not filterable, such as the seeded `product_number`. The SKU and the name are still searched by default, codes that do not resolve to a text attribute are skipped, and at most ten are searched.
 - Platform modules let packages run alongside PIM or without it. Packages register modules under `platform_modules`, and switching one off hides its menus, ACL entries, dashboard widgets and API scopes, and makes its named routes return 404. Job types are gated per module: PIM-specific data (products, categories, families, associations) disappears when PIM is off, while the shared admin-data import/export types (attributes, attribute groups and options, channels, locales, currencies, users and roles) stay available. Choose modules in the general platform settings or with `unopim:install --modules`.
@@ -58,8 +59,8 @@
 
 ## Improvements
 
-- The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
+- The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
 - Admin form labels are linked to their controls, and datagrid filter, toolbar, history and search inputs have accessible names.
 - Admin pages are easier to use with a keyboard and screen reader: a "Skip to main content" link, modals and confirm dialogs that keep focus inside and return it to the button that opened them, a breadcrumb that marks the current page, higher-contrast placeholder and breadcrumb text, and table headers aligned to the reading direction. Following an in-page link such as `#main-content` no longer reloads the page through AJAX navigation.
@@ -71,8 +72,9 @@
 - The password and confirm password fields of the web installer each have a button to show or hide what was typed.
 
 ## Bug fixes
-- Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 
+- Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
+- Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
 - Fixed dashboard figures staying stale for up to an hour after imports, bulk product edits, completeness recalculations and demo data seeding by flushing the cached figures when those writes finish; a completeness recalculation drops only product figures and only when a score changed.
 - Fixed the Agentic PIM chat failing with "Malformed UTF-8 characters" after a long Chinese or other multibyte reply was rated helpful; the system prompt now cuts text by characters, not bytes. The `manage_users` tool also masks emails with a multibyte local part without breaking its reply.
@@ -82,13 +84,16 @@
 - REST API media deletes now only remove files in the product's own media folder, the category field's folder or the swatch's folder.
 - Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
+- Fixed password reset, sign-in after opening Forgot password, and the My Account Back link sending users to a hidden Dashboard. They now use the first admin page the user can access when no valid return page is available.
 - The `product.created` webhook now includes each variant’s own SKU, assigned values, inherited attributes and resolved categories in `changes.added` for both admin creation and bulk imports. Imports capture these values before queuing delivery.
 - Product webhooks identify the immediate parent SKU in `parent` and the root configurable SKU in `variant_structure.parent_sku` for variants. Each list in `variant_structure.axis_order` gives the configured order of the axis codes in `variant_structure.axes` for that level. Configurable products without a variant structure list their axis codes alphabetically under `level_1`.
 - Admin avatar requests and OAuth token requests from the same IP address now use separate rate limit counters. Loading avatars could previously block token requests with HTTP 429. Both rate limits remain unchanged.
 - Fixed the Product Grid displaying numeric attribute values of `0` as blank.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
+- Fixed formula injection in CSV and XLSX import reports by escaping formula operators in report values, while preserving the original values when reports are imported again.
 - Fixed the admin theme toggle tooltip to show which theme will be applied when clicked.
 - Fixed searching the Exports, Imports and Job Tracker grids by job type. The search box and the Type filter now match the title a row shows, such as "Category Fields", as well as its stored key, ignoring case; the Exports and Imports search box did not look at the Type column before. The Job Tracker also shows the title of export job types instead of their key. Grids can search a column their own way by overriding `DataGrid::searchColumn()`.
+- The response now includes the latest `axisFix` and `axisLabels` values, and the variant editor uses them to refresh the selected node and displayed rows after saving.
 - Fixed product imports dropping related, up-sell and cross-sell links to products saved in another batch of the same import or already in the catalog. The importer looks up linked SKUs in groups of up to 1000 and resolves forward references after the product batches finish.
 - Fixed Enter in an admin select picking the previously highlighted option instead of the top search match.
 - Fixed the category field API returning a 500 when `enable_wysiwyg` was left out of a textarea update. `enable_wysiwyg` must now be a boolean, and only textarea fields can enable it. Each category value must be sent under the section that matches the field's `value_per_locale` setting (`common` or `locale_specific`); a misplaced value now returns a 422 instead of being saved unsanitized. Values saved under the wrong section earlier need a one-time cleanup, see [UPGRADE.md](UPGRADE.md#clean-up-misplaced-category-values).

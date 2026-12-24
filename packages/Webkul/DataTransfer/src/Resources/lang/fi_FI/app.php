@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Tuotteet',
+            'filters'    => [
+                'clear-blank-values'      => 'Tyhjennä olemassa olevat arvot tyhjistä soluista',
+                'clear-blank-values-info' => 'Kun käytössä, tuodun tiedoston tyhjät solut tyhjentävät vastaavat nykyiset tuoteattribuuttien arvot. Kun ei käytössä, nykyiset arvot säilytetään. Sarakkeet, jotka eivät sisälly tuontitiedostoon, pysyvät ennallaan.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Yksikkö ":unit" ei ole kelvollinen yksikkö mittausmääritteelle ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Muutettavat attribuutit ovat pakollisia tuotemallin luomiseksi',
                     'configurable-attributes-wrong-type'       => 'Vain valintatyyppiset attribuutit, jotka eivät perustu paikallisiin tai kanavakohtaisiin asetuksiin, voidaan määrittää muokattaviksi attribuuteiksi muokattavalle tuotteelle',
                     'variant-configurable-attribute-not-found' => 'Variant configurable attribute: :code is required for creating',
+                    'value-skipped-for-level'                  => ':sku: arvo :code ohitettiin, koska se kuuluu toiseen varianttitasoon.',
                     'not-unique-variant-product'               => 'Tuote, jolla on samat muokattavat attribuutit, on jo olemassa.',
                     'channel-not-exist'                        => 'Tätä kanavaa ei ole olemassa.',
                     'locale-not-in-channel'                    => 'Tätä kieltä ei ole valittu kanavassa.',

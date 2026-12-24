@@ -21,8 +21,6 @@ class AttributeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -146,8 +144,6 @@ class AttributeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -177,8 +173,6 @@ class AttributeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()

@@ -7,14 +7,8 @@ namespace Webkul\Product\Contracts;
  */
 interface FilterManager
 {
-    /**
-     * Get the property filter
-     */
     public function getPropertyFilter($property, $operator);
 
-    /**
-     * Get the attribute filter
-     */
     public function getAttributeFilter($attribute, $operator);
 
     /**

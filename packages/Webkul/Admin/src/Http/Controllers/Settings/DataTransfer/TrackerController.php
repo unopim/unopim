@@ -131,9 +131,6 @@ class TrackerController extends Controller
         return $summaryData;
     }
 
-    /**
-     * Download
-     */
     public function download(int $id)
     {
         if (! bouncer()->hasPermission('data_transfer.job_tracker')) {
@@ -154,8 +151,6 @@ class TrackerController extends Controller
     }
 
     /**
-     * Download archive.
-     *
      * Reads from the private disk the exporters write to, and refuses an empty export up front:
      * a zip with no entries is never written to disk, so the download would fail on a missing file.
      */

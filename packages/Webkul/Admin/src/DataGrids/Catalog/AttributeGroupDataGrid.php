@@ -11,8 +11,6 @@ class AttributeGroupDataGrid extends DataGrid
     protected bool $plainTextColumns = true;
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -82,8 +80,6 @@ class AttributeGroupDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

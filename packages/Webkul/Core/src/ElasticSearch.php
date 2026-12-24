@@ -109,9 +109,6 @@ class ElasticSearch
         }
     }
 
-    /**
-     * Get the default connection.
-     */
     public function getDefaultConnection(): string
     {
         return config('elasticsearch.connection');

@@ -214,9 +214,6 @@ class AttributeRepository extends Repository
         }
     }
 
-    /**
-     * Validate user input.
-     */
     public function validateUserInput(array $data): array
     {
         if (isset($data['type']) && $data['type'] !== 'text') {
@@ -243,8 +240,6 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Get product default attributes.
-     *
      * @param  array  $codes
      * @return Collection
      */
@@ -283,8 +278,6 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Get family attributes.
-     *
      * @param  \Webkul\Attribute\Contracts\AttributeFamily  $attributeFamily
      * @return Attribute
      */

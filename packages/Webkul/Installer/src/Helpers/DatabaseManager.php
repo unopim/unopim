@@ -367,9 +367,6 @@ class DatabaseManager
         return null;
     }
 
-    /**
-     * Storage Link.
-     */
     private function storageLink(): void
     {
         Artisan::call('storage:link', ['--relative' => true]);
