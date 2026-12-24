@@ -209,6 +209,7 @@ it('creates a variant_group via the configurable-products POST endpoint', functi
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vgp-group', $color->code => $color->options->first()->code]],
     ])->assertStatus(201);
@@ -241,6 +242,7 @@ it('rejects a variant_group create that collides with an existing sibling axis v
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vgpc-new', $color->code => 'red']],
     ])->assertStatus(422);
@@ -508,6 +510,7 @@ it('rejects a duplicate sku on variant_group create with 422 rather than a serve
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'dup-group-sku', $color->code => 'red']],
     ])->assertStatus(422);
@@ -539,6 +542,7 @@ it('announces a variant group created through the REST endpoint', function () {
     $this->withHeaders($this->headers)
         ->json('POST', route('admin.api.configurable_products.store'), [
             'type'   => ProductType::VariantGroup->value,
+            'family' => $family->code,
             'parent' => $configurable->sku,
             'values' => [
                 'common' => [
@@ -589,6 +593,7 @@ it('purifies wysiwyg values when a variant group is created', function () {
     $this->withHeaders($this->headers)
         ->json('POST', route('admin.api.configurable_products.store'), [
             'type'   => ProductType::VariantGroup->value,
+            'family' => $family->code,
             'parent' => $configurable->sku,
             'values' => ['common' => [
                 'sku'          => 'vgp-group-'.uniqid(),

@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Atribut ":attribute" tidak dapat digunakan dalam templat karena jenisnya tidak didukung.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Atribut ":attribute" bukan bagian dari keluarga produk ":family".',
+        'parent-family-mismatch'  => 'Produk turunan harus berada dalam keluarga yang sama dengan produk induknya.',
+    ],
 ];

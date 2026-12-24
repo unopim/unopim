@@ -244,6 +244,58 @@ it('should give validation message if family does not exists during create the p
         ->assertJsonFragment(['success' => false]);
 });
 
+it('rejects product creation values for attributes outside the requested family', function (): void {
+    $family = AttributeFamily::firstOrFail();
+    $attribute = Attribute::factory()->create([
+        'code'              => 'api_outside_family',
+        'type'              => 'text',
+        'value_per_locale'  => false,
+        'value_per_channel' => false,
+    ]);
+    $sku = 'api-family-check-'.fake()->unique()->numerify('#####');
+
+    $response = $this->withHeaders($this->headers)->json('POST', route('admin.api.products.store'), [
+        'family' => $family->code,
+        'type'   => 'simple',
+        'values' => [
+            'common' => [
+                'sku'                  => $sku,
+                $attribute->code       => 'value outside family',
+            ],
+        ],
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['common.'.$attribute->code]);
+
+    $this->assertDatabaseMissing($this->getFullTableName(Product::class), ['sku' => $sku]);
+});
+
+it('rejects product update values for attributes outside the product family', function (): void {
+    $product = Product::factory()->simple()->create();
+    $attribute = Attribute::factory()->create([
+        'code'              => 'api_update_outside_family',
+        'type'              => 'text',
+        'value_per_locale'  => false,
+        'value_per_channel' => false,
+    ]);
+
+    $response = $this->withHeaders($this->headers)->json('PUT', route('admin.api.products.update', ['code' => $product->sku]), [
+        'family' => $product->attribute_family->code,
+        'values' => [
+            'common' => [
+                'sku'                  => $product->sku,
+                $attribute->code       => 'value outside family',
+            ],
+        ],
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['common.'.$attribute->code]);
+
+    $this->assertArrayNotHasKey($attribute->code, $product->fresh()->values['common'] ?? []);
+});
+
 it('should give validation message for all the required fields during create the product', function () {
     $product = [];
 
@@ -1522,3 +1574,19 @@ it('should patch sanitize textarea fields when updating a product', function () 
     $this->assertStringContainsString('<strong>updated description</strong>', $description);
     $this->assertStringContainsString('<img src="https://devdocs.unopim.com/logo.png"', $description);
 });
+
+it('rejects a malformed scoped value at its exact path', function (string $path): void {
+    $values = ['common' => ['sku' => 'invalid-scope']];
+    data_set($values, $path, 'invalid');
+
+    $this->withHeaders($this->headers)->postJson(route('admin.api.products.store'), [
+        'family' => AttributeFamily::firstOrFail()->code,
+        'values' => $values,
+    ])->assertUnprocessable()->assertJsonValidationErrors($path);
+
+    $this->assertDatabaseMissing('products', ['sku' => 'invalid-scope']);
+})->with([
+    'locale_specific', 'locale_specific.en_US',
+    'channel_specific', 'channel_specific.default',
+    'channel_locale_specific', 'channel_locale_specific.default', 'channel_locale_specific.default.en_US',
+]);
