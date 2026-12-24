@@ -30,7 +30,7 @@ class StoreConfigurableProductRequest extends ApiFormRequest
             'parent'            => [Rule::requiredIf($isVariantGroup), 'nullable', 'string'],
             'channel'           => ['nullable', 'string'],
             'locale'            => ['nullable', 'string'],
-            'family'            => [Rule::requiredIf(! $isVariantGroup), 'string'],
+            'family'            => ['required', 'string'],
             'additional'        => ['nullable', 'array'],
             'values'            => ['required', 'array'],
             'values.common.sku' => ['bail', 'required', new Sku, 'unique:products,sku'],

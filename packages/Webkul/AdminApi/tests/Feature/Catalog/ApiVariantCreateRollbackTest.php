@@ -421,10 +421,11 @@ it('rejects a variant whose sku is the configurable parent sku', function (): vo
 });
 
 it('refuses a variant group under an existing product from a key that may only create products', function (): void {
-    [, $color, , $group] = apiVariantRollbackGroup('vrbscope');
+    [$family, $color, , $group] = apiVariantRollbackGroup('vrbscope');
 
     $payload = [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => Product::query()->whereKey($group->parent_id)->value('sku'),
         'values' => ['common' => ['sku' => 'vrb-scope-new-group', $color->code => $color->options->last()->code]],
     ];

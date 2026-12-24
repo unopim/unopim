@@ -211,6 +211,12 @@ class ConfigurableProductController extends ProductController
             );
         }
 
+        if ($request->input('family') !== $parent->attribute_family?->code) {
+            return $this->validateErrorResponse([
+                'family' => [trans('product::app.validation.parent-family-mismatch')],
+            ]);
+        }
+
         try {
             $this->valuesValidator->validate(
                 data: $request->input(AbstractType::PRODUCT_VALUES_KEY, []),
