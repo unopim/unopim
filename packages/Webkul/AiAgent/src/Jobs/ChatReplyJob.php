@@ -265,6 +265,7 @@ class ChatReplyJob implements ShouldQueue
             requestId: $context['requestId'] ?? null,
             hasNewImages: (bool) ($context['hasNewImages'] ?? false),
             extensions: $context['extensions'] ?? [],
+            localeFromPage: (bool) ($context['localeFromPage'] ?? false),
         );
     }
 }
