@@ -4,6 +4,7 @@ namespace Webkul\Admin\Traits;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Webkul\Core\Platform\ModuleGate;
 
@@ -24,6 +25,22 @@ trait ResolvesLandingUrl
      */
     protected function firstAllowedUrl(): string
     {
+        if (($url = $this->findAllowedLandingUrl()) !== null) {
+            return $url;
+        }
+
+        auth()->guard('admin')->logout();
+
+        session()->flash('error', trans('admin::app.errors.403.message'));
+
+        return route('admin.session.create');
+    }
+
+    /**
+     * Find a reachable landing page without changing the admin session.
+     */
+    protected function findAllowedLandingUrl(): ?string
+    {
         $items = array_filter(config('menu.admin') ?? [], fn (array $item): bool => ! empty($item['key']));
 
         usort($items, fn (array $a, array $b): int => [substr_count($a['key'], '.'), $a['sort'] ?? 0] <=> [substr_count($b['key'], '.'), $b['sort'] ?? 0]);
@@ -42,11 +59,7 @@ trait ResolvesLandingUrl
             }
         }
 
-        auth()->guard('admin')->logout();
-
-        session()->flash('error', trans('admin::app.errors.403.message'));
-
-        return route('admin.session.create');
+        return null;
     }
 
     /**
@@ -113,7 +126,7 @@ trait ResolvesLandingUrl
             return null;
         }
 
-        $basePath = rtrim($app['path'] ?? '', '/');
+        $basePath = rtrim($app['path'] ?? (string) parse_url(url('/'), PHP_URL_PATH), '/');
         $path = $target['path'] ?? '/';
 
         if ($basePath !== '') {
@@ -126,7 +139,7 @@ trait ResolvesLandingUrl
 
         try {
             $route = Route::getRoutes()->match(Request::create($path, 'GET'));
-        } catch (HttpExceptionInterface) {
+        } catch (BadRequestException|HttpExceptionInterface) {
             return null;
         }
 
