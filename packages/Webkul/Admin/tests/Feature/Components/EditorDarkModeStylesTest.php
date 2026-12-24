@@ -82,3 +82,8 @@ it('carries every dark toolbar rule from the source into the build', function ()
         expect(compiledAdminStyles())->toContain(darkVariantOf(trim($selector[1])).'{');
     }
 });
+
+it('ships the dark mode override used by field hint icons', function (): void {
+    expect(compiledRule(darkVariantOf('.dark\:\!text-gray-500')))
+        ->toContain('color:', '!important');
+});
