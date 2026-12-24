@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produits',
+            'filters'    => [
+                'clear-blank-values'      => 'Effacer les valeurs existantes des cellules vides',
+                'clear-blank-values-info' => 'Lorsque cette option est activée, les cellules vides du fichier importé effacent les valeurs d’attribut produit existantes correspondantes. Lorsqu’elle est désactivée, les valeurs existantes sont conservées. Les colonnes absentes du fichier d’importation restent inchangées.',
+            ],
             'validation' => [
                 'invalid-unit' => 'L\'unité ":unit" n\'est pas une unité valide pour l\'attribut de mesure ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Für die Erstellung eines Produktmodells sind konfigurierbare Attribute erforderlich',
                     'configurable-attributes-wrong-type'       => 'Nur ausgewählte Typattribute, die nicht auf dem Gebietsschema oder Kanal basieren, dürfen konfigurierbare Attribute für ein konfigurierbares Produkt sein',
                     'variant-configurable-attribute-not-found' => 'Für die Erstellung ist ein konfigurierbares Variantenattribut :code erforderlich',
+                    'value-skipped-for-level'                  => ':sku : la valeur de :code a été ignorée, car elle appartient à un autre niveau de variante.',
                     'not-unique-variant-product'               => 'Ein Produkt mit denselben konfigurierbaren Attributen ist bereits vorhanden.',
                     'channel-not-exist'                        => 'Dieser Kanal existiert nicht.',
                     'locale-not-in-channel'                    => 'Dieses Gebietsschema ist im Kanal nicht ausgewählt.',
