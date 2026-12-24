@@ -225,6 +225,8 @@ class MagicAIPlatformController extends Controller
             ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $models = $this->platformValidator()->validateModelNames($request->input('models'));
+
         try {
             $provider = AiProvider::from($this->resolveProvider());
 
@@ -238,12 +240,7 @@ class MagicAIPlatformController extends Controller
                 ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
             }
 
-            $models = array_values(array_filter(array_map(
-                'trim',
-                explode(',', (string) request()->input('models'))
-            )));
-
-            $candidates = array_slice(ModelRecommender::textModels($models), 0, self::CONNECTION_TEST_ATTEMPTS);
+            $candidates = array_slice(ModelRecommender::textModels(explode(',', $models)), 0, self::CONNECTION_TEST_ATTEMPTS);
 
             if ($candidates === []) {
                 return new JsonResponse([
@@ -330,7 +327,7 @@ class MagicAIPlatformController extends Controller
             : null;
 
         if ($platform && $managedPlatform->isManagedPlatform($platform)) {
-            $models = $managedPlatform->models($platform);
+            $models = ModelRecommender::supportedModels($managedPlatform->models($platform));
 
             return new JsonResponse([
                 'models'      => $models,

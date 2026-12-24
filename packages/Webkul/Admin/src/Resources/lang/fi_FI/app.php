@@ -2603,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'Mallien haku epäonnistui',
                 'fetch-models-http-error'             => 'Päätepiste osoitteessa :host palautti HTTP :status.',
                 'fetch-models-unreachable'            => 'Päätepisteeseen osoitteessa :host ei saatu yhteyttä.',
+                'unsupported-models'                  => 'Poista seuraavat vanhentuneet tai tuen ulkopuolella olevat mallit ennen tallentamista: :names.',
+                'unverified-models'                   => 'Seuraavia malleja ei voitu vahvistaa, eivätkä ne välttämättä toimi: :names.',
                 'invalid-model-names'                 => 'Virheelliset mallien nimet: :names. Mallien nimien on alettava kirjaimella tai numerolla ja sisällettävä vain kirjaimia, numeroita, väliviivoja, pisteitä, kaksoispisteitä ja kauttaviivoja.',
                 'managed-connection-locked'           => 'Tätä API-avainta voi käyttää vain sen omalla palveluntarjoajalla ja päätepisteellä.',
                 'managed-models-only'                 => 'Tämä API-avain voi käyttää vain näitä malleja: :allowed.',

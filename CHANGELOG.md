@@ -68,6 +68,7 @@
 - The password and confirm password fields of the web installer each have a button to show or hide what was typed.
 
 ## Bug fixes
+- Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
 - Fixed dashboard figures staying stale for up to an hour after imports, bulk product edits, completeness recalculations and demo data seeding by flushing the cached figures when those writes finish; a completeness recalculation drops only product figures and only when a score changed.
