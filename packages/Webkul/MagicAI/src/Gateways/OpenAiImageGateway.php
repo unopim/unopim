@@ -20,8 +20,6 @@ class OpenAiImageGateway extends OpenAiGateway
     }
 
     /**
-     * Send an image generation request.
-     *
      * @param  array<string, mixed>  $providerOptions
      */
     protected function sendImageGenerationRequest(

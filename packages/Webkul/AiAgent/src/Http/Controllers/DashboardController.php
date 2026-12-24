@@ -257,9 +257,6 @@ class DashboardController extends Controller
         return new JsonResponse(['notifications' => $notifications]);
     }
 
-    /**
-     * Dismiss a notification.
-     */
     public function dismissNotification(int $id): JsonResponse
     {
         DB::table('ai_agent_tasks')

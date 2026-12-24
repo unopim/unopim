@@ -133,8 +133,6 @@ trait CoreConfigField
     }
 
     /**
-     * Get dependent field options.
-     *
      * @param  array  $dependentValues
      */
     public function getDependentFieldOptions(array $field, $dependentValues): string|array

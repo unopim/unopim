@@ -131,9 +131,6 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Get type instance.
-     *
-     *
      * @throws Exception
      */
     public function getTypeInstance(): AbstractType

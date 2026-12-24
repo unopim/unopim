@@ -9,9 +9,6 @@ use Webkul\SmartImport\Enums\RunState;
 
 class SmartImportDataGrid extends DataGrid
 {
-    /**
-     * Prepare query builder.
-     */
     public function prepareQueryBuilder(): Builder
     {
         $admin = auth()->guard('admin')->user();
@@ -71,9 +68,6 @@ class SmartImportDataGrid extends DataGrid
         return $state ? '<p class="'.$state->labelClass().'">'.e($state->label()).'</p>' : '';
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         $this->addAction([

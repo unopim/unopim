@@ -34,9 +34,6 @@ class Theme
         $this->viewsPath = $viewsPath ?? $code;
     }
 
-    /**
-     * Sets the parent.
-     */
     public function setParent(Theme $parent): void
     {
         $this->parent = $parent;
@@ -91,8 +88,6 @@ class Theme
     }
 
     /**
-     * Set UnoPim vite.
-     *
      * @return \Illuminate\Foundation\Vite
      */
     public function setUnoPimVite(array $entryPoints)
