@@ -441,6 +441,13 @@ it('filters by node_id and returns updated axisFix and axisLabels after an axis 
     $firstGroup->values = $values;
     $firstGroup->save();
 
+    $configurable->getTypeInstance()->createVariantGroup($configurable, [
+        'group_axis_code'   => $colorCode,
+        'group_axis_option' => $firstOption->code,
+        'group_values'      => [],
+        'sku'               => $configurable->sku.'-sibling',
+    ]);
+
     $admin = Admin::factory()->create();
 
     $options = $this->actingAs($admin, 'admin')
@@ -454,5 +461,34 @@ it('filters by node_id and returns updated axisFix and axisLabels after an axis 
         ->and($options[0]['id'])->toBe($firstGroup->id)
         ->and($options[0]['label'])->toBe('Midnight Blue')
         ->and($options[0]['axisFix'])->toBe([$colorCode => $secondOption->code])
-        ->and($options[0]['axisLabels'])->toBe([$secondOption->code => 'Midnight Blue']);
+        ->and($options[0]['axisLabels'])->toBe([$colorCode => [$secondOption->code => 'Midnight Blue']]);
+});
+
+it('keeps distinct labels for the zero option shared by two axes', function (): void {
+    [$configurable, $color, $size, $colorCode, $sizeCode] = makeConfigurableForVariantChildren();
+
+    VariantStructureAxis::where('variant_structure_id', $configurable->variant_structure_id)
+        ->where('attribute_id', $size->id)
+        ->update(['level' => 'level_1', 'position' => 1]);
+
+    foreach ([[$color, 'Black'], [$size, 'Small']] as [$attribute, $label]) {
+        $option = $attribute->options->first();
+        $option->code = '0';
+        $option->translateOrNew('en_US')->label = $label;
+        $option->save();
+    }
+
+    $configurable->getTypeInstance()->createVariantGroup($configurable, [
+        'group_values' => [$colorCode => '0', $sizeCode => '0'],
+        'sku'          => $configurable->sku.'-zero',
+    ]);
+
+    $item = $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson(route('admin.catalog.products.variant_children', $configurable->id))
+        ->assertOk()
+        ->json('options.0');
+
+    expect($item['axisFix'])->toBe([$colorCode => '0', $sizeCode => '0'])
+        ->and($item['axisLabels'])->toBe([$colorCode => ['0' => 'Black'], $sizeCode => ['0' => 'Small']])
+        ->and($item['label'])->toBe('Black, Small');
 });

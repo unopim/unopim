@@ -230,7 +230,7 @@
                 const cfgId = treeData.configurableId || rootId;
                 const nodes = {};
                 Object.values(treeData.nodes).forEach(n => { nodes[n.id] = { id: n.id, role: n.role, parent: n.parentId, fix: Object.assign({}, n.axisFix || {}), sku: n.sku, image: n.image || null, completeness: n.completeness != null ? n.completeness : null, variantTotal: n.variantTotal != null ? n.variantTotal : null, variantComplete: n.variantComplete != null ? n.variantComplete : null }; });
-                const axisLabels = treeData.axisLabels || {};
+                const axisLabels = Object.assign(Object.create(null), treeData.axisLabels);
                 const cur = treeData.currentNodeId || cfgId;
                 const curNode = nodes[cur] || {};
                 let groupId = null;
@@ -297,9 +297,11 @@
                     if (!node || !node.fix) { return ''; }
                     const axes = w === 'p' ? this.parentAxes : this.childAxes;
                     return axes
-                        .map(axis => node.fix[axis])
-                        .filter(Boolean)
-                        .map(code => this.axisLabels[code] || code)
+                        .filter(axis => node.fix[axis] != null && node.fix[axis] !== '')
+                        .map(axis => {
+                            const code = node.fix[axis];
+                            return this.axisLabels[axis]?.[code] || code;
+                        })
                         .join(', ');
                 },
                 go(id) {
@@ -407,9 +409,10 @@
                         .catch(() => { st.loading = false; st.loadingMore = false; });
                 },
                 syncNode(item) {
-                    if (item.axisLabels && typeof item.axisLabels === 'object') {
-                        Object.assign(this.axisLabels, item.axisLabels);
-                    }
+                    Object.entries(item.axisLabels || {}).forEach(([axis, labels]) => {
+                        this.axisLabels[axis] ??= Object.create(null);
+                        Object.assign(this.axisLabels[axis], labels);
+                    });
 
                     const node = this.nodes[item.id];
                     if (node) {
@@ -421,7 +424,8 @@
                             node.fix = Object.assign({}, item.axisFix);
                         }
                     }
-
+                },
+                syncCachedRow(item) {
                     [this.p, this.c].forEach(st => {
                         const row = st.items.find(entry => entry.id === item.id);
                         if (!row) { return; }
@@ -436,7 +440,13 @@
                     if (!id || !this.nodes[id] || id === this.configurableId) { return; }
                     const parentId = this.nodes[id].parent && this.nodes[id].parent !== this.configurableId ? this.nodes[id].parent : null;
                     this.$axios.get(CHILDREN_URL(this.configurableId), { params: { parent_id: parentId, node_id: id } })
-                        .then(r => ((r.data || {}).options || []).forEach(o => this.syncNode(o)))
+                        .then(({ data }) => {
+                            const item = data.options?.[0];
+                            if (!item) { return; }
+
+                            this.syncNode(item);
+                            this.syncCachedRow(item);
+                        })
                         .catch(() => {});
                 },
                 onSearch(w) { const st = this.stateFor(w); clearTimeout(st.timer); st.timer = setTimeout(() => this.fetch(w, true), 300); },
