@@ -95,7 +95,6 @@ class VisionService
      *     capDelayMs?:    int,
      *     locale?:        string,
      * }  $options
-     * @param  array<string, mixed>  $options
      *
      * @throws ApiException When all retry attempts are exhausted
      */
