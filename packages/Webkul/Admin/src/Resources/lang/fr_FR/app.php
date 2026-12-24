@@ -2602,6 +2602,8 @@ return [
                 'fetch-models-fail'                   => 'Impossible de récupérer les modèles',
                 'fetch-models-http-error'             => 'Le point de terminaison sur :host a renvoyé HTTP :status.',
                 'fetch-models-unreachable'            => 'Le point de terminaison sur :host est injoignable.',
+                'unsupported-models'                  => 'Avant d’enregistrer, supprimez ces modèles obsolètes ou non pris en charge : :names.',
+                'unverified-models'                   => 'Ces modèles n’ont pas pu être vérifiés et risquent de ne pas fonctionner : :names.',
                 'invalid-model-names'                 => 'Noms de modèle invalides : :names. Les noms de modèle doivent commencer par une lettre ou un chiffre et ne contenir que des lettres, chiffres, tirets, points, deux-points et barres obliques.',
                 'managed-connection-locked'           => 'Cette clé API ne peut être utilisée qu\'avec son propre fournisseur et son propre point de terminaison.',
                 'managed-models-only'                 => 'Cette clé API ne peut utiliser que ces modèles : :allowed.',

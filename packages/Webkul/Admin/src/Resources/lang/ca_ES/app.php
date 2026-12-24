@@ -2603,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'No s\'han pogut obtenir els models',
                 'fetch-models-http-error'             => 'L\'extrem a :host ha retornat HTTP :status.',
                 'fetch-models-unreachable'            => 'No s\'ha pogut connectar amb l\'extrem a :host.',
+                'unsupported-models'                  => 'Abans de desar, elimina aquests models obsolets o no compatibles: :names.',
+                'unverified-models'                   => 'No s’han pogut verificar aquests models i poden fallar quan els facis servir: :names.',
                 'invalid-model-names'                 => 'Noms de model no vàlids: :names. Els noms de model han de començar amb una lletra o un número i contenir només lletres, números, guions, punts, dos punts i barres.',
                 'managed-connection-locked'           => 'Aquesta clau d\'API només es pot fer servir amb el seu propi proveïdor i punt d\'accés.',
                 'managed-models-only'                 => 'Aquesta clau d\'API només pot fer servir aquests models: :allowed.',

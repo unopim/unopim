@@ -2606,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Nie udało się pobrać modeli',
                 'fetch-models-http-error'             => 'Punkt końcowy pod adresem :host zwrócił HTTP :status.',
                 'fetch-models-unreachable'            => 'Nie można połączyć się z punktem końcowym pod adresem :host.',
+                'unsupported-models'                  => 'Przed zapisaniem usuń następujące przestarzałe lub nieobsługiwane modele: :names.',
+                'unverified-models'                   => 'Nie udało się zweryfikować następujących modeli i mogą one nie działać: :names.',
                 'invalid-model-names'                 => 'Nieprawidłowe nazwy modeli: :names. Nazwy modeli muszą zaczynać się od litery lub cyfry i zawierać tylko litery, cyfry, myślniki, kropki, dwukropki i ukośniki.',
                 'managed-connection-locked'           => 'Tego klucza API można używać tylko z jego własnym dostawcą i punktem końcowym.',
                 'managed-models-only'                 => 'Ten klucz API może używać tylko tych modeli: :allowed.',

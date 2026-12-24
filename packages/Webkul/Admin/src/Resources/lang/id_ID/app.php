@@ -2603,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'Tidak dapat mengambil model',
                 'fetch-models-http-error'             => 'Endpoint di :host mengembalikan HTTP :status.',
                 'fetch-models-unreachable'            => 'Endpoint di :host tidak dapat dijangkau.',
+                'unsupported-models'                  => 'Hapus model yang sudah usang atau tidak didukung ini sebelum menyimpan: :names.',
+                'unverified-models'                   => 'Model berikut tidak dapat diverifikasi dan mungkin tidak berfungsi saat digunakan: :names.',
                 'invalid-model-names'                 => 'Nama model tidak valid: :names. Nama model harus dimulai dengan huruf atau angka dan hanya berisi huruf, angka, tanda hubung, titik, titik dua, dan garis miring.',
                 'managed-connection-locked'           => 'Kunci API ini hanya dapat digunakan dengan penyedia dan endpoint miliknya sendiri.',
                 'managed-models-only'                 => 'Kunci API ini hanya dapat menggunakan model berikut: :allowed.',
