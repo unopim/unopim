@@ -24,7 +24,7 @@ beforeEach(function (): void {
     app()->useEnvironmentPath(dirname($this->envPath))->loadEnvironmentFrom(basename($this->envPath));
     installerSearchSetting($this->envPath);
 
-    $this->database = $this->mock(DatabaseManager::class);
+    $this->database = $this->partialMock(DatabaseManager::class);
     $this->controller = Mockery::mock(InstallerController::class, [
         app(ServerRequirements::class),
         app(EnvironmentManager::class),
@@ -176,16 +176,29 @@ it('runs the category and product indexers after demo seeding only when enabled'
     $this->controller->shouldReceive('installerStatePath')->andReturn($statePath);
     $this->controller->shouldReceive('prepareStreamOutput', 'createAdminFromSession')->once();
 
-    $this->partialMock(DemoDataInstaller::class)->shouldReceive('seedCatalog')
-        ->with(null, false, false, true)
-        ->once()->globally()->ordered()->andReturn(['success' => true]);
+    $installer = new class extends DemoDataInstaller
+    {
+        public int $calls = 0;
+
+        public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
+        {
+            $this->calls++;
+
+            return ['success' => true];
+        }
+    };
+    app()->instance(DemoDataInstaller::class, $installer);
 
     Artisan::shouldReceive('call')->with('migrate', ['--force' => true])->once()->andReturn(0);
     Artisan::shouldReceive('output')->andReturn('');
     Artisan::shouldReceive('registerCommand')->times($enabled ? 2 : 0);
 
     foreach (['unopim:category:index', 'unopim:product:index'] as $command) {
-        Artisan::shouldReceive('call')->with($command)->times($enabled ? 1 : 0)->globally()->ordered()->andReturn(0);
+        Artisan::shouldReceive('call')->with($command)->times($enabled ? 1 : 0)->globally()->ordered()->andReturnUsing(function () use ($installer): int {
+            expect($installer->calls)->toBe(1);
+
+            return 0;
+        });
     }
 
     $this->controller->shouldReceive('markInstalled')->once()->globally()->ordered();
@@ -204,7 +217,8 @@ it('runs the category and product indexers after demo seeding only when enabled'
         installerSearchSetting($envPath);
         $this->controller->processInstall()->sendContent();
 
-        expect(config('elasticsearch.enabled'))->toBe($enabled)
+        expect($installer->calls)->toBe(1)
+            ->and(config('elasticsearch.enabled'))->toBe($enabled)
             ->and(installerSearchSetting($envPath))->toBe($enabled)
             ->and(trim(file_get_contents($envPath)))->toBe('ELASTICSEARCH_ENABLED='.json_encode($enabled));
     } finally {

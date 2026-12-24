@@ -35,6 +35,23 @@ use Webkul\Product\Templates\RenderedValueIndexer;
  */
 class DemoDataInstaller
 {
+    private bool $deferSearchIndex = false;
+
+    /**
+     * Run the bound seeder and leave indexing to the web installer.
+     */
+    public function seedWithDeferredIndexing(): array
+    {
+        $previous = $this->deferSearchIndex;
+        $this->deferSearchIndex = true;
+
+        try {
+            return $this->seed();
+        } finally {
+            $this->deferSearchIndex = $previous;
+        }
+    }
+
     /**
      * Run every demo seeder synchronously.
      *
@@ -51,14 +68,6 @@ class DemoDataInstaller
      * @return array{success: bool, skipped?: bool, error?: string}
      */
     public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
-    {
-        return $this->seedCatalog($reporter, $force, $large);
-    }
-
-    /**
-     * Seed the demo catalog and optionally defer search indexing until installation finishes.
-     */
-    public function seedCatalog(?Closure $reporter = null, bool $force = false, bool $large = false, bool $deferSearchIndex = false): array
     {
         $report = $reporter ?? static fn (string $message): null => null;
 
@@ -113,7 +122,7 @@ class DemoDataInstaller
 
             if (config('elasticsearch.enabled') == 'true') {
                 try {
-                    if (! $deferSearchIndex) {
+                    if (! $this->deferSearchIndex) {
                         $this->indexElasticsearch($report);
                     }
                 } catch (Throwable $e) {

@@ -84,7 +84,7 @@ it('does not render a toggle on a password control without reveal', function ():
 });
 
 it('renders the wizard configuration fields as searchable single selects', function (): void {
-    $database = $this->mock(DatabaseManager::class);
+    $database = $this->partialMock(DatabaseManager::class);
     $database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
 
     $html = app(InstallerController::class)->index()->render();

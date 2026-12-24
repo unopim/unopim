@@ -127,8 +127,8 @@ it('deletes the state file right after the admin is created, before sample data 
     Artisan::shouldReceive('call')->once()->andReturn(0);
     Artisan::shouldReceive('output')->andReturn('');
 
-    $this->mock(DemoDataInstaller::class, function (MockInterface $mock) use (&$observed, $statePath): void {
-        $mock->shouldReceive('seedCatalog')->once()->andReturnUsing(function () use (&$observed, $statePath): array {
+    $this->partialMock(DemoDataInstaller::class, function (MockInterface $mock) use (&$observed, $statePath): void {
+        $mock->shouldReceive('seed')->once()->andReturnUsing(function () use (&$observed, $statePath): array {
             $observed['present_when_sample_data_runs'] = file_exists($statePath);
 
             return ['success' => true];

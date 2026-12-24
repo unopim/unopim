@@ -799,7 +799,7 @@
                                                     <x-installer::form.control-group.control
                                                         type="select"
                                                         name="timezone"
-                                                        ::value="adminParams.timezone ?? 'UTC'"
+                                                        v-model="adminParams.timezone"
                                                         rules="required"
                                                         :label="trans('installer::app.installer.index.environment-configuration.default-timezone')"
                                                         ::options="timezones"
@@ -1155,7 +1155,9 @@
 
                             installing: false,
 
-                            adminParams: {},
+                            adminParams: {
+                                timezone: @js(config('app.timezone', 'UTC')),
+                            },
 
                             selectedPackages: [],
 

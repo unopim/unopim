@@ -42,6 +42,8 @@ class ElasticSearch
 
         $config = $this->getConnectionConfig($connection);
 
+        throw_unless($this->hasConnectionSettings($connection, $config), \InvalidArgumentException::class, "Incomplete Elasticsearch settings for [{$connection}].");
+
         $clientBuilder = ClientBuilder::create();
 
         if ($connection === 'default') {
@@ -62,7 +64,7 @@ class ElasticSearch
              */
             $clientBuilder->setElasticCloudId($config['id']);
 
-            if ($config['api_key']) {
+            if (filled($config['api_key'] ?? null)) {
                 $clientBuilder->setApiKey($config['api_key']);
             } else {
                 $clientBuilder->setBasicAuthentication($config['user'], $config['pass']);
@@ -86,6 +88,22 @@ class ElasticSearch
         }
 
         return $clientBuilder->build();
+    }
+
+    /**
+     * Check the host and credentials required by the selected client mode.
+     */
+    private function hasConnectionSettings(string $connection, array $config): bool
+    {
+        $hasHost = filled($config['hosts'][0] ?? null);
+
+        return match ($connection) {
+            'default' => $hasHost,
+            'api'     => $hasHost && filled($config['key'] ?? null),
+            'cloud'   => filled($config['id'] ?? null) && (filled($config['api_key'] ?? null)
+                || (filled($config['user'] ?? null) && filled($config['pass'] ?? null))),
+            default => false,
+        };
     }
 
     private function updateMaxResultWindow(Client $client): void

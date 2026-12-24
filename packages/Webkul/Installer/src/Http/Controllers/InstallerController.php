@@ -263,17 +263,17 @@ class InstallerController extends Controller
 
         $cloudHostingUrl = self::CLOUD_HOSTING_URL;
 
-        $connection = (string) config('database.default');
+        $database = $this->databaseManager->connectionSettings();
 
         $environmentSummary = [
-            'credentials_complete' => $this->hasRequiredDatabaseSettings(),
+            'credentials_complete' => $this->hasRequiredDatabaseSettings($database),
             'app_url'              => (string) config('app.url'),
-            'connection'           => $connection,
-            'host'                 => (string) config("database.connections.{$connection}.host"),
-            'port'                 => (string) config("database.connections.{$connection}.port"),
-            'database'             => (string) config("database.connections.{$connection}.database"),
-            'username'             => (string) config("database.connections.{$connection}.username"),
-            'prefix'               => (string) config("database.connections.{$connection}.prefix"),
+            'connection'           => (string) ($database['driver'] ?? config('database.default')),
+            'host'                 => (string) ($database['host'] ?? ''),
+            'port'                 => (string) ($database['port'] ?? ''),
+            'database'             => (string) ($database['database'] ?? ''),
+            'username'             => (string) ($database['username'] ?? ''),
+            'prefix'               => (string) ($database['prefix'] ?? ''),
         ];
 
         $mode = config('elasticsearch.connection');
@@ -388,10 +388,8 @@ class InstallerController extends Controller
     /**
      * Check that the selected database driver has its required settings.
      */
-    protected function hasRequiredDatabaseSettings(): bool
+    protected function hasRequiredDatabaseSettings(array $settings): bool
     {
-        $settings = config('database.connections.'.config('database.default'), []);
-
         return filled($settings['database'] ?? null)
             && (($settings['driver'] ?? '') === 'sqlite'
                 || (filled($settings['username'] ?? null) && filled($settings['password'] ?? null)));
@@ -404,7 +402,7 @@ class InstallerController extends Controller
     {
         $message = 'installer::app.installer.index.environment-configuration.database-unavailable';
 
-        if (! $this->hasRequiredDatabaseSettings()) {
+        if (! $this->hasRequiredDatabaseSettings($this->databaseManager->connectionSettings())) {
             return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
         }
 
@@ -603,7 +601,7 @@ class InstallerController extends Controller
                     'admin'    => strip_tags((string) ($admin['admin'] ?? '')),
                     'email'    => strip_tags((string) ($admin['email'] ?? '')),
                     'password' => (string) ($admin['password'] ?? ''),
-                    'timezone' => strip_tags((string) ($admin['timezone'] ?? 'UTC')),
+                    'timezone' => strip_tags((string) ($admin['timezone'] ?? config('app.timezone', 'UTC'))),
                     'locale'   => strip_tags((string) ($admin['locale'] ?? 'en_US')),
                 ],
                 'enable_elasticsearch' => $enableElasticsearch,
@@ -796,7 +794,7 @@ class InstallerController extends Controller
                 if ($sample) {
                     $emit(trans('installer::app.installer.index.terminal.installing-sample'));
 
-                    $result = resolve(DemoDataInstaller::class)->seedCatalog(deferSearchIndex: true);
+                    $result = resolve(DemoDataInstaller::class)->seedWithDeferredIndexing();
 
                     if (! ($result['success'] ?? false)) {
                         $emit(trans('installer::app.installer.index.terminal.sample-failed', [
@@ -880,7 +878,7 @@ class InstallerController extends Controller
             [
                 'name'         => $admin['admin'] ?? 'Admin',
                 'email'        => $admin['email'] ?? 'admin@example.com',
-                'timezone'     => $admin['timezone'] ?? 'UTC',
+                'timezone'     => $admin['timezone'] ?? config('app.timezone', 'UTC'),
                 'ui_locale_id' => $uiLocaleId,
                 'password'     => $password,
                 'role_id'      => 1,
@@ -1052,16 +1050,16 @@ class InstallerController extends Controller
      */
     protected function resolvedDatabaseEnv(): array
     {
-        $connection = config('database.default');
+        $settings = $this->databaseManager->connectionSettings();
 
         return [
-            'DB_CONNECTION' => (string) $connection,
-            'DB_HOST'       => (string) config("database.connections.{$connection}.host"),
-            'DB_PORT'       => (string) config("database.connections.{$connection}.port"),
-            'DB_DATABASE'   => (string) config("database.connections.{$connection}.database"),
-            'DB_USERNAME'   => (string) config("database.connections.{$connection}.username"),
-            'DB_PASSWORD'   => (string) config("database.connections.{$connection}.password"),
-            'DB_PREFIX'     => (string) config("database.connections.{$connection}.prefix"),
+            'DB_CONNECTION' => (string) config('database.default'),
+            'DB_HOST'       => (string) ($settings['host'] ?? ''),
+            'DB_PORT'       => (string) ($settings['port'] ?? ''),
+            'DB_DATABASE'   => (string) ($settings['database'] ?? ''),
+            'DB_USERNAME'   => (string) ($settings['username'] ?? ''),
+            'DB_PASSWORD'   => (string) ($settings['password'] ?? ''),
+            'DB_PREFIX'     => (string) ($settings['prefix'] ?? ''),
         ];
     }
 }

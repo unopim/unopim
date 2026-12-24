@@ -225,7 +225,7 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->with('unopim:completeness:recalculate', ['--all' => true])
             ->once()->andReturn(0);
 
-        expect(demoInstaller(alreadySeeded: false)->seedCatalog(deferSearchIndex: true))
+        expect(demoInstaller(alreadySeeded: false)->seedWithDeferredIndexing())
             ->toBe(['success' => true]);
     });
 

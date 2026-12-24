@@ -1,14 +1,18 @@
 <?php
 
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Controllers\InstallerController;
+use Webkul\Installer\Http\Middleware\ThrottleInstallerRequests;
 
 beforeEach(function () {
 
@@ -58,6 +62,7 @@ afterEach(function () {
 it('requires database settings before advancing or preparing the installation', function (string $missing): void {
     $connection = config('database.default');
     config([
+        "database.connections.{$connection}.url"        => null,
         "database.connections.{$connection}.database"   => 'installer_test',
         "database.connections.{$connection}.username"   => 'installer_user',
         "database.connections.{$connection}.password"   => 'test-password',
@@ -72,6 +77,34 @@ it('requires database settings before advancing or preparing the installation', 
             ->assertJsonPath('step', 'envDatabase');
     }
 })->with(['database', 'username', 'password']);
+
+it('uses URL-only credentials for the database summary without rendering the password', function (): void {
+    $connection = config('database.default');
+    config([
+        "database.connections.{$connection}.url"      => 'postgres://url_user:private%40password@db.example.test:5433/catalog',
+        "database.connections.{$connection}.database" => '',
+        "database.connections.{$connection}.username" => '',
+        "database.connections.{$connection}.password" => '',
+    ]);
+
+    $this->get('/install')->assertOk()
+        ->assertViewHas('environmentSummary', fn (array $summary): bool => $summary['credentials_complete']
+            && $summary['connection'] === 'pgsql'
+            && $summary['host'] === 'db.example.test'
+            && $summary['port'] === '5433'
+            && $summary['database'] === 'catalog'
+            && $summary['username'] === 'url_user')
+        ->assertDontSee('private@password')
+        ->assertDontSee('private%40password');
+});
+
+it('uses the application timezone until an administrator chooses another one', function (): void {
+    config(['app.timezone' => 'Asia/Kolkata']);
+
+    $this->get('/install')->assertOk()
+        ->assertSee('timezone: '.Js::from('Asia/Kolkata'), false)
+        ->assertSee('v-model="adminParams.timezone"', false);
+});
 
 it('returns a database step error for a missing SQLite file', function (): void {
     $original = config('database.default');
@@ -96,7 +129,7 @@ it('runs CSRF protection before consuming the installer rate limit', function (s
     $router = app('router');
     $middleware = $router->gatherRouteMiddleware($router->getRoutes()->getByName($name));
     $csrf = array_search(PreventRequestForgery::class, $middleware, true);
-    $throttle = array_search(ThrottleRequests::class.':'.$limiter, $middleware, true);
+    $throttle = array_search(ThrottleInstallerRequests::using($limiter), $middleware, true);
 
     expect($csrf)->toBeInt()->and($throttle)->toBeInt()->toBeGreaterThan($csrf);
 })->with([
@@ -126,6 +159,61 @@ it('limits preparation independently from the connection checks before probing t
             ->assertHeader('Retry-After');
     }
 });
+
+it('throttles before migrations when the database cache table is missing', function (): void {
+    $path = storage_path('framework/testing/installer-'.Str::uuid());
+    config([
+        'cache.default'               => 'database',
+        'cache.stores.database.table' => 'missing_installer_cache',
+        'cache.stores.file.path'      => $path,
+        'session.driver'              => 'file',
+        'session.files'               => $path.'/sessions',
+    ]);
+    File::ensureDirectoryExists($path.'/sessions');
+    Cache::forgetDriver(['file', 'database']);
+    app()->forgetInstance(RateLimiter::class);
+    app('session')->forgetDrivers();
+    app()->forgetInstance('session.store');
+    $this->withMiddleware();
+
+    try {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/install/api/check-database')->assertOk()->assertJsonPath('success', true);
+            $this->postJson('/install/api/prepare')->assertUnprocessable();
+        }
+
+        foreach (['check-database', 'check-elasticsearch', 'prepare'] as $endpoint) {
+            $this->postJson('/install/api/'.$endpoint)->assertTooManyRequests()->assertHeader('Retry-After');
+        }
+
+        expect(config('cache.default'))->toBe('database');
+    } finally {
+        File::deleteDirectory($path);
+    }
+});
+
+it('reports incomplete Elasticsearch credentials on both installer endpoints', function (string $mode, array $settings): void {
+    config([
+        'elasticsearch.enabled'             => true,
+        'elasticsearch.connection'          => $mode,
+        "elasticsearch.connections.{$mode}" => $settings,
+    ]);
+
+    foreach (['check-elasticsearch', 'prepare'] as $endpoint) {
+        $this->postJson('/install/api/'.$endpoint, [
+            'admin'                => $this->adminCredentials,
+            'enable_elasticsearch' => true,
+        ])->assertUnprocessable()
+            ->assertJsonPath('step', 'envConfiguration')
+            ->assertJsonPath('error', trans('installer::app.installer.index.environment-configuration.search-failed'));
+    }
+})->with([
+    'missing API key'        => ['api', ['hosts' => ['http://localhost:9200'], 'key' => null]],
+    'missing API host'       => ['api', ['hosts' => [null], 'key' => 'key']],
+    'missing cloud ID'       => ['cloud', ['id' => null, 'api_key' => 'key']],
+    'missing cloud user'     => ['cloud', ['id' => 'test:'.base64_encode('example.test$es$kb'), 'api_key' => null, 'user' => null, 'pass' => 'pass']],
+    'missing cloud password' => ['cloud', ['id' => 'test:'.base64_encode('example.test$es$kb'), 'api_key' => null, 'user' => 'user', 'pass' => null]],
+]);
 
 it('rejects an unusable Elasticsearch connection before starting installation', function (): void {
     config([

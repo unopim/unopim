@@ -2,10 +2,7 @@
 
 namespace Webkul\Installer\Providers;
 
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Installer\Console\Commands\DefaultUser as DefaultUserCommand;
 use Webkul\Installer\Console\Commands\Installer as InstallerCommand;
@@ -26,9 +23,6 @@ class InstallerServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app['router']->middlewareGroup('install', [RedirectIfInstalled::class]);
-
-        RateLimiter::for('installer-connection', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
-        RateLimiter::for('installer-prepare', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
 
         $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
 
