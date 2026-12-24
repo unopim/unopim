@@ -10,6 +10,9 @@ use Webkul\Installer\Http\Controllers\InstallerController;
 
 class CanInstall
 {
+    /**
+     * Redirect requests outside the installer to setup until installation is complete.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->is('install', 'install/*') && ! $this->isAlreadyInstalled()) {

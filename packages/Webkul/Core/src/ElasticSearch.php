@@ -23,7 +23,18 @@ class ElasticSearch
     /**
      * Make a new connection.
      */
-    protected function makeConnection(?string $name = null, bool $configureIndices = true): Client
+    protected function makeConnection(?string $name = null): Client
+    {
+        $client = $this->buildClient($name);
+        $this->updateMaxResultWindow($client);
+
+        return $client;
+    }
+
+    /**
+     * Build a client with bounded timeouts for connection probes.
+     */
+    private function buildClient(?string $name = null, bool $probe = false): Client
     {
         throw_unless(config('elasticsearch.enabled'), \Exception::class, 'ElasticSearch is disabled in the env file.');
 
@@ -69,19 +80,12 @@ class ElasticSearch
             }
         }
 
-        if (! $configureIndices) {
+        if ($probe) {
             $clientBuilder->setHttpClient(new GuzzleClient)
                 ->setHttpClientOptions(['connect_timeout' => 2, 'timeout' => 5]);
         }
 
-        $client = $clientBuilder->build();
-
-        // Now, after establishing the connection, update the index settings
-        if ($configureIndices) {
-            $this->updateMaxResultWindow($client);
-        }
-
-        return $client;
+        return $clientBuilder->build();
     }
 
     private function updateMaxResultWindow(Client $client): void
@@ -134,7 +138,7 @@ class ElasticSearch
     {
         try {
             $instance = new self;
-            $client = $instance->makeConnection(configureIndices: false);
+            $client = $instance->buildClient(probe: true);
             $client->getTransport()->setRetries(0);
             $client->info();
 

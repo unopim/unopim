@@ -1,6 +1,13 @@
 <?php
 
+use Dotenv\Dotenv;
+use Dotenv\Repository\Adapter\ArrayAdapter;
+use Dotenv\Repository\RepositoryBuilder;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Webkul\Installer\Helpers\DatabaseManager;
@@ -11,12 +18,27 @@ use Webkul\Installer\Http\Controllers\InstallerController;
 use Webkul\Installer\Http\Requests\PrepareInstallRequest;
 
 beforeEach(function (): void {
+    $this->originalEnvironment = app()->environmentFilePath();
+    $this->originalRepository = Env::getRepository();
+    $this->envPath = tempnam(sys_get_temp_dir(), 'installer-env-');
+    app()->useEnvironmentPath(dirname($this->envPath))->loadEnvironmentFrom(basename($this->envPath));
+    installerSearchSetting($this->envPath);
+
     $this->database = $this->mock(DatabaseManager::class);
     $this->controller = Mockery::mock(InstallerController::class, [
         app(ServerRequirements::class),
         app(EnvironmentManager::class),
         $this->database,
     ])->makePartial()->shouldAllowMockingProtectedMethods();
+});
+
+afterEach(function (): void {
+    (new ReflectionProperty(Env::class, 'repository'))->setValue(null, $this->originalRepository);
+    app()->useEnvironmentPath(dirname($this->originalEnvironment))->loadEnvironmentFrom(basename($this->originalEnvironment));
+
+    if (is_file($this->envPath)) {
+        unlink($this->envPath);
+    }
 });
 
 it('blocks installer requests when the reloaded connection is already installed', function (string $method, string $guard): void {
@@ -33,10 +55,68 @@ it('blocks installer requests when the reloaded connection is already installed'
         return $reloaded && $guard === 'populated';
     });
 
-    expect(fn () => $this->controller->{$method}())->toThrow(function (HttpException $exception): void {
+    expect(fn (): View|JsonResponse => $this->controller->{$method}())->toThrow(function (HttpException $exception): void {
         expect($exception->getStatusCode())->toBe(403);
     });
 })->with(['index', 'checkElasticsearch', 'checkDatabase'])->with(['marked', 'populated']);
+
+/**
+ * Load the effective search setting with a fresh environment repository.
+ */
+function installerSearchSetting(string $path, ?bool $serverValue = null): bool
+{
+    $adapter = ArrayAdapter::create()->get();
+
+    if ($serverValue !== null) {
+        $adapter->write('ELASTICSEARCH_ENABLED', json_encode($serverValue));
+    }
+
+    $repository = RepositoryBuilder::createWithNoAdapters()->addAdapter($adapter)->immutable()->make();
+    Dotenv::create($repository, dirname($path), basename($path))->safeLoad();
+    (new ReflectionProperty(Env::class, 'repository'))->setValue(null, $repository);
+
+    return (require config_path('elasticsearch.php'))['enabled'];
+}
+
+it('locks externally managed search settings and rejects an override', function (?bool $serverValue, ?bool $fileValue, bool $writable = true): void {
+    $path = $this->envPath;
+
+    if ($fileValue === null) {
+        unlink($path);
+    } else {
+        file_put_contents($path, 'ELASTICSEARCH_ENABLED='.json_encode($fileValue));
+    }
+
+    if (! $writable) {
+        File::partialMock()->shouldReceive('isWritable')->with($path)->andReturnFalse();
+    }
+
+    $enabled = installerSearchSetting($path, $serverValue);
+    expect($enabled)->toBe($serverValue ?? $fileValue ?? false);
+    config(['elasticsearch.enabled' => $enabled]);
+    $this->database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
+    $this->controller->shouldReceive('databaseConfigurationError')->andReturnNull();
+    $this->controller->shouldNotReceive('installerStatePath', 'elasticsearchConnectionError');
+
+    $html = $this->controller->index()->render();
+    preg_match('/<input[^>]*id="enable_elasticsearch"[^>]*>/', $html, $input);
+    expect($input[0])->toContain('disabled', 'aria-describedby="elasticsearch_help"')
+        ->and($html)->not->toContain(trans('installer::app.installer.index.environment-configuration.search-env-note'))
+        ->and($html)->toContain('ELASTICSEARCH_ENABLED', 'enableElasticsearch: '.json_encode($enabled));
+
+    $request = PrepareInstallRequest::create('/install/api/prepare', 'POST', ['enable_elasticsearch' => ! $enabled]);
+    $response = $this->controller->prepareInstall($request);
+
+    expect($response->getStatusCode())->toBe(422)
+        ->and($response->getData()->step)->toBe('envConfiguration')
+        ->and(installerSearchSetting($path, $serverValue))->toBe($enabled);
+})->with([
+    'server on'       => [true, false],
+    'server off'      => [false, true],
+    'matching values' => [true, true],
+    'missing file'    => [null, null],
+    'read-only file'  => [null, true, false],
+]);
 
 it('uses the Elasticsearch setting as an editable checkbox default', function (bool $enabled): void {
     config(['elasticsearch.enabled' => $enabled]);
@@ -85,12 +165,8 @@ it('rejects invalid Elasticsearch choices', function (): void {
 it('runs the category and product indexers after demo seeding only when enabled', function (bool $enabled): void {
     config(['elasticsearch.enabled' => ! $enabled]);
     $statePath = tempnam(sys_get_temp_dir(), 'installer-');
-    $envPath = tempnam(sys_get_temp_dir(), 'installer-env-');
-    $originalPath = app()->environmentPath();
-    $originalFile = app()->environmentFile();
-
+    $envPath = $this->envPath;
     file_put_contents($envPath, 'ELASTICSEARCH_ENABLED='.json_encode(! $enabled).PHP_EOL);
-    app()->useEnvironmentPath(dirname($envPath))->loadEnvironmentFrom(basename($envPath));
 
     $this->database->shouldReceive('isWebInstallerClosed', 'isInstalled')->andReturnFalse();
     $this->database->shouldReceive('canStartMigration')->andReturnTrue();
@@ -125,14 +201,13 @@ it('runs the category and product indexers after demo seeding only when enabled'
     });
 
     try {
+        installerSearchSetting($envPath);
         $this->controller->processInstall()->sendContent();
 
         expect(config('elasticsearch.enabled'))->toBe($enabled)
+            ->and(installerSearchSetting($envPath))->toBe($enabled)
             ->and(trim(file_get_contents($envPath)))->toBe('ELASTICSEARCH_ENABLED='.json_encode($enabled));
     } finally {
-        app()->useEnvironmentPath($originalPath)->loadEnvironmentFrom($originalFile);
-        unlink($envPath);
-
         while (ob_get_level() > $level) {
             ob_end_clean();
         }

@@ -4,6 +4,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\EnvironmentManager;
 use Webkul\Installer\Helpers\ServerRequirements;
@@ -54,7 +55,7 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
-it('requires database settings before advancing or preparing the installation', function (string $missing) {
+it('requires database settings before advancing or preparing the installation', function (string $missing): void {
     $connection = config('database.default');
     config([
         "database.connections.{$connection}.database"   => 'installer_test',
@@ -72,7 +73,26 @@ it('requires database settings before advancing or preparing the installation', 
     }
 })->with(['database', 'username', 'password']);
 
-it('runs CSRF protection before consuming the installer rate limit', function (string $name, string $limiter) {
+it('returns a database step error for a missing SQLite file', function (): void {
+    $original = config('database.default');
+    config([
+        'database.default'                     => 'sqlite',
+        'database.connections.sqlite.database' => storage_path('missing-'.Str::uuid().'.sqlite'),
+    ]);
+
+    try {
+        foreach (['check-database', 'prepare'] as $endpoint) {
+            $this->postJson('/install/api/'.$endpoint, ['admin' => $this->adminCredentials])
+                ->assertUnprocessable()
+                ->assertJsonPath('step', 'envDatabase');
+        }
+    } finally {
+        DB::purge('sqlite');
+        DB::setDefaultConnection($original);
+    }
+});
+
+it('runs CSRF protection before consuming the installer rate limit', function (string $name, string $limiter): void {
     $router = app('router');
     $middleware = $router->gatherRouteMiddleware($router->getRoutes()->getByName($name));
     $csrf = array_search(PreventRequestForgery::class, $middleware, true);
@@ -85,7 +105,7 @@ it('runs CSRF protection before consuming the installer rate limit', function (s
     ['installer.check_elasticsearch', 'installer-connection'],
 ]);
 
-it('limits preparation independently from the connection checks before probing the database', function () {
+it('limits preparation independently from the connection checks before probing the database', function (): void {
     $this->withMiddleware();
     config(['elasticsearch.connection' => 'missing']);
 
@@ -107,7 +127,7 @@ it('limits preparation independently from the connection checks before probing t
     }
 });
 
-it('rejects an unusable Elasticsearch connection before starting installation', function () {
+it('rejects an unusable Elasticsearch connection before starting installation', function (): void {
     config([
         'elasticsearch.enabled'    => false,
         'elasticsearch.connection' => 'missing',

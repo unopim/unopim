@@ -3,6 +3,7 @@
 namespace Webkul\Installer\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\SQLiteDatabaseDoesNotExistException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
@@ -301,7 +302,15 @@ class InstallerController extends Controller
             $searchSummary['ELASTICSEARCH_API_KEY'] = filled($settings['key'] ?? $settings['api_key'] ?? null);
         }
 
-        return view('installer::installer.index', ['requirements' => $requirements, 'phpVersion' => $phpVersion, 'optionalPackages' => $optionalPackages, 'cloudHostingUrl' => $cloudHostingUrl, 'environmentSummary' => $environmentSummary, 'searchSummary' => $searchSummary]);
+        return view('installer::installer.index', [
+            'requirements'         => $requirements,
+            'phpVersion'           => $phpVersion,
+            'optionalPackages'     => $optionalPackages,
+            'cloudHostingUrl'      => $cloudHostingUrl,
+            'environmentSummary'   => $environmentSummary,
+            'searchSummary'        => $searchSummary,
+            'canEditElasticsearch' => $this->canEditElasticsearch(),
+        ]);
     }
 
     /**
@@ -312,6 +321,26 @@ class InstallerController extends Controller
         $this->reloadDatabaseConfigFromEnv();
         $this->abortIfInstalled();
         $this->abortIfDatabasePopulated();
+    }
+
+    /**
+     * Check whether the installer can persist the Elasticsearch setting.
+     *
+     * The immutable environment repository accepts the existing value only
+     * for keys loaded from the file, even when a server value matches it.
+     */
+    protected function canEditElasticsearch(): bool
+    {
+        $path = app()->environmentFilePath();
+
+        if (! is_file($path) || ! File::isReadable($path) || ! File::isWritable($path)) {
+            return false;
+        }
+
+        $repository = Env::getRepository();
+        $value = $repository->get('ELASTICSEARCH_ENABLED');
+
+        return $value === null || $repository->set('ELASTICSEARCH_ENABLED', $value);
     }
 
     /**
@@ -381,6 +410,8 @@ class InstallerController extends Controller
 
         try {
             DB::connection()->getPdo();
+        } catch (SQLiteDatabaseDoesNotExistException) {
+            return response()->json(['error' => trans($message), 'step' => 'envDatabase'], 422);
         } catch (\PDOException) {
             try {
                 $this->databaseManager->createDatabaseIfNotExists();
@@ -541,12 +572,20 @@ class InstallerController extends Controller
 
         $enableElasticsearch = $request->boolean('enable_elasticsearch', config('elasticsearch.enabled'));
 
+        if ($enableElasticsearch !== config('elasticsearch.enabled') && ! $this->canEditElasticsearch()) {
+            return response()->json([
+                'step'  => 'envConfiguration',
+                'error' => trans('installer::app.installer.index.environment-configuration.search-locked'),
+            ], 422);
+        }
+
         if ($enableElasticsearch && ($error = $this->elasticsearchConnectionError())) {
             return $error;
         }
 
         $admin = $request->input('admin', []);
 
+        $normalizeCode = fn (mixed $value): string => strip_tags((string) $value);
         $allowedLocales = (array) $request->input('allowed_locales', []);
         $allowedCurrencies = (array) $request->input('allowed_currencies', []);
 
@@ -578,8 +617,8 @@ class InstallerController extends Controller
                 'packages'             => $packages,
                 'app_locale'           => strip_tags((string) $request->input('app_locale', 'en_US')),
                 'app_currency'         => strip_tags((string) $request->input('app_currency', 'USD')),
-                'allowed_locales'      => array_map(fn ($v): string => strip_tags((string) $v), $allowedLocales),
-                'allowed_currencies'   => array_map(fn ($v): string => strip_tags((string) $v), $allowedCurrencies),
+                'allowed_locales'      => array_map($normalizeCode, $allowedLocales),
+                'allowed_currencies'   => array_map($normalizeCode, $allowedCurrencies),
             ])
         );
 
@@ -697,6 +736,8 @@ class InstallerController extends Controller
 
             try {
                 if ($enableElasticsearch !== config('elasticsearch.enabled')) {
+                    throw_unless($this->canEditElasticsearch(), \RuntimeException::class, trans('installer::app.installer.index.environment-configuration.search-locked'));
+
                     Env::writeVariable('ELASTICSEARCH_ENABLED', $enableElasticsearch ? 'true' : 'false', app()->environmentFilePath(), true);
 
                     if (app()->configurationIsCached()) {

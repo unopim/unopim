@@ -396,7 +396,7 @@
                                         </div>
                                     </div>
 
-                                    <p v-if="databaseError" role="alert" class="shrink-0 mt-1 px-6 text-red-600 text-xs italic" v-text="databaseError"></p>
+                                    <p v-if="databaseError" role="alert" class="shrink-0 mt-1 px-6 text-danger text-xs italic" v-text="databaseError"></p>
 
                                     <div class="flex shrink-0 px-6 py-4 justify-between items-center">
                                         <button
@@ -496,7 +496,9 @@
                                                         id="enable_elasticsearch"
                                                         name="enable_elasticsearch"
                                                         aria-labelledby="enable_elasticsearch_label"
+                                                        aria-describedby="elasticsearch_help"
                                                         for="enable_elasticsearch"
+                                                        :disabled="! $canEditElasticsearch"
                                                         ::checked="enableElasticsearch"
                                                         @change="enableElasticsearch = $event.target.checked"
                                                     />
@@ -504,21 +506,23 @@
                                                     <x-installer::form.control-group.label
                                                         id="enable_elasticsearch_label"
                                                         for="enable_elasticsearch"
-                                                        class="!text-[14px] !font-semibold cursor-pointer"
+                                                        class="!text-[14px] !font-semibold {{ $canEditElasticsearch ? 'cursor-pointer' : 'cursor-not-allowed text-gray-600' }}"
                                                     >
                                                         @lang('installer::app.installer.index.environment-configuration.elasticsearch-enable')
                                                     </x-installer::form.control-group.label>
                                                 </x-installer::form.control-group>
 
-                                                <p class="text-sm text-gray-600">
-                                                    @lang('installer::app.installer.index.environment-configuration.elasticsearch-info')
+                                                <p id="elasticsearch_help" class="text-sm text-gray-600">
+                                                    @lang('installer::app.installer.index.environment-configuration.'.($canEditElasticsearch ? 'elasticsearch-info' : 'search-locked'))
                                                 </p>
 
                                                 <div v-if="enableElasticsearch" class="flex flex-col gap-3">
-                                                    <p class="flex items-start gap-2 p-3 rounded-lg bg-warning/10 text-gray-800 text-[13px]">
-                                                        <i class="icon-limited !text-black" aria-hidden="true"></i>
-                                                        @lang('installer::app.installer.index.environment-configuration.search-env-note')
-                                                    </p>
+                                                    @if ($canEditElasticsearch)
+                                                        <p class="flex items-start gap-2 p-3 rounded-lg bg-warning/10 text-gray-800 text-[13px]">
+                                                            <i class="icon-limited !text-black" aria-hidden="true"></i>
+                                                            @lang('installer::app.installer.index.environment-configuration.search-env-note')
+                                                        </p>
+                                                    @endif
 
                                                     <dl class="grid grid-cols-2 gap-x-6 gap-y-3 max-sm:grid-cols-1" v-pre>
                                                         @foreach ($searchSummary as $key => $value)
@@ -535,7 +539,7 @@
                                                         <span v-if="searchStatus === 'checking'">@lang('installer::app.installer.index.environment-configuration.search-checking')</span>
                                                         <span v-if="searchStatus === 'connected'">@lang('installer::app.installer.index.environment-configuration.search-connected')</span>
                                                         <template v-if="searchStatus === 'failed'">
-                                                            <p class="text-red-600 text-xs italic">@{{ searchError }}</p>
+                                                            <p class="text-danger text-xs italic">@{{ searchError }}</p>
                                                             <button type="button" class="text-primary-700 underline" @click="checkElasticsearch">
                                                                 @lang('installer::app.installer.index.environment-configuration.search-retry')
                                                             </button>

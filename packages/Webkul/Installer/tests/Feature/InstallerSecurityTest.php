@@ -196,7 +196,7 @@ describe('Installer endpoints sealed once installed', function () {
         file_put_contents($this->marker, 'installed');
     });
 
-    it('forbids the environment summary even without installer middleware', function () {
+    it('forbids the environment summary even without installer middleware', function (): void {
         $this->withoutMiddleware()->get('/install')->assertForbidden();
     });
 
@@ -218,12 +218,12 @@ describe('Installer endpoints sealed once installed', function () {
             ->assertForbidden();
     });
 
-    it('does not register a standalone sample-data seeding route', function () {
+    it('does not register a standalone sample-data seeding route', function (): void {
         expect(app('router')->has('installer.seed_sample_data'))->toBeFalse();
         $this->withoutMiddleware()->postJson('/install/api/seed-sample-data')->assertNotFound();
     });
 
-    it('returns 404 for sample seeding when install seals are lost and the admin is established', function () {
+    it('returns 404 for sample seeding when install seals are lost and the admin is established', function (): void {
         unlink($this->marker);
 
         DB::table('admins')->where('id', 1)->update(['created_at' => now()->subDays(30)]);
@@ -266,7 +266,7 @@ describe('Installer endpoints sealed once installed', function () {
         $this->assertDatabaseMissing('admins', ['email' => 'missing-admin@example.test']);
     });
 
-    it('returns 404 for sample seeding when install seals and the default admin are missing', function () {
+    it('returns 404 for sample seeding when install seals and the default admin are missing', function (): void {
         unlink($this->marker);
 
         DB::table('admins')->where('id', 1)->delete();
@@ -321,7 +321,7 @@ describe('Installer completion marker', function () {
         expect(file_exists($this->marker))->toBeTrue();
     });
 
-    it('seals legacy admin setup even when demo data is requested', function () {
+    it('seals legacy admin setup even when demo data is requested', function (): void {
         DB::table('admins')->where('id', 1)->update(['created_at' => now()]);
 
         $this->withoutMiddleware()

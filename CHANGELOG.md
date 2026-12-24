@@ -1,6 +1,7 @@
 # Unreleased
 
 ## Security
+- The web installer limits database and Elasticsearch connection checks to five requests per minute per IP address combined. Installation preparation has a separate limit of five requests per minute per IP address.
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
 - Hardened the TinyMCE 6.8 editor against CVE-2024-29881, CVE-2026-47759, CVE-2026-47760, CVE-2026-47761 and CVE-2026-47762 while staying on its last MIT-licensed release. The unused media plugin is removed, unsafe embeds are converted, and content is run through DOMPurify on load and paste, removing `svg`, `math`, `object` and `embed` elements, `data-*` attributes and comments. Saved WYSIWYG content is still sanitized server-side by HTMLPurifier.
@@ -21,6 +22,7 @@
 
 ## New features
 
+- The web installer can enable Elasticsearch, test the connection, and index categories and products after seeding, including any sample data.
 - The product grid's quick search reads the attribute codes it looks in from `products.search_fields`, so an EAN, a GTIN or a supplier article number can be searched from the one search box. An attribute marked `is_filterable` could already be filtered by substring on its own grid column with the `contains` operator; this saves adding the column and picking the operator, and covers identifier attributes that are not filterable, such as the seeded `product_number`. The SKU and the name are still searched by default, codes that do not resolve to a text attribute are skipped, and at most ten are searched.
 - Platform modules let packages run alongside PIM or without it. Packages register modules under `platform_modules`, and switching one off hides its menus, ACL entries, dashboard widgets and API scopes, and makes its named routes return 404. Job types are gated per module: PIM-specific data (products, categories, families, associations) disappears when PIM is off, while the shared admin-data import/export types (attributes, attribute groups and options, channels, locales, currencies, users and roles) stay available. Choose modules in the general platform settings or with `unopim:install --modules`.
 - Packages can deliver their own events through the webhook pipeline with `WebhookService::deliverEvent()` and `deliverEvents()`, signed, SSRF-guarded and logged like product deliveries. The webhook form gains create/update events and a settings render event.
@@ -44,6 +46,7 @@
 
 ## Improvements
 
+- The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
 - Admin form labels are linked to their controls, and datagrid filter, toolbar, history and search inputs have accessible names.

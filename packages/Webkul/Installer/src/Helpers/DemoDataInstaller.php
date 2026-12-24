@@ -155,8 +155,8 @@ class DemoDataInstaller
         foreach (['categories' => CategoryIndexer::class, 'products' => ProductIndexer::class] as $label => $class) {
             $command = resolve($class);
             Artisan::registerCommand($command);
-            $report("Indexing {$label} in Elasticsearch...");
-            throw_if(Artisan::call($command->getName()) !== 0, \RuntimeException::class, "Elasticsearch indexing failed for {$label}.");
+            $report(trans("installer::app.installer.index.terminal.indexing-{$label}"));
+            throw_if(Artisan::call($command->getName()) !== 0, \RuntimeException::class, trans("installer::app.installer.index.terminal.{$label}-failed"));
         }
     }
 

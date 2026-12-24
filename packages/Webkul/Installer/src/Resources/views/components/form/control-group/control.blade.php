@@ -114,7 +114,7 @@
         </v-field>
 
         <label
-            class="icon-checkbox-normal text-[24px] peer-checked:icon-checkbox-active peer-checked:text-primary-700  cursor-pointer"
+            class="icon-checkbox-normal text-[24px] peer-checked:icon-checkbox-active peer-checked:text-primary-700 cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
             {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
         >
         </label>

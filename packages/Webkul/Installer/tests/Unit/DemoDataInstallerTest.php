@@ -213,6 +213,24 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->toBe(['success' => true]);
     });
 
+    it('reports localized Elasticsearch progress and failures', function (string $index): void {
+        app()->setLocale('fr_FR');
+        $messages = [];
+        Artisan::shouldReceive('registerCommand')->andReturnNull();
+        Artisan::shouldReceive('call')->with('unopim:category:index')->once()->andReturn($index === 'categories' ? 1 : 0);
+        Artisan::shouldReceive('call')->with('unopim:product:index')->times($index === 'products' ? 1 : 0)->andReturn(1);
+
+        $report = function (string $message) use (&$messages): void {
+            $messages[] = $message;
+        };
+
+        expect(function () use ($report): void {
+            resolve(DemoDataInstaller::class)->indexElasticsearch($report);
+        })->toThrow(RuntimeException::class, trans("installer::app.installer.index.terminal.{$index}-failed"));
+
+        expect(end($messages))->toBe(trans("installer::app.installer.index.terminal.indexing-{$index}"));
+    })->with(['categories', 'products']);
+
     it('also reindexes elasticsearch when it is enabled', function () {
         $calls = [];
         bindDemoSeederSpies($calls);
