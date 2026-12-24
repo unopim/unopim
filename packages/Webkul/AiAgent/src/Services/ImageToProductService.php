@@ -37,7 +37,6 @@ class ImageToProductService
      *     sku?: string,
      *     family?: string,
      * }  $options  Optional overrides
-     * @param  array<string, mixed>  $options
      * @return ImageProductContext The fully populated context
      *
      * @throws ApiException
