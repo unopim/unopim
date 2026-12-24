@@ -133,7 +133,7 @@ class PublicationDataGrid extends DataGrid implements ExportableInterface
             'searchable' => false,
             'filterable' => false,
             'sortable'   => false,
-            'closure'    => fn ($row): string => $this->gs1Link($row),
+            'closure'    => fn (object $row): string => e($this->gs1Link($row)),
         ]);
 
         $this->addColumn([
@@ -143,7 +143,7 @@ class PublicationDataGrid extends DataGrid implements ExportableInterface
             'searchable' => false,
             'filterable' => false,
             'sortable'   => false,
-            'closure'    => fn ($row): string => $this->publicUrl($row),
+            'closure'    => fn (object $row): string => e($this->publicUrl($row)),
         ]);
     }
 
@@ -213,6 +213,9 @@ class PublicationDataGrid extends DataGrid implements ExportableInterface
      * `live_locale_count`/`last_published_at` are plain, indexed columns —
      * sorting them is an ordinary indexed sort, not a per-row correlated
      * subquery.
+     *
+     * The two link columns are escaped for the grid, which prints closure output as HTML: both embed the
+     * free-text `base_url` setting. The export below stays raw, since a CSV is not HTML.
      *
      * `public_url` is a closure column, so the CSV writer (which reads raw row
      * properties, not the grid's formatter) never sees it unless stamped here.
