@@ -71,6 +71,8 @@ it('reports a state file that cannot be deleted instead of failing silently', fu
 });
 
 it('deletes the state file right after the admin is created, before sample data runs', function (): void {
+    config(['elasticsearch.enabled' => false]);
+
     $statePath = storage_path('app/installer-state.json');
     $marker = storage_path('installed');
     $markerContents = file_exists($marker) ? file_get_contents($marker) : null;
