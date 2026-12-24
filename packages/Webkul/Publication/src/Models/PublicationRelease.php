@@ -71,6 +71,11 @@ class PublicationRelease extends Model implements PublicationReleaseContract
         return $this->belongsTo(AdminProxy::modelClass(), 'published_by_id');
     }
 
+    public function carrierIssuances(): HasMany
+    {
+        return $this->hasMany(PublicationCarrierIssuanceProxy::modelClass(), 'release_id');
+    }
+
     /**
      * The version minted in this release. `Publisher::mintRelease()` runs once per minted version,
      * so a release holds exactly one version of one locale; it never groups several locales.
@@ -78,6 +83,17 @@ class PublicationRelease extends Model implements PublicationReleaseContract
     public function versions(): HasMany
     {
         return $this->hasMany(PublicationVersionProxy::modelClass(), 'release_id');
+    }
+
+    /**
+     * Whether the version minted in this release has been redacted. Reads the loaded `versions` relation when
+     * there is one, so a listing that eager-loads it stays a fixed number of queries.
+     */
+    public function hasRedactedVersion(): bool
+    {
+        return $this->relationLoaded('versions')
+            ? $this->versions->contains(fn (PublicationVersion $version): bool => $version->redacted_at !== null)
+            : $this->versions()->whereNotNull('redacted_at')->exists();
     }
 
     /**

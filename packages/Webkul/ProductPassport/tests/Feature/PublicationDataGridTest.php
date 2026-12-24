@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Webkul\Completeness\Models\ProductCompletenessScore;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\ProductProxy;
@@ -188,4 +189,32 @@ it('rejects mass publish without the publish permission', function (): void {
         'channel' => $context->channel->code,
         'indices' => [$product->id],
     ])->assertForbidden();
+});
+
+it('escapes the base url in the link columns, which the grid prints as html', function (): void {
+    $publication = Publication::factory()->create(['gtin' => '04006381333931', 'alias_identifier' => 'x']);
+
+    DB::table('core_config')->insert([
+        'code'       => 'general.publication.settings.base_url',
+        'value'      => 'https://dpp.example.com/<img src=x onerror=alert(1)>',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $grid = resolve(PublicationDataGrid::class);
+    $grid->prepareColumns();
+
+    $row = (object) ['uuid' => $publication->uuid, 'gtin' => '04006381333931', 'gs1_link' => 'x', 'channel_code' => null];
+
+    foreach ($grid->getColumns() as $column) {
+        if (in_array($column->index, ['public_url', 'gs1_link'], true)) {
+            expect(($column->closure)($row))->not->toContain('<img')->and(($column->closure)($row))->not->toContain('<');
+        }
+    }
+
+    $grid->setQueryBuilder();
+
+    $export = collect($grid->getExportableData())->first(fn (object $exported): bool => ((array) $exported)['gtin'] === '04006381333931');
+
+    expect($export->public_url)->toContain('<img');
 });
