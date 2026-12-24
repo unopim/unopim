@@ -30,7 +30,7 @@ function levelWarningsFor(Closure $cells, bool $clearBlanks = true): array
     $family = AttributeFamily::factory()->create();
 
     [$color, $material, $note] = array_map(
-        fn (string $type): Attribute => Attribute::factory()->create([
+        fn (string $type): Attribute => Attribute::factory()->withOptionCodes($type === 'select' ? ['green', 'red'] : [])->create([
             'code' => 'level_'.strtolower(Str::random(8)),
             'type' => $type,
         ]),

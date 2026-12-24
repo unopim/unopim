@@ -16,7 +16,13 @@ use Webkul\Product\Models\VariantStructureAxis;
  */
 function blankImportAttribute(string $type, bool $perLocale = false, bool $perChannel = false): Attribute
 {
-    return Attribute::factory()->create([
+    $optionCodes = match ($type) {
+        'select'      => ['red', 'green'],
+        'multiselect' => ['red', 'blue'],
+        default       => [],
+    };
+
+    return Attribute::factory()->withOptionCodes($optionCodes)->create([
         'code'              => 'blank_'.strtolower(Str::random(8)),
         'type'              => $type,
         'value_per_locale'  => $perLocale,
