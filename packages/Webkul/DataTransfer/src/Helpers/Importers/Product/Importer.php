@@ -569,8 +569,6 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save validated batches.
-     *
      * Optimized: Collects ALL SKUs from the source file in a single pass,
      * then bulk-loads them into SKUStorage with one DB query instead of
      * N individual queries (one per row). This alone eliminates ~10K DB
@@ -1327,9 +1325,6 @@ class Importer extends AbstractImporter
         return 'common';
     }
 
-    /**
-     * Validates row
-     */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
         /**

@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Atribut ":attribute" ne može se koristiti u predlošku jer njegova vrsta nije podržana.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Atribut „:attribute” nije dio obitelji proizvoda „:family”.',
+        'parent-family-mismatch'  => 'Podređeni proizvod mora pripadati istoj obitelji kao i nadređeni proizvod.',
+    ],
 ];

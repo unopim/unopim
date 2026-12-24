@@ -10,8 +10,6 @@ class ResultIterator implements ResultCursorContract
     private readonly \ArrayIterator $idIterator;
 
     /**
-     * Constructor.
-     *
      * @param  array  $ids  The array of IDs to iterate over.
      * @param  int  $totalResults  The total number of results.
      * @param  SearchResponse  $searchResponse  The search response object.

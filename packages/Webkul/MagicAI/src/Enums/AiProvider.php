@@ -262,6 +262,13 @@ enum AiProvider: string
         $catalog = [];
 
         foreach ($rows as $row) {
+            if (($row['deprecated'] ?? false) === true
+                || ($row['active'] ?? true) === false
+                || in_array(strtolower((string) ($row['status'] ?? '')), ['deprecated', 'retired', 'disabled', 'inactive'], true)
+                || $this->isDeprecated($row['deprecation'] ?? null)) {
+                continue;
+            }
+
             $id = (string) ($row[$idKey] ?? '');
             $id = $normalizeId instanceof \Closure ? $normalizeId($id) : $id;
 
@@ -281,6 +288,18 @@ enum AiProvider: string
         ksort($catalog, SORT_STRING);
 
         return $catalog;
+    }
+
+    private function isDeprecated(mixed $deprecation): bool
+    {
+        if ($this !== self::Azure || ! is_array($deprecation)) {
+            return ! empty($deprecation);
+        }
+
+        // Azure reports separate Unix end dates for inference and fine-tuning.
+        $inference = $deprecation['inference'] ?? null;
+
+        return is_numeric($inference) && $inference <= now()->timestamp;
     }
 
     /**

@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => '属性 ":attribute" はタイプがサポートされていないため、テンプレートで使用できません。',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => '属性「:attribute」は製品ファミリー「:family」に含まれていません。',
+        'parent-family-mismatch'  => '子製品は親製品と同じファミリーに属している必要があります。',
+    ],
 ];

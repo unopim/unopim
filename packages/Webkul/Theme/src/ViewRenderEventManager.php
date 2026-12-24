@@ -37,8 +37,6 @@ class ViewRenderEventManager
     }
 
     /**
-     *  get params
-     *
      * @return array
      */
     public function getParams()
@@ -47,8 +45,6 @@ class ViewRenderEventManager
     }
 
     /**
-     *  get param
-     *
      * @return mixed
      */
     public function getParam($name)

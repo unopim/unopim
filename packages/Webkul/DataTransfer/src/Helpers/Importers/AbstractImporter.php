@@ -272,9 +272,6 @@ abstract class AbstractImporter
         return $this->validColumnNames;
     }
 
-    /**
-     * Validate data.
-     */
     public function validateData(): void
     {
         Event::dispatch('data_transfer.imports.validate.before', $this->import);
@@ -326,9 +323,6 @@ abstract class AbstractImporter
         return (int) (config('import.batch_size', self::BATCH_SIZE));
     }
 
-    /**
-     * Save validated batches
-     */
     protected function saveValidatedBatches(): self
     {
         $source = $this->getSource();

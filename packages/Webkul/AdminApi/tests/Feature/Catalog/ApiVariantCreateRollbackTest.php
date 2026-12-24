@@ -421,10 +421,11 @@ it('rejects a variant whose sku is the configurable parent sku', function (): vo
 });
 
 it('refuses a variant group under an existing product from a key that may only create products', function (): void {
-    [, $color, , $group] = apiVariantRollbackGroup('vrbscope');
+    [$family, $color, , $group] = apiVariantRollbackGroup('vrbscope');
 
     $payload = [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => Product::query()->whereKey($group->parent_id)->value('sku'),
         'values' => ['common' => ['sku' => 'vrb-scope-new-group', $color->code => $color->options->last()->code]],
     ];
@@ -445,4 +446,60 @@ it('refuses a variant group under an existing product from a key that may only c
         ->assertCreated();
 
     expect(Product::where('sku', 'vrb-scope-new-group')->value('parent_id'))->toBe($group->parent_id);
+});
+
+it('rejects a child family that differs from the group before validating its values', function (): void {
+    [, , $size, $group] = apiVariantRollbackGroup('mismatch');
+    $payload = apiVariantRollbackPayload('mismatched-child', AttributeFamily::factory()->create(), $group, $size);
+
+    $this->withHeaders($this->headers)->postJson(route('admin.api.products.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('family');
+
+    $this->assertDatabaseMissing('products', ['sku' => 'mismatched-child']);
+});
+
+it('rejects nested attributes outside the configurable family before creating either SKU', function (): void {
+    $payload = apiVariantRollbackConfigurablePayload(apiVariantRollbackConfigurableFamily(), 'nested-parent', 'nested-child');
+    $attribute = Attribute::factory()->create(['code' => 'battery_life_hours', 'type' => 'text']);
+    $payload['variants'][0]['attributes'][$attribute->code] = '24';
+
+    $this->withHeaders($this->headers)->postJson(route('admin.api.configurable_products.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('variants.0.attributes.battery_life_hours');
+
+    $this->assertDatabaseMissing('products', ['sku' => 'nested-parent']);
+    $this->assertDatabaseMissing('products', ['sku' => 'nested-child']);
+});
+
+it('rejects a standalone value assigned only to a variant structure', function (): void {
+    [$family, , $size] = apiVariantRollbackGroup('standalone');
+    $this->withHeaders($this->headers)->postJson(route('admin.api.products.store'), [
+        'family' => $family->code,
+        'values' => ['common' => ['sku' => 'standalone-test', $size->code => $size->options->first()->code]],
+    ])->assertUnprocessable()->assertJsonValidationErrors('common.'.$size->code);
+
+    $this->assertDatabaseMissing('products', ['sku' => 'standalone-test']);
+});
+
+it('rejects leaf attributes assigned only to a sibling structure in the same family', function (): void {
+    [$family, , $size, $group] = apiVariantRollbackGroup('leaf');
+    $other = VariantStructure::create([
+        'attribute_family_id' => $family->id,
+        'code'                => 'other_structure',
+        'levels'              => 1,
+    ]);
+    $other->placements()->create([
+        'attribute_id' => Attribute::factory()->create(['code' => 'unrelated_field', 'type' => 'text'])->id,
+        'level'        => 'variant',
+    ]);
+
+    $payload = apiVariantRollbackPayload('unrelated-leaf', $family, $group, $size);
+    $payload['variant']['attributes']['unrelated_field'] = 'invalid';
+
+    $this->withHeaders($this->headers)->postJson(route('admin.api.products.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('variant.attributes.unrelated_field');
+
+    $this->assertDatabaseMissing('products', ['sku' => 'unrelated-leaf']);
 });

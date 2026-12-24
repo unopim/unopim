@@ -683,8 +683,6 @@ abstract class AbstractType
     }
 
     /**
-     * Copy relationships.
-     *
      * @param  \Webkul\Product\Models\Product  $product
      * @return void
      */
@@ -874,8 +872,6 @@ abstract class AbstractType
     }
 
     /**
-     * Compare options.
-     *
      * @return bool
      */
     public function compareOptions(array $options1, array $options2)

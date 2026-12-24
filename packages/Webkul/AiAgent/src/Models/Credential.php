@@ -69,9 +69,6 @@ class Credential extends Model implements AuditableContract, CredentialContract,
         ];
     }
 
-    /**
-     * Casts.
-     */
     protected function casts(): array
     {
         return [

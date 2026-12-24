@@ -2606,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => '無法取得模型',
                 'fetch-models-http-error'             => ':host 的端點回傳了 HTTP :status。',
                 'fetch-models-unreachable'            => '無法連線到 :host 的端點。',
+                'unsupported-models'                  => '儲存前，請移除下列已淘汰或不受支援的模型：:names。',
+                'unverified-models'                   => '無法驗證下列模型，使用時可能會發生錯誤：:names。',
                 'invalid-model-names'                 => '無效的模型名稱：:names。模型名稱必須以字母或數字開頭，且僅包含字母、數字、連字號、點、冒號和斜線。',
                 'managed-connection-locked'           => '此 API 金鑰只能搭配其專屬的供應商與端點使用。',
                 'managed-models-only'                 => '此 API 金鑰只能使用以下模型：:allowed。',

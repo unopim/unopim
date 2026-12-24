@@ -26,7 +26,7 @@ class SessionController extends Controller
             return redirect()->to($this->firstAllowedUrl());
         }
 
-        if ($intendedUrl = $this->safeIntendedUrl(url()->previous())) {
+        if (! session()->has('url.intended') && ($intendedUrl = $this->safeIntendedUrl(url()->previous()))) {
             session()->put('url.intended', $intendedUrl);
         }
 
