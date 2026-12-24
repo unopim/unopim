@@ -130,7 +130,7 @@ abstract class RunJob implements ShouldQueue
     /**
      * Queue a job that carries on this job's chain.
      */
-    protected function next(RunJob $job): PendingDispatch
+    protected function next(self $job): PendingDispatch
     {
         $job->chain = $this->chain;
 

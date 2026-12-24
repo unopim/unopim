@@ -194,7 +194,7 @@ class Export
         return $this->export->state != self::STATE_FAILED;
     }
 
-    public function stateUpdate($state = self::STATE_VALIDATED): Export
+    public function stateUpdate($state = self::STATE_VALIDATED): self
     {
         $export = $this->jobTrackRepository->update([
             'state' => $state,

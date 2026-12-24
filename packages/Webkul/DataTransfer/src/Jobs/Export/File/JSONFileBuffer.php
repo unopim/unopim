@@ -28,7 +28,7 @@ class JSONFileBuffer implements \Iterator
 
     public static function initialize($export): self
     {
-        $filename = sprintf('%s%s_', JSONFileBuffer::FILE_PREFIX, $export->id);
+        $filename = sprintf('%s%s_', self::FILE_PREFIX, $export->id);
 
         return new self($filename);
     }
