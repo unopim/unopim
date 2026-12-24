@@ -3,7 +3,7 @@
 namespace Webkul\Core\Http\Middleware;
 
 use Closure;
-use Fruitcake\LaravelDebugbar\Facades\Debugbar;
+use Fruitcake\LaravelDebugbar\LaravelDebugbar;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,35 +30,34 @@ class EnableDebugForAllowedIps
             config(['app.debug' => true]);
             config(['debugbar.enabled' => true]);
 
-            if (class_exists(Debugbar::class)) {
-                // enable() also calls boot() internally, which is required when
-                // DEBUGBAR_ENABLED=false prevented the ServiceProvider from
-                // booting the bar at startup.
-                resolve('debugbar')->enable();
+            if (app()->bound(LaravelDebugbar::class)) {
+                app(LaravelDebugbar::class)->enable();
             }
 
             return $next($request);
         }
 
-        /*
-         * Not enabling debug for this request. Force app.debug back off only when
-         * the feature is enabled — under Octane the worker is long-lived, so a
-         * previous allow-listed request on the same worker may have flipped it on,
-         * and leaving it on would leak stack traces to every later (including
-         * unauthenticated) request. When the feature is off the middleware stays
-         * inert and never touches app.debug.
-         */
         if ($featureEnabled) {
-            config(['app.debug' => false]);
+            config(['app.debug' => false, 'debugbar.enabled' => false]);
         }
 
-        config(['debugbar.enabled' => false]);
-
-        if (class_exists(Debugbar::class)) {
-            Debugbar::disable();
-        }
+        $this->restrictDebugbar($request);
 
         return $next($request);
+    }
+
+    /**
+     * Enforce the deployment limit before response injection, even if web middleware was skipped.
+     */
+    public function restrictDebugbar(Request $request): void
+    {
+        if (! $this->isAllowedByEnvironment($request) || ! (config('debugbar.enabled') ?? config('app.debug'))) {
+            config(['debugbar.enabled' => false]);
+
+            if (app()->resolved(LaravelDebugbar::class)) {
+                app(LaravelDebugbar::class)->disable();
+            }
+        }
     }
 
     /**

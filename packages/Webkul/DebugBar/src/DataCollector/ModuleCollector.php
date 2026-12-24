@@ -171,6 +171,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
         return [
             'count'   => count($modules),
             'modules' => $modules,
+            'labels'  => trans('core::app.debugbar'),
         ];
     }
 
@@ -269,7 +270,7 @@ class ModuleCollector extends DataCollector implements AssetProvider, DataCollec
     {
         return [
             'modules'       => [
-                'icon'    => 'cubes',
+                'icon'    => 'box',
                 'widget'  => 'PhpDebugBar.Widgets.ModulesWidget',
                 'map'     => 'modules',
                 'default' => '[]',
