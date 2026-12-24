@@ -213,7 +213,7 @@
                                             v-model="form.api_url"
                                             :label="trans('admin::app.configuration.platform.fields.api-url')"
                                             ::readonly="form.is_managed"
-                                            @input="onApiUrlInput($event)"
+                                            @input="onCatalogInput(onApiUrlEntered)"
                                         />
                                     </div>
                                     <x-admin::form.control-group.help>@lang('admin::app.configuration.platform.fields.api-url-hint')</x-admin::form.control-group.help>
@@ -234,7 +234,7 @@
                                             :label="trans('admin::app.configuration.platform.fields.api-key')"
                                             ::readonly="form.is_managed"
                                             @change="onApiKeyEntered()"
-                                            @input="onApiKeyInput($event)"
+                                            @input="onCatalogInput(onApiKeyEntered)"
                                         />
                                     </div>
                                     <p v-if="fetchingModels" class="mt-1 text-xs text-primary-600">@lang('admin::app.configuration.platform.fetching-models')...</p>
@@ -378,6 +378,8 @@
                         customModel: '',
                         modelSearch: '',
                         selectedModels: [],
+                        automaticModels: [],
+                        applyRecommendations: false,
                         fetchedModels: [],
                         hasOtherDefault: {{ $hasDefault ? 'true' : 'false' }},
                         platformCount: {{ $platformCount }},
@@ -433,6 +435,7 @@
                     selectedModels: {
                         deep: true,
                         handler() {
+                            this.automaticModels = this.automaticModels.filter(model => this.selectedModels.includes(model));
                             this.$refs.modalform.setFieldError('models', undefined);
                         },
                     },
@@ -459,15 +462,21 @@
                     },
 
                     resetModelPicker() {
-                        clearTimeout(this._apiKeyInputTimer);
-                        clearTimeout(this._apiUrlInputTimer);
-                        this.modelRequestId++;
-                        this.fetchingModels = false;
+                        this.invalidateCatalog();
                         this.selectedModels = [];
-                        this.fetchedModels = [];
+                        this.applyRecommendations = false;
                         this.customModel = '';
                         this.modelSearch = '';
+                    },
+
+                    invalidateCatalog() {
+                        clearTimeout(this._modelInputTimer);
+                        this.modelRequestId++;
+                        this.fetchingModels = false;
                         this.fetchError = '';
+                        this.fetchedModels = [];
+                        this.selectedModels = this.selectedModels.filter(model => ! this.automaticModels.includes(model));
+                        this.automaticModels = [];
                     },
 
                     onProviderChange(value = null) {
@@ -496,13 +505,10 @@
 
                     // Debounced auto-fetch so models load as soon as the user pastes/types an API key,
                     // without waiting for a blur/change event (Issue #761).
-                    onApiKeyInput(event) {
-                        if (this._apiKeyInputTimer) {
-                            clearTimeout(this._apiKeyInputTimer);
-                        }
-                        this._apiKeyInputTimer = setTimeout(() => {
-                            this.onApiKeyEntered();
-                        }, 500);
+                    onCatalogInput(callback) {
+                        this.invalidateCatalog();
+                        this.applyRecommendations = true;
+                        this._modelInputTimer = setTimeout(callback, 500);
                     },
 
                     onApiUrlEntered() {
@@ -522,17 +528,8 @@
                         this.fetchModels();
                     },
 
-                    onApiUrlInput(event) {
-                        if (this._apiUrlInputTimer) {
-                            clearTimeout(this._apiUrlInputTimer);
-                        }
-
-                        this._apiUrlInputTimer = setTimeout(() => {
-                            this.onApiUrlEntered();
-                        }, 500);
-                    },
-
                     fetchModels() {
+                        clearTimeout(this._modelInputTimer);
                         const requestId = ++this.modelRequestId;
 
                         this.fetchedModels = [];
@@ -564,8 +561,10 @@
                                 this.form.api_url = response.data.api_url;
                             }
 
-                            if (models.length && this.selectedModels.length === 0) {
-                                this.selectedModels = recommended.filter(m => models.includes(m));
+                            if (models.length && (this.applyRecommendations || ! this.selectedModels.length)) {
+                                this.automaticModels = recommended.filter(model => models.includes(model) && ! this.selectedModels.includes(model));
+                                this.selectedModels.push(...this.automaticModels);
+                                this.applyRecommendations = false;
                             }
 
                             if (!models.length) {

@@ -148,3 +148,45 @@ test('Removing a rejected model clears its field error through save and reopen',
   await expect(page.getByRole('button', { name: 'Remove model team-chat' })).toBeVisible();
   await expect(error).toBeHidden();
 });
+
+test('Changing the URL or key replaces automatic picks and preserves manual picks', async ({ adminPage: page }) => {
+  const endpoint = '**/magic-ai/platforms/fetch-models';
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    const { api_key, api_url } = route.request().postDataJSON();
+    const delayed = api_key === 'first-test-key' && api_url === 'https://second.example.com';
+    if (delayed) await pending;
+    const model = delayed ? 'late-chat' : api_key === 'first-test-key' ? 'model-a' : 'model-b';
+    await route.fulfill({ json: { models: [model, 'manual-chat'], recommended: [model] } });
+  });
+
+  await page.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Add Platform' }).first().click();
+  await page.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder').click();
+  await page.getByRole('option', { name: /Custom \(OpenAI-compatible\)/ }).click();
+  const key = page.locator('input[name="api_key"]');
+  const url = page.locator('input[name="api_url"]');
+  const selected = page.locator('input[name="models"]');
+  await key.fill('first-test-key');
+  await key.press('Tab');
+  await expect(selected).toHaveValue('model-a');
+  await page.getByRole('checkbox', { name: 'manual-chat' }).check();
+
+  const request = page.waitForRequest(req => req.url().endsWith('/fetch-models')
+    && req.postDataJSON().api_url === 'https://second.example.com');
+  await url.fill('https://second.example.com');
+  await expect(selected).toHaveValue('manual-chat');
+  const delayed = await request;
+
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await key.fill('second-test-key');
+  release();
+  await (await delayed.response()).finished();
+  await page.clock.runFor(400);
+  await expect(selected).toHaveValue('manual-chat');
+  await expect(page.getByText('late-chat', { exact: true })).toHaveCount(0);
+  await page.clock.runFor(100);
+  await expect(selected).toHaveValue('manual-chat,model-b');
+});
