@@ -19,7 +19,7 @@ beforeEach(function (): void {
     ])->makePartial()->shouldAllowMockingProtectedMethods();
 });
 
-it('blocks the installer summary when the reloaded connection is already installed', function (string $guard): void {
+it('blocks installer requests when the reloaded connection is already installed', function (string $method, string $guard): void {
     $reloaded = false;
 
     $this->controller->shouldReceive('reloadDatabaseConfigFromEnv')->once()->andReturnUsing(function () use (&$reloaded): void {
@@ -33,10 +33,10 @@ it('blocks the installer summary when the reloaded connection is already install
         return $reloaded && $guard === 'populated';
     });
 
-    expect(fn () => $this->controller->index())->toThrow(function (HttpException $exception): void {
+    expect(fn () => $this->controller->{$method}())->toThrow(function (HttpException $exception): void {
         expect($exception->getStatusCode())->toBe(403);
     });
-})->with(['marked', 'populated']);
+})->with(['index', 'checkElasticsearch', 'checkDatabase'])->with(['marked', 'populated']);
 
 it('uses the Elasticsearch setting as an editable checkbox default', function (bool $enabled): void {
     config(['elasticsearch.enabled' => $enabled]);

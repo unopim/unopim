@@ -10,6 +10,9 @@ class RedirectIfInstalled
 {
     public function __construct(private readonly CanInstall $installer) {}
 
+    /**
+     * Redirect completed installations to the admin dashboard.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         if ($this->installer->isInstallationCompleted()) {

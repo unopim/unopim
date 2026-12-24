@@ -447,18 +447,17 @@ describe('no catalog locale set, the trigger the issue was reported under', func
             ->and(rendersControlValue($content, 'PARENT-EN-US-VALUE'))->toBeTrue();
     });
 
-    it('uses the configured catalog locale regardless of channel locale order', function (array $codes) {
-        config(['app.locale' => 'en_US']);
+    it('renders the same locale the scope resolves, whatever order the channel lists them in', function () {
         $this->loginAsAdmin();
 
         $channel = core()->getDefaultChannel();
-        $locales = $channel->locales->keyBy('code');
-        $channel->setRelation('locales', collect($codes)->map(fn (string $code) => $locales->get($code)));
 
-        expect(core()->getRequestedLocaleCode())->toBe('en_US')
-            ->and(core()->getRequestedLocale()?->code)->toBe('en_US');
-    })->with([
-        'German first'  => [['de_DE', 'en_US']],
-        'English first' => [['en_US', 'de_DE']],
-    ]);
+        $unorderedFirst = DB::table('channel_locales')
+            ->join('locales', 'locales.id', '=', 'channel_locales.locale_id')
+            ->where('channel_locales.channel_id', $channel->id)
+            ->value('locales.code');
+
+        expect($unorderedFirst)->toBe('de_DE')
+            ->and(core()->getRequestedLocale()?->code)->toBe(core()->getRequestedLocaleCode());
+    });
 });

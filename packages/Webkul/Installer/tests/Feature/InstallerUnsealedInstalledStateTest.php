@@ -50,7 +50,7 @@ it('proves the DB is installed even though both seal signals are absent', functi
     expect(DB::table('core_config')->where('code', 'installer.installed')->exists())->toBeFalse();
 });
 
-it('recognizes a populated database configured without an environment file', function () {
+it('recognizes a populated database configured without an environment file', function (): void {
     $originalBase = base_path();
     $base = storage_path('framework/testing/'.uniqid('server-env-'));
     mkdir($base);

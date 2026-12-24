@@ -248,9 +248,7 @@ class InstallerController extends Controller
      */
     public function index()
     {
-        $this->reloadDatabaseConfigFromEnv();
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         $phpVersion = $this->serverRequirements->checkPHPversion(self::MIN_PHP_VERSION);
 
@@ -306,14 +304,29 @@ class InstallerController extends Controller
         return view('installer::installer.index', ['requirements' => $requirements, 'phpVersion' => $phpVersion, 'optionalPackages' => $optionalPackages, 'cloudHostingUrl' => $cloudHostingUrl, 'environmentSummary' => $environmentSummary, 'searchSummary' => $searchSummary]);
     }
 
-    public function checkElasticsearch(): JsonResponse
+    /**
+     * Reload database settings and block installation on a marked or populated database.
+     */
+    protected function guardFreshInstallation(): void
     {
+        $this->reloadDatabaseConfigFromEnv();
         $this->abortIfInstalled();
         $this->abortIfDatabasePopulated();
+    }
+
+    /**
+     * Check whether the installer can reach the configured Elasticsearch cluster.
+     */
+    public function checkElasticsearch(): JsonResponse
+    {
+        $this->guardFreshInstallation();
 
         return $this->elasticsearchConnectionError() ?? response()->json(['success' => true]);
     }
 
+    /**
+     * Return an error response if the Elasticsearch connection check fails.
+     */
     protected function elasticsearchConnectionError(): ?JsonResponse
     {
         $alreadyEnabled = config('elasticsearch.enabled');
@@ -333,15 +346,19 @@ class InstallerController extends Controller
         }
     }
 
+    /**
+     * Validate the configured database connection before installation.
+     */
     public function checkDatabase(): JsonResponse
     {
-        $this->abortIfInstalled();
-        $this->reloadDatabaseConfigFromEnv();
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         return $this->databaseConfigurationError() ?? response()->json(['success' => true]);
     }
 
+    /**
+     * Check that the selected database driver has its required settings.
+     */
     protected function hasRequiredDatabaseSettings(): bool
     {
         $settings = config('database.connections.'.config('database.default'), []);
@@ -351,6 +368,9 @@ class InstallerController extends Controller
                 || (filled($settings['username'] ?? null) && filled($settings['password'] ?? null)));
     }
 
+    /**
+     * Return an error response for incomplete settings or a failed database connection.
+     */
     protected function databaseConfigurationError(): ?JsonResponse
     {
         $message = 'installer::app.installer.index.environment-configuration.database-unavailable';
@@ -383,9 +403,7 @@ class InstallerController extends Controller
      */
     public function envFileSetup(): JsonResponse
     {
-        $this->abortIfInstalled();
-
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         $result = $this->environmentManager->generateEnv([]);
 
@@ -401,10 +419,7 @@ class InstallerController extends Controller
      */
     public function runMigration()
     {
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
-
-        $this->reloadDatabaseConfigFromEnv();
+        $this->guardFreshInstallation();
 
         try {
             $this->databaseManager->createDatabaseIfNotExists();
@@ -424,10 +439,7 @@ class InstallerController extends Controller
      */
     public function runSeeder(): ?string
     {
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
-
-        $this->reloadDatabaseConfigFromEnv();
+        $this->guardFreshInstallation();
 
         abort_unless($this->databaseManager->canStartMigration(), 403);
 
@@ -521,9 +533,7 @@ class InstallerController extends Controller
      */
     public function prepareInstall(PrepareInstallRequest $request): JsonResponse
     {
-        $this->reloadDatabaseConfigFromEnv();
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         if (($error = $this->databaseConfigurationError()) instanceof JsonResponse) {
             return $error;
@@ -639,9 +649,7 @@ class InstallerController extends Controller
      */
     public function processInstall(): StreamedResponse
     {
-        $this->reloadDatabaseConfigFromEnv();
-        $this->abortIfInstalled();
-        $this->abortIfDatabasePopulated();
+        $this->guardFreshInstallation();
 
         $statePath = $this->installerStatePath();
         $state = file_exists($statePath) ? (json_decode(File::get($statePath), true) ?: []) : [];

@@ -197,7 +197,7 @@ describe('DemoDataInstaller::seed (issue #794)', function () {
             ->and($result['error'])->toContain('default attribute family has no group mappings');
     });
 
-    it('defers both indexes when the web installer will build them after seeding', function () {
+    it('defers both indexes when the web installer will build them after seeding', function (): void {
         $calls = [];
         bindDemoSeederSpies($calls);
         config(['elasticsearch.enabled' => true]);

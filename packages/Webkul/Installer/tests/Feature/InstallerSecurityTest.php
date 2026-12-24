@@ -30,7 +30,7 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
-it('denies the installer landing page when completion markers are missing but admins exist', function () {
+it('denies the installer landing page when completion markers are missing but admins exist', function (): void {
     if (file_exists($this->marker)) {
         unlink($this->marker);
     }

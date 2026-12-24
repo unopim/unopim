@@ -54,6 +54,9 @@ class DemoDataInstaller
         return $this->seedCatalog($reporter, $force, $large);
     }
 
+    /**
+     * Seed the demo catalog and optionally defer search indexing until installation finishes.
+     */
     public function seedCatalog(?Closure $reporter = null, bool $force = false, bool $large = false, bool $deferSearchIndex = false): array
     {
         $report = $reporter ?? static fn (string $message): null => null;
@@ -144,6 +147,9 @@ class DemoDataInstaller
         }
     }
 
+    /**
+     * Run the category and product Elasticsearch indexers and report progress.
+     */
     public function indexElasticsearch(Closure $report): void
     {
         foreach (['categories' => CategoryIndexer::class, 'products' => ProductIndexer::class] as $label => $class) {
