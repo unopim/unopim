@@ -46,6 +46,47 @@ describe('Gravatar revalidation', function () {
         Http::assertNothingSent();
     });
 
+    it('renders the admin header and caches a miss when a proxy refuses the Gravatar lookup', function () {
+        $admin = Admin::factory()->create([
+            'email'        => 'blocked@example.com',
+            'image'        => null,
+            'use_gravatar' => true,
+        ]);
+        $hash = hash('sha256', $admin->email);
+
+        Http::fake([
+            "gravatar.com/avatar/{$hash}*" => fn () => throw Http::failedRequest('', 403),
+        ]);
+
+        $this->loginAsAdmin($admin);
+
+        $this->get(route('admin.account.edit'))
+            ->assertOk()
+            ->assertDontSee(route('admin.avatar.public', ['hash' => $hash]), false);
+
+        expect(Cache::get("admin.gravatar.{$hash}")['found'])->toBeFalse();
+    });
+
+    it('preserves the cached avatar when a proxy refuses revalidation', function () {
+        $hash = hash('sha256', 'blocked-refresh@example.com');
+
+        Cache::put("admin.gravatar.{$hash}", gravatarCacheEntry([
+            'fetched_at' => now()->getTimestamp() - 400,
+        ]), 86400);
+
+        Http::fake([
+            "gravatar.com/avatar/{$hash}*" => fn () => throw Http::failedRequest('', 403),
+        ]);
+
+        Admin::refreshStaleGravatarPayload($hash);
+
+        $cached = Cache::get("admin.gravatar.{$hash}");
+
+        expect($cached['found'])->toBeTrue();
+        expect($cached['body'])->toBe('old-bytes');
+        expect($cached['fetched_at'])->toBeGreaterThan(now()->getTimestamp() - 10);
+    });
+
     it('serves stale bytes immediately and revalidates conditionally in the background', function () {
         $hash = hash('sha256', 'stale@example.com');
 
