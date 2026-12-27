@@ -30,7 +30,7 @@
                         class="primary-button"
                         @click="openVariantModal"
                     >
-                        <span class="icon-add text-lg"></span>
+                        <span class="text-lg leading-none">+</span>
                         @lang('admin::app.catalog.families.edit.add-variant')
                     </button>
                 @endif

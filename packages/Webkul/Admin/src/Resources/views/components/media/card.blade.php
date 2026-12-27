@@ -76,11 +76,11 @@
                 >@{{ extension }}</span>
 
                 <div
-                    v-if="isVideo || isAudio"
+                    v-if="isVideo"
                     class="pointer-events-none absolute inset-0 flex items-center justify-center"
                 >
                     <button
-                        v-if="isVideo && allowPreview"
+                        v-if="allowPreview"
                         type="button"
                         class="pointer-events-auto text-2xl text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] transition-transform hover:scale-110"
                         aria-label="@lang('admin::app.components.media.images.preview-image')"
@@ -90,8 +90,7 @@
                     </button>
                     <span
                         v-else
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-xl text-white shadow-lg"
-                        :class="isVideo ? 'icon-play' : 'icon-audio'"
+                        class="icon-play flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-xl text-white shadow-lg"
                     ></span>
                 </div>
 
@@ -196,16 +195,8 @@
                     return (this.media.mime_type || this.media.type || '').startsWith('audio/') || this.mode === 'audio';
                 },
                 mediaIcon() {
-                    if (this.isVideo || this.extension.match(/^(mp4|webm|mov|avi)$/)) {
-                        return 'icon-video';
-                    }
-
-                    if (this.isAudio || this.extension.match(/^(mp3|wav|ogg|m4a)$/)) {
-                        return 'icon-audio';
-                    }
-
-                    if (this.extension === 'pdf') {
-                        return 'icon-file-pdf';
+                    if (this.isVideo || this.isAudio || this.extension.match(/^(mp4|webm|mov|avi|mp3|wav|ogg|m4a)$/)) {
+                        return 'icon-play';
                     }
 
                     return 'icon-file';

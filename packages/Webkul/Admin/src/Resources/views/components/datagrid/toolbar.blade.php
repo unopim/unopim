@@ -50,7 +50,7 @@
                                         @{{ massAction.title }}
                                     </span>
 
-                                    <i class="icon-arrow-left text-xl -mt-px" aria-hidden="true"></i>
+                                    <i class="icon-chevron-right text-xl -mt-px rtl:rotate-180" aria-hidden="true"></i>
                                 </a>
 
                                 <ul class="absolute ltr:left-full rtl:right-full top-0 z-10 hidden w-max min-w-[150px] border dark:border-cherry-800 rounded bg-white dark:bg-cherry-800 shadow-[0_5px_20px_rgba(0,0,0,0.15)] group-hover/item:block">
@@ -379,7 +379,7 @@
                             class="flex items-center gap-1.5 w-full justify-center rounded-md border border-dashed border-gray-300 dark:border-cherry-800 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-400 transition-all hover:border-primary-400 hover:bg-primary-50 dark:hover:border-primary-400 dark:hover:bg-cherry-800"
                             @click="toggleFilterPicker()"
                         >
-                            <span class="icon-add text-lg"></span>
+                            <span class="text-lg leading-none">+</span>
 
                             @lang('admin::app.components.datagrid.filters.add-filter')
                         </button>

@@ -373,7 +373,7 @@
                                             @click="nextStep"
                                         >
                                             @lang('admin::app.catalog.products.edit.translate.next')
-                                            <span class="icon-arrow-right text-lg"></span>
+                                            <span class="icon-chevron-right text-lg text-current rtl:rotate-180"></span>
                                         </button>
                                     </template>
 

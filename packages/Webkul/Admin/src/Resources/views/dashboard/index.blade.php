@@ -25,7 +25,7 @@
                         href="{{ route('admin.catalog.products.index') }}"
                         class="primary-button text-xs no-underline"
                     >
-                        <span class="icon-add text-sm"></span>
+                        <span class="text-sm leading-none">+</span>
                         @lang('admin::app.dashboard.index.create-product')
                     </a>
                 @endif
