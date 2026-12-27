@@ -30,8 +30,8 @@
                         class="primary-button"
                         @click="openVariantModal"
                     >
-                        <span class="text-lg leading-none">+</span>
-                        @lang('admin::app.catalog.families.edit.add-variant')
+                        <span class="text-lg leading-none" aria-hidden="true">+</span>
+                        <span>@lang('admin::app.catalog.families.edit.add-variant')</span>
                     </button>
                 @endif
             </x-slot>

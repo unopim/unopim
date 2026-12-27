@@ -379,7 +379,7 @@
                             class="flex items-center gap-1.5 w-full justify-center rounded-md border border-dashed border-gray-300 dark:border-cherry-800 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-400 transition-all hover:border-primary-400 hover:bg-primary-50 dark:hover:border-primary-400 dark:hover:bg-cherry-800"
                             @click="toggleFilterPicker()"
                         >
-                            <span class="text-lg leading-none">+</span>
+                            <span class="text-lg leading-none" aria-hidden="true">+</span>
 
                             @lang('admin::app.components.datagrid.filters.add-filter')
                         </button>
