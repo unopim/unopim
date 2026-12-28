@@ -190,9 +190,6 @@ class Tree
         return $trail;
     }
 
-    /**
-     * Remove unauthorized urls.
-     */
     public function removeUnauthorizedUrls(): array
     {
         return collect($this->items)->map(function (array $item): array {

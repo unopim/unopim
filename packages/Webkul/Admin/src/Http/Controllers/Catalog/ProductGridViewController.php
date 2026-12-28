@@ -9,7 +9,9 @@ use Webkul\Product\Repositories\ProductGridViewRepository;
 
 class ProductGridViewController extends Controller
 {
-    public function __construct(protected ProductGridViewRepository $productGridViewRepository) {}
+    public function __construct(
+        protected ProductGridViewRepository $productGridViewRepository
+    ) {}
 
     /**
      * Saved views the current admin may apply: their own plus the shared ones.

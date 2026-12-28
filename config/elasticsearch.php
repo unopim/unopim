@@ -24,7 +24,7 @@ return [
     'connections' => [
         'default' => [
             'hosts' => [
-                env('ELASTICSEARCH_HOST', 'http://localhost:9200'),
+                env('ELASTICSEARCH_HOST') ?: 'http://localhost:9200',
             ],
 
             'user'   => env('ELASTICSEARCH_USER', null),

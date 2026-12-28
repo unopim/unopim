@@ -101,6 +101,11 @@ class AdminServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->mergeConfigFrom(
+            dirname(__DIR__).'/Config/history_permissions.php',
+            'history.permissions'
+        );
+
+        $this->mergeConfigFrom(
             dirname(__DIR__).'/Config/menu.php',
             'menu.admin'
         );

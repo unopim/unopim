@@ -28,7 +28,10 @@ class Completed implements ShouldQueue
      *
      * @param  mixed  $import
      */
-    public function __construct(protected $import, protected $jobTrackId) {}
+    public function __construct(
+        protected $import,
+        protected $jobTrackId
+    ) {}
 
     /**
      * Execute the job.

@@ -77,11 +77,12 @@ class ProductAttributeFilterService
     public function resolve(array $filters): array
     {
         $resolved = [];
+        $attributes = $this->attributeService->findByCodes(array_keys($filters));
 
         foreach ($filters as $code => $criteria) {
             $code = (string) $code;
 
-            $attribute = $this->attributeService->findAttributeByCode($code);
+            $attribute = $attributes[$code] ?? null;
 
             foreach ($criteria as $criterion) {
                 try {

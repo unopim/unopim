@@ -86,7 +86,6 @@ class Channel extends TranslatableModel implements ChannelContract, HistoryContr
      */
     protected function casts(): array
     {
-        return [
-        ];
+        return [];
     }
 }

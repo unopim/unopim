@@ -135,8 +135,6 @@ class Exporter extends AbstractExporter
     }
 
     /**
-     * Get results
-     *
      * @return \Iterator
      */
     protected function getResults()

@@ -14,7 +14,9 @@ class AssociationTypeDataSource extends ApiDataSource
      *
      * @return void
      */
-    public function __construct(protected AssociationTypeRepository $associationTypeRepository) {}
+    public function __construct(
+        protected AssociationTypeRepository $associationTypeRepository
+    ) {}
 
     /**
      * Prepares the query builder for API requests.

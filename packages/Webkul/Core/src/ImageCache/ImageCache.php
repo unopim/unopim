@@ -56,7 +56,7 @@ class ImageCache
     {
         $this->manager = $manager ?: $this->createManager();
 
-        if (is_null($cache)) {
+        if ($cache === null) {
             $app = function_exists('app') ? app() : null;
 
             if (is_a($app, 'Illuminate\Foundation\Application')) {

@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Không thể dùng thuộc tính ":attribute" trong mẫu vì loại của nó không được hỗ trợ.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Thuộc tính “:attribute” không thuộc họ sản phẩm “:family”.',
+        'parent-family-mismatch'  => 'Sản phẩm con phải thuộc cùng họ với sản phẩm cha.',
+    ],
 ];

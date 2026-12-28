@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publicarea a fost pusă în coadă. :count pașapoarte retrase au fost omise.',
         'publish-none-publishable'    => 'Nu a fost pus nimic în coadă: :count pașapoarte retrase trebuie reactivate înainte de publicare.',
         'publish-withdrawn'           => 'Acest pașaport este retras. Restabiliți-l înainte de a publica o limbă.',
+        'publish-redacted'            => 'Acest pașaport este anonimizat și nu mai poate fi publicat.',
         'public-access-disabled'      => 'Publicarea publică este dezactivată pentru acest canal, așa că un pașaport publicat ar returna 404. Activeaz-o în Configurare → Publicare → Setări, apoi publică.',
         'mass-withdraw-queued'        => 'Retragerea a fost pusă în coadă pentru :count pașapoarte.',
         'mass-reinstate-queued'       => 'Restabilirea a fost pusă în coadă pentru :count pașapoarte.',

@@ -8,6 +8,7 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
+use Webkul\AiAgent\Chat\ToolConfirmation;
 use Webkul\Product\Repositories\ProductRepository;
 
 class DeleteProducts implements PimTool
@@ -25,14 +26,13 @@ class DeleteProducts implements PimTool
 
             public function description(): string
             {
-                return 'Delete products by SKU. Confirm with user first.';
+                return 'Delete products by SKU. The first call never deletes: it returns the SKUs awaiting the user. List them, ask "Shall I proceed?", and call again with the same SKUs after the user answers yes.';
             }
 
             public function schema(JsonSchema $schema): array
             {
                 return [
-                    'skus'      => $schema->string()->description('Comma-separated list of product SKUs to delete'),
-                    'confirmed' => $schema->boolean()->description('Must be true — indicates the user has confirmed deletion'),
+                    'skus' => $schema->string()->description('Comma-separated list of product SKUs to delete'),
                 ];
             }
 
@@ -43,11 +43,6 @@ class DeleteProducts implements PimTool
                 }
 
                 $skus = $request->string('skus')->toString();
-                $confirmed = $request->boolean('confirmed');
-
-                if (! $confirmed) {
-                    return json_encode(['error' => 'Deletion not confirmed. Ask the user to confirm before proceeding.']);
-                }
 
                 $skuList = array_map(trim(...), explode(',', $skus));
 
@@ -57,6 +52,17 @@ class DeleteProducts implements PimTool
 
                 if (count($skuList) > 20) {
                     return json_encode(['error' => trans('ai-agent::app.common.bulk-delete-limit')]);
+                }
+
+                $confirmation = resolve(ToolConfirmation::class);
+
+                if (! $confirmation->consume($this->context, $this->name(), $skuList)) {
+                    $confirmation->propose($this->context, $this->name(), $skuList);
+
+                    return json_encode([
+                        'error'                 => 'Nothing was deleted. List these SKUs to the user, ask "Shall I proceed?", and call delete_products again with the same SKUs after the user answers yes.',
+                        'awaiting_confirmation' => $skuList,
+                    ]);
                 }
 
                 $deleted = 0;
