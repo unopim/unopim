@@ -36,7 +36,8 @@ class AttributeFamilyDataSource extends ApiDataSource
             'NOT IN',
         ]);
 
-        return $this->attributeFamilyRepository->queryBuilder();
+        return $this->attributeFamilyRepository->queryBuilder()
+            ->with('attributeFamilyGroupMappings.attributeGroup:id,code');
     }
 
     /**
@@ -124,26 +125,24 @@ class AttributeFamilyDataSource extends ApiDataSource
     }
 
     /**
-     * Retrieves a list of attribute groups associated with a given attribute family.
+     * Format groups in mapping order, using the loaded group when available.
      *
-     *
-     * @return array
+     * @param  array<string, mixed>  $family
+     * @return array<int, array{code: string, position: int, custom_attributes: array}>
      */
     public function getFamilyGroups(array $family)
     {
-        if (! isset($family['attribute_family_group_mappings']) || empty($family['attribute_family_group_mappings'])) {
-            return [];
-        }
+        $mappings = $family['attribute_family_group_mappings'] ?? [];
 
-        return array_map(function ($groupMapping) {
-            $group = $this->getGroup($groupMapping['attribute_group_id']); // TODO: need to improve this use wouth repository
+        return array_map(function (array $groupMapping): array {
+            $group = $groupMapping['attribute_group'] ?? $this->getGroup($groupMapping['attribute_group_id']);
 
             return [
                 'code'              => $group['code'],
                 'position'          => $groupMapping['position'],
                 'custom_attributes' => $this->getAttributes($groupMapping['custom_attributes'] ?? []),
             ];
-        }, $family['attribute_family_group_mappings'] ?? []);
+        }, $mappings);
     }
 
     /**
