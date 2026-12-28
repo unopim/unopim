@@ -141,7 +141,7 @@ class EnrichmentStep implements PipelineStageContract
                     You are a professional product content writer.
                     Generate only the requested attributes for an e-commerce product catalog.
                     Base your response on the provided existing product data.
-                    Target locale: $locale.
+                    Target locale: {$locale}.
                     Return a single flat JSON object with exactly the requested keys.
                     Use concise, conversion-focused copy.
                     SYSTEM,
@@ -150,9 +150,9 @@ class EnrichmentStep implements PipelineStageContract
                 'role'    => 'user',
                 'content' => <<<USER
                     Existing product data:
-                    $existingJson
+                    {$existingJson}
 
-                    Generate values for these missing attributes: $targetKeys
+                    Generate values for these missing attributes: {$targetKeys}
 
                     Return ONLY a JSON object with those keys and no other text.
                     USER,

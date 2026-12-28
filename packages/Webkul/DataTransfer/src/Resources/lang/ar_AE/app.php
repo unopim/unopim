@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'منتجات',
+            'filters'    => [
+                'clear-blank-values'      => 'مسح القيم الموجودة عند ترك الخلايا فارغة',
+                'clear-blank-values-info' => 'عند التفعيل، تمسح الخلايا الفارغة في الملف المستورد قيم سمات المنتج الحالية المقابلة. عند التعطيل، يتم الاحتفاظ بالقيم الحالية. تبقى الأعمدة غير المضمّنة في ملف الاستيراد دون تغيير.',
+            ],
             'validation' => [
                 'invalid-unit' => 'الوحدة ":unit" ليست وحدة صالحة لسمة القياس ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'السمات القابلة للتكوين مطلوبة لإنشاء نموذج المنتج',
                     'configurable-attributes-wrong-type'       => 'يُسمح فقط لسمات النوع المحددة التي لا تعتمد على اللغة أو القناة بأن تكون سمات قابلة للتكوين لمنتج قابل للتكوين',
                     'variant-configurable-attribute-not-found' => 'السمة المتغيرة القابلة للتكوين :code مطلوبة للإنشاء',
+                    'value-skipped-for-level'                  => 'SKU :sku: تم تخطي قيمة :code لأنها تنتمي إلى مستوى متغير آخر.',
                     'not-unique-variant-product'               => 'يوجد منتج بنفس السمات القابلة للتكوين بالفعل.',
                     'channel-not-exist'                        => 'هذه القناة غير موجودة.',
                     'locale-not-in-channel'                    => 'لم يتم تحديد هذه اللغة في القناة.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'لا يمكنك حذف الفئة الجذرية المرتبطة بالقناة',
+                    'used-by-products'              => 'هذه الفئة أو إحدى فئاتها الفرعية مُعيَّنة لمنتجات ولا يمكن حذفها.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'كود خيار السمة :code مستخدم بالفعل.',
                     'code_not_found_to_delete' => 'لم يتم العثور على كود خيار السمة للحذف.',
                     'ambiguous-code-to-delete' => 'كود الخيار :code موجود في أكثر من سمة؛ أضف attribute_code.',
+                    'used-by-products'         => 'خيار السمة :code مستخدم في منتجات ولا يمكن حذفه.',
                     'locale-not-exist'         => 'اللغة المحلية ":code" غير موجودة.',
                     'invalid-attribute'        => 'السمة ":code" غير موجودة.',
                 ],

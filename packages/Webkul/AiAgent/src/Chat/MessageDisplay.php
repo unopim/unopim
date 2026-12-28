@@ -64,7 +64,7 @@ class MessageDisplay
 
                 $this->value($child, $depth + 1, $nodes);
             }
-        } elseif ((! is_null($value) && ! is_scalar($value)) || (is_string($value) && strlen($value) > 16384)) {
+        } elseif (($value !== null && ! is_scalar($value)) || (is_string($value) && strlen($value) > 16384)) {
             $this->invalid();
         }
     }

@@ -20,15 +20,15 @@ class ManageUsers implements PimTool
     public function maskUserData(object $user): object
     {
         if (! empty($user->email)) {
-            $atPos = strpos((string) $user->email, '@');
-            $local = substr((string) $user->email, 0, $atPos);
-            $domain = substr((string) $user->email, $atPos);
-            $len = strlen($local);
+            $atPos = mb_strpos((string) $user->email, '@');
+            $local = mb_substr((string) $user->email, 0, $atPos);
+            $domain = mb_substr((string) $user->email, $atPos);
+            $len = mb_strlen($local);
 
             $user->email = match (true) {
                 $len <= 2 => str_repeat('*', 6).$domain,
-                $len <= 4 => substr($local, 0, 2).str_repeat('*', 6).$domain,
-                default   => substr($local, 0, 2).str_repeat('*', 6).substr($local, -2).$domain,
+                $len <= 4 => mb_substr($local, 0, 2).str_repeat('*', 6).$domain,
+                default   => mb_substr($local, 0, 2).str_repeat('*', 6).mb_substr($local, -2).$domain,
             };
         }
 
@@ -43,8 +43,10 @@ class ManageUsers implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected ManageUsers $outer)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected ManageUsers $outer
+            ) {
                 parent::__construct($context);
             }
 

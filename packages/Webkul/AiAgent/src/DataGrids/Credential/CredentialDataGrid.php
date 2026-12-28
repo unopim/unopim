@@ -9,8 +9,6 @@ use Webkul\DataGrid\DataGrid;
 class CredentialDataGrid extends DataGrid
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -19,9 +17,6 @@ class CredentialDataGrid extends DataGrid
             ->select('id', 'label', 'provider', 'model', 'status', 'created_at');
     }
 
-    /**
-     * Prepare columns.
-     */
     public function prepareColumns(): void
     {
         $this->addColumn([
@@ -73,9 +68,6 @@ class CredentialDataGrid extends DataGrid
         ]);
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         $this->addAction([

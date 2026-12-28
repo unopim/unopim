@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
+use Webkul\User\Models\AdminProxy;
 
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
@@ -335,6 +337,8 @@ class DefaultUser extends Command
                 ]
             );
 
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
+
             $this->info(trans('admin::app.settings.users.create-success'));
             Log::info('Congratulations! The User has been created successfully');
         } catch (\Exception $e) {
@@ -505,7 +509,7 @@ class DefaultUser extends Command
         $timezone = $this->option('timezone');
 
         if ($timezone && ! array_key_exists($timezone, $this->getTimeZones())) {
-            $this->generateWarnings("The specified timezone '$timezone' is not valid. Please select a valid timezone.");
+            $this->generateWarnings("The specified timezone '{$timezone}' is not valid. Please select a valid timezone.");
             $timezone = null;
         }
 
@@ -524,7 +528,7 @@ class DefaultUser extends Command
         $uiLocale = $this->option('ui_locale');
 
         if ($uiLocale && ! in_array($uiLocale, $this->localCodes)) {
-            $this->generateWarnings("The specified locale code '$uiLocale' is not valid. Please select a valid locale.");
+            $this->generateWarnings("The specified locale code '{$uiLocale}' is not valid. Please select a valid locale.");
             $uiLocale = null;
         }
 

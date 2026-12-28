@@ -192,7 +192,7 @@ describe('demo dataset integrity', function () {
             $codes[] = $code;
 
             $rule->validate('structure.code', $code, function (string $message) use ($product): void {
-                throw new Exception("{$product['sku']} yields an invalid structure code: $message");
+                throw new Exception("{$product['sku']} yields an invalid structure code: {$message}");
             });
         }
 

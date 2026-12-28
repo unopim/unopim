@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'The attribute ":attribute" cannot be used in a template because its type is not supported.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'The attribute ":attribute" is not part of the product family ":family".',
+        'parent-family-mismatch'  => 'The child product must use the same family as its parent.',
+    ],
 ];

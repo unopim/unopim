@@ -21,8 +21,9 @@ use Webkul\AiAgent\Services\VectorStore\ProductEmbeddingIndex;
                             {--batch= : Products per queued job batch (defaults to config batch_size)}')]
 class IndexProductEmbeddings extends Command
 {
-    public function __construct(protected ProductEmbeddingIndex $productEmbeddingIndex)
-    {
+    public function __construct(
+        protected ProductEmbeddingIndex $productEmbeddingIndex
+    ) {
         parent::__construct();
     }
 

@@ -17,8 +17,9 @@ class DeleteProductEmbeddingJob implements ShouldQueue
 
     public int $timeout = 60;
 
-    public function __construct(protected int $productId)
-    {
+    public function __construct(
+        protected int $productId
+    ) {
         $this->queue = 'default';
     }
 

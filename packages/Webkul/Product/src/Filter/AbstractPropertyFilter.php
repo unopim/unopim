@@ -43,9 +43,9 @@ abstract class AbstractPropertyFilter extends AbstractFilter implements Property
         $table = $this->getSearchTablePath($options);
 
         return DB::table($table)
-            ->select("$table.id")
-            ->whereIn("$table.sku", $skus)
-            ->Where("$table.type", ProductType::Configurable->value)
+            ->select("{$table}.id")
+            ->whereIn("{$table}.sku", $skus)
+            ->Where("{$table}.type", ProductType::Configurable->value)
             ->pluck('id')
             ->toArray();
     }

@@ -9,7 +9,9 @@ class RecipeEngine
     /**
      * Apply the steps and transforms registered for use in mapping recipes.
      */
-    public function __construct(protected OperationRegistry $operations) {}
+    public function __construct(
+        protected OperationRegistry $operations
+    ) {}
 
     /**
      * Convert source rows to UnoPim fields.

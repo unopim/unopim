@@ -12,9 +12,6 @@ class TranslatableModel extends Model
 {
     use Translatable;
 
-    /**
-     * Get locales helper.
-     */
     protected function getLocalesHelper(): Locales
     {
         return resolve(Locales::class);
@@ -39,9 +36,6 @@ class TranslatableModel extends Model
         return config('translatable.locale') ?: app()->make('translator')->getLocale();
     }
 
-    /**
-     * Is channel based.
-     */
     protected function isChannelBased(): bool
     {
         return false;
@@ -50,7 +44,7 @@ class TranslatableModel extends Model
     #[Scope]
     protected function whereTranslationIn(Builder $query, string $translationField, $value, ?string $locale = null, string $method = 'whereHas')
     {
-        return $query->$method('translations', function (Builder $query) use ($translationField, $value, $locale): void {
+        return $query->{$method}('translations', function (Builder $query) use ($translationField, $value, $locale): void {
             $query->whereIn($this->getTranslationsTable().'.'.$translationField, $value);
 
             if ($locale) {
