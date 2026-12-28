@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\CalculatedAttribute\Services\AttributeRegistry;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Repositories\ProductRepository;
@@ -34,6 +35,18 @@ function calcWriteAttributes(): array
 }
 
 /**
+ * Put the given attributes into a family, so the API accepts values for them.
+ */
+function calcAttachToFamily(AttributeFamily $family, string ...$codes): void
+{
+    $mapping = $family->attributeFamilyGroupMappings()->firstOrFail();
+
+    foreach (Attribute::query()->whereIn('code', $codes)->get() as $position => $attribute) {
+        $mapping->customAttributes()->attach($attribute, ['position' => 1000 + $position]);
+    }
+}
+
+/**
  * Get a product's stored values straight from the database.
  *
  * @return array<string, mixed>
@@ -49,6 +62,8 @@ it('does not store a calculated value sent through the api product update', func
     [$calculated, $text] = calcWriteAttributes();
 
     $product = Product::factory()->simple()->create();
+
+    calcAttachToFamily($product->attribute_family, $calculated, $text);
 
     $this->withHeaders($this->getAuthenticationHeaders())
         ->json($method, route($route, $route === 'admin.api.products.patch' ? ['sku' => $product->sku] : ['code' => $product->sku]), [
@@ -73,6 +88,8 @@ it('does not store a calculated value sent through the api product create', func
 
     $existing = Product::factory()->simple()->create();
     $sku = 'CALCW-'.Str::random(6);
+
+    calcAttachToFamily($existing->attribute_family, $calculated, $text);
 
     $this->withHeaders($this->getAuthenticationHeaders())
         ->json('POST', route('admin.api.products.store'), [
