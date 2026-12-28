@@ -5,8 +5,6 @@ use Webkul\Theme\ViewRenderEventManager;
 
 if (! function_exists('themes')) {
     /**
-     * Themes.
-     *
      * @return Themes
      */
     function themes()

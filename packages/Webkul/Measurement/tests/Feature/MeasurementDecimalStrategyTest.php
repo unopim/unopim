@@ -19,7 +19,7 @@ beforeEach(function (): void {
 function measurementPrecisionSetting(string $field, string $value): void
 {
     CoreConfig::updateOrCreate(
-        ['code' => "system.measurement.$field"],
+        ['code' => "system.measurement.{$field}"],
         ['value' => $value]
     );
 

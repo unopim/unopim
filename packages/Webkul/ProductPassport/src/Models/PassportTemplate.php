@@ -6,11 +6,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Core\Eloquent\TranslatableModel;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\ProductPassport\Contracts\PassportTemplate as PassportTemplateContract;
 
-class PassportTemplate extends TranslatableModel implements HistoryContract, PassportTemplateContract
+class PassportTemplate extends TranslatableModel implements HasBaselineHistoryRelations, HistoryContract, PassportTemplateContract
 {
     use HistoryTrait;
 
@@ -48,5 +49,16 @@ class PassportTemplate extends TranslatableModel implements HistoryContract, Pas
             'passport_template_id',
             'attribute_family_id',
         );
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'sections',
+            'fields',
+        ];
     }
 }

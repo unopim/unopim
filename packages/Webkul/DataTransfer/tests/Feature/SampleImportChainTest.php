@@ -151,7 +151,7 @@ it('imports every shipped sample against a stock installation', function () use 
             seedSampleVariantStructures();
         }
 
-        expect(importSample($type, samplePath($type)))->toBe([], "$type sample failed to import");
+        expect(importSample($type, samplePath($type)))->toBe([], "{$type} sample failed to import");
     }
 
     expect(importSample('products', samplePath('products', 'variants')))->toBe([], 'variant sample failed to import');
@@ -170,7 +170,7 @@ it('deletes with every shipped delete sample', function () use ($chain) {
 
     foreach (array_reverse($chain) as $type) {
         expect(importSample($type, samplePath($type, 'delete'), Import::ACTION_DELETE))
-            ->toBe([], "$type delete sample failed to import");
+            ->toBe([], "{$type} delete sample failed to import");
     }
 });
 

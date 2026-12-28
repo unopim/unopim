@@ -31,8 +31,11 @@ class PublishRun extends RunJob
      *
      * @param  array{0: string, 1: int, 2?: int}|null  $from
      */
-    public function __construct(SmartImportRun $run, public ?array $from = null, public ?int $waitingSince = null)
-    {
+    public function __construct(
+        SmartImportRun $run,
+        public ?array $from = null,
+        public ?int $waitingSince = null
+    ) {
         parent::__construct($run);
     }
 

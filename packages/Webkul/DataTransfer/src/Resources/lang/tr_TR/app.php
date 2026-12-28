@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Ürünler',
+            'filters'    => [
+                'clear-blank-values'      => 'Boş hücreler için mevcut değerleri temizle',
+                'clear-blank-values-info' => 'Etkinleştirildiğinde, içe aktarılan dosyadaki boş hücreler karşılık gelen mevcut ürün özniteliği değerlerini temizler. Devre dışı bırakıldığında mevcut değerler korunur. İçe aktarma dosyasında yer almayan sütunlar değişmeden kalır.',
+            ],
             'validation' => [
                 'invalid-unit' => '":unit" birimi, ":attribute" ölçüm özelliği için geçerli bir birim değil.',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigürasyonel attributlar, ürün modeli oluşturmak için gereklidir',
                     'configurable-attributes-wrong-type'       => 'Seçenekli attribut türleri, sadece yer veya kanal bazlı olmayanlar, konfigürasyonel attributlar için seçilebilir',
                     'variant-configurable-attribute-not-found' => 'Seçenekli konfigürasyonel attribut: :code gereklidir',
+                    'value-skipped-for-level'                  => ':sku: :code değeri başka bir varyant düzeyine ait olduğu için atlandı.',
                     'not-unique-variant-product'               => 'Aynı konfigürasyonel attributlara sahip bir ürün zaten mevcut.',
                     'channel-not-exist'                        => 'Bu kanal mevcut değil.',
                     'locale-not-in-channel'                    => 'Bu dil kanalda seçilmemiş.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Bir kanal ile ilişkilendirilen kök kategoriyi silemezsiniz',
+                    'used-by-products'              => 'Bu kategori veya alt kategorilerinden biri ürünlere atanmış olduğundan silinemez.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Nitelik seçenek kodu :code zaten kullanımda.',
                     'code_not_found_to_delete' => 'Silinecek nitelik seçenek kodu bulunamadı.',
                     'ambiguous-code-to-delete' => 'Seçenek kodu :code birden fazla nitelikte mevcut; attribute_code ekleyin.',
+                    'used-by-products'         => ':code özellik seçeneği ürünler tarafından kullanıldığı için silinemez.',
                     'locale-not-exist'         => 'Yerel ":code" mevcut değil.',
                     'invalid-attribute'        => 'Nitelik ":code" mevcut değil.',
                 ],
@@ -324,5 +331,6 @@ return [
         'trailing-rows-ignored'    => ':row. satırdan itibaren satırlarda :columns sütunlarının hiçbirinde değer bulunmadığından bu satırlar yok sayıldı.',
         'module-disabled'          => ':type iş türü kapalı olan bir platform modülüne ait olduğu için çalıştırılamaz.',
         'search-index-out-of-sync' => 'Silinen :count ürün için arama dizini güncellenemedi. Bunları aramadan kaldırmak için ürün yeniden dizinlemesini çalıştırın.',
+        'buffer-requeued'          => 'Devam ettirilirken dışa aktarma arabelleği bulunamadı, bu nedenle zaten işlenmiş :count toplu iş yeniden dışa aktarılıyor.',
     ],
 ];

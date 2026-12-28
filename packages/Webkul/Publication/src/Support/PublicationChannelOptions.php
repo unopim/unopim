@@ -6,7 +6,9 @@ use Webkul\Core\Repositories\ChannelRepository;
 
 class PublicationChannelOptions
 {
-    public function __construct(private readonly ChannelRepository $channels) {}
+    public function __construct(
+        private readonly ChannelRepository $channels
+    ) {}
 
     /**
      * Channels shaped as `{title, value}` for the `gs1_passport_channel` system

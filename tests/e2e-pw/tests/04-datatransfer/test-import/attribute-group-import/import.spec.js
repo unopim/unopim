@@ -1,12 +1,11 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, submitDataGridSearch, confirmDelete } = require('../../../../utils/helpers');
 const path = require('path');
 
-test.describe('Attribute Group Import', () => {
-    const uid = generateUid();
-    const importCode = `attribute-group-import-${uid}`;
+test('Create and delete an attribute group import', async ({ adminPage }) => {
+    const importCode = `attribute-group-import-${generateUid()}`;
 
-    test('Create Attribute Group Import', async ({ adminPage }) => {
+    await test.step('Create Attribute Group Import', async () => {
         await navigateTo(adminPage, 'imports');
         await adminPage.getByRole('link', { name: 'Create Import' }).click();
 
@@ -23,16 +22,15 @@ test.describe('Attribute Group Import', () => {
         await expect(adminPage.locator('#app').getByText(/Import created successfully/i)).toBeVisible({ timeout: 15000 });
     });
 
-    test('Delete Attribute Group Import', async ({ adminPage }) => {
+    await test.step('Delete Attribute Group Import', async () => {
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('domcontentloaded');
+        await submitDataGridSearch(adminPage, adminPage.getByRole('textbox', { name: 'Search' }), importCode);
 
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Delete"]').first().click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
+        const row = adminPage.locator('.row').filter({ has: adminPage.getByText(importCode, { exact: true }) });
+        await row.locator('span[title="Delete"]').click();
+        await confirmDelete(adminPage);
 
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
+        await expect(row).toHaveCount(0);
     });
 });
