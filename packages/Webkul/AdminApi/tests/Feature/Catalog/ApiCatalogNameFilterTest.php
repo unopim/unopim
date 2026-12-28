@@ -1,6 +1,7 @@
 <?php
 
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeOption;
 use Webkul\Category\Models\Category;
 use Webkul\Category\Models\CategoryField;
 use Webkul\Product\Models\Product;
@@ -55,6 +56,15 @@ it('uses the grid operators for filterable product attributes', function (
     array $condition,
 ): void {
     $attribute = Attribute::factory()->create(['type' => $type, 'is_filterable' => true]);
+
+    if (in_array($type, ['select', 'multiselect'], true)) {
+        $codes = array_unique([...explode(',', $matching), ...explode(',', $other), ...$condition['value']]);
+
+        foreach ($codes as $code) {
+            AttributeOption::factory()->create(['attribute_id' => $attribute->id, 'code' => $code]);
+        }
+    }
+
     $product = Product::factory()->simple()->create([
         'values' => ['common' => [$attribute->code => $matching]],
     ]);
