@@ -85,5 +85,5 @@ it('carries every dark toolbar rule from the source into the build', function ()
 
 it('ships the dark mode override used by field hint icons', function (): void {
     expect(compiledRule(darkVariantOf('.dark\:\!text-gray-500')))
-        ->toContain('color:', '!important');
+        ->toMatch('/(?:^|;)color:rgb\(107 114 128(?:\s*\/[^;]*)?\)\s*!important(?:;|$)/');
 });
