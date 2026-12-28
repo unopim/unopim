@@ -399,7 +399,10 @@ it('marks a non-localizable missing field in every locale row so each can jump o
     ]);
 
     $channel = ChannelProxy::factory()->create();
-    $channel->locales()->syncWithoutDetaching(Locale::factory()->count(2)->create());
+    $channel->locales()->sync([
+        Locale::factory()->create()->id,
+        Locale::factory()->create()->id,
+    ]);
 
     $product = ProductProxy::factory()->create(['attribute_family_id' => $family->id]);
 
@@ -407,7 +410,7 @@ it('marks a non-localizable missing field in every locale row so each can jump o
 
     $rows = resolve(PassportReadinessService::class)->rowsFor($product, $channel->refresh());
 
-    expect($rows->count())->toBeGreaterThan(1)
+    expect($rows)->toHaveCount(2)
         ->and($rows->pluck('missing_fields.0.per_locale')->unique()->all())->toBe([false]);
 });
 
