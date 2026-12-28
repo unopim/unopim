@@ -216,8 +216,11 @@ test.describe('datagrid filter category tree labels', { tag: '@global-state' }, 
 
     const drawer = page.locator('[data-drawer-panel]');
     await expect(drawer).toBeVisible();
-    const close = drawer.locator('.icon-cancel[aria-label="Close"]').first();
+    const close = drawer.getByRole('button', { name: 'Close', exact: true });
     await expect(close).toBeVisible();
     await expect(close).toHaveAttribute('title', 'Close');
+    await close.focus();
+    await page.keyboard.press('Enter');
+    await expect(drawer).toBeHidden();
   });
 });
