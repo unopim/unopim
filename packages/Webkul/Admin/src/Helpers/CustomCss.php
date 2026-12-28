@@ -45,9 +45,21 @@ class CustomCss
 
         $css = str_replace("\0", '', $css);
 
-        $decoded = $this->decodeEscapes($css);
+        $tokens = preg_replace(
+            <<<'REGEX'
+~\\\\[^\r\n](*SKIP)(*F)|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|"(?:[^"\\\\\r\n\f]++|\\\\(?:\r\n|.))*+"|'(?:[^'\\\\\r\n\f]++|\\\\(?:\r\n|.))*+'~s
+REGEX,
+            ' ',
+            $css
+        );
 
-        if (preg_match(self::EXTERNAL_PATTERN, $css) !== 0 || $decoded === '' || preg_match(self::EXTERNAL_PATTERN, $decoded) !== 0) {
+        if ($tokens === null) {
+            return '';
+        }
+
+        $decoded = $this->decodeEscapes($tokens);
+
+        if (preg_match(self::EXTERNAL_PATTERN, $tokens) !== 0 || $decoded === '' || preg_match(self::EXTERNAL_PATTERN, $decoded) !== 0) {
             return '';
         }
 

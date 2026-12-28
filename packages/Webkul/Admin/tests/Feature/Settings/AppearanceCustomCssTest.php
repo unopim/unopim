@@ -220,3 +220,9 @@ it('blocks escaped resource loaders terminated by any line break', function (str
     'url ff'        => ["a{background:\\75\frl(https://evil.test/x.png)}"],
     'import crlf'   => ["@\\69\r\nmport \"https://evil.test/a.css\";"],
 ]);
+
+it('preserves resource names used as text or in comments', function (): void {
+    $css = '/* url(example.png) */ .hint::before { content: "use url() here"; }';
+
+    expect(app(CustomCss::class)->sanitize($css))->toBe($css);
+});
