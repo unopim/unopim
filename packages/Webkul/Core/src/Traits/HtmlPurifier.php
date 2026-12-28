@@ -4,6 +4,7 @@ namespace Webkul\Core\Traits;
 
 use HTMLPurifier as BaseHTMLPurifier;
 use HTMLPurifier_Config;
+use Webkul\Core\Helpers\ExplicitUriScheme;
 use Webkul\Core\HtmlPurifier\RichTextEmbeds;
 use Webkul\Core\HtmlPurifier\SandboxIframe;
 
@@ -56,6 +57,7 @@ trait HtmlPurifier
         $config->set('URI.SafeIframeRegexp', RichTextEmbeds::sourcePattern());
         $config->set('HTML.SafeObject', true);
 
+        $config->getURIDefinition()->addFilter(new ExplicitUriScheme, $config);
         if ($definition = $config->maybeGetRawHTMLDefinition()) {
             $iframe = $definition->addBlankElement('iframe');
             $iframe->attr['src*'] = 'URI#embedded';
