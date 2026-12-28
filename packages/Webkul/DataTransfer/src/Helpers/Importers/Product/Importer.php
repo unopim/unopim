@@ -3658,8 +3658,8 @@ class Importer extends AbstractImporter
             $scope = $this->getUniqueScopeKey($attribute, $rowData);
             $owner = $this->existingUniqueDBValues[$code][$scope][$value] ?? null;
 
-            if (! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['sku'])
-                || ($owner !== null && (int) $owner !== (int) $existingProductId)) {
+            if (($owner !== null && (int) $owner !== (int) $existingProductId)
+                || ! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['sku'])) {
                 $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
             }
         }

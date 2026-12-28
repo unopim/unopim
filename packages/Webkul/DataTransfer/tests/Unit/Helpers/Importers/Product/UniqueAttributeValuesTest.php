@@ -8,6 +8,7 @@ use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Models\Product;
 
 beforeEach(function (): void {
     $this->loginAsAdmin();
@@ -142,4 +143,18 @@ it('rejects duplicate values accepted independently by two workers', function ()
 
     expect($importer->validateRow($original, 1))->toBeTrue()
         ->and($importer->validateRow($duplicate, 2))->toBeFalse();
+});
+
+it('lets the database owner keep its value after another SKU was rejected', function (): void {
+    [$family, $attribute] = familyWithTwoUniqueAttributes();
+    $owner = Product::factory()->simple()->create(['attribute_family_id' => $family->id]);
+    $importer = uniqueValuesImporter();
+    (new ReflectionProperty($importer, 'skuStorage'))->getValue($importer)->load([$owner->sku]);
+    (new ReflectionProperty($importer, 'existingUniqueDBValues'))->setValue($importer, [
+        $attribute->code => ['common' => ['owned' => $owner->id]],
+    ]);
+    $row = uniqueValuesRow($family, [$attribute->code => 'owned']);
+
+    expect($importer->validateRow($row, 1))->toBeFalse()
+        ->and($importer->validateRow([...$row, 'sku' => $owner->sku], 2))->toBeTrue();
 });

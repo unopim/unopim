@@ -569,6 +569,7 @@ class Importer extends AbstractImporter
     {
         $existingCategoryId = $this->categoryStorage->get($rowData['code']) ?? null;
         $validations = [];
+        $scopes = [];
 
         foreach ($this->cachedCategoryFields->where('is_unique', 1) as $field) {
             $code = $field->code;
@@ -577,15 +578,7 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            $scope = $field->isLocaleBasedfield() ? $rowData['locale'] : 'common';
-            $value = (string) $rowData[$code];
-
-            if ($value !== '' && ! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['code'])) {
-                $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
-
-                continue;
-            }
-
+            $scopes[$code] = $field->isLocaleBasedfield() ? $rowData['locale'] : 'common';
             $validations[$code] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
         }
 
@@ -602,6 +595,16 @@ class Importer extends AbstractImporter
                 $errorCode = array_key_first($failedAttributes[$categoryFieldCode] ?? []);
 
                 $this->skipRow($rowNumber, $errorCode, $categoryFieldCode, current($message));
+            }
+
+            return;
+        }
+
+        foreach ($scopes as $code => $scope) {
+            $value = (string) $rowData[$code];
+
+            if ($value !== '' && ! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['code'])) {
+                $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
             }
         }
     }
