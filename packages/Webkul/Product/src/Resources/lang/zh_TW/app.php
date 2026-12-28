@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => '屬性 ":attribute" 的類型不受支援，因此無法在範本中使用。',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => '屬性「:attribute」不屬於產品系列「:family」。',
+        'parent-family-mismatch'  => '子產品必須與父產品屬於同一產品系列。',
+    ],
 ];

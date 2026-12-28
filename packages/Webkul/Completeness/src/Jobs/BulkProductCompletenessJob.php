@@ -37,7 +37,7 @@ class BulkProductCompletenessJob implements ShouldBeUnique, ShouldQueue
 
     public function uniqueId(): string
     {
-        if (is_null($this->familyId)) {
+        if ($this->familyId === null) {
             return uniqid('completeness-job-', true);
         }
 

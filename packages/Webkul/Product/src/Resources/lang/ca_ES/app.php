@@ -56,4 +56,9 @@ return [
             'unsupported-attribute'   => 'L\'atribut ":attribute" no es pot utilitzar en una plantilla perquè el seu tipus no és compatible.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'L’atribut «:attribute» no forma part de la família de productes «:family».',
+        'parent-family-mismatch'  => 'El producte fill ha de pertànyer a la mateixa família que el producte pare.',
+    ],
 ];

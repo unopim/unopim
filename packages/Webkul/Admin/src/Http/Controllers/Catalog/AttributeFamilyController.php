@@ -406,7 +406,7 @@ class AttributeFamilyController extends Controller
             $code = $structure['code'];
 
             if (in_array($code, $seenStructureCodes, true)) {
-                abort(422, trans('validation.distinct', ['attribute' => "structures.$index.code"]));
+                abort(422, trans('validation.distinct', ['attribute' => "structures.{$index}.code"]));
             }
 
             $seenStructureCodes[] = $code;
@@ -418,11 +418,11 @@ class AttributeFamilyController extends Controller
                 : $axes['level_1'];
 
             if (! count($axes['level_1']) || ($levels === 2 && ! count($axes['level_2']))) {
-                abort(422, trans('validation.required', ['attribute' => "structures.$index.axes"]));
+                abort(422, trans('validation.required', ['attribute' => "structures.{$index}.axes"]));
             }
 
             if (count(array_unique($activeAxes)) !== count($activeAxes)) {
-                abort(422, trans('validation.distinct', ['attribute' => "structures.$index.axes"]));
+                abort(422, trans('validation.distinct', ['attribute' => "structures.{$index}.axes"]));
             }
 
             foreach ($activeAxes as $axisCode) {

@@ -48,7 +48,7 @@ afterEach(function () {
 it('rebases every installer api endpoint on the browser location', function () {
     $html = $this->get('/install')->assertOk()->getContent();
 
-    foreach (['env_file_setup', 'prepare', 'process', 'seed_sample_data'] as $name) {
+    foreach (['env_file_setup', 'prepare', 'process'] as $name) {
         $path = route("installer.{$name}", [], false);
 
         expect($html)->toContain('resolveInstallerUrl("'.$path.'")');

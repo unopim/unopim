@@ -49,7 +49,7 @@ class SkuOrUniversalFilter extends AbstractDatabaseAttributeFilter
                 $searchPath = $this->attributeValueExpression($attributePath, $options, $attribute);
 
                 $query->orWhereRaw(
-                    "LOWER($searchPath) LIKE ?",
+                    "LOWER({$searchPath}) LIKE ?",
                     '%'.strtolower($likeSafeValue).'%'
                 );
 
