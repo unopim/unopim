@@ -22,13 +22,12 @@
                 {{ $header }}
 
                 <div class="absolute top-4 ltr:right-3 rtl:left-3">
-                    <span
+                    <button type="button"
                         title="@lang('admin::app.common.close')"
                         aria-label="@lang('admin::app.common.close')"
                         class="icon-cancel text-3xl  cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
                         @click="close"
-                    >
-                    </span>
+                    ></button>
                 </div>
             </div>
         </template>

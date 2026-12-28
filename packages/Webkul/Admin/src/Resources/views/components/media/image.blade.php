@@ -235,12 +235,12 @@
 
                             <template v-else>
                                 <p class="text-lg text-gray-800 truncate dark:text-white font-bold">
-                                    <span
+                                    <button type="button"
                                         title="@lang('admin::app.common.back')"
                                         aria-label="@lang('admin::app.common.back')"
                                         class="align-middle mr-1 icon-arrow-right text-2xl cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
                                         @click="ai.images = []"
-                                    ></span>
+                                    ></button>
 
                                     <span class="align-middle">
                                         @{{ ai.prompt }}
