@@ -8045,16 +8045,16 @@
         },
         {
             "name": "symfony/filesystem",
-            "version": "v8.1.13",
+            "version": "v8.1.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/filesystem.git",
-                "reference": "5215ed1c40d7f5532dc109f53f0defd3478ac6ea"
+                "reference": "b7c5246204a78326afd94d85e0b71eb0c28cb01e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/filesystem/zipball/5215ed1c40d7f5532dc109f53f0defd3478ac6ea",
-                "reference": "5215ed1c40d7f5532dc109f53f0defd3478ac6ea",
+                "url": "https://api.github.com/repos/symfony/filesystem/zipball/b7c5246204a78326afd94d85e0b71eb0c28cb01e",
+                "reference": "b7c5246204a78326afd94d85e0b71eb0c28cb01e",
                 "shasum": ""
             },
             "require": {
@@ -8092,7 +8092,7 @@
             "description": "Provides basic utilities for the filesystem",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/filesystem/tree/v8.1.13"
+                "source": "https://github.com/symfony/filesystem/tree/v8.1.15"
             },
             "funding": [
                 {
@@ -8112,7 +8112,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00"
+            "time": "2026-12-15T14:03:04+00:00"
         },
         {
             "name": "symfony/finder",
@@ -8380,16 +8380,16 @@
         },
         {
             "name": "symfony/intl",
-            "version": "v8.1.12",
+            "version": "v8.1.15",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/intl.git",
-                "reference": "227c7412a581e9d2b2f3647c59c9874e1b48be7a"
+                "reference": "36bda08732b400e68e5aa156c7b1e8b95feba39d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/intl/zipball/227c7412a581e9d2b2f3647c59c9874e1b48be7a",
-                "reference": "227c7412a581e9d2b2f3647c59c9874e1b48be7a",
+                "url": "https://api.github.com/repos/symfony/intl/zipball/36bda08732b400e68e5aa156c7b1e8b95feba39d",
+                "reference": "36bda08732b400e68e5aa156c7b1e8b95feba39d",
                 "shasum": ""
             },
             "require": {
@@ -8445,7 +8445,7 @@
                 "localization"
             ],
             "support": {
-                "source": "https://github.com/symfony/intl/tree/v8.1.12"
+                "source": "https://github.com/symfony/intl/tree/v8.1.15"
             },
             "funding": [
                 {
@@ -8465,7 +8465,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T09:20:57+00:00"
+            "time": "2026-12-14T11:26:16+00:00"
         },
         {
             "name": "symfony/mailer",
