@@ -106,6 +106,17 @@ class ProductController extends ApiController
     }
 
     /**
+     * Synchronize the association sections supplied by an API write.
+     */
+    private function syncSubmittedAssociations(Product $product, array $data, ?array $richAssociations): void
+    {
+        if ($product->id) {
+            $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], ProductAbstractType::excludedLegacyAssociationSections($data));
+            $this->applyRichAssociations($product, $richAssociations);
+        }
+    }
+
+    /**
      * Updates a product in the system using the provided data and ID.
      *
      * @param  array  $data  The data to be used for updating the product.
@@ -177,13 +188,7 @@ class ProductController extends ApiController
 
             $product->refresh();
 
-            if ($product->id) {
-                $excludedSections = ProductAbstractType::excludedLegacyAssociationSections($data);
-
-                $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], $excludedSections);
-
-                $this->applyRichAssociations($product, $richAssociations);
-            }
+            $this->syncSubmittedAssociations($product, $data, $richAssociations);
 
             if ($wasDirty) {
                 Event::dispatch('catalog.product.update.after', $product);
@@ -277,13 +282,7 @@ class ProductController extends ApiController
 
             $product->saveOrFail();
 
-            if ($product->id) {
-                $excludedSections = ProductAbstractType::excludedLegacyAssociationSections($data);
-
-                $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], $excludedSections);
-
-                $this->applyRichAssociations($product, $richAssociations);
-            }
+            $this->syncSubmittedAssociations($product, $data, $richAssociations);
 
             if ($wasDirty) {
                 Event::dispatch('catalog.product.update.after', $product);
