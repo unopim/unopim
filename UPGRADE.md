@@ -1,5 +1,7 @@
 # 🔼 UPGRADE GUIDE
 
+Scheme-relative embedded media URLs in rich text are normalized to HTTPS when rendered or saved. Media hosts must support HTTPS. Use explicit HTTP or HTTPS links for external navigation.
+
 > This guide upgrades an existing UnoPim installation to the current release
 > without downtime you did not plan for and without losing data.
 >
