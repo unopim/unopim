@@ -35,7 +35,6 @@ use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Importers\FieldProcessor;
-use Webkul\DataTransfer\Helpers\Importers\UniqueValueIndex;
 use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
@@ -143,8 +142,6 @@ class Importer extends AbstractImporter
     const ERROR_NOT_FOUND_CHANNEL = 'channel_not_found';
 
     const ERROR_NOT_FOUND_LOCALE_IN_CHANNEL = 'locale_not_found_in_channel';
-
-    const ERROR_NOT_UNIQUE_VALUE = 'not_unique_value';
 
     const ERROR_PARENT_DOES_NOT_EXIST = 'parent_not_exist';
 
@@ -1401,8 +1398,6 @@ class Importer extends AbstractImporter
             $validator->failed(),
         ));
 
-        $this->validatUniqueAttributeValues([...$validatableRow, 'sku' => $rowData['sku']], $rowNumber);
-
         if ($rowData['type'] == ProductType::Configurable->value && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
             if (empty($rowData['configurable_attributes'])) {
                 $this->skipRow(
@@ -1453,6 +1448,7 @@ class Importer extends AbstractImporter
         }
 
         $this->isUniqueVariation($rowData, $rowNumber);
+        $this->validatUniqueAttributeValues([...$validatableRow, 'sku' => $rowData['sku']], $rowNumber);
 
         return ! $this->errorHelper->isRowInvalid($rowNumber);
     }
@@ -3647,6 +3643,8 @@ class Importer extends AbstractImporter
         $familyAttributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData[self::ATTRIBUTE_FAMILY_CODE])->where('is_unique', 1);
         $existingProductId = $this->skuStorage->get($rowData['sku'])['id'] ?? null;
 
+        $fields = [];
+
         foreach ($familyAttributes as $attribute) {
             $code = $attribute->code;
             $value = (string) ($rowData[$code] ?? '');
@@ -3658,11 +3656,14 @@ class Importer extends AbstractImporter
             $scope = $this->getUniqueScopeKey($attribute, $rowData);
             $owner = $this->existingUniqueDBValues[$code][$scope][$value] ?? null;
 
-            if (($owner !== null && (int) $owner !== (int) $existingProductId)
-                || ! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['sku'])) {
+            if ($owner !== null && (int) $owner !== (int) $existingProductId) {
                 $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
             }
+
+            $fields[$code] = [$scope, $value];
         }
+
+        $this->claimUniqueFields($fields, (string) $rowData['sku'], $rowNumber);
     }
 
     /**

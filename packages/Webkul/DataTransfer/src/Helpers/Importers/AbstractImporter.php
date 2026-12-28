@@ -23,6 +23,8 @@ use Webkul\User\Services\RoleAccessGuard;
 
 abstract class AbstractImporter
 {
+    public const ERROR_NOT_UNIQUE_VALUE = 'not_unique_value';
+
     protected ?UniqueValueIndex $fileUniqueValues = null;
 
     /**
@@ -162,6 +164,20 @@ abstract class AbstractImporter
      * @var string|null
      */
     public $queue;
+
+    /**
+     * Reserve file values only for rows that passed every other validation.
+     */
+    protected function claimUniqueFields(array $fields, string $owner, int $rowNumber): void
+    {
+        if ($fields === [] || $this->errorHelper->isRowInvalid($rowNumber)) {
+            return;
+        }
+
+        foreach (($this->fileUniqueValues ??= new UniqueValueIndex)->claimRow($fields, $owner) as $code) {
+            $this->skipRow($rowNumber, static::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[static::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
+        }
+    }
 
     /**
      * Create a new helper instance.

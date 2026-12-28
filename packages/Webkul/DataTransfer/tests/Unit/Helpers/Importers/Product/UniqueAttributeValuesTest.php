@@ -76,7 +76,8 @@ it('rejects an in-file duplicate of any unique attribute, not only the last one 
 
     expect($importer->validateRow($original, 1))->toBeTrue()
         ->and($importer->validateRow($duplicateOfFirst, 2))->toBeFalse()
-        ->and($importer->validateRow($duplicateOfSecond, 3))->toBeFalse();
+        ->and($importer->validateRow($duplicateOfSecond, 3))->toBeFalse()
+        ->and($importer->validateRow(uniqueValuesRow($family, [$first->code => 'first-c', $second->code => 'second-b']), 4))->toBeTrue();
 });
 
 it('rejects an in-file duplicate of a scoped unique attribute within the same scope', function (array $scope): void {

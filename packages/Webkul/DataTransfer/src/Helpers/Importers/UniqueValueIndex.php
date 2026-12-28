@@ -32,6 +32,36 @@ final class UniqueValueIndex
      */
     public function claim(string $field, string $scope, string $value, string $owner): bool
     {
+        return $this->check($field, $scope, $value, $owner, true);
+    }
+
+    /**
+     * Claim all fields together so a rejected row leaves its values available.
+     *
+     * @param  array<string, array{string, string}>  $fields
+     * @return list<string>
+     */
+    public function claimRow(array $fields, string $owner): array
+    {
+        $conflicts = [];
+
+        foreach ($fields as $field => [$scope, $value]) {
+            if (! $this->check($field, $scope, $value, $owner, false)) {
+                $conflicts[] = $field;
+            }
+        }
+
+        if ($conflicts === []) {
+            foreach ($fields as $field => [$scope, $value]) {
+                $this->claim($field, $scope, $value, $owner);
+            }
+        }
+
+        return $conflicts;
+    }
+
+    private function check(string $field, string $scope, string $value, string $owner, bool $commit): bool
+    {
         $key = hash('sha256', serialize([$field, $scope, $value]), true);
         $identity = hash('sha256', $owner, true);
         $bucket = unpack('N', $key)[1] % self::BUCKETS;
@@ -49,6 +79,10 @@ final class UniqueValueIndex
             if (substr($record, 0, 32) === $key) {
                 return substr($record, 32, 32) === $identity;
             }
+        }
+
+        if (! $commit) {
+            return true;
         }
 
         $this->seekRecord($this->offset);

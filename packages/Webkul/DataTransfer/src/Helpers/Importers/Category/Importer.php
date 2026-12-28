@@ -17,7 +17,6 @@ use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Importers\FieldProcessor;
-use Webkul\DataTransfer\Helpers\Importers\UniqueValueIndex;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\DataTransfer\Validators\Import\CategoryRulesExtractor;
 
@@ -42,8 +41,6 @@ class Importer extends AbstractImporter
      * Error code for non existing locale
      */
     public const ERROR_NOT_FOUND_LOCALE = 'locale_not_exist';
-
-    const ERROR_NOT_UNIQUE_VALUE = 'not_unique_value';
 
     const ERROR_RELATED_TO_CHANNEL = 'channel_related_category_root';
 
@@ -563,7 +560,7 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Check file ownership before applying category field rules.
+     * Validate category field rules before reserving values across the file.
      */
     protected function validateUniqueValues(array $rowData, int $rowNumber): void
     {
@@ -600,13 +597,15 @@ class Importer extends AbstractImporter
             return;
         }
 
-        foreach ($scopes as $code => $scope) {
-            $value = (string) $rowData[$code];
+        $fields = [];
 
-            if ($value !== '' && ! ($this->fileUniqueValues ??= new UniqueValueIndex)->claim($code, $scope, $value, (string) $rowData['code'])) {
-                $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
+        foreach ($scopes as $code => $scope) {
+            if ((string) $rowData[$code] !== '') {
+                $fields[$code] = [$scope, (string) $rowData[$code]];
             }
         }
+
+        $this->claimUniqueFields($fields, (string) $rowData['code'], $rowNumber);
     }
 
     /**
