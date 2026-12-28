@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Attributten ":attribute" kan ikke bruges i en skabelon, fordi dens type ikke understøttes.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Attributten ":attribute" er ikke en del af produktfamilien ":family".',
+        'parent-family-mismatch'  => 'Det underordnede produkt skal tilhøre samme familie som det overordnede produkt.',
+    ],
 ];

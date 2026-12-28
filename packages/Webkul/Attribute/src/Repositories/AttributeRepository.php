@@ -13,6 +13,7 @@ use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Core\Traits\HtmlPurifier;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeRepository extends Repository
 {
@@ -89,15 +90,23 @@ class AttributeRepository extends Repository
 
         if ($hasOptions) {
             $this->ensureOptionsBelongToAttribute($data['options'], $attribute);
+
+            $this->ensureUsedOptionsAreKept($data['options']);
         }
 
         if ($attribute->code === 'sku' && isset($data['is_filterable']) && $data['is_filterable'] === 0) {
             $data['is_filterable'] = 1;
         }
 
-        $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+        if (! $hasOptions) {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
 
-        if ($hasOptions) {
+            return $attribute;
+        }
+
+        $attribute->getConnection()->transaction(function () use ($attribute, $validatedData, $data): void {
+            $attribute->update($this->withoutUnchangedFlags($validatedData, $attribute));
+
             foreach ($data['options'] as $optionId => $optionInputs) {
                 if ($optionInputs['isNew'] == 'true') {
                     if (empty($optionInputs['code'])) {
@@ -114,7 +123,7 @@ class AttributeRepository extends Repository
                     ]), $optionId);
                 }
             }
-        }
+        });
 
         return $attribute;
     }
@@ -179,6 +188,23 @@ class AttributeRepository extends Repository
         }
     }
 
+    /**
+     * Reject an update that deletes an option products still hold, reading the flags as the option loop does.
+     */
+    private function ensureUsedOptionsAreKept(array $options): void
+    {
+        $deletedIds = array_keys(array_filter(
+            $options,
+            fn (mixed $optionInputs): bool => is_array($optionInputs)
+                && ($optionInputs['isNew'] ?? null) != 'true'
+                && ($optionInputs['isDelete'] ?? null) == 'true',
+        ));
+
+        if ($deletedIds !== [] && $this->attributeOptionRepository->usedByProducts($deletedIds) !== []) {
+            throw new ProductOptionInUseException;
+        }
+    }
+
     private function ensureTemplatesAreSupported(array $data, ?Attribute $attribute = null): void
     {
         if (! $this->supportsTemplates($data, $attribute)) {
@@ -188,9 +214,6 @@ class AttributeRepository extends Repository
         }
     }
 
-    /**
-     * Validate user input.
-     */
     public function validateUserInput(array $data): array
     {
         if (isset($data['type']) && $data['type'] !== 'text') {
@@ -217,8 +240,6 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Get product default attributes.
-     *
      * @param  array  $codes
      * @return Collection
      */
@@ -257,8 +278,6 @@ class AttributeRepository extends Repository
     }
 
     /**
-     * Get family attributes.
-     *
      * @param  \Webkul\Attribute\Contracts\AttributeFamily  $attributeFamily
      * @return Attribute
      */

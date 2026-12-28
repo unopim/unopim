@@ -47,7 +47,7 @@
                             </span>
                         </p>
                         <p class="flex gap-2 items-center mb-2 text-red-800 dark:text-red-300 font-semibold" v-else>
-                            <i class="icon-cancel h-fit rounded-full bg-red-200 dark:bg-red-800 text-2xl text-red-600 dark:text-red-200"></i>
+                            <span class="icon-warning inline-block shrink-0 text-2xl text-danger" aria-hidden="true"></span>
                             @lang('admin::app.settings.data-transfer.imports.import.validation-failed-info')
                         </p>
 

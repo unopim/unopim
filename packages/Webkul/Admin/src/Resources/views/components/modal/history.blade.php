@@ -106,7 +106,7 @@
                                                 </template>
                                             
                                                 <template v-else-if="versionHistory">
-                                                    <tr v-for="history in versionHistory" :key="history.id" class="border-t dark:border-gray-800">
+                                                    <tr v-for="history in versionHistory" :key="history.key" class="border-t dark:border-gray-800">
                                                         <td class="py-2 px-4">@{{ history.name }}</td>
                                                         <td class="py-2 px-4 text-red-500  word-break">@{{ history.old }}</td>
                                                         <td class="py-2 px-4 text-primary-700 word-break">@{{ history.new }}</td>

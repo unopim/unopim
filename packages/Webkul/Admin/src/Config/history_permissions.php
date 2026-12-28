@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'admin'               => 'settings.users.users',
+    'role'                => 'settings.roles',
+    'channel'             => 'settings.channels',
+    'currency'            => 'settings.currencies',
+    'locale'              => 'settings.locales',
+    'product'             => 'catalog.products',
+    'association_type'    => 'catalog.association_types',
+    'attribute'           => 'catalog.attributes',
+    'attributeGroup'      => 'catalog.attribute_groups',
+    'attributeFamily'     => 'catalog.families',
+    'category'            => 'catalog.categories',
+    'category_field'      => 'catalog.category_fields',
+    'Measurement'         => 'catalog.measurements.families',
+    'passport_template'   => 'catalog.passport.template.view',
+    'Apikey'              => 'configuration.integrations',
+    'webhooks'            => 'configuration.webhook',
+    'webhook_settings'    => 'configuration.webhook',
+    'magicPrompt'         => 'ai-agent.prompt',
+    'magicSystemPrompt'   => 'ai-agent.system-prompt',
+    'ai-agent'            => 'ai-agent.agents',
+    'ai-agent-credential' => 'ai-agent.credentials',
+    'ai-agent-execution'  => 'ai-agent.dashboard',
+];

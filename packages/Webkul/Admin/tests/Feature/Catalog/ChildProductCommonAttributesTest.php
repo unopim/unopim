@@ -242,7 +242,7 @@ function twoLevelVariantGroupFixture(): array
     $colorCode = 'color_'.Str::random(8);
     $sizeCode = 'size_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => $colorCode, 'type' => 'select']);
     $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
 
     $family = AttributeFamily::factory()->create();
@@ -293,7 +293,7 @@ function measurementVariantGroupFixture(): array
     $sizeCode = 'size_'.Str::random(8);
     $weightCode = 'weight_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => $colorCode, 'type' => 'select']);
     $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
     $weight = Attribute::factory()->create(['code' => $weightCode, 'type' => 'measurement']);
 

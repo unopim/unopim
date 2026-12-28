@@ -15,7 +15,9 @@ class MigrationInspector
      */
     protected ?array $ran = null;
 
-    public function __construct(protected Migrator $migrator) {}
+    public function __construct(
+        protected Migrator $migrator
+    ) {}
 
     /**
      * Migration names already recorded as run.

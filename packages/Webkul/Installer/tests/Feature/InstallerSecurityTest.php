@@ -2,6 +2,10 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Webkul\Installer\Helpers\DatabaseManager;
+use Webkul\Installer\Helpers\DemoDataInstaller;
+use Webkul\Installer\Helpers\EnvironmentManager;
+use Webkul\Installer\Helpers\ServerRequirements;
 use Webkul\Installer\Http\Controllers\InstallerController;
 
 beforeEach(function () {
@@ -26,6 +30,16 @@ afterEach(function () {
     DB::table('core_config')->where('code', 'installer.installed')->delete();
 });
 
+it('denies the installer landing page when completion markers are missing but admins exist', function (): void {
+    if (file_exists($this->marker)) {
+        unlink($this->marker);
+    }
+
+    expect(DB::table('admins')->exists())->toBeTrue();
+
+    $this->get('/install')->assertForbidden();
+});
+
 /**
  * Pre-authentication administrative takeover via the installer.
  *
@@ -47,6 +61,20 @@ describe('Installer pre-auth admin takeover', function () {
         ])->assertRedirect();
 
         $this->assertDatabaseMissing('admins', ['email' => 'unauthorized@example.test']);
+    });
+
+    it('seals an encoded install URL once installed', function () {
+        file_put_contents($this->marker, 'installed');
+
+        $this->get('/%69nstall')->assertRedirect();
+    });
+
+    it('denies the installer index page at the controller even if middleware is bypassed', function () {
+        file_put_contents($this->marker, 'installed');
+
+        $this->withoutMiddleware()
+            ->get('/install')
+            ->assertForbidden();
     });
 
     it('denies admin-config-setup at the controller even if middleware is bypassed', function () {
@@ -168,6 +196,10 @@ describe('Installer endpoints sealed once installed', function () {
         file_put_contents($this->marker, 'installed');
     });
 
+    it('forbids the environment summary even without installer middleware', function (): void {
+        $this->withoutMiddleware()->get('/install')->assertForbidden();
+    });
+
     it('forbids env-file-setup once installed', function () {
         $this->withoutMiddleware()
             ->postJson('/install/api/env-file-setup', ['db_prefix' => 'ab'])
@@ -186,10 +218,78 @@ describe('Installer endpoints sealed once installed', function () {
             ->assertForbidden();
     });
 
-    it('forbids seed-sample-data once installed', function () {
+    it('does not register a standalone sample-data seeding route', function (): void {
+        expect(app('router')->has('installer.seed_sample_data'))->toBeFalse();
+        $this->withoutMiddleware()->postJson('/install/api/seed-sample-data')->assertNotFound();
+    });
+
+    it('returns 404 for sample seeding when install seals are lost and the admin is established', function (): void {
+        unlink($this->marker);
+
+        DB::table('admins')->where('id', 1)->update(['created_at' => now()->subDays(30)]);
+
+        $installer = new class extends DemoDataInstaller
+        {
+            public bool $seeded = false;
+
+            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
+            {
+                $this->seeded = true;
+
+                return ['success' => true];
+            }
+        };
+
+        app()->instance(DemoDataInstaller::class, $installer);
+
         $this->withoutMiddleware()
             ->postJson('/install/api/seed-sample-data')
+            ->assertNotFound();
+
+        expect($installer->seeded)->toBeFalse()
+            ->and(file_exists($this->marker))->toBeFalse();
+    });
+
+    it('forbids admin-config-setup when the install seals were lost and the default admin is gone', function () {
+        unlink($this->marker);
+
+        DB::table('admins')->where('id', 1)->delete();
+
+        $this->withoutMiddleware()
+            ->postJson('/install/api/admin-config-setup', [
+                'admin'    => 'Attacker',
+                'email'    => 'missing-admin@example.test',
+                'password' => 'Attacker@12345',
+            ])
             ->assertForbidden();
+
+        $this->assertDatabaseMissing('admins', ['email' => 'missing-admin@example.test']);
+    });
+
+    it('returns 404 for sample seeding when install seals and the default admin are missing', function (): void {
+        unlink($this->marker);
+
+        DB::table('admins')->where('id', 1)->delete();
+
+        $installer = new class extends DemoDataInstaller
+        {
+            public bool $seeded = false;
+
+            public function seed(?Closure $reporter = null, bool $force = false, bool $large = false): array
+            {
+                $this->seeded = true;
+
+                return ['success' => true];
+            }
+        };
+
+        app()->instance(DemoDataInstaller::class, $installer);
+
+        $this->withoutMiddleware()
+            ->postJson('/install/api/seed-sample-data')
+            ->assertNotFound();
+
+        expect($installer->seeded)->toBeFalse();
     });
 });
 
@@ -221,7 +321,7 @@ describe('Installer completion marker', function () {
         expect(file_exists($this->marker))->toBeTrue();
     });
 
-    it('defers sealing past admin setup when demo data is requested', function () {
+    it('seals legacy admin setup even when demo data is requested', function (): void {
         DB::table('admins')->where('id', 1)->update(['created_at' => now()]);
 
         $this->withoutMiddleware()
@@ -235,8 +335,7 @@ describe('Installer completion marker', function () {
             ])
             ->assertSuccessful();
 
-        // Not sealed yet — the demo-data step still needs to run.
-        expect(file_exists($this->marker))->toBeFalse();
+        expect(file_exists($this->marker))->toBeTrue();
     });
 });
 
@@ -245,6 +344,44 @@ describe('Installer completion marker', function () {
  * reconnect every later write to the workspace's real .env database, so under
  * the test runner the reload must leave the configured connection untouched.
  */
+it('forbids run-seeder when the reloaded database cannot start a migration', function () {
+    if (file_exists($this->marker)) {
+        unlink($this->marker);
+    }
+
+    DB::table('core_config')->where('code', 'installer.installed')->delete();
+
+    $manager = new class extends DatabaseManager
+    {
+        public function isWebInstallerClosed(): bool
+        {
+            return false;
+        }
+
+        public function isInstalled(): bool
+        {
+            return false;
+        }
+
+        public function canStartMigration(): bool
+        {
+            return false;
+        }
+    };
+
+    app()->instance(DatabaseManager::class, $manager);
+
+    app()->bind(InstallerController::class, fn (): InstallerController => new InstallerController(
+        app(ServerRequirements::class),
+        app(EnvironmentManager::class),
+        $manager
+    ));
+
+    $this->withoutMiddleware()
+        ->postJson('/install/api/run-seeder')
+        ->assertForbidden();
+});
+
 it('never repoints the database connection at the physical .env under the test runner', function () {
     $connection = config('database.default');
     $sentinel = config("database.connections.{$connection}.database");

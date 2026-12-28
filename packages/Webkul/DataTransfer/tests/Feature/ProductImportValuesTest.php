@@ -2,8 +2,10 @@
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
 use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\DataTransfer\Models\JobTrackBatch;
@@ -62,6 +64,25 @@ function importedMediaProduct(string $type, string|array $value, string $source)
 
     return [$product, $attribute];
 }
+
+it('rejects a bulk product write that references an option deleted after import validation', function (): void {
+    $attribute = Attribute::factory()->create(['type' => 'multiselect']);
+    $option = $attribute->options()->first();
+    $sku = 'stale-option-'.Str::random(8);
+    $rows = ['insert' => [$sku => [
+        'sku'                 => $sku,
+        'type'                => ProductType::Simple->value,
+        'attribute_family_id' => AttributeFamily::factory()->create()->id,
+        'values'              => ['common' => [$attribute->code => (string) $option->id]],
+    ]]];
+
+    app(AttributeOptionRepository::class)->delete($option->id);
+
+    expect(function () use ($rows): void {
+        freshImporter()->saveProducts($rows);
+    })->toThrow(ValidationException::class)
+        ->and(Product::where('sku', $sku)->exists())->toBeFalse();
+});
 
 it('moves an imported image under the product it belongs to', function () {
     Storage::fake('public');

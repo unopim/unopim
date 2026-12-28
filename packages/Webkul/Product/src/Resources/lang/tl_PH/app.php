@@ -56,4 +56,9 @@ return [
             'unsupported-attribute'   => 'Hindi maaaring gamitin ang katangiang ":attribute" sa template dahil hindi suportado ang uri nito.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Ang katangiang ":attribute" ay hindi kabilang sa pamilya ng produktong ":family".',
+        'parent-family-mismatch'  => 'Dapat kabilang ang anak na produkto sa parehong pamilya ng magulang na produkto nito.',
+    ],
 ];

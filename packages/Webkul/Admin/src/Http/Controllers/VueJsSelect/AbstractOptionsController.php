@@ -144,7 +144,7 @@ class AbstractOptionsController extends Controller
             $value = $filter['value'] ?? null;
 
             if ($column && isset($value)) {
-                $repository = $filter['operator'] === 'IN' ? $repository->orWhereIn($column, $value) : $repository->where($column, $operator, $value);
+                $repository = $operator === 'IN' ? $repository->orWhereIn($column, $value) : $repository->where($column, $operator, $value);
             }
         }
 
@@ -166,7 +166,7 @@ class AbstractOptionsController extends Controller
 
         return $repository->where(function ($queryBuilder) use ($search, $column) {
             $queryBuilder->whereHas('translations', function ($translations) use ($search, $column) {
-                $translations->whereRaw("LOWER($column) LIKE ?", [$search]);
+                $translations->whereRaw("LOWER({$column}) LIKE ?", [$search]);
             })->orWhereRaw('LOWER(code) LIKE ?', [$search]);
         });
     }

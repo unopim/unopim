@@ -52,7 +52,7 @@ abstract class Repository extends BaseRepository implements CacheableInterface
             return ! in_array($method, $cacheExcept);
         }
 
-        return is_null($cacheOnly) && is_null($cacheExcept);
+        return $cacheOnly === null && $cacheExcept === null;
     }
 
     public function isCacheEnabled(): bool

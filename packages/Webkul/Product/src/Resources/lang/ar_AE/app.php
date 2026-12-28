@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'لا يمكن استخدام السمة ":attribute" في قالب لأن نوعها غير مدعوم.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'السمة «:attribute» ليست جزءًا من عائلة المنتجات «:family».',
+        'parent-family-mismatch'  => 'يجب أن ينتمي المنتج الفرعي إلى عائلة المنتج الأصل نفسها.',
+    ],
 ];

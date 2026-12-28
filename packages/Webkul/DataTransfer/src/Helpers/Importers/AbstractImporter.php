@@ -182,7 +182,9 @@ abstract class AbstractImporter
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected ImportJobBatchRepository $importBatchRepository) {}
+    public function __construct(
+        protected ImportJobBatchRepository $importBatchRepository
+    ) {}
 
     /**
      * Validate data row
@@ -291,9 +293,6 @@ abstract class AbstractImporter
         return $this->validColumnNames;
     }
 
-    /**
-     * Validate data.
-     */
     public function validateData(): void
     {
         Event::dispatch('data_transfer.imports.validate.before', $this->import);
@@ -345,9 +344,6 @@ abstract class AbstractImporter
         return (int) (config('import.batch_size', self::BATCH_SIZE));
     }
 
-    /**
-     * Save validated batches
-     */
     protected function saveValidatedBatches(): self
     {
         $source = $this->getSource();

@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
+use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Models\Product;
 use Webkul\ProductPassport\Contracts\PassportTemplate as PassportTemplateContract;
 use Webkul\ProductPassport\Contracts\PassportTemplateField as PassportTemplateFieldContract;
@@ -21,6 +22,7 @@ class PassportReadinessService
 {
     public function __construct(
         private readonly PassportTemplateResolver $templates,
+        private readonly VariantStructurePlanner $variantStructurePlanner,
     ) {}
 
     /**
@@ -63,7 +65,7 @@ class PassportReadinessService
 
         $values = empty($product->parent_id) ? ($product->values ?? []) : $product->resolvedValues();
 
-        return $this->assessValues($template, $values, $channel, $locale);
+        return $this->assessValues($template, $this->requiredFields($template, $product), $values, $channel, $locale);
     }
 
     /**
@@ -82,8 +84,10 @@ class PassportReadinessService
 
         $values = empty($product->parent_id) ? ($product->values ?? []) : $product->resolvedValues();
 
+        $required = $this->requiredFields($template, $product);
+
         return $locales->mapWithKeys(
-            fn (Locale $locale): array => [$locale->id => $this->assessValues($template, $values, $channel, $locale)]
+            fn (Locale $locale): array => [$locale->id => $this->assessValues($template, $required, $values, $channel, $locale)]
         );
     }
 
@@ -98,7 +102,7 @@ class PassportReadinessService
     {
         $assessments = $this->assessMany($product, $channel, $channel->locales);
 
-        $attributeGroupCodes = $this->attributeGroupCodes(
+        $attributeGroups = $this->attributeGroups(
             (int) $product->attribute_family_id,
             $assessments
                 ->flatMap(fn (PassportReadiness $assessment): Collection => $assessment->missingFields)
@@ -114,28 +118,30 @@ class PassportReadinessService
         $canEditTemplate = bouncer()->hasPermission('catalog.passport.template.edit');
         $canViewTemplate = bouncer()->hasPermission('catalog.passport.template.view');
 
-        return $channel->locales->mapWithKeys(function (Locale $locale) use ($product, $channel, $assessments, $attributeGroupCodes, $canEditTemplate, $canViewTemplate): array {
+        return $channel->locales->mapWithKeys(function (Locale $locale) use ($product, $channel, $assessments, $attributeGroups, $canEditTemplate, $canViewTemplate): array {
             $assessment = $assessments->get($locale->id);
             $templateEditUrl = $assessment->template !== null && $canEditTemplate
                 ? route('admin.catalog.passports.templates.edit', $assessment->template->id)
                 : null;
-            $missingFields = $assessment->missingFields->map(function (PassportTemplateFieldContract $field) use ($product, $channel, $locale, $attributeGroupCodes, $templateEditUrl): array {
+            $missingFields = $assessment->missingFields->map(function (PassportTemplateFieldContract $field) use ($product, $channel, $locale, $attributeGroups, $templateEditUrl): array {
                 $attributeId = $field->source_type === PassportFieldSource::Attribute
                     ? (int) $field->attribute_id
                     : null;
-                $groupCode = $attributeId !== null ? ($attributeGroupCodes[$attributeId] ?? null) : null;
+                $group = $attributeId !== null ? ($attributeGroups[$attributeId] ?? null) : null;
 
                 return [
                     'code'         => $field->code,
                     'attribute_id' => $attributeId,
                     'label'        => $field->getTranslatedValueWithFallback('label', $locale->code) ?: $field->code,
                     'source'       => $field->source_type->label(),
-                    'action_url'   => $attributeId !== null && $groupCode !== null
+                    'field_group'  => $group['group_id'] ?? null,
+                    'per_locale'   => $group['per_locale'] ?? true,
+                    'action_url'   => $group !== null
                         ? route('admin.catalog.products.edit', [
                             'id'      => $product->id,
                             'channel' => $channel->code,
                             'locale'  => $locale->code,
-                            'group'   => $groupCode,
+                            'group'   => $group['group'],
                         ]).'#attribute-'.$attributeId
                         : $templateEditUrl,
                 ];
@@ -160,12 +166,12 @@ class PassportReadinessService
     }
 
     /**
-     * Map each attribute id to the code of the first family group that holds it.
+     * Map each attribute id to its locale scope and the first family group that holds it.
      *
      * @param  list<int>  $attributeIds
-     * @return array<int, string>
+     * @return array<int, array{group: string, group_id: int, per_locale: bool}>
      */
-    private function attributeGroupCodes(int $familyId, array $attributeIds): array
+    private function attributeGroups(int $familyId, array $attributeIds): array
     {
         if ($attributeIds === []) {
             return [];
@@ -179,27 +185,48 @@ class PassportReadinessService
                 'mappings.attribute_family_group_id',
             )
             ->join('attribute_groups as groups', 'groups.id', '=', 'family_groups.attribute_group_id')
+            ->join('attributes', 'attributes.id', '=', 'mappings.attribute_id')
             ->where('family_groups.attribute_family_id', $familyId)
             ->whereIn('mappings.attribute_id', $attributeIds)
             ->orderBy('family_groups.position')
             ->orderBy('mappings.position')
-            ->get(['mappings.attribute_id', 'groups.code'])
+            ->get(['mappings.attribute_id', 'groups.id', 'groups.code', 'attributes.value_per_locale'])
             ->unique('attribute_id')
-            ->mapWithKeys(fn (object $row): array => [(int) $row->attribute_id => $row->code])
+            ->mapWithKeys(fn (object $row): array => [(int) $row->attribute_id => [
+                'group'      => $row->code,
+                'group_id'   => (int) $row->id,
+                'per_locale' => (bool) $row->value_per_locale,
+            ]])
             ->all();
     }
 
     /**
+     * Attributes placed below the product's own variant level cannot be set on it, so they never hold its passport back.
+     *
+     * @return Collection<int, PassportTemplateFieldContract>
+     */
+    private function requiredFields(PassportTemplateContract $template, Product $product): Collection
+    {
+        return $template->fields
+            ->filter(fn (PassportTemplateFieldContract $field): bool => (bool) $field->is_required)
+            ->reject(fn (PassportTemplateFieldContract $field): bool => $field->source_type === PassportFieldSource::Attribute
+                && $field->attribute !== null
+                && ! $this->variantStructurePlanner->ownsAttribute($product, $field->attribute->code))
+            ->values();
+    }
+
+    /**
+     * @param  Collection<int, PassportTemplateFieldContract>  $required
      * @param  array<string, mixed>  $values
      */
     private function assessValues(
         PassportTemplateContract $template,
+        Collection $required,
         array $values,
         Channel $channel,
         Locale $locale,
     ): PassportReadiness {
-        $missing = $template->fields
-            ->filter(fn (PassportTemplateFieldContract $field): bool => (bool) $field->is_required)
+        $missing = $required
             ->reject(fn (PassportTemplateFieldContract $field): bool => $this->resolves($field, $values, $channel->code, $locale->code))
             ->values();
 

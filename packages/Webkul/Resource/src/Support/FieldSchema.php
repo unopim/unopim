@@ -5,7 +5,9 @@ namespace Webkul\Resource\Support;
 class FieldSchema
 {
     /** @param  Field[]  $fields */
-    public function __construct(protected array $fields = []) {}
+    public function __construct(
+        protected array $fields = []
+    ) {}
 
     /**
      * Build a schema from a list of fields.

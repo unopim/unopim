@@ -39,10 +39,13 @@ use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\RequestMemo;
 use Webkul\Core\View\Compilers\BladeCompiler;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\Theme\ViewRenderEventManager;
 
 class CoreServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     const MAIL_CONFIGURED_KEY = 'mail.configured';
 
     /**
@@ -248,9 +251,13 @@ class CoreServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/media.php', 'media');
 
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/platform_modules.php', 'platform_modules');
+
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/rich_text.php', 'rich_text');
 
         $this->app->bind(Blueprint::class, PrefixedIndexNameBlueprint::class);
 

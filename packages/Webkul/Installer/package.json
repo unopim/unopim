@@ -6,7 +6,7 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.16",
-    "axios": "^1.6.4",
+    "axios": "^1.22.0",
     "laravel-vite-plugin": "^1.2.0",
     "postcss": "^8.4.23",
     "tailwindcss": "^3.3.2",
@@ -19,6 +19,7 @@
     "@vee-validate/rules": "^4.9.1",
     "mitt": "^3.0.0",
     "vee-validate": "^4.9.1",
-    "vue-flatpickr": "^2.3.0"
+    "vue-flatpickr": "^2.3.0",
+    "vue-multiselect": "^3.5.0"
   }
 }

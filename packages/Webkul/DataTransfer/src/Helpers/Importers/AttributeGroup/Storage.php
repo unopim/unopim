@@ -22,7 +22,9 @@ class Storage
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected AttributeGroupRepository $attributeGroupRepository) {}
+    public function __construct(
+        protected AttributeGroupRepository $attributeGroupRepository
+    ) {}
 
     /**
      * Initialize storage

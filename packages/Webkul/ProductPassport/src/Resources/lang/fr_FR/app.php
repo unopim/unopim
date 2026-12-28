@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publication mise en file d’attente. :count passeports retirés ont été ignorés.',
         'publish-none-publishable'    => 'Rien n’a été mis en file d’attente : :count passeports retirés doivent être rétablis avant la publication.',
         'publish-withdrawn'           => 'Ce passeport est retiré. Rétablissez-le avant de publier une langue.',
+        'publish-redacted'            => 'Ce passeport est caviardé et ne peut plus être publié.',
         'public-access-disabled'      => 'La publication publique est désactivée pour ce canal ; un passeport publié renverrait donc une erreur 404. Activez-la dans Configuration → Publication → Paramètres, puis publiez.',
         'mass-withdraw-queued'        => 'Retrait mis en file d’attente pour :count passeports.',
         'mass-reinstate-queued'       => 'Rétablissement mis en file d’attente pour :count passeports.',
