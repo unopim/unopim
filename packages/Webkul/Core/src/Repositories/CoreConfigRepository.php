@@ -142,42 +142,44 @@ class CoreConfigRepository extends Repository
     }
 
     /**
+     * Flatten submitted fields while preserving values declared as arrays.
+     *
      * @param  string  $method
      * @return array
      */
     public function recursiveArray(array $formData, $method)
     {
-        static $data = [];
+        $fields = [];
 
-        static $recursiveArrayData = [];
-
-        foreach ($formData as $form => $formValue) {
-            $value = $method.'.'.$form;
-
-            if (is_array($formValue)) {
-                $dim = $this->countDim($formValue);
-
-                if ($dim > 1) {
-                    $this->recursiveArray($formValue, $value);
-                } elseif ($dim == 1) {
-                    $data[$value] = $formValue;
+        foreach (['core', 'system_settings'] as $registry) {
+            foreach (config($registry, []) as $group) {
+                foreach ($group['fields'] ?? [] as $field) {
+                    $fields[$group['key'].'.'.$field['name']] = true;
                 }
             }
         }
 
-        foreach ($data as $key => $value) {
-            $field = core()->getConfigField($key);
+        return $this->flattenFields($formData, $method, $fields);
+    }
 
-            if ($field) {
-                $recursiveArrayData[$key] = $value;
-            } else {
-                foreach ($value as $key1 => $val) {
-                    $recursiveArrayData[$key.'.'.$key1] = $val;
-                }
+    /**
+     * Stop at declared fields so list values retain their configuration key.
+     */
+    private function flattenFields(array $formData, string $method, array $fields): array
+    {
+        $data = [];
+
+        foreach ($formData as $name => $value) {
+            $path = $method.'.'.$name;
+
+            if (is_array($value) && ! isset($fields[$path])) {
+                $data += $this->flattenFields($value, $path, $fields);
+            } elseif (str_contains($method, '.') || isset($fields[$path])) {
+                $data[$path] = $value;
             }
         }
 
-        return $recursiveArrayData;
+        return $data;
     }
 
     /**
