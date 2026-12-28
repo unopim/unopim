@@ -9,8 +9,6 @@ use Webkul\DataGrid\DataGrid;
 class AgentDataGrid extends DataGrid
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -26,9 +24,6 @@ class AgentDataGrid extends DataGrid
             );
     }
 
-    /**
-     * Prepare columns.
-     */
     public function prepareColumns(): void
     {
         $this->addColumn([
@@ -71,9 +66,6 @@ class AgentDataGrid extends DataGrid
         ]);
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         $this->addAction([

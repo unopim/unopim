@@ -20,7 +20,8 @@ class SendBulkProductWebhook implements ShouldQueue
     public function __construct(
         protected array $ids,
         protected $userId,
-        protected string $event = WebhookService::EVENT_PRODUCT_UPDATED
+        protected string $event = WebhookService::EVENT_PRODUCT_UPDATED,
+        protected ?array $creationChanges = null,
     ) {}
 
     /**
@@ -32,12 +33,20 @@ class SendBulkProductWebhook implements ShouldQueue
             Auth::login($user);
         }
 
-        if ($this->event === WebhookService::EVENT_PRODUCT_CREATED) {
+        if ($this->event !== WebhookService::EVENT_PRODUCT_CREATED) {
+            $webhookService->sendBatchByIds($this->ids);
+
+            return;
+        }
+
+        $creationChanges = $this->creationChanges ?? null;
+
+        if ($creationChanges === null) {
             $webhookService->sendBatchCreatedByIds($this->ids);
 
             return;
         }
 
-        $webhookService->sendBatchByIds($this->ids);
+        $webhookService->sendCreationSnapshot($this->ids, $creationChanges);
     }
 }

@@ -1,6 +1,7 @@
 @props([
     'type' => 'text',
     'name' => '',
+    'reveal' => false,
 ])
 
 @php
@@ -14,6 +15,8 @@
         default                    => [],
     };
 
+    $revealable = 'password' === $type && filter_var($reveal, FILTER_VALIDATE_BOOLEAN);
+
     $controlId = (string) $attributes->get('id');
 
     /** Re-emitted from $controlId so the label sharing this bag does not duplicate the id. */
@@ -26,6 +29,10 @@
     @case('email')
     @case('password')
     @case('number')
+        @if ($revealable)
+            <div class="relative">
+        @endif
+
         <v-field
             name="{{ $name }}"
             v-slot="{ field }"
@@ -33,31 +40,51 @@
         >
             <input
                 @if ('' !== $controlId) id="{{ $controlId }}" @endif
-                type="{{ $type }}"
+                @if ($revealable) :type="revealed['{{ $name }}'] ? 'text' : 'password'" @else type="{{ $type }}" @endif
                 name="{{ $name }}"
                 v-bind="field"
                 :class="[errors['{{ $name }}'] ? 'border border-red-600 hover:border-red-600' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'text-[14px] text-gray-600 appearance-none border rounded-md w-full py-2 px-3 transition-all hover:border-gray-400'] + $accessibleName) }}
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'text-[14px] text-gray-600 appearance-none border rounded-md w-full py-2 px-3 transition-all hover:border-gray-400'.($revealable ? ' pe-10' : '')] + $accessibleName) }}
             >
         </v-field>
+
+        @if ($revealable)
+                <button
+                    type="button"
+                    class="group absolute inset-y-0 end-0 flex items-center px-3 bg-transparent border-0 cursor-pointer"
+                    :aria-label="revealed['{{ $name }}'] ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
+                    :title="revealed['{{ $name }}'] ? @js(trans('installer::app.installer.index.create-administrator.hide-password')) : @js(trans('installer::app.installer.index.create-administrator.show-password'))"
+                    @click="revealed['{{ $name }}'] = ! revealed['{{ $name }}']"
+                >
+                    <span :class="revealed['{{ $name }}'] ? 'icon-view-close' : 'icon-view'" class="text-[24px] text-gray-500 group-hover:text-gray-700" aria-hidden="true"></span>
+                </button>
+            </div>
+        @endif
 
         @break
 
     @case('select')
         <v-field
             name="{{ $name }}"
-            v-slot="{ field }"
+            v-slot="{ field, handleChange }"
             {{ $attributes->only(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
         >
-            <select
-                @if ('' !== $controlId) id="{{ $controlId }}" @endif
+            <v-multiselect
+                id="{{ $controlId ?: $name }}"
                 name="{{ $name }}"
-                v-bind="field"
-                :class="[errors['{{ $name }}'] ? 'border border-red-500' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'inline-flex gap-x-1 items-center justify-between text-gray-600 text-[14px] font-normal py-[0.8rem] px-3 w-full bg-white border border-gray-300 rounded-md cursor-pointer transition-all hover:border-gray-400'] + $accessibleName) }}
+                :model-value="field.value"
+                :searchable="true"
+                :allow-empty="false"
+                :show-labels="false"
+                :max-height="200"
+                placeholder="{{ trans('admin::app.configuration.index.search') }}"
+                @update:model-value="handleChange($event)"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge($accessibleName) }}
             >
-                {{ $slot }}
-            </select>
+                <template v-slot:noResult>
+                    @lang('admin::app.configuration.index.no-result-found')
+                </template>
+            </v-multiselect>
         </v-field>
 
         @break
@@ -87,7 +114,7 @@
         </v-field>
 
         <label
-            class="icon-checkbox-normal text-[24px] peer-checked:icon-checkbox-active peer-checked:text-primary-700  cursor-pointer"
+            class="icon-checkbox-normal text-[24px] peer-checked:icon-checkbox-active peer-checked:text-primary-700 cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
             {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
         >
         </label>

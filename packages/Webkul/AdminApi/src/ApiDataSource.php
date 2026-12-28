@@ -104,9 +104,6 @@ abstract class ApiDataSource
      */
     abstract public function prepareApiQueryBuilder();
 
-    /**
-     * format Data.
-     */
     public function formatData()
     {
         $paginator = $this->paginator->toArray();
@@ -129,8 +126,6 @@ abstract class ApiDataSource
     }
 
     /**
-     * Set query builder.
-     *
      * @param  mixed  $queryBuilder
      */
     public function setQueryBuilder($queryBuilder = null): void
@@ -273,22 +268,33 @@ abstract class ApiDataSource
                     );
                 }
 
+                if (
+                    in_array($filterOperator['operator'], [$this->operators['IN_LIST'], $this->operators['NOT_IN_LIST'], $this->operators['BETWEEN']], true)
+                    && array_filter($filterOperator['value'], fn ($value) => ! is_scalar($value)) !== []
+                ) {
+                    throw new UnprocessableEntityHttpException(
+                        sprintf('Filter "%s" expects scalar values for operator "%s".', $filterKey, $filterOperator['operator'])
+                    );
+                }
+
+                if (($this->fieldFiltersAndOperators[$filterKey]['type'] ?? null) === 'boolean') {
+                    $booleanValues = is_array($filterOperator['value']) ? $filterOperator['value'] : [$filterOperator['value']];
+
+                    foreach ($booleanValues as $booleanValue) {
+                        if (! in_array($booleanValue, [true, false, 0, 1, '0', '1'], true)) {
+                            throw new UnprocessableEntityHttpException(
+                                sprintf('Filter "%s" expects a boolean value.', $filterKey)
+                            );
+                        }
+                    }
+                }
+
                 if (($this->fieldFiltersAndOperators[$filterKey]['type'] ?? null) === 'datetime') {
                     foreach ((array) $filterOperator['value'] as $dateValue) {
                         $this->assertValidDateTime($filterKey, $dateValue);
                     }
                 }
 
-                // @TODO: Need to develop for operator value
-                // if (!is_bool($filterOperator['value'])) {
-                //     throw new UnprocessableEntityHttpException(
-                //         sprintf(
-                //             'Filter "%s" with operator "%s" expects a boolean value.',
-                //             $filterKey,
-                //             $filterOperator['operator']
-                //         )
-                //     );
-                // }
             }
         }
     }
@@ -385,8 +391,6 @@ abstract class ApiDataSource
     }
 
     /**
-     * Process requested sorting.
-     *
      * @return Builder
      */
     public function processRequestedSorting($requestedSort)
@@ -399,8 +403,6 @@ abstract class ApiDataSource
     }
 
     /**
-     * Process requested pagination.
-     *
      * Cursor mode uses simplePaginate: no COUNT(*) query, constant cost at
      * any depth — offset pagination degrades linearly on large catalogs.
      */
@@ -471,9 +473,6 @@ abstract class ApiDataSource
         return $this->queryBuilder;
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         /**
@@ -492,9 +491,6 @@ abstract class ApiDataSource
         $this->paginator = $this->processRequestedPagination($requestedParams);
     }
 
-    /**
-     * Process request for single data.
-     */
     public function processRequestForSingleData(): void
     {
         $this->queryBuilder = $this->processRequestedSingleData();
@@ -597,9 +593,6 @@ abstract class ApiDataSource
         $this->setQueryBuilder();
     }
 
-    /**
-     * To json.
-     */
     public function toJson()
     {
         $structureCache = app(StructureCache::class);

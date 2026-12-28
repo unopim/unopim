@@ -68,9 +68,7 @@
                                         class="text-sm text-gray-600 dark:text-gray-300 truncate"
                                         ref="parentPathLabel"
                                         title="{{ $parentText }}"
-                                    >
-                                        {{ $parentText }}
-                                    </span>
+                                    ><span v-pre>{{ $parentText }}</span></span>
 
                                     <span class="icon-chevron-right shrink-0 text-2xl text-gray-400 dark:text-gray-300"></span>
                                 </div>

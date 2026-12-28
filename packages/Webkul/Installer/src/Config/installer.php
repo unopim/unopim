@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'externally_managed' => env('UNOPIM_SKIP_MIGRATIONS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Default Admin Credentials

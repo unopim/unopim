@@ -13,8 +13,10 @@ class AssociationTypeRepository extends Repository
     /**
      * Create a new association type repository instance
      */
-    public function __construct(Container $container, protected AssociationTypeFieldRepository $associationTypeFieldRepository)
-    {
+    public function __construct(
+        Container $container,
+        protected AssociationTypeFieldRepository $associationTypeFieldRepository
+    ) {
         parent::__construct($container);
     }
 
@@ -46,6 +48,19 @@ class AssociationTypeRepository extends Repository
         }
 
         return $associationType;
+    }
+
+    /**
+     * Lock association types in ID order and return their user-defined flags keyed by ID.
+     */
+    public function lockUserDefinedFlags(array $ids): array
+    {
+        return $this->getModel()->newQuery()
+            ->whereKey($ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('is_user_defined', 'id')
+            ->all();
     }
 
     /**

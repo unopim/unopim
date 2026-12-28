@@ -79,7 +79,7 @@ class Error
      */
     protected function addRowToInvalid(?int $rowNumber): self
     {
-        if (is_null($rowNumber)) {
+        if ($rowNumber === null) {
             return $this;
         }
 
@@ -95,7 +95,7 @@ class Error
      */
     public function addRowToSkip(?int $rowNumber): self
     {
-        if (is_null($rowNumber)) {
+        if ($rowNumber === null) {
             return $this;
         }
 

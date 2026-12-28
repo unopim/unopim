@@ -3,9 +3,11 @@
 namespace Webkul\Product\Validator;
 
 use Illuminate\Validation\ValidationException;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Services\AttributeService;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\LocaleRepository;
+use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Type\AbstractType;
 
 class ProductValuesValidator
@@ -40,11 +42,20 @@ class ProductValuesValidator
     /**
      * Validate different sections data in product values json
      *
+     * @param  array<string, array<string, mixed>>  $variantAttributes  Variant values keyed by their request path.
+     *
      * @throws ValidationException
      */
-    public function validate(mixed $data, array $options = [], ?int $productId = null): void
-    {
+    public function validate(
+        mixed $data,
+        array $options = [],
+        ?int $productId = null,
+        ?int $attributeFamilyId = null,
+        ?VariantStructure $variantStructure = null,
+        array $variantAttributes = []
+    ): void {
         $this->sectionsValidator->validate($data, $options);
+        $this->validateFamilyAttributes($data, $attributeFamilyId, $variantStructure, $variantAttributes);
 
         $channels = $this->channelRepository->all();
 
@@ -82,9 +93,15 @@ class ProductValuesValidator
      *
      * @throws ValidationException
      */
-    public function validateOnlyExistingSectionData(mixed $data, array $options = [], ?int $productId = null): void
-    {
+    public function validateOnlyExistingSectionData(
+        mixed $data,
+        array $options = [],
+        ?int $productId = null,
+        ?int $attributeFamilyId = null,
+        ?VariantStructure $variantStructure = null
+    ): void {
         $this->sectionsValidator->validate($data, $options);
+        $this->validateFamilyAttributes($data, $attributeFamilyId, $variantStructure);
 
         $channelsAndLocales = [];
         $locales = [];
@@ -148,6 +165,72 @@ class ProductValuesValidator
         }
 
         $this->templatesValidator->validate(data: $data, productId: $productId);
+    }
+
+    /**
+     * Reject submitted product attribute values that are not assigned to the product family.
+     *
+     * @throws ValidationException
+     */
+    private function validateFamilyAttributes(
+        mixed $data,
+        ?int $familyId,
+        ?VariantStructure $variantStructure,
+        array $variantAttributes = []
+    ): void {
+        if ($familyId === null || ! is_array($data)) {
+            return;
+        }
+
+        $family = AttributeFamily::query()->find($familyId);
+
+        if (! $family) {
+            return;
+        }
+
+        $familyAttributeCodes = $family->customAttributes()->pluck('attributes.code')->flip();
+
+        if ($variantStructure && $variantStructure->attribute_family_id === $family->id) {
+            $variantStructure->loadMissing(['axes.attribute', 'placements.attribute']);
+
+            foreach ([$variantStructure->axes, $variantStructure->placements] as $assignments) {
+                foreach ($assignments as $assignment) {
+                    $familyAttributeCodes->put($assignment->attribute->code, true);
+                }
+            }
+        }
+
+        $groups = $variantAttributes;
+        $groups['common'] = $data[AbstractType::COMMON_VALUES_KEY] ?? [];
+
+        foreach ([AbstractType::LOCALE_VALUES_KEY, AbstractType::CHANNEL_VALUES_KEY] as $section) {
+            foreach ($data[$section] ?? [] as $scope => $attributes) {
+                $groups[$section.'.'.$scope] = $attributes;
+            }
+        }
+
+        foreach ($data[AbstractType::CHANNEL_LOCALE_VALUES_KEY] ?? [] as $channel => $locales) {
+            foreach ($locales as $locale => $attributes) {
+                $groups['channel_locale_specific.'.$channel.'.'.$locale] = $attributes;
+            }
+        }
+
+        $errors = [];
+
+        foreach ($groups as $path => $attributes) {
+            foreach ($attributes as $code => $_value) {
+                if ($code !== 'sku' && ! $familyAttributeCodes->has($code)) {
+                    $errors[$path.'.'.$code][] = trans('product::app.validation.attribute-not-in-family', [
+                        'attribute' => $code,
+                        'family'    => $family->code,
+                    ]);
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     /**

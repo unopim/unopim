@@ -11,8 +11,6 @@ class AttributeGroupDataGrid extends DataGrid
     protected bool $plainTextColumns = true;
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -33,10 +31,10 @@ class AttributeGroupDataGrid extends DataGrid
                 'attribute_groups.code',
                 DB::raw(
                     "(CASE 
-                        WHEN $nameField IS NULL 
-                            OR ".$grammar->length("TRIM($nameField)").' < 1 
+                        WHEN {$nameField} IS NULL 
+                            OR ".$grammar->length("TRIM({$nameField})").' < 1 
                         THEN '.$grammar->concat("'['", $codeField, "']'")."
-                        ELSE $nameField 
+                        ELSE {$nameField} 
                     END) as name"
                 )
             );
@@ -82,8 +80,6 @@ class AttributeGroupDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

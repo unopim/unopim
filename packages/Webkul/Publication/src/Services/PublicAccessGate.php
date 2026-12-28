@@ -16,7 +16,9 @@ class PublicAccessGate
 {
     public const string ENABLED = 'general.publication.settings.enabled';
 
-    public function __construct(private readonly ScopedConfig $config) {}
+    public function __construct(
+        private readonly ScopedConfig $config
+    ) {}
 
     public function globallyEnabled(): bool
     {

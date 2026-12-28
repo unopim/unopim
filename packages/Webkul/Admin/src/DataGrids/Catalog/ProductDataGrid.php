@@ -294,7 +294,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
             'completeness' => ProductPropertyFilters::get(ProductPropertyFilters::COMPLETENESS) + [
                 'closure' => function (object $row) use ($scoreThresholds): string {
-                    if (is_null($row->completeness)) {
+                    if ($row->completeness === null) {
                         return '<span class="label-info break-words">'.trans('completeness::app.catalog.products.index.datagrid.missing-completeness-setting').'</span>';
                     }
 
@@ -316,8 +316,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare columns.
-     *
      * @return void
      */
     public function prepareColumns()
@@ -447,8 +445,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -496,8 +492,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()
@@ -550,9 +544,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         return true;
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         if (! config('elasticsearch.enabled')) {
@@ -720,11 +711,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         if ($attributePath = $this->getAttributePathForSort($sortColumn)) {
             $attribute = $this->attributeService->findAttributeByCode($sortColumn);
 
-            $castType = $attribute && (
-                $attribute->type === 'price'
-                || $attribute->type === AttributeModel::MEASUREMENT_FIELD_TYPE
-                || in_array($attribute->validation, ['numeric', 'number', 'decimal'], true)
-            )
+            $castType = $attribute?->type === 'price' || $this->isNumericColumn($sortColumn)
                 ? 'DECIMAL(30,10)'
                 : null;
 
@@ -732,12 +719,12 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
             if ($castType) {
                 return $this->queryBuilder->orderByRaw(
-                    $this->numericSortExpression($jsonCondition, $castType)." $sortOrder",
+                    $this->numericSortExpression($jsonCondition, $castType)." {$sortOrder}",
                 )->orderBy('products.id', $sortOrder);
             }
 
             return $this->queryBuilder->orderByRaw(
-                "LOWER($jsonCondition) $sortOrder",
+                "LOWER({$jsonCondition}) {$sortOrder}",
             )->orderBy('products.id', $sortOrder);
         }
 
@@ -781,11 +768,11 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
     protected function numericSortExpression(string $expression, string $castType): string
     {
         if (DB::getDriverName() === 'pgsql') {
-            return "CASE WHEN CAST($expression AS TEXT) ~ '^-?[0-9]+(\\.[0-9]+)?$' "
-                ."THEN CAST($expression AS $castType) END";
+            return "CASE WHEN CAST({$expression} AS TEXT) ~ '^-?[0-9]+(\\.[0-9]+)?$' "
+                ."THEN CAST({$expression} AS {$castType}) END";
         }
 
-        return "CAST($expression AS $castType)";
+        return "CAST({$expression} AS {$castType})";
     }
 
     /**
@@ -1029,7 +1016,7 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
 
         $sortOrder = strtolower($params['order'] ?? $this->sortOrder) === 'asc' ? 'asc' : 'desc';
 
-        if ($this->isMeasurementColumn($params['column'] ?? $this->elasticSearchSortColumn)) {
+        if ($this->isNumericColumn($params['column'] ?? $this->elasticSearchSortColumn)) {
             $this->prepareQuery->orderBy(['_script' => $this->numericScriptSort($sort, $sortOrder)]);
 
             return;
@@ -1044,15 +1031,21 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
         ]);
     }
 
-    protected function isMeasurementColumn(?string $code): bool
+    /**
+     * Whether the column holds a measurement or a number validated attribute.
+     */
+    protected function isNumericColumn(?string $code): bool
     {
-        return $code
-            && $this->attributeService->findAttributeByCode($code)?->type === AttributeModel::MEASUREMENT_FIELD_TYPE;
+        $attribute = $code ? $this->attributeService->findAttributeByCode($code) : null;
+
+        return $attribute && (
+            $attribute->type === AttributeModel::MEASUREMENT_FIELD_TYPE
+            || in_array($attribute->validation, ['numeric', 'number', 'decimal'], true)
+        );
     }
 
     /**
-     * `base_data` is indexed as a keyword, so a plain sort is alphabetical ("18.5" before "2.1").
-     * Sort on its numeric value instead, keeping rows without a value last in both directions.
+     * Sort a keyword field by its numeric value, keeping rows without a number last in both directions.
      */
     protected function numericScriptSort(string $field, string $order): array
     {
@@ -1061,7 +1054,9 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             'order'  => $order,
             'script' => [
                 'lang'   => 'painless',
-                'source' => 'doc[params.field].size() == 0 ? params.missing : Double.parseDouble(doc[params.field].value)',
+                'source' => 'if (! doc.containsKey(params.field) || doc[params.field].size() == 0) { return params.missing; } '
+                    .'try { return Double.parseDouble(doc[params.field].value); } '
+                    .'catch (NumberFormatException e) { return params.missing; }',
                 'params' => [
                     'field'   => $field,
                     'missing' => $order === 'asc' ? PHP_FLOAT_MAX : -PHP_FLOAT_MAX,
@@ -1350,9 +1345,6 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             ->all();
     }
 
-    /**
-     * Format data.
-     */
     public function formatData(): array
     {
         $paginator = $this->paginator->toArray();
