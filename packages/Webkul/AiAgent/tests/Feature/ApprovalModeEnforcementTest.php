@@ -315,12 +315,11 @@ it('runs read tools immediately in review mode', function (): void {
         ->and(Proposal::query()->count())->toBe(0);
 });
 
-it('runs writes and records an audited changeset with previous values in auto mode', function (): void {
+it('records a reported action without undo targets when no product values changed', function (): void {
     approvalMode('auto');
 
     $admin = approvalAdmin(type: 'all');
     $product = seedRequiredProductValues(Product::factory()->simple()->create());
-    $before = $product->fresh()->values;
 
     builtTool(approvalContext($admin), 'approval_test_write')->handle(new Request(['sku' => $product->sku]));
 
