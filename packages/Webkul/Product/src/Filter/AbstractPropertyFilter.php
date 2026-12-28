@@ -2,6 +2,7 @@
 
 namespace Webkul\Product\Filter;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\ElasticSearch\Contracts\PropertyFilter as PropertyFilterContract;
 use Webkul\Product\Enums\ProductType;
@@ -48,7 +49,7 @@ abstract class AbstractPropertyFilter extends AbstractFilter implements Property
     /**
      * Select direct parents and, for individual listings, their variant groups.
      */
-    protected function parentQuery(array $skus, string $table, bool $includeSubModels = false): \Illuminate\Database\Query\Builder
+    protected function parentQuery(array $skus, string $table, bool $includeSubModels = false): Builder
     {
         $parents = DB::table($table)->select('id')->whereIn('sku', $skus)->whereIn('type', ProductType::VARIANT_PARENT_VALUES);
 
