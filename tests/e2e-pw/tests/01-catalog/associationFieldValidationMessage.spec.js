@@ -87,9 +87,8 @@ test.describe('Product Edit Associations - Field Validation Message (#1243)', ()
 
     await fieldInput.fill('abcd');
     await fieldInput.blur();
-    await adminPage.waitForTimeout(1500);
 
-    const error = adminPage.locator('p.text-red-600').filter({ hasText: /numeric/i }).first();
+    const error = drawer.locator('p.text-red-600').filter({ hasText: fieldLabel });
     await expect(error).toBeVisible();
 
     const message = await error.textContent();
@@ -97,5 +96,9 @@ test.describe('Product Edit Associations - Field Validation Message (#1243)', ()
     expect(message).toContain(fieldLabel);
     expect(message).not.toContain('additional_data');
     expect(message).not.toContain('associations[');
+
+    await fieldInput.fill('-2.5');
+    await fieldInput.blur();
+    await expect(error).toBeHidden();
   });
 });
