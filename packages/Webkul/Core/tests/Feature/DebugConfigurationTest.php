@@ -1,7 +1,6 @@
 <?php
 
 use Fruitcake\LaravelDebugbar\LaravelDebugbar;
-use Fruitcake\LaravelDebugbar\Middleware\DebugbarEnabled;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -179,8 +178,12 @@ it('checks IP restrictions before every debug bar controller', function (): void
     config(['debugbar.enabled' => true, 'app.debug_allowed_ips' => '10.0.0.5']);
     app(LaravelDebugbar::class)->enable();
 
-    Route::get('/debugbar-guard-check', fn (): Response => response('ok'))
-        ->middleware([...config('debugbar.route_middleware'), DebugbarEnabled::class]);
+    $route = Route::getRoutes()->getByName('debugbar.openhandler');
 
-    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->get('/debugbar-guard-check')->assertNotFound();
+    expect($route)->not->toBeNull()
+        ->and($route->gatherMiddleware())->toContain(EnableDebugForAllowedIps::class);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->get(route('debugbar.openhandler'))
+        ->assertNotFound();
 });
