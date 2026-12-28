@@ -43,7 +43,7 @@ async function createTwoLevelProduct(page, sku, name, structureId) {
   expect(group.ok(), await group.text()).toBeTruthy();
 
   const groupId = (await group.json()).data.id;
-  const child = await sendJson(page, 'post', `/admin/catalog/products/${parentId}/variant-node`, { role: 'simple', parent_id: groupId, sku: `${sku}-RED-S`, values: { size: 'S' } });
+  const child = await sendJson(page, 'post', `/admin/catalog/products/${parentId}/variant-node`, { role: 'simple', parent_id: groupId, sku: `${sku}-RED-S`, values: { size: 's' } });
   expect(child.ok(), await child.text()).toBeTruthy();
 }
 

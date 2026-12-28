@@ -9,7 +9,9 @@ class EnvironmentManager
     /**
      * Create a helper instance.
      */
-    public function __construct(protected DatabaseManager $databaseManager) {}
+    public function __construct(
+        protected DatabaseManager $databaseManager
+    ) {}
 
     /**
      * Path of the operator-authored .env file.

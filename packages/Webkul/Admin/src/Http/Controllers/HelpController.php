@@ -13,7 +13,9 @@ class HelpController extends Controller
     /**
      * Create a controller instance.
      */
-    public function __construct(protected VersionCheck $versionCheck) {}
+    public function __construct(
+        protected VersionCheck $versionCheck
+    ) {}
 
     /**
      * Display the help & resources page.

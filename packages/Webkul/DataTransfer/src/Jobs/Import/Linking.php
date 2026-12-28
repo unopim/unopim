@@ -16,7 +16,9 @@ class Linking implements ShouldQueue
      *
      * @param  mixed  $import
      */
-    public function __construct(protected $import) {}
+    public function __construct(
+        protected $import
+    ) {}
 
     /**
      * Execute the job.

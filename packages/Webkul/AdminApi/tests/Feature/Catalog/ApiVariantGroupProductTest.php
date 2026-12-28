@@ -18,7 +18,7 @@ beforeEach(function () {
 
 it('returns a variant_group product through the configurable-products GET endpoint', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'vg_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'vg_color_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id,
@@ -159,8 +159,8 @@ it('rejects an unsupported type value on the configurable-products listing', fun
 
 it('lists a variant_group own simple children the same way a configurable lists its variants', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'vgc_color_'.uniqid(), 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => 'vgc_size_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'vgc_color_'.uniqid(), 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s'])->create(['code' => 'vgc_size_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id, 'code' => 'vgc_structure_'.uniqid(), 'levels' => 2,
@@ -209,6 +209,7 @@ it('creates a variant_group via the configurable-products POST endpoint', functi
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vgp-group', $color->code => $color->options->first()->code]],
     ])->assertStatus(201);
@@ -220,7 +221,7 @@ it('creates a variant_group via the configurable-products POST endpoint', functi
 
 it('rejects a variant_group create that collides with an existing sibling axis value', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'vgpc_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'vgpc_color_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id, 'code' => 'vgpc_structure_'.uniqid(), 'levels' => 2,
@@ -241,6 +242,7 @@ it('rejects a variant_group create that collides with an existing sibling axis v
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vgpc-new', $color->code => 'red']],
     ])->assertStatus(422);
@@ -487,7 +489,7 @@ it('rejects a duplicate sku on configurable create with 422 rather than a server
 
 it('rejects a duplicate sku on variant_group create with 422 rather than a server error', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'dupvg_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'dupvg_color_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id, 'code' => 'dupvg_structure_'.uniqid(), 'levels' => 2,
@@ -508,6 +510,7 @@ it('rejects a duplicate sku on variant_group create with 422 rather than a serve
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'dup-group-sku', $color->code => 'red']],
     ])->assertStatus(422);
@@ -515,7 +518,7 @@ it('rejects a duplicate sku on variant_group create with 422 rather than a serve
 
 it('announces a variant group created through the REST endpoint', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'vg_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'vg_color_'.uniqid(), 'type' => 'select']);
 
     $structure = VariantStructure::create([
         'attribute_family_id' => $family->id,
@@ -539,6 +542,7 @@ it('announces a variant group created through the REST endpoint', function () {
     $this->withHeaders($this->headers)
         ->json('POST', route('admin.api.configurable_products.store'), [
             'type'   => ProductType::VariantGroup->value,
+            'family' => $family->code,
             'parent' => $configurable->sku,
             'values' => [
                 'common' => [
@@ -589,6 +593,7 @@ it('purifies wysiwyg values when a variant group is created', function () {
     $this->withHeaders($this->headers)
         ->json('POST', route('admin.api.configurable_products.store'), [
             'type'   => ProductType::VariantGroup->value,
+            'family' => $family->code,
             'parent' => $configurable->sku,
             'values' => ['common' => [
                 'sku'          => 'vgp-group-'.uniqid(),

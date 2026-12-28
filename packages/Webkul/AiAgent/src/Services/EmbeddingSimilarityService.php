@@ -79,7 +79,7 @@ class EmbeddingSimilarityService
 
         usort($scores, fn (array $a, array $b): int => $b['score'] <=> $a['score']);
 
-        if (! is_null($limit)) {
+        if ($limit !== null) {
             return array_slice($scores, 0, max(1, $limit));
         }
 
@@ -100,7 +100,7 @@ class EmbeddingSimilarityService
     {
         $pending = Embeddings::for($inputs)->cache();
 
-        if (! is_null($dimensions)) {
+        if ($dimensions !== null) {
             $pending->dimensions($dimensions);
         }
 
@@ -128,13 +128,13 @@ class EmbeddingSimilarityService
      */
     public function resolvePlatform(?MagicAIPlatform $preferred = null, ?int $dimensions = null): ?MagicAIPlatform
     {
-        if ($preferred instanceof MagicAIPlatform && is_null($this->embeddingRejection($preferred, $dimensions))) {
+        if ($preferred instanceof MagicAIPlatform && $this->embeddingRejection($preferred, $dimensions) === null) {
             return $preferred;
         }
 
         return ($this->magicAIPlatformRepository ?? resolve(MagicAIPlatformRepository::class))
             ->getActiveList()
-            ->filter(fn (MagicAIPlatform $platform): bool => is_null($this->embeddingRejection($platform, $dimensions)))
+            ->filter(fn (MagicAIPlatform $platform): bool => $this->embeddingRejection($platform, $dimensions) === null)
             ->sortBy([['is_default', 'desc'], ['id', 'asc']])
             ->first();
     }
@@ -155,7 +155,7 @@ class EmbeddingSimilarityService
             ! $platform->status                                                                                                    => EmbeddingRejection::Inactive,
             ! $provider?->supportsEmbeddings()                                                                                     => EmbeddingRejection::NoEmbeddingsApi,
             $platform->apiKeyError() !== null                                                                                      => EmbeddingRejection::UnreadableApiKey,
-            ! is_null($dimensions) && ! is_null($fixedDimensions) && $fixedDimensions !== $dimensions                              => EmbeddingRejection::DimensionsMismatch,
+            $dimensions !== null && $fixedDimensions !== null && $fixedDimensions !== $dimensions                                  => EmbeddingRejection::DimensionsMismatch,
             $provider === AiProvider::Azure && blank(ProviderOverrides::decode($platform->extras)['embedding_deployment'] ?? null) => EmbeddingRejection::MissingEmbeddingDeployment,
             default                                                                                                                => null,
         };

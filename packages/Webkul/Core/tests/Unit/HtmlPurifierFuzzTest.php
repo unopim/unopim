@@ -75,3 +75,8 @@ it('keeps relative and explicit HTTPS links while removing scheme-less hosts', f
 
     expect($html)->toContain('href="/local"', 'href="https://example.org/"')->not->toContain('offsite');
 });
+
+it('upgrades a stored scheme-relative image source when rendering rich text', function (): void {
+    expect($this->purifier->purifyText('<img src="//cdn.example.org/image.png" alt="Example">'))
+        ->toContain('src="https://cdn.example.org/image.png"');
+});

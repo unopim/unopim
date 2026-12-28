@@ -8,7 +8,11 @@ use JsonException;
 
 class BoundedJson implements ValidationRule
 {
-    public function __construct(private int $maxBytes = 16384, private int $maxDepth = 8, private int $maxNodes = 2048) {}
+    public function __construct(
+        private int $maxBytes = 16384,
+        private int $maxDepth = 8,
+        private int $maxNodes = 2048
+    ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

@@ -18,8 +18,6 @@ class UserDataGrid extends DataGrid
     protected $primaryColumn = 'user_id';
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -143,8 +141,6 @@ class UserDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

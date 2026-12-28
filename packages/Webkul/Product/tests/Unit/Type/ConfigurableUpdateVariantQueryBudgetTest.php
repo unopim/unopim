@@ -26,8 +26,8 @@ function makeConfigurableWithLeaves(int $leaves): array
     $sizeCode = 'size_'.Str::random(8);
     $materialCode = 'material_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(array_map(fn (int $index): string => 'size_'.$index, range(0, $leaves - 1)))->create(['code' => $sizeCode, 'type' => 'select']);
     $material = Attribute::factory()->create(['code' => $materialCode, 'type' => 'text']);
 
     $family = AttributeFamily::factory()->create(['code' => 'fam_'.Str::random(8)]);

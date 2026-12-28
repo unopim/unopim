@@ -16,7 +16,12 @@ class SaveTranslatedDataJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(protected $productId, protected $translatedData, protected $channel, protected $field) {}
+    public function __construct(
+        protected $productId,
+        protected $translatedData,
+        protected $channel,
+        protected $field
+    ) {}
 
     /**
      * Execute the job.

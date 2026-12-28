@@ -13,6 +13,10 @@ class ExplicitUriScheme extends HTMLPurifier_URIFilter
      */
     public function filter(mixed &$uri, mixed $config, mixed $context): bool
     {
+        if ($uri->scheme === null && $uri->host !== null && $context->get('EmbeddedURI', true)) {
+            $uri->scheme = 'https';
+        }
+
         return $uri->scheme !== null || ($uri->host === null && ! str_starts_with(str_replace('\\', '/', $uri->path), '//'));
     }
 }
