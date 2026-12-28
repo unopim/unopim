@@ -315,9 +315,11 @@
                                     <button type="button"
                                         title="@lang('admin::app.common.remove-filter')"
                                         aria-label="@lang('admin::app.common.remove-filter')"
-                                        class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                                        class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                                         @click.stop="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                                    ></button>
+                                    >
+                                        <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                                    </button>
                                 </span>
                             </template>
 
@@ -366,9 +368,11 @@
                                         <button type="button"
                                             title="@lang('admin::app.common.remove-filter')"
                                             aria-label="@lang('admin::app.common.remove-filter')"
-                                            class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                                            class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                                             @click.stop="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                                        ></button>
+                                        >
+                                            <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                                        </button>
                                     </span>
                                 </template>
 
@@ -478,9 +482,11 @@
                         <button type="button"
                             title="@lang('admin::app.common.remove-filter')"
                             aria-label="@lang('admin::app.common.remove-filter')"
-                            class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                            class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                             @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                        ></button>
+                        >
+                            <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                        </button>
                     </p>
                 </div>
             </div>
@@ -539,9 +545,11 @@
                         <button type="button"
                             title="@lang('admin::app.common.remove-filter')"
                             aria-label="@lang('admin::app.common.remove-filter')"
-                            class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                            class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                             @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                        ></button>
+                        >
+                            <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                        </button>
                     </p>
             </div>
         </div>
@@ -605,9 +613,11 @@
                         <button type="button"
                             title="@lang('admin::app.common.remove-filter')"
                             aria-label="@lang('admin::app.common.remove-filter')"
-                            class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                            class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                             @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                        ></button>
+                        >
+                            <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                        </button>
                     </p>
                 </div>
             </div>
@@ -634,9 +644,11 @@
                     <button type="button"
                         title="@lang('admin::app.common.remove-filter')"
                         aria-label="@lang('admin::app.common.remove-filter')"
-                        class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                        class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                         @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                    ></button>
+                    >
+                        <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                    </button>
                 </p>
             </div>
         </div>
@@ -662,9 +674,11 @@
                     <button type="button"
                         title="@lang('admin::app.common.remove-filter')"
                         aria-label="@lang('admin::app.common.remove-filter')"
-                        class="icon-cancel cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
+                        class="cursor-pointer text-lg text-primary-700 ltr:ml-1 rtl:mr-1 dark:!text-primary-400"
                         @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
-                    ></button>
+                    >
+                        <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                    </button>
                 </p>
             </div>
         </div>

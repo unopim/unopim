@@ -26,15 +26,19 @@
           aria-label="@lang('admin::app.common.preview')"
           v-if="imageList.length"
           @click="preview"
-          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base icon-view"
-        ></button>
+          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base"
+        >
+            <span class="icon-view cursor-pointer" aria-hidden="true"></span>
+        </button>
 
         <button type="button"
           title="@lang('admin::app.common.upload')"
           aria-label="@lang('admin::app.common.upload')"
           @click="triggerUpload"
-          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base icon-edit"
-        ></button>
+          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base"
+        >
+            <span class="icon-edit cursor-pointer" aria-hidden="true"></span>
+        </button>
       </div>
 
       <input

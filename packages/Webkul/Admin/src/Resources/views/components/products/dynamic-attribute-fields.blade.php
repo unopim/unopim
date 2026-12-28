@@ -502,9 +502,11 @@
                                     <button type="button"
                                         title="@lang('admin::app.common.preview')"
                                         aria-label="@lang('admin::app.common.preview')"
-                                        class="icon-view text-2xl p-1.5 rounded-md cursor-pointer hover:bg-primary-100 dark:hover:bg-gray-800"
+                                        class="text-2xl p-1.5 rounded-md cursor-pointer hover:bg-primary-100 dark:hover:bg-gray-800"
                                         @click.stop.prevent="previewImage(option)"
-                                    ></button>
+                                    >
+                                        <span class="icon-view cursor-pointer" aria-hidden="true"></span>
+                                    </button>
                                 </div>
                             </div>
                         </div>

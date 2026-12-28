@@ -270,16 +270,20 @@
                                             <button type="button"
                                                 title="@lang('admin::app.common.edit')"
                                                 aria-label="@lang('admin::app.common.edit')"
-                                                class="icon-edit p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
+                                                class="p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
                                                 @click="openEditField(element)"
-                                            ></button>
+                                            >
+                                                <span class="icon-edit cursor-pointer" aria-hidden="true"></span>
+                                            </button>
 
                                             <button type="button"
                                                 title="@lang('admin::app.common.delete')"
                                                 aria-label="@lang('admin::app.common.delete')"
-                                                class="icon-delete p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
+                                                class="p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
                                                 @click="removeField(element)"
-                                            ></button>
+                                            >
+                                                <span class="icon-delete cursor-pointer" aria-hidden="true"></span>
+                                            </button>
                                         </x-admin::table.td>
                                     </x-admin::table.thead.tr>
                                 </template>
@@ -605,9 +609,11 @@
                                                         <button type="button"
                                                             title="@lang('admin::app.common.delete')"
                                                             aria-label="@lang('admin::app.common.delete')"
-                                                            class="icon-delete p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
+                                                            class="p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
                                                             @click="removeOptionRow(element)"
-                                                        ></button>
+                                                        >
+                                                            <span class="icon-delete cursor-pointer" aria-hidden="true"></span>
+                                                        </button>
                                                     </x-admin::table.td>
                                                 </x-admin::table.thead.tr>
                                             </template>

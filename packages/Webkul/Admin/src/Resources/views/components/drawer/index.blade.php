@@ -25,9 +25,11 @@
                     <button type="button"
                         title="@lang('admin::app.common.close')"
                         aria-label="@lang('admin::app.common.close')"
-                        class="icon-cancel text-3xl  cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
+                        class="text-3xl cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
                         @click="close"
-                    ></button>
+                    >
+                        <span class="icon-cancel cursor-pointer" aria-hidden="true"></span>
+                    </button>
                 </div>
             </div>
         </template>

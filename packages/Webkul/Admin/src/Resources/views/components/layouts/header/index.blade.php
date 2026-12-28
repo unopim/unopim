@@ -12,9 +12,11 @@
         <button type="button"
             title="@lang('admin::app.common.open-menu')"
             aria-label="@lang('admin::app.common.open-menu')"
-            class="hidden icon-menu text-2xl p-1.5 rounded-md cursor-pointer hover:bg-unopim-primary-soft hover:bg-primary-50 dark:hover:bg-cherry-800 max-lg:block"
+            class="hidden text-2xl p-1.5 rounded-md cursor-pointer hover:bg-unopim-primary-soft hover:bg-primary-50 dark:hover:bg-cherry-800 max-lg:block"
             @click="$refs.sidebarMenuDrawer.open()"
-        ></button>
+        >
+            <i class="icon-menu cursor-pointer" aria-hidden="true"></i>
+        </button>
 
         <a href="{{ $adminLandingUrl ?? route('admin.dashboard.index') }}">
             <x-admin::layouts.logo />
