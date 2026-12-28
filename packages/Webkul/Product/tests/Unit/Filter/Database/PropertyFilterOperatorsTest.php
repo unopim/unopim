@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\ElasticSearch\Enums\FilterOperators;
+use Webkul\Product\Filter\AbstractPropertyFilter;
 use Webkul\Product\Filter\Database\Property\CategoryFilter;
 use Webkul\Product\Filter\Database\Property\CompletenessFilter;
 use Webkul\Product\Filter\Database\Property\DateTimeFilter;
@@ -10,7 +12,7 @@ beforeEach(function (): void {
     config(['elasticsearch.enabled' => false]);
 });
 
-function applyPropertyFilter($filter, string $property, FilterOperators $operator, $value, array $options = [])
+function applyPropertyFilter(AbstractPropertyFilter $filter, string $property, FilterOperators $operator, array $value, array $options = []): Builder
 {
     $queryBuilder = DB::table('products');
 

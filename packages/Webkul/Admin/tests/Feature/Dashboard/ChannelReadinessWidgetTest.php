@@ -101,6 +101,25 @@ it('serves the channel readiness payload from the dashboard stats endpoint', fun
         ->assertJsonStructure(['statistics']);
 });
 
+it('serves channel readiness for the locale forwarded on the request, not the admin default', function (): void {
+    Cache::forget('dashboard.channel_readiness_by_locale');
+
+    $channel = channelWithLocales('request-locale', 2);
+
+    [$ready, $incomplete] = $channel->locales->values()->all();
+
+    scoreProductIn($channel, $ready, 95);
+    scoreProductIn($channel, $incomplete, 20);
+
+    $response = $this->getJson(route('admin.dashboard.stats', [
+        'type'   => 'channel-readiness',
+        'locale' => $incomplete->code,
+    ]))->assertOk();
+
+    expect(collect($response->json('statistics'))->firstWhere('channel', 'request-locale'))
+        ->toMatchArray(['locale' => $incomplete->code, 'total' => 1, 'ready' => 0]);
+})->skip(fn (): bool => Locale::query()->count() < 2, 'needs at least two locales');
+
 it('renders the drill-down as a plain link when Elasticsearch is disabled', function (): void {
     config(['elasticsearch.enabled' => false]);
 

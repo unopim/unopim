@@ -28,12 +28,16 @@ class ChannelCompletenessColumn
     ) {}
 
     /**
-     * Resolve the channel and locale the completeness score is read in.
+     * Resolve the channel and locale the completeness score is read in, but only for an explicit, user- or link-driven scope.
      *
      * @return array{channel: Channel, locale: Locale}|null
      */
     public function resolve(): ?array
     {
+        if (! request()->boolean('explicit_scope')) {
+            return null;
+        }
+
         $channelCode = core()->getRequestedChannelCode(false);
 
         $requestedFor = [$channelCode, core()->getRequestedLocaleCode('locale', false)];

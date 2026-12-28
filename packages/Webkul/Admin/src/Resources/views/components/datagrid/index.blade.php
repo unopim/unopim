@@ -103,6 +103,8 @@
 
                     isScopeChanging: false,
 
+                    isTemporaryView: false,
+
                     latestRequest: 0,
 
                     showSaveViewForm: false,
@@ -509,6 +511,15 @@
                     const urlFilters = this.parseUrlFilters();
                     const hasUrlFilters = Object.keys(urlFilters).length > 0;
 
+                    /**
+                     * A link that carries its own filters (e.g. the dashboard's readiness
+                     * drill-down) is a one-off view: it must show exactly what the link
+                     * asked for, not a stale search/filter set left over from a previous
+                     * visit, and it must not overwrite that previous visit's saved state
+                     * for whoever returns to this grid normally afterwards.
+                     */
+                    this.isTemporaryView = hasUrlFilters;
+
                     this.urlScope = this.parseUrlScope(urlParams);
 
                     if (urlParams.has('search')) {
@@ -517,7 +528,7 @@
                         searchAppliedColumn.value = [urlParams.get('search')];
                     }
 
-                    if (datagrids?.length) {
+                    if (datagrids?.length && ! this.isTemporaryView) {
                         const currentDatagrid = datagrids.find(({ src }) => src === this.stateKey);
 
                         if (currentDatagrid) {
@@ -751,6 +762,16 @@
 
                     if (this.activeScopeChannel) {
                         params.channel = this.activeScopeChannel;
+
+                        /**
+                         * Distinguishes a channel the visitor actually picked (a
+                         * saved view, the scope selector, or a drill-down link)
+                         * from the grid's own silent default, so the backend
+                         * only reads the per-channel completeness score for the
+                         * former and keeps using the cross-channel average
+                         * otherwise.
+                         */
+                        params.explicit_scope = Boolean(this.urlScope || this.viewScope);
                     }
 
                     if (this.activeScopeLocale) {
@@ -1599,6 +1620,10 @@
                 //=======================================================================================
 
                 updateDatagrids() {
+                    if (this.isTemporaryView) {
+                        return;
+                    }
+
                     let datagrids = this.getDatagrids();
 
                     /**
@@ -1926,6 +1951,8 @@
                     if (channel.code === this.activeScopeChannel && locale === this.activeScopeLocale) {
                         return;
                     }
+
+                    this.urlScope = null;
 
                     this.viewScope = {
                         channel: channel.code,

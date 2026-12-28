@@ -85,11 +85,22 @@
             },
 
             methods: {
+                /**
+                 * Forwards the admin page's own `?locale=` (if present) so the
+                 * widget's count and its drill-down link are computed for the
+                 * same locale the page itself is showing, instead of silently
+                 * falling back to the admin's default locale.
+                 */
                 getStats() {
                     this.isLoading = true;
 
+                    const locale = new URLSearchParams(window.location.search).get('locale');
+
                     this.$axios.get("{{ route('admin.dashboard.stats') }}", {
-                            params: { type: 'channel-readiness' }
+                            params: {
+                                type: 'channel-readiness',
+                                ...(locale ? { locale } : {}),
+                            }
                         })
                         .then(response => {
                             this.channels = response.data.statistics;
@@ -123,6 +134,7 @@
                     const params = new URLSearchParams({
                         channel: ch.channel,
                         locale: ch.locale,
+                        explicit_scope: '1',
                         'filters[completeness][operator]': 'lt',
                         'filters[completeness][value]': ch.readyThreshold,
                     });
