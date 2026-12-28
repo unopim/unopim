@@ -12,8 +12,14 @@ use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Models\Locale;
+use Webkul\Product\Enums\ProductType;
+use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Models\VariantStructure;
+use Webkul\Product\Models\VariantStructureAttribute;
+use Webkul\Product\Models\VariantStructureAxis;
+use Webkul\Product\Repositories\ProductRepository;
 use Webkul\ProductPassport\Models\PassportTemplate;
 use Webkul\Publication\DataTransferObjects\PublicationContext;
 use Webkul\Publication\Models\PublicationVersion;
@@ -432,7 +438,7 @@ class ProductPassportTestCase extends TestCase
      * the shape the per-locale readiness assertions need now that publishing is
      * gated on the template's required fields rather than a completeness score.
      *
-     * @return array{0: Product, 1: Channel, 2: Locale, 3: Locale}
+     * @return array{0: Product, 1: Channel, 2: Locale, 3: Locale, 4: Attribute}
      */
     protected function productWithTwoDppLocales(): array
     {
@@ -455,6 +461,62 @@ class ProductPassportTestCase extends TestCase
             'values'              => ['locale_specific' => [$complete->code => [$material->code => 'Recycled cotton, 80%']]],
         ]);
 
-        return [$product, $channel->refresh(), $incomplete, $complete];
+        return [$product, $channel->refresh(), $incomplete, $complete, $material];
+    }
+
+    /**
+     * A configurable product whose required passport attribute is placed at the
+     * variant level, with one variant that leaves it empty.
+     *
+     * @return array{0: Product, 1: Product, 2: Channel, 3: Locale, 4: Attribute}
+     */
+    protected function configurableWithVariantLevelDppField(): array
+    {
+        $axis = $this->passportSourceAttribute(['type' => 'select']);
+        $material = $this->passportSourceAttribute();
+
+        $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes($axis)->create();
+
+        AttributeFamilyProxy::factory()->linkAttributesToFamily($family, $material);
+
+        $this->passportTemplateFor($family, [
+            'dpp_material_composition' => ['attribute' => $material, 'label' => 'Material Composition', 'required' => true],
+        ]);
+
+        $structure = VariantStructure::create([
+            'attribute_family_id' => $family->id,
+            'code'                => 'vs_'.Str::random(8),
+            'name'                => 'VS',
+            'levels'              => 1,
+        ]);
+
+        VariantStructureAxis::insert([
+            ['variant_structure_id' => $structure->id, 'attribute_id' => $axis->id, 'level' => 'level_1', 'position' => 0],
+        ]);
+
+        VariantStructureAttribute::create([
+            'variant_structure_id' => $structure->id,
+            'attribute_id'         => $material->id,
+            'level'                => VariantLevel::Variant->value,
+        ]);
+
+        $parent = app(ProductRepository::class)->create([
+            'type'                 => ProductType::Configurable->value,
+            'attribute_family_id'  => $family->id,
+            'sku'                  => 'CFG-'.Str::random(8),
+            'variant_structure_id' => $structure->id,
+            'super_attributes'     => [$axis->code],
+        ]);
+
+        $variant = $parent->getTypeInstance()->createVariant($parent, $parent->super_attributes, [
+            'parent_id' => $parent->id,
+            'sku'       => $parent->sku.'-v1',
+            'values'    => ['common' => [$axis->code => $axis->options->first()->code]],
+        ]);
+
+        $channel = ChannelProxy::factory()->create();
+        $locale = $channel->locales()->first() ?: tap(Locale::factory()->create(), fn ($l) => $channel->locales()->attach($l));
+
+        return [ProductProxy::find($parent->id), ProductProxy::find($variant->id), $channel->refresh(), $locale, $material];
     }
 }

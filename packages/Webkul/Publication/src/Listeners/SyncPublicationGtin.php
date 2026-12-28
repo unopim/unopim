@@ -8,7 +8,9 @@ use Webkul\Publication\Services\Gs1DigitalLink;
 
 class SyncPublicationGtin
 {
-    public function __construct(private readonly Gs1DigitalLink $gs1) {}
+    public function __construct(
+        private readonly Gs1DigitalLink $gs1
+    ) {}
 
     /**
      * Mirrors the freshly published version's GTIN onto its publication and

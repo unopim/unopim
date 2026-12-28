@@ -53,6 +53,7 @@ class VariantChildrenForm extends FormRequest
 
         return [
             'parent_id' => ['nullable', 'integer'],
+            'node_id'   => ['nullable', 'integer', 'min:1'],
             'axis'      => ['nullable', 'string', Rule::in($axisCodes)],
             'query'     => ['nullable', 'string'],
             'page'      => ['nullable', 'integer', 'min:1'],

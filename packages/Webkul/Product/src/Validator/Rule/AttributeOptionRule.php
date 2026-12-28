@@ -8,9 +8,6 @@ use Webkul\Attribute\Contracts\Attribute;
 
 class AttributeOptionRule implements ValidationRule
 {
-    /**
-     * Constructor.
-     */
     public function __construct(
         protected Attribute $productAttribute,
     ) {}

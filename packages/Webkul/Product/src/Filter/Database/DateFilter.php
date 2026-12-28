@@ -65,8 +65,8 @@ class DateFilter extends AbstractDatabaseAttributeFilter
                 $searchPath.' > ?',
                 [$this->scalarValue($value).' 23:59:59']
             ),
-            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') = ''"),
-            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') != ''"),
+            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE({$searchPath}, '') = ''"),
+            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE({$searchPath}, '') != ''"),
             default                       => $this,
         };
 

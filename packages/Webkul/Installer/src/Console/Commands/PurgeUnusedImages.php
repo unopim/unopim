@@ -164,13 +164,13 @@ class PurgeUnusedImages extends Command
         foreach ($unusedImages as $unusedImage) {
             if (Storage::disk('public')->exists($unusedImage)) {
                 Storage::disk('public')->delete($unusedImage);
-                $this->info("Deleted: $unusedImage");
+                $this->info("Deleted: {$unusedImage}");
 
                 // Check and delete empty directories recursively
                 $directory = dirname((string) $unusedImage);
                 $this->deleteEmptyDirectories($directory, 'product');
             } else {
-                $this->warn("File not found: $unusedImage");
+                $this->warn("File not found: {$unusedImage}");
             }
         }
     }

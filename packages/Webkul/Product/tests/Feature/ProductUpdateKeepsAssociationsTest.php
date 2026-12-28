@@ -54,6 +54,35 @@ it('still clears the link when only the __present sentinel is sent for a type', 
         ->and($source->fresh()->values['associations']['related_products'] ?? [])->toBe([]);
 });
 
+it('clears an explicitly empty legacy association section while preserving other sections', function (): void {
+    $repository = app(ProductRepository::class);
+
+    $source = Product::factory()->withInitialValues()->create(['type' => ProductType::Simple->value]);
+    $related = Product::factory()->create();
+    $upSell = Product::factory()->create();
+
+    $repository->update([
+        'sku'              => $source->sku,
+        'related_products' => [$related->sku],
+        'up_sells'         => [$upSell->sku],
+    ], $source->id);
+
+    expect(DB::table('product_associations')->where('product_id', $source->id)->count())->toBe(2);
+
+    $repository->update([
+        'sku'              => $source->sku,
+        'values'           => ['common' => ['sku' => $source->sku]],
+        'related_products' => [],
+    ], $source->id);
+
+    $fresh = $source->fresh();
+
+    expect(DB::table('product_associations')->where('product_id', $source->id)->where('related_product_id', $related->id)->count())->toBe(0)
+        ->and(DB::table('product_associations')->where('product_id', $source->id)->where('related_product_id', $upSell->id)->count())->toBe(1)
+        ->and($fresh->values['associations']['related_products'] ?? null)->toBe([])
+        ->and($fresh->values['associations']['up_sells'] ?? null)->toBe([$upSell->sku]);
+});
+
 it('keeps links stored only in the link table when the update carries no associations', function (): void {
     $repository = app(ProductRepository::class);
 
@@ -136,6 +165,8 @@ it('preserves omitted link types on partial writes and clears explicitly empty f
 
     if ($mode === 'raw') {
         $repository->updateWithValues(['values' => $values], $source->id);
+
+        expect($source->fresh()->values['associations']['related_products'])->toBe([$target->sku]);
     } elseif ($mode === 'custom') {
         AssociationType::where('code', 'related_products')->update(['status' => false]);
         AssociationType::create(['code' => 'bundle_kit', 'status' => true, 'position' => 1, 'is_user_defined' => true]);

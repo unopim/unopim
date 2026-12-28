@@ -674,8 +674,6 @@ abstract class AbstractType
     }
 
     /**
-     * Copy relationships.
-     *
      * @param  \Webkul\Product\Models\Product  $product
      * @return void
      */
@@ -865,8 +863,6 @@ abstract class AbstractType
     }
 
     /**
-     * Compare options.
-     *
      * @return bool
      */
     public function compareOptions(array $options1, array $options2)
@@ -904,6 +900,13 @@ abstract class AbstractType
     {
         $product = $this->productRepository->find($id);
 
+        $submitted = $data;
+        $stored = $product->values[self::ASSOCIATION_VALUES_KEY] ?? [];
+
+        if ($stored !== []) {
+            $data[self::PRODUCT_VALUES_KEY][self::ASSOCIATION_VALUES_KEY] = ($data[self::PRODUCT_VALUES_KEY][self::ASSOCIATION_VALUES_KEY] ?? []) + $stored;
+        }
+
         $product->values = $data[self::PRODUCT_VALUES_KEY];
 
         $product->fill($data);
@@ -915,7 +918,7 @@ abstract class AbstractType
         }
 
         if ($product->id) {
-            $this->syncAssociationLinks($product, $product->values ?? [], self::excludedLegacyAssociationSections($data));
+            $this->syncAssociationLinks($product, $product->values ?? [], self::excludedLegacyAssociationSections($submitted));
         }
 
         return $product;

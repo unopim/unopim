@@ -4,13 +4,16 @@ namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\LazyCollection;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Catalog\AssociationTypeDataGrid;
+use Webkul\Admin\Helpers\MassActionCounter;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AssociationTypeMassUpdateRequest;
 use Webkul\Admin\Http\Requests\AssociationTypeRequest;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
-use Webkul\Admin\Http\Requests\SelectableMassUpdateRequest;
 use Webkul\Admin\Http\Resources\Catalog\AssociationTypeLinkResource;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Product\Repositories\AssociationTypeRepository;
@@ -155,98 +158,130 @@ class AssociationTypeController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $associationType = $this->associationTypeRepository->findOrFail($id);
-
-        if (! $associationType->is_user_defined) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.association_types.user-define-error'),
-            ], JsonResponse::HTTP_BAD_REQUEST);
-        }
-
-        try {
-            Event::dispatch('catalog.association_type.delete.before', $id);
-
-            $this->associationTypeRepository->delete($id);
-
-            Event::dispatch('catalog.association_type.delete.after', $id);
-
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.association_types.delete-success'),
-            ]);
-        } catch (\Exception $e) {
-            report($e);
-        }
-
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.association_types.delete-failed'),
-        ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+        return $this->deleteAssociationTypes(LazyCollection::make([$id]), single: true);
     }
 
     /**
-     * Remove the specified resources from database.
+     * Delete the selected user-defined association types.
      */
     public function massDestroy(SelectableMassDestroyRequest $massDestroyRequest): JsonResponse
     {
-        $indices = $massDestroyRequest->selectedIds(AssociationTypeDataGrid::class);
-
-        $delete = false;
-
-        foreach ($indices as $index) {
-            $associationType = $this->associationTypeRepository->find($index);
-
-            if (! $associationType || ! $associationType->is_user_defined) {
-                continue;
-            }
-
-            Event::dispatch('catalog.association_type.delete.before', $index);
-
-            $this->associationTypeRepository->delete($index);
-
-            $delete = true;
-
-            Event::dispatch('catalog.association_type.delete.after', $index);
-        }
-
-        if (! $delete) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.association_types.index.datagrid.mass-delete-failed'),
-            ], JsonResponse::HTTP_BAD_REQUEST);
-        }
-
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.association_types.index.datagrid.mass-delete-success'),
-        ]);
+        return $this->deleteAssociationTypes($massDestroyRequest->selectedIds(AssociationTypeDataGrid::class));
     }
 
     /**
-     * Updates the status of association types.
+     * Lock the selected types before checking protection and dispatching delete events.
      */
-    public function massUpdate(SelectableMassUpdateRequest $massUpdateRequest): JsonResponse
+    private function deleteAssociationTypes(LazyCollection $ids, bool $single = false): JsonResponse
     {
-        $associationTypeIds = $massUpdateRequest->selectedIds(AssociationTypeDataGrid::class);
+        $counter = new MassActionCounter;
+        $found = false;
 
-        $value = $massUpdateRequest->input('value');
+        try {
+            foreach ($ids->chunk(1000) as $chunk) {
+                DB::transaction(function () use ($chunk, $counter, &$found): void {
+                    $selected = $chunk->unique()->all();
+                    $userDefined = $this->associationTypeRepository->lockUserDefinedFlags($selected);
 
-        foreach ($associationTypeIds as $associationTypeId) {
-            try {
-                Event::dispatch('catalog.association_type.update.before', $associationTypeId);
+                    $found = $found || $userDefined !== [];
 
-                $this->associationTypeRepository->update([
-                    'status' => $value,
-                ], $associationTypeId);
+                    foreach ($selected as $id) {
+                        if (empty($userDefined[$id])) {
+                            $counter->skipped();
 
-                Event::dispatch('catalog.association_type.update.after', $associationTypeId);
-            } catch (\Exception $e) {
-                report($e);
+                            continue;
+                        }
 
-                return new JsonResponse([
-                    'message' => $e->getMessage(),
-                ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+                        Event::dispatch('catalog.association_type.delete.before', $id);
+
+                        $this->associationTypeRepository->delete($id);
+
+                        Event::dispatch('catalog.association_type.delete.after', $id);
+
+                        $counter->succeeded();
+                    }
+                });
             }
+        } catch (\Exception $e) {
+            report($e);
+
+            return new JsonResponse([
+                'message' => trans($single
+                    ? 'admin::app.catalog.association_types.delete-failed'
+                    : 'admin::app.components.datagrid.index.action-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        return new JsonResponse([
-            'message' => trans('admin::app.catalog.association_types.index.datagrid.mass-update-success'),
-        ], JsonResponse::HTTP_OK);
+        if (! $found) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.association_types.record-not-found'),
+            ], JsonResponse::HTTP_NOT_FOUND);
+        }
+
+        if ($single) {
+            if ($counter->changedNothing()) {
+                return new JsonResponse([
+                    'message' => trans('admin::app.catalog.association_types.user-define-error'),
+                ], JsonResponse::HTTP_BAD_REQUEST);
+            }
+
+            return $this->respondDeleted(trans('admin::app.catalog.association_types.delete-success'));
+        }
+
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.association_types.index.datagrid.mass-delete-failed',
+            'admin::app.catalog.association_types.index.datagrid.mass-delete-partial',
+            'admin::app.catalog.association_types.index.datagrid.mass-delete-success',
+            JsonResponse::HTTP_BAD_REQUEST,
+        );
+    }
+
+    /**
+     * Update the remaining association types and report any deleted selections.
+     */
+    public function massUpdate(AssociationTypeMassUpdateRequest $massUpdateRequest): JsonResponse
+    {
+        $ids = $massUpdateRequest->selectedIds(AssociationTypeDataGrid::class);
+        $value = $massUpdateRequest->boolean('value');
+        $counter = new MassActionCounter;
+
+        try {
+            foreach ($ids->chunk(1000) as $chunk) {
+                DB::transaction(function () use ($chunk, $value, $counter): void {
+                    $existing = $this->associationTypeRepository->lockUserDefinedFlags($chunk->all());
+
+                    foreach ($chunk as $id) {
+                        if (! isset($existing[$id])) {
+                            $counter->skipped();
+
+                            continue;
+                        }
+
+                        Event::dispatch('catalog.association_type.update.before', $id);
+
+                        $this->associationTypeRepository->update(['status' => $value], $id);
+
+                        Event::dispatch('catalog.association_type.update.after', $id);
+
+                        $counter->succeeded();
+                    }
+                });
+            }
+        } catch (\Exception $e) {
+            report($e);
+
+            return new JsonResponse([
+                'message' => trans('admin::app.components.datagrid.index.action-failed'),
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        return $this->respondMassAction(
+            $counter,
+            'admin::app.catalog.association_types.record-not-found',
+            'admin::app.catalog.association_types.index.datagrid.mass-update-partial',
+            'admin::app.catalog.association_types.index.datagrid.mass-update-success',
+            JsonResponse::HTTP_NOT_FOUND,
+        );
     }
 }
