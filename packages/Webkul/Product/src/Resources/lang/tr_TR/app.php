@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => '":attribute" özniteliği, türü desteklenmediği için şablonda kullanılamaz.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => '“:attribute” özelliği “:family” ürün ailesine ait değil.',
+        'parent-family-mismatch'  => 'Alt ürün, üst ürünle aynı aileye ait olmalıdır.',
+    ],
 ];

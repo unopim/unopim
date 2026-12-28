@@ -428,6 +428,47 @@ test.describe.serial('EU battery Digital Product Passport', { tag: '@global-stat
     await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
   });
 
+  test('a missing field link closes the drawer and focuses the field in place', async ({ page }) => {
+    await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
+    await closeAgentShell(page);
+
+    const capacity = page.locator('input[name="values[common][battery_rated_capacity]"]').first();
+
+    await capacity.fill('');
+    await page.getByRole('button', { name: /Save changes|Save Product/ }).last().click();
+    await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
+    await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
+    await closeAgentShell(page);
+
+    const editUrl = page.url();
+
+    await page.locator('[role="button"]').filter({ hasText: 'Digital Product Passport' })
+      .filter({ hasText: 'View' })
+      .first()
+      .click({ force: true });
+
+    const panel = page.locator('[data-section-id="passport"]');
+    const localeRow = panel.locator('tr[data-locale-code]').first();
+
+    await localeRow.getByRole('button', { name: 'Missing Fields' }).click();
+
+    const fieldLink = page.locator('.passport-missing-fields:visible a[data-passport-field-link]')
+      .filter({ hasText: CONSUMER_FIELD.label })
+      .first();
+
+    await expect(fieldLink).toBeVisible();
+    await fieldLink.click();
+
+    await expect(panel).toBeHidden();
+    await expect(capacity).toBeFocused();
+    await expect(capacity).toBeInViewport();
+    expect(page.url()).toBe(editUrl);
+
+    await capacity.fill(CONSUMER_FIELD.value);
+    await page.getByRole('button', { name: /Save changes|Save Product/ }).last().click();
+    await expect(page.getByText(/updated successfully|saved successfully/i).first()).toBeVisible();
+  });
+
   test('saving the product refreshes the passport count, publish buttons and badge in place', async ({ page }) => {
     await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
     await closeAgentShell(page);
@@ -493,6 +534,43 @@ test.describe.serial('EU battery Digital Product Passport', { tag: '@global-stat
     expect(scrollState.drawerScrollLeft).toBe(0);
     expect(scrollState.drawerScrollWidth).toBe(scrollState.drawerClientWidth);
     expect(scrollState.localesScrollWidth).toBeGreaterThan(scrollState.localesClientWidth);
+  });
+
+  test('the passport card counts each published locale once without reloading', async ({ page }) => {
+    let locales;
+    let version = 0;
+
+    await page.route('**/passports/publish/' + fixture.product_id, route => {
+      version++;
+      locales = route.request().postDataJSON().locale_ids.map(locale_id => ({ locale_id, version, published: true }));
+
+      return route.fulfill({ json: { attempt_url: '/mock-passport-attempt' } });
+    });
+    await page.route('**/mock-passport-attempt', route => route.fulfill({ json: { settled: true, locales } }));
+
+    await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
+    await closeAgentShell(page);
+
+    const summary = page.locator('[data-passport-summary]');
+    await summary.click();
+
+    const rows = page.locator('[data-passport-version]');
+    const total = fixture.locale_ids.length;
+    await expect(rows).toHaveCount(total);
+
+    const versions = await rows.allTextContents();
+    const afterSingle = 1 + versions.slice(1).filter(value => Number(value) > 0).length;
+    const single = page.locator('.passport-publish-btn').first();
+
+    for (const expectedVersion of [1, 2]) {
+      await single.click();
+      await expect(rows.first()).toHaveText(String(expectedVersion));
+      await expect(summary).toHaveText(`${afterSingle} of ${total} locales published`);
+    }
+
+    await page.locator('.passport-publish-all-btn').click();
+    await expect(rows.first()).toHaveText('3');
+    await expect(summary).toHaveText(`${total} of ${total} locales published`);
   });
 
   test('publishing exposes the consumer tier only', async ({ page }) => {

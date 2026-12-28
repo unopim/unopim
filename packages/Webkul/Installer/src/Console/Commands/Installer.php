@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Webkul\Core\ElasticSearch;
+use Webkul\HistoryControl\Services\BaselineHistory;
 use Webkul\Installer\Console\Prompts\PreselectedSearchValue;
 use Webkul\Installer\Database\Seeders\DatabaseSeeder as UnoPimDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
@@ -19,6 +20,7 @@ use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Helpers\DemoDataInstaller;
 use Webkul\Installer\Helpers\PlatformModules;
 use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
+use Webkul\User\Models\AdminProxy;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\multisearch;
@@ -568,9 +570,6 @@ class Installer extends Command
         return null;
     }
 
-    /**
-     * Ask for application details.
-     */
     protected function askForApplicationDetails(): array
     {
         $this->updateEnvVariable(
@@ -823,8 +822,6 @@ class Installer extends Command
     }
 
     /**
-     * Create a admin credentials.
-     *
      * @return mixed
      */
     protected function createAdminCredentials()
@@ -866,6 +863,8 @@ class Installer extends Command
                 ]
             );
 
+            resolve(BaselineHistory::class)->recordMissing([AdminProxy::class]);
+
             /**
              * Skip the prompt when --with-demo-data was passed (handle() seeds
              * once) or when running non-interactively, so a scripted install
@@ -890,7 +889,7 @@ class Installer extends Command
             $this->info('-----------------------------');
             $this->info('Great job, you\'ve done it!');
             $this->info('Congratulations! The installation has successfully completed and UnoPim is ready for use.');
-            $this->info('Please navigate to: '.static::envDefault('APP_URL').'/admin'.' and use the following credentials for authentication:');
+            $this->info('Please navigate to: '.static::envDefault('APP_URL').'/admin and use the following credentials for authentication:');
             $this->info('Email: '.$adminEmail);
             $this->info('Password was securely set for the admin user.');
             $this->info('Cheers!');
@@ -1102,7 +1101,7 @@ class Installer extends Command
             $value = '"'.$value.'"';
         }
 
-        $data = preg_replace("/$key=(.*)/", "$key=$value", $data);
+        $data = preg_replace("/{$key}=(.*)/", "{$key}={$value}", $data);
 
         file_put_contents(base_path('.env'), $data);
     }

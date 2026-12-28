@@ -54,19 +54,19 @@ class PriceFilter extends AbstractDatabaseAttributeFilter
                 $value[1]
             ),
             FilterOperators::EQUAL => $this->queryBuilder->whereRaw(
-                "CAST($searchPath AS DECIMAL(8,2)) = ?",
+                "CAST({$searchPath} AS DECIMAL(8,2)) = ?",
                 $value[1]
             ),
             FilterOperators::LESS_THAN, FilterOperators::LESS_THAN_OR_EQUAL, FilterOperators::GREATER_THAN, FilterOperators::GREATER_THAN_OR_EQUAL => $this->queryBuilder->whereRaw(
-                "CAST($searchPath AS DECIMAL(8,2)) ".self::COMPARISONS[$operator->value].' ?',
+                "CAST({$searchPath} AS DECIMAL(8,2)) ".self::COMPARISONS[$operator->value].' ?',
                 $value[1]
             ),
             FilterOperators::RANGE => $this->queryBuilder->whereRaw(
-                "CAST($searchPath AS DECIMAL(8,2)) BETWEEN ? AND ?",
+                "CAST({$searchPath} AS DECIMAL(8,2)) BETWEEN ? AND ?",
                 [$value[1], $value[2] ?? $value[1]]
             ),
-            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') = ''"),
-            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') != ''"),
+            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE({$searchPath}, '') = ''"),
+            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE({$searchPath}, '') != ''"),
             default                       => $this,
         };
 

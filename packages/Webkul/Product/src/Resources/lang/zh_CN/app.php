@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => '属性 ":attribute" 的类型不受支持，因此不能在模板中使用。',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => '属性“:attribute”不属于产品系列“:family”。',
+        'parent-family-mismatch'  => '子产品必须与父产品属于同一产品系列。',
+    ],
 ];

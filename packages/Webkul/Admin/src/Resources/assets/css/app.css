@@ -486,6 +486,13 @@
     .icon-refresh:before {
         content: "\e93c";
     }
+    .icon-warning:before {
+        content: "\e93d";
+    }
+
+    html.dark .icon-warning {
+        @apply text-danger;
+    }
     /** Icons END */
 
     .icon-mask {

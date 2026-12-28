@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Webkul\Core\RequestMemo;
+use Webkul\Installer\Helpers\DatabaseManager;
 
 /**
  * Reproduces the `.env` reset incident: on an installed instance whose marker
@@ -48,6 +50,22 @@ it('proves the DB is installed even though both seal signals are absent', functi
     expect(DB::table('core_config')->where('code', 'installer.installed')->exists())->toBeFalse();
 });
 
+it('recognizes a populated database configured without an environment file', function (): void {
+    $originalBase = base_path();
+    $base = storage_path('framework/testing/'.uniqid('server-env-'));
+    mkdir($base);
+
+    try {
+        app()->setBasePath($base);
+        app()->forgetInstance(RequestMemo::class);
+
+        expect(resolve(DatabaseManager::class)->isInstalled())->toBeTrue();
+    } finally {
+        app()->setBasePath($originalBase);
+        rmdir($base);
+    }
+});
+
 it('forbids env-file-setup when the live DB is installed but marker and flag are absent', function () {
     $this->withoutMiddleware()
         ->postJson('/install/api/env-file-setup', ['db_prefix' => 'ab'])
@@ -76,4 +94,19 @@ it('does not rewrite APP_URL via an unauthenticated env-file-setup on an install
     $after = file_exists($this->envPath) ? file_get_contents($this->envPath) : null;
 
     expect($after)->toBe($before);
+});
+
+it('disables the web wizard for externally managed schemas', function (): void {
+    config(['installer.externally_managed' => true]);
+
+    $this->get(route('installer.index'))->assertRedirectToRoute('admin.dashboard.index');
+
+    $this->withoutMiddleware();
+    $this->postJson(route('installer.prepare'), [
+        'admin' => [
+            'admin'    => 'Admin',
+            'email'    => 'admin@example.test',
+            'password' => 'secret-pass-123',
+        ],
+    ])->assertForbidden();
 });

@@ -45,3 +45,26 @@ it('replaces the session on logout so nothing of the signed-in session survives'
     expect(session()->has('logout-probe'))->toBeFalse()
         ->and(session()->getId())->not->toBe($sessionId);
 });
+
+it('gives the visitor a fresh session id and csrf token on logout', function (): void {
+    $admin = Admin::factory()->create([
+        'email'    => 'logout-rotate@example.com',
+        'password' => Hash::make('password'),
+        'status'   => 1,
+    ]);
+
+    $this->post(route('admin.session.store'), [
+        'email'    => $admin->email,
+        'password' => 'password',
+    ]);
+
+    $sessionId = session()->getId();
+    $token = session()->token();
+
+    $this->delete(route('admin.session.destroy'))->assertRedirect(route('admin.session.create'));
+
+    expect(session()->getId())->not->toBe($sessionId)
+        ->and(session()->token())->not->toBe($token);
+
+    $this->assertGuest('admin');
+});

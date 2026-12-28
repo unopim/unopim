@@ -15,7 +15,9 @@ class SsoManager
      */
     protected array $resolved = [];
 
-    public function __construct(protected readonly Container $container) {}
+    public function __construct(
+        protected readonly Container $container
+    ) {}
 
     /**
      * Every registered driver, ordered by sort weight then code.

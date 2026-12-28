@@ -10,7 +10,9 @@ function buildImporterWithColumns(array $columns, array $validColumns): Abstract
 {
     $source = new class($columns)
     {
-        public function __construct(private array $columns) {}
+        public function __construct(
+            private array $columns
+        ) {}
 
         public function getColumnNames(): array
         {
@@ -22,8 +24,10 @@ function buildImporterWithColumns(array $columns, array $validColumns): Abstract
     {
         protected array $permanentAttributes = [];
 
-        public function __construct(JobTrackBatchRepository $repo, private array $validColumns)
-        {
+        public function __construct(
+            JobTrackBatchRepository $repo,
+            private array $validColumns
+        ) {
             parent::__construct($repo);
             $this->validColumnNames = $validColumns;
         }

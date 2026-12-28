@@ -34,8 +34,6 @@ class SecureHeaders
     }
 
     /**
-     * Set headers.
-     *
      * @param  Response  $response
      */
     private function setHeaders($response): void
@@ -53,9 +51,6 @@ class SecureHeaders
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
     }
 
-    /**
-     * Remove unwanted headers.
-     */
     private function removeUnwantedHeaders(): void
     {
         if (headers_sent()) {

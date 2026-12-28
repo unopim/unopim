@@ -94,3 +94,37 @@ it('still allows changing the standard unit when the family is not in use', func
 
     expect($family->fresh()->standard_unit)->toBe('cm');
 });
+
+it('rejects deleting an in-use unit by repeating another unit code', function (): void {
+    $family = lockableFamily();
+    attachAttributeTo($family);
+
+    $this->withHeaders($this->headers)
+        ->putJson(route('admin.api.measurement.update', $family->code), [
+            'units' => [
+                ['code' => 'meter', 'labels' => ['en_US' => 'Meter'], 'convert_from_standard' => [['operator' => 'mul', 'value' => '1']]],
+                ['code' => 'meter', 'labels' => ['en_US' => 'Meter'], 'convert_from_standard' => [['operator' => 'mul', 'value' => '1']]],
+            ],
+        ])
+        ->assertStatus(422);
+
+    $codes = collect($family->fresh()->units)->pluck('code')->all();
+
+    expect($codes)->toBe(['meter', 'cm']);
+});
+
+it('rejects duplicate unit codes when creating a family', function (): void {
+    $this->withHeaders($this->headers)
+        ->postJson(route('admin.api.measurement.store'), [
+            'code'          => 'dup_'.uniqid(),
+            'name'          => 'Duplicate Test',
+            'labels'        => ['en_US' => 'Duplicate Test'],
+            'standard_unit' => 'meter',
+            'units'         => [
+                ['code' => 'meter', 'labels' => ['en_US' => 'Meter'], 'convert_from_standard' => [['operator' => 'mul', 'value' => '1']]],
+                ['code' => 'meter', 'labels' => ['en_US' => 'Meter Again'], 'convert_from_standard' => [['operator' => 'mul', 'value' => '1']]],
+            ],
+        ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['units.0.code', 'units.1.code']);
+});

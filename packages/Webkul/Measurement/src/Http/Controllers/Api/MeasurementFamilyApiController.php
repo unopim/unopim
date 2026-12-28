@@ -253,7 +253,14 @@ class MeasurementFamilyApiController extends Controller
             }
         }
 
-        if ($existing->count() !== count($data['units'])) {
+        $submittedCodes = array_column($data['units'], 'code');
+        $uniqueSubmittedCodes = array_unique($submittedCodes);
+
+        if (
+            count($uniqueSubmittedCodes) !== count($data['units'])
+            || count($uniqueSubmittedCodes) !== $existing->count()
+            || array_diff($existing->keys()->all(), $uniqueSubmittedCodes) !== []
+        ) {
             return 'measurement::app.messages.family.units_locked';
         }
 

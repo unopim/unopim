@@ -296,7 +296,7 @@ it('should return validation error for unique channel wise attribute value when 
     config(['elasticsearch.enabled' => false]);
 
     $this->put(route('admin.catalog.products.update', $product->id), $data)
-        ->assertInvalid('values[channel_specific][default]'.'['.$attributeCode.']');
+        ->assertInvalid('values[channel_specific][default]['.$attributeCode.']');
 
     config(['elasticsearch.enabled' => true]);
 
@@ -344,7 +344,7 @@ it('should return validation error for unique locale wise attribute value when u
     config(['elasticsearch.enabled' => false]);
 
     $this->put(route('admin.catalog.products.update', $product->id), $data)
-        ->assertInvalid('values[locale_specific]['.$localeCode.']'.'['.$attributeCode.']');
+        ->assertInvalid('values[locale_specific]['.$localeCode.']['.$attributeCode.']');
 
     config(['elasticsearch.enabled' => true]);
 

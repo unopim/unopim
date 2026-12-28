@@ -8,7 +8,10 @@ class TemporaryFileFactory
 {
     const FILE_PREFIX = 'uno-pim';
 
-    public function __construct(private readonly ?string $temporaryPath = null, private readonly ?string $temporaryDisk = null) {}
+    public function __construct(
+        private readonly ?string $temporaryPath = null,
+        private readonly ?string $temporaryDisk = null
+    ) {}
 
     public function make(?string $fileExtension = null, ?string $fileName = null): RemoteTemporaryFile|LocalTemporaryFile
     {

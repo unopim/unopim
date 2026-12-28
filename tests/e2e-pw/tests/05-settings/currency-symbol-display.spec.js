@@ -1,8 +1,8 @@
 const { randomInt } = require('crypto');
 const { test, expect, HIDE_WIDGET_SCRIPT } = require('../../utils/fixtures');
-const { clickSave, clickSaveAndExpect, closeDropdown, generateUid, gotoPage } = require('../../utils/helpers');
+const { clickSave, clickSaveAndExpect, generateUid, gotoPage } = require('../../utils/helpers');
 const { fillRequiredProductFields } = require('../../utils/gallery-helpers');
-const { xsrfToken } = require('../../utils/category-field-helpers');
+const { createChannelRecord, defaultChannelForm, jsonHeaders } = require('../../utils/channel-helpers');
 
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const adminUrl = (path) => `${BASE}${path}`;
@@ -24,14 +24,6 @@ function codeWithoutLocaleSymbol() {
   } while (isoCodes.has(code));
 
   return code;
-}
-
-async function jsonHeaders(page) {
-  return {
-    Accept: 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-    'X-XSRF-TOKEN': await xsrfToken(page.context()),
-  };
 }
 
 async function gridRecords(page, path, params) {
@@ -74,34 +66,6 @@ async function createCurrency(page, code, symbol) {
   await page.fill('input[type="number"][name="decimal"]', '2');
   await page.locator('label[for="status"]').click();
   await clickSaveAndExpect(page, 'Save Currency', /Currency created successfully/i);
-}
-
-async function pickChannelOption(page, inputName, label, { exact = false } = {}) {
-  const multiselect = page.locator('.multiselect').filter({ has: page.locator(`input[name="${inputName}"]`) });
-
-  await multiselect.locator('.multiselect__tags').click();
-
-  if (exact) {
-    await multiselect.locator('input.multiselect__input').fill(label);
-  }
-
-  const option = multiselect.locator('.multiselect__option', { hasText: exact ? new RegExp(`^\\s*${label}\\s*$`) : label }).first();
-
-  await option.waitFor({ state: 'visible', timeout: 10000 });
-  await option.click();
-  await closeDropdown(page);
-}
-
-async function createChannel(page, code, currencyCode) {
-  await expect(async () => {
-    await gotoPage(page, adminUrl(CHANNELS_PATH));
-    await page.getByRole('button', { name: 'Create Channel' }).click();
-    await page.getByRole('textbox', { name: 'Code' }).fill(code);
-    await pickChannelOption(page, 'root_category_id', '[root]');
-    await pickChannelOption(page, 'locales', 'English (United States)');
-    await pickChannelOption(page, 'currencies', currencyCode, { exact: true });
-  }).toPass({ intervals: [1000, 2000, 5000], timeout: 60000 });
-  await clickSaveAndExpect(page, 'Save Channel', /Channel created successfully/i);
 }
 
 async function createSimpleProduct(page, sku) {
@@ -154,7 +118,14 @@ test.describe.serial('Currency symbol shown for product prices', () => {
     await withAdminPage(browser, workerStorageState, async (page) => {
       await createCurrency(page, currencyCode, STORED_SYMBOL);
       ids.currency = await recordIdByCode(page, CURRENCIES_PATH, currencyCode);
-      await createChannel(page, channelCode, currencyCode);
+      const defaults = await defaultChannelForm(page);
+
+      await createChannelRecord(page, {
+        code: channelCode,
+        rootCategoryId: defaults.root_category_id,
+        locales: defaults.locales,
+        currencies: [ids.currency],
+      });
       ids.product = await createSimpleProduct(page, sku);
     });
   });

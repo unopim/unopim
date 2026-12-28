@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Các sản phẩm',
+            'filters'    => [
+                'clear-blank-values'      => 'Xóa giá trị hiện có đối với ô trống',
+                'clear-blank-values-info' => 'Khi bật, các ô trống trong tệp được nhập sẽ xóa giá trị thuộc tính sản phẩm hiện có tương ứng. Khi tắt, giá trị hiện có được giữ nguyên. Các cột không có trong tệp nhập sẽ không thay đổi.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Đơn vị ":unit" không phải là đơn vị hợp lệ cho thuộc tính đo lường ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Thuộc tính có thể cấu hình yêu cầu để tạo mô hình sản phẩm',
                     'configurable-attributes-wrong-type'       => 'Chỉ các loại thuộc tính đã chọn không dựa trên vị trí hoặc kênh mới có thể được chọn làm thuộc tính có thể cấu hình cho sản phẩm cấu hình',
                     'variant-configurable-attribute-not-found' => 'Thuộc tính cấu hình biến thể: :code cần thiết để tạo ra',
+                    'value-skipped-for-level'                  => ':sku: giá trị :code đã bị bỏ qua vì thuộc cấp biến thể khác.',
                     'not-unique-variant-product'               => 'Sản phẩm với các thuộc tính cấu hình giống nhau đã tồn tại.',
                     'channel-not-exist'                        => 'Kênh này không tồn tại.',
                     'locale-not-in-channel'                    => 'Ngôn ngữ này không được chọn trong kênh.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Bạn không thể xóa danh mục gốc có liên quan đến một kênh',
+                    'used-by-products'              => 'Danh mục này hoặc một danh mục con của nó đang được gán cho sản phẩm nên không thể xóa.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Mã tùy chọn thuộc tính :code đã được sử dụng.',
                     'code_not_found_to_delete' => 'Không tìm thấy mã tùy chọn thuộc tính để xóa.',
                     'ambiguous-code-to-delete' => 'Mã tùy chọn :code tồn tại ở nhiều thuộc tính; hãy thêm attribute_code.',
+                    'used-by-products'         => 'Tùy chọn thuộc tính :code đang được sản phẩm sử dụng nên không thể xóa.',
                     'locale-not-exist'         => 'Vị trí ":code" không tồn tại.',
                     'invalid-attribute'        => 'Thuộc tính ":code" không tồn tại.',
                 ],
