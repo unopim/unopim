@@ -42,21 +42,23 @@ abstract class AbstractPropertyFilter extends AbstractFilter implements Property
     {
         $table = $this->getSearchTablePath($options);
 
-        $ids = DB::table($table)
-            ->select("$table.id")
-            ->whereIn("$table.sku", $skus)
-            ->whereIn("$table.type", ProductType::VARIANT_PARENT_VALUES)
-            ->pluck('id')
-            ->toArray();
+        return $this->parentQuery($skus, $table)->pluck('id')->all();
+    }
 
-        if (! $ids || empty($options['include_sub_models'])) {
-            return $ids;
+    /**
+     * Select direct parents and, for individual listings, their variant groups.
+     */
+    protected function parentQuery(array $skus, string $table, bool $includeSubModels = false): \Illuminate\Database\Query\Builder
+    {
+        $parents = DB::table($table)->select('id')->whereIn('sku', $skus)->whereIn('type', ProductType::VARIANT_PARENT_VALUES);
+
+        if (! $includeSubModels) {
+            return $parents;
         }
 
-        return array_merge($ids, DB::table($table)
-            ->whereIn('parent_id', $ids)
-            ->where('type', ProductType::VariantGroup->value)
-            ->pluck('id')->all());
+        $groups = DB::table($table)->select('id')->where('type', ProductType::VariantGroup->value)->whereIn('parent_id', clone $parents);
+
+        return $parents->unionAll($groups);
     }
 
     /**

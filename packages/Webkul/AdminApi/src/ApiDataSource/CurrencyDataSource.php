@@ -16,7 +16,9 @@ class CurrencyDataSource extends ApiDataSource
      *
      * @return void
      */
-    public function __construct(protected CurrencyRepository $currencyRepository) {}
+    public function __construct(
+        protected CurrencyRepository $currencyRepository
+    ) {}
 
     /**
      * Prepares the query builder for API requests.

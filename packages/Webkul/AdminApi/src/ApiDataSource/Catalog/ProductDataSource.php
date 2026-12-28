@@ -128,7 +128,7 @@ class ProductDataSource extends ApiDataSource
             'IN',
             'NOT IN',
         ]);
-        $this->addFilter('status', ['=']);
+        $this->registerStatusFilter();
         $this->registerDateFilters();
 
         return $queryBuilder;
@@ -143,6 +143,14 @@ class ProductDataSource extends ApiDataSource
 
         $this->addFilter('updated_at', $operators, null, 'datetime');
         $this->addFilter('created_at', $operators, null, 'datetime');
+    }
+
+    /**
+     * Registers the product status filter with boolean value validation.
+     */
+    protected function registerStatusFilter(): void
+    {
+        $this->addFilter('status', ['='], null, 'boolean');
     }
 
     /**
@@ -291,6 +299,14 @@ class ProductDataSource extends ApiDataSource
         $filterTable = isset($this->fieldFiltersAndOperators[$requestedColumn]['filterTable']) ? $this->fieldFiltersAndOperators[$requestedColumn]['filterTable'].'.' : 'products.';
 
         switch ($requestedColumn) {
+            case 'sku':
+                $column = $filterTable.'sku';
+
+                return match ($value['operator']) {
+                    $this->operators['IN_LIST']     => $scopeQueryBuilder->whereIn($column, $value['value']),
+                    $this->operators['NOT_IN_LIST'] => $scopeQueryBuilder->whereNotIn($column, $value['value']),
+                    $this->operators['EQUALS']      => $scopeQueryBuilder->where($column, $value['value']),
+                };
             case 'parent':
                 $scopeQueryBuilder->where($filterTable.'parent_id', $this->getParentIdByCode($scopeQueryBuilder, $value['value']));
                 break;

@@ -68,4 +68,9 @@ return [
             'unsupported-attribute'   => 'Attributet ":attribute" kan inte användas i en mall eftersom dess typ inte stöds.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Attributet ”:attribute” ingår inte i produktfamiljen ”:family”.',
+        'parent-family-mismatch'  => 'Den underordnade produkten måste tillhöra samma familj som den överordnade produkten.',
+    ],
 ];

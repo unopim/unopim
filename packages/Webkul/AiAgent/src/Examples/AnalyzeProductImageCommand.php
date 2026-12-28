@@ -39,7 +39,7 @@ class AnalyzeProductImageCommand extends Command
         $agent = $agentRepository->find($agentId);
 
         if (! $agent) {
-            $this->error("Agent with ID $agentId not found.");
+            $this->error("Agent with ID {$agentId} not found.");
 
             return self::FAILURE;
         }
@@ -47,13 +47,13 @@ class AnalyzeProductImageCommand extends Command
         $credential = $credentialRepository->find($credentialId);
 
         if (! $credential) {
-            $this->error("Credential with ID $credentialId not found.");
+            $this->error("Credential with ID {$credentialId} not found.");
 
             return self::FAILURE;
         }
 
         try {
-            $this->info("Analyzing product image: $imageUrl");
+            $this->info("Analyzing product image: {$imageUrl}");
 
             if ($async) {
                 $imageAgent->analyzeAsync(

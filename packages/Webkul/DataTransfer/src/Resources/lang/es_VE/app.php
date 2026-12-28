@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Productos',
+            'filters'    => [
+                'clear-blank-values'      => 'Borrar valores existentes en celdas vacías',
+                'clear-blank-values-info' => 'Cuando está activado, las celdas vacías del archivo importado borran los valores de atributo de producto existentes correspondientes. Cuando está desactivado, los valores existentes se conservan. Las columnas no incluidas en el archivo de importación no se modifican.',
+            ],
             'validation' => [
                 'invalid-unit' => 'La unidad ":unit" no es una unidad válida para el atributo de medida ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Se requieren atributos configurables para crear el modelo de producto',
                     'configurable-attributes-wrong-type'       => 'Solo los atributos de tipo que no se basan en la ubicación o el canal pueden ser atributos configurables para un producto configurable',
                     'variant-configurable-attribute-not-found' => 'Atributo configurable de variante: :code es necesario para crear',
+                    'value-skipped-for-level'                  => ':sku: se omitió el valor de :code porque pertenece a otro nivel de variante.',
                     'not-unique-variant-product'               => 'Ya existe un producto con los mismos atributos configurables.',
                     'channel-not-exist'                        => 'Este canal no existe.',
                     'locale-not-in-channel'                    => 'Este idioma no está seleccionado en el canal.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'No puedes eliminar la categoría raíz relacionada con un canal',
+                    'used-by-products'              => 'Esta categoría o alguna de sus subcategorías está asignada a productos y no se puede eliminar.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'El código de la opción de atributo :code ya está en uso.',
                     'code_not_found_to_delete' => 'Código de opción de atributo no encontrado para eliminación.',
                     'ambiguous-code-to-delete' => 'El código de opción :code existe en más de un atributo; agregue attribute_code.',
+                    'used-by-products'         => 'La opción de atributo :code la usan productos y no se puede eliminar.',
                     'locale-not-exist'         => 'La configuración regional ":code" no existe.',
                     'invalid-attribute'        => 'El atributo ":code" no existe.',
                 ],
@@ -324,5 +331,6 @@ return [
         'trailing-rows-ignored'    => 'Las filas a partir de la fila :row no tienen ningún valor en las columnas :columns y fueron ignoradas.',
         'module-disabled'          => 'El tipo de trabajo :type pertenece a un módulo de la plataforma que está desactivado, por lo que no se puede ejecutar.',
         'search-index-out-of-sync' => 'No se pudo actualizar el índice de búsqueda para :count productos eliminados. Ejecute la reindexación de productos para quitarlos de la búsqueda.',
+        'buffer-requeued'          => 'No se encontró el búfer de exportación al reanudar, por lo que se vuelven a exportar :count lotes ya procesados.',
     ],
 ];

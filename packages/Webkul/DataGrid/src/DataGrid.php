@@ -144,53 +144,29 @@ abstract class DataGrid
      */
     protected mixed $exportFile = null;
 
-    /**
-     * Prepare query builder.
-     */
     abstract public function prepareQueryBuilder();
 
-    /**
-     * Prepare columns.
-     */
     abstract public function prepareColumns();
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions() {}
 
-    /**
-     * Prepare mass actions.
-     */
     public function prepareMassActions() {}
 
-    /**
-     * Get columns.
-     */
     public function getColumns(): array
     {
         return $this->columns;
     }
 
-    /**
-     * Get actions.
-     */
     public function getActions(): array
     {
         return $this->actions;
     }
 
-    /**
-     * Get mass actions.
-     */
     public function getMassActions(): array
     {
         return $this->massActions;
     }
 
-    /**
-     * Add column.
-     */
     public function addColumn(array $column): void
     {
         $this->columns[] = new Column(
@@ -214,9 +190,6 @@ abstract class DataGrid
         );
     }
 
-    /**
-     * Add action.
-     */
     public function addAction(array $action): void
     {
         $this->actions[] = new Action(
@@ -230,9 +203,6 @@ abstract class DataGrid
         );
     }
 
-    /**
-     * Add mass action.
-     */
     public function addMassAction(array $massAction): void
     {
         $this->massActions[] = new MassAction(
@@ -260,8 +230,6 @@ abstract class DataGrid
     }
 
     /**
-     * Set query builder.
-     *
      * @param  mixed  $queryBuilder
      */
     public function setQueryBuilder($queryBuilder = null): void
@@ -269,9 +237,6 @@ abstract class DataGrid
         $this->queryBuilder = $queryBuilder ?: $this->prepareQueryBuilder();
     }
 
-    /**
-     * Validated request.
-     */
     public function validatedRequest(): array
     {
         request()->validate([
@@ -429,8 +394,6 @@ abstract class DataGrid
     }
 
     /**
-     * Process requested sorting.
-     *
      * @return Builder
      */
     public function processRequestedSorting(array $requestedSort)
@@ -448,9 +411,6 @@ abstract class DataGrid
         return $this->queryBuilder->orderBy($sortColumn, $sortOrder);
     }
 
-    /**
-     * Process requested pagination.
-     */
     public function processRequestedPagination(array $requestedPagination): LengthAwarePaginator
     {
         return $this->queryBuilder->paginate(
@@ -479,8 +439,6 @@ abstract class DataGrid
     }
 
     /**
-     * Process request.
-     *
      * The `export` flag is read with `isset()` plus a bool cast rather than `empty()`, since
      * `validatedRequest()` lets it through as the string "0" or "1".
      */
@@ -611,8 +569,6 @@ abstract class DataGrid
     }
 
     /**
-     * Set export file.
-     *
      * @param  Collection  $records
      * @param  string  $format
      */
@@ -622,8 +578,6 @@ abstract class DataGrid
     }
 
     /**
-     * Download export file.
-     *
      * @return BinaryFileResponse
      */
     public function downloadExportFile()
@@ -631,9 +585,6 @@ abstract class DataGrid
         return $this->exportFile;
     }
 
-    /**
-     * Format data.
-     */
     public function formatData(): array
     {
         $paginator = $this->paginator->toArray();
@@ -772,9 +723,6 @@ abstract class DataGrid
         return $row;
     }
 
-    /**
-     * To json.
-     */
     public function toJson()
     {
         $this->prepare();
@@ -783,7 +731,7 @@ abstract class DataGrid
             return $this->downloadExportFile();
         }
 
-        if (! is_null($this->massActionIds)) {
+        if ($this->massActionIds !== null) {
             return response()->json(['ids' => $this->massActionIds]);
         }
 

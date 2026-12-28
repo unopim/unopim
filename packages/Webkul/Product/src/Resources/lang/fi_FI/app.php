@@ -68,4 +68,9 @@ return [
             'unsupported-attribute'   => 'Attribuuttia ":attribute" ei voi käyttää mallipohjassa, koska sen tyyppiä ei tueta.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Attribuutti ”:attribute” ei kuulu tuoteperheeseen ”:family”.',
+        'parent-family-mismatch'  => 'Alituotteen on kuuluttava samaan tuoteperheeseen kuin päätuote.',
+    ],
 ];

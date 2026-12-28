@@ -40,8 +40,11 @@ function fakeReplyRunner(array $result, ?Throwable $error = null): object
 
         public ?int $timeout = null;
 
-        public function __construct(ToolRegistry $registry, private array $result, private ?Throwable $error)
-        {
+        public function __construct(
+            ToolRegistry $registry,
+            private array $result,
+            private ?Throwable $error
+        ) {
             parent::__construct($registry);
         }
 

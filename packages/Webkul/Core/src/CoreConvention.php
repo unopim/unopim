@@ -14,9 +14,6 @@ class CoreConvention extends ConcordDefault
         return 'Database/Migrations';
     }
 
-    /**
-     * Manifest file.
-     */
     public function manifestFile(): string
     {
         return 'Resources/manifest.php';

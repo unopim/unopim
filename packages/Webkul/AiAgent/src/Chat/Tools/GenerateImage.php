@@ -28,8 +28,10 @@ class GenerateImage implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected GenerateImage $outer)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected GenerateImage $outer
+            ) {
                 parent::__construct($context);
             }
 

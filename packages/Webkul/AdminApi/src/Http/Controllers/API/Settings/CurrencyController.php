@@ -12,7 +12,9 @@ use Webkul\Core\Repositories\CurrencyRepository;
 
 class CurrencyController extends ApiController
 {
-    public function __construct(protected CurrencyRepository $currencyRepository) {}
+    public function __construct(
+        protected CurrencyRepository $currencyRepository
+    ) {}
 
     /**
      * Display a listing of the resource.

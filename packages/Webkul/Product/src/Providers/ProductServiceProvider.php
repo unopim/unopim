@@ -4,6 +4,7 @@ namespace Webkul\Product\Providers;
 
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\ServiceProvider;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\Product\Console\RenderTemplatesCommand;
 use Webkul\Product\Console\ResyncVariantsCommand;
 use Webkul\Product\Console\StripRedundantVariantValuesCommand;
@@ -67,6 +68,8 @@ use Webkul\Product\ValueSetter;
 
 class ProductServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -98,6 +101,8 @@ class ProductServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->registerConfig();
 
         $this->registerFacades();

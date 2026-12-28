@@ -14,8 +14,11 @@ class RemoteTemporaryFile extends TemporaryFile
      */
     private $diskInstance;
 
-    public function __construct(private readonly string $disk, private readonly string $filename, private LocalTemporaryFile $localTemporaryFile)
-    {
+    public function __construct(
+        private readonly string $disk,
+        private readonly string $filename,
+        private LocalTemporaryFile $localTemporaryFile
+    ) {
         $this->disk()->touch($this->filename);
     }
 

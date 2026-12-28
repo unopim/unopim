@@ -48,8 +48,9 @@ class Product implements ShouldHandleEventsAfterCommit
      */
     private $indexPrefix;
 
-    public function __construct(protected ProductNormalizer $productIndexingNormalizer)
-    {
+    public function __construct(
+        protected ProductNormalizer $productIndexingNormalizer
+    ) {
         $this->indexPrefix = config('elasticsearch.prefix');
     }
 

@@ -44,11 +44,11 @@ class ParentFilter extends AbstractPropertyFilter
         match ($operator) {
             FilterOperators::IN => $this->queryBuilder->whereIn(
                 sprintf('%s.%s', $this->getSearchTablePath($options), 'parent_id'),
-                $this->getParentIdsBySkus($value, $options)
+                $this->parentQuery($value, $this->getSearchTablePath($options), ! empty($options['include_sub_models']))
             ),
             FilterOperators::CONTAINS => $this->queryBuilder->whereIn(
                 sprintf('%s.%s', $this->getSearchTablePath($options), 'parent_id'),
-                $this->getParentIdsBySkus($value, $options)
+                $this->parentQuery($value, $this->getSearchTablePath($options), ! empty($options['include_sub_models']))
             ),
             default => $this,
         };
