@@ -1,12 +1,24 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Http\Controllers\Catalog\Options\AjaxOptionsController;
+use Webkul\Core\Eloquent\Repository;
 
 use function Pest\Laravel\get;
 
-it('rejects unsupported option sources', function (string $key, string|array $value): void {
+beforeEach(function (): void {
     $this->loginAsAdmin();
+});
 
+it('allows extensions to resolve additional option sources', function (): void {
+    $this->app->bind(AjaxOptionsController::class, ExtendedOptionsController::class);
+
+    $this->getJson(route('admin.catalog.options.fetch-all', ['entity_name' => 'custom_attributes']))
+        ->assertOk()
+        ->assertJsonStructure(['options', 'page', 'lastPage', 'total']);
+});
+
+it('rejects unsupported option sources', function (string $key, string|array $value): void {
     get(route('admin.catalog.options.fetch-all', [$key => $value]), ['Accept' => 'application/json'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors([$key]);
@@ -18,17 +30,13 @@ it('rejects unsupported option sources', function (string $key, string|array $va
 ]);
 
 it('returns an empty options page when the entity name is missing', function (): void {
-    $this->loginAsAdmin();
-
     get(route('admin.catalog.options.fetch-all'), ['Accept' => 'application/json'])
         ->assertOk()
         ->assertExactJson(['options' => [], 'page' => 1, 'lastPage' => 1]);
 });
 
 // Contract + N+1 regression for AjaxOptionsController::getOptions (powers searchable multiselects).
-it('returns translated attribute options with the paginated envelope', function () {
-    $this->loginAsAdmin();
-
+it('returns translated attribute options with the paginated envelope', function (): void {
     $response = get(
         route('admin.catalog.options.fetch-all', ['entityName' => 'attributes']),
         ['Accept' => 'application/json']
@@ -47,9 +55,7 @@ it('returns translated attribute options with the paginated envelope', function 
     }
 });
 
-it('formats an options page without an N+1 translation load', function () {
-    $this->loginAsAdmin();
-
+it('formats an options page without an N+1 translation load', function (): void {
     $countFor = function (int $perPage): int {
         $queries = 0;
         $listener = function () use (&$queries): void {
@@ -75,3 +81,16 @@ it('formats an options page without an N+1 translation load', function () {
     // lazy-per-row behaviour a 40-row page would fire ~35 more queries than a 5-row page.
     expect($large - $small)->toBeLessThanOrEqual(2);
 });
+
+class ExtendedOptionsController extends AjaxOptionsController
+{
+    /**
+     * Expose an extension-defined alias for the attribute repository.
+     */
+    protected function getRepository(string $entityName): Repository
+    {
+        return $entityName === 'custom_attributes'
+            ? $this->attributeRepository
+            : parent::getRepository($entityName);
+    }
+}

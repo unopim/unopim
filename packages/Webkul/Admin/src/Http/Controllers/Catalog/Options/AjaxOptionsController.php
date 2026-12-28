@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Controllers\Catalog\Options;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -74,8 +75,7 @@ class AjaxOptionsController extends Controller
     public function getOptions(): JsonResponse
     {
         $attributeId = request()->input('attributeId') ?? request()->input('attribute_id');
-        $entityKey = request()->input('entityName') !== null ? 'entityName' : 'entity_name';
-        $entityName = request()->input($entityKey);
+        $entityName = request()->input('entityName') ?? request()->input('entity_name');
         $page = max(1, (int) request()->input('page', 1));
         $query = request()->input('query') ?? request()->input('search') ?? '';
 
@@ -87,20 +87,8 @@ class AjaxOptionsController extends Controller
             return new JsonResponse(['options' => [], 'page' => 1, 'lastPage' => 1]);
         }
 
-        if (! in_array($entityName, [
-            self::ENTITY_ATTRIBUTE_OPTION,
-            self::ENTITY_CATEGORY_FIELD_OPTION,
-            self::ENTITY_ATTRIBUTE_FAMILY,
-            self::ENTITY_ATTRIBUTE_GROUP,
-            self::ENTITY_ATTRIBUTE,
-            self::ENTITY_CATEGORY,
-        ], true)) {
-            $message = trans('validation.in', ['attribute' => $entityKey]);
-
-            return new JsonResponse([
-                'message' => $message,
-                'errors'  => [$entityKey => [$message]],
-            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        if (! is_string($entityName)) {
+            $this->rejectUnsupportedEntity();
         }
 
         $options = $this->getOptionsByParams($attributeId, $entityName, $page, $query, $queryParams, $perPage);
@@ -343,6 +331,20 @@ class AjaxOptionsController extends Controller
     }
 
     /**
+     * Report the validation error against the parameter supplied by the client.
+     */
+    private function rejectUnsupportedEntity(): never
+    {
+        $key = request()->input('entityName') !== null ? 'entityName' : 'entity_name';
+        $message = trans('validation.in', ['attribute' => $key]);
+
+        throw new HttpResponseException(new JsonResponse([
+            'message' => $message,
+            'errors'  => [$key => [$message]],
+        ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    /**
      * Resolve the repository for a supported option source.
      */
     protected function getRepository(string $entityName): Repository
@@ -353,7 +355,7 @@ class AjaxOptionsController extends Controller
             self::ENTITY_ATTRIBUTE_FAMILY      => $this->attributeFamilyRepository,
             self::ENTITY_ATTRIBUTE_GROUP       => $this->attributeGroupRepository,
             self::ENTITY_ATTRIBUTE             => $this->attributeRepository,
-            default                            => throw new \Exception('Not implemented for '.$entityName)
+            default                            => $this->rejectUnsupportedEntity(),
         };
     }
 
