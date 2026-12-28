@@ -490,12 +490,12 @@
                             <span class="icon-view text-2xl" aria-hidden="true"></span>
 
                             <span
-                                class="max-sm:hidden"
+                                class="max-sm:hidden group-[.is-condensed]/toolbar:sr-only"
                                 v-text="toolbarColumn.label + ':'"
                             ></span>
 
                             <span
-                                class="max-w-[10rem] truncate font-medium text-gray-800 dark:text-white"
+                                class="max-w-[10rem] truncate group-[.is-condensed]/toolbar:sr-only font-medium text-gray-800 dark:text-white"
                                 v-text="toolbarFilterLabel(toolbarColumn)"
                             ></span>
 

@@ -302,7 +302,7 @@ it('colours the variant pill red when no variant is complete', function (): void
         ->and($modelCell)->toContain('pill-low');
 });
 
-it('links the variant count as text when completeness is not tracked', function (): void {
+it('links the variant count as text when completeness is not tracked', function (bool $elastic): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -316,7 +316,7 @@ it('links the variant count as text when completeness is not tracked', function 
         ->not->toContain('pill-')
         ->and(strip_tags(variantLevelsRecord($records, $fixture['subModel']->id)['variant_count']))
         ->toBe(trans_choice('admin::app.catalog.products.index.datagrid.variants-count', 1, ['count' => 1]));
-});
+})->with([true, false]);
 
 it('links the variant count to exactly the variants it counts', function (): void {
     $this->loginAsAdmin();
@@ -330,6 +330,8 @@ it('links the variant count to exactly the variants it counts', function (): voi
     $modelCell = html_entity_decode(variantLevelsRecord($records, $fixture['model']->id)['variant_count']);
     $subModelCell = html_entity_decode(variantLevelsRecord($records, $fixture['subModel']->id)['variant_count']);
 
+    config(['elasticsearch.enabled' => $elastic]);
+
     expect($modelCell)->toContain($index.'?filters[parent][]='.rawurlencode($fixture['model']->sku)
         .'&filters[listing_view][]=sellable')
         ->and($subModelCell)->toContain($index.'?filters[parent][]='.rawurlencode($fixture['subModel']->sku).'&filters[listing_view][]=sellable')
@@ -337,7 +339,7 @@ it('links the variant count to exactly the variants it counts', function (): voi
             'parent'       => [$fixture['model']->sku],
             'listing_view' => ['sellable'],
         ]))->toBe(variantLevelsSortedIds($fixture, ['variant', 'directVariant']));
-});
+})->with([true, false]);
 
 it('leaves variant counts out of the default grid', function (): void {
     $this->loginAsAdmin();
