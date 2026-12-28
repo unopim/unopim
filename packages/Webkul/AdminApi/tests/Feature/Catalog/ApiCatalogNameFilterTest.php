@@ -64,9 +64,9 @@ it('uses the grid operators for filterable product attributes', function (
     $this->withHeaders($this->getAuthenticationHeaders())->getJson(route('admin.api.products.index', [
         'filters' => json_encode([
             $attribute->code => [$condition],
+            'sku'            => [['operator' => 'IN', 'value' => [$product->sku, $otherProduct->sku]]],
             'status'         => [['operator' => '=', 'value' => true]],
         ]),
-        'limit' => 100,
     ]))->assertOk()->assertJsonFragment(['sku' => $product->sku])
         ->assertJsonMissing(['sku' => $otherProduct->sku]);
 })->with([

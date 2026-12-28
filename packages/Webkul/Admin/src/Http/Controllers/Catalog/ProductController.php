@@ -409,6 +409,10 @@ class ProductController extends Controller
 
         $childrenQuery = $parent->variants()->where('type', $expectedRole);
 
+        if ($nodeId = $request->integer('node_id')) {
+            $childrenQuery->whereKey($nodeId);
+        }
+
         if ($search !== '') {
             $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', $axes))
                 ->whereTranslationLike('label', '%'.$search.'%')
@@ -428,19 +432,10 @@ class ProductController extends Controller
 
         $paginator = $childrenQuery->orderBy('id')->paginate($perPage, ['*'], 'page', $page);
 
-        $optionCodes = $paginator->getCollection()
-            ->flatMap(fn (Product $child): array => array_map(
-                fn (string $axisCode): mixed => $child->values['common'][$axisCode] ?? null,
-                $axes
-            ))
-            ->filter()
-            ->unique()
-            ->values();
-
-        $labelsByCode = AttributeOptionProxy::modelClass()::whereIn('code', $optionCodes)
-            ->with('translations')
-            ->get()
-            ->keyBy('code');
+        $axisKeys = array_flip($axes);
+        $labelsByAxis = $this->variantAxisLabels($paginator->getCollection()->map(
+            fn (Product $child): array => array_intersect_key($child->values['common'] ?? [], $axisKeys)
+        ));
 
         $childIds = $paginator->getCollection()->pluck('id')->all();
 
@@ -482,12 +477,19 @@ class ProductController extends Controller
         $channelCode = $channel?->code ?? core()->getRequestedChannelCode();
         $localeCode = $locale?->code ?? core()->getRequestedLocaleCode();
 
-        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $displayImage, $imageAttributes, $channelCode, $localeCode): array {
+        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByAxis, $completenessByProduct, $leafTotals, $leafComplete, $displayImage, $imageAttributes, $channelCode, $localeCode): array {
             $axisValues = [];
+            $axisFix = [];
+            $axisLabels = [];
 
             foreach ($axes as $axisCode) {
-                if ($optionCode = $child->values['common'][$axisCode] ?? null) {
-                    $axisValues[$axisCode] = $labelsByCode->get($optionCode)?->label ?: "[{$optionCode}]";
+                $optionCode = $child->values['common'][$axisCode] ?? null;
+
+                if ($optionCode !== null && $optionCode !== '') {
+                    $optionLabel = ($labelsByAxis[$axisCode][$optionCode] ?? null) ?: "[{$optionCode}]";
+                    $axisValues[$axisCode] = $optionLabel;
+                    $axisFix[$axisCode] = $optionCode;
+                    $axisLabels[$axisCode][$optionCode] = $optionLabel;
                 }
             }
 
@@ -498,6 +500,8 @@ class ProductController extends Controller
             return [
                 'id'              => $child->id,
                 'axisValues'      => $axisValues,
+                'axisFix'         => $axisFix,
+                'axisLabels'      => $axisLabels,
                 'label'           => $label,
                 'sku'             => $child->sku,
                 'image'           => $image,
@@ -932,7 +936,7 @@ class ProductController extends Controller
      * demand via {@see variantChildren()}, keeping the payload constant-size. Nodes
      * carry only what they own. Legacy configurables get null and the flat UI.
      *
-     * @return array{levels: int, axesByLevel: array<string, array<int, string>>, attributes: array<int, array<string, mixed>>, nodes: array<string, array<string, mixed>>, axisLabels: array<string, string>, currentNodeId: int, configurableId: int}|null
+     * @return array{levels: int, axesByLevel: array<string, array<int, string>>, attributes: array<int, array<string, mixed>>, nodes: array<string, array<string, mixed>>, axisLabels: array<string, array<string, string>>, currentNodeId: int, configurableId: int}|null
      */
     protected function buildVariantTree(Product $product): ?array
     {
@@ -975,7 +979,7 @@ class ProductController extends Controller
             'axesByLevel'    => $this->variantStructurePlanner->axisCodesByLevel($structure),
             'attributes'     => $attributes->all(),
             'nodes'          => $nodes,
-            'axisLabels'     => $this->variantAxisLabels($nodes),
+            'axisLabels'     => $this->variantAxisLabels(array_column($nodes, 'axisFix')),
             'currentNodeId'  => $product->id,
             'configurableId' => $configurable->id,
             'totalVariants'  => $this->countVariantLeaves($configurable, (int) $structure->levels),
@@ -1005,21 +1009,22 @@ class ProductController extends Controller
     }
 
     /**
-     * Resolve display labels for the axis option codes actually used across the
-     * variant tree (e.g. `color_00014` → "Lavender 00014"), so the nav shows
-     * labels instead of raw codes. Only the used codes are looked up — never
-     * the attribute's full (potentially huge) option set.
+     * Resolve only the options used by these nodes. Codes are unique within an axis.
      *
-     * @param  array<string, array<string, mixed>>  $nodes
-     * @return array<string, string>
+     * @param  iterable<array<string, mixed>>  $axisFixes
+     * @return array<string, array<string, string>>
      */
-    protected function variantAxisLabels(array $nodes): array
+    protected function variantAxisLabels(iterable $axisFixes): array
     {
+        $axes = [];
         $codes = [];
 
-        foreach ($nodes as $node) {
-            foreach (($node['axisFix'] ?? []) as $optionCode) {
-                $codes[$optionCode] = true;
+        foreach ($axisFixes as $fix) {
+            foreach ($fix as $axisCode => $optionCode) {
+                if ($optionCode !== null && $optionCode !== '') {
+                    $axes[$axisCode] = true;
+                    $codes[$optionCode] = true;
+                }
             }
         }
 
@@ -1027,10 +1032,15 @@ class ProductController extends Controller
             return [];
         }
 
+        $options = AttributeOptionProxy::modelClass()::whereIn('code', array_keys($codes))
+            ->whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', array_keys($axes)))
+            ->with(['attribute:id,code', 'translations'])
+            ->get();
+
         $labels = [];
 
-        foreach (AttributeOptionProxy::modelClass()::whereIn('code', array_keys($codes))->with('translations')->get() as $option) {
-            $labels[$option->code] = $option->label ?: $option->code;
+        foreach ($options as $option) {
+            $labels[$option->attribute->code][$option->code] = $option->label;
         }
 
         return $labels;

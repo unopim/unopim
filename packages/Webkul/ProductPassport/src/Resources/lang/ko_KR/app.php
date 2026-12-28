@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => '여권 게시가 대기열에 추가되었습니다. 회수된 여권 :count건은 건너뛰었습니다.',
         'publish-none-publishable'    => '대기열에 추가된 항목이 없습니다. 게시하려면 회수된 여권 :count건을 먼저 복원하세요.',
         'publish-withdrawn'           => '이 여권은 회수되었습니다. 로케일을 게시하기 전에 복원하세요.',
+        'publish-redacted'            => '이 여권은 삭제 처리되어 다시 게시할 수 없습니다.',
         'public-access-disabled'      => '이 채널의 공개 게시가 꺼져 있어 게시된 패스포트는 404를 반환합니다. 구성 → 게시 → 설정에서 켜거나 다시 게시하세요.',
         'mass-withdraw-queued'        => ':count건의 여권 회수를 대기열에 추가했습니다.',
         'mass-reinstate-queued'       => ':count건의 여권 복원을 대기열에 추가했습니다.',

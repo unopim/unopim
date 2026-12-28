@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Ai\AiManager;
 use Laravel\Ai\Providers\OpenAiProvider;
 use Psr\Http\Message\RequestInterface;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\MagicAI\Console\Commands\Platform\AddPlatform;
 use Webkul\MagicAI\Console\Commands\Platform\DeletePlatform;
 use Webkul\MagicAI\Console\Commands\Platform\EditPlatform;
@@ -23,6 +24,8 @@ use Webkul\MagicAI\Services\ProviderCallGuard;
 
 class MagicAIServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Bootstrap services.
      */
@@ -75,6 +78,8 @@ class MagicAIServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $loader = AliasLoader::getInstance();
 
         $loader->alias('magic_ai', MagicAIFacade::class);

@@ -6,6 +6,7 @@ use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Models\Channel;
 use Webkul\DataTransfer\Helpers\Importers\AttributeFamily\Importer;
 use Webkul\DataTransfer\Helpers\Importers\AttributeFamily\Storage;
+use Webkul\DataTransfer\Models\JobTrack;
 
 /**
  * Import one row per attribute code for the family, with the given completeness value for each.
@@ -18,6 +19,7 @@ function importFamilyRows(AttributeFamily $family, array $completenessByAttribut
     $storage->load([$family->code]);
 
     $importer = app()->make(Importer::class, ['attributeFamilyStorage' => $storage]);
+    $importer->setImport(JobTrack::factory()->create());
 
     $families = [];
 

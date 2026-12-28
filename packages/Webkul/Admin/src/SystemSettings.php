@@ -134,9 +134,17 @@ class SystemSettings
         $owners = [];
 
         foreach ((array) config('system_settings', []) as $item) {
+            if (empty($item['acl'])) {
+                continue;
+            }
+
             $configGroup = (string) ($item['config_group'] ?? '');
 
-            if ($configGroup === '' || empty($item['acl'])) {
+            if ($configGroup === '' && ! empty($item['fields'])) {
+                $configGroup = (string) ($item['key'] ?? '');
+            }
+
+            if ($configGroup === '') {
                 continue;
             }
 

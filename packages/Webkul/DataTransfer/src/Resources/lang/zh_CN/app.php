@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '产品',
+            'filters'    => [
+                'clear-blank-values'      => '清除空白单元格对应的现有值',
+                'clear-blank-values-info' => '启用后，导入文件中的空白单元格将清除相应的现有产品属性值。禁用后，保留现有值。导入文件中未包含的列保持不变。',
+            ],
             'validation' => [
                 'invalid-unit' => '单位 ":unit" 不是测量属性 ":attribute" 的有效单位。',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => '创建产品模型需要可配置的属性',
                     'configurable-attributes-wrong-type'       => '仅允许选择不基于区域设置或通道的类型属性作为可配置产品的可配置属性',
                     'variant-configurable-attribute-not-found' => '变体可配置属性 创建时需要 :code',
+                    'value-skipped-for-level'                  => ':sku:已跳过 :code 的值,因为它属于其他变体层级。',
                     'not-unique-variant-product'               => '具有相同可配置属性的产品已经存在。',
                     'channel-not-exist'                        => '该频道不存在。',
                     'locale-not-in-channel'                    => '未在频道中选择此区域设置。',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => '您无法删除与频道关联的根类别',
+                    'used-by-products'              => '此分类或其子分类已分配给商品，无法删除。',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => '属性选项代码 :code 已被使用。',
                     'code_not_found_to_delete' => '未找到要删除的属性选项代码。',
                     'ambiguous-code-to-delete' => '选项代码 :code 存在于多个属性中；请添加 attribute_code。',
+                    'used-by-products'         => '属性选项 :code 正被商品使用，无法删除。',
                     'locale-not-exist'         => '区域设置“:code”不存在。',
                     'invalid-attribute'        => '属性“:code”不存在。',
                 ],

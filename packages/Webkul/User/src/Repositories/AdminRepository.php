@@ -16,9 +16,6 @@ class AdminRepository extends Repository
         return Admin::class;
     }
 
-    /**
-     * Count admins with all access.
-     */
     public function countAdminsWithAllAccess(): int
     {
         return $this->fullAccessAdminsQuery()->count();
@@ -54,9 +51,6 @@ class AdminRepository extends Repository
             ->all();
     }
 
-    /**
-     * Count admins with all access and active status.
-     */
     public function countAdminsWithAllAccessAndActiveStatus(): int
     {
         return $this->fullAccessAdminsQuery()
