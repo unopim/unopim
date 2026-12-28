@@ -764,99 +764,101 @@
                             <i class="icon-edit text-xl"></i>
                         </p>
 
-                        <x-admin::form
-                            v-slot="{ meta, errors, handleSubmit }"
-                            as="div"
-                        >
-                            <form @submit="handleSubmit($event, update)" ref="editVariantForm">
-                                <x-admin::drawer
-                                    ref="editVariantDrawer"
-                                    class="text-left"
-                                >
-                                    <x-slot:header>
-                                        <div class="flex justify-between items-center">
-                                            <p class="text-xl font-medium dark:text-white">
-                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.title')
-                                            </p>
+                        <teleport to="body">
+                            <x-admin::form
+                                v-slot="{ meta, errors, handleSubmit }"
+                                as="div"
+                            >
+                                <form @submit="handleSubmit($event, update)" ref="editVariantForm">
+                                    <x-admin::drawer
+                                        ref="editVariantDrawer"
+                                        class="text-left"
+                                    >
+                                        <x-slot:header>
+                                            <div class="flex justify-between items-center">
+                                                <p class="text-xl font-medium dark:text-white">
+                                                    @lang('admin::app.catalog.products.edit.types.configurable.edit.title')
+                                                </p>
 
-                                            <button class="ltr:mr-11 rtl:ml-11 primary-button">
-                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.save-btn')
-                                            </button>
-                                        </div>
-                                    </x-slot>
+                                                <button class="ltr:mr-11 rtl:ml-11 primary-button">
+                                                    @lang('admin::app.catalog.products.edit.types.configurable.edit.save-btn')
+                                                </button>
+                                            </div>
+                                        </x-slot>
 
-                                    <x-slot:content>
-                                        <x-admin::form.control-group.control
-                                            type="hidden"
-                                            name="id"
-                                            ::value="variant.id"
-                                        />
-                                        <x-admin::form.control-group>
-                                            <x-admin::form.control-group.label class="required">
-                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.sku')
-                                            </x-admin::form.control-group.label>
-                
+                                        <x-slot:content>
                                             <x-admin::form.control-group.control
-                                                type="text"
-                                                name="sku"
-                                                rules="required"
-                                                ::value="variant.sku"
-                                                :label="trans('admin::app.catalog.products.edit.types.configurable.edit.sku')"
+                                                type="hidden"
+                                                name="id"
+                                                ::value="variant.id"
                                             />
-                
-                                            <x-admin::form.control-group.error control-name="sku" />
+                                            <x-admin::form.control-group>
+                                                <x-admin::form.control-group.label class="required">
+                                                    @lang('admin::app.catalog.products.edit.types.configurable.edit.sku')
+                                                </x-admin::form.control-group.label>
+
+                                                <x-admin::form.control-group.control
+                                                    type="text"
+                                                    name="sku"
+                                                    rules="required"
+                                                    ::value="variant.sku"
+                                                    :label="trans('admin::app.catalog.products.edit.types.configurable.edit.sku')"
+                                                />
+
+                                                <x-admin::form.control-group.error control-name="sku" />
+                                            </x-admin::form.control-group>
+
+
+                                        <x-admin::form.control-group
+                                            v-for='(attribute, index) in attributes'
+                                            ::key="attribute.code"
+                                        >
+                                            <x-admin::form.control-group.label class="required">
+                                                @{{ attribute.name }}
+                                            </x-admin::form.control-group.label>
+
+                                            <x-admin::form.control-group.control
+                                                type="select"
+                                                ::id="attribute.code"
+                                                ::name="attribute.code"
+                                                rules="required"
+                                                ::label="attribute.name"
+                                                ::value="variant?.values?.common[attribute.code] ? {code: variant?.values?.common[attribute.code], label: optionName(attribute, variant?.values?.common[attribute.code])} : null"
+                                                track-by="code"
+                                                async="true"
+                                                entity-name="attribute"
+                                                ::attribute-id="attribute.id"
+                                            >
+                                            </x-admin::form.control-group.control>
+
+                                            <v-error-message :name="attribute.code" v-slot="{ message }">
+                                                <p
+                                                    class="mt-1 text-red-600 text-xs italic"
+                                                    v-text="message"
+                                                >
+                                                </p>
+                                            </v-error-message>
                                         </x-admin::form.control-group>
 
-
-                                    <x-admin::form.control-group
-                                        v-for='(attribute, index) in attributes'
-                                        ::key="attribute.code"
-                                    >
-                                        <x-admin::form.control-group.label class="required">
-                                            @{{ attribute.name }}
-                                        </x-admin::form.control-group.label>
-
-                                        <x-admin::form.control-group.control
-                                            type="select"
-                                            ::id="attribute.code"
-                                            ::name="attribute.code"
-                                            rules="required"
-                                            ::label="attribute.name"
-                                            ::value="variant?.values?.common[attribute.code] ? {code: variant?.values?.common[attribute.code], label: optionName(attribute, variant?.values?.common[attribute.code])} : null"
-                                            track-by="code"
-                                            async="true"
-                                            entity-name="attribute"
-                                            ::attribute-id="attribute.id"
-                                        >
-                                        </x-admin::form.control-group.control>
-
-                                        <v-error-message :name="attribute.code" v-slot="{ message }">
-                                            <p
-                                                class="mt-1 text-red-600 text-xs italic"
-                                                v-text="message"
+                                            <div
+                                                class="mt-2.5 text-sm text-gray-800 dark:text-white font-semibold"
+                                                v-if="typeof variant.id !== 'string'"
                                             >
-                                            </p>
-                                        </v-error-message>
-                                    </x-admin::form.control-group>
+                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.edit-info')
 
-                                        <div
-                                            class="mt-2.5 text-sm text-gray-800 dark:text-white font-semibold"
-                                            v-if="typeof variant.id !== 'string'"
-                                        >
-                                            @lang('admin::app.catalog.products.edit.types.configurable.edit.edit-info')
-
-                                            <a
-                                                :href="'{{ route('admin.catalog.products.edit', ':id') }}'.replace(':id', variant.id)" 
-                                                class="inline-block text-primary-700 hover:text-primary-700 hover:underline"
-                                                target="_blank"
-                                            >
-                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.edit-link-title')
-                                            </a>
-                                        </div>
-                                    </x-slot>
-                                </x-admin::drawer>
-                            </form>
-                        </x-admin::form>
+                                                <a
+                                                    :href="'{{ route('admin.catalog.products.edit', ':id') }}'.replace(':id', variant.id)" 
+                                                    class="inline-block text-primary-700 hover:text-primary-700 hover:underline"
+                                                    target="_blank"
+                                                >
+                                                    @lang('admin::app.catalog.products.edit.types.configurable.edit.edit-link-title')
+                                                </a>
+                                            </div>
+                                        </x-slot>
+                                    </x-admin::drawer>
+                                </form>
+                            </x-admin::form>
+                        </teleport>
                     </div>
                 </div>
             </div>
