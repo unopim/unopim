@@ -302,7 +302,7 @@ it('colours the variant pill red when no variant is complete', function (): void
         ->and($modelCell)->toContain('pill-low');
 });
 
-it('links the variant count as text when completeness is not tracked', function (bool $elastic): void {
+it('links the variant count as text when completeness is not tracked', function (): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
@@ -316,9 +316,9 @@ it('links the variant count as text when completeness is not tracked', function 
         ->not->toContain('pill-')
         ->and(strip_tags(variantLevelsRecord($records, $fixture['subModel']->id)['variant_count']))
         ->toBe(trans_choice('admin::app.catalog.products.index.datagrid.variants-count', 1, ['count' => 1]));
-})->with([true, false]);
+});
 
-it('links the variant count to exactly the variants it counts', function (): void {
+it('links the variant count to exactly the variants it counts', function (bool $elastic): void {
     $this->loginAsAdmin();
 
     $fixture = variantLevelsFixture();
