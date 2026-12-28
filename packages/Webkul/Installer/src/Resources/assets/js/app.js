@@ -27,6 +27,28 @@ Object.keys(AllRules).forEach(rule => {
 
 defineRule("", () => true);
 
+/**
+ * Passphrases may contain spaces, but not at either end.
+ */
+defineRule("no_surrounding_space", (value) => {
+    if (typeof value !== "string" || value === "") {
+        return true;
+    }
+
+    return value.trim() === value;
+});
+
+/**
+ * bcrypt cuts its input at 72 bytes, so the limit counts bytes, not characters.
+ */
+defineRule("max_bytes", (value, [max]) => {
+    if (typeof value !== "string" || value === "") {
+        return true;
+    }
+
+    return new TextEncoder().encode(value).length <= Number(max);
+});
+
 configure({
     /**
      * Built-in error messages and custom error messages are available. Multiple
@@ -38,6 +60,7 @@ configure({
             messages: {
                 ...en.messages,
                 phone: "This {field} must be a valid phone number",
+                ...window.installerValidationMessages,
             },
         },
     }),
@@ -75,9 +98,38 @@ import Axios from "./plugins/axios";
  * Global components registration;
  */
 import { Field, Form, ErrorMessage } from "vee-validate";
+import Multiselect from "vue-multiselect";
+import { dropdownPlacement } from "./utils/dropdown";
 
 app.component("VForm", Form);
 app.component("VField", Field);
+app.component("VMultiselect", {
+    extends: Multiselect,
+
+    methods: {
+        adjustPosition() {
+            const panel = this.useTeleport ? null : this.$el.closest(".overflow-y-auto");
+            const placement = dropdownPlacement(
+                this.$el.getBoundingClientRect(),
+                panel?.getBoundingClientRect(),
+                window.innerHeight,
+                this.maxHeight,
+            );
+
+            this.preferredOpenDirection = placement.direction;
+            this.optimizedHeight = placement.height;
+        },
+    },
+
+    watch: {
+        ready(ready) {
+            if (ready && this.useTeleport && this.isAbove) {
+                this.dropdownStyles.top = `${this.$el.getBoundingClientRect().top + window.scrollY}px`;
+                this.dropdownStyles.transform = "translateY(-100%)";
+            }
+        },
+    },
+});
 app.component("VErrorMessage", ErrorMessage);
 
 

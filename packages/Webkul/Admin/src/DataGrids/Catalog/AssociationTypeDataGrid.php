@@ -19,8 +19,6 @@ class AssociationTypeDataGrid extends DataGrid
     protected $sortOrder = 'asc';
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -107,8 +105,6 @@ class AssociationTypeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -140,8 +136,6 @@ class AssociationTypeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()

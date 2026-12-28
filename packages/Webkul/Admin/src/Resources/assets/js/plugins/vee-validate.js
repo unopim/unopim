@@ -100,7 +100,7 @@ export default {
                 return /^[-+]?\d+$/.test(value);
             }
 
-            const regexPart = decimals === '*' ? '+' : `{1,${decimals}}`;
+            const regexPart = decimals === '*' ? '*' : `{0,${decimals}}`;
             const regex = new RegExp(`^[-+]?(?=\\d|\\${separator}\\d)\\d*(\\${separator}\\d${regexPart})?([eE][-+]?\\d+)?$`);
 
             return regex.test(value);

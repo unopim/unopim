@@ -199,3 +199,61 @@ it('auto-generates url_key from the product name when the family defines it and 
     expect($parsed['header'])->toContain('url_key');
     expect($parsed['rows'][0]['url_key'])->toBe('red-running-shoe');
 });
+
+it('keeps the value of each per-currency price column', function () use ($familyAttrs): void {
+    $row = parseGeneratedCsv(makeNormalizer()->toCsv(
+        [['sku' => 'A', 'price (usd)' => '12.5', 'price (eur)' => '11']],
+        $familyAttrs,
+        ['USD', 'EUR'],
+        'default',
+        'default',
+        'en_US',
+    ))['rows'][0];
+
+    expect($row['price (USD)'])->toBe('12.5')
+        ->and($row['price (EUR)'])->toBe('11');
+});
+
+it('does not strip a currency-like suffix from a non-price column', function () use ($familyAttrs): void {
+    $header = parseGeneratedCsv(makeNormalizer()->toCsv(
+        [['sku' => 'A', 'name (abc)' => 'X']],
+        $familyAttrs,
+        ['USD'],
+        'default',
+        'default',
+        'en_US',
+    ))['header'];
+
+    expect($header)->not->toContain('name')
+        ->and($header)->not->toContain('name (abc)');
+});
+
+it('keeps the channel, locale and family of a row and falls back to the chat context', function () use ($familyAttrs): void {
+    $rows = parseGeneratedCsv(makeNormalizer()->toCsv(
+        [
+            ['sku' => 'A', 'channel' => 'print', 'locale' => 'en_US', 'attribute_family' => 'shoes', 'name' => 'Shoe'],
+            ['sku' => 'A', 'channel' => 'print', 'locale' => 'fr_FR', 'attribute_family' => 'shoes', 'name' => 'Chaussure'],
+            ['sku' => 'B', 'channel' => '', 'locale' => '', 'attribute_family' => '', 'name' => 'Hat'],
+        ],
+        $familyAttrs,
+        ['USD'],
+        'default',
+        'default',
+        'de_DE',
+    ))['rows'];
+
+    expect(array_column($rows, 'locale'))->toBe(['en_US', 'fr_FR', 'de_DE'])
+        ->and(array_column($rows, 'channel'))->toBe(['print', 'print', 'default'])
+        ->and(array_column($rows, 'attribute_family'))->toBe(['shoes', 'shoes', 'default'])
+        ->and(array_column($rows, 'name'))->toBe(['Shoe', 'Chaussure', 'Hat']);
+});
+
+it('reports the columns it leaves out', function () use ($familyAttrs): void {
+    $ignored = makeNormalizer()->ignoredColumns(
+        [['sku' => 'A', 'categories' => 'root', 'name' => 'X', 'price (USD)' => '1', 'price (EUR)' => '1', 'configurable_attributes' => 'color', 'weight(unit)' => 'kg']],
+        $familyAttrs,
+        ['USD'],
+    );
+
+    expect($ignored)->toBe(['price (eur)', 'configurable_attributes', 'weight(unit)']);
+});

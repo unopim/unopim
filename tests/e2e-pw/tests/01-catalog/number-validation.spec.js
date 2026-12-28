@@ -11,7 +11,7 @@ test('decimal inputs require a digit and accept signed and fractional values', a
     const price = adminPage.locator('[id^="price_"], #price').first();
     const error = price.locator('xpath=../..').locator('p');
 
-    for (const [invalid, valid] of [['-', '-5'], ['+', '2.5'], ['e2', '-.5']]) {
+    for (const [invalid, valid] of [['-', '-5'], ['+', '2.5'], ['e2', '-.5'], ['.', '2.']]) {
       await price.fill(invalid);
       await expect(error).toBeVisible();
       await price.fill(valid);

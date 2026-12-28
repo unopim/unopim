@@ -12,7 +12,9 @@ class ScopedName
     /**
      * Recognise scope suffixes using the channels, currencies and locales in the catalog.
      */
-    public function __construct(protected Catalog $catalog) {}
+    public function __construct(
+        protected Catalog $catalog
+    ) {}
 
     /**
      * The name without the scope it ends in, and that scope; a bare language such as "DE" counts when one enabled locale speaks it.

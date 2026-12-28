@@ -196,8 +196,7 @@ it('should create the export job only with unique code', function () {
 it('should give validation messages during create of export job', function () {
     $this->loginAsAdmin();
 
-    $updatedJob = [
-    ];
+    $updatedJob = [];
 
     postJson(route('admin.settings.data_transfer.exports.store'), $updatedJob)
         ->assertJsonValidationErrors([

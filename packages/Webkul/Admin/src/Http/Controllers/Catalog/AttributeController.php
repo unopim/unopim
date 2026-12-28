@@ -15,6 +15,7 @@ use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Repositories\LocaleRepository;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 use Webkul\Product\Repositories\ProductRepository;
 
 class AttributeController extends Controller
@@ -141,7 +142,13 @@ class AttributeController extends Controller
 
         Event::dispatch('catalog.attribute.update.before', $id);
 
-        $attribute = $this->attributeRepository->update($requestData, $id);
+        try {
+            $attribute = $this->attributeRepository->update($requestData, $id);
+        } catch (ProductOptionInUseException) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attribute-options.in-use'),
+            ], JsonResponse::HTTP_CONFLICT);
+        }
 
         Event::dispatch('catalog.attribute.update.after', $attribute);
 

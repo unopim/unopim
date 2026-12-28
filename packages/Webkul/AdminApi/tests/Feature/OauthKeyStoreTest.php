@@ -117,7 +117,9 @@ function revokeStoredKeys(): string
 
     app()->instance(OauthKeyStore::class, new class($fingerprint) extends OauthKeyStore
     {
-        public function __construct(private string $fingerprint) {}
+        public function __construct(
+            private string $fingerprint
+        ) {}
 
         protected function revokedPublicKeys(): array
         {

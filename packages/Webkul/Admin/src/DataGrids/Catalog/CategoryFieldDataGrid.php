@@ -29,8 +29,6 @@ class CategoryFieldDataGrid extends DataGrid
     }
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -132,15 +130,13 @@ class CategoryFieldDataGrid extends DataGrid
             'label'      => trans('admin::app.catalog.category_fields.index.datagrid.type'),
             'type'       => 'string',
             'searchable' => true,
-            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[$row->type]"),
+            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[{$row->type}]"),
             'filterable' => true,
             'sortable'   => true,
         ]);
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -170,8 +166,6 @@ class CategoryFieldDataGrid extends DataGrid
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()

@@ -29,7 +29,9 @@ class Archive
     /**
      * Store supported pictures extracted alongside the supplier spreadsheet in the run's library.
      */
-    public function __construct(protected MediaLibrary $library) {}
+    public function __construct(
+        protected MediaLibrary $library
+    ) {}
 
     /**
      * Keep the images of an archive and make its largest table the run's file.

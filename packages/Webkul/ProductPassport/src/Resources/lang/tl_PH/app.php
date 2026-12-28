@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Nakapila na ang paglalathala. Nilaktawan ang :count na nabawing pasaporte.',
         'publish-none-publishable'    => 'Walang naipila: kailangan munang ibalik ang :count na nabawing pasaporte bago ilathala.',
         'publish-withdrawn'           => 'Nabawi ang pasaporteng ito. Ibalik ito bago maglathala ng isang lokal.',
+        'publish-redacted'            => 'Na-redact ang pasaporteng ito at hindi na ito maaaring ilathala muli.',
         'public-access-disabled'      => 'Naka-off ang pampublikong paglalathala para sa channel na ito, kaya magbabalik ng 404 ang nailathalang passport. I-on ito sa Configuration → Publication → Settings, pagkatapos ay ilathala.',
         'mass-withdraw-queued'        => 'Nakapila ang pagbawi para sa :count na pasaporte.',
         'mass-reinstate-queued'       => 'Nakapila ang pagbabalik para sa :count na pasaporte.',

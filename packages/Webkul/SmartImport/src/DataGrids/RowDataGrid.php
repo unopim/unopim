@@ -67,9 +67,6 @@ class RowDataGrid extends DataGrid
         return $this;
     }
 
-    /**
-     * Prepare query builder.
-     */
     public function prepareQueryBuilder(): Builder
     {
         return DB::table('smart_import_rows')

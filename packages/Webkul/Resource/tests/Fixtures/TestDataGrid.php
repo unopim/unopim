@@ -9,8 +9,6 @@ use Webkul\DataGrid\DataGrid;
 class TestDataGrid extends DataGrid
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()

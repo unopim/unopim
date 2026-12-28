@@ -9,8 +9,10 @@ class RunFailureException extends \RuntimeException
      *
      * @param  array<string, mixed>  $replace
      */
-    public function __construct(public readonly string $key, public readonly array $replace = [])
-    {
+    public function __construct(
+        public readonly string $key,
+        public readonly array $replace = []
+    ) {
         parent::__construct(trans($key, $replace));
     }
 }

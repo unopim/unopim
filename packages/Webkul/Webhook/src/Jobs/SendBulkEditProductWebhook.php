@@ -17,7 +17,10 @@ class SendBulkEditProductWebhook implements ShouldQueue
      *
      * @param  array<int>  $ids
      */
-    public function __construct(protected array $ids, protected $userId) {}
+    public function __construct(
+        protected array $ids,
+        protected $userId
+    ) {}
 
     /**
      * Execute the job.

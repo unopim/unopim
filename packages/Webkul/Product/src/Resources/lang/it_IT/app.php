@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'L\'attributo ":attribute" non può essere usato in un modello perché il suo tipo non è supportato.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'L’attributo «:attribute» non fa parte della famiglia di prodotti «:family».',
+        'parent-family-mismatch'  => 'Il prodotto figlio deve appartenere alla stessa famiglia del prodotto padre.',
+    ],
 ];

@@ -56,8 +56,8 @@ class TextFilter extends AbstractDatabaseAttributeFilter
                     $escapedValue = strtolower(QueryString::escapeValue($val));
 
                     $query->orWhereRaw(
-                        "LOWER($searchPath) LIKE ?",
-                        "%$escapedValue%"
+                        "LOWER({$searchPath}) LIKE ?",
+                        "%{$escapedValue}%"
                     );
                 }
             }),
@@ -66,11 +66,11 @@ class TextFilter extends AbstractDatabaseAttributeFilter
                 is_array($value) ? implode('|', $value) : $value
             ),
             FilterOperators::EQUAL => $this->queryBuilder->whereRaw(
-                "LOWER($searchPath) = ?",
+                "LOWER({$searchPath}) = ?",
                 strtolower((string) $this->scalarValue($value))
             ),
-            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') = ''"),
-            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE($searchPath, '') != ''"),
+            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("COALESCE({$searchPath}, '') = ''"),
+            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("COALESCE({$searchPath}, '') != ''"),
             default                       => $this,
         };
 

@@ -9,7 +9,9 @@ class RenderImportedTemplateValues
     /**
      * Create a new listener instance.
      */
-    public function __construct(protected RenderedValueIndexer $indexer) {}
+    public function __construct(
+        protected RenderedValueIndexer $indexer
+    ) {}
 
     /**
      * Render the template values of the products an import batch saved, with their variants.

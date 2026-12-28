@@ -188,7 +188,7 @@ class VisionService
         string $systemPrompt,
         string $locale,
     ): array {
-        $localeNote = $locale !== 'en' ? " Respond in locale: $locale." : '';
+        $localeNote = $locale !== 'en' ? " Respond in locale: {$locale}." : '';
 
         return match ($provider) {
             'openai'    => $this->openaiMessages($imageContent, $systemPrompt, $localeNote),
@@ -271,7 +271,7 @@ class VisionService
             ['role' => 'system', 'content' => $systemPrompt],
             [
                 'role'    => 'user',
-                'content' => "Analyze this product image: $imageRef".$localeNote,
+                'content' => "Analyze this product image: {$imageRef}".$localeNote,
             ],
         ];
     }
