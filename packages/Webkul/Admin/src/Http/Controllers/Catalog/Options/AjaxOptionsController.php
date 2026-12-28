@@ -69,12 +69,13 @@ class AjaxOptionsController extends Controller
     ) {}
 
     /**
-     * Fetch and format options for async select and multiselect handlers
+     * Fetch and format options for async select and multiselect handlers.
      */
     public function getOptions(): JsonResponse
     {
         $attributeId = request()->input('attributeId') ?? request()->input('attribute_id');
-        $entityName = request()->input('entityName') ?? request()->input('entity_name');
+        $entityKey = request()->input('entityName') !== null ? 'entityName' : 'entity_name';
+        $entityName = request()->input($entityKey);
         $page = max(1, (int) request()->input('page', 1));
         $query = request()->input('query') ?? request()->input('search') ?? '';
 
@@ -82,8 +83,24 @@ class AjaxOptionsController extends Controller
 
         $queryParams = request()->except(['page', 'perPage', 'query', 'search', 'entityName', 'entity_name', 'attributeId', 'attribute_id']);
 
-        if (! $entityName) {
+        if ($entityName === null || $entityName === '') {
             return new JsonResponse(['options' => [], 'page' => 1, 'lastPage' => 1]);
+        }
+
+        if (! in_array($entityName, [
+            self::ENTITY_ATTRIBUTE_OPTION,
+            self::ENTITY_CATEGORY_FIELD_OPTION,
+            self::ENTITY_ATTRIBUTE_FAMILY,
+            self::ENTITY_ATTRIBUTE_GROUP,
+            self::ENTITY_ATTRIBUTE,
+            self::ENTITY_CATEGORY,
+        ], true)) {
+            $message = trans('validation.in', ['attribute' => $entityKey]);
+
+            return new JsonResponse([
+                'message' => $message,
+                'errors'  => [$entityKey => [$message]],
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $options = $this->getOptionsByParams($attributeId, $entityName, $page, $query, $queryParams, $perPage);
@@ -326,8 +343,7 @@ class AjaxOptionsController extends Controller
     }
 
     /**
-     * TODO: Add attribute, family, attribute group, category, products support here
-     * Get Repository according to entity name
+     * Resolve the repository for a supported option source.
      */
     protected function getRepository(string $entityName): Repository
     {

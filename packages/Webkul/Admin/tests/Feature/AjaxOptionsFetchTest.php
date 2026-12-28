@@ -4,6 +4,27 @@ use Illuminate\Support\Facades\DB;
 
 use function Pest\Laravel\get;
 
+it('rejects unsupported option sources', function (string $key, string|array $value): void {
+    $this->loginAsAdmin();
+
+    get(route('admin.catalog.options.fetch-all', [$key => $value]), ['Accept' => 'application/json'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$key]);
+})->with([
+    'unknown entity'   => ['entityName', 'unknown'],
+    'legacy parameter' => ['entity_name', 'unknown'],
+    'array input'      => ['entityName', ['attributes']],
+    'zero string'      => ['entityName', '0'],
+]);
+
+it('returns an empty options page when the entity name is missing', function (): void {
+    $this->loginAsAdmin();
+
+    get(route('admin.catalog.options.fetch-all'), ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertExactJson(['options' => [], 'page' => 1, 'lastPage' => 1]);
+});
+
 // Contract + N+1 regression for AjaxOptionsController::getOptions (powers searchable multiselects).
 it('returns translated attribute options with the paginated envelope', function () {
     $this->loginAsAdmin();
