@@ -382,7 +382,7 @@
     }
 
     .icon-undo:before {
-        content: "\e93d";
+        content: "\e93e";
     }
     .icon-calendar:before {
         content: "\e900";
@@ -489,6 +489,13 @@
 
     .icon-refresh:before {
         content: "\e93c";
+    }
+    .icon-warning:before {
+        content: "\e93d";
+    }
+
+    html.dark .icon-warning {
+        @apply text-danger;
     }
     /** Icons END */
 

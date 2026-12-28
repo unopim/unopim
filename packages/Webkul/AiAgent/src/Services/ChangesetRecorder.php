@@ -7,7 +7,6 @@ use Webkul\AiAgent\Chat\GovernedWriteTool;
 use Webkul\AiAgent\Models\Changeset;
 use Webkul\AiAgent\Repositories\ChangesetRepository;
 use Webkul\Product\Models\Product;
-use Webkul\Product\Repositories\ProductRepository;
 
 /**
  * Records every write the chat agent applies, with the previous values of the
@@ -25,39 +24,55 @@ class ChangesetRecorder
      */
     public function __construct(
         protected ChangesetRepository $changesetRepository,
-        protected ProductRepository $productRepository,
     ) {}
 
+    private bool $capturing = false;
+
+    private ?array $writes = [];
+
     /**
-     * Capture the current values of the products a tool call targets by `sku` or `skus`.
-     *
-     * Returns null when the call names more products than can be snapshotted.
-     *
-     * @param  array<string, mixed>  $arguments
-     * @return list<array{product_id: int, sku: string, previous_values: array<string, mixed>}>|null
+     * Collect product writes made by this tool invocation in the current request.
      */
-    public function snapshot(array $arguments): ?array
+    public function capture(array $arguments, \Closure $operation): array
     {
-        $skus = $this->targetedSkus($arguments);
+        $previous = [$this->capturing, $this->writes];
+        $this->capturing = true;
+        $this->writes = count($this->targetedSkus($arguments)) > self::MAX_SNAPSHOT_PRODUCTS ? null : [];
 
-        if ($skus === []) {
-            return [];
+        try {
+            $result = $operation();
+
+            return [$result, $this->writes === null ? null : array_values($this->writes)];
+        } finally {
+            [$this->capturing, $this->writes] = $previous;
+        }
+    }
+
+    /**
+     * Capture the values saved by the model before its original state is synchronized.
+     */
+    public function updated(Product $product): void
+    {
+        if (! $this->capturing || $this->writes === null || ! $product->wasChanged('values')) {
+            return;
         }
 
-        if (count($skus) > self::MAX_SNAPSHOT_PRODUCTS) {
-            return null;
+        $before = (array) $product->getOriginal('values');
+        $entry = $this->writes[$product->id] ?? null;
+
+        if (($entry !== null && $entry['applied_values'] !== $before)
+            || ($entry === null && count($this->writes) >= self::MAX_SNAPSHOT_PRODUCTS)) {
+            $this->writes = null;
+
+            return;
         }
 
-        return $this->productRepository->getModel()->newQuery()
-            ->whereIn('sku', $skus)
-            ->orderBy('id')
-            ->get(['id', 'sku', 'values'])
-            ->map(fn (Product $product): array => [
-                'product_id'      => (int) $product->id,
-                'sku'             => (string) $product->sku,
-                'previous_values' => (array) $product->values,
-            ])
-            ->all();
+        $this->writes[$product->id] = [
+            'product_id'      => (int) $product->id,
+            'sku'             => (string) $product->sku,
+            'previous_values' => $entry['previous_values'] ?? $before,
+            'applied_values'  => (array) $product->values,
+        ];
     }
 
     /**
@@ -70,19 +85,6 @@ class ChangesetRecorder
     {
         $products = $snapshot ?? [];
         $affectedCount ??= count($products);
-
-        if ($products !== []) {
-            $current = $this->productRepository->getModel()->newQuery()
-                ->whereKey(array_column($products, 'product_id'))
-                ->get(['id', 'values'])->keyBy('id');
-
-            foreach ($products as $index => $product) {
-                $saved = $current->get($product['product_id']);
-                if ($saved !== null) {
-                    $products[$index]['applied_values'] = (array) $saved->values;
-                }
-            }
-        }
 
         return $this->changesetRepository->create([
             'user_id'         => $context->user?->id,

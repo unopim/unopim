@@ -87,9 +87,6 @@ class Agent extends Model implements AgentContract, AuditableContract, Presentab
         ];
     }
 
-    /**
-     * Casts.
-     */
     protected function casts(): array
     {
         return [

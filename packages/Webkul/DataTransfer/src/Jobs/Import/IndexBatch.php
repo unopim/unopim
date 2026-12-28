@@ -16,7 +16,10 @@ class IndexBatch implements ShouldQueue
      *
      * @param  mixed  $importBatch
      */
-    public function __construct(protected $importBatch, protected $jobTrackId) {}
+    public function __construct(
+        protected $importBatch,
+        protected $jobTrackId
+    ) {}
 
     /**
      * Execute the job.

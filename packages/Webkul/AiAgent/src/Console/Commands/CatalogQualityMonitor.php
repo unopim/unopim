@@ -269,6 +269,8 @@ class CatalogQualityMonitor extends Command
     }
 
     /**
+     * Read the product SKUs selected for this scan.
+     *
      * @return list<string>
      */
     protected function skus(): array

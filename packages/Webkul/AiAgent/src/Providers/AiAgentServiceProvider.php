@@ -67,6 +67,7 @@ class AiAgentServiceProvider extends ServiceProvider
 
         // Vector store: keep product embeddings in sync (gated inside the observer)
         Products::observe(ProductEmbeddingObserver::class);
+        Products::observe(ChangesetRecorder::class);
 
         AdminProxy::observe(AdminMemoryObserver::class);
 
@@ -94,6 +95,7 @@ class AiAgentServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->scoped(ChangesetRecorder::class);
         $this->app->singleton(ExtensionRegistry::class);
         $this->app->singleton(ResultRendererRegistry::class);
         $this->app->register(ModuleServiceProvider::class);

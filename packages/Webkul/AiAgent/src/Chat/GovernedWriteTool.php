@@ -98,9 +98,7 @@ class GovernedWriteTool implements Tool
     {
         $arguments = $request->all();
 
-        $snapshot = $this->changesetRecorder->snapshot($arguments);
-
-        $result = $this->tool->handle($request);
+        [$result, $snapshot] = $this->changesetRecorder->capture($arguments, fn (): Stringable|string => $this->tool->handle($request));
 
         $payload = ToolPayload::decode($result);
 

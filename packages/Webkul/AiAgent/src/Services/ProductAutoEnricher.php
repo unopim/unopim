@@ -116,8 +116,14 @@ class ProductAutoEnricher
                     ?? $this->valueOf($product, 'name', $values, $channel, $locale);
 
                 if (is_string($name) && trim($name) !== '') {
-                    $urlKey->setProductValue($this->uniqueUrlKey($urlKey, $name, $product, $channel, $locale), $values, $channel, $locale);
-                    $generated[self::URL_KEY] = true;
+                    $candidate = $this->uniqueUrlKey($urlKey, $name, $product, $channel, $locale);
+
+                    if ($candidate !== null) {
+                        $urlKey->setProductValue($candidate, $values, $channel, $locale);
+                        $generated[self::URL_KEY] = true;
+                    } else {
+                        $needs[] = $urlKey->name ?: $urlKey->code;
+                    }
                 }
             }
 
@@ -255,27 +261,28 @@ class ProductAutoEnricher
     /**
      * A URL key slug from the name that no other product uses in the same scope.
      */
-    protected function uniqueUrlKey(Attribute $attribute, string $name, Product $product, string $channel, string $locale): string
+    protected function uniqueUrlKey(Attribute $attribute, string $name, Product $product, string $channel, string $locale): ?string
     {
         $base = Str::slug($name) ?: Str::slug($product->sku);
         $path = 'values->'.$attribute->getJsonPath($channel, $locale);
 
-        $candidate = $base;
+        $candidates = [$base];
 
         for ($suffix = 2; $suffix <= 50; $suffix++) {
-            $taken = $this->productRepository->getModel()->newQuery()
-                ->where($path, $candidate)
-                ->whereKeyNot($product->id)
-                ->exists();
-
-            if (! $taken) {
-                return $candidate;
-            }
-
-            $candidate = "{$base}-{$suffix}";
+            $candidates[] = "{$base}-{$suffix}";
         }
 
-        return $base.'-'.Str::slug($product->sku);
+        $candidates[] = $base.'-'.Str::slug($product->sku);
+        $taken = $this->productRepository->getModel()->newQuery()
+            ->whereKeyNot($product->id)
+            ->whereIn($path, $candidates)
+            ->toBase()
+            ->distinct()
+            ->get([$path.' as candidate'])
+            ->pluck('candidate')
+            ->all();
+
+        return array_values(array_diff($candidates, $taken))[0] ?? null;
     }
 
     /**
@@ -358,6 +365,8 @@ class ProductAutoEnricher
     }
 
     /**
+     * Summarize applied fields and outstanding enrichment needs.
+     *
      * @param  list<string>  $applied
      * @param  list<string>  $needs
      * @return array{status: string, applied: list<string>, needs: list<string>}

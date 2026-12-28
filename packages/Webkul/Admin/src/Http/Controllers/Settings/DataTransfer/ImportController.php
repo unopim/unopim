@@ -24,6 +24,7 @@ use Webkul\DataTransfer\Jobs\Import\ImportTrackBatch;
 use Webkul\DataTransfer\Repositories\JobInstancesRepository;
 use Webkul\DataTransfer\Repositories\JobTrackRepository;
 use Webkul\DataTransfer\Services\JobHealth;
+use Webkul\User\Services\RoleAccessGuard;
 
 class ImportController extends Controller
 {
@@ -45,6 +46,7 @@ class ImportController extends Controller
         protected Import $importHelper,
         protected Export $exportHelper,
         protected JobHealth $jobHealth,
+        protected RoleAccessGuard $roleAccessGuard,
     ) {}
 
     /**
@@ -86,6 +88,10 @@ class ImportController extends Controller
             'code'                => ['required', 'regex:/^[A-Za-z0-9_-]+$/', 'unique:job_instances,code'],
             'entity_type'         => 'required|in:'.implode(',', $importers),
         ], ['file.mimes' => trans('core::validation.file-type')]);
+
+        if (! $this->canSaveImportProfile(request()->input('entity_type'))) {
+            return $this->unauthorizedProfileResponse();
+        }
 
         Event::dispatch('data_transfer.imports.create.before');
 
@@ -166,6 +172,10 @@ class ImportController extends Controller
             'entity_type'         => 'required|in:'.implode(',', $importers),
         ], ['file.mimes' => trans('core::validation.file-type')]);
 
+        if (! $this->canSaveImportProfile($import->entity_type, request()->input('entity_type'))) {
+            return $this->unauthorizedProfileResponse();
+        }
+
         Event::dispatch('data_transfer.imports.update.before');
         $data = array_merge(
             request()->only([
@@ -213,6 +223,28 @@ class ImportController extends Controller
         session()->flash('success', trans('admin::app.settings.data-transfer.imports.update-success'));
 
         return redirect()->route('admin.settings.data_transfer.imports.import-view', $import->id);
+    }
+
+    /**
+     * Allow role and user import profiles only for admins with full access.
+     */
+    protected function canSaveImportProfile(?string ...$entityTypes): bool
+    {
+        if (array_intersect($entityTypes, ['roles', 'role', 'users', 'user']) === []) {
+            return true;
+        }
+
+        return $this->roleAccessGuard->hasFullAccess(auth()->guard('admin')->user()?->role);
+    }
+
+    /**
+     * Redirect back with an unauthorized flash error when saving a restricted import profile.
+     */
+    protected function unauthorizedProfileResponse(): RedirectResponse
+    {
+        session()->flash('error', trans('admin::app.common.unauthorized'));
+
+        return redirect()->back()->withInput(request()->except('file'));
     }
 
     /**

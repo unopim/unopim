@@ -116,8 +116,8 @@ it('reads a stored common measurement value back through the product GET endpoin
     $this->withHeaders($this->headers)
         ->json('GET', route('admin.api.products.get', ['code' => $sku]))
         ->assertOk()
-        ->assertJsonPath("values.common.$code.unit", 'cm')
-        ->assertJsonPath("values.common.$code.base_unit", 'meter')
+        ->assertJsonPath("values.common.{$code}.unit", 'cm')
+        ->assertJsonPath("values.common.{$code}.base_unit", 'meter')
         ->assertJsonFragment(['sku' => $sku]);
 
     $stored = Product::where('sku', $sku)->first()->values['common'][$code];

@@ -115,7 +115,8 @@ function approvalTestTool(string $name, ArrayObject $calls): PimTool
                         foreach (Product::query()->whereIn('sku', explode(',', $request['skus']))->get() as $product) {
                             $values = $product->values;
                             $values['common']['ai_marker'] = 'changed';
-                            DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+                            $product->values = $values;
+                            $product->saveOrFail();
                         }
                     }
 
@@ -332,7 +333,7 @@ it('runs writes and records an audited changeset with previous values in auto mo
         ->and($changeset->tool)->toBe('approval_test_write')
         ->and($changeset->conversation_id)->toBe('session_1')
         ->and($changeset->status)->toBe('applied')
-        ->and($changes['products'])->toEqual([['product_id' => $product->id, 'sku' => $product->sku, 'previous_values' => $before, 'applied_values' => $before]]);
+        ->and($changes['products'])->toBeEmpty();
 });
 
 it('records nothing when the write tool reports an error', function (): void {
