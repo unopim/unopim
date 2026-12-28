@@ -12,6 +12,13 @@ it('binds the accessible name to a dynamic label', function () {
         ->toContain(':aria-label="fieldLabel"');
 });
 
+it('can submit a hidden default without registering a second validation field', function (): void {
+    $control = '<x-admin::form.control-group.control type="hidden" name="enabled" value="0"';
+
+    expect(Blade::render($control.' unbound />'))->toContain('name="enabled"', 'value="0"')->not->toContain('<v-field')
+        ->and(Blade::render($control.' />'))->toContain('<v-field');
+});
+
 it('keeps an explicit accessible name and leaves hidden inputs unnamed', function () {
     $named = Blade::render('<x-admin::form.control-group.control name="code" label="Code" aria-label="Explicit" />');
     $hidden = Blade::render('<x-admin::form.control-group.control type="hidden" name="code" label="Code" />');

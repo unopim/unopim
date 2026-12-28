@@ -111,6 +111,10 @@ async function createSimpleProduct(adminPage, sku, familyName = 'Default') {
 async function fillRequiredProductFields(adminPage, label) {
   await adminPage.locator('#name').fill(label);
   await adminPage.locator('#url_key').fill(label.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+  const weight = adminPage.getByRole('textbox', { name: 'Weight', exact: true });
+  if (await weight.isVisible() && ! await weight.inputValue()) {
+    await weight.fill('1');
+  }
   const priceInputs = adminPage.locator('[id^="price_"], #price');
   const priceCount = await priceInputs.count();
   for (let i = 0; i < priceCount; i++) {

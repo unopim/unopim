@@ -7,4 +7,6 @@ return [
      * so the admin request does not block on the per-product events.
      */
     'mass_action_async_threshold' => env('PRODUCT_MASS_ACTION_ASYNC_THRESHOLD', 200),
+
+    'rendered_values_inline_limit' => env('PRODUCT_RENDERED_VALUES_INLINE_LIMIT', 50),
 ];

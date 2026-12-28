@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CheckVariantUniquenessForm;
 use Webkul\Admin\Http\Requests\ProductAttributeForm;
 use Webkul\Admin\Http\Requests\ProductAttributeGroupsForm;
+use Webkul\Admin\Http\Requests\ProductCreateForm;
 use Webkul\Admin\Http\Requests\ProductForm;
 use Webkul\Admin\Http\Requests\QueueQuickExportRequest;
 use Webkul\Admin\Http\Requests\SelectableMassDestroyRequest;
@@ -36,7 +38,6 @@ use Webkul\Attribute\Models\AttributeOptionProxy;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Completeness\Jobs\ProductCompletenessJob;
 use Webkul\Core\Repositories\ChannelRepository;
-use Webkul\Core\Rules\Sku;
 use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
 use Webkul\Product\Contracts\ProductAssociation as ProductAssociationContract;
@@ -50,6 +51,7 @@ use Webkul\Product\Jobs\MassDeleteProducts;
 use Webkul\Product\Jobs\MassUpdateProductsStatus;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductProxy;
+use Webkul\Product\Models\VariantStructure;
 use Webkul\Product\Repositories\AssociationTypeRepository;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
@@ -166,17 +168,9 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): JsonResponse
+    public function store(ProductCreateForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'type'                => 'required',
-            'attribute_family_id' => 'required',
-            'sku'                 => ['required', 'unique:products,sku', new Sku],
-        ], [], [
-            'sku' => ProductTypeHelper::identifierLabel(request()->string('type')->toString()),
-        ]);
-
-        $data = request()->only([
+        $data = $request->only([
             'type',
             'attribute_family_id',
             'sku',
@@ -184,12 +178,12 @@ class ProductController extends Controller
             'variant_structure_id',
         ]);
 
-        $data['variant_structure_id'] = request()->input('variant_structure_id');
+        $data['variant_structure_id'] = $request->input('variant_structure_id');
 
         if (ProductTypeHelper::hasVariants($data['type'])) {
             $structures = $this->variantStructureRepository->findWhere([
                 'attribute_family_id' => $data['attribute_family_id'],
-            ])->filter(fn ($structure) => $structure->hasAllAxisAttributesInFamily())->values();
+            ])->filter(fn (VariantStructure $structure): bool => $structure->hasAllAxisAttributesInFamily())->values();
 
             if (! empty($data['variant_structure_id'])) {
                 $structure = $structures->firstWhere('id', (int) $data['variant_structure_id']);
@@ -215,11 +209,11 @@ class ProductController extends Controller
 
                 return new JsonResponse([
                     'data' => [
-                        'variant_structures' => $structures->map(fn ($s) => [
-                            'id'     => $s->id,
-                            'name'   => $s->name ?: $s->code,
-                            'code'   => $s->code,
-                            'levels' => $s->levels,
+                        'variant_structures' => $structures->map(fn (VariantStructure $structure): array => [
+                            'id'     => $structure->id,
+                            'name'   => $structure->name ?: $structure->code,
+                            'code'   => $structure->code,
+                            'levels' => $structure->levels,
                         ])->values(),
                     ],
                 ]);
@@ -415,6 +409,10 @@ class ProductController extends Controller
 
         $childrenQuery = $parent->variants()->where('type', $expectedRole);
 
+        if ($nodeId = $request->integer('node_id')) {
+            $childrenQuery->whereKey($nodeId);
+        }
+
         if ($search !== '') {
             $matchingOptionCodes = AttributeOptionProxy::modelClass()::whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', $axes))
                 ->whereTranslationLike('label', '%'.$search.'%')
@@ -438,19 +436,10 @@ class ProductController extends Controller
 
         $paginator->getCollection()->each(fn (Product $child): Product => $child->setRelation('parent', $parent));
 
-        $optionCodes = $paginator->getCollection()
-            ->flatMap(fn (Product $child): array => array_map(
-                fn (string $axisCode): mixed => $child->values['common'][$axisCode] ?? null,
-                $axes
-            ))
-            ->filter()
-            ->unique()
-            ->values();
-
-        $labelsByCode = AttributeOptionProxy::modelClass()::whereIn('code', $optionCodes)
-            ->with('translations')
-            ->get()
-            ->keyBy('code');
+        $axisKeys = array_flip($axes);
+        $labelsByAxis = $this->variantAxisLabels($paginator->getCollection()->map(
+            fn (Product $child): array => array_intersect_key($child->values['common'] ?? [], $axisKeys)
+        ));
 
         $childIds = $paginator->getCollection()->pluck('id')->all();
 
@@ -492,12 +481,19 @@ class ProductController extends Controller
         $channelCode = $channel?->code ?? core()->getRequestedChannelCode();
         $localeCode = $locale?->code ?? core()->getRequestedLocaleCode();
 
-        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByCode, $completenessByProduct, $leafTotals, $leafComplete, $displayImage, $imageAttributes, $channelCode, $localeCode): array {
+        $options = $paginator->getCollection()->map(function (Product $child) use ($axes, $isGroupList, $labelsByAxis, $completenessByProduct, $leafTotals, $leafComplete, $displayImage, $imageAttributes, $channelCode, $localeCode): array {
             $axisValues = [];
+            $axisFix = [];
+            $axisLabels = [];
 
             foreach ($axes as $axisCode) {
-                if ($optionCode = $child->values['common'][$axisCode] ?? null) {
-                    $axisValues[$axisCode] = $labelsByCode->get($optionCode)?->label ?: "[{$optionCode}]";
+                $optionCode = $child->values['common'][$axisCode] ?? null;
+
+                if ($optionCode !== null && $optionCode !== '') {
+                    $optionLabel = ($labelsByAxis[$axisCode][$optionCode] ?? null) ?: "[{$optionCode}]";
+                    $axisValues[$axisCode] = $optionLabel;
+                    $axisFix[$axisCode] = $optionCode;
+                    $axisLabels[$axisCode][$optionCode] = $optionLabel;
                 }
             }
 
@@ -508,6 +504,8 @@ class ProductController extends Controller
             return [
                 'id'              => $child->id,
                 'axisValues'      => $axisValues,
+                'axisFix'         => $axisFix,
+                'axisLabels'      => $axisLabels,
                 'label'           => $label,
                 'sku'             => $child->sku,
                 'image'           => $image,
@@ -589,9 +587,17 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(int $id): View
+    public function edit(int $id): View|RedirectResponse
     {
-        $product = $this->productRepository->findOrFail($id);
+        try {
+            $product = $this->productRepository->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            report($e);
+
+            session()->flash('error', trans('admin::app.catalog.products.no-longer-exists'));
+
+            return redirect()->route('admin.catalog.products.index');
+        }
 
         $requestedChannelId = core()->getRequestedChannel()->id;
 
@@ -934,7 +940,7 @@ class ProductController extends Controller
      * demand via {@see variantChildren()}, keeping the payload constant-size. Nodes
      * carry only what they own. Legacy configurables get null and the flat UI.
      *
-     * @return array{levels: int, axesByLevel: array<string, array<int, string>>, attributes: array<int, array<string, mixed>>, nodes: array<string, array<string, mixed>>, axisLabels: array<string, string>, currentNodeId: int, configurableId: int}|null
+     * @return array{levels: int, axesByLevel: array<string, array<int, string>>, attributes: array<int, array<string, mixed>>, nodes: array<string, array<string, mixed>>, axisLabels: array<string, array<string, string>>, currentNodeId: int, configurableId: int}|null
      */
     protected function buildVariantTree(Product $product): ?array
     {
@@ -977,7 +983,7 @@ class ProductController extends Controller
             'axesByLevel'    => $this->variantStructurePlanner->axisCodesByLevel($structure),
             'attributes'     => $attributes->all(),
             'nodes'          => $nodes,
-            'axisLabels'     => $this->variantAxisLabels($nodes),
+            'axisLabels'     => $this->variantAxisLabels(array_column($nodes, 'axisFix')),
             'currentNodeId'  => $product->id,
             'configurableId' => $configurable->id,
             'totalVariants'  => $this->countVariantLeaves($configurable, (int) $structure->levels),
@@ -1007,21 +1013,22 @@ class ProductController extends Controller
     }
 
     /**
-     * Resolve display labels for the axis option codes actually used across the
-     * variant tree (e.g. `color_00014` → "Lavender 00014"), so the nav shows
-     * labels instead of raw codes. Only the used codes are looked up — never
-     * the attribute's full (potentially huge) option set.
+     * Resolve only the options used by these nodes. Codes are unique within an axis.
      *
-     * @param  array<string, array<string, mixed>>  $nodes
-     * @return array<string, string>
+     * @param  iterable<array<string, mixed>>  $axisFixes
+     * @return array<string, array<string, string>>
      */
-    protected function variantAxisLabels(array $nodes): array
+    protected function variantAxisLabels(iterable $axisFixes): array
     {
+        $axes = [];
         $codes = [];
 
-        foreach ($nodes as $node) {
-            foreach (($node['axisFix'] ?? []) as $optionCode) {
-                $codes[$optionCode] = true;
+        foreach ($axisFixes as $fix) {
+            foreach ($fix as $axisCode => $optionCode) {
+                if ($optionCode !== null && $optionCode !== '') {
+                    $axes[$axisCode] = true;
+                    $codes[$optionCode] = true;
+                }
             }
         }
 
@@ -1029,10 +1036,15 @@ class ProductController extends Controller
             return [];
         }
 
+        $options = AttributeOptionProxy::modelClass()::whereIn('code', array_keys($codes))
+            ->whereHas('attribute', fn (Builder $query): Builder => $query->whereIn('code', array_keys($axes)))
+            ->with(['attribute:id,code', 'translations'])
+            ->get();
+
         $labels = [];
 
-        foreach (AttributeOptionProxy::modelClass()::whereIn('code', array_keys($codes))->with('translations')->get() as $option) {
-            $labels[$option->code] = $option->label ?: $option->code;
+        foreach ($options as $option) {
+            $labels[$option->attribute->code][$option->code] = $option->label;
         }
 
         return $labels;
@@ -1486,6 +1498,12 @@ class ProductController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
+        if (! $this->productRepository->find($id)) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.products.not-found'),
+            ], JsonResponse::HTTP_NOT_FOUND);
+        }
+
         try {
             Event::dispatch('catalog.product.delete.before', $id);
 

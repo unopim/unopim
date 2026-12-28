@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute निम्नलिखित मानों का समर्थन नहीं करता है (:unsupported)।',
     'seperator-not-supported'          => 'केवल , या ; या | को विभाजक के रूप में समर्थित किया जाता है।',
     'file-type'                        => 'फ़ाइल csv,xls,xlsx प्रकार की होनी चाहिए',
+    'file-name-comma'                  => 'फ़ील्ड :attribute के फ़ाइल नाम में अल्पविराम नहीं होना चाहिए।',
     'file-mime-extension-mismatch'     => 'फ़ाइल एक्सटेंशन और MIME प्रकार :attribute फ़ील्ड के लिए मेल नहीं खाते। फ़ाइल एक्सटेंशन :extension और MIME प्रकार :mimeType है।',
     'file-not-exists'                  => 'चयनित फ़ाइल मौजूद नहीं है :value फ़ील्ड :attribute के लिए।',
     'pdf-active-content'               => 'इस PDF में एम्बेडेड स्क्रिप्ट या क्रियाएँ हैं और इसे अपलोड नहीं किया जा सकता।',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute केवल रिक्त स्थानों से नहीं बन सकता।',
     'hideable-sections'                => ':attribute में ऐसा अनुभाग है जिसे छिपाया नहीं जा सकता।',
     'active-content-detected'          => ':attribute अपलोड नहीं किया जा सका क्योंकि इसमें सक्रिय सामग्री (:reason) है।',
+    'uploaded-file-not-allowed'        => ':attribute में अपलोड की गई फ़ाइलें नहीं होनी चाहिए। इसके बजाय फ़ाइलें मीडिया एंडपॉइंट के माध्यम से अपलोड करें।',
+    'swatch-path-outside-directory'    => ':attribute को attribute_option/ डायरेक्टरी के अंदर की किसी फ़ाइल की ओर संकेत करना चाहिए।',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'एम्बेडेड जावास्क्रिप्ट या स्वतः-चलने वाली PDF क्रिया',
         'embedded_vba_macro'            => 'एम्बेडेड VBA मैक्रो',

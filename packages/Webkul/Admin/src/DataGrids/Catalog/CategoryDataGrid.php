@@ -19,7 +19,9 @@ class CategoryDataGrid extends DataGrid
     /**
      * Create a new datagrid instance.
      */
-    public function __construct(protected CategoryRepository $categoryRepository) {}
+    public function __construct(
+        protected CategoryRepository $categoryRepository
+    ) {}
 
     /**
      * Index.
@@ -52,8 +54,6 @@ class CategoryDataGrid extends DataGrid
     ];
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -108,8 +108,6 @@ class CategoryDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -183,9 +181,6 @@ class CategoryDataGrid extends DataGrid
         return 'cat.id';
     }
 
-    /**
-     * Process request.
-     */
     public function processRequest(): void
     {
         if (! config('elasticsearch.enabled')) {
@@ -200,7 +195,7 @@ class CategoryDataGrid extends DataGrid
             $params = $this->validatedRequest();
 
             $pagination = $params['pagination'] ?? [];
-            $pagination['per_page'] ??= $this->itemsPerPage;
+            $pagination['per_page'] = $this->resolvePerPage($pagination['per_page'] ?? null);
             $pagination['page'] ??= 1;
 
             $indexPrefix = config('elasticsearch.prefix');

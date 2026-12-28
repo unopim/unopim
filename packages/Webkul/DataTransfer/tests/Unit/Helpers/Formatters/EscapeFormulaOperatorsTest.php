@@ -64,3 +64,7 @@ it('unescapes every string value of a row and leaves other values untouched', fu
         'empty'  => null,
     ]);
 });
+
+it('preserves leading whitespace inside an escaped spreadsheet label', function (string $label): void {
+    expect(EscapeFormulaOperators::unescapeValue(EscapeFormulaOperators::escapeValue($label)))->toBe($label);
+})->with([' -label', '  +part', "\t@name"]);

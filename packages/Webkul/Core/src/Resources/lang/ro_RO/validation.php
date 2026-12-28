@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Câmpul :attribute nu acceptă următoarele valori (:unsupported).',
     'seperator-not-supported'          => 'Doar , sau ; sau | sunt suportate ca separatori.',
     'file-type'                        => 'Fișierul trebuie să fie de tip csv, xls, xlsx.',
+    'file-name-comma'                  => 'Numele fișierului pentru :attribute nu trebuie să conțină virgulă.',
     'file-mime-extension-mismatch'     => 'Extensia fișierului și tipul MIME nu se potrivesc pentru câmpul :attribute. Extensia fișierului este :extension și tipul MIME este :mimeType.',
     'file-not-exists'                  => 'Fișierul selectat nu există :value pentru câmpul :attribute.',
     'pdf-active-content'               => 'PDF-ul conține scripturi sau acțiuni încorporate și nu poate fi încărcat.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Câmpul :attribute nu poate conține doar spații.',
     'hideable-sections'                => 'Câmpul :attribute conține o secțiune care nu poate fi ascunsă.',
     'active-content-detected'          => 'Fișierul :attribute nu a putut fi încărcat deoarece conține conținut activ (:reason).',
+    'uploaded-file-not-allowed'        => 'Câmpul :attribute nu trebuie să conțină fișiere încărcate. Încărcați fișierele prin endpoint-ul pentru media.',
+    'swatch-path-outside-directory'    => 'Câmpul :attribute trebuie să indice un fișier din directorul attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'JavaScript încorporat sau o acțiune PDF cu executare automată',
         'embedded_vba_macro'            => 'o macro VBA încorporată',

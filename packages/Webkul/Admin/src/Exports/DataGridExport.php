@@ -4,6 +4,7 @@ namespace Webkul\Admin\Exports;
 
 use Maatwebsite\Excel\Concerns\FromGenerator;
 use Maatwebsite\Excel\Concerns\WithCustomCsvSettings;
+use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 
 class DataGridExport implements FromGenerator, WithCustomCsvSettings
 {
@@ -13,7 +14,9 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
      * @param  mixed  $gridData
      * @return void
      */
-    public function __construct(protected $gridData = []) {}
+    public function __construct(
+        protected $gridData = []
+    ) {}
 
     /**
      * generator to create large excel files without loading everything in memory at once with generator
@@ -55,7 +58,7 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
     }
 
     /**
-     * format record data in sort order of columns to display correct data for each column
+     * Format record data in sort order of columns, escaping formula text.
      */
     protected function getRecordData(mixed $record, array $columns): array
     {
@@ -64,10 +67,18 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
         $recordData = [];
 
         foreach ($columns as $column) {
-            $recordData[$column] = $record[$column] ?? '';
+            $recordData[$column] = static::escape($record[$column] ?? '');
         }
 
         return $recordData;
+    }
+
+    /**
+     * Text a spreadsheet would run as a formula, escaped; numbers, negative ones included, are kept as they are.
+     */
+    public static function escape(mixed $value): mixed
+    {
+        return is_numeric($value) ? $value : EscapeFormulaOperators::escapeValue($value);
     }
 
     /**

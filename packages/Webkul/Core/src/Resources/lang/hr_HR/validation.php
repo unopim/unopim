@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Polje :attribute ne podržava sljedeće vrijednosti (:unsupported).',
     'seperator-not-supported'          => 'Samo , ili ; ili | su podržani kao separator.',
     'file-type'                        => 'Datoteka mora biti tipa csv,xls,xlsx',
+    'file-name-comma'                  => 'Naziv datoteke za :attribute ne smije sadržavati zarez.',
     'file-mime-extension-mismatch'     => 'Ekstenzija datoteke i MIME tip se ne podudaraju za polje :attribute. Ekstenzija datoteke je :extension i MIME tip je :mimeType.',
     'file-not-exists'                  => 'Odabrana datoteka ne postoji :value za polje :attribute.',
     'pdf-active-content'               => 'PDF sadrži ugrađene skripte ili radnje i ne može se prenijeti.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Polje :attribute ne može se sastojati samo od razmaka.',
     'hideable-sections'                => ':attribute sadrži odjeljak koji se ne može sakriti.',
     'active-content-detected'          => 'Datoteka :attribute nije mogla biti učitana jer sadrži aktivni sadržaj (:reason).',
+    'uploaded-file-not-allowed'        => ':attribute ne smije sadržavati učitane datoteke. Umjesto toga učitajte datoteke putem medijske krajnje točke.',
+    'swatch-path-outside-directory'    => 'Polje :attribute mora upućivati na datoteku unutar direktorija attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'ugrađeni JavaScript ili PDF radnja koja se automatski pokreće',
         'embedded_vba_macro'            => 'ugrađena VBA makronaredba',

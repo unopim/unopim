@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Mallipohjien ohje',
-                    'title'    => 'Dynaamiset mallipohjat',
-                    'info'     => 'Kirjoita @ lisätäksesi toisen tämän tuotteen attribuutin. Muuttujat korvataan tuotteen arvoilla viennissä.',
-                    'example'  => 'Esimerkki',
-                    'filters'  => 'Suodattimet',
-                    'currency' => 'Hinta yhdessä valuutassa',
-
-                    'preview'  => [
-                        'button'       => 'Esikatsele mallipohjaa',
-                        'title'        => 'Mallipohjan esikatselu',
-                        'refresh'      => 'Päivitä',
-                        'empty'        => 'Mallipohja tuottaa tyhjän arvon.',
-                        'failed'       => 'Esikatselua ei voitu ladata. Yritä uudelleen.',
-                        'saved-values' => 'Käyttää tällä sivulla ladattujen osioiden tallentamattomia arvoja. Muut arvot tulevat viimeisimmästä tallennuksesta.',
+                    'preview' => [
+                        'show-template' => 'Näytä mallipohja',
+                        'show-rendered' => 'Näytä muodostettu arvo',
+                        'empty'         => 'Mallipohja tuottaa tyhjän arvon.',
+                        'failed'        => 'Esikatselua ei voitu ladata. Yritä uudelleen.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Muuta',
                     'overwrite-warning'           => 'Valittujen kohdekielten nykyinen sisältö korvataan.',
                     'incomplete-source'           => 'Valitse lähdekanava, kieli ja vähintään yksi attribuutti jatkaaksesi.',
+                    'model-required'              => 'Valitse tekoälymalli ennen kääntämistä tai määritä oletuskäännösmalli Magic AI -asetuksissa.',
                 ],
                 'product-info' => [
                     'title'        => 'Tuotetiedot',
@@ -607,10 +599,12 @@ return [
             'update-success'                  => 'Tuote päivitettiin onnistuneesti',
             'unique-validation'               => 'Tämä arvo on jo käytössä.',
             'invalid-type'                    => 'Tuotteen tyyppi ":type" ei löytynyt',
+            'not-found'                       => 'Tuotetta ei löytynyt',
             'product-not-found'               => 'Tuote SKU:lla ":sku" ei löytynyt',
             'parent-not-found'                => 'Vanhempaa SKU:lla ":sku" ei löytynyt',
             'upload-success'                  => 'Tuotetiedosto ladattiin onnistuneesti.',
             'update-failure'                  => 'Tuotetta ei voitu päivittää.',
+            'no-longer-exists'                => 'Tuotetta, jota yrität päivittää, ei ole enää olemassa. Se on voitu poistaa.',
             'immutable-fields'                => 'Seuraavia kenttiä ei voi muokata: :fields.',
             'variant-structure-not-found'     => 'Varianttirakennetta koodilla ":code" ei löytynyt perheestä ":family"',
             'variant-structure-axis-mismatch' => 'Annetut superattribuutit eivät vastaa varianttirakenteen ":code" akseleita. Odotettiin: :axes',
@@ -700,7 +694,8 @@ return [
                 'usable-in-grid'         => 'Käytettävissä ruudukossa',
                 'is-filterable'          => 'On suodatettavissa',
                 'ai-translate'           => 'AI Käännös',
-                'enable-templates'       => 'Ota mallipohjat käyttöön',
+                'dynamic-references'     => 'Salli dynaamiset attribuuttiviittaukset',
+                'references-hint'        => 'Voit lisätä dynaamisia viittauksia muihin tuoteattribuutteihin kirjoittamalla @ mallipohjaan. Viitatut arvot päivittyvät automaattisesti, kun lähdeattribuutin arvot muuttuvat.',
                 'templates-unsupported'  => 'Mallipohjat voidaan ottaa käyttöön vain teksti- ja tekstikenttäattribuuteille, joilla ei ole syötteen validointia ja jotka eivät ole ainutlaatuisia.',
                 'invalid-swatch-type'    => ':attribute ei ole sallittu attribuuttityypille :type, jossa on swatch-tyyppi :swatch_type.',
                 'single-object-only'     => 'Jokaisen luontipyynnön tulee sisältää vain yksi attribuuttiolio.',
@@ -776,6 +771,7 @@ return [
                     'sort-update-success'  => 'Järjestys päivitetty onnistuneesti',
                     'sort-update-failure'  => 'Järjestyksen päivitys epäonnistui',
                     'delete-success'       => 'Attribuuttivaihtoehto poistettiin onnistuneesti',
+                    'delete-in-use'        => 'Tätä vaihtoehtoa ei voi poistaa, koska tuotteet käyttävät sitä.',
                     'invalid-swatch-image' => 'Mallikuva on virheellinen tai sisältää turvatonta sisältöä.',
                     'color'                => 'Väri',
                     'dropdown'             => 'Pudotusvalikko',
@@ -790,9 +786,11 @@ return [
             'user-define-error' => 'Ei voi poistaa järjestelmän ominaisuutta',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
             'not-found'         => 'Ominaisuutta koodilla ":code" ei löytynyt',
+            'record-not-found'  => 'Attribuuttia ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Määriteoptio poistettu onnistuneesti',
+            'in-use'               => 'Tämä määritteen vaihtoehto on liitetty tuotteeseen. Irrota se kaikista tuotteista ennen sen poistamista.',
             'swatch-not-found'     => 'Tälle vaihtoehdolle ei löytynyt värimallikuvaa.',
             'create-success'       => 'Attribuuttivaihtoehto luotiin onnistuneesti',
             'update-success'       => 'Attribuuttivaihtoehto päivitettiin onnistuneesti',
@@ -837,6 +835,7 @@ return [
             'user-define-error'     => 'Järjestelmän attribuuttiryhmää ei voi poistaa',
             'attribute-group-error' => 'Ryhmää käytetään perheissä.',
             'not-found'             => 'Attribuuttiryhmää koodilla ":code" ei löytynyt',
+            'record-not-found'      => 'Ominaisuusryhmää ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +922,25 @@ return [
                 'right-section'          => 'Määritysosio',
                 'left-section'           => 'Yleinen osio',
             ],
-            'category'             => 'Kategoria',
-            'create-success'       => 'Kategoria luotu onnistuneesti.',
-            'delete-category-root' => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
-            'delete-failed'        => 'Kategorian poisto epäonnistui',
-            'delete-success'       => 'Kategoria poistettiin onnistuneesti.',
-            'update-success'       => 'Kategoria päivitettiin onnistuneesti.',
-            'can-not-update'       => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
-            'invalid-parent'       => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
-            'unique-validation'    => 'Tämä arvo on jo käytössä.',
-            'not-found'            => 'Kategoria koodilla ":code" ei löytynyt',
-            'unknown-fields'       => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
-            'upload-success'       => 'Kategoriatiedosto ladattu onnistuneesti.',
-            'upload-failure'       => 'Luokan tiedostoa ei voitu ladata.',
-            'create-failure'       => 'Kategoriaa ei voitu luoda.',
-            'update-failure'       => 'Kategoriaa ei voitu päivittää.',
+            'category'                 => 'Kategoria',
+            'create-success'           => 'Kategoria luotu onnistuneesti.',
+            'delete-category-root'     => 'Et voi poistaa pääkategoriaa, joka on liitetty kanavaan.',
+            'delete-category-in-use'   => 'Tätä kategoriaa ei voi poistaa, koska se tai jokin sen alakategorioista on liitetty tuotteisiin.',
+            'delete-categories-in-use' => 'Kategorioita :codes ei voi poistaa, koska ne tai jokin niiden alakategorioista on liitetty tuotteisiin.',
+            'delete-failed'            => 'Kategorian poisto epäonnistui',
+            'delete-success'           => 'Kategoria poistettiin onnistuneesti.',
+            'update-success'           => 'Kategoria päivitettiin onnistuneesti.',
+            'can-not-update'           => 'Tätä pääkategoriaa ei voi päivittää, koska se on liitetty kanavaan.',
+            'invalid-parent'           => 'Valittu yläkategoria ei kelpaa. Kategoria ei voi olla oma vanhempansa tai itsensä jälkeläinen.',
+            'unique-validation'        => 'Tämä arvo on jo käytössä.',
+            'not-found'                => 'Kategoria koodilla ":code" ei löytynyt',
+            'unknown-fields'           => 'Kategoriakenttä koodilla ":fields" ei löytynyt',
+            'locale-specific-fields'   => 'Kategoriakenttä ":fields" on kielikohtainen, ja se on lähetettävä kohdassa "locale_specific".',
+            'common-fields'            => 'Kategoriakenttä ":fields" ei ole kielikohtainen, ja se on lähetettävä kohdassa "common".',
+            'upload-success'           => 'Kategoriatiedosto ladattu onnistuneesti.',
+            'upload-failure'           => 'Luokan tiedostoa ei voitu ladata.',
+            'create-failure'           => 'Kategoriaa ei voitu luoda.',
+            'update-failure'           => 'Kategoriaa ei voitu päivittää.',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +966,13 @@ return [
                     'disabled'            => 'Poistettu käytöstä',
                     'update-status'       => 'Päivitä tila',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
+                    'mass-update-failed'  => 'Valittuja kategoriakenttiä ei voitu päivittää.',
                     'status'              => 'Tila',
                     'position'            => 'Sijainti',
                     'delete-failed'       => 'Tätä kenttää ei voida poistaa',
                     'mass-delete-failed'  => 'Valittuja kenttiä ei voida poistaa',
+                    'mass-delete-partial' => 'Valitut kategoriakentät poistettiin. Ohitettu: :count (suojattu tai jo poistettu).',
+                    'mass-update-partial' => 'Valitut kategoriakentät päivitettiin. Ohitettu: :count (jo poistettu).',
                 ],
             ],
             'create' => [
@@ -1100,6 +1106,7 @@ return [
             'update-success'    => 'Kategoriakenttä päivitettiin onnistuneesti',
             'user-define-error' => 'Ei voida poistaa järjestelmän kategoria kenttää',
             'not-found'         => 'Kategoria kenttää koodilla ":code" ei löydy',
+            'record-not-found'  => 'Kategoriakenttää ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
         ],
         'association_types' => [
@@ -1122,8 +1129,10 @@ return [
                     'update-status'       => 'Päivitä tila',
                     'delete-failed'       => 'Tätä assosiaatiotyyppiä ei voida poistaa.',
                     'mass-delete-success' => 'Valitut assosiaatiotyypit poistettiin onnistuneesti',
+                    'mass-delete-partial' => 'Käytettävissä olevat assosiaatiotyypit poistettiin. :count ohitettiin, koska ne oli suojattu tai jo poistettu.',
                     'mass-delete-failed'  => 'Valittuja assosiaatiotyyppejä ei voida poistaa.',
                     'mass-update-success' => 'Päivitetty onnistuneesti',
+                    'mass-update-partial' => 'Muut assosiaatiotyypit päivitettiin. Jo poistettuja ohitettiin :count.',
                 ],
             ],
 
@@ -1134,6 +1143,7 @@ return [
             'user-define-error' => 'Ei voida poistaa järjestelmän assosiaatiotyyppiä',
             'unknown-fields'    => 'Assosiaatiotyypin kenttää koodilla ":fields" ei löytynyt',
             'not-found'         => 'Assosiaatiotyyppiä koodilla ":code" ei löytynyt',
+            'record-not-found'  => 'Assosiaatiotyyppiä ei löytynyt.',
             'immutable-fields'  => 'Seuraavia kenttiä ei voi muokata: :fields.',
 
             'create' => [
@@ -1353,6 +1363,8 @@ return [
             'update-success'                  => 'Perhe päivitettiin onnistuneesti.',
             'user-define-error'               => 'Et voi poistaa järjestelmäattribuuttiperhettä',
             'not-found'                       => 'Attribuuttiperheellä, jonka koodi on ":code", ei löytynyt',
+            'record-not-found'                => 'Ominaisuusperhettä ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
+            'variant-structure-not-found'     => 'Varianttirakennetta ei löytynyt. Se on ehkä poistettu, lataa sivu uudelleen.',
             'can-not-update-variant-options'  => 'Ei voida päivittää määritettäväviä vaihtoehtoja, koska tällä perheellä on jo varianttituotteita.',
             'variant-axis-attribute-required' => 'Attribuuttia ":attributes" ei voi poistaa, koska sitä käytetään tämän perheen varianttiakselina.',
         ],
@@ -2591,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'Mallien haku epäonnistui',
                 'fetch-models-http-error'             => 'Päätepiste osoitteessa :host palautti HTTP :status.',
                 'fetch-models-unreachable'            => 'Päätepisteeseen osoitteessa :host ei saatu yhteyttä.',
+                'unsupported-models'                  => 'Poista seuraavat vanhentuneet tai tuen ulkopuolella olevat mallit ennen tallentamista: :names.',
+                'unverified-models'                   => 'Seuraavia malleja ei voitu vahvistaa, eivätkä ne välttämättä toimi: :names.',
                 'invalid-model-names'                 => 'Virheelliset mallien nimet: :names. Mallien nimien on alettava kirjaimella tai numerolla ja sisällettävä vain kirjaimia, numeroita, väliviivoja, pisteitä, kaksoispisteitä ja kauttaviivoja.',
                 'managed-connection-locked'           => 'Tätä API-avainta voi käyttää vain sen omalla palveluntarjoajalla ja päätepisteellä.',
                 'managed-models-only'                 => 'Tämä API-avain voi käyttää vain näitä malleja: :allowed.',
@@ -2601,6 +2615,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Oletus',
+        ],
+
         'accordion' => [
             'expand'   => 'Laajenna',
             'collapse' => 'Tiivistä',
@@ -2670,6 +2688,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Siirry pääsisältöön',
+
             'side-rail' => [
                 'collapse' => 'Kutista paneeli',
                 'expand'   => 'Laajenna paneeli',
@@ -2686,9 +2706,8 @@ return [
                 'my-account'    => 'Oma Tili',
                 'notifications' => 'Ilmoitukset',
                 'visit-shop'    => 'Vierailu Kaupassa',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Vaihda tummaan teemaan',
+                'theme-light'   => 'Vaihda vaaleaan teemaan',
             ],
             'sidebar' => [
                 'attribute-families' => 'Attribuuttiperheet',
@@ -2739,6 +2758,7 @@ return [
                 'must-select-a-mass-action'        => 'Sinun täytyy valita massatoiminto.',
                 'link-copied'                      => 'Linkki kopioitu leikepöydälle.',
                 'copy-failed'                      => 'Kopiointi epäonnistui. Kopioi linkki manuaalisesti.',
+                'action-failed'                    => 'Toimintoa ei voitu suorittaa. Yritä uudelleen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanava',
@@ -2844,6 +2864,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sulje',
+
             'confirm' => [
                 'agree-btn'    => 'Hyväksy',
                 'disagree-btn' => 'Epäile',
@@ -3089,6 +3111,7 @@ return [
         'passports'                => 'Tuotepassit',
         'publish'                  => 'Julkaise',
         'withdraw'                 => 'Peru',
+        'redact'                   => 'Poista tiedot (peruuttamaton)',
         'addresses'                => 'Osoitteet',
         'attribute-families'       => 'Attribuuttiperheet',
         'attribute-groups'         => 'Attribuuttiryhmät',
@@ -3257,7 +3280,7 @@ return [
         'disable'           => 'Poista käytöstä',
         'no-match-found'    => 'Osumia ei löytynyt!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Ladattu tiedosto ylittää sallitun enimmäiskoon :max.',
     ],
     'default-prompt' => [
         'detailed' => [

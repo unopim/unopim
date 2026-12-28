@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Ang :attribute ay hindi sumusuporta sa mga sumusunod na halaga (:unsupported).',
     'seperator-not-supported'          => 'Ang , o ; o | lamang ang suportado bilang separator.',
     'file-type'                        => 'Ang file ay dapat ng uri csv, xls, xlsx.',
+    'file-name-comma'                  => 'Ang pangalan ng file ng :attribute ay hindi dapat maglaman ng kuwit.',
     'file-mime-extension-mismatch'     => 'Ang extension ng file at MIME type ay hindi tumutugma para sa field na :attribute. Ang extension ng file ay :extension at ang MIME type ay :mimeType.',
     'file-not-exists'                  => 'Ang napiling file ay hindi umiiral :value para sa field na :attribute.',
     'pdf-active-content'               => 'Naglalaman ang PDF ng mga naka-embed na script o aksyon at hindi ito maaaring i-upload.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Ang :attribute ay hindi maaaring puro espasyo lamang.',
     'hideable-sections'                => 'Ang :attribute ay may seksyong hindi maaaring itago.',
     'active-content-detected'          => 'Hindi ma-upload ang :attribute dahil naglalaman ito ng aktibong nilalaman (:reason).',
+    'uploaded-file-not-allowed'        => 'Hindi dapat maglaman ng mga na-upload na file ang :attribute. I-upload ang mga file sa pamamagitan ng media endpoint.',
+    'swatch-path-outside-directory'    => 'Ang :attribute ay dapat tumukoy sa isang file sa loob ng direktoryong attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'naka-embed na JavaScript o isang PDF na aksyon na awtomatikong tumatakbo',
         'embedded_vba_macro'            => 'isang naka-embed na VBA macro',

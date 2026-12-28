@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hulp bij sjablonen',
-                    'title'    => 'Dynamische sjablonen',
-                    'info'     => 'Typ @ om een ander attribuut van dit product in te voegen. Variabelen worden bij export vervangen door de productwaarden.',
-                    'example'  => 'Voorbeeld',
-                    'filters'  => 'Filters',
-                    'currency' => 'Prijs in één valuta',
-
-                    'preview'  => [
-                        'button'       => 'Sjabloon bekijken',
-                        'title'        => 'Sjabloonvoorbeeld',
-                        'refresh'      => 'Vernieuwen',
-                        'empty'        => 'Het sjabloon levert een lege waarde op.',
-                        'failed'       => 'Het voorbeeld kon niet worden geladen. Probeer het opnieuw.',
-                        'saved-values' => 'Gebruikt de niet-opgeslagen waarden van de secties die op deze pagina zijn geladen. Andere waarden komen uit de laatste opslag.',
+                    'preview' => [
+                        'show-template' => 'Sjabloon tonen',
+                        'show-rendered' => 'Gegenereerde waarde tonen',
+                        'empty'         => 'Het sjabloon levert een lege waarde op.',
+                        'failed'        => 'Het voorbeeld kon niet worden geladen. Probeer het opnieuw.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Wijzigen',
                     'overwrite-warning'           => 'Bestaande inhoud in de geselecteerde doeltalen wordt vervangen.',
                     'incomplete-source'           => 'Selecteer een bronkanaal, een taal en minstens één kenmerk om door te gaan.',
+                    'model-required'              => 'Selecteer een AI-model voordat u vertaalt, of stel een standaard vertaalmodel in bij de Magic AI-configuratie.',
                 ],
                 'product-info' => [
                     'title'        => 'Productinformatie',
@@ -608,10 +600,12 @@ return [
             'update-success'                  => 'Product succesvol bijgewerkt.',
             'unique-validation'               => 'Deze waarde is al genomen.',
             'invalid-type'                    => 'Producttype ":type" is onbekend of wordt niet ondersteund.',
+            'not-found'                       => 'Product niet gevonden',
             'product-not-found'               => 'Product met SKU ":sku" kon niet worden gevonden.',
             'parent-not-found'                => 'Hoofdproduct met SKU ":sku" kon niet worden gevonden.',
             'upload-success'                  => 'Productbestand succesvol geüpload.',
             'update-failure'                  => 'Product kon niet worden bijgewerkt.',
+            'no-longer-exists'                => 'Het product dat u probeert bij te werken, bestaat niet meer. Het is mogelijk verwijderd.',
             'immutable-fields'                => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
             'variant-structure-not-found'     => 'Variantstructuur met code ":code" is niet gevonden in familie ":family"',
             'variant-structure-axis-mismatch' => 'De opgegeven superattributen komen niet overeen met de assen van variantstructuur ":code". Verwacht: :axes',
@@ -701,7 +695,8 @@ return [
                 'usable-in-grid'         => 'Bruikbaar in het raster',
                 'is-filterable'          => 'Filterbaar',
                 'ai-translate'           => 'AI-vertaling',
-                'enable-templates'       => 'Sjablonen inschakelen',
+                'dynamic-references'     => 'Dynamische attribuutverwijzingen toestaan',
+                'references-hint'        => 'Hiermee voegt u met @ in het sjabloon dynamische verwijzingen naar andere productattributen in. Verwezen waarden worden automatisch bijgewerkt wanneer de waarden van het bronattribuut veranderen.',
                 'templates-unsupported'  => 'Sjablonen kunnen alleen worden ingeschakeld voor tekst- en textarea-attributen die geen invoervalidatie hebben en niet uniek zijn.',
                 'invalid-swatch-type'    => 'De :attribute is niet toegestaan voor attribuuttype :type met staaltype :swatch_type.',
                 'single-object-only'     => 'Per aanvraag mag slechts één attribuutobject worden aangemaakt.',
@@ -777,6 +772,7 @@ return [
                     'sort-update-success'  => 'Sorteervolgorde succesvol bijgewerkt.',
                     'sort-update-failure'  => 'Sorteervolgorde bijwerken mislukt.',
                     'delete-success'       => 'Attribuutoptie succesvol verwijderd.',
+                    'delete-in-use'        => 'Deze optie kan niet worden verwijderd, omdat producten haar gebruiken.',
                     'invalid-swatch-image' => 'De staalafbeelding is ongeldig of bevat onveilige inhoud.',
                     'color'                => 'Kleurstaal',
                     'dropdown'             => 'Keuzelijst',
@@ -791,9 +787,11 @@ return [
             'user-define-error' => 'Kan het systeemattribuut niet verwijderen.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
             'not-found'         => 'Attribuut met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Attribuut niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribuutoptie succesvol verwijderd',
+            'in-use'               => 'Deze attribuutoptie is aan een product toegewezen. Haal de optie uit alle producten voordat je deze verwijdert.',
             'swatch-not-found'     => 'Geen staalafbeelding gevonden voor deze optie.',
             'create-success'       => 'Attribuutoptie succesvol aangemaakt.',
             'update-success'       => 'Attribuutoptie succesvol bijgewerkt.',
@@ -838,6 +836,7 @@ return [
             'user-define-error'     => 'Kan de systeemattribuutgroep niet verwijderen.',
             'attribute-group-error' => 'Deze attribuutgroep wordt gebruikt in attribuutsets.',
             'not-found'             => 'Attribuutgroep met code ":code" kon niet worden gevonden.',
+            'record-not-found'      => 'Attribuutgroep niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +923,25 @@ return [
                 'right-section'          => 'Configuratiesectie',
                 'left-section'           => 'Algemene sectie',
             ],
-            'category'             => 'Categorie',
-            'create-success'       => 'Categorie succesvol aangemaakt.',
-            'delete-category-root' => 'Je kunt de hoofdcategorie die is gekoppeld aan een kanaal niet verwijderen.',
-            'delete-failed'        => 'Er is een fout opgetreden bij het verwijderen van de categorie.',
-            'delete-success'       => 'Categorie succesvol verwijderd.',
-            'update-success'       => 'Categorie succesvol bijgewerkt.',
-            'can-not-update'       => 'Deze hoofdcategorie is gekoppeld aan een kanaal en kan geen bovenliggende categorie hebben.',
-            'invalid-parent'       => 'De geselecteerde bovenliggende categorie is ongeldig. Een categorie kan niet zijn eigen bovenliggende of een afstammeling van zichzelf zijn.',
-            'unique-validation'    => 'Deze waarde is al genomen.',
-            'not-found'            => 'Categorie met code ":code" kon niet worden gevonden.',
-            'unknown-fields'       => 'Categorieveld met code ":fields" kon niet worden gevonden.',
-            'upload-success'       => 'Categoriebestand succesvol geüpload.',
-            'upload-failure'       => 'Het categoriebestand kon niet worden geüpload.',
-            'create-failure'       => 'Categorie kon niet worden aangemaakt.',
-            'update-failure'       => 'Categorie kon niet worden bijgewerkt.',
+            'category'                 => 'Categorie',
+            'create-success'           => 'Categorie succesvol aangemaakt.',
+            'delete-category-root'     => 'Je kunt de hoofdcategorie die is gekoppeld aan een kanaal niet verwijderen.',
+            'delete-category-in-use'   => 'Deze categorie kan niet worden verwijderd, omdat zij of een van haar subcategorieën aan producten is toegewezen.',
+            'delete-categories-in-use' => 'De categorieën :codes kunnen niet worden verwijderd, omdat zij of een van hun subcategorieën aan producten zijn toegewezen.',
+            'delete-failed'            => 'Er is een fout opgetreden bij het verwijderen van de categorie.',
+            'delete-success'           => 'Categorie succesvol verwijderd.',
+            'update-success'           => 'Categorie succesvol bijgewerkt.',
+            'can-not-update'           => 'Deze hoofdcategorie is gekoppeld aan een kanaal en kan geen bovenliggende categorie hebben.',
+            'invalid-parent'           => 'De geselecteerde bovenliggende categorie is ongeldig. Een categorie kan niet zijn eigen bovenliggende of een afstammeling van zichzelf zijn.',
+            'unique-validation'        => 'Deze waarde is al genomen.',
+            'not-found'                => 'Categorie met code ":code" kon niet worden gevonden.',
+            'unknown-fields'           => 'Categorieveld met code ":fields" kon niet worden gevonden.',
+            'locale-specific-fields'   => 'Het categorieveld ":fields" is taalspecifiek en moet onder "locale_specific" worden verzonden.',
+            'common-fields'            => 'Het categorieveld ":fields" is niet taalspecifiek en moet onder "common" worden verzonden.',
+            'upload-success'           => 'Categoriebestand succesvol geüpload.',
+            'upload-failure'           => 'Het categoriebestand kon niet worden geüpload.',
+            'create-failure'           => 'Categorie kon niet worden aangemaakt.',
+            'update-failure'           => 'Categorie kon niet worden bijgewerkt.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +967,13 @@ return [
                     'disabled'            => 'Uitgeschakeld',
                     'update-status'       => 'Status bijwerken',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
+                    'mass-update-failed'  => 'De geselecteerde categorievelden konden niet worden bijgewerkt.',
                     'status'              => 'Status',
                     'position'            => 'Positie',
                     'delete-failed'       => 'Dit categorieveld kan niet worden verwijderd.',
                     'mass-delete-failed'  => 'Geselecteerde categorievelden kunnen niet worden verwijderd.',
+                    'mass-delete-partial' => 'De geselecteerde categorievelden zijn verwijderd. Overgeslagen: :count (beveiligd of al verwijderd).',
+                    'mass-update-partial' => 'De geselecteerde categorievelden zijn bijgewerkt. Overgeslagen: :count (al verwijderd).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1107,7 @@ return [
             'update-success'    => 'Categorieveld succesvol bijgewerkt.',
             'user-define-error' => 'Kan het systeemcategorieveld niet verwijderen.',
             'not-found'         => 'Categorieveld met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Categorieveld niet gevonden. Het is mogelijk verwijderd, laad de pagina opnieuw.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
         ],
         'association_types' => [
@@ -1123,8 +1130,10 @@ return [
                     'update-status'       => 'Status bijwerken',
                     'delete-failed'       => 'Dit associatietype kan niet worden verwijderd.',
                     'mass-delete-success' => 'Geselecteerde associatietypen succesvol verwijderd.',
+                    'mass-delete-partial' => 'De beschikbare associatietypen zijn verwijderd. Er zijn :count overgeslagen omdat ze beveiligd of al verwijderd waren.',
                     'mass-delete-failed'  => 'Geselecteerde associatietypen kunnen niet worden verwijderd.',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
+                    'mass-update-partial' => 'De overige associatietypen zijn bijgewerkt. Aantal overgeslagen, eerder verwijderde typen: :count.',
                 ],
             ],
 
@@ -1135,6 +1144,7 @@ return [
             'user-define-error' => 'Kan het systeemassociatietype niet verwijderen.',
             'unknown-fields'    => 'Associatietype-veld met code ":fields" kon niet worden gevonden.',
             'not-found'         => 'Associatietype met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Associatietype niet gevonden.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
 
             'create' => [
@@ -1354,6 +1364,8 @@ return [
             'update-success'                  => 'Attribuutset succesvol bijgewerkt.',
             'user-define-error'               => 'Kan de systeemattribuutset niet verwijderen.',
             'not-found'                       => 'Attribuutset met code ":code" kon niet worden gevonden.',
+            'record-not-found'                => 'Attribuutfamilie niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
+            'variant-structure-not-found'     => 'Variantstructuur niet gevonden. Deze is mogelijk verwijderd, laad de pagina opnieuw.',
             'can-not-update-variant-options'  => 'Kan configureerbare opties niet bijwerken, omdat deze attribuutset al variantproducten heeft.',
             'variant-axis-attribute-required' => 'Het attribuut ":attributes" kan niet worden verwijderd omdat het als variantas in deze familie wordt gebruikt.',
         ],
@@ -2594,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Modellen konden niet worden opgehaald',
                 'fetch-models-http-error'             => 'Het endpoint op :host gaf HTTP :status terug.',
                 'fetch-models-unreachable'            => 'Het endpoint op :host is niet bereikbaar.',
+                'unsupported-models'                  => 'Verwijder deze verouderde of niet-ondersteunde modellen voordat u opslaat: :names.',
+                'unverified-models'                   => 'Deze modellen konden niet worden geverifieerd en werken mogelijk niet: :names.',
                 'invalid-model-names'                 => 'Ongeldige modelnamen: :names. Modelnamen moeten beginnen met een letter of cijfer en mogen alleen letters, cijfers, koppeltekens, punten, dubbele punten en schuine strepen bevatten.',
                 'managed-connection-locked'           => 'Deze API-sleutel kan alleen worden gebruikt met de eigen provider en het eigen endpoint.',
                 'managed-models-only'                 => 'Deze API-sleutel kan alleen deze modellen gebruiken: :allowed.',
@@ -2604,6 +2618,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standaard',
+        ],
+
         'accordion' => [
             'expand'   => 'Uitklappen',
             'collapse' => 'Inklappen',
@@ -2673,6 +2691,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Naar hoofdinhoud gaan',
+
             'side-rail' => [
                 'collapse' => 'Paneel inklappen',
                 'expand'   => 'Paneel uitklappen',
@@ -2689,9 +2709,8 @@ return [
                 'my-account'    => 'Mijn account',
                 'notifications' => 'Meldingen',
                 'visit-shop'    => 'Bezoek de winkel',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Overschakelen naar het donkere thema',
+                'theme-light'   => 'Overschakelen naar het lichte thema',
             ],
             'sidebar' => [
                 'attribute-families' => 'Attribuutsets',
@@ -2742,6 +2761,7 @@ return [
                 'must-select-a-mass-action'        => 'Je moet een bulkactie selecteren.',
                 'link-copied'                      => 'Link gekopieerd naar het klembord.',
                 'copy-failed'                      => 'Kopiëren mislukt. Kopieer de link handmatig.',
+                'action-failed'                    => 'De actie kon niet worden voltooid. Probeer het opnieuw.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanaal',
@@ -2847,6 +2867,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Sluiten',
+
             'confirm' => [
                 'agree-btn'    => 'Akkoord',
                 'disagree-btn' => 'Annuleren',
@@ -3092,6 +3114,7 @@ return [
         'passports'                => 'Productpaspoorten',
         'publish'                  => 'Publiceren',
         'withdraw'                 => 'Intrekken',
+        'redact'                   => 'Definitief wissen (onomkeerbaar)',
         'addresses'                => 'Adressen',
         'attribute-families'       => 'Attribuutsets',
         'attribute-groups'         => 'Attribuutgroepen',

@@ -22,7 +22,7 @@ class SimpleProductDataSource extends ProductDataSource
             'NOT IN',
         ]);
         $this->addFilter('parent', ['=']);
-        $this->addFilter('status', ['=']);
+        $this->registerStatusFilter();
         $this->addFilter('categories', [
             'IN',
             'NOT IN',

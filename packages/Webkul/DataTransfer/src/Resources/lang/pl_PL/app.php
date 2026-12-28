@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkty',
+            'filters'    => [
+                'clear-blank-values'      => 'Czyść istniejące wartości dla pustych komórek',
+                'clear-blank-values-info' => 'Gdy włączone, puste komórki w importowanym pliku czyszczą odpowiadające im istniejące wartości atrybutów produktu. Gdy wyłączone, istniejące wartości są zachowywane. Kolumny nieujęte w pliku importu pozostają bez zmian.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Jednostka ":unit" nie jest prawidłową jednostką dla atrybutu pomiaru ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Atrybuty konfigurowalne są wymagane do tworzenia modelu produktu',
                     'configurable-attributes-wrong-type'       => 'Tylko atrybuty typu, które nie są oparte na lokalizacji lub kanale, mogą być konfigurowalnymi atrybutami dla produktu konfigurowalnego',
                     'variant-configurable-attribute-not-found' => 'Wariant konfigurowalnego atrybutu: :code jest wymagany do stworzenia',
+                    'value-skipped-for-level'                  => ':sku: pominięto wartość :code, ponieważ należy do innego poziomu wariantu.',
                     'not-unique-variant-product'               => 'Produkt z tymi samymi atrybutami konfigurowalnymi już istnieje.',
                     'channel-not-exist'                        => 'Ten kanał nie istnieje.',
                     'locale-not-in-channel'                    => 'Ta lokalizacja nie jest wybrana w kanale.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Nie można usunąć głównej kategorii powiązanej z kanałem',
+                    'used-by-products'              => 'Ta kategoria lub jedna z jej podkategorii jest przypisana do produktów i nie można jej usunąć.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Kod opcji atrybutu :code jest już w użyciu.',
                     'code_not_found_to_delete' => 'Nie znaleziono kodu opcji atrybutu do usunięcia.',
                     'ambiguous-code-to-delete' => 'Kod opcji :code istnieje w więcej niż jednym atrybucie; dodaj attribute_code.',
+                    'used-by-products'         => 'Opcja atrybutu :code jest używana przez produkty i nie można jej usunąć.',
                     'locale-not-exist'         => 'Ustawienia regionalne ":code" nie istnieją.',
                     'invalid-attribute'        => 'Atrybut ":code" nie istnieje.',
                 ],
@@ -191,8 +198,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Renderuj szablony',
-            'render-templates-info'  => 'Eksportuj wyrenderowane wartości szablonów zamiast surowego źródła szablonu. Ponowny import wyrenderowanego pliku zastępuje zapisane źródło szablonu zwykłym tekstem.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +322,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Rozpoczęcie pracy',
-        'completed'             => 'Zakończenie pracy',
-        'stalled'               => 'Zadanie przestało odpowiadać przez ponad :minutes minut i zostało oznaczone jako nieudane. Proces, który je wykonywał, prawdopodobnie został zakończony.',
-        'reaped'                => 'Oznaczono :count zatrzymanych zadań jako nieudane.',
-        'stopped'               => 'Import zatrzymano po walidacji z liczbą błędów: :count. Nie zaimportowano żadnych wierszy.',
-        'trailing-rows-ignored' => 'Wiersze od wiersza :row nie mają wartości w żadnej z kolumn :columns i zostały pominięte.',
-        'module-disabled'       => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
+        'started'                  => 'Rozpoczęcie pracy',
+        'completed'                => 'Zakończenie pracy',
+        'stalled'                  => 'Zadanie przestało odpowiadać przez ponad :minutes minut i zostało oznaczone jako nieudane. Proces, który je wykonywał, prawdopodobnie został zakończony.',
+        'reaped'                   => 'Oznaczono :count zatrzymanych zadań jako nieudane.',
+        'stopped'                  => 'Import zatrzymano po walidacji z liczbą błędów: :count. Nie zaimportowano żadnych wierszy.',
+        'rows-skipped'             => ':count z :total wierszy nie przeszło walidacji i zostało pominiętych. Pobierz raport błędów, aby zobaczyć te wiersze.',
+        'trailing-rows-ignored'    => 'Wiersze od wiersza :row nie mają wartości w żadnej z kolumn :columns i zostały pominięte.',
+        'module-disabled'          => 'Typ zadania :type należy do wyłączonego modułu platformy, więc nie można go uruchomić.',
+        'search-index-out-of-sync' => 'Nie udało się zaktualizować indeksu wyszukiwania dla :count usuniętych produktów. Uruchom ponowne indeksowanie produktów, aby usunąć je z wyszukiwania.',
+        'buffer-requeued'          => 'Nie znaleziono bufora eksportu podczas wznawiania, dlatego :count już przetworzonych partii jest eksportowanych ponownie.',
     ],
 ];

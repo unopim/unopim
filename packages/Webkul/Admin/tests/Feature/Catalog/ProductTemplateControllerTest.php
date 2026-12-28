@@ -204,7 +204,7 @@ it('previews unsaved form values on top of the saved values', function () {
     expect($this->product->fresh()->values['common']['tpl_description'])->toBe('Buy {{ tpl_name | upper }} for {{ tpl_price.EUR }}');
 });
 
-it('warns about variables without a value', function () {
+it('does not warn about variables without a value', function () {
     postJson(templatePreviewUrl($this->product, ['channel' => $this->channel->code, 'locale' => 'en_US']), [
         'attribute' => 'tpl_description',
         'values'    => ['common' => ['tpl_description' => 'Color: {{ tpl_color }}']],
@@ -212,9 +212,7 @@ it('warns about variables without a value', function () {
         ->assertOk()
         ->assertJsonPath('output', 'Color: ')
         ->assertJsonPath('errors', [])
-        ->assertJsonPath('warnings', [
-            trans('product::app.templates.messages.missing-value', ['attribute' => 'tpl_color']),
-        ]);
+        ->assertJsonPath('warnings', []);
 });
 
 it('reports template errors once and not again as warnings', function () {
@@ -229,7 +227,7 @@ it('reports template errors once and not again as warnings', function () {
         ->assertJsonPath('warnings', []);
 });
 
-it('keeps missing value warnings next to template errors', function () {
+it('does not show missing value warnings next to template errors', function () {
     postJson(templatePreviewUrl($this->product, ['channel' => $this->channel->code, 'locale' => 'en_US']), [
         'attribute' => 'tpl_description',
         'values'    => ['common' => ['tpl_description' => '{{ tpl_color }} {{ tpl_unknown }}']],
@@ -238,9 +236,7 @@ it('keeps missing value warnings next to template errors', function () {
         ->assertJsonPath('errors', [
             trans('product::app.templates.messages.unknown-attribute', ['attribute' => 'tpl_unknown']),
         ])
-        ->assertJsonPath('warnings', [
-            trans('product::app.templates.messages.missing-value', ['attribute' => 'tpl_color']),
-        ]);
+        ->assertJsonPath('warnings', []);
 });
 
 it('reports a self reference only as an error', function () {

@@ -3,8 +3,12 @@ const { test, expect } = require('../../utils/fixtures');
 /** The default family is the one guaranteed to carry configurable attributes on a fresh install. */
 const FAMILY_ID = 1;
 
+/** This spec's own structure: saving the editor rewrites placements, so it never opens one another spec relies on. */
+const STRUCTURE_CODE = 'e2e_variant_structure_editor';
+const STRUCTURE_NAME = 'E2E Variant Structure Editor';
+
 // Editor: common pool on the left, one card per variant level; axes pinned read-only, rest movable.
-async function openFirstStructure(page) {
+async function openOwnStructure(page) {
   // A save redirect can still be in flight, which aborts a competing goto.
   await page.waitForLoadState('domcontentloaded').catch(() => {});
 
@@ -21,68 +25,77 @@ async function openFirstStructure(page) {
     await page.waitForTimeout(1000);
   }
 
-  // The variants list is a datagrid: its edit action is an icon, not a link.
-  const editAction = page.locator('.icon-edit, span[title="Edit"]').first();
+  const structureId = await ensureStructure(page);
 
-  const listed = await editAction
-    .waitFor({ state: 'visible', timeout: 10000 })
-    .then(() => true)
-    .catch(() => false);
-
-  if (!listed) {
-    await ensureStructure(page);
-
-    await page.goto(`/admin/catalog/attribute-families/edit/${FAMILY_ID}?variants=1`, { waitUntil: 'domcontentloaded' });
-
-    await editAction.waitFor({ state: 'visible', timeout: 20000 });
-  }
-
-  await editAction.click();
-
-  await page.waitForURL(/\/variant-structures\/\d+\/edit/, { timeout: 20000 });
+  await page.goto(`/admin/catalog/attribute-families/edit/${FAMILY_ID}/variant-structures/${structureId}/edit`, { waitUntil: 'domcontentloaded' });
 
   await page.locator('[data-variant-level-card]').first().waitFor({ state: 'visible', timeout: 20000 });
 }
 
 /**
- * Create a one-level structure on the family through the same endpoint the editor saves to.
+ * Make sure this spec's one-level structure exists on the family and return its id.
+ * The save endpoint replaces the family's whole structure list, so the existing structures are
+ * resubmitted alongside the new one rather than dropped.
  * The admin panel has no csrf-token meta tag; it relies on the encrypted `XSRF-TOKEN` cookie that
  * Laravel's VerifyCsrfToken decrypts from the `X-XSRF-TOKEN` header.
  */
 async function ensureStructure(page) {
-  const result = await page.evaluate(async (familyId) => {
+  const result = await page.evaluate(async ({ familyId, code, name }) => {
     const xsrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
-    const res = await fetch(`/admin/catalog/attribute-families/edit/${familyId}/variant-structures`, {
+    const url = `/admin/catalog/attribute-families/edit/${familyId}/variant-structures`;
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-XSRF-TOKEN': xsrf,
+    };
+
+    const list = async () => (await (await fetch(url, { headers })).json()).data ?? [];
+
+    const existing = await list();
+
+    const own = existing.find((structure) => structure.code === code);
+
+    if (own) {
+      return { status: 200, id: own.id };
+    }
+
+    const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-XSRF-TOKEN': xsrf,
-      },
+      headers,
       body: JSON.stringify({
         _method: 'PUT',
-        structures: [{
-          code: 'e2e_variant_structure',
-          name: 'E2E Variant Structure',
-          levels: 1,
-          axes: { level_1: ['color'] },
-          placements: {},
-        }],
+        structures: [
+          ...existing.map(({ code: c, name: n, levels, axes, placements }) => ({ code: c, name: n, levels, axes, placements })),
+          {
+            code,
+            name,
+            levels: 1,
+            axes: { level_1: ['color'] },
+            placements: {},
+          },
+        ],
       }),
     });
 
-    return { status: res.status, body: await res.text() };
-  }, FAMILY_ID);
+    if (res.status >= 300) {
+      return { status: res.status, body: await res.text() };
+    }
+
+    return { status: res.status, id: (await list()).find((structure) => structure.code === code)?.id };
+  }, { familyId: FAMILY_ID, code: STRUCTURE_CODE, name: STRUCTURE_NAME });
 
   expect(result.status, `variant structure setup failed: ${result.body}`).toBeLessThan(300);
+  expect(result.id, 'variant structure id missing after setup').toBeTruthy();
+
+  return result.id;
 }
 
 test.describe('Variant structure editor', () => {
   test('renders one card per level and pins axis attributes read-only', async ({ adminPage }) => {
     test.setTimeout(90000);
 
-    await openFirstStructure(adminPage);
+    await openOwnStructure(adminPage);
 
     const levels = await adminPage.locator('.rounded-full', { hasText: /^Parent/ }).first().textContent();
 
@@ -107,7 +120,7 @@ test.describe('Variant structure editor', () => {
   test('moves an attribute from common into a level and keeps it after save', async ({ adminPage }) => {
     test.setTimeout(120000);
 
-    await openFirstStructure(adminPage);
+    await openOwnStructure(adminPage);
 
     const card = adminPage.locator('[data-variant-level-card]').last();
 
@@ -131,7 +144,7 @@ test.describe('Variant structure editor', () => {
 
     await adminPage.waitForURL(new RegExp(`attribute-families/edit/${FAMILY_ID}`), { timeout: 30000 });
 
-    await openFirstStructure(adminPage);
+    await openOwnStructure(adminPage);
 
     const reopened = adminPage.locator('[data-variant-level-card]').last();
 

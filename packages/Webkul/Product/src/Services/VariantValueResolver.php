@@ -71,7 +71,7 @@ class VariantValueResolver implements VariantValueResolverContract
                 DB::table('products')
                     ->whereIn('id', $idsToFetch)
                     ->get(['id', 'parent_id', 'values'])
-                    ->each(function ($ancestor) use (&$ancestorCache) {
+                    ->each(function ($ancestor) use (&$ancestorCache): void {
                         $ancestorCache[$ancestor->id] = [
                             'values'    => $this->decodeValues($ancestor->values),
                             'parent_id' => $ancestor->parent_id,

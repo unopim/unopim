@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Adres :attribute şu değerleri desteklemiyor (:unsupported).',
     'seperator-not-supported'          => 'Sadece , veya ; veya | birer ayırıcı olarak desteklenir.',
     'file-type'                        => 'Dosya csv, xls, xlsx türünde olmalıdır.',
+    'file-name-comma'                  => ':attribute dosya adı virgül içermemelidir.',
     'file-mime-extension-mismatch'     => 'Dosya uzantısı ve MIME türü :attribute alanı için eşleşmiyor. Dosya uzantısı :extension ve MIME türü :mimeType.',
     'file-not-exists'                  => 'Seçilen dosya :value için :attribute alanında mevcut değil.',
     'pdf-active-content'               => 'PDF gömülü betikler veya eylemler içeriyor ve yüklenemez.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute yalnızca boşluklardan oluşamaz.',
     'hideable-sections'                => ':attribute gizlenemeyen bir bölüm içeriyor.',
     'active-content-detected'          => ':attribute yüklenemedi çünkü etkin içerik (:reason) içeriyor.',
+    'uploaded-file-not-allowed'        => ':attribute yüklenmiş dosya içeremez. Dosyaları bunun yerine medya uç noktası üzerinden yükleyin.',
+    'swatch-path-outside-directory'    => ':attribute, attribute_option/ dizinindeki bir dosyayı göstermelidir.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'gömülü JavaScript veya otomatik çalışan bir PDF eylemi',
         'embedded_vba_macro'            => 'gömülü bir VBA makrosu',

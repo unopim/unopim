@@ -10,7 +10,9 @@ class CategoryFieldValueService
 {
     const CHUNK_SIZE = 200;
 
-    public function __construct(protected LocaleRepository $localeRepository) {}
+    public function __construct(
+        protected LocaleRepository $localeRepository
+    ) {}
 
     public function moveValues(string $code, bool $toPerLocale): void
     {
@@ -18,8 +20,8 @@ class CategoryFieldValueService
         $locales = $this->localeRepository->getActiveLocales()->pluck('code')->all();
         $preferred = core()->getRequestedLocaleCode();
 
-        DB::transaction(function () use ($table, $code, $toPerLocale, $locales, $preferred) {
-            $this->eachCategory(function (object $category, array $data) use ($table, $code, $toPerLocale, $locales, $preferred) {
+        DB::transaction(function () use ($table, $code, $toPerLocale, $locales, $preferred): void {
+            $this->eachCategory(function (object $category, array $data) use ($table, $code, $toPerLocale, $locales, $preferred): void {
                 $changed = $toPerLocale
                     ? $this->spreadToLocales($data, $code, $locales)
                     : $this->collapseToCommon($data, $code, $preferred);
@@ -80,7 +82,7 @@ class CategoryFieldValueService
         DB::table((new Category)->getTable())
             ->select('id', 'additional_data')
             ->orderBy('id')
-            ->chunk(self::CHUNK_SIZE, function ($categories) use ($callback) {
+            ->chunk(self::CHUNK_SIZE, function ($categories) use ($callback): void {
                 foreach ($categories as $category) {
                     $decoded = json_decode($category->additional_data ?? '', true);
 

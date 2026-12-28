@@ -6,6 +6,7 @@ use DateTimeInterface;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Webkul\Admin\Helpers\Reporting\Attribute;
 use Webkul\Admin\Helpers\Reporting\AttributeFamily;
@@ -91,6 +92,16 @@ class Dashboard
     public static function invalidateConfigurationCache(): void
     {
         Cache::forget('dashboard.total_configurations');
+    }
+
+    /**
+     * Invalidate every dashboard cache entry, for writes that bypass the model
+     * observers (imports, bulk edits, completeness recalculation, demo seeding).
+     */
+    public static function invalidateAllCache(): void
+    {
+        self::invalidateProductCache();
+        self::invalidateConfigurationCache();
     }
 
     /**
@@ -378,7 +389,7 @@ class Dashboard
      */
     public function getDataTransferStatus()
     {
-        $recentJobs = DB::table('job_track')
+        $query = DB::table('job_track')
             ->leftJoin('job_instances', 'job_instances.id', '=', 'job_track.job_instances_id')
             ->leftJoin('admins', 'admins.id', '=', 'job_track.user_id')
             ->select(
@@ -395,7 +406,11 @@ class Dashboard
                 'job_track.completed_at',
                 'job_track.created_at',
                 'admins.name as user_name',
-            )
+            );
+
+        Event::dispatch('admin.dashboard.data_transfer.query.after', $query);
+
+        $recentJobs = (clone $query)
             ->orderByDesc('job_track.created_at')
             ->limit(10)
             ->get()
@@ -410,9 +425,9 @@ class Dashboard
                 return $job;
             });
 
-        $jobSummary = DB::table('job_track')
-            ->select('state', DB::raw('COUNT(*) as count'))
-            ->groupBy('state')
+        $jobSummary = $query->reorder()
+            ->select('job_track.state', DB::raw('COUNT(*) as count'))
+            ->groupBy('job_track.state')
             ->pluck('count', 'state')
             ->toArray();
 

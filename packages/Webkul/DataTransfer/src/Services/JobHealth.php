@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Helpers\Import;
+use Webkul\DataTransfer\Jobs\Export\File\JSONFileBuffer;
 use Webkul\DataTransfer\Models\JobTrackProxy;
 
 /**
@@ -92,6 +93,8 @@ class JobHealth
             'errors'       => array_merge((array) $track->errors, [$message]),
             'completed_at' => now(),
         ])->save();
+
+        JSONFileBuffer::discard($track);
 
         JobLogger::make($track->id)->error($message);
     }

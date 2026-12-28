@@ -136,8 +136,8 @@ test.describe('Product edit — Discard reverts rich fields', () => {
   });
 });
 
-// Needs the DiscardQaFixtureSeeder fixture (family e2e_media_qa, product E2E-MEDIA-QA-001). Run first:
-//   docker exec unopim-unopim-fpm-1 php artisan db:seed --class=DiscardQaFixtureSeeder
+// Needs the discard QA fixture (family e2e_media_qa, product E2E-MEDIA-QA-001). Run first:
+//   php artisan tinker tests/e2e-pw/scripts/seed-discard-qa-fixture.php
 test.describe('Product edit — Discard reverts WYSIWYG/media/file', () => {
   const SKU = 'E2E-MEDIA-QA-001';
   const asset = (name) => path.resolve(__dirname, '../../assets', name);

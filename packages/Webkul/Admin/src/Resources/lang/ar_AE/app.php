@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'مساعدة القوالب',
-                    'title'    => 'القوالب الديناميكية',
-                    'info'     => 'اكتب @ لإدراج سمة أخرى من هذا المنتج. يتم استبدال المتغيرات بقيم المنتج عند التصدير.',
-                    'example'  => 'مثال',
-                    'filters'  => 'المرشحات',
-                    'currency' => 'السعر بعملة واحدة',
-
-                    'preview'  => [
-                        'button'       => 'معاينة القالب',
-                        'title'        => 'معاينة القالب',
-                        'refresh'      => 'تحديث',
-                        'empty'        => 'ينتج القالب قيمة فارغة.',
-                        'failed'       => 'تعذر تحميل المعاينة. يرجى المحاولة مرة أخرى.',
-                        'saved-values' => 'تستخدم القيم غير المحفوظة للأقسام المحمّلة في هذه الصفحة. تأتي القيم الأخرى من آخر حفظ.',
+                    'preview' => [
+                        'show-template' => 'عرض القالب',
+                        'show-rendered' => 'عرض القيمة الناتجة',
+                        'empty'         => 'ينتج القالب قيمة فارغة.',
+                        'failed'        => 'تعذر تحميل المعاينة. يرجى المحاولة مرة أخرى.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'تغيير',
                     'overwrite-warning'           => 'سيتم استبدال المحتوى الحالي في اللغات المستهدفة المحددة.',
                     'incomplete-source'           => 'اختر قناة مصدر ولغة وسمة واحدة على الأقل للمتابعة.',
+                    'model-required'              => 'اختر نموذج ذكاء اصطناعي قبل الترجمة، أو عيّن نموذج ترجمة افتراضيًا في إعدادات Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'معلومات المنتج',
@@ -607,10 +599,12 @@ return [
             'update-success'                  => 'تم تحديث المنتج بنجاح',
             'unique-validation'               => 'هذه القيمة مأخوذة بالفعل.',
             'invalid-type'                    => 'لم يتم العثور على نوع المنتج بقيمة ":type"',
+            'not-found'                       => 'المنتج غير موجود',
             'product-not-found'               => 'تعذر العثور على المنتج ذو SKU ":sku"',
             'parent-not-found'                => 'تعذر العثور على الأصل ذو SKU ":sku"',
             'upload-success'                  => 'تم تحميل ملف المنتج بنجاح.',
             'update-failure'                  => 'تعذر تحديث المنتج.',
+            'no-longer-exists'                => 'المنتج الذي تحاول تحديثه لم يعد موجودًا. قد يكون تم حذفه.',
             'immutable-fields'                => 'لا يمكن تعديل الحقول التالية: :fields.',
             'variant-structure-not-found'     => 'لم يتم العثور على بنية المتغيرات بالرمز ":code" في العائلة ":family"',
             'variant-structure-axis-mismatch' => 'السمات الفائقة المحددة لا تطابق محاور بنية المتغيرات ":code". المتوقع: :axes',
@@ -700,7 +694,8 @@ return [
                 'usable-in-grid'         => 'قابلة للاستخدام في الشبكة',
                 'is-filterable'          => 'قابل للتصفية',
                 'ai-translate'           => 'ترجمة الذكاء الاصطناعي',
-                'enable-templates'       => 'تفعيل القوالب',
+                'dynamic-references'     => 'السماح بالمراجع الديناميكية للسمات',
+                'references-hint'        => 'يتيح لك إدراج مراجع ديناميكية إلى سمات المنتج الأخرى باستخدام @ في القالب. يتم تحديث القيم المشار إليها تلقائيًا عند تغيير قيم السمة المصدر.',
                 'templates-unsupported'  => 'يمكن تفعيل القوالب فقط على سمات النص ومنطقة النص التي لا تحتوي على تحقق من صحة المدخلات وليست فريدة.',
                 'invalid-swatch-type'    => 'ال:attribute غير مسموح به لنوع السمة :type مع نوع العينة :swatch_type.',
                 'single-object-only'     => 'يجب إرسال كائن سمة واحد فقط لكل طلب إنشاء.',
@@ -776,6 +771,7 @@ return [
                     'sort-update-success'  => 'تم تحديث ترتيب الفرز بنجاح',
                     'sort-update-failure'  => 'فشل في تحديث ترتيب الفرز',
                     'delete-success'       => 'تم حذف خيار السمة بنجاح',
+                    'delete-in-use'        => 'لا يمكن حذف هذا الخيار لأن هناك منتجات تستخدمه.',
                     'invalid-swatch-image' => 'صورة العينة غير صالحة أو تحتوي على محتوى غير آمن.',
                     'color'                => 'تغيير الالوان',
                     'dropdown'             => 'اسقاط',
@@ -790,9 +786,11 @@ return [
             'user-define-error' => 'لا يمكن حذف سمة النظام',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
             'not-found'         => 'لم يتم العثور على السمة برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على السمة. ربما تم حذفها، يرجى إعادة تحميل الصفحة.',
         ],
         'attribute-options' => [
             'delete-success'       => 'تم حذف خيار السمة بنجاح',
+            'in-use'               => 'خيار السمة هذا معيّن لمنتج. أزله من جميع المنتجات قبل حذفه.',
             'swatch-not-found'     => 'لم يتم العثور على صورة نموذج لهذا الخيار.',
             'create-success'       => 'خيار السمة الذي تم إنشاؤه بنجاح',
             'update-success'       => 'تم تحديث خيار السمة بنجاح',
@@ -837,6 +835,7 @@ return [
             'user-define-error'     => 'لا يمكن حذف مجموعة سمة النظام',
             'attribute-group-error' => 'يتم استخدام المجموعة في العائلات.',
             'not-found'             => 'لم يتم العثور على مجموعة السمات برمز ":code"',
+            'record-not-found'      => 'مجموعة السمات غير موجودة. ربما تم حذفها، يرجى إعادة تحميل الصفحة.',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +922,25 @@ return [
                 'right-section'          => 'قسم التكوين',
                 'left-section'           => 'القسم العام',
             ],
-            'category'             => 'فئة',
-            'create-success'       => 'فئة تم إنشاؤها بنجاح.',
-            'delete-category-root' => 'لا يمكنك حذف فئة الجذر المرتبطة بقناة.',
-            'delete-failed'        => 'الخطأ الذي تمت مواجهته أثناء حذف الفئة',
-            'delete-success'       => 'تم حذف الفئة بنجاح.',
-            'update-success'       => 'تحديث الفئة بنجاح.',
-            'can-not-update'       => 'ترتبط فئة الجذر هذه بالقناة ولا يمكن أن يكون لها فئة أولياء الأمور.',
-            'invalid-parent'       => 'الفئة الأصلية المحددة غير صالحة. لا يمكن أن تكون الفئة أصلاً لنفسها أو سليلة لذاتها.',
-            'unique-validation'    => 'هذه القيمة مأخوذة بالفعل.',
-            'not-found'            => 'لم يتم العثور على عائلة السمات برمز ":code"',
-            'unknown-fields'       => 'لم يتم العثور على حقل الفئة برمز ":fields"',
-            'upload-success'       => 'تم تحميل ملف الفئة بنجاح.',
-            'upload-failure'       => 'تعذر رفع ملف الفئة.',
-            'create-failure'       => 'تعذر إنشاء الفئة.',
-            'update-failure'       => 'تعذر تحديث الفئة.',
+            'category'                 => 'فئة',
+            'create-success'           => 'فئة تم إنشاؤها بنجاح.',
+            'delete-category-root'     => 'لا يمكنك حذف فئة الجذر المرتبطة بقناة.',
+            'delete-category-in-use'   => 'لا يمكن حذف هذه الفئة لأنها أو إحدى فئاتها الفرعية مُعيَّنة لمنتجات.',
+            'delete-categories-in-use' => 'لا يمكن حذف الفئات :codes لأنها أو إحدى فئاتها الفرعية مُعيَّنة لمنتجات.',
+            'delete-failed'            => 'الخطأ الذي تمت مواجهته أثناء حذف الفئة',
+            'delete-success'           => 'تم حذف الفئة بنجاح.',
+            'update-success'           => 'تحديث الفئة بنجاح.',
+            'can-not-update'           => 'ترتبط فئة الجذر هذه بالقناة ولا يمكن أن يكون لها فئة أولياء الأمور.',
+            'invalid-parent'           => 'الفئة الأصلية المحددة غير صالحة. لا يمكن أن تكون الفئة أصلاً لنفسها أو سليلة لذاتها.',
+            'unique-validation'        => 'هذه القيمة مأخوذة بالفعل.',
+            'not-found'                => 'لم يتم العثور على عائلة السمات برمز ":code"',
+            'unknown-fields'           => 'لم يتم العثور على حقل الفئة برمز ":fields"',
+            'locale-specific-fields'   => 'حقل الفئة ":fields" خاص باللغة ويجب إرساله ضمن "locale_specific".',
+            'common-fields'            => 'حقل الفئة ":fields" ليس خاصًا باللغة ويجب إرساله ضمن "common".',
+            'upload-success'           => 'تم تحميل ملف الفئة بنجاح.',
+            'upload-failure'           => 'تعذر رفع ملف الفئة.',
+            'create-failure'           => 'تعذر إنشاء الفئة.',
+            'update-failure'           => 'تعذر تحديث الفئة.',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +966,13 @@ return [
                     'disabled'            => 'عاجز',
                     'update-status'       => 'تحديث الحالة',
                     'mass-update-success' => 'تم التحديث بنجاح',
+                    'mass-update-failed'  => 'تعذر تحديث حقول الفئات المحددة.',
                     'status'              => 'حالة',
                     'position'            => 'موضع',
                     'delete-failed'       => 'لا يمكن حذف حقل الفئة هذا.',
                     'mass-delete-failed'  => 'لا يمكن حذف حقول الفئة المحددة.',
+                    'mass-delete-partial' => 'تم حذف حقول الفئة المحددة. عدد الحقول التي تم تخطيها: :count (محمية أو محذوفة مسبقًا).',
+                    'mass-update-partial' => 'تم تحديث حقول الفئة المحددة. عدد الحقول التي تم تخطيها: :count (محذوفة مسبقًا).',
                 ],
             ],
             'create' => [
@@ -1100,6 +1106,7 @@ return [
             'update-success'    => 'تحديث حقل الفئة بنجاح',
             'user-define-error' => 'لا يمكن حذف حقل فئة النظام',
             'not-found'         => 'لم يتم العثور على عائلة السمات برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على حقل الفئة. ربما تم حذفه، يرجى إعادة تحميل الصفحة.',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
         ],
         'association_types' => [
@@ -1122,8 +1129,10 @@ return [
                     'update-status'       => 'تحديث الحالة',
                     'delete-failed'       => 'لا يمكن حذف نوع الارتباط هذا.',
                     'mass-delete-success' => 'تم حذف أنواع الارتباط المحددة بنجاح',
+                    'mass-delete-partial' => 'تم حذف أنواع الارتباط المتاحة. عدد الأنواع التي تم تخطيها لأنها محمية أو محذوفة مسبقًا: :count.',
                     'mass-delete-failed'  => 'لا يمكن حذف أنواع الارتباط المحددة.',
                     'mass-update-success' => 'تم التحديث بنجاح',
+                    'mass-update-partial' => 'تم تحديث أنواع الارتباط المتبقية وتخطي الأنواع المحذوفة مسبقًا وعددها :count.',
                 ],
             ],
 
@@ -1134,6 +1143,7 @@ return [
             'user-define-error' => 'لا يمكن حذف نوع ارتباط النظام',
             'unknown-fields'    => 'لم يتم العثور على حقل نوع الارتباط برمز ":fields"',
             'not-found'         => 'لم يتم العثور على نوع الارتباط برمز ":code"',
+            'record-not-found'  => 'لم يتم العثور على نوع الارتباط.',
             'immutable-fields'  => 'لا يمكن تعديل الحقول التالية: :fields.',
 
             'create' => [
@@ -1353,6 +1363,8 @@ return [
             'update-success'                  => 'تحديث الأسرة بنجاح.',
             'user-define-error'               => 'لا يمكن حذف عائلة سمة النظام',
             'not-found'                       => 'لم يتم العثور على عائلة السمات برمز ":code"',
+            'record-not-found'                => 'عائلة السمات غير موجودة. ربما تم حذفها، يرجى إعادة تحميل الصفحة.',
+            'variant-structure-not-found'     => 'هيكل المتغيرات غير موجود. ربما تم حذفه، يرجى إعادة تحميل الصفحة.',
             'can-not-update-variant-options'  => 'لا يمكن تحديث الخيارات القابلة للتكوين لأن هذه العائلة لديها بالفعل منتجات متغيرة.',
             'variant-axis-attribute-required' => 'لا يمكن إزالة السمة/السمات ":attributes" لأنها مستخدمة كمحور متغير في هذه العائلة.',
         ],
@@ -2591,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'تعذّر جلب النماذج',
                 'fetch-models-http-error'             => 'أعادت نقطة النهاية على :host الرمز HTTP :status.',
                 'fetch-models-unreachable'            => 'تعذّر الوصول إلى نقطة النهاية على :host.',
+                'unsupported-models'                  => 'أزل النماذج التالية المتقادمة أو غير المدعومة قبل الحفظ: :names.',
+                'unverified-models'                   => 'تعذّر التحقق من النماذج التالية وقد لا تعمل عند استخدامها: :names.',
                 'invalid-model-names'                 => 'أسماء نماذج غير صالحة: :names. يجب أن تبدأ أسماء النماذج بحرف أو رقم وتحتوي فقط على أحرف وأرقام وشرطات ونقاط ونقطتين وشرطات مائلة.',
                 'managed-connection-locked'           => 'لا يمكن استخدام مفتاح API هذا إلا مع المزوّد ونقطة الاتصال الخاصة به.',
                 'managed-models-only'                 => 'لا يمكن لمفتاح API هذا استخدام سوى هذه النماذج: :allowed.',
@@ -2601,6 +2615,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'افتراضي',
+        ],
+
         'accordion' => [
             'expand'   => 'توسيع',
             'collapse' => 'طي',
@@ -2670,6 +2688,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'انتقل إلى المحتوى الرئيسي',
+
             'side-rail' => [
                 'collapse' => 'طي اللوحة',
                 'expand'   => 'توسيع اللوحة',
@@ -2686,9 +2706,8 @@ return [
                 'my-account'    => 'حسابي',
                 'notifications' => 'إشعارات',
                 'visit-shop'    => 'زيارة متجر',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'التبديل إلى المظهر الداكن',
+                'theme-light'   => 'التبديل إلى المظهر الفاتح',
             ],
             'sidebar' => [
                 'attribute-families' => 'عائلات السمات',
@@ -2739,6 +2758,7 @@ return [
                 'must-select-a-mass-action'        => 'يجب عليك تحديد إجراء جماعي.',
                 'link-copied'                      => 'تم نسخ الرابط إلى الحافظة.',
                 'copy-failed'                      => 'فشل النسخ. يرجى نسخ الرابط يدويًا.',
+                'action-failed'                    => 'تعذر إكمال الإجراء. يرجى المحاولة مرة أخرى.',
             ],
             'toolbar' => [
                 'channel'             => 'القناة',
@@ -2844,6 +2864,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'إغلاق',
+
             'confirm' => [
                 'agree-btn'    => 'يوافق',
                 'disagree-btn' => 'تعارض',
@@ -3088,6 +3110,7 @@ return [
         'passports'                => 'جوازات المنتج',
         'publish'                  => 'نشر',
         'withdraw'                 => 'سحب',
+        'redact'                   => 'حذف نهائي (لا رجعة فيه)',
         'addresses'                => 'عناوين',
         'attribute-families'       => 'عائلات السمات',
         'attribute-groups'         => 'مجموعات السمات',
@@ -3256,7 +3279,7 @@ return [
         'disable'           => 'عاجز',
         'no-match-found'    => 'لم يتم العثور على تطابق!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'يتجاوز الملف الذي تم رفعه الحجم الأقصى المسموح به وهو :max.',
     ],
     'default-prompt' => [
         'detailed' => [

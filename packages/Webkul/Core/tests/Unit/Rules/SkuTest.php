@@ -46,6 +46,18 @@ it('rejects a sku containing a comma or semicolon', function (string $value) {
     'semicolon' => ['SKU;123'],
 ]);
 
+it('rejects a sku sent as an array', function (array $value): void {
+    expect(validator(['sku' => $value], ['sku' => [new Sku]])->errors()->first('sku'))
+        ->toBe(trans('validation.string', ['attribute' => 'sku']));
+})->with([
+    'list'   => [['SKU123']],
+    'nested' => [['a' => ['SKU123']]],
+]);
+
+it('accepts a numeric sku', function (): void {
+    expect(skuRuleFails(12345678))->toBeFalse();
+});
+
 it('accepts a valid sku', function (string $value) {
     expect(skuRuleFails($value))->toBeFalse();
 })->with([

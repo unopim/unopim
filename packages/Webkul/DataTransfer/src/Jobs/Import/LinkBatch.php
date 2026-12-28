@@ -16,7 +16,10 @@ class LinkBatch implements ShouldQueue
      *
      * @param  mixed  $importBatch
      */
-    public function __construct(protected $importBatch, protected $jobTrackId) {}
+    public function __construct(
+        protected $importBatch,
+        protected $jobTrackId
+    ) {}
 
     /**
      * Execute the job.
@@ -39,7 +42,7 @@ class LinkBatch implements ShouldQueue
 
         $logger->info("LinkBatch #{$this->importBatch->id} started processing.");
 
-        $importHelper->getTypeImporter()->linkBatch($this->importBatch);
+        $importHelper->getTypeImporter()->linkData($this->importBatch);
 
         $logger->info("LinkBatch #{$this->importBatch->id} completed.");
     }

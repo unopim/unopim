@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Feltet :attribute støtter ikke de følgende verdiene (:unsupported).',
     'seperator-not-supported'          => 'Kun , eller ; eller | er støttet som separator.',
     'file-type'                        => 'Filtypen må være csv, xls, xlsx.',
+    'file-name-comma'                  => 'Filnavnet til :attribute må ikke inneholde komma.',
     'file-mime-extension-mismatch'     => 'Filtypen og MIME-typen samsvarer ikke for feltet :attribute. Filtypen er :extension og MIME-typen er :mimeType.',
     'file-not-exists'                  => 'Den valgte filen finnes ikke :value for feltet :attribute.',
     'pdf-active-content'               => 'PDF-filen inneholder innebygde skript eller handlinger og kan ikke lastes opp.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute kan ikke bestå av bare mellomrom.',
     'hideable-sections'                => ':attribute inneholder en seksjon som ikke kan skjules.',
     'active-content-detected'          => ':attribute kunne ikke lastes opp fordi den inneholder aktivt innhold (:reason).',
+    'uploaded-file-not-allowed'        => ':attribute kan ikke inneholde opplastede filer. Last opp filer via medieendepunktet i stedet.',
+    'swatch-path-outside-directory'    => ':attribute må peke på en fil i mappen attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'innebygd JavaScript eller en PDF-handling som kjøres automatisk',
         'embedded_vba_macro'            => 'en innebygd VBA-makro',

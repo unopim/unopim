@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -327,6 +328,12 @@ class CategoryController extends Controller
      */
     public function update(CategoryRequest $categoryRequest, int $id): RedirectResponse
     {
+        try {
+            $category = $this->categoryRepository->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            abort(404, trans('admin::app.catalog.categories.not-found', ['code' => $id]));
+        }
+
         Event::dispatch('catalog.category.update.before', $id);
 
         $rejected = $this->savedDestination($categoryRequest, $id, 'admin.catalog.categories.edit', ['id' => $id]);
@@ -344,10 +351,9 @@ class CategoryController extends Controller
 
         if (! empty($categoryRequest->input('parent_id'))) {
             $parentId = (int) $categoryRequest->input('parent_id');
-            $category = $this->categoryRepository->find($id);
             $parentCategory = $this->categoryRepository->find($parentId);
 
-            if ($parentId === $id || ($category && $parentCategory && $parentCategory->isDescendantOf($category))) {
+            if ($parentId === $id || ($parentCategory && $parentCategory->isDescendantOf($category))) {
                 session()->flash('error', trans('admin::app.catalog.categories.invalid-parent'));
 
                 return redirect()->route(...$rejected);
@@ -389,6 +395,12 @@ class CategoryController extends Controller
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($this->categoryRepository->isUsedByProducts($category->id)) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.categories.delete-category-in-use'),
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
         try {
             Event::dispatch('catalog.category.delete.before', $id);
 
@@ -417,17 +429,29 @@ class CategoryController extends Controller
 
         $categoryIds = $massDestroyRequest->selectedIds(CategoryDataGrid::class);
 
-        foreach ($categoryIds as $categoryId) {
-            $category = $this->categoryRepository->find($categoryId);
+        $categories = $this->categoryRepository->findWhereIn('id', $categoryIds->all());
 
-            if (! isset($category)) {
-                continue;
-            }
-
+        foreach ($categories as $category) {
             if ($this->isRelatedToChannel($category->id)) {
-                $suppressFlash = false;
-
                 return new JsonResponse(['message' => trans('admin::app.catalog.categories.delete-category-root')], JsonResponse::HTTP_BAD_REQUEST);
+            }
+        }
+
+        $usedIds = $this->categoryRepository->usedByProducts($categories->pluck('id')->all());
+
+        if ($usedIds !== []) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.categories.delete-categories-in-use', [
+                    'codes' => $categories->whereIn('id', $usedIds)->pluck('code')->implode(', '),
+                ]),
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        foreach ($categories as $category) {
+            $categoryId = $category->id;
+
+            if ($categories->contains(fn (object $ancestor): bool => $category->isDescendantOf($ancestor))) {
+                continue;
             }
 
             try {

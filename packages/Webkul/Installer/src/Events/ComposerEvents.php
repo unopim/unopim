@@ -6,9 +6,6 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 
 class ComposerEvents
 {
-    /**
-     * Post create project.
-     */
     public static function postCreateProject(): void
     {
         $output = new ConsoleOutput;

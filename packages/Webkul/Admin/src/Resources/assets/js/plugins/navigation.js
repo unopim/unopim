@@ -13,6 +13,8 @@ export default function initAjaxNavigation() {
 
     let navToken = 0;
 
+    let shownUrl = withoutHash(window.location.href);
+
     window.unopim = window.unopim || {};
     window.unopim.visit = (url) => visit(url, true);
 
@@ -24,7 +26,23 @@ export default function initAjaxNavigation() {
 
     document.addEventListener('click', onDocumentClick, true);
 
-    window.addEventListener('popstate', () => visit(window.location.href, false));
+    window.addEventListener('popstate', onPopState);
+
+    /**
+     * Following an in-page anchor such as the skip link also fires popstate;
+     * only a change of page is a visit, or focus would be lost to a reload.
+     */
+    function onPopState() {
+        if (withoutHash(window.location.href) === shownUrl) {
+            return;
+        }
+
+        visit(window.location.href, false).catch(() => window.location.reload());
+    }
+
+    function withoutHash(url) {
+        return url.split('#')[0];
+    }
 
     function onDocumentClick(event) {
         if (
@@ -141,7 +159,11 @@ export default function initAjaxNavigation() {
                 redirect: 'follow',
             });
 
-            if (! response.ok) {
+            const isNotFoundPage = response.status === 404
+                && new URL(response.url).origin === window.location.origin
+                && response.headers.get('Content-Type')?.split(';')[0] === 'text/html';
+
+            if (! response.ok && ! isNotFoundPage) {
                 throw new Error('Request failed with status ' + response.status);
             }
 
@@ -157,6 +179,10 @@ export default function initAjaxNavigation() {
                 throw new Error('Missing #app in response');
             }
 
+            if (isNotFoundPage && ! nextApp.querySelector('[data-error-code="404"]')) {
+                throw new Error('Missing admin 404 page');
+            }
+
             const scripts = collectPageScripts(doc);
 
             const styles = [...doc.body.querySelectorAll('style')];
@@ -170,6 +196,8 @@ export default function initAjaxNavigation() {
             if (push) {
                 window.history.pushState({ ajaxNav: true }, '', finalUrl);
             }
+
+            shownUrl = withoutHash(window.location.href);
 
             removePageScripts();
 

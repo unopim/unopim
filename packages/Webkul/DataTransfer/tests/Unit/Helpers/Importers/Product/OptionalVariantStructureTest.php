@@ -18,7 +18,9 @@ function productHeaderImporter(array $columns): Importer
     $importer->setImport(new JobTrack(['id' => 1, 'action' => 'append']));
     $importer->setSource(new class($columns)
     {
-        public function __construct(private array $columns) {}
+        public function __construct(
+            private array $columns
+        ) {}
 
         public function getColumnNames(): array
         {
@@ -94,8 +96,9 @@ function optionalVariantStructureSource(array $rows): AbstractSource
          *
          * @param  array<int, array<string, string>>  $rows
          */
-        public function __construct(array $rows)
-        {
+        public function __construct(
+            array $rows
+        ) {
             $this->columnNames = array_keys($rows[0]);
             $this->totalColumns = count($this->columnNames);
             $this->lines = [$this->columnNames, ...array_map(array_values(...), $rows)];

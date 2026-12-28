@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Pole :attribute nie obsługuje następujących wartości (:unsupported).',
     'seperator-not-supported'          => 'Tylko , lub ; lub | są obsługiwane jako separator.',
     'file-type'                        => 'Plik musi być typu csv, xls, xlsx.',
+    'file-name-comma'                  => 'Nazwa pliku :attribute nie może zawierać przecinka.',
     'file-mime-extension-mismatch'     => 'Rozszerzenie pliku i typ MIME nie pasują do pola :attribute. Rozszerzenie pliku to :extension, a typ MIME to :mimeType.',
     'file-not-exists'                  => 'Wybrany plik nie istnieje :value dla pola :attribute.',
     'pdf-active-content'               => 'Plik PDF zawiera osadzone skrypty lub akcje i nie może zostać przesłany.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Pole :attribute nie może składać się wyłącznie ze spacji.',
     'hideable-sections'                => 'Pole :attribute zawiera sekcję, której nie można ukryć.',
     'active-content-detected'          => 'Nie udało się przesłać :attribute, ponieważ zawiera aktywną zawartość (:reason).',
+    'uploaded-file-not-allowed'        => 'Pole :attribute nie może zawierać przesłanych plików. Prześlij pliki za pomocą punktu końcowego multimediów.',
+    'swatch-path-outside-directory'    => 'Pole :attribute musi wskazywać plik w katalogu attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'osadzony kod JavaScript lub automatycznie uruchamiana akcja PDF',
         'embedded_vba_macro'            => 'osadzone makro VBA',

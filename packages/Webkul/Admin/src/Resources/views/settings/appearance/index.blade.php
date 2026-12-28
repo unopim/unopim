@@ -2,10 +2,10 @@
 
 @php
     $fields = collect([
-        ['name' => 'logo_image', 'label' => 'logo', 'hints' => ['logo-size'], 'extensions' => AppearanceForm::LOGO_EXTENSIONS, 'width' => '240px', 'dark' => false],
-        ['name' => 'favicon', 'label' => 'favicon', 'hints' => ['favicon-size'], 'extensions' => AppearanceForm::FAVICON_EXTENSIONS, 'width' => '120px', 'dark' => false],
-        ['name' => 'logo_image_dark', 'label' => 'dark-logo', 'hints' => ['logo-size', 'dark-logo-info'], 'extensions' => AppearanceForm::LOGO_EXTENSIONS, 'width' => '240px', 'dark' => true],
-        ['name' => 'favicon_dark', 'label' => 'dark-favicon', 'hints' => ['favicon-size', 'dark-favicon-info'], 'extensions' => AppearanceForm::FAVICON_EXTENSIONS, 'width' => '120px', 'dark' => true],
+        ['name' => 'logo_image', 'label' => 'logo', 'hints' => ['logo-size'], 'extensions' => AppearanceForm::LOGO_EXTENSIONS, 'max_size' => AppearanceForm::LOGO_MAX_SIZE, 'width' => '240px', 'dark' => false],
+        ['name' => 'favicon', 'label' => 'favicon', 'hints' => ['favicon-size'], 'extensions' => AppearanceForm::FAVICON_EXTENSIONS, 'max_size' => AppearanceForm::FAVICON_MAX_SIZE, 'width' => '120px', 'dark' => false],
+        ['name' => 'logo_image_dark', 'label' => 'dark-logo', 'hints' => ['logo-size', 'dark-logo-info'], 'extensions' => AppearanceForm::LOGO_EXTENSIONS, 'max_size' => AppearanceForm::LOGO_MAX_SIZE, 'width' => '240px', 'dark' => true],
+        ['name' => 'favicon_dark', 'label' => 'dark-favicon', 'hints' => ['favicon-size', 'dark-favicon-info'], 'extensions' => AppearanceForm::FAVICON_EXTENSIONS, 'max_size' => AppearanceForm::FAVICON_MAX_SIZE, 'width' => '120px', 'dark' => true],
     ])->map(function (array $field): array {
         $value = core()->getConfigData('general.design.admin_logo.'.$field['name']);
 
@@ -41,6 +41,7 @@
                         :name="$field['name']"
                         :show-suggestions="false"
                         :accepted-extensions="$field['extensions']"
+                        :max-size="$field['max_size']"
                         :width="$field['width']"
                         height="120px"
                         object-fit="contain"

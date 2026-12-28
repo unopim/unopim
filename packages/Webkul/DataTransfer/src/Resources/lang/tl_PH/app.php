@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Mga Produkto',
+            'filters'    => [
+                'clear-blank-values'      => 'I-clear ang mga umiiral na value para sa blangkong cell',
+                'clear-blank-values-info' => 'Kapag naka-enable, kini-clear ng mga blangkong cell sa na-import na file ang katumbas na umiiral na value ng attribute ng produkto. Kapag naka-disable, pinananatili ang mga umiiral na value. Hindi nagbabago ang mga column na wala sa import file.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Ang yunit na ":unit" ay hindi wastong yunit para sa katangiang panukat na ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Kailangan ang mga konfigurableng attribute para lumikha ng modelo ng produkto',
                     'configurable-attributes-wrong-type'       => 'Ang mga atributong uri na hindi kanais-nais o batay sa lokasyon ay hindi maaaring maging mga konfigurableng atribut para sa isang konfigurableng produkto',
                     'variant-configurable-attribute-not-found' => 'Ang variant ng konfigurableng attribute: :code ay kinakailangan para lumikha',
+                    'value-skipped-for-level'                  => ':sku: nilaktawan ang value ng :code dahil kabilang ito sa ibang antas ng variant.',
                     'not-unique-variant-product'               => 'May produkto na may parehong mga konfigurableng attribute.',
                     'channel-not-exist'                        => 'Walang ganitong channel.',
                     'locale-not-in-channel'                    => 'Ang lokasyon na ito ay hindi napili sa channel.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Hindi mo maaaring burahin ang ugat na kategorya na nauugnay sa isang channel',
+                    'used-by-products'              => 'Ang kategoryang ito o isa sa mga subkategorya nito ay nakatalaga sa mga produkto at hindi mabubura.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Ang code ng opsyon ng tampok na :code ay ginagamit na.',
                     'code_not_found_to_delete' => 'Hindi natagpuan ang code ng opsyon ng tampok para burahin.',
                     'ambiguous-code-to-delete' => 'Ang code ng opsyon na :code ay nasa higit sa isang tampok; idagdag ang attribute_code.',
+                    'used-by-products'         => 'Ang opsyon ng attribute na :code ay ginagamit ng mga produkto at hindi mabubura.',
                     'locale-not-exist'         => 'Ang locale na ":code" ay hindi umiiral.',
                     'invalid-attribute'        => 'Ang tampok na ":code" ay hindi umiiral.',
                 ],
@@ -191,8 +198,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'I-render ang mga template',
-            'render-templates-info'  => 'I-export ang mga na-render na value ng template sa halip na ang raw na source ng template. Ang muling pag-import ng na-render na file ay papalitan ang naka-save na source ng template ng plain text.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +322,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Nagsimula ang trabaho sa trabaho',
-        'completed'             => 'Nagtapos ang trabaho sa trabaho',
-        'stalled'               => 'Huminto sa pagtugon ang trabaho nang mahigit :minutes minuto at minarkahan itong nabigo. Malamang na natapos ang proseso na nagpapatakbo nito.',
-        'reaped'                => 'Minarkahang nabigo ang :count na na-stuck na trabaho.',
-        'stopped'               => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
-        'trailing-rows-ignored' => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
-        'module-disabled'       => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
+        'started'                  => 'Nagsimula ang trabaho sa trabaho',
+        'completed'                => 'Nagtapos ang trabaho sa trabaho',
+        'stalled'                  => 'Huminto sa pagtugon ang trabaho nang mahigit :minutes minuto at minarkahan itong nabigo. Malamang na natapos ang proseso na nagpapatakbo nito.',
+        'reaped'                   => 'Minarkahang nabigo ang :count na na-stuck na trabaho.',
+        'stopped'                  => 'Itinigil ang import pagkatapos ng validation na may :count na error. Walang row na na-import.',
+        'rows-skipped'             => ':count sa :total na row ang hindi pumasa sa validation at nilaktawan. I-download ang error report para makita ang mga apektadong row.',
+        'trailing-rows-ignored'    => 'Ang mga hilera mula sa hilera :row pataas ay walang halaga sa alinman sa mga column na :columns kaya hindi pinansin.',
+        'module-disabled'          => 'Ang uri ng job na :type ay kabilang sa isang platform module na naka-off, kaya hindi ito maaaring patakbuhin.',
+        'search-index-out-of-sync' => 'Hindi na-update ang search index para sa :count na binurang produkto. Patakbuhin ang product reindex para alisin ang mga ito sa search.',
+        'buffer-requeued'          => 'Hindi nakita ang export buffer sa pagpapatuloy, kaya muling ine-export ang :count batch na naproseso na.',
     ],
 ];

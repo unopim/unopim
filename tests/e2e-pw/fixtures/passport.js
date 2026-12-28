@@ -4,6 +4,7 @@
 // PREREQ (once per env): seed the canonical `dpp_e2e` family + config the specs assume:
 //   docker exec unopim-unopim-fpm-1 php artisan unopim:passport:install-preset
 //   docker exec unopim-unopim-fpm-1 php artisan tinker tests/e2e-pw/scripts/seed-dpp-e2e.php
+const path = require('node:path');
 const base = require('@playwright/test');
 const { generateUid, closeDropdown } = require('../utils/helpers');
 const { ensureFamilyState, STATE_PATH, FAMILY_BASE_URL } = require('../utils/ensure-family-state');
@@ -171,7 +172,7 @@ exports.ensureDppFamily = ensureDppFamily;
  */
 async function createProduct(page, familyName, sku) {
   await page.goto('/admin/catalog/products', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'Create Product', exact: true }).click();
+  await page.locator('#app[data-v-app]').getByRole('button', { name: 'Create Product', exact: true }).click();
 
   // Both selects are vue-multiselect controls; drive them via their wrapper (input hidden until focus).
   await page.locator('input[name="type"]').first().waitFor({ state: 'attached', timeout: 20000 });
@@ -282,6 +283,10 @@ async function uploadDppFile(page, code, filePath, opts = {}) {
   await label.waitFor({ state: 'attached', timeout: 20000 });
   const group = label.locator('xpath=ancestor::*[@data-control-group][1]');
   await group.locator('input[type="file"]').first().setInputFiles(filePath);
+
+  const submittedInput = group.locator(`input[type="file"][name="${name}[]"]`);
+  await base.expect.poll(() => submittedInput.evaluateAll(inputs => inputs[0]?.files[0]?.name))
+    .toBe(path.basename(filePath));
 }
 exports.uploadDppFile = uploadDppFile;
 

@@ -26,7 +26,8 @@ class CSV extends AbstractSource
      */
     public function __construct(
         string $filePath,
-        protected string $delimiter = ','
+        protected string $delimiter = ',',
+        protected string $escape = '\\',
     ) {
         $path = $this->path = self::resolveReadablePath($filePath);
 
@@ -49,7 +50,7 @@ class CSV extends AbstractSource
                 stream_set_read_buffer($this->reader, 65536);
             }
 
-            $headerRow = fgetcsv($this->reader, $this->maxLineLength, $delimiter, escape: '\\');
+            $headerRow = fgetcsv($this->reader, $this->maxLineLength, $delimiter, escape: $this->escape);
 
             if (
                 in_array($headerRow, [false, null, [null]], true)
@@ -116,7 +117,7 @@ class CSV extends AbstractSource
      */
     protected function getNextRow(): array
     {
-        $parsed = fgetcsv($this->reader, $this->maxLineLength, $this->delimiter, escape: '\\');
+        $parsed = fgetcsv($this->reader, $this->maxLineLength, $this->delimiter, escape: $this->escape);
 
         if (is_array($parsed) && count($parsed) !== $this->totalColumns) {
             foreach ($parsed as $element) {

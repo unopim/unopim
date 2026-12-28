@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute는 다음 값을 지원하지 않습니다 (:unsupported).',
     'seperator-not-supported'          => '콤마, 세미콜론, 또는 파이프만 분리기로 사용할 수 있습니다.',
     'file-type'                        => '파일 유형은 csv, xls, xlsx여야 합니다.',
+    'file-name-comma'                  => ':attribute의 파일 이름에는 쉼표를 포함할 수 없습니다.',
     'file-mime-extension-mismatch'     => '파일 확장자와 MIME 유형이 :attribute 필드와 일치하지 않습니다. 파일 확장자는 :extension이고 MIME 유형은 :mimeType입니다.',
     'file-not-exists'                  => ':attribute 필드의 선택한 파일 :value가 존재하지 않습니다.',
     'pdf-active-content'               => '이 PDF에는 포함된 스크립트나 동작이 있어 업로드할 수 없습니다.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute 를 공백만으로 구성할 수 없습니다.',
     'hideable-sections'                => ':attribute에 숨길 수 없는 섹션이 포함되어 있습니다.',
     'active-content-detected'          => ':attribute에 활성 콘텐츠(:reason)가 포함되어 있어 업로드할 수 없습니다.',
+    'uploaded-file-not-allowed'        => ':attribute에는 업로드된 파일을 포함할 수 없습니다. 대신 미디어 엔드포인트를 통해 파일을 업로드하세요.',
+    'swatch-path-outside-directory'    => ':attribute은(는) attribute_option/ 디렉터리 안의 파일을 가리켜야 합니다.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => '삽입된 JavaScript 또는 자동 실행 PDF 작업',
         'embedded_vba_macro'            => '삽입된 VBA 매크로',

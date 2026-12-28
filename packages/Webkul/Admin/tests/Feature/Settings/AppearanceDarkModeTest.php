@@ -90,7 +90,7 @@ it('rejects invalid dark mode logo and favicon uploads', function (string $field
     $this->loginAsAdmin();
 
     $this->put(route('admin.settings.appearance.update'), [$field => [$file]])
-        ->assertSessionHasErrors($field.'.0');
+        ->assertSessionHasErrors($field);
 
     $this->put(route('admin.settings.appearance.update'), [$field => $file])
         ->assertSessionHasErrors($field);

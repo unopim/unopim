@@ -59,6 +59,14 @@ class TemplateRenderer implements TemplateRendererContract
         return $this->render(is_string($source) ? $source : '', $attribute, $values, $channel, $locale);
     }
 
+    /**
+     * Load the labels of the options the given values of the attribute select, so templates that print them run no query per value.
+     */
+    public function preloadOptionLabels(Attribute $attribute, array $values): void
+    {
+        $this->formatter->preloadOptionLabels($attribute, $values);
+    }
+
     private function renderSource(string $source, Attribute $attribute, RenderContext $context): string
     {
         $template = $this->parser->parse($source, $attribute->isRichText());

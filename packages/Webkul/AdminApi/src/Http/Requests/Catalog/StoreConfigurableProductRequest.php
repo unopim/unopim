@@ -4,6 +4,7 @@ namespace Webkul\AdminApi\Http\Requests\Catalog;
 
 use Illuminate\Validation\Rule;
 use Webkul\AdminApi\Http\Requests\ApiFormRequest;
+use Webkul\Core\Rules\Sku;
 use Webkul\Product\Enums\ProductType;
 
 class StoreConfigurableProductRequest extends ApiFormRequest
@@ -29,12 +30,13 @@ class StoreConfigurableProductRequest extends ApiFormRequest
             'parent'            => [Rule::requiredIf($isVariantGroup), 'nullable', 'string'],
             'channel'           => ['nullable', 'string'],
             'locale'            => ['nullable', 'string'],
-            'family'            => [Rule::requiredIf(! $isVariantGroup), 'string'],
+            'family'            => ['required', 'string'],
             'additional'        => ['nullable', 'array'],
             'values'            => ['required', 'array'],
-            'values.common.sku' => ['required', 'unique:products,sku'],
+            'values.common.sku' => ['bail', 'required', new Sku, 'unique:products,sku'],
             'variant_structure' => ['nullable', 'string'],
             'super_attributes'  => [Rule::requiredIf(! $isVariantGroup && ! $hasVariantStructure), 'array'],
+            'variants'          => ['nullable', 'array'],
             'associations'      => ['nullable', 'array'],
         ];
     }

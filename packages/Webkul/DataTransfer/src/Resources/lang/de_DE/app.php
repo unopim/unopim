@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkte',
+            'filters'    => [
+                'clear-blank-values'      => 'Vorhandene Werte bei leeren Zellen löschen',
+                'clear-blank-values-info' => 'Wenn aktiviert, löschen leere Zellen in der importierten Datei die entsprechenden vorhandenen Produktattributwerte. Wenn deaktiviert, bleiben vorhandene Werte erhalten. Spalten, die nicht in der Importdatei enthalten sind, bleiben unverändert.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Die Einheit ":unit" ist keine gültige Einheit für das Maßattribut ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Für die Erstellung eines Produktmodells sind konfigurierbare Attribute erforderlich',
                     'configurable-attributes-wrong-type'       => 'Nur ausgewählte Typattribute, die nicht auf dem Gebietsschema oder Kanal basieren, dürfen konfigurierbare Attribute für ein konfigurierbares Produkt sein',
                     'variant-configurable-attribute-not-found' => 'Für die Erstellung ist ein konfigurierbares Variantenattribut :code erforderlich',
+                    'value-skipped-for-level'                  => ':sku: Der Wert für :code wurde übersprungen, da er zu einer anderen Variantenebene gehört.',
                     'not-unique-variant-product'               => 'Ein Produkt mit denselben konfigurierbaren Attributen ist bereits vorhanden.',
                     'channel-not-exist'                        => 'Dieser Kanal existiert nicht.',
                     'locale-not-in-channel'                    => 'Dieses Gebietsschema ist im Kanal nicht ausgewählt.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Sie können die Stammkategorie, die einem Kanal zugeordnet ist, nicht löschen',
+                    'used-by-products'              => 'Diese Kategorie oder eine ihrer Unterkategorien ist Produkten zugeordnet und kann nicht gelöscht werden.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Attributoptionscode :code wird bereits verwendet.',
                     'code_not_found_to_delete' => 'Attributoptionscode zum Löschen nicht gefunden.',
                     'ambiguous-code-to-delete' => 'Optionscode :code existiert bei mehr als einem Attribut; bitte attribute_code angeben.',
+                    'used-by-products'         => 'Die Attributoption :code wird von Produkten verwendet und kann nicht gelöscht werden.',
                     'locale-not-exist'         => 'Gebietsschema ":code" existiert nicht.',
                     'invalid-attribute'        => 'Attribut ":code" existiert nicht.',
                 ],
@@ -191,8 +198,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Vorlagen rendern',
-            'render-templates-info'  => 'Gerenderte Vorlagenwerte statt der unverarbeiteten Vorlagenquelle exportieren. Beim erneuten Import einer gerenderten Datei wird die gespeicherte Vorlagenquelle durch reinen Text ersetzt.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +322,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Jobausführung gestartet',
-        'completed'             => 'Jobausführung abgeschlossen',
-        'stalled'               => 'Der Auftrag hat länger als :minutes Minuten nicht reagiert und wurde als fehlgeschlagen markiert. Der ausführende Worker wurde vermutlich beendet.',
-        'reaped'                => ':count hängengebliebene Aufträge wurden als fehlgeschlagen markiert.',
-        'stopped'               => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
-        'trailing-rows-ignored' => 'Zeilen ab Zeile :row haben in keiner der Spalten :columns einen Wert und wurden ignoriert.',
-        'module-disabled'       => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
+        'started'                  => 'Jobausführung gestartet',
+        'completed'                => 'Jobausführung abgeschlossen',
+        'stalled'                  => 'Der Auftrag hat länger als :minutes Minuten nicht reagiert und wurde als fehlgeschlagen markiert. Der ausführende Worker wurde vermutlich beendet.',
+        'reaped'                   => ':count hängengebliebene Aufträge wurden als fehlgeschlagen markiert.',
+        'stopped'                  => 'Import nach der Validierung mit :count Fehlern abgebrochen. Es wurden keine Zeilen importiert.',
+        'rows-skipped'             => ':count von :total Zeilen haben die Validierung nicht bestanden und wurden übersprungen. Laden Sie den Fehlerbericht herunter, um die betroffenen Zeilen zu sehen.',
+        'trailing-rows-ignored'    => 'Zeilen ab Zeile :row haben in keiner der Spalten :columns einen Wert und wurden ignoriert.',
+        'module-disabled'          => 'Der Auftragstyp :type gehört zu einem deaktivierten Plattformmodul und kann daher nicht ausgeführt werden.',
+        'search-index-out-of-sync' => 'Der Suchindex konnte für :count gelöschte Produkte nicht aktualisiert werden. Führen Sie die Produkt-Neuindizierung aus, um sie aus der Suche zu entfernen.',
+        'buffer-requeued'          => 'Der Exportpuffer wurde beim Fortsetzen nicht gefunden, daher werden :count bereits verarbeitete Stapel erneut exportiert.',
     ],
 ];

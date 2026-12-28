@@ -428,7 +428,7 @@ class MagicAIController extends Controller
 
         foreach ($targetLocales as $locale) {
             $p = $this->translationInstruction($field, $locale);
-            $prompt = $this->promptService->getPrompt(
+            $prompt = $this->promptService->getSourcePrompt(
                 $p,
                 $request->validated('resource_id'),
                 $request->validated('resource_type')
@@ -529,7 +529,7 @@ class MagicAIController extends Controller
 
                 $p = $this->translationInstruction($field, $locale);
 
-                $prompt = $this->promptService->getPrompt(
+                $prompt = $this->promptService->getSourcePrompt(
                     $p,
                     $request->validated('resource_id'),
                     $request->validated('resource_type')
@@ -587,8 +587,8 @@ class MagicAIController extends Controller
     protected function translationInstruction(string $field, string $locale): string
     {
         return $this->isRichTextField($field)
-            ? "Translate @$field into $locale. Preserve the original HTML structure (every <p>, <br>, list and inline tag). Return only the translated HTML, with no commentary, no wrapper, and no extra text."
-            : "Translate @$field into $locale. It is plain text: keep its punctuation, separators and line breaks exactly, and do not add HTML tags, Markdown or quotes. Return only the translated text, with no commentary.";
+            ? "Translate @{$field} into {$locale}. Preserve the original HTML structure (every <p>, <br>, list and inline tag). Return only the translated HTML, with no commentary, no wrapper, and no extra text."
+            : "Translate @{$field} into {$locale}. It is plain text: keep its punctuation, separators and line breaks exactly, and do not add HTML tags, Markdown or quotes. Return only the translated text, with no commentary.";
     }
 
     /**

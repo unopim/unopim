@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute tidak mendukung nilai berikut (:unsupported).',
     'seperator-not-supported'          => 'Hanya , atau ; atau | yang didukung sebagai pemisah.',
     'file-type'                        => 'File harus bertipe csv, xls, xlsx',
+    'file-name-comma'                  => 'Nama file :attribute tidak boleh mengandung koma.',
     'file-mime-extension-mismatch'     => 'Ekstensi file dan tipe MIME tidak cocok untuk kolom :attribute. Ekstensi file adalah :extension dan tipe MIME adalah :mimeType.',
     'file-not-exists'                  => 'File yang dipilih tidak ada :value untuk kolom :attribute.',
     'pdf-active-content'               => 'PDF berisi skrip atau tindakan tersemat dan tidak dapat diunggah.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute tidak boleh hanya berisi spasi.',
     'hideable-sections'                => ':attribute berisi bagian yang tidak dapat disembunyikan.',
     'active-content-detected'          => ':attribute tidak dapat diunggah karena berisi konten aktif (:reason).',
+    'uploaded-file-not-allowed'        => ':attribute tidak boleh berisi file yang diunggah. Unggah file melalui endpoint media sebagai gantinya.',
+    'swatch-path-outside-directory'    => ':attribute harus menunjuk ke file di dalam direktori attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'JavaScript tersemat atau tindakan PDF yang berjalan otomatis',
         'embedded_vba_macro'            => 'makro VBA tersemat',

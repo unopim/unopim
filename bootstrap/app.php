@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustHosts(at: fn (): array => $toList(config('app.trusted_hosts')));
 
         $middleware->encryptCookies(except: ['sidebar_collapsed', 'dark_mode']);
-        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation']);
+        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation', 'admin.password']);
         $middleware->append([
             SecureHeaders::class,
             NoCacheMiddleware::class,
@@ -47,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ->runInBackground()
             ->group(function () use ($schedule): void {
                 $schedule->command('unopim:product:index')->twiceDailyAt(0, 12, 1);
+                $schedule->command('unopim:product:render-templates')->twiceDailyAt(0, 12, 1)->skip(fn (): bool => (bool) config('elasticsearch.enabled'));
                 $schedule->command('unopim:category:index')->twiceDailyAt(0, 12, 1);
                 $schedule->command('unopim:completeness:recalculate', ['--all'])->dailyAt('02:00');
                 $schedule->command('unopim:dashboard:refresh')->everyTenMinutes();

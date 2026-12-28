@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produtos',
+            'filters'    => [
+                'clear-blank-values'      => 'Limpar valores existentes de células vazias',
+                'clear-blank-values-info' => 'Quando ativado, as células vazias no arquivo importado limpam os valores de atributo de produto existentes correspondentes. Quando desativado, os valores existentes são mantidos. Colunas não incluídas no arquivo de importação permanecem inalteradas.',
+            ],
             'validation' => [
                 'invalid-unit' => 'A unidade ":unit" não é uma unidade válida para o atributo de medição ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Atributos configuráveis são necessários para criar modelo de produto',
                     'configurable-attributes-wrong-type'       => 'Apenas atributos do tipo que não são baseados em local ou canal podem ser atributos configuráveis para um produto configurável',
                     'variant-configurable-attribute-not-found' => 'Atributo configurável variante: :code é necessário para criar',
+                    'value-skipped-for-level'                  => ':sku: o valor de :code foi ignorado porque pertence a outro nível de variante.',
                     'not-unique-variant-product'               => 'Um produto com mesmos atributos configuráveis já existe.',
                     'channel-not-exist'                        => 'Este canal não existe.',
                     'locale-not-in-channel'                    => 'Este local não está selecionado no canal.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Você não pode excluir a categoria raiz associada a um canal',
+                    'used-by-products'              => 'Esta categoria ou uma de suas subcategorias está atribuída a produtos e não pode ser excluída.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'O código de opção de atributo :code já está em uso.',
                     'code_not_found_to_delete' => 'Código de opção de atributo não encontrado para exclusão.',
                     'ambiguous-code-to-delete' => 'O código de opção :code existe em mais de um atributo; adicione attribute_code.',
+                    'used-by-products'         => 'A opção de atributo :code é usada por produtos e não pode ser excluída.',
                     'locale-not-exist'         => 'A localidade ":code" não existe.',
                     'invalid-attribute'        => 'O atributo ":code" não existe.',
                 ],
@@ -191,8 +198,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Renderizar modelos',
-            'render-templates-info'  => 'Exportar os valores renderizados dos modelos em vez da fonte bruta do modelo. Reimportar um arquivo renderizado substitui a fonte salva do modelo por texto simples.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +322,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Início da execução do trabalho',
-        'completed'             => 'Conclusão da execução do trabalho',
-        'stalled'               => 'A tarefa parou de responder por mais de :minutes minutos e foi marcada como falha. O processo que a executava provavelmente foi encerrado.',
-        'reaped'                => ':count tarefas travadas foram marcadas como falha.',
-        'stopped'               => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
-        'trailing-rows-ignored' => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
-        'module-disabled'       => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, por isso não pode ser executado.',
+        'started'                  => 'Início da execução do trabalho',
+        'completed'                => 'Conclusão da execução do trabalho',
+        'stalled'                  => 'A tarefa parou de responder por mais de :minutes minutos e foi marcada como falha. O processo que a executava provavelmente foi encerrado.',
+        'reaped'                   => ':count tarefas travadas foram marcadas como falha.',
+        'stopped'                  => 'A importação foi interrompida após a validação com :count erros. Nenhuma linha foi importada.',
+        'rows-skipped'             => ':count de :total linhas falharam na validação e foram ignoradas. Baixe o relatório de erros para ver as linhas afetadas.',
+        'trailing-rows-ignored'    => 'As linhas a partir da linha :row não têm valor em nenhuma das colunas :columns e foram ignoradas.',
+        'module-disabled'          => 'O tipo de tarefa :type pertence a um módulo da plataforma que está desativado, por isso não pode ser executado.',
+        'search-index-out-of-sync' => 'Não foi possível atualizar o índice de busca para :count produtos excluídos. Execute a reindexação de produtos para removê-los da busca.',
+        'buffer-requeued'          => 'O buffer de exportação não foi encontrado ao retomar, então :count lotes já processados estão sendo exportados novamente.',
     ],
 ];

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Measurement\DataGrids\MeasurementFamilyDataGrid;
+use Webkul\Measurement\Http\Controllers\Concerns\RespondsToMissingFamily;
 use Webkul\Measurement\Http\Requests\MassDeleteMeasurementFamilyRequest;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Measurement\Repositories\MeasurementFamilyRepository;
@@ -17,6 +18,8 @@ use Webkul\Measurement\Validation\MeasurementFamilyValidator;
 
 class MeasurementFamilyController extends Controller
 {
+    use RespondsToMissingFamily;
+
     public function __construct(
         protected MeasurementFamilyRepository $measurementFamilyRepository,
         protected LocaleRepository $localeRepository,
@@ -108,13 +111,15 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Show the form for editing the specified measurement family.
-     *
-     * @param  int  $id
-     * @return View
      */
-    public function edit($id): Factory|View
+    public function edit(int $id): Factory|View|JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            return $this->familyNotFound();
+        }
+
         $labels = $family->labels ?? [];
         $locales = $this->localeRepository->getActiveLocales();
 
@@ -140,12 +145,14 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Update the specified measurement family.
-     *
-     * @param  int  $id
      */
-    public function update(Request $request, $id): RedirectResponse
+    public function update(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            return $this->familyNotFound();
+        }
 
         $request->validate(MeasurementFamilyValidator::updateRules(), MeasurementFamilyValidator::messages());
 
@@ -169,13 +176,14 @@ class MeasurementFamilyController extends Controller
 
     /**
      * Remove the specified measurement family.
-     *
-     * @param  int  $id
-     * @return JsonResponse
      */
-    public function destroy($id)
+    public function destroy(int $id): JsonResponse|RedirectResponse
     {
-        $family = $this->measurementFamilyRepository->findOrFail($id);
+        $family = $this->measurementFamilyRepository->find($id);
+
+        if (! $family) {
+            return $this->familyNotFound();
+        }
 
         $attributeMeasurementRepository = resolve(AttributeMeasurementRepository::class);
 
@@ -199,11 +207,10 @@ class MeasurementFamilyController extends Controller
     }
 
     /**
-     * Remove multiple measurement families.
-     *
-     * @return JsonResponse|RedirectResponse
+     * Remove multiple measurement families. Families already deleted elsewhere are
+     * skipped; when none of the selected families still exists the request fails.
      */
-    public function massDelete(MassDeleteMeasurementFamilyRequest $request)
+    public function massDelete(MassDeleteMeasurementFamilyRequest $request): JsonResponse|RedirectResponse
     {
         $ids = $request->selectedIds(MeasurementFamilyDataGrid::class);
 
@@ -212,6 +219,8 @@ class MeasurementFamilyController extends Controller
         $failedFamilies = [];
 
         $selected = 0;
+
+        $deleted = 0;
 
         foreach ($ids as $id) {
             $selected++;
@@ -233,6 +242,8 @@ class MeasurementFamilyController extends Controller
             }
 
             $this->measurementFamilyRepository->delete($id);
+
+            $deleted++;
         }
 
         if ($selected === 0) {
@@ -248,6 +259,10 @@ class MeasurementFamilyController extends Controller
                 'message'         => trans('measurement::app.messages.family.partially_deleted'),
                 'failed_families' => $failedFamilies,
             ], 400);
+        }
+
+        if ($deleted === 0) {
+            return $this->familyNotFound();
         }
 
         return response()->json([

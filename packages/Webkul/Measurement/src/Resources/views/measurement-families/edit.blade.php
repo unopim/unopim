@@ -23,6 +23,7 @@
         method="PUT"
         action="{{ route('admin.measurement.families.update', $family->id) }}"
         :ajax="true"
+        data-reload-on-not-found="true"
     >
         <div class="mt-3.5 flex gap-2.5 max-xl:flex-wrap">
             <div class="left-column flex flex-1 flex-col gap-2 max-xl:flex-auto">
@@ -120,6 +121,7 @@
             <x-admin::datagrid
                 :src="route('admin.measurement.families.units', $family->id)"
                 ref="datagrid"
+                @load-error="onUnitsLoadError"
             >
                 <template #body="{ columns, records, performAction, applied, setCurrentSelectionMode }">
                     <div
@@ -454,19 +456,29 @@
                         .catch((error) => {
                             if (error.response?.status === 422) {
                                 setErrors(this.toFieldNameKeys(error.response.data.errors));
+                            } else if (error.response?.status === 404) {
+                                this.$refs.localeUpdateOrCreateModal.close();
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response.data?.message
+                                        || @json(trans('measurement::app.messages.family.error')),
+                                });
+
+                                this.$refs.datagrid.get();
                             } else if (error.response?.status === 403) {
                                 this.$refs.localeUpdateOrCreateModal.close();
 
                                 this.$emitter.emit('add-flash', {
                                     type: 'error',
                                     message: error.response.data?.message
-                                        || "@lang('measurement::app.acl.unauthorized')",
+                                        || @json(trans('measurement::app.acl.unauthorized')),
                                 });
                             } else {
                                 this.$emitter.emit('add-flash', {
                                     type: 'error',
                                     message: error.response?.data?.message
-                                        || "@lang('measurement::app.acl.unauthorized')",
+                                        || @json(trans('measurement::app.acl.unauthorized')),
                                 });
                             }
                         });
@@ -508,7 +520,25 @@
                             this.selectedLocales = 1;
 
                             this.$refs.localeUpdateOrCreateModal.toggle();
+                        })
+                        .catch((error) => {
+                            this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message
+                                    || @json(trans('measurement::app.messages.family.error')),
+                            });
+
+                            if (error.response?.status === 404) {
+                                this.$refs.datagrid.get();
+                            }
                         });
+                    },
+
+                    onUnitsLoadError(error) {
+                        if (error.response?.status === 404) {
+                            window.__unsavedNavBypass = true;
+                            window.location.reload();
+                        }
                     },
 
                     addConversion() {

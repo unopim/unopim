@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute は次の値 (:unsupported) をサポートしていません。',
     'seperator-not-supported'          => '区切り文字としてサポートされているのは、,、;、または | のみです。',
     'file-type'                        => 'ファイルのタイプは csv、xls、xlsx でなければなりません。',
+    'file-name-comma'                  => ':attributeのファイル名にカンマを含めることはできません。',
     'file-mime-extension-mismatch'     => 'ファイル拡張子とMIMEタイプが:attributeフィールドと一致しません。ファイル拡張子は:extension、MIMEタイプは:mimeTypeです。',
     'file-not-exists'                  => '選択されたファイルは:attributeフィールドの:valueが存在しません。',
     'pdf-active-content'               => 'この PDF には埋め込みスクリプトまたはアクションが含まれているためアップロードできません。',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute を空白だけにすることはできません。',
     'hideable-sections'                => ':attribute に非表示にできないセクションが含まれています。',
     'active-content-detected'          => ':attribute はアクティブコンテンツ (:reason) が含まれているためアップロードできませんでした。',
+    'uploaded-file-not-allowed'        => ':attribute にアップロードファイルを含めることはできません。ファイルはメディアエンドポイントからアップロードしてください。',
+    'swatch-path-outside-directory'    => ':attribute は attribute_option/ ディレクトリ内のファイルを指す必要があります。',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => '埋め込まれたJavaScriptまたは自動実行されるPDFアクション',
         'embedded_vba_macro'            => '埋め込まれたVBAマクロ',

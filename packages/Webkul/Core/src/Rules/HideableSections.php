@@ -8,7 +8,9 @@ use Webkul\Core\Platform\ModuleGate;
 
 class HideableSections implements ValidationRule
 {
-    public function __construct(protected ModuleGate $gate) {}
+    public function __construct(
+        protected ModuleGate $gate
+    ) {}
 
     /**
      * Run the validation rule.

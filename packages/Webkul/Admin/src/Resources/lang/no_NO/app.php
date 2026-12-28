@@ -294,20 +294,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Hjelp for maler',
-                    'title'    => 'Dynamiske maler',
-                    'info'     => 'Skriv @ for å sette inn et annet attributt fra dette produktet. Variabler erstattes med produktverdiene ved eksport.',
-                    'example'  => 'Eksempel',
-                    'filters'  => 'Filtre',
-                    'currency' => 'Pris i én valuta',
-
-                    'preview'  => [
-                        'button'       => 'Forhåndsvis mal',
-                        'title'        => 'Forhåndsvisning av mal',
-                        'refresh'      => 'Oppdater',
-                        'empty'        => 'Malen gir en tom verdi.',
-                        'failed'       => 'Forhåndsvisningen kunne ikke lastes inn. Prøv igjen.',
-                        'saved-values' => 'Bruker de ulagrede verdiene fra seksjonene som er lastet inn på denne siden. Andre verdier kommer fra siste lagring.',
+                    'preview' => [
+                        'show-template' => 'Vis mal',
+                        'show-rendered' => 'Vis generert verdi',
+                        'empty'         => 'Malen gir en tom verdi.',
+                        'failed'        => 'Forhåndsvisningen kunne ikke lastes inn. Prøv igjen.',
                     ],
                 ],
 
@@ -469,6 +460,7 @@ return [
                     'change'                      => 'Endre',
                     'overwrite-warning'           => 'Eksisterende innhold i de valgte målspråkene blir erstattet.',
                     'incomplete-source'           => 'Velg en kildekanal, et språk og minst ett attributt for å fortsette.',
+                    'model-required'              => 'Velg en AI-modell før du oversetter, eller angi en standard oversettelsesmodell i Magic AI-konfigurasjonen.',
                 ],
                 'product-info' => [
                     'title'        => 'Produktinformasjon',
@@ -608,10 +600,12 @@ return [
             'update-success'                  => 'Produkt oppdatert vellykket',
             'unique-validation'               => 'Denne verdien er allerede i bruk.',
             'invalid-type'                    => 'Produkt type ":type" ikke funnet',
+            'not-found'                       => 'Produktet ble ikke funnet',
             'product-not-found'               => 'Produkt med SKU ":sku" ikke funnet',
             'parent-not-found'                => 'Forelder med SKU ":sku" ikke funnet',
             'upload-success'                  => 'Produkt fil lastet opp vellykket.',
             'update-failure'                  => 'Produktet kunne ikke oppdateres.',
+            'no-longer-exists'                => 'Produktet du forsøker å oppdatere finnes ikke lenger. Det kan ha blitt slettet.',
             'immutable-fields'                => 'Følgende felt kan ikke endres: :fields.',
             'variant-structure-not-found'     => 'Variantstrukturen med koden ":code" ble ikke funnet i familien ":family"',
             'variant-structure-axis-mismatch' => 'De oppgitte superattributtene samsvarer ikke med aksene i variantstrukturen ":code". Forventet: :axes',
@@ -701,7 +695,8 @@ return [
                 'usable-in-grid'         => 'Brukes i rutenett',
                 'is-filterable'          => 'Er filtrerbar',
                 'ai-translate'           => 'AI Oversettelse',
-                'enable-templates'       => 'Aktiver maler',
+                'dynamic-references'     => 'Tillat dynamiske attributtreferanser',
+                'references-hint'        => 'Lar deg sette inn dynamiske referanser til andre produktattributter med @ i malen. Refererte verdier oppdateres automatisk når verdiene til kildeattributtet endres.',
                 'templates-unsupported'  => 'Maler kan bare aktiveres for tekst- og tekstområdeattributter som ikke har inndatavalidering og ikke er unike.',
                 'invalid-swatch-type'    => ':attribute er ikke tillatt for attributttype :type med fargeprøvetype :swatch_type.',
                 'single-object-only'     => 'Hver opprettelsesforespørsel må inneholde kun ett attributtobjekt.',
@@ -777,6 +772,7 @@ return [
                     'sort-update-success'  => 'Sorteringsrekkefølge oppdatert',
                     'sort-update-failure'  => 'Kunne ikke oppdatere sorteringsrekkefølge',
                     'delete-success'       => 'Attributtalternativ slettet',
+                    'delete-in-use'        => 'Dette alternativet kan ikke slettes fordi produkter bruker det.',
                     'invalid-swatch-image' => 'Prøvebildet er ugyldig eller inneholder usikkert innhold.',
                     'color'                => 'Fargeprøve',
                     'dropdown'             => 'Nedtrekksmeny',
@@ -791,9 +787,11 @@ return [
             'user-define-error' => 'Kan ikke slette systemattributt',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
             'not-found'         => 'Fant ikke attributt med kode ":code"',
+            'record-not-found'  => 'Attributtet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributtvalg slettet',
+            'in-use'               => 'Dette attributtalternativet er tildelt et produkt. Fjern det fra alle produkter før du sletter det.',
             'swatch-not-found'     => 'Fant ingen fargeprøvebilde for dette valget.',
             'create-success'       => 'Attributalternativ opprettet',
             'update-success'       => 'Attributalternativ oppdatert',
@@ -838,6 +836,7 @@ return [
             'user-define-error'     => 'Du kan ikke slette systemattributtgrupper',
             'attribute-group-error' => 'Gruppen er brukt i familier.',
             'not-found'             => 'Attributtgruppe med kode ":code" ble ikke funnet',
+            'record-not-found'      => 'Attributtgruppen ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
         ],
         'categories' => [
             'index' => [
@@ -924,21 +923,25 @@ return [
                 'right-section'          => 'Konfigurasjonsseksjon',
                 'left-section'           => 'Generell seksjon',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori opprettet.',
-            'delete-category-root' => 'Du kan ikke slette en rotkategori som er tilknyttet et kanal.',
-            'delete-failed'        => 'Sletting av kategori mislyktes',
-            'delete-success'       => 'Kategori slettet.',
-            'update-success'       => 'Kategori oppdatert.',
-            'can-not-update'       => 'Denne rotkategorien er tilknyttet et kanal og kan ikke ha en overordnet kategori.',
-            'invalid-parent'       => 'Den valgte overordnede kategorien er ugyldig. En kategori kan ikke være sin egen forelder eller en etterkommer av seg selv.',
-            'unique-validation'    => 'Denne verdien er allerede opptatt.',
-            'not-found'            => 'Kategori med kode ":code" ble ikke funnet',
-            'unknown-fields'       => 'Kategori med kode ":fields" ble ikke funnet',
-            'upload-success'       => 'Kategori fil ble lastet opp.',
-            'upload-failure'       => 'Kategorifilen kunne ikke lastes opp.',
-            'create-failure'       => 'Kategorien kunne ikke opprettes.',
-            'update-failure'       => 'Kategorien kunne ikke oppdateres.',
+            'category'                 => 'Kategori',
+            'create-success'           => 'Kategori opprettet.',
+            'delete-category-root'     => 'Du kan ikke slette en rotkategori som er tilknyttet et kanal.',
+            'delete-category-in-use'   => 'Denne kategorien kan ikke slettes fordi den eller en av underkategoriene er tilordnet produkter.',
+            'delete-categories-in-use' => 'Kategoriene :codes kan ikke slettes fordi de eller en av underkategoriene deres er tilordnet produkter.',
+            'delete-failed'            => 'Sletting av kategori mislyktes',
+            'delete-success'           => 'Kategori slettet.',
+            'update-success'           => 'Kategori oppdatert.',
+            'can-not-update'           => 'Denne rotkategorien er tilknyttet et kanal og kan ikke ha en overordnet kategori.',
+            'invalid-parent'           => 'Den valgte overordnede kategorien er ugyldig. En kategori kan ikke være sin egen forelder eller en etterkommer av seg selv.',
+            'unique-validation'        => 'Denne verdien er allerede opptatt.',
+            'not-found'                => 'Kategori med kode ":code" ble ikke funnet',
+            'unknown-fields'           => 'Kategori med kode ":fields" ble ikke funnet',
+            'locale-specific-fields'   => 'Kategorifeltet ":fields" er språkspesifikt og må sendes under "locale_specific".',
+            'common-fields'            => 'Kategorifeltet ":fields" er ikke språkspesifikt og må sendes under "common".',
+            'upload-success'           => 'Kategori fil ble lastet opp.',
+            'upload-failure'           => 'Kategorifilen kunne ikke lastes opp.',
+            'create-failure'           => 'Kategorien kunne ikke opprettes.',
+            'update-failure'           => 'Kategorien kunne ikke oppdateres.',
         ],
         'category_fields' => [
             'index' => [
@@ -964,10 +967,13 @@ return [
                     'disabled'            => 'Deaktivert',
                     'update-status'       => 'Oppdater status',
                     'mass-update-success' => 'Oppdatert suksessfullt',
+                    'mass-update-failed'  => 'De valgte kategorifeltene kunne ikke oppdateres.',
                     'status'              => 'Status',
                     'position'            => 'Posisjon',
                     'delete-failed'       => 'Dette kategorifeltet kan ikke slettes.',
                     'mass-delete-failed'  => 'Valgte kategorifelt kan ikke slettes.',
+                    'mass-delete-partial' => 'De valgte kategorifeltene ble slettet. Hoppet over: :count (beskyttet eller allerede slettet).',
+                    'mass-update-partial' => 'De valgte kategorifeltene ble oppdatert. Hoppet over: :count (allerede slettet).',
                 ],
             ],
             'create' => [
@@ -1101,6 +1107,7 @@ return [
             'update-success'    => 'Kategorifelt Oppdatert',
             'user-define-error' => 'Kan ikke slette system Kategorifelt',
             'not-found'         => 'Kategorifelt med kode ":code" ble ikke funnet',
+            'record-not-found'  => 'Kategorifeltet ble ikke funnet. Det kan ha blitt slettet, last inn siden på nytt.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
         ],
         'association_types' => [
@@ -1123,8 +1130,10 @@ return [
                     'update-status'       => 'Oppdater status',
                     'delete-failed'       => 'Denne assosiasjonstypen kan ikke slettes.',
                     'mass-delete-success' => 'Valgte assosiasjonstyper ble slettet',
+                    'mass-delete-partial' => 'Tilgjengelige assosiasjonstyper ble slettet. :count ble hoppet over fordi de var beskyttet eller allerede slettet.',
                     'mass-delete-failed'  => 'Valgte assosiasjonstyper kan ikke slettes.',
                     'mass-update-success' => 'Oppdatert suksessfullt',
+                    'mass-update-partial' => 'De resterende assosiasjonstypene ble oppdatert. Antall allerede slettede typer som ble hoppet over: :count.',
                 ],
             ],
 
@@ -1135,6 +1144,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Assosiasjonstype',
             'unknown-fields'    => 'Assosiasjonstype-felt med kode ":fields" ble ikke funnet',
             'not-found'         => 'Fant ikke assosiasjonstype med kode ":code"',
+            'record-not-found'  => 'Fant ikke assosiasjonstypen.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
 
             'create' => [
@@ -1354,6 +1364,8 @@ return [
             'update-success'                  => 'Familie oppdatert.',
             'user-define-error'               => 'Du kan ikke slette en systemattributtfamilie',
             'not-found'                       => 'Attributtfamilie med kode ":code" ble ikke funnet.',
+            'record-not-found'                => 'Attributtfamilien ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
+            'variant-structure-not-found'     => 'Variantstrukturen ble ikke funnet. Den kan ha blitt slettet, last inn siden på nytt.',
             'can-not-update-variant-options'  => 'Kan ikke oppdatere konfigurasjonsalternativer, fordi denne familien allerede har produktvarianter.',
             'variant-axis-attribute-required' => 'Attributtet ":attributes" kan ikke fjernes fordi det brukes som variantakse i denne familien.',
         ],
@@ -2594,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Kunne ikke hente modeller',
                 'fetch-models-http-error'             => 'Endepunktet på :host returnerte HTTP :status.',
                 'fetch-models-unreachable'            => 'Endepunktet på :host kunne ikke nås.',
+                'unsupported-models'                  => 'Fjern disse utdaterte modellene eller modellene som ikke støttes, før du lagrer: :names.',
+                'unverified-models'                   => 'Disse modellene kunne ikke bekreftes og fungerer kanskje ikke: :names.',
                 'invalid-model-names'                 => 'Ugyldige modellnavn: :names. Modellnavn må starte med en bokstav eller et tall og kun inneholde bokstaver, tall, bindestreker, punktum, kolon og skråstreker.',
                 'managed-connection-locked'           => 'Denne API-nøkkelen kan bare brukes med sin egen leverandør og sitt eget endepunkt.',
                 'managed-models-only'                 => 'Denne API-nøkkelen kan bare bruke disse modellene: :allowed.',
@@ -2604,6 +2618,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Standard',
+        ],
+
         'accordion' => [
             'expand'   => 'Utvid',
             'collapse' => 'Skjul',
@@ -2673,6 +2691,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Hopp til hovedinnhold',
+
             'side-rail' => [
                 'collapse' => 'Skjul panel',
                 'expand'   => 'Vis panel',
@@ -2689,9 +2709,8 @@ return [
                 'my-account'    => 'Min konto',
                 'notifications' => 'Varsler',
                 'visit-shop'    => 'Besøk butikk',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Bytt til mørkt tema',
+                'theme-light'   => 'Bytt til lyst tema',
             ],
             'sidebar' => [
                 'attribute-families' => 'Egenskapsfamilier',
@@ -2742,6 +2761,7 @@ return [
                 'must-select-a-mass-action'        => 'Du må velge en mass action.',
                 'link-copied'                      => 'Lenken er kopiert til utklippstavlen.',
                 'copy-failed'                      => 'Kopiering mislyktes. Vennligst kopier lenken manuelt.',
+                'action-failed'                    => 'Handlingen kunne ikke fullføres. Prøv igjen.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
@@ -2847,6 +2867,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Lukk',
+
             'confirm' => [
                 'agree-btn'    => 'Enig',
                 'disagree-btn' => 'Uenig',
@@ -3092,6 +3114,7 @@ return [
         'passports'                => 'Produktpass',
         'publish'                  => 'Publiser',
         'withdraw'                 => 'Trekk tilbake',
+        'redact'                   => 'Sladd (irreversibelt)',
         'addresses'                => 'Adresser',
         'attribute-families'       => 'Attributfamilier',
         'attribute-groups'         => 'Attributgrupper',
@@ -3261,7 +3284,7 @@ return [
         'disable'           => 'Deaktivert',
         'no-match-found'    => 'Ingen treff funnet!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Den opplastede filen overskrider den maksimalt tillatte størrelsen på :max.',
     ],
     'default-prompt' => [
         'detailed' => [

@@ -18,6 +18,7 @@ return [
     'not-supported'                    => '字段 :attribute 不支持以下值 (:unsupported)。',
     'seperator-not-supported'          => '僅支持 , 或 ; 或 | 作为分隔符。',
     'file-type'                        => '文件必須是 csv、xls 或 xlsx 类型。',
+    'file-name-comma'                  => ':attribute 的檔案名稱不能包含逗號。',
     'file-mime-extension-mismatch'     => ':attribute 檔案副檔名與 MIME 類型不匹配。檔案副檔名是 :extension，MIME 類型是 :mimeType。',
     'file-not-exists'                  => '所選的檔案 :value 在欄位 :attribute 中不存在。',
     'pdf-active-content'               => '此 PDF 含有嵌入的指令碼或動作，無法上傳。',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute 不能只由空格組成。',
     'hideable-sections'                => ':attribute 包含無法隱藏的模組。',
     'active-content-detected'          => '無法上傳 :attribute，因為它包含主動內容 (:reason)。',
+    'uploaded-file-not-allowed'        => ':attribute 不能包含上傳的檔案。請改為透過媒體端點上傳檔案。',
+    'swatch-path-outside-directory'    => ':attribute 必須指向 attribute_option/ 目錄內的檔案。',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => '嵌入的 JavaScript 或自動執行的 PDF 動作',
         'embedded_vba_macro'            => '嵌入的 VBA 巨集',

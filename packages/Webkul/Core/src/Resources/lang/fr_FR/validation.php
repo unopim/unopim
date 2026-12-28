@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Le :attribute ne prend pas en charge les valeurs suivantes (:unsupported).',
     'seperator-not-supported'          => 'Seuls , ou ; ou | sont pris en charge comme séparateur.',
     'file-type'                        => 'Le fichier doit être de type csv,xls,xlsx',
+    'file-name-comma'                  => 'Le nom du fichier de :attribute ne doit pas contenir de virgule.',
     'file-mime-extension-mismatch'     => 'L\'extension du fichier et le type MIME ne correspondent pas pour le champ :attribute. L\'extension du fichier est :extension et le type MIME est :mimeType.',
     'file-not-exists'                  => 'Le fichier sélectionné n\'existe pas :value pour le champ :attribute.',
     'pdf-active-content'               => 'Le PDF contient des scripts ou des actions intégrés et ne peut pas être téléversé.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Le champ :attribute ne peut pas être composé uniquement d\'espaces.',
     'hideable-sections'                => 'Le champ :attribute contient une section qui ne peut pas être masquée.',
     'active-content-detected'          => 'Le fichier :attribute n\'a pas pu être téléversé car il contient du contenu actif (:reason).',
+    'uploaded-file-not-allowed'        => 'Le champ :attribute ne doit pas contenir de fichiers téléversés. Téléversez plutôt les fichiers via le point de terminaison des médias.',
+    'swatch-path-outside-directory'    => 'Le champ :attribute doit désigner un fichier situé dans le répertoire attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'du JavaScript intégré ou une action PDF à exécution automatique',
         'embedded_vba_macro'            => 'une macro VBA intégrée',

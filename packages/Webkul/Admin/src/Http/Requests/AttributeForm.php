@@ -22,7 +22,9 @@ class AttributeForm extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Get the validation rules that apply to the request. An update for an attribute
+     * that no longer exists gets no rules, so the controller can answer with not found
+     * instead of a validation error.
      *
      * @return array<string, array<int, mixed>>
      */
@@ -34,6 +36,10 @@ class AttributeForm extends FormRequest
 
         if ($id) {
             $storedType = AttributeProxy::modelClass()::query()->whereKey($id)->value('type');
+
+            if ($storedType === null) {
+                return [];
+            }
 
             return [
                 'code'        => ['required', Rule::unique('attributes', 'code')->ignore($id), new Code],

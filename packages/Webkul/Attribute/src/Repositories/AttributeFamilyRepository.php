@@ -327,12 +327,37 @@ class AttributeFamilyRepository extends Repository
             $oldValue[$groupCode] = implode(', ', $old);
         }
 
-        foreach ($this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data) as $mappingId) {
+        $removableMappingIds = $this->removableGroupMappingIds($previousAttributeGroupMappingIds, $data);
+
+        $removedGroupAttributeIds = DB::table('attribute_group_mappings')
+            ->whereIn('attribute_family_group_id', $removableMappingIds)
+            ->pluck('attribute_id')
+            ->all();
+
+        foreach ($removableMappingIds as $mappingId) {
             $attributeGroup = $this->attributeGroupRepository->find(['id' => $mappingId]);
 
             $oldValue['attribute_group'][] = $attributeGroup->first()?->toArray()['code'];
 
             $this->attributeFamilyGroupMappingRepository->delete($mappingId);
+        }
+
+        if ($removedGroupAttributeIds !== []) {
+            $stillAssigned = DB::table('attribute_group_mappings')
+                ->join('attribute_family_group_mappings', 'attribute_family_group_mappings.id', '=', 'attribute_group_mappings.attribute_family_group_id')
+                ->where('attribute_family_group_mappings.attribute_family_id', $id)
+                ->whereIn('attribute_group_mappings.attribute_id', $removedGroupAttributeIds)
+                ->pluck('attribute_group_mappings.attribute_id')
+                ->all();
+
+            $orphanedIds = array_diff($removedGroupAttributeIds, $stillAssigned);
+
+            if ($orphanedIds !== []) {
+                $addedAndRemovedAttributes['removed'] = array_merge(
+                    $addedAndRemovedAttributes['removed'],
+                    $this->attributeRepository->findWhereIn('id', array_values($orphanedIds))->pluck('code')->all()
+                );
+            }
         }
 
         if (isset($addedAndRemovedAttributes['added']) && $addedAndRemovedAttributes['added'] !== [] || isset($addedAndRemovedAttributes['removed']) && $addedAndRemovedAttributes['removed'] !== []) {
@@ -503,6 +528,35 @@ class AttributeFamilyRepository extends Repository
         }
 
         return null;
+    }
+
+    /**
+     * Get the given attribute ids that are not assigned to the family.
+     *
+     * @param  iterable<int|string>  $attributeIds
+     * @return array<int, int>
+     */
+    public function attributeIdsOutsideFamily(int $familyId, iterable $attributeIds): array
+    {
+        $requested = collect($attributeIds)->map(fn (int|string $id): int => (int) $id)->unique()->values();
+
+        if ($requested->isEmpty()) {
+            return [];
+        }
+
+        $assigned = DB::table('attribute_group_mappings')
+            ->join(
+                'attribute_family_group_mappings',
+                'attribute_family_group_mappings.id',
+                '=',
+                'attribute_group_mappings.attribute_family_group_id'
+            )
+            ->where('attribute_family_group_mappings.attribute_family_id', $familyId)
+            ->whereIn('attribute_group_mappings.attribute_id', $requested->all())
+            ->pluck('attribute_group_mappings.attribute_id')
+            ->map(fn (int|string $id): int => (int) $id);
+
+        return $requested->diff($assigned)->values()->all();
     }
 
     /**

@@ -29,11 +29,18 @@
                 @lang($crumb['name'])
             </a>
 
-            <span class="text-gray-300 dark:text-gray-600">/</span>
+            <span
+                class="text-gray-300 dark:text-gray-600"
+                aria-hidden="true"
+            >/</span>
         @endforeach
 
         @if ($leafLabel)
-            <span class="text-gray-400 dark:text-gray-500" v-pre>
+            <span
+                class="text-gray-500 dark:text-gray-400"
+                aria-current="page"
+                v-pre
+            >
                 {{ $leafLabel }}
             </span>
         @endif

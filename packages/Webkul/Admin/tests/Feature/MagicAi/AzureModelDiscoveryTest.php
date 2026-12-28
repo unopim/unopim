@@ -61,3 +61,22 @@ it('surfaces an Azure discovery failure instead of reporting an empty catalogue'
 it('returns nothing for Azure when no endpoint is configured', function () {
     expect(AiProvider::Azure->fetchModels('azure-key', null))->toBe([]);
 });
+
+it('keeps Azure models until inference ends independently of fine-tuning', function (): void {
+    $this->freezeTime();
+    $now = now()->timestamp;
+
+    $client = azureMockClient([
+        new Response(200, [], json_encode(['data' => [
+            ['id' => 'future', 'deprecation' => ['inference' => $now + 3600]],
+            ['id' => 'elapsed', 'deprecation' => ['inference' => $now - 3600]],
+            ['id' => 'ending-now', 'deprecation' => ['inference' => $now]],
+            ['id' => 'inference-only', 'deprecation' => ['fine_tune' => $now - 3600, 'inference' => $now + 3600]],
+            ['id' => 'inactive', 'status' => 'inactive', 'deprecation' => ['inference' => $now + 3600]],
+            ['id' => 'retired', 'status' => 'retired', 'deprecation' => ['inference' => $now + 3600]],
+        ]])),
+    ]);
+
+    expect(AiProvider::Azure->fetchModels('azure-key', 'https://1.1.1.1', $client))
+        ->toBe(['future', 'inference-only']);
+});

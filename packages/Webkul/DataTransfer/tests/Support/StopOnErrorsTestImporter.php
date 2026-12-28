@@ -8,6 +8,9 @@ class StopOnErrorsTestImporter extends FilelessTestImporter
 {
     public static bool $failValidation = false;
 
+    /** A ":code" placeholder is replaced with the row's code, to give each row its own message. */
+    public static string $invalidStatusMessage = 'Invalid status.';
+
     /** @var list<string> */
     public static array $importedCodes = [];
 
@@ -17,7 +20,7 @@ class StopOnErrorsTestImporter extends FilelessTestImporter
     public function validateRow(array $rowData, int $rowNumber): bool
     {
         if ($rowData['status'] === 'invalid') {
-            $this->errorHelper->addError('invalid_status', $rowNumber, 'status', 'Invalid status.');
+            $this->errorHelper->addError('invalid_status', $rowNumber, 'status', str_replace(':code', $rowData['code'], self::$invalidStatusMessage));
         }
 
         return parent::validateRow($rowData, $rowNumber);

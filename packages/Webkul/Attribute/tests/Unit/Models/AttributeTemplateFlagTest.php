@@ -42,7 +42,7 @@ it('records enable_templates changes in the attribute history', function () {
 
     expect(Attribute::getPresenters())->toHaveKey('enable_templates')
         ->and($result['enable_templates'])->toBe([
-            'name' => 'Enable Templates',
+            'name' => 'Allow Dynamic Attribute References',
             'old'  => 'No',
             'new'  => 'Yes',
         ]);

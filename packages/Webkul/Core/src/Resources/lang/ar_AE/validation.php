@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'لا يدعم :attribute القيم التالية (:unsupported).',
     'seperator-not-supported'          => 'فقط أو أو ; أو | مدعومة كفاصل.',
     'file-type'                        => 'يجب أن يكون الملف من النوع csv,xls,xlsx',
+    'file-name-comma'                  => 'يجب ألا يحتوي اسم الملف للحقل :attribute على فاصلة.',
     'file-mime-extension-mismatch'     => 'لا يتطابق امتداد الملف ونوع الـ MIME للحقل :attribute. امتداد الملف هو :extension ونوع الـ MIME هو :mimeType.',
     'file-not-exists'                  => 'الملف المحدد لا يوجد :value للحقل :attribute.',
     'pdf-active-content'               => 'يحتوي ملف PDF على نصوص برمجية أو إجراءات مضمّنة ولا يمكن رفعه.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'لا يمكن أن يتكوّن :attribute من مسافات فقط.',
     'hideable-sections'                => 'يحتوي :attribute على قسم لا يمكن إخفاؤه.',
     'active-content-detected'          => 'تعذر رفع :attribute لأنه يحتوي على محتوى نشط (:reason).',
+    'uploaded-file-not-allowed'        => 'يجب ألا يحتوي :attribute على ملفات مرفوعة. ارفع الملفات عبر نقطة نهاية الوسائط بدلاً من ذلك.',
+    'swatch-path-outside-directory'    => 'يجب أن يشير :attribute إلى ملف داخل الدليل attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'جافا سكريبت مضمّنة أو إجراء PDF يعمل تلقائيًا',
         'embedded_vba_macro'            => 'ماكرو VBA مضمّن',

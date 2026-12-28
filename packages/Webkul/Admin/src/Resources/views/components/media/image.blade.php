@@ -11,6 +11,7 @@
     'hasContext'         => false,
     'fullPreview'        => true,
     'acceptedExtensions' => [],
+    'maxSize'            => 0,
     'instructions'         => '',
     'readOnly'           => false,
     'allowDownload'      => false,
@@ -45,6 +46,7 @@
     v-bind:allow-download="{{ $allowDownload ? 'true' : 'false' }}"
     v-bind:dark-surface="{{ $darkSurface ? 'true' : 'false' }}"
     :accepted-extensions='@json($acceptedExtensions)'
+    v-bind:max-size="{{ (int) $maxSize }}"
     :errors="errors"
 >
     @if ($responsive)
@@ -83,6 +85,7 @@
                         :hint="showUploadHint ? @js(trans('admin::app.components.media.images.drag-drop-hint')) : ''"
                         :allowed-types="allowedTypesLabel"
                         :read-only="readOnly"
+                        :class="{ 'rounded-md ring-2 ring-red-500': sizeError }"
                         @trigger="resetAIModal(); $refs.choiceImageModal.open()"
                         @drop="onDrop"
                     ></v-media-add-tile>
@@ -97,6 +100,7 @@
                         :accept="acceptAttribute"
                         :input-id="$.uid + '_imageInput'"
                         :read-only="readOnly"
+                        :class="{ 'rounded-md ring-2 ring-red-500': sizeError }"
                         @change="add"
                         @drop="onDrop"
                     ></v-media-add-tile>
@@ -121,15 +125,23 @@
                             :responsive="responsive"
                             :fullPreview="fullPreview"
                             :accepted-extensions="acceptedExtensions"
+                            :max-size="maxSize"
                             :read-only="readOnly"
                             :allow-download="allowDownload"
                             :dark-surface="darkSurface"
                             @onRemove="remove($event)"
+                            @size-exceeded="sizeError = $event ? sizeErrorMessage() : null"
                         >
                         </v-media-image-item>
                     </template>
                 </draggable>
             </div>
+
+            <p
+                v-if="sizeError"
+                class="mt-1 text-red-600 text-xs italic"
+                v-text="sizeError"
+            ></p>
 
             <x-admin::form
                 v-slot="{ meta, errors, handleSubmit }"
@@ -468,7 +480,7 @@
                     :allow-download="allowDownload"
                     :show-drag-handle="! readOnly"
                     :show-extension="false"
-                    :invalid="isInvalid"
+                    :invalid="isInvalid || sizeExceeded"
                     @preview="preview"
                     @replace="replace"
                     @remove="remove"
@@ -570,6 +582,11 @@
                     default: () => [],
                 },
 
+                maxSize: {
+                    type: Number,
+                    default: 0,
+                },
+
                 errors: {
                     type: Object,
                     default: () => {}
@@ -609,6 +626,8 @@
             data() {
                 return {
                     images: [],
+
+                    sizeError: null,
 
                     placeholders: [
                     ],
@@ -794,6 +813,8 @@
                         return false;
                     }
 
+                    this.sizeError = null;
+
                     const validFiles = Array.from(files).every(file => this.isFileAccepted(file));
 
                     if (! validFiles) {
@@ -801,6 +822,12 @@
                             type: 'warning',
                             message: @json(trans('admin::app.components.media.images.not-allowed-error'))
                         });
+
+                        return false;
+                    }
+
+                    if (Array.from(files).some(file => this.maxSize && file.size > this.maxSize * 1024)) {
+                        this.sizeError = this.sizeErrorMessage();
 
                         return false;
                     }
@@ -827,7 +854,15 @@
                     return anyAdded;
                 },
 
+                sizeErrorMessage() {
+                    const max = this.maxSize % 1024 === 0 ? `${this.maxSize / 1024} MB` : `${this.maxSize} KB`;
+
+                    return @json(trans('admin::app.common.file-size-exceeds')).replace(':max', max);
+                },
+
                 remove(image) {
+                    this.sizeError = null;
+
                     let index = this.images.indexOf(image);
 
                     this.images.splice(index, 1);
@@ -1073,7 +1108,15 @@
         app.component('v-media-image-item', {
             template: '#v-media-image-item-template',
 
-            props: ['index', 'image', 'name', 'width', 'height', 'objectFit', 'responsive', 'fullPreview', 'acceptedExtensions', 'readOnly', 'allowDownload', 'darkSurface'],
+            props: ['index', 'image', 'name', 'width', 'height', 'objectFit', 'responsive', 'fullPreview', 'acceptedExtensions', 'maxSize', 'readOnly', 'allowDownload', 'darkSurface'],
+
+            emits: ['onRemove', 'size-exceeded'],
+
+            data() {
+                return {
+                    sizeExceeded: false,
+                };
+            },
 
             computed: {
                 acceptAttribute() {
@@ -1150,10 +1193,24 @@
                             message: @json(trans('admin::app.components.media.images.not-allowed-error'))
                         });
 
+                        this.setSizeExceeded(false);
+
+                        this.discardRejectedFile(imageInput);
+
+                        return;
+                    }
+
+                    this.setSizeExceeded(!! this.maxSize && imageInput.files[0].size > this.maxSize * 1024);
+
+                    if (this.sizeExceeded) {
+                        this.discardRejectedFile(imageInput);
+
                         return;
                     }
 
                     if (! await this.scanFile(imageInput.files[0])) {
+                        this.discardRejectedFile(imageInput);
+
                         return;
                     }
 
@@ -1189,7 +1246,25 @@
                     this.$refs.imagePreviewModalFull.close();
                 },
 
+                setSizeExceeded(exceeded) {
+                    this.sizeExceeded = exceeded;
+
+                    this.$emit('size-exceeded', exceeded);
+                },
+
+                discardRejectedFile(imageInput) {
+                    const dataTransfer = new DataTransfer();
+
+                    if (this.acceptedFile) {
+                        dataTransfer.items.add(this.acceptedFile);
+                    }
+
+                    imageInput.files = dataTransfer.files;
+                },
+
                 setFile(file) {
+                    this.acceptedFile = file;
+
                     this.image.is_new = 1;
 
                     const dataTransfer = new DataTransfer();

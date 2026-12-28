@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Ajuda de plantilles',
-                    'title'    => 'Plantilles dinàmiques',
-                    'info'     => 'Escriu @ per inserir un altre atribut d\'aquest producte. Les variables se substitueixen pels valors del producte en exportar.',
-                    'example'  => 'Exemple',
-                    'filters'  => 'Filtres',
-                    'currency' => 'Preu en una sola moneda',
-
-                    'preview'  => [
-                        'button'       => 'Previsualitza la plantilla',
-                        'title'        => 'Previsualització de la plantilla',
-                        'refresh'      => 'Actualitza',
-                        'empty'        => 'La plantilla genera un valor buit.',
-                        'failed'       => 'No s\'ha pogut carregar la previsualització. Torneu-ho a provar.',
-                        'saved-values' => 'Utilitza els valors no desats de les seccions carregades en aquesta pàgina. La resta de valors provenen de l\'últim desament.',
+                    'preview' => [
+                        'show-template' => 'Mostra la plantilla',
+                        'show-rendered' => 'Mostra el valor generat',
+                        'empty'         => 'La plantilla genera un valor buit.',
+                        'failed'        => 'No s\'ha pogut carregar la previsualització. Torneu-ho a provar.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Canvia',
                     'overwrite-warning'           => 'El contingut existent als idiomes de destinació seleccionats se substituirà.',
                     'incomplete-source'           => 'Selecciona un canal d\'origen, un idioma i com a mínim un atribut per continuar.',
+                    'model-required'              => 'Selecciona un model d\'IA abans de traduir o defineix un model de traducció predeterminat a la configuració de Magic AI.',
                 ],
                 'product-info' => [
                     'title'        => 'Informació del producte',
@@ -607,10 +599,12 @@ return [
             'update-success'                  => 'Producte actualitzat amb èxit',
             'unique-validation'               => 'Aquest valor ja està en ús.',
             'invalid-type'                    => 'El tipus de producte amb el valor ":type" no es pot trobar',
+            'not-found'                       => 'Producte no trobat',
             'product-not-found'               => 'Producte amb SKU ":sku" no trobat',
             'parent-not-found'                => 'Pare amb SKU ":sku" no trobat',
             'upload-success'                  => 'Fitxer de producte carregat correctament.',
             'update-failure'                  => 'No es va poder actualitzar el producte.',
+            'no-longer-exists'                => 'El producte que esteu intentant actualitzar ja no existeix. És possible que s\'hagi suprimit.',
             'immutable-fields'                => 'No es poden modificar els camps següents: :fields.',
             'variant-structure-not-found'     => 'No s\'ha trobat cap estructura de variants amb el codi ":code" a la família ":family"',
             'variant-structure-axis-mismatch' => 'Els superatributs indicats no coincideixen amb els eixos de l\'estructura de variants ":code". S\'esperava: :axes',
@@ -700,7 +694,8 @@ return [
                 'usable-in-grid'         => 'Útil a la graella',
                 'is-filterable'          => 'És filtrable',
                 'ai-translate'           => 'Traducció IA',
-                'enable-templates'       => 'Habilitar plantilles',
+                'dynamic-references'     => 'Permetre referències dinàmiques a atributs',
+                'references-hint'        => 'Permet inserir referències dinàmiques a altres atributs del producte amb @ a la plantilla. Els valors referenciats s\'actualitzen automàticament quan canvien els valors de l\'atribut d\'origen.',
                 'templates-unsupported'  => 'Les plantilles només es poden habilitar en atributs de text i àrea de text que no tinguin validació d\'entrada i no siguin únics.',
                 'invalid-swatch-type'    => 'L\':attribute no està permès per al tipus d\'atribut :type amb el tipus de mostra :swatch_type.',
                 'single-object-only'     => 'Cada sol·licitud de creació ha d\'enviar només un objecte d\'atribut.',
@@ -776,6 +771,7 @@ return [
                     'sort-update-success'  => 'Ordre de classificació actualitzat amb èxit',
                     'sort-update-failure'  => 'No s\'ha pogut actualitzar l\'ordre de classificació',
                     'delete-success'       => 'Opció d\'atribut eliminada amb èxit',
+                    'delete-in-use'        => 'No es pot eliminar aquesta opció perquè hi ha productes que la fan servir.',
                     'invalid-swatch-image' => 'La imatge de la mostra no és vàlida o conté contingut no segur.',
                     'color'                => 'Mostra de color',
                     'dropdown'             => 'Desplegable',
@@ -790,9 +786,11 @@ return [
             'user-define-error' => 'No es pot eliminar un atribut del sistema',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
             'not-found'         => 'No s\'ha trobat l\'atribut amb codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat l\'atribut. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Opció d\'atribut eliminada correctament',
+            'in-use'               => 'Aquesta opció d’atribut està assignada a un producte. Traieu-la de tots els productes abans de suprimir-la.',
             'swatch-not-found'     => 'No s\'ha trobat cap imatge de mostra per a aquesta opció.',
             'create-success'       => 'Opció d\'atribut creada amb èxit',
             'update-success'       => 'Opció d\'atribut actualitzada amb èxit',
@@ -837,6 +835,7 @@ return [
             'user-define-error'     => 'No es pot eliminar el grup d\'atributs del sistema',
             'attribute-group-error' => 'El grup s\'està utilitzant en famílies.',
             'not-found'             => 'No s\'ha pogut trobar el grup d\'atributs amb codi ":code"',
+            'record-not-found'      => 'No s\'ha trobat el grup d\'atributs. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +922,25 @@ return [
                 'right-section'          => 'Secció de configuració',
                 'left-section'           => 'Secció general',
             ],
-            'category'             => 'Categoria',
-            'create-success'       => 'Categoria creada amb èxit.',
-            'delete-category-root' => 'No es pot eliminar la categoria arrel associada a un canal.',
-            'delete-failed'        => 'S\'ha produït un error en eliminar la categoria',
-            'delete-success'       => 'La categoria s\'ha eliminat amb èxit.',
-            'update-success'       => 'Categoria actualitzada amb èxit.',
-            'can-not-update'       => 'Aquesta categoria arrel està associada a un canal i no pot tenir una categoria pare.',
-            'invalid-parent'       => 'La categoria pare seleccionada no és vàlida. Una categoria no pot ser el seu propi pare ni un descendent d\'ella mateixa.',
-            'unique-validation'    => 'Aquest valor ja està en ús.',
-            'not-found'            => 'No s\'ha pogut trobar la categoria amb codi ":code"',
-            'unknown-fields'       => 'No s\'ha pogut trobar el camp de categoria amb codi ":fields"',
-            'upload-success'       => 'Fitxer de categoria carregat amb èxit.',
-            'upload-failure'       => 'No s\'ha pogut penjar el fitxer de la categoria.',
-            'create-failure'       => 'No es va poder crear la categoria.',
-            'update-failure'       => 'No es va poder actualitzar la categoria.',
+            'category'                 => 'Categoria',
+            'create-success'           => 'Categoria creada amb èxit.',
+            'delete-category-root'     => 'No es pot eliminar la categoria arrel associada a un canal.',
+            'delete-category-in-use'   => 'No es pot eliminar aquesta categoria perquè ella o alguna de les seves subcategories està assignada a productes.',
+            'delete-categories-in-use' => 'No es poden eliminar les categories :codes perquè elles o alguna de les seves subcategories estan assignades a productes.',
+            'delete-failed'            => 'S\'ha produït un error en eliminar la categoria',
+            'delete-success'           => 'La categoria s\'ha eliminat amb èxit.',
+            'update-success'           => 'Categoria actualitzada amb èxit.',
+            'can-not-update'           => 'Aquesta categoria arrel està associada a un canal i no pot tenir una categoria pare.',
+            'invalid-parent'           => 'La categoria pare seleccionada no és vàlida. Una categoria no pot ser el seu propi pare ni un descendent d\'ella mateixa.',
+            'unique-validation'        => 'Aquest valor ja està en ús.',
+            'not-found'                => 'No s\'ha pogut trobar la categoria amb codi ":code"',
+            'unknown-fields'           => 'No s\'ha pogut trobar el camp de categoria amb codi ":fields"',
+            'locale-specific-fields'   => 'El camp de categoria ":fields" és específic de l\'idioma i s\'ha d\'enviar a "locale_specific".',
+            'common-fields'            => 'El camp de categoria ":fields" no és específic de l\'idioma i s\'ha d\'enviar a "common".',
+            'upload-success'           => 'Fitxer de categoria carregat amb èxit.',
+            'upload-failure'           => 'No s\'ha pogut penjar el fitxer de la categoria.',
+            'create-failure'           => 'No es va poder crear la categoria.',
+            'update-failure'           => 'No es va poder actualitzar la categoria.',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +966,13 @@ return [
                     'disabled'            => 'Desactivat',
                     'update-status'       => 'Actualitzar Estat',
                     'mass-update-success' => 'Actualitzat amb èxit',
+                    'mass-update-failed'  => 'No s\'han pogut actualitzar els camps de categoria seleccionats.',
                     'status'              => 'Estat',
                     'position'            => 'Posició',
                     'delete-failed'       => 'No es pot eliminar aquest camp de categoria.',
                     'mass-delete-failed'  => 'Els camps de categoria seleccionats no es poden eliminar.',
+                    'mass-delete-partial' => 'S\'han eliminat els camps de categoria seleccionats. Omesos: :count (protegits o ja eliminats).',
+                    'mass-update-partial' => 'S\'han actualitzat els camps de categoria seleccionats. Omesos: :count (ja eliminats).',
                 ],
             ],
             'create' => [
@@ -1100,6 +1106,7 @@ return [
             'update-success'    => 'Camp de Categoria Actualitzat Correctament',
             'user-define-error' => 'No es pot eliminar un Camp de Categoria del sistema',
             'not-found'         => 'No s\'ha trobat el Camp de Categoria amb el codi ":code"',
+            'record-not-found'  => 'No s\'ha trobat el camp de categoria. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
         ],
         'association_types' => [
@@ -1122,8 +1129,10 @@ return [
                     'update-status'       => 'Actualitzar Estat',
                     'delete-failed'       => 'Aquest tipus d\'associació no es pot eliminar.',
                     'mass-delete-success' => 'Tipus d\'Associació seleccionats eliminats correctament',
+                    'mass-delete-partial' => 'S’han suprimit els tipus d’associació disponibles. Se n’han omès :count perquè estaven protegits o ja s’havien suprimit.',
                     'mass-delete-failed'  => 'Els tipus d\'associació seleccionats no es poden eliminar.',
                     'mass-update-success' => 'Actualitzat amb èxit',
+                    'mass-update-partial' => 'S’han actualitzat els tipus d’associació restants i se n’han omès :count que ja s’havien suprimit.',
                 ],
             ],
 
@@ -1134,6 +1143,7 @@ return [
             'user-define-error' => 'No es pot eliminar un Tipus d\'Associació del sistema',
             'unknown-fields'    => 'No s\'ha pogut trobar el camp de tipus d\'associació amb codi ":fields"',
             'not-found'         => 'No s\'ha trobat el Tipus d\'Associació amb codi ":code"',
+            'record-not-found'  => 'No s’ha trobat el tipus d’associació.',
             'immutable-fields'  => 'No es poden modificar els camps següents: :fields.',
 
             'create' => [
@@ -1353,6 +1363,8 @@ return [
             'update-success'                  => 'Família actualitzada correctament.',
             'user-define-error'               => 'No es pot eliminar la família d\'atributs del sistema',
             'not-found'                       => 'No s\'ha trobat la família d\'atributs amb el codi ":code"',
+            'record-not-found'                => 'No s\'ha trobat la família d\'atributs. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
+            'variant-structure-not-found'     => 'No s\'ha trobat l\'estructura de variants. És possible que s\'hagi suprimit, torneu a carregar la pàgina.',
             'can-not-update-variant-options'  => 'No es poden actualitzar les opcions configurables ja que aquesta família ja té productes variants.',
             'variant-axis-attribute-required' => 'No es pot eliminar l\'atribut ":attributes" perquè s\'utilitza com a eix de variant en aquesta família.',
         ],
@@ -2591,6 +2603,8 @@ return [
                 'fetch-models-fail'                   => 'No s\'han pogut obtenir els models',
                 'fetch-models-http-error'             => 'L\'extrem a :host ha retornat HTTP :status.',
                 'fetch-models-unreachable'            => 'No s\'ha pogut connectar amb l\'extrem a :host.',
+                'unsupported-models'                  => 'Abans de desar, elimina aquests models obsolets o no compatibles: :names.',
+                'unverified-models'                   => 'No s’han pogut verificar aquests models i poden fallar quan els facis servir: :names.',
                 'invalid-model-names'                 => 'Noms de model no vàlids: :names. Els noms de model han de començar amb una lletra o un número i contenir només lletres, números, guions, punts, dos punts i barres.',
                 'managed-connection-locked'           => 'Aquesta clau d\'API només es pot fer servir amb el seu propi proveïdor i punt d\'accés.',
                 'managed-models-only'                 => 'Aquesta clau d\'API només pot fer servir aquests models: :allowed.',
@@ -2601,6 +2615,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Per defecte',
+        ],
+
         'accordion' => [
             'expand'   => 'Desplega',
             'collapse' => 'Replega',
@@ -2670,6 +2688,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Vés al contingut principal',
+
             'side-rail' => [
                 'collapse' => 'Replega el panell',
                 'expand'   => 'Desplega el panell',
@@ -2686,9 +2706,8 @@ return [
                 'my-account'    => 'Mi cuenta',
                 'notifications' => 'Notificaciones',
                 'visit-shop'    => 'Visitar tienda',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Canvia al tema fosc',
+                'theme-light'   => 'Canvia al tema clar',
             ],
             'sidebar' => [
                 'attribute-families' => 'Familias de atributos',
@@ -2739,6 +2758,7 @@ return [
                 'must-select-a-mass-action'        => 'Debes seleccionar una acción masiva.',
                 'link-copied'                      => 'Enllaç copiat al porta-retalls.',
                 'copy-failed'                      => 'La còpia ha fallat. Si us plau, copia l\'enllaç manualment.',
+                'action-failed'                    => 'No s\'ha pogut completar l\'acció. Torneu-ho a provar.',
             ],
             'toolbar' => [
                 'channel'             => 'Canal',
@@ -2844,6 +2864,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Tanca',
+
             'confirm' => [
                 'agree-btn'    => 'Aceptar',
                 'disagree-btn' => 'Rechazar',
@@ -3089,6 +3111,7 @@ return [
         'passports'                => 'Passaports de producte',
         'publish'                  => 'Publica',
         'withdraw'                 => 'Retira',
+        'redact'                   => 'Esborra definitivament (irreversible)',
         'addresses'                => 'Adreces',
         'attribute-families'       => 'Famílies d\'atributs',
         'attribute-groups'         => 'Grups d\'atributs',
@@ -3257,7 +3280,7 @@ return [
         'disable'           => 'Desactivat',
         'no-match-found'    => 'No s\'ha trobat cap coincidència!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'El fitxer pujat supera la mida màxima permesa de :max.',
     ],
     'default-prompt' => [
         'detailed' => [

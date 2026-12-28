@@ -12,7 +12,9 @@ use Webkul\Core\Repositories\LocaleRepository;
 
 class LocaleController extends ApiController
 {
-    public function __construct(protected LocaleRepository $localeRepository) {}
+    public function __construct(
+        protected LocaleRepository $localeRepository
+    ) {}
 
     /**
      * Display a listing of the resource.

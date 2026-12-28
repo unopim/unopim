@@ -15,60 +15,7 @@
         type="text/x-template"
         id="v-product-template-assist-template"
     >
-        <span class="inline-flex">
-            <x-admin::dropdown
-                position="bottom-right"
-                :teleport="true"
-            >
-                <x-slot:toggle>
-                    <button
-                        type="button"
-                        class="icon-information text-base text-gray-500 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white cursor-pointer"
-                        title="@lang('admin::app.catalog.products.edit.templates.help')"
-                        aria-label="@lang('admin::app.catalog.products.edit.templates.help')"
-                    ></button>
-                </x-slot>
-
-                <x-slot:content class="!p-4 w-72 max-w-[calc(100vw-2rem)] flex flex-col gap-2 text-xs text-gray-600 dark:text-gray-300">
-                    <p class="text-sm font-semibold text-gray-800 dark:text-white">
-                        @lang('admin::app.catalog.products.edit.templates.title')
-                    </p>
-
-                    <p>@lang('admin::app.catalog.products.edit.templates.info')</p>
-
-                    <p class="font-semibold text-gray-800 dark:text-white">
-                        @lang('admin::app.catalog.products.edit.templates.example')
-                    </p>
-
-                    <code
-                        class="self-start px-1.5 py-0.5 rounded bg-gray-100 dark:bg-cherry-800 font-mono text-gray-800 dark:text-white"
-                        v-pre
-                    >@{{ name | upper }}</code>
-
-                    <p class="font-semibold text-gray-800 dark:text-white">
-                        @lang('admin::app.catalog.products.edit.templates.filters')
-                    </p>
-
-                    <div
-                        class="flex flex-wrap gap-1"
-                        v-pre
-                    >
-                        @foreach (array_column($filters, 'value') as $filter)
-                            <code class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-cherry-800 font-mono text-gray-800 dark:text-white">{{ $filter }}</code>
-                        @endforeach
-                    </div>
-
-                    <p class="font-semibold text-gray-800 dark:text-white">
-                        @lang('admin::app.catalog.products.edit.templates.currency')
-                    </p>
-
-                    <code
-                        class="self-start px-1.5 py-0.5 rounded bg-gray-100 dark:bg-cherry-800 font-mono text-gray-800 dark:text-white"
-                        v-pre
-                    >@{{ price.EUR }}</code>
-                </x-slot>
-            </x-admin::dropdown>
-        </span>
+        <span class="hidden"></span>
     </script>
 
     <script type="module">

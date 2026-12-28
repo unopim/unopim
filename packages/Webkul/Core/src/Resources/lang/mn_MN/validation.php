@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute дараах утгуудыг (:unsupported) дэмждэггүй.',
     'seperator-not-supported'          => 'Зөвхөн, эсвэл; эсвэл | тусгаарлагч болгон дэмждэг.',
     'file-type'                        => 'Файл нь csv, xls, xlsx төрлийн байх ёстой',
+    'file-name-comma'                  => ':attribute-ийн файлын нэр таслал агуулж болохгүй.',
     'file-mime-extension-mismatch'     => 'Файлын өргөтгөл болон MIME төрөл нь :attribute талбарт тохирохгүй байна. Файлын өргөтгөл :extension бөгөөд MIME төрөл :mimeType байна.',
     'file-not-exists'                  => ':attribute талбарт сонгосон файл :value байхгүй байна.',
     'pdf-active-content'               => 'Энэ PDF нь суулгагдсан скрипт эсвэл үйлдэл агуулсан тул байршуулах боломжгүй.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute нь зөвхөн хоосон зайнаас бүрдэж болохгүй.',
     'hideable-sections'                => ':attribute нуух боломжгүй хэсэг агуулж байна.',
     'active-content-detected'          => ':attribute нь идэвхтэй агуулга (:reason) агуулж байгаа тул байршуулах боломжгүй.',
+    'uploaded-file-not-allowed'        => ':attribute нь байршуулсан файл агуулах ёсгүй. Файлуудыг медиа төгсгөлийн цэгээр байршуулна уу.',
+    'swatch-path-outside-directory'    => ':attribute нь attribute_option/ лавлах доторх файлыг зааж байх ёстой.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'суулгасан JavaScript эсвэл автоматаар ажилладаг PDF үйлдэл',
         'embedded_vba_macro'            => 'суулгасан VBA макро',

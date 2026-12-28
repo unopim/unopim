@@ -9,6 +9,7 @@ use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Measurement\Helpers\MeasurementHelper;
 use Webkul\Measurement\Repositories\AttributeMeasurementRepository;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Templates\RenderedValueIndexer;
 
 #[Description('Rebuild the stored base value of every product measurement from the current family definitions')]
 #[Signature('measurement:recalculate
@@ -29,7 +30,8 @@ class RecalculateMeasurementValues extends Command
         ProductRepository $productRepository,
         AttributeRepository $attributeRepository,
         AttributeMeasurementRepository $attributeMeasurementRepository,
-        MeasurementHelper $helper
+        MeasurementHelper $helper,
+        RenderedValueIndexer $renderedValueIndexer
     ): int {
         $familyFilter = $this->option('family');
         $dryRun = (bool) $this->option('dry-run');
@@ -69,7 +71,9 @@ class RecalculateMeasurementValues extends Command
 
         $productRepository->getModel()->newQuery()
             ->select('id', 'sku', 'values')
-            ->chunkById($chunk, function ($products) use (&$scanned, &$changed, &$valuesChanged, $helper, $dryRun): void {
+            ->chunkById($chunk, function ($products) use (&$scanned, &$changed, &$valuesChanged, $helper, $dryRun, $renderedValueIndexer): void {
+                $savedIds = [];
+
                 foreach ($products as $product) {
                     $scanned++;
 
@@ -98,7 +102,11 @@ class RecalculateMeasurementValues extends Command
 
                     $product->values = $values;
                     $product->saveQuietly();
+
+                    $savedIds[] = $product->id;
                 }
+
+                $renderedValueIndexer->sync($savedIds, inline: true);
             });
 
         $this->newLine();

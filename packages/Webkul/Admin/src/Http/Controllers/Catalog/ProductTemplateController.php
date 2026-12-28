@@ -24,7 +24,7 @@ class ProductTemplateController extends Controller
 {
     public const int SUGGESTION_LIMIT = 50;
 
-    private const array DATA_WARNINGS = ['missing-value'];
+    private const array SUPPRESSED_WARNINGS = ['missing-value'];
 
     /**
      * Create a new controller instance.
@@ -123,15 +123,15 @@ class ProductTemplateController extends Controller
 
     private function renderWarnings(RenderResult $result, bool $valid): array
     {
-        if ($valid) {
-            return $result->warningMessages();
+        if (! $valid) {
+            return [];
         }
 
         return array_map(
             fn (TemplateMessage $warning): string => $warning->message(),
             array_values(array_filter(
                 $result->warnings,
-                fn (TemplateMessage $warning): bool => in_array($warning->key, self::DATA_WARNINGS, true),
+                fn (TemplateMessage $warning): bool => ! in_array($warning->key, self::SUPPRESSED_WARNINGS, true),
             )),
         );
     }

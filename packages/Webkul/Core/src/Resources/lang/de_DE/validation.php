@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Das :attribute unterstützt die folgenden Werte nicht (:unsupported).',
     'seperator-not-supported'          => 'Nur , oder ; oder | werden als Trennzeichen unterstützt.',
     'file-type'                        => 'Die Datei muss vom Typ csv, xls, xlsx sein.',
+    'file-name-comma'                  => 'Der Dateiname von :attribute darf kein Komma enthalten.',
     'file-mime-extension-mismatch'     => 'Die Dateiendung und der MIME-Typ stimmen nicht überein für das Feld :attribute. Die Dateiendung ist :extension und der MIME-Typ ist :mimeType.',
     'file-not-exists'                  => 'Die ausgewählte Datei existiert nicht :value für das Feld :attribute.',
     'pdf-active-content'               => 'Das PDF enthält eingebettete Skripte oder Aktionen und kann nicht hochgeladen werden.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute darf nicht ausschließlich aus Leerzeichen bestehen.',
     'hideable-sections'                => ':attribute enthält einen Bereich, der nicht ausgeblendet werden kann.',
     'active-content-detected'          => ':attribute konnte nicht hochgeladen werden, da es aktive Inhalte enthält (:reason).',
+    'uploaded-file-not-allowed'        => ':attribute darf keine hochgeladenen Dateien enthalten. Laden Sie Dateien stattdessen über den Medien-Endpunkt hoch.',
+    'swatch-path-outside-directory'    => ':attribute muss auf eine Datei im Verzeichnis attribute_option/ verweisen.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'eingebettetes JavaScript oder eine automatisch ausgeführte PDF-Aktion',
         'embedded_vba_macro'            => 'ein eingebettetes VBA-Makro',

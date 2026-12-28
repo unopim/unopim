@@ -23,14 +23,14 @@ class ProductJobValidator extends JobValidator
         'filters.with_associations' => 'nullable|in:1,0',
         'filters.header_row'        => 'nullable|in:1,0',
         'filters.use_labels'        => 'nullable|in:1,0',
-        'filters.render_templates'  => 'nullable|in:1,0',
         'filters.date_format'       => 'nullable|in:Y-m-d,d-m-Y,d/m/Y,m/d/Y',
         'filters.file_path'         => 'nullable|string|max:255',
         'filters.sku'               => 'nullable|string',
     ];
 
-    public function __construct(protected ChannelRepository $channelRepository)
-    {
+    public function __construct(
+        protected ChannelRepository $channelRepository
+    ) {
         $this->rules['filters.status'] = 'nullable|in:'.implode(',', ProductStatusFilter::values());
         $this->rules['filters.completeness'] = 'nullable|in:'.implode(',', CompletenessCondition::values());
         $this->rules['filters.time_condition'] = 'nullable|in:'.implode(',', TimeCondition::values());
@@ -44,7 +44,6 @@ class ProductJobValidator extends JobValidator
             'filters.with_associations' => trans('data_transfer::app.exporters.fields.with-associations'),
             'filters.header_row'        => trans('data_transfer::app.exporters.fields.header-row'),
             'filters.use_labels'        => trans('data_transfer::app.exporters.fields.use-labels'),
-            'filters.render_templates'  => trans('data_transfer::app.exporters.fields.render-templates'),
             'filters.date_format'       => trans('data_transfer::app.exporters.fields.date-format'),
             'filters.file_path'         => trans('data_transfer::app.exporters.fields.file-name'),
             'filters.status'            => trans('data_transfer::app.exporters.fields.status'),

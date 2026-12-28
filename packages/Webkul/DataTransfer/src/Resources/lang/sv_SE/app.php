@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkter',
+            'filters'    => [
+                'clear-blank-values'      => 'Rensa befintliga värden för tomma celler',
+                'clear-blank-values-info' => 'När det är aktiverat rensar tomma celler i den importerade filen motsvarande befintliga produktattributvärden. När det är inaktiverat behålls befintliga värden. Kolumner som inte finns med i importfilen förblir oförändrade.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Enheten ":unit" är inte en giltig enhet för mätattributet ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurerbara attribut krävs för att skapa produktmodell',
                     'configurable-attributes-wrong-type'       => 'Endast attribut av typ som inte är baserade på plats eller kanal får vara konfigurerbara attribut för en konfigurerbar produkt',
                     'variant-configurable-attribute-not-found' => 'Variantkonfigurerbart attribut: :code krävs för att skapa',
+                    'value-skipped-for-level'                  => ':sku: värdet för :code hoppades över eftersom det tillhör en annan variantnivå.',
                     'not-unique-variant-product'               => 'En produkt med samma konfigurerbara attribut finns redan.',
                     'channel-not-exist'                        => 'Denna kanal finns inte.',
                     'locale-not-in-channel'                    => 'Denna plats är inte vald i kanalen.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Du kan inte radera rotkategorin som är associerad med en kanal',
+                    'used-by-products'              => 'Den här kategorin eller någon av dess underkategorier är tilldelad produkter och kan inte tas bort.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Attributalternativkoden :code används redan.',
                     'code_not_found_to_delete' => 'Attributalternativkoden för borttagning hittades inte.',
                     'ambiguous-code-to-delete' => 'Alternativkoden :code finns på mer än ett attribut; lägg till attribute_code.',
+                    'used-by-products'         => 'Attributalternativet :code används av produkter och kan inte tas bort.',
                     'locale-not-exist'         => 'Språkinställningen ":code" existerar inte.',
                     'invalid-attribute'        => 'Attributet ":code" existerar inte.',
                 ],
@@ -191,8 +198,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Rendera mallar',
-            'render-templates-info'  => 'Exportera renderade mallvärden i stället för den råa mallkällan. Om en renderad fil importeras igen ersätts den sparade mallkällan med vanlig text.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +322,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'Jobbutförande påbörjades',
-        'completed'             => 'Jobbutförande slutfört',
-        'stalled'               => 'Jobbet slutade svara i mer än :minutes minuter och markerades som misslyckat. Processen som körde det avbröts sannolikt.',
-        'reaped'                => ':count fastnade jobb markerades som misslyckade.',
-        'stopped'               => 'Importen stoppades efter validering med :count fel. Inga rader importerades.',
-        'trailing-rows-ignored' => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
-        'module-disabled'       => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
+        'started'                  => 'Jobbutförande påbörjades',
+        'completed'                => 'Jobbutförande slutfört',
+        'stalled'                  => 'Jobbet slutade svara i mer än :minutes minuter och markerades som misslyckat. Processen som körde det avbröts sannolikt.',
+        'reaped'                   => ':count fastnade jobb markerades som misslyckade.',
+        'stopped'                  => 'Importen stoppades efter validering med :count fel. Inga rader importerades.',
+        'rows-skipped'             => ':count av :total rader klarade inte valideringen och hoppades över. Ladda ner felrapporten för att se de berörda raderna.',
+        'trailing-rows-ignored'    => 'Rader från rad :row och framåt saknar värde i kolumnerna :columns och ignorerades.',
+        'module-disabled'          => 'Jobbtypen :type tillhör en plattformsmodul som är avstängd och kan därför inte köras.',
+        'search-index-out-of-sync' => 'Sökindexet kunde inte uppdateras för :count borttagna produkter. Kör omindexeringen av produkter för att ta bort dem från sökningen.',
+        'buffer-requeued'          => 'Exportbufferten hittades inte vid återupptagning, så :count redan bearbetade batcher exporteras igen.',
     ],
 ];

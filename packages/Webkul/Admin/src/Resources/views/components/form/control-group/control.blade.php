@@ -34,6 +34,17 @@
 
 @switch($type)
     @case('hidden')
+        @if ($attributes->has('unbound'))
+            <input
+                type="hidden"
+                @if ($name !== '') name="{{ $name }}" @endif
+                @if ($controlId !== '') id="{{ $controlId }}" @endif
+                {{ $attributes->except('unbound') }}
+            />
+
+            @break
+        @endif
+
     @case('text')
     @case('email')
     @case('password')
@@ -481,6 +492,7 @@
     <script type="text/x-template" id="v-select-handler-template">
         <div :id="id">
             <v-multiselect
+                ref="multiselect"
                 :track-by="trackBy ?? 'id'"
                 :label="labelBy ?? 'label'"
                 :options="formattedOptions"
@@ -497,6 +509,7 @@
                 v-bind="field"
                 @select="selectOption"
                 @remove="removeOption"
+                @search-change="resetPointer"
             >
                 <template v-slot:singleLabel="{ option }">
                     <v-select-option-label
@@ -588,6 +601,10 @@
             },
 
             methods: {
+                resetPointer() {
+                    this.$nextTick(() => this.$refs.multiselect?.pointerReset?.());
+                },
+
                 resetToInitial() {
                     const parsed = this.parseInitialValue();
 

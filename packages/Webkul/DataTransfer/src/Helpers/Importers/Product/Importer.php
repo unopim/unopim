@@ -2,6 +2,8 @@
 
 namespace Webkul\DataTransfer\Helpers\Importers\Product;
 
+use Elastic\Elasticsearch\Exception\ElasticsearchException;
+use Elastic\Transport\Exception\TransportException;
 use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use stdClass;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
@@ -38,14 +41,18 @@ use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
 use Webkul\ElasticSearch\Observers\Product as ElasticProductObserver;
 use Webkul\Measurement\Helpers\MeasurementHelper;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantStructurePlanner as VariantStructurePlannerContract;
+use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Enums\VariantLevel;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\Product as ProductModel;
 use Webkul\Product\Models\VariantStructure;
+use Webkul\Product\Models\VariantStructureAxis;
 use Webkul\Product\Repositories\ProductAssociationRepository;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Product\Services\ProductOptionReferences;
 use Webkul\Product\Type\AbstractType;
 use Webkul\Product\Validator\ProductTemplatesValidator;
 use Webkul\Product\Validator\Rule\TemplateExpressionRule;
@@ -83,6 +90,11 @@ class Importer extends AbstractImporter
     public const PRODUCT_TYPE_GROUPED = 'grouped';
 
     /**
+     * Documents sent per bulk request when removing deleted products from the index.
+     */
+    protected const INDEX_DELETE_CHUNK_SIZE = 500;
+
+    /**
      * Error code for invalid product type
      */
     public const ERROR_INVALID_TYPE = 'invalid_product_type';
@@ -106,6 +118,22 @@ class Importer extends AbstractImporter
      * Error code for super attribute code not found
      */
     public const ERROR_SUPER_ATTRIBUTE_CODE_NOT_FOUND = 'configurable_attribute_not_in_family';
+
+    /**
+     * Linked SKUs looked up at once before a batch is saved.
+     */
+    protected const ASSOCIATED_SKUS_CHUNK = 1000;
+
+    /** @var array<string, true> */
+    protected array $associationWindow = [];
+
+    /** @var array<string, true> */
+    protected array $skippedParents = [];
+
+    /**
+     * @deprecated Linked SKU lists are processed in lookup chunks without truncating the cell.
+     */
+    protected const ASSOCIATED_SKUS_PER_CELL = 1000;
 
     const ERROR_NO_CONFIGURABLE_ATTRIBUES = 'configurable_attributes_not_found';
 
@@ -354,6 +382,20 @@ class Importer extends AbstractImporter
     protected ?ProductTemplatesValidator $templatesValidator = null;
 
     /**
+     * Warnings of the batch being imported, keyed by sku, scope and attribute code.
+     *
+     * @var array<string, array{sku: string, channel: string, locale: string, message: string}>
+     */
+    protected array $levelWarnings = [];
+
+    /**
+     * Models read for hierarchy lookups, keyed by sku.
+     *
+     * @var array<string, Product|null>
+     */
+    protected array $productModels = [];
+
+    /**
      * Create a new helper instance.
      */
     public function __construct(
@@ -527,8 +569,6 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Save validated batches.
-     *
      * Optimized: Collects ALL SKUs from the source file in a single pass,
      * then bulk-loads them into SKUStorage with one DB query instead of
      * N individual queries (one per row). This alone eliminates ~10K DB
@@ -965,6 +1005,7 @@ class Importer extends AbstractImporter
         ]);
 
         $batchRows = [];
+        $sourceLines = [];
         $this->processedRowsCount = 0;
 
         /**
@@ -993,6 +1034,7 @@ class Importer extends AbstractImporter
 
                 if ($belongsToPass && isset($this->validatedRows[$rowNumber]) && ! $this->errorHelper->isRowInvalid($rowNumber)) {
                     $batchRows[] = $this->prepareRowForDb($rowData);
+                    $sourceLines[] = $rowNumber;
 
                     $this->processedRowsCount++;
 
@@ -1000,9 +1042,11 @@ class Importer extends AbstractImporter
                         $this->importBatchRepository->create([
                             'job_track_id' => $this->import->id,
                             'data'         => $batchRows,
+                            'summary'      => ['source_lines' => $sourceLines],
                         ]);
 
                         $batchRows = [];
+                        $sourceLines = [];
                     }
                 }
 
@@ -1013,9 +1057,11 @@ class Importer extends AbstractImporter
                 $this->importBatchRepository->create([
                     'job_track_id' => $this->import->id,
                     'data'         => $batchRows,
+                    'summary'      => ['source_lines' => $sourceLines],
                 ]);
 
                 $batchRows = [];
+                $sourceLines = [];
             }
         }
     }
@@ -1129,6 +1175,58 @@ class Importer extends AbstractImporter
     }
 
     /**
+     * Batch-load product models used for parent and variant-structure lookups.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    protected function preloadProductModelsForImport(array $rows): void
+    {
+        $skus = [];
+
+        foreach ($rows as $row) {
+            foreach ([$row['sku'] ?? null, $row['parent'] ?? null] as $sku) {
+                if (is_string($sku) && $sku !== '') {
+                    $skus[$sku] = true;
+                }
+            }
+        }
+
+        $skus = array_keys(array_filter($skus, fn (string $sku): bool => ! array_key_exists($sku, $this->productModels)));
+
+        foreach ($skus as $sku) {
+            $this->productModels[$sku] = null;
+        }
+
+        foreach (array_chunk($skus, 1000) as $chunk) {
+            $products = ProductModel::query()
+                ->with([
+                    'parent.parent.parent',
+                    'super_attributes',
+                    'variantStructure.axes.attribute',
+                ])
+                ->whereIn('sku', $chunk)
+                ->get();
+
+            foreach ($products as $product) {
+                $this->cacheProductModelWithParents($product);
+            }
+        }
+    }
+
+    /**
+     * Cache an eagerly-loaded product and its parent chain.
+     */
+    protected function cacheProductModelWithParents(ProductModel $product, int $parentDepth = 3): void
+    {
+        $this->productModels[$product->sku] = $product;
+        $this->existingProductsCache[$product->sku] ??= $product;
+
+        if ($parentDepth > 0 && $product->relationLoaded('parent') && $product->parent) {
+            $this->cacheProductModelWithParents($product->parent, $parentDepth - 1);
+        }
+    }
+
+    /**
      * Pre-load all category codes into a lookup set.
      */
     protected function preloadCategoryCodes(): void
@@ -1227,9 +1325,6 @@ class Importer extends AbstractImporter
         return 'common';
     }
 
-    /**
-     * Validates row
-     */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
         /**
@@ -1252,6 +1347,10 @@ class Importer extends AbstractImporter
             }
 
             return true;
+        }
+
+        if ($this->skipRowWithInvalidBooleans($rowData, $rowNumber, ['status'])) {
+            return false;
         }
 
         if (! $this->validChannelsAndLocale($rowData, $rowNumber)) {
@@ -1411,6 +1510,8 @@ class Importer extends AbstractImporter
         }
 
         $this->isUniqueVariation($rowData, $rowNumber);
+
+        $this->validateVariantGroupAxes($rowData, $rowNumber);
 
         return ! $this->errorHelper->isRowInvalid($rowNumber);
     }
@@ -1607,7 +1708,7 @@ class Importer extends AbstractImporter
                 return $this->getVariantStructure($code, $familyId);
             }
 
-            $parentProduct = $this->getExistingProduct($parentSku);
+            $parentProduct = $this->getProductModel($parentSku);
 
             if ($parentProduct?->variant_structure_id) {
                 return $this->getVariantStructureById((int) $parentProduct->variant_structure_id);
@@ -1824,7 +1925,7 @@ class Importer extends AbstractImporter
      */
     protected function getMeasurementValueValidationRules(array $validations): array
     {
-        $rules = array_values(array_filter($validations, fn ($rule) => $rule !== 'required'));
+        $rules = array_values(array_filter($validations, fn ($rule): bool => $rule !== 'required'));
 
         if (! in_array('nullable', $rules, true)) {
             array_unshift($rules, 'nullable');
@@ -1876,6 +1977,10 @@ class Importer extends AbstractImporter
 
         CompletenessProductObserver::disable();
 
+        $this->levelWarnings = [];
+        $this->productModels = [];
+        $this->existingProductsCache = [];
+
         try {
             if ($batch->jobTrack->action == Import::ACTION_DELETE) {
                 $this->deleteProducts($batch);
@@ -1895,10 +2000,13 @@ class Importer extends AbstractImporter
             'state' => Import::STATE_PROCESSED,
 
             'summary' => [
+                ...($batch->summary ?? []),
                 'created' => $this->getCreatedItemsCount(),
                 'updated' => $this->getUpdatedItemsCount(),
                 'deleted' => $this->getDeletedItemsCount(),
-            ],
+            ] + ($this->levelWarnings === [] ? [] : [
+                'warnings' => array_values($this->levelWarnings),
+            ]),
         ], $batch->id);
 
         Event::dispatch('data_transfer.imports.batch.import.after', $batch);
@@ -1932,7 +2040,11 @@ class Importer extends AbstractImporter
 
         $this->deletedItemsCount = count($idsToDelete);
 
+        $idsToUnindex = config('elasticsearch.enabled') ? $this->withVariantIds($idsToDelete) : [];
+
         $this->productRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+
+        $this->removeFromIndex($idsToUnindex);
 
         /**
          * Remove product images from the storage
@@ -1948,6 +2060,87 @@ class Importer extends AbstractImporter
         }
 
         return true;
+    }
+
+    /**
+     * Add the ids of every variant below the given products, which the parent_id cascade deletes with them.
+     *
+     * @param  array<int, int>  $productIds
+     * @return array<int, int>
+     */
+    protected function withVariantIds(array $productIds): array
+    {
+        $allIds = $productIds;
+
+        $parentIds = $productIds;
+
+        while ($parentIds !== []) {
+            $childIds = [];
+
+            foreach (array_chunk($parentIds, 1000) as $parentIdChunk) {
+                $childIds = [...$childIds, ...DB::table('products')->whereIn('parent_id', $parentIdChunk)->pluck('id')->map(fn (int|string $id): int => (int) $id)->all()];
+            }
+
+            $parentIds = array_values(array_diff($childIds, $allIds));
+
+            $allIds = [...$allIds, ...$parentIds];
+        }
+
+        return $allIds;
+    }
+
+    /**
+     * Remove the given products from the elasticsearch products index.
+     *
+     * The bulk query delete fires no model events, so the index observer never sees these rows go.
+     *
+     * @param  array<int, int>  $productIds
+     */
+    protected function removeFromIndex(array $productIds): void
+    {
+        if ($productIds === [] || ! config('elasticsearch.enabled')) {
+            return;
+        }
+
+        $productIndex = strtolower(config('elasticsearch.prefix').'_products');
+
+        $sentCount = 0;
+
+        try {
+            foreach (array_chunk($productIds, static::INDEX_DELETE_CHUNK_SIZE) as $productIdChunk) {
+                $body = array_map(fn (int $productId): array => ['delete' => ['_index' => $productIndex, '_id' => $productId]], $productIdChunk);
+
+                $response = ElasticSearch::bulk(['body' => $body]);
+
+                $sentCount += count($productIdChunk);
+
+                if (empty($response['errors'])) {
+                    continue;
+                }
+
+                $failedCount = 0;
+
+                foreach ($response['items'] ?? [] as $result) {
+                    if (isset($result['delete']['error'])) {
+                        $failedCount++;
+
+                        Log::channel('elasticsearch')->error('Error while deleting product id: '.$result['delete']['_id'].' from '.$productIndex.' index: ', [
+                            'error' => $result['delete']['error'],
+                        ]);
+                    }
+                }
+
+                if ($failedCount > 0) {
+                    $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => $failedCount]));
+                }
+            }
+        } catch (ElasticsearchException|TransportException $e) {
+            Log::channel('elasticsearch')->error('Exception while deleting imported products from '.$productIndex.' index: ', [
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->jobLogger?->warning(trans('data_transfer::app.job.search-index-out-of-sync', ['count' => count($productIds) - $sentCount]));
+        }
     }
 
     /**
@@ -1979,7 +2172,13 @@ class Importer extends AbstractImporter
              * the N+1 lazy-load issue that ->with(['attribute_family:id,code'])
              * triggers (1000 individual lazy-loads instead of 1 batch query).
              */
-            $this->preloadExistingProductsForImport($batchSkus);
+            $lookupSkus = array_values(array_filter(
+                array_merge($batchSkus, Arr::pluck($batch->data, 'parent')),
+                fn (mixed $sku): bool => is_string($sku) && $sku !== ''
+            ));
+            $this->preloadExistingProductsForImport($lookupSkus);
+
+            $this->preloadProductModelsForImport($batch->data);
 
             /**
              * Pre-load category code cache to prevent N+1 queries in prepareOtherSections.
@@ -1989,7 +2188,8 @@ class Importer extends AbstractImporter
 
             $products = [];
 
-            foreach ($batch->data as $rowData) {
+            foreach (resolve(AssociationTargets::class)->rows($batch->data) as [$rowData, $known]) {
+                $this->associationWindow = $known;
                 $isExisting = $this->isSKUExist($rowData['sku']);
 
                 /**
@@ -2003,8 +2203,14 @@ class Importer extends AbstractImporter
                 $this->prepareConfigurableAttributes($rowData, $products, $isExisting);
             }
 
+            $this->associationWindow = [];
             $this->saveProducts($products);
+            if ($this->skippedParents !== []) {
+                $batch->summary = [...($batch->summary ?? []), 'skipped_parents' => $this->skippedParents];
+            }
         } finally {
+            $this->skippedParents = [];
+            $this->associationWindow = [];
             if ($useBulkMode) {
                 $this->toggleMysqlBulkMode(true);
             }
@@ -2056,11 +2262,7 @@ class Importer extends AbstractImporter
 
         $product = $isExisting ? $this->getExistingProduct($rowData['sku']) : null;
 
-        $productValues = $products['update'][$rowData['sku']]['values'] ?? [];
-
-        if (empty($productValues) && $isExisting) {
-            $productValues = $product?->values ?? [];
-        }
+        $productValues = $products['update'][$rowData['sku']]['values'] ?? $product?->values ?? [];
 
         $data = [
             'type'                => $rowData['type'],
@@ -2076,6 +2278,8 @@ class Importer extends AbstractImporter
             $data['variant_structure_id'] = $this->getVariantStructure($rowData[self::VARIANT_STRUCTURE_CODE], $attributeFamilyId)?->id;
         }
 
+        $this->collectLevelWarnings($rowData, $products);
+
         /**
          * prepare and add attribute values to product data
          */
@@ -2087,8 +2291,6 @@ class Importer extends AbstractImporter
         $this->prepareOtherSections($rowData, $data);
 
         if ($isExisting) {
-            $data['values'] = $this->mergeAttributeValues($data['values'], $products['update'][$rowData['sku']]['values'] ?? []);
-
             $products['update'][$rowData['sku']] = array_merge($products['update'][$rowData['sku']] ?? [], $data);
         } else {
             $data['created_at'] = $rowData['created_at'] ?? now();
@@ -2101,17 +2303,17 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Format Product Status
+     * Normalize an explicit status or keep the existing status for a blank cell.
      */
-    protected function getProductStatus(array $rowData, bool $isExisting, $product = null): int
+    protected function getProductStatus(array $rowData, bool $isExisting, Product|stdClass|null $product = null): int
     {
-        $status = $rowData['status'] ?? ($isExisting ? $product?->status : 0);
+        $status = $rowData['status'] ?? '';
 
-        return match (true) {
-            is_string($status) && strtolower($status) === 'true' => 1,
-            is_bool($status)                                     => (int) $status,
-            default                                              => 0,
-        };
+        if ($status === '') {
+            $status = $isExisting ? $product?->status : 0;
+        }
+
+        return (int) filter_var($status, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 
     /**
@@ -2125,27 +2327,42 @@ class Importer extends AbstractImporter
     {
         Event::dispatch('data_transfer.imports.batch.product.save.before');
 
-        $ids = [];
-
         $updatedIds = [];
 
         $createdIds = [];
 
-        if (! empty($products['update'])) {
-            $this->bulkUpdateProducts($products['update'], $updatedIds);
+        $writes = [];
+
+        foreach ($products['update'] ?? [] as $product) {
+            $writes[] = [
+                'id'     => (int) $this->skuStorage->get($product['sku'])['id'],
+                'values' => $product['values'],
+            ];
         }
 
-        if (! empty($products['insert'])) {
-            foreach ($this->groupInsertsByHierarchy($products['insert']) as $tier) {
-                $this->bulkInsertProducts($this->resolveParentIds($tier), $createdIds);
-            }
+        foreach ($products['insert'] ?? [] as $product) {
+            $writes[] = ['id' => null, 'values' => $product['values']];
         }
+
+        app(ProductOptionReferences::class)->write(DB::connection(), $writes, function () use ($products, &$updatedIds, &$createdIds): void {
+            if (! empty($products['update'])) {
+                $this->bulkUpdateProducts($products['update'], $updatedIds);
+            }
+
+            if (! empty($products['insert'])) {
+                foreach ($this->groupInsertsByHierarchy($products['insert']) as $tier) {
+                    $this->bulkInsertProducts($this->resolveParentIds($tier), $createdIds);
+                }
+            }
+
+            $ids = array_merge($updatedIds, $createdIds);
+
+            $this->stripUnownedValues($ids);
+
+            $this->relocateMediaValues($ids);
+        });
 
         $ids = array_merge($updatedIds, $createdIds);
-
-        $this->stripUnownedValues($ids);
-
-        $this->relocateMediaValues($ids);
 
         /**
          * Mirror the legacy association sections (related_products/up_sells/cross_sells)
@@ -2498,6 +2715,7 @@ class Importer extends AbstractImporter
              * the same way the validator skips a row naming an unknown parent.
              */
             if (! $parentId) {
+                $this->skippedParents[$sku] = true;
                 unset($insertProducts[$sku]);
 
                 if (isset($this->errorHelper)) {
@@ -2752,11 +2970,13 @@ class Importer extends AbstractImporter
         foreach ($measurementAttributes as $attributeCode => $attribute) {
             $value = $rowData[$attributeCode] ?? $rowData[$attributeCode.'_value'] ?? null;
 
-            if ($value === null) {
-                continue;
-            }
+            if ($value === null || $value === '') {
+                if (array_key_exists($attributeCode, $rowData) || array_key_exists($attributeCode.'_value', $rowData)) {
+                    if ($this->clearsBlankValues()) {
+                        $this->clearAttributeValue($rowData, $attributeCode, $attributeValues);
+                    }
+                }
 
-            if ($value === '') {
                 continue;
             }
 
@@ -2841,15 +3061,22 @@ class Importer extends AbstractImporter
         }
 
         foreach ($rowData as $attributeCode => $value) {
-            if (is_null($value)) {
-                continue;
-            }
-
             [$attributeCode, $currencyCode] = $this->getAttributeCodeAndCurrency($attributeCode);
 
             $attribute = $attributesByCode[$attributeCode] ?? null;
 
             if (! $attribute) {
+                continue;
+            }
+
+            if ($value === null) {
+                if ($this->clearsBlankValues()
+                    && ! in_array($attributeCode, ['sku', 'status'], true)
+                    && ! $this->isVariantAxis($rowData, $attributeCode)
+                ) {
+                    $this->clearAttributeValue($rowData, $attributeCode, $attributeValues, $currencyCode);
+                }
+
                 continue;
             }
 
@@ -2889,6 +3116,189 @@ class Importer extends AbstractImporter
                 default:
                     $attributeValues['common'][$attributeCode] = $value;
             }
+        }
+    }
+
+    /**
+     * Whether the attribute is a variant axis for the row.
+     */
+    protected function isVariantAxis(array $rowData, string $attributeCode): bool
+    {
+        $parentSku = $rowData['parent'] ?? $this->getProductModel($rowData['sku'])?->parent?->sku;
+
+        if (empty($parentSku) && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
+            return false;
+        }
+
+        $structure = $this->getRowVariantStructure(['parent' => $parentSku] + $rowData);
+
+        if ($structure instanceof VariantStructure) {
+            return $structure->axes->contains(
+                fn (VariantStructureAxis $axis): bool => $axis->attribute?->code === $attributeCode
+            );
+        }
+
+        return (bool) $this->getProductModel((string) $parentSku)?->super_attributes->contains('code', $attributeCode);
+    }
+
+    /**
+     * Whether the job lets a blank cell clear the stored value.
+     */
+    protected function clearsBlankValues(): bool
+    {
+        return filter_var($this->import->jobInstance?->filters['clear_blank_values'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Record warnings for values owned by another variant level.
+     *
+     * @param  array<string, array<string, array<string, mixed>>>  $products
+     */
+    protected function collectLevelWarnings(array $rowData, array $products): void
+    {
+        if (empty($rowData['parent']) && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
+            return;
+        }
+
+        if (! $this->getRowVariantStructure($rowData) instanceof VariantStructure) {
+            return;
+        }
+
+        $unowned = array_flip(array_diff($this->attributesOutsideRowLevel($rowData), ['sku', 'status']));
+
+        if ($unowned === []) {
+            return;
+        }
+
+        $inherited = $this->inheritedValues($rowData, $products);
+
+        $attributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData[self::ATTRIBUTE_FAMILY_CODE])->keyBy('code');
+
+        foreach ($rowData as $column => $value) {
+            [$code, $currency] = $this->getAttributeCodeAndCurrency((string) $column);
+
+            if (! isset($unowned[$code]) || $currency === 'unit' || ! ($attribute = $attributes[$code] ?? null)) {
+                continue;
+            }
+
+            if (! is_filled_value($value) && ! $this->clearsBlankValues()) {
+                continue;
+            }
+
+            $current = match (true) {
+                $attribute->value_per_locale && $attribute->value_per_channel => $inherited['channel_locale_specific'][$rowData['channel']][$rowData['locale']][$code] ?? null,
+                (bool) $attribute->value_per_channel                          => $inherited['channel_specific'][$rowData['channel']][$code] ?? null,
+                (bool) $attribute->value_per_locale                           => $inherited['locale_specific'][$rowData['locale']][$code] ?? null,
+                default                                                       => $inherited['common'][$code] ?? null,
+            };
+
+            if ($attribute->type === 'price') {
+                $current = $current[$currency] ?? null;
+            } elseif ($attribute->type === 'measurement') {
+                $current = $current['amount'] ?? null;
+            }
+
+            if ($this->isSameCellValue($value, $current)) {
+                continue;
+            }
+
+            $this->levelWarnings[implode('|', [$rowData['sku'], $rowData['channel'], $rowData['locale'], $code])] = [
+                'sku'     => $rowData['sku'],
+                'channel' => $rowData['channel'],
+                'locale'  => $rowData['locale'],
+                'message' => trans('data_transfer::app.importers.products.validation.errors.value-skipped-for-level', [
+                    'sku'  => $rowData['sku'],
+                    'code' => $code,
+                ]),
+            ];
+        }
+    }
+
+    /**
+     * Values inherited from the parent products.
+     *
+     * @param  array<string, array<string, array<string, mixed>>>  $products
+     * @return array<string, mixed>
+     */
+    protected function inheritedValues(array $rowData, array $products): array
+    {
+        $chain = [];
+        $parentSku = $rowData['parent'] ?? $this->getProductModel($rowData['sku'])?->parent?->sku;
+        $guard = 0;
+
+        while ($parentSku && $guard++ < 3) {
+            $pending = $products['update'][$parentSku] ?? $products['insert'][$parentSku] ?? null;
+            $parent = $this->getProductModel($parentSku);
+
+            array_unshift($chain, $pending['values'] ?? $parent?->values ?? []);
+
+            $parentSku = $pending['parent'] ?? $parent?->parent?->sku;
+        }
+
+        return $chain === [] ? [] : resolve(VariantValueResolver::class)->mergeChain($chain);
+    }
+
+    /**
+     * Find a product model by its sku.
+     */
+    protected function getProductModel(string $sku): ?Product
+    {
+        if (! array_key_exists($sku, $this->productModels)) {
+            $product = $this->getExistingProduct($sku);
+
+            $this->productModels[$sku] = $product === null || $product instanceof Product
+                ? $product
+                : $this->productRepository->findOneByField('sku', $sku);
+        }
+
+        return $this->productModels[$sku];
+    }
+
+    /**
+     * Whether a cell matches the stored value.
+     */
+    protected function isSameCellValue(mixed $cell, mixed $stored): bool
+    {
+        $normalize = fn (mixed $value): string => implode(',', array_map(
+            trim(...),
+            explode(',', (string) EscapeFormulaOperators::unescapeValue(is_array($value) ? implode(',', $value) : $value)),
+        ));
+
+        $cell = $normalize($cell);
+        $stored = $normalize($stored);
+
+        return $cell === $stored || (is_numeric($cell) && is_numeric($stored) && (float) $cell === (float) $stored);
+    }
+
+    /**
+     * Remove an attribute value from the row scope.
+     */
+    protected function clearAttributeValue(array $rowData, string $attributeCode, array &$attributeValues, ?string $currencyCode = null): void
+    {
+        $channel = $rowData['channel'] ?? null;
+        $locale = $rowData['locale'] ?? null;
+
+        $segments = match ($this->attributeScopeCache[$rowData['type'].'|'.$rowData[self::ATTRIBUTE_FAMILY_CODE].'|'.$attributeCode] ?? 'common') {
+            'channel_locale' => ['channel_locale_specific', $channel, $locale],
+            'channel'        => ['channel_specific', $channel],
+            'locale'         => ['locale_specific', $locale],
+            default          => ['common'],
+        };
+
+        $segments[] = $attributeCode;
+
+        if ($currencyCode !== null) {
+            $segments[] = $currencyCode;
+        }
+
+        Arr::forget($attributeValues, implode('.', $segments));
+
+        while (array_pop($segments) !== null && $segments !== []) {
+            if (Arr::get($attributeValues, implode('.', $segments)) !== []) {
+                break;
+            }
+
+            Arr::forget($attributeValues, implode('.', $segments));
         }
     }
 
@@ -2938,30 +3348,13 @@ class Importer extends AbstractImporter
                 continue;
             }
 
-            $associations = explode(',', $rowData[$section]);
-
-            $filteredAssociation = [];
-
-            foreach ($associations as $value) {
-                $value = is_string($value) ? trim($value) : $value;
-                if ($value === '') {
-                    continue;
+            $associationProducts = [];
+            foreach (AssociationTargets::skus((string) $rowData[$section], (string) $rowData['sku']) as $sku) {
+                if (! isset($this->associationWindow[$sku]) && ! $this->skuStorage->has($sku)) {
+                    continue 2;
                 }
-                if ($value === '0') {
-                    continue;
-                }
-                if ($value == $rowData['sku']) {
-                    continue;
-                }
-
-                $filteredAssociation[] = $value;
+                $associationProducts[] = $sku;
             }
-
-            /**
-             * Use SKUStorage for O(1) lookups instead of per-row DB query
-             */
-            $associationProducts = array_filter($filteredAssociation, $this->skuStorage->has(...));
-
             if ($associationProducts === []) {
                 continue;
             }
@@ -3109,6 +3502,116 @@ class Importer extends AbstractImporter
     }
 
     /**
+     * Schedule link resolution after every product batch has finished.
+     */
+    protected function shouldLinkBatch(JobTrackBatchContract $batch): bool
+    {
+        return parent::shouldLinkBatch($batch) || ($this->import->action !== Import::ACTION_DELETE
+            && array_any($batch->data, fn (array $row): bool => array_any(AbstractType::ASSOCIATION_SECTIONS, fn (string $section): bool => filled($row[$section] ?? null))));
+    }
+
+    /**
+     * Resolve forward references and report missing targets without partially replacing a link set.
+     */
+    public function linkBatch(JobTrackBatchContract $batch): void
+    {
+        $errors = [];
+        $issues = [];
+        $summary = $batch->summary ?? [];
+
+        foreach (resolve(AssociationTargets::class)->rows($batch->data) as $offset => [$row, $known]) {
+            $sections = [];
+            $incomplete = [];
+            $line = $summary['source_lines'][$offset] ?? null;
+            foreach (AbstractType::ASSOCIATION_SECTIONS as $section) {
+                $targets = [];
+                foreach (AssociationTargets::skus((string) ($row[$section] ?? ''), (string) $row['sku']) as $sku) {
+                    if (isset($known[$sku])) {
+                        $targets[$sku] = true;
+                    } else {
+                        $incomplete[$section] ??= $sku;
+                    }
+                }
+                if ($targets !== []) {
+                    $sections[$section] = array_map(strval(...), array_keys($targets));
+                }
+            }
+
+            if ($sections === [] && $incomplete === []) {
+                continue;
+            }
+
+            $parentMissing = isset($summary['skipped_parents'][$row['sku']]);
+            if ($parentMissing || ! $this->writeAssociationSections((string) $row['sku'], $sections, $incomplete)) {
+                $errors[] = $parentMissing ? $row['sku'].': '.trans('data_transfer::app.importers.products.validation.errors.parent-not-exist')
+                    : sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.sku-not-found'), $row['sku']);
+                $issues[] = ['line' => $line, 'source_missing' => true, 'parent_missing' => $parentMissing, 'sku' => $row['sku']];
+
+                continue;
+            }
+
+            foreach ($incomplete as $section => $missing) {
+                $errors[] = $row['sku'].': '.sprintf(trans('data_transfer::app.importers.product-associations.validation.errors.related-sku-not-found'), $missing);
+                $issues[] = ['line' => $line, 'section' => $section, 'missing' => $missing];
+            }
+        }
+
+        if ($issues !== [] || ! empty($summary['link_issues'])) {
+            $this->recordLinkIssues($batch, $issues, $errors);
+        }
+    }
+
+    /**
+     * Replace the diagnostics for this batch without double counting retries or clearing other batches' errors.
+     */
+    protected function recordLinkIssues(JobTrackBatchContract $batch, array $issues, array $errors): void
+    {
+        DB::transaction(function () use ($batch, $issues, $errors): void {
+            $track = $batch->jobTrack()->lockForUpdate()->firstOrFail();
+            $locked = $batch->newQuery()->whereKey($batch->id)->lockForUpdate()->firstOrFail();
+            $summary = $locked->summary ?? [];
+            $prefix = '[#'.$batch->id.'] ';
+            $messages = array_values(array_filter($track->errors ?? [], fn (string $error): bool => ! str_starts_with($error, $prefix)));
+            $count = $track->errors_count - count($summary['link_issues'] ?? []) + count($issues);
+            $track->update(['errors_count' => $count, 'errors' => [
+                ...$messages, ...array_map(fn (string $message): string => $prefix.$message, array_unique($errors)),
+            ]]);
+            $locked->update(['summary' => [...$summary, 'link_issues' => $issues]]);
+        });
+    }
+
+    /**
+     * Update the product JSON and its mirrored links together without overwriting unrelated values.
+     *
+     * @param  array<string, list<string>>  $sections
+     * @param  array<string, string>  $incomplete
+     */
+    protected function writeAssociationSections(string $sku, array $sections, array $incomplete = []): bool
+    {
+        return DB::transaction(function () use ($sku, $sections, $incomplete): bool {
+            $product = $this->productRepository->getModel()->newQuery()->where('sku', $sku)->lockForUpdate()->first();
+            if ($product === null) {
+                return false;
+            }
+            $values = $product->values ?? [];
+            $links = resolve(ProductAssociationRepository::class);
+            foreach ($sections as $section => $targets) {
+                if (isset($incomplete[$section]) && ! empty($values[AbstractType::ASSOCIATION_VALUES_KEY][$section])) {
+                    continue;
+                }
+
+                $values[AbstractType::ASSOCIATION_VALUES_KEY][$section] = $targets;
+                $links->syncFromSkuList($product->id, $section, $targets);
+            }
+            if ($product->values !== $values) {
+                $product->newQuery()->whereKey($product->id)->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
+            }
+
+            return true;
+        });
+    }
+
+    /**
      * Save links
      */
     public function loadUnloadedSKUs(array $skus): void
@@ -3205,6 +3708,10 @@ class Importer extends AbstractImporter
     {
         if (isset($this->existingProductsCache[$sku])) {
             return $this->existingProductsCache[$sku];
+        }
+
+        if (array_key_exists($sku, $this->productModels)) {
+            return $this->productModels[$sku];
         }
 
         $product = $this->productRepository->findOneByField('sku', $sku);
@@ -3360,6 +3867,26 @@ class Importer extends AbstractImporter
         }
 
         return true;
+    }
+
+    /**
+     * Require the axis values of a variant group row.
+     */
+    protected function validateVariantGroupAxes(array $rowData, int $rowNumber): void
+    {
+        if ($rowData['type'] !== ProductType::VariantGroup->value || ! $this->clearsBlankValues()) {
+            return;
+        }
+
+        foreach ($this->getRowVariantStructure($rowData)?->axes ?? [] as $axis) {
+            $code = $axis->attribute?->code;
+
+            if ($axis->level !== 'level_1' || ! array_key_exists($code, $rowData) || is_filled_value($rowData[$code])) {
+                continue;
+            }
+
+            $this->skipRow($rowNumber, self::ERROR_NOT_FOUND_VARIANT_CONFIGURABLE_ATTRIBUTE, $code, trans($this->messages[self::ERROR_NOT_FOUND_VARIANT_CONFIGURABLE_ATTRIBUTE], ['code' => $code]));
+        }
     }
 
     /**
@@ -3593,17 +4120,14 @@ class Importer extends AbstractImporter
             ->select('id', 'sku', 'type', 'parent_id', 'attribute_family_id', 'values', 'status', 'created_at', 'updated_at')
             ->get();
 
+        $renderedValues = resolve(ProductValuesRenderer::class)->renderRows($products);
+
         $productsToUpdate = [];
 
         foreach ($products as $productDB) {
             $productDB = (array) $productDB;
 
-            /**
-             * Use raw string json_decode only once, and use substr for date
-             * year extraction where applicable — avoid DateTime object creation.
-             */
-            $productDB['values'] = is_string($productDB['values']) ? json_decode($productDB['values'], true) : $productDB['values'];
-            $productDB['values'] = $productIndexingNormalizer->normalize($productDB['values']);
+            $productDB['values'] = $productIndexingNormalizer->normalize($renderedValues[$productDB['id']]);
 
             /**
              * Use substr for ISO date format instead of Carbon::parse()

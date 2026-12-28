@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Traits;
 
+use Illuminate\Support\Facades\Event;
 use Webkul\DataTransfer\Contracts\JobInstances;
 use Webkul\DataTransfer\Contracts\JobTrack;
 use Webkul\DataTransfer\Enums\JobType;
@@ -40,7 +41,19 @@ trait GatesJobTypes
     }
 
     /**
-     * Find a job instance, responding 404 when it is missing, is not of the given type or its module is switched off.
+     * Respond 404 for a job instance a package keeps from the current admin.
+     *
+     * A listener of `data_transfer.job_instance.visible` answers false to hide a job instance it owns,
+     * such as one holding another admin's file, and nothing to leave the decision to others.
+     */
+    protected function abortIfWithheldJobInstance(?JobInstances $jobInstance): void
+    {
+        abort_if($jobInstance !== null && Event::until('data_transfer.job_instance.visible', [$jobInstance]) === false, 404);
+    }
+
+    /**
+     * Find a job instance, responding 404 when it is missing, is not of the given type, its module is switched off
+     * or a package keeps it from the current admin.
      */
     protected function findVisibleJobInstance(int|string $id, ?JobType $type = null): JobInstances
     {
@@ -50,12 +63,14 @@ trait GatesJobTypes
 
         $this->abortIfHiddenJobType($jobInstance->entity_type);
 
+        $this->abortIfWithheldJobInstance($jobInstance);
+
         return $jobInstance;
     }
 
     /**
-     * Find a job track, responding 404 when it is missing, it or its job instance is not of the given type
-     * or its job instance belongs to a switched-off module.
+     * Find a job track, responding 404 when it is missing, it or its job instance is not of the given type,
+     * its job instance belongs to a switched-off module or a package keeps that job instance from the current admin.
      */
     protected function findVisibleJobTrack(int|string $id, ?JobType $type = null): JobTrack
     {
@@ -68,6 +83,8 @@ trait GatesJobTypes
         );
 
         $this->abortIfHiddenJobType($jobTrack->jobInstance?->entity_type);
+
+        $this->abortIfWithheldJobInstance($jobTrack->jobInstance);
 
         return $jobTrack;
     }

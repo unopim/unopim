@@ -293,20 +293,11 @@ return [
                 ],
 
                 'templates' => [
-                    'help'     => 'Şablon yardımı',
-                    'title'    => 'Dinamik şablonlar',
-                    'info'     => 'Bu ürünün başka bir niteliğini eklemek için @ yazın. Değişkenler dışa aktarma sırasında ürün değerleriyle değiştirilir.',
-                    'example'  => 'Örnek',
-                    'filters'  => 'Filtreler',
-                    'currency' => 'Tek para biriminde fiyat',
-
-                    'preview'  => [
-                        'button'       => 'Şablonu önizle',
-                        'title'        => 'Şablon önizlemesi',
-                        'refresh'      => 'Yenile',
-                        'empty'        => 'Şablon boş bir değer üretiyor.',
-                        'failed'       => 'Önizleme yüklenemedi. Lütfen tekrar deneyin.',
-                        'saved-values' => 'Bu sayfada yüklenen bölümlerin kaydedilmemiş değerlerini kullanır. Diğer değerler son kayıttan gelir.',
+                    'preview' => [
+                        'show-template' => 'Şablonu göster',
+                        'show-rendered' => 'Oluşturulan değeri göster',
+                        'empty'         => 'Şablon boş bir değer üretiyor.',
+                        'failed'        => 'Önizleme yüklenemedi. Lütfen tekrar deneyin.',
                     ],
                 ],
 
@@ -468,6 +459,7 @@ return [
                     'change'                      => 'Değiştir',
                     'overwrite-warning'           => 'Seçili hedef dillerdeki mevcut içerik değiştirilecek.',
                     'incomplete-source'           => 'Devam etmek için bir kaynak kanal, dil ve en az bir nitelik seçin.',
+                    'model-required'              => 'Çeviri yapmadan önce bir yapay zekâ modeli seçin veya Magic AI yapılandırmasında varsayılan bir çeviri modeli belirleyin.',
                 ],
                 'product-info' => [
                     'title'        => 'Ürün Bilgisi',
@@ -607,10 +599,12 @@ return [
             'update-success'                  => 'Ürün başarıyla güncellendi',
             'unique-validation'               => 'Bu değer zaten kullanılıyor.',
             'invalid-type'                    => '":type" türü bulunamadı',
+            'not-found'                       => 'Ürün bulunamadı',
             'product-not-found'               => '":sku" SKU\'ya sahip ürün bulunamadı',
             'parent-not-found'                => '":sku" SKU\'ya sahip üst ürün bulunamadı',
             'upload-success'                  => 'Ürün dosyası başarıyla yüklendi.',
             'update-failure'                  => 'Ürün güncellenemedi.',
+            'no-longer-exists'                => 'Güncellemeye çalıştığınız ürün artık mevcut değil. Silinmiş olabilir.',
             'immutable-fields'                => 'Şu alanlar değiştirilemez: :fields.',
             'variant-structure-not-found'     => '":code" kodlu varyant yapısı ":family" ailesinde bulunamadı',
             'variant-structure-axis-mismatch' => 'Verilen süper nitelikler ":code" varyant yapısının eksenleriyle eşleşmiyor. Beklenen: :axes',
@@ -700,7 +694,8 @@ return [
                 'usable-in-grid'         => 'Izgarada Kullanılabilir',
                 'is-filterable'          => 'Filtrelenebilir',
                 'ai-translate'           => 'AI Çeviri',
-                'enable-templates'       => 'Şablonları Etkinleştir',
+                'dynamic-references'     => 'Dinamik Öznitelik Referanslarına İzin Ver',
+                'references-hint'        => 'Şablonda @ kullanarak diğer ürün özniteliklerine dinamik referanslar eklemenizi sağlar. Başvurulan değerler, kaynak özniteliğin değerleri değiştiğinde otomatik olarak güncellenir.',
                 'templates-unsupported'  => 'Şablonlar yalnızca girdi doğrulaması olmayan ve benzersiz olmayan metin ve metin alanı özniteliklerinde etkinleştirilebilir.',
                 'invalid-swatch-type'    => ':attribute, :type türü için :swatch_type swatch türü ile kullanılamaz.',
                 'single-object-only'     => 'Her oluşturma isteği yalnızca bir öznitelik nesnesi göndermelidir.',
@@ -776,6 +771,7 @@ return [
                     'sort-update-success'  => 'Sıralama Başarıyla Güncellendi',
                     'sort-update-failure'  => 'Sıralama Güncellenemedi',
                     'delete-success'       => 'Öznitelik Seçeneği Başarıyla Silindi',
+                    'delete-in-use'        => 'Bu seçenek ürünler tarafından kullanıldığı için silinemez.',
                     'invalid-swatch-image' => 'Numune görseli geçersiz veya güvenli olmayan içerik barındırıyor.',
                     'color'                => 'Renk Örneği',
                     'dropdown'             => 'Açılır Menü',
@@ -790,9 +786,11 @@ return [
             'user-define-error' => 'Sistem öznitelikleri silinemez',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
             'not-found'         => '":code" kodlu öznitelik bulunamadı',
+            'record-not-found'  => 'Nitelik bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'attribute-options' => [
             'delete-success'       => 'Özellik seçeneği başarıyla silindi',
+            'in-use'               => 'Bu öznitelik seçeneği bir ürüne atanmış. Silmeden önce tüm ürünlerden kaldırın.',
             'swatch-not-found'     => 'Bu seçenek için renk örneği görseli bulunamadı.',
             'create-success'       => 'Öznitelik seçeneği başarıyla oluşturuldu',
             'update-success'       => 'Öznitelik seçeneği başarıyla güncellendi',
@@ -837,6 +835,7 @@ return [
             'user-define-error'     => 'Sistem öznitelik grupları silinemez',
             'attribute-group-error' => 'Bu grup ailelerde kullanılmaktadır.',
             'not-found'             => '":code" koduna sahip öznitelik grubu bulunamadı',
+            'record-not-found'      => 'Nitelik grubu bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
         ],
         'categories' => [
             'index' => [
@@ -923,21 +922,25 @@ return [
                 'right-section'          => 'Ayarlar bölümü',
                 'left-section'           => 'Genel bölüm',
             ],
-            'category'             => 'Kategori',
-            'create-success'       => 'Kategori başarıyla oluşturuldu.',
-            'delete-category-root' => 'Bir kanal ile bağlantılı olan kök kategori silinemez.',
-            'delete-failed'        => 'Kategori silme işlemi başarısız',
-            'delete-success'       => 'Kategori başarıyla silindi.',
-            'update-success'       => 'Kategori başarıyla güncellendi.',
-            'can-not-update'       => 'Bu kök kategori bir kanal ile ilişkilidir ve bir üst kategoriye sahip olamaz.',
-            'invalid-parent'       => 'Seçilen üst kategori geçersiz. Bir kategori kendi üst kategorisi veya kendi alt öğesi olamaz.',
-            'unique-validation'    => 'Bu değer zaten kullanılıyor.',
-            'not-found'            => '":code" koduna sahip kategori bulunamadı',
-            'unknown-fields'       => '":fields" koduna sahip kategori için bilinmeyen alanlar',
-            'upload-success'       => 'Kategori dosyası başarıyla yüklendi.',
-            'upload-failure'       => 'Kategori dosyası yüklenemedi.',
-            'create-failure'       => 'Kategori oluşturulamadı.',
-            'update-failure'       => 'Kategori güncellenemedi.',
+            'category'                 => 'Kategori',
+            'create-success'           => 'Kategori başarıyla oluşturuldu.',
+            'delete-category-root'     => 'Bir kanal ile bağlantılı olan kök kategori silinemez.',
+            'delete-category-in-use'   => 'Bu kategori veya alt kategorilerinden biri ürünlere atandığı için silinemez.',
+            'delete-categories-in-use' => ':codes kategorileri veya alt kategorilerinden biri ürünlere atandığı için silinemez.',
+            'delete-failed'            => 'Kategori silme işlemi başarısız',
+            'delete-success'           => 'Kategori başarıyla silindi.',
+            'update-success'           => 'Kategori başarıyla güncellendi.',
+            'can-not-update'           => 'Bu kök kategori bir kanal ile ilişkilidir ve bir üst kategoriye sahip olamaz.',
+            'invalid-parent'           => 'Seçilen üst kategori geçersiz. Bir kategori kendi üst kategorisi veya kendi alt öğesi olamaz.',
+            'unique-validation'        => 'Bu değer zaten kullanılıyor.',
+            'not-found'                => '":code" koduna sahip kategori bulunamadı',
+            'unknown-fields'           => '":fields" koduna sahip kategori için bilinmeyen alanlar',
+            'locale-specific-fields'   => '":fields" kategori alanı dile özeldir ve "locale_specific" altında gönderilmelidir.',
+            'common-fields'            => '":fields" kategori alanı dile özel değildir ve "common" altında gönderilmelidir.',
+            'upload-success'           => 'Kategori dosyası başarıyla yüklendi.',
+            'upload-failure'           => 'Kategori dosyası yüklenemedi.',
+            'create-failure'           => 'Kategori oluşturulamadı.',
+            'update-failure'           => 'Kategori güncellenemedi.',
         ],
         'category_fields' => [
             'index' => [
@@ -963,10 +966,13 @@ return [
                     'disabled'            => 'Devre Dışı Bırakıldı',
                     'update-status'       => 'Durum Güncelle',
                     'mass-update-success' => 'Başarıyla güncellendi.',
+                    'mass-update-failed'  => 'Seçilen kategori alanları güncellenemedi.',
                     'status'              => 'Durum',
                     'position'            => 'Pozisyon',
                     'delete-failed'       => 'Bu kategori alanı silinemiyor.',
                     'mass-delete-failed'  => 'Seçilen kategori alanları silinemiyor.',
+                    'mass-delete-partial' => 'Seçilen kategori alanları silindi. Atlanan: :count (korumalı veya zaten silinmiş).',
+                    'mass-update-partial' => 'Seçilen kategori alanları güncellendi. Atlanan: :count (zaten silinmiş).',
                 ],
             ],
             'create' => [
@@ -1100,6 +1106,7 @@ return [
             'update-success'    => 'Kategori Alanı başarıyla güncellendi',
             'user-define-error' => 'Sistem tanımlı kategori alanı silinemez',
             'not-found'         => 'Kategori Alanı ":code" bulunamadı',
+            'record-not-found'  => 'Kategori alanı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
         ],
         'association_types' => [
@@ -1122,8 +1129,10 @@ return [
                     'update-status'       => 'Durum Güncelle',
                     'delete-failed'       => 'Bu ilişki türü silinemiyor.',
                     'mass-delete-success' => 'Seçilen ilişki türleri başarıyla silindi.',
+                    'mass-delete-partial' => 'Silinebilen ilişki türleri silindi. Korunan veya daha önce silinmiş olan :count ilişki türü atlandı.',
                     'mass-delete-failed'  => 'Seçilen ilişki türleri silinemiyor.',
                     'mass-update-success' => 'Başarıyla güncellendi.',
+                    'mass-update-partial' => 'Kalan ilişki türleri güncellendi. Daha önce silinen :count tür atlandı.',
                 ],
             ],
 
@@ -1134,6 +1143,7 @@ return [
             'user-define-error' => 'Sistem tanımlı ilişki türü silinemez',
             'unknown-fields'    => '":fields" koduna sahip ilişki türü alanı bulunamadı',
             'not-found'         => '":code" koduna sahip ilişki türü bulunamadı',
+            'record-not-found'  => 'İlişki türü bulunamadı.',
             'immutable-fields'  => 'Şu alanlar değiştirilemez: :fields.',
 
             'create' => [
@@ -1353,6 +1363,8 @@ return [
             'update-success'                  => 'Aile başarıyla güncellendi.',
             'user-define-error'               => 'Bir sistem özelliği ailesi silinemez.',
             'not-found'                       => '":code" kodlu özellik ailesi bulunamadı.',
+            'record-not-found'                => 'Nitelik ailesi bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
+            'variant-structure-not-found'     => 'Varyant yapısı bulunamadı. Silinmiş olabilir, lütfen sayfayı yeniden yükleyin.',
             'can-not-update-variant-options'  => 'Bu ailede zaten ürün varyantları olduğu için konfigürasyon seçenekleri güncellenemiyor.',
             'variant-axis-attribute-required' => '":attributes" özelliği bu ailede varyant ekseni olarak kullanıldığı için kaldırılamaz.',
         ],
@@ -2594,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Modeller alınamadı',
                 'fetch-models-http-error'             => ':host adresindeki uç nokta HTTP :status döndürdü.',
                 'fetch-models-unreachable'            => ':host adresindeki uç noktaya ulaşılamadı.',
+                'unsupported-models'                  => 'Kaydetmeden önce kullanım dışı bırakılan veya desteklenmeyen şu modelleri kaldırın: :names.',
+                'unverified-models'                   => 'Şu modeller doğrulanamadı ve kullanım sırasında hata verebilir: :names.',
                 'invalid-model-names'                 => 'Geçersiz model adları: :names. Model adları bir harf veya rakamla başlamalı ve yalnızca harf, rakam, tire, nokta, iki nokta üst üste ve eğik çizgi içermelidir.',
                 'managed-connection-locked'           => 'Bu API anahtarı yalnızca kendi sağlayıcısı ve uç noktasıyla kullanılabilir.',
                 'managed-models-only'                 => 'Bu API anahtarı yalnızca şu modelleri kullanabilir: :allowed.',
@@ -2604,6 +2618,10 @@ return [
         ],
     ],
     'components' => [
+        'scope-picker' => [
+            'default' => 'Varsayılan',
+        ],
+
         'accordion' => [
             'expand'   => 'Genişlet',
             'collapse' => 'Daralt',
@@ -2673,6 +2691,8 @@ return [
             ],
         ],
         'layouts' => [
+            'skip-to-content' => 'Ana içeriğe geç',
+
             'side-rail' => [
                 'collapse' => 'Paneli daralt',
                 'expand'   => 'Paneli genişlet',
@@ -2689,9 +2709,8 @@ return [
                 'my-account'    => 'Hesabım',
                 'notifications' => 'Bildirimler',
                 'visit-shop'    => 'Mağazayı Ziyaret Et',
-                'theme-auto'    => 'Theme: Auto',
-                'theme-dark'    => 'Theme: Dark',
-                'theme-light'   => 'Theme: Light',
+                'theme-dark'    => 'Koyu temaya geç',
+                'theme-light'   => 'Açık temaya geç',
             ],
             'sidebar' => [
                 'attribute-families' => 'Öznitelik Aileleri',
@@ -2742,6 +2761,7 @@ return [
                 'must-select-a-mass-action'        => 'Bir toplu eylem seçmelisiniz.',
                 'link-copied'                      => 'Bağlantı panoya kopyalandı.',
                 'copy-failed'                      => 'Kopyalama başarısız oldu. Lütfen bağlantıyı manuel olarak kopyalayın.',
+                'action-failed'                    => 'İşlem tamamlanamadı. Lütfen tekrar deneyin.',
             ],
             'toolbar' => [
                 'channel'             => 'Kanal',
@@ -2847,6 +2867,8 @@ return [
             ],
         ],
         'modal' => [
+            'close' => 'Kapat',
+
             'confirm' => [
                 'agree-btn'    => 'Onayla',
                 'disagree-btn' => 'Reddet',
@@ -3092,6 +3114,7 @@ return [
         'passports'                => 'Ürün Pasaportları',
         'publish'                  => 'Yayınla',
         'withdraw'                 => 'Geri Çek',
+        'redact'                   => 'Kalıcı Olarak Sil (geri alınamaz)',
         'addresses'                => 'Adresler',
         'attribute-families'       => 'Özellik Aileleri',
         'attribute-groups'         => 'Özellik Grupları',
@@ -3261,7 +3284,7 @@ return [
         'disable'           => 'Pasif',
         'no-match-found'    => 'Eşleşme bulunamadı!',
         'unauthorized'      => 'You do not have permission to perform this action.',
-        'file-size-exceeds' => 'The uploaded file exceeds the maximum allowed size of :max.',
+        'file-size-exceeds' => 'Yüklenen dosya izin verilen en büyük boyut olan :max değerini aşıyor.',
     ],
     'default-prompt' => [
         'detailed' => [

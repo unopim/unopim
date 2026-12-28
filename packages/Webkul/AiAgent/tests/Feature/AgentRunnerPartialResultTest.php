@@ -30,8 +30,10 @@ it('delivers completed tool references before an observer can interrupt the stre
     $agent->shouldReceive('stream')->once()->andReturn($stream);
     $runner = new class(resolve(ToolRegistry::class), $agent) extends AgentRunner
     {
-        public function __construct(ToolRegistry $registry, private AnonymousAgent $fixture)
-        {
+        public function __construct(
+            ToolRegistry $registry,
+            private AnonymousAgent $fixture
+        ) {
             parent::__construct($registry);
         }
 
@@ -60,7 +62,8 @@ it('delivers completed tool references before an observer can interrupt the stre
         expect($output)->toContain('event: error')->not->toContain('event: complete');
         expect(strpos($output, 'event: tool_result'))->toBeLessThan(strpos($output, 'event: error'));
     } else {
-        expect($output)->toContain('event: complete')->not->toContain('event: error');
+        expect($output)->toContain('event: complete')->not->toContain('event: error')
+            ->and(substr_count($output, json_encode($descriptor)))->toBe(1);
     }
 
     $this->actingAs($admin, 'admin');

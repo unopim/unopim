@@ -23,6 +23,7 @@ use Webkul\Product\Providers\ProductServiceProvider;
 use Webkul\ProductPassport\Providers\ProductPassportServiceProvider;
 use Webkul\Publication\Providers\PublicationServiceProvider;
 use Webkul\Resource\Providers\ResourceServiceProvider;
+use Webkul\SmartImport\Providers\SmartImportServiceProvider;
 use Webkul\Theme\Providers\ThemeServiceProvider;
 use Webkul\User\Providers\UserServiceProvider;
 use Webkul\Webhook\Providers\WebhookServiceProvider;
@@ -51,6 +52,7 @@ return [
     CompletenessServiceProvider::class,
     AiAgentServiceProvider::class,
     MeasurementServiceProvider::class,
+    SmartImportServiceProvider::class,
     AppUrlGuardServiceProvider::class,
     ProductPassportServiceProvider::class,
     PublicationServiceProvider::class,

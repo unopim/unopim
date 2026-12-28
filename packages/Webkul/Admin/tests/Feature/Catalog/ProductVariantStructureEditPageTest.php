@@ -27,8 +27,8 @@ function makeTwoLevelConfigurableWithGroup(): array
     $sizeCode = 'size_'.Str::random(8);
     $metaCode = 'meta_'.Str::random(8);
 
-    $color = Attribute::factory()->create(['code' => $colorCode, 'type' => 'select']);
-    $size = Attribute::factory()->create(['code' => $sizeCode, 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => $colorCode, 'type' => 'select']);
+    $size = Attribute::factory()->withOptionCodes(['s'])->create(['code' => $sizeCode, 'type' => 'select']);
     $meta = Attribute::factory()->create(['code' => $metaCode, 'type' => 'textarea']);
 
     $family = AttributeFamily::factory()->create();

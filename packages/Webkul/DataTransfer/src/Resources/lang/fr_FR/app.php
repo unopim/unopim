@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produits',
+            'filters'    => [
+                'clear-blank-values'      => 'Effacer les valeurs existantes des cellules vides',
+                'clear-blank-values-info' => 'Lorsque cette option est activée, les cellules vides du fichier importé effacent les valeurs d’attribut produit existantes correspondantes. Lorsqu’elle est désactivée, les valeurs existantes sont conservées. Les colonnes absentes du fichier d’importation restent inchangées.',
+            ],
             'validation' => [
                 'invalid-unit' => 'L\'unité ":unit" n\'est pas une unité valide pour l\'attribut de mesure ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Für die Erstellung eines Produktmodells sind konfigurierbare Attribute erforderlich',
                     'configurable-attributes-wrong-type'       => 'Nur ausgewählte Typattribute, die nicht auf dem Gebietsschema oder Kanal basieren, dürfen konfigurierbare Attribute für ein konfigurierbares Produkt sein',
                     'variant-configurable-attribute-not-found' => 'Für die Erstellung ist ein konfigurierbares Variantenattribut :code erforderlich',
+                    'value-skipped-for-level'                  => ':sku : la valeur de :code a été ignorée, car elle appartient à un autre niveau de variante.',
                     'not-unique-variant-product'               => 'Ein Produkt mit denselben konfigurierbaren Attributen ist bereits vorhanden.',
                     'channel-not-exist'                        => 'Dieser Kanal existiert nicht.',
                     'locale-not-in-channel'                    => 'Dieses Gebietsschema ist im Kanal nicht ausgewählt.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Sie können die Stammkategorie, die einem Kanal zugeordnet ist, nicht löschen',
+                    'used-by-products'              => 'Cette catégorie ou l\'une de ses sous-catégories est attribuée à des produits et ne peut pas être supprimée.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Le code de l\'option d\'attribut :code est déjà utilisé.',
                     'code_not_found_to_delete' => 'Code de l\'option d\'attribut introuvable pour la suppression.',
                     'ambiguous-code-to-delete' => 'Le code d\'option :code existe pour plusieurs attributs ; ajoutez attribute_code.',
+                    'used-by-products'         => 'L\'option d\'attribut :code est utilisée par des produits et ne peut pas être supprimée.',
                     'locale-not-exist'         => 'La langue ":code" n\'existe pas.',
                     'invalid-attribute'        => 'L\'attribut ":code" n\'existe pas.',
                 ],
@@ -191,8 +198,6 @@ return [
             'header-row-info'        => 'Write attribute codes as the first line',
             'use-labels'             => 'Use Labels',
             'use-labels-info'        => 'Export readable labels instead of codes',
-            'render-templates'       => 'Générer les modèles',
-            'render-templates-info'  => 'Exporter les valeurs générées des modèles au lieu de la source brute du modèle. Réimporter un fichier généré remplace la source enregistrée du modèle par du texte brut.',
             'date-format'            => 'Date Format',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
@@ -317,12 +322,15 @@ return [
         ],
     ],
     'job' => [
-        'started'               => 'L\'exécution du travail a commencé',
-        'completed'             => 'Exécution du travail terminée',
-        'stalled'               => 'La tâche n\'a plus répondu pendant plus de :minutes minutes et a été marquée comme échouée. Le processus qui l\'exécutait a probablement été interrompu.',
-        'reaped'                => ':count tâches bloquées ont été marquées comme échouées.',
-        'stopped'               => 'Importation arrêtée après la validation avec :count erreurs. Aucune ligne n\'a été importée.',
-        'trailing-rows-ignored' => 'Les lignes à partir de la ligne :row n\'ont aucune valeur dans les colonnes :columns et ont été ignorées.',
-        'module-disabled'       => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
+        'started'                  => 'L\'exécution du travail a commencé',
+        'completed'                => 'Exécution du travail terminée',
+        'stalled'                  => 'La tâche n\'a plus répondu pendant plus de :minutes minutes et a été marquée comme échouée. Le processus qui l\'exécutait a probablement été interrompu.',
+        'reaped'                   => ':count tâches bloquées ont été marquées comme échouées.',
+        'stopped'                  => 'Importation arrêtée après la validation avec :count erreurs. Aucune ligne n\'a été importée.',
+        'rows-skipped'             => ':count lignes sur :total n\'ont pas passé la validation et ont été ignorées. Téléchargez le rapport d\'erreurs pour voir les lignes concernées.',
+        'trailing-rows-ignored'    => 'Les lignes à partir de la ligne :row n\'ont aucune valeur dans les colonnes :columns et ont été ignorées.',
+        'module-disabled'          => 'Le type de tâche :type appartient à un module de la plateforme désactivé et ne peut donc pas s’exécuter.',
+        'search-index-out-of-sync' => 'L’index de recherche n’a pas pu être mis à jour pour :count produits supprimés. Lancez la réindexation des produits pour les retirer de la recherche.',
+        'buffer-requeued'          => 'Le tampon d\'exportation est introuvable à la reprise : :count lots déjà traités sont donc exportés à nouveau.',
     ],
 ];

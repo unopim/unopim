@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'El :attribute no admet els valors següents (:unsupported).',
     'seperator-not-supported'          => 'Només es recolzen , o ; o | com a separadors.',
     'file-type'                        => 'El fitxer ha de ser de tipus csv, xls, xlsx.',
+    'file-name-comma'                  => 'El nom del fitxer de :attribute no pot contenir cap coma.',
     'file-mime-extension-mismatch'     => 'L\'extensió del fitxer i el tipus MIME no coincideixen per al camp :attribute. L\'extensió del fitxer és :extension i el tipus MIME és :mimeType.',
     'file-not-exists'                  => 'El fitxer seleccionat no existeix :value per al camp :attribute.',
     'pdf-active-content'               => 'El PDF conté scripts o accions incrustats i no es pot penjar.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'El camp :attribute no pot estar format només per espais.',
     'hideable-sections'                => 'El camp :attribute conté una secció que no es pot ocultar.',
     'active-content-detected'          => 'No s\'ha pogut pujar :attribute perquè conté contingut actiu (:reason).',
+    'uploaded-file-not-allowed'        => 'El camp :attribute no pot contenir fitxers pujats. Puja els fitxers a través del punt d\'accés de mitjans.',
+    'swatch-path-outside-directory'    => 'El camp :attribute ha d\'apuntar a un fitxer dins del directori attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'JavaScript incrustat o una acció de PDF d\'execució automàtica',
         'embedded_vba_macro'            => 'una macro VBA incrustada',

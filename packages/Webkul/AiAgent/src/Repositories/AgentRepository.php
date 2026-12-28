@@ -28,4 +28,12 @@ class AgentRepository extends Repository
             ->select('id', 'name as label')
             ->get();
     }
+
+    /**
+     * Determine whether any agent uses the given credential.
+     */
+    public function isCredentialInUse(int $credentialId): bool
+    {
+        return $this->model->newQuery()->where('credentialId', $credentialId)->exists();
+    }
 }

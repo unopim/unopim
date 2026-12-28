@@ -92,6 +92,14 @@ class TemplateValueFormatter
             ->all() ?? [];
     }
 
+    /**
+     * Load the labels of the options the given values select, in one query for the codes not loaded yet.
+     */
+    public function preloadOptionLabels(AttributeContract $attribute, array $values): void
+    {
+        $this->optionLabels($attribute, array_values(array_unique(array_merge([], ...array_map($this->optionCodes(...), $values)))));
+    }
+
     private function formatText(AttributeContract $attribute, mixed $value): ?string
     {
         if (! is_scalar($value)) {
@@ -143,10 +151,7 @@ class TemplateValueFormatter
 
     private function formatOptions(AttributeContract $attribute, mixed $value, string $locale): string
     {
-        $codes = array_values(array_filter(
-            array_map(trim(...), is_array($value) ? array_map(strval(...), $value) : explode(',', (string) $value)),
-            fn (string $code): bool => $code !== '',
-        ));
+        $codes = $this->optionCodes($value);
 
         $labels = $this->optionLabels($attribute, $codes);
 
@@ -154,6 +159,17 @@ class TemplateValueFormatter
             fn (string $code): string => filled($labels[$code][$locale] ?? null) ? $labels[$code][$locale] : $code,
             $codes,
         ));
+    }
+
+    private function optionCodes(mixed $value): array
+    {
+        $codes = match (true) {
+            is_array($value)  => array_map(strval(...), array_filter($value, is_scalar(...))),
+            is_scalar($value) => explode(',', (string) $value),
+            default           => [],
+        };
+
+        return array_values(array_filter(array_map(trim(...), $codes), fn (string $code): bool => $code !== ''));
     }
 
     private function optionLabels(AttributeContract $attribute, array $codes): array

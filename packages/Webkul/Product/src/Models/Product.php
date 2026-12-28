@@ -24,12 +24,14 @@ use Webkul\HistoryControl\Presenters\BooleanPresenter;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Product\Contracts\DisplayImageResolver;
 use Webkul\Product\Contracts\Product as ProductContract;
+use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantStructurePlanner;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Contracts\VariantWalker;
 use Webkul\Product\Database\Eloquent\Builder;
 use Webkul\Product\Database\Factories\ProductFactory;
 use Webkul\Product\Presenters\ProductValuesPresenter;
+use Webkul\Product\Services\ProductOptionReferences;
 use Webkul\Product\Type\AbstractType;
 
 #[Fillable([
@@ -60,6 +62,19 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
      * completeness recomputation on a real change instead of a no-op save.
      */
     public bool $wasDirtyOnUpdate = false;
+
+    public function save(array $options = []): bool
+    {
+        if (! $this->isDirty('values')) {
+            return parent::save($options);
+        }
+
+        return app(ProductOptionReferences::class)->write(
+            $this->getConnection(),
+            [['id' => $this->exists ? (int) $this->getKey() : null, 'values' => $this->values]],
+            fn (): bool => parent::save($options),
+        );
+    }
 
     /**
      * Get the product that owns the product.
@@ -116,9 +131,6 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     }
 
     /**
-     * Get type instance.
-     *
-     *
      * @throws Exception
      */
     public function getTypeInstance(): AbstractType
@@ -222,6 +234,18 @@ class Product extends Model implements HistoryAuditable, PresentableHistoryInter
     public function resolvedValues(): array
     {
         return resolve(VariantValueResolver::class)->resolve($this);
+    }
+
+    /**
+     * Get the resolved values with their template sources rendered, in every scope when no channel or locale is given.
+     */
+    public function renderedValues(?string $channel = null, ?string $locale = null): array
+    {
+        $renderer = resolve(ProductValuesRenderer::class);
+
+        return $channel === null && $locale === null
+            ? $renderer->renderAllScopes($this->resolvedValues())
+            : $renderer->renderScope($this->resolvedValues(), $channel, $locale);
     }
 
     /**

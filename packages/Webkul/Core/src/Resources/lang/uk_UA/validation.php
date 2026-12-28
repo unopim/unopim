@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Поле :attribute не підтримує такі значення (:unsupported).',
     'seperator-not-supported'          => 'Тільки , або ; або | підтримуються як роздільник.',
     'file-type'                        => 'Файл повинен бути типу csv, xls, xlsx.',
+    'file-name-comma'                  => 'Назва файлу для :attribute не повинна містити коми.',
     'file-mime-extension-mismatch'     => 'Розширення файлу та MIME-тип не відповідають для поля :attribute. Розширення файлу: :extension, MIME-тип: :mimeType.',
     'file-not-exists'                  => 'Вибраний файл не існує :value для поля :attribute.',
     'pdf-active-content'               => 'PDF-файл містить вбудовані скрипти або дії та не може бути завантажений.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Поле :attribute не може складатися лише з пробілів.',
     'hideable-sections'                => 'Поле :attribute містить розділ, який не можна приховати.',
     'active-content-detected'          => 'Не вдалося завантажити :attribute, оскільки він містить активний вміст (:reason).',
+    'uploaded-file-not-allowed'        => 'Поле :attribute не повинно містити завантажені файли. Завантажуйте файли через ендпоінт медіафайлів.',
+    'swatch-path-outside-directory'    => 'Поле :attribute має вказувати на файл усередині каталогу attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'вбудований JavaScript або автоматично запущена дія PDF',
         'embedded_vba_macro'            => 'вбудований макрос VBA',

@@ -18,6 +18,7 @@ return [
     'not-supported'                    => 'Trường :attribute không hỗ trợ các giá trị sau: (:unsupported).',
     'seperator-not-supported'          => 'Chỉ hỗ trợ , hoặc ; hoặc | làm dấu phân cách.',
     'file-type'                        => 'Tệp phải là kiểu csv, xls, xlsx.',
+    'file-name-comma'                  => 'Tên tệp của :attribute không được chứa dấu phẩy.',
     'file-mime-extension-mismatch'     => ':attribute Định dạng tệp và loại MIME không khớp. Định dạng tệp là :extension và loại MIME là :mimeType.',
     'file-not-exists'                  => 'Tệp đã chọn không tồn tại :value cho trường :attribute.',
     'pdf-active-content'               => 'Tệp PDF chứa tập lệnh hoặc hành động được nhúng nên không thể tải lên.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute không được chỉ gồm khoảng trắng.',
     'hideable-sections'                => ':attribute chứa một mục không thể ẩn.',
     'active-content-detected'          => 'Không thể tải lên :attribute vì nó chứa nội dung hoạt động (:reason).',
+    'uploaded-file-not-allowed'        => ':attribute không được chứa tệp đã tải lên. Hãy tải tệp lên qua endpoint phương tiện.',
+    'swatch-path-outside-directory'    => ':attribute phải trỏ tới một tệp bên trong thư mục attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'JavaScript được nhúng hoặc một hành động PDF tự động chạy',
         'embedded_vba_macro'            => 'macro VBA được nhúng',

@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute 不支持以下值 (:unsupported)。',
     'seperator-not-supported'          => '仅支持 , 或 ; 或 | 作为分隔符。',
     'file-type'                        => '文件必须为 csv、xls、xlsx 类型',
+    'file-name-comma'                  => ':attribute 的文件名不能包含逗号。',
     'file-mime-extension-mismatch'     => ':attribute 文件扩展名和 MIME 类型不匹配。文件扩展名是 :extension，MIME 类型是 :mimeType。',
     'file-not-exists'                  => '所选文件 :value 在字段 :attribute 中不存在。',
     'pdf-active-content'               => '该 PDF 包含嵌入的脚本或动作，无法上传。',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => ':attribute 不能只由空格组成。',
     'hideable-sections'                => ':attribute 包含无法隐藏的模块。',
     'active-content-detected'          => '无法上传 :attribute，因为它包含活动内容 (:reason)。',
+    'uploaded-file-not-allowed'        => ':attribute 不能包含上传的文件。请改为通过媒体端点上传文件。',
+    'swatch-path-outside-directory'    => ':attribute 必须指向 attribute_option/ 目录内的文件。',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => '嵌入的 JavaScript 或自动运行的 PDF 操作',
         'embedded_vba_macro'            => '嵌入的 VBA 宏',

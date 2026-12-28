@@ -164,7 +164,9 @@ abstract class AbstractImporter
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected ImportJobBatchRepository $importBatchRepository) {}
+    public function __construct(
+        protected ImportJobBatchRepository $importBatchRepository
+    ) {}
 
     /**
      * Validate data row
@@ -272,9 +274,6 @@ abstract class AbstractImporter
         return $this->validColumnNames;
     }
 
-    /**
-     * Validate data.
-     */
     public function validateData(): void
     {
         Event::dispatch('data_transfer.imports.validate.before', $this->import);
@@ -326,9 +325,6 @@ abstract class AbstractImporter
         return (int) (config('import.batch_size', self::BATCH_SIZE));
     }
 
-    /**
-     * Save validated batches
-     */
     protected function saveValidatedBatches(): self
     {
         $source = $this->getSource();
@@ -397,7 +393,7 @@ abstract class AbstractImporter
                     $typeBatches['import'][] = new ImportBatchJob($batch, $this->import->id);
                 }
 
-                if ($this->isLinkingRequired() && in_array($batch->state, [Import::STATE_PENDING, Import::STATE_PROCESSED])) {
+                if ($this->shouldLinkBatch($batch) && in_array($batch->state, [Import::STATE_PENDING, Import::STATE_PROCESSED])) {
                     $typeBatches['link'][] = new LinkBatchJob($batch, $this->import->id);
                 }
 
@@ -448,20 +444,34 @@ abstract class AbstractImporter
 
     /**
      * Link resource data.
+     *
+     * An importer that requires linking provides its own linkBatch(); it is not declared here
+     * so the existing implementations in extensions keep their signatures.
      */
     public function linkData(ImportJobBatchContract $importBatch): bool
     {
-        $this->linkBatch($importBatch);
+        if (method_exists($this, 'linkBatch')) {
+            $this->linkBatch($importBatch);
+        } elseif ($this->isLinkingRequired()) {
+            throw new \LogicException(static::class.' requires linking but defines no linkBatch().');
+        }
 
         return true;
     }
 
     /**
      * Index resource data.
+     *
+     * An importer that requires indexing provides its own indexBatch(); it is not declared here
+     * so the existing implementations in extensions keep their signatures.
      */
     public function indexData(ImportJobBatchContract $importBatch): bool
     {
-        $this->indexBatch($importBatch);
+        if (method_exists($this, 'indexBatch')) {
+            $this->indexBatch($importBatch);
+        } elseif ($this->isIndexingRequired()) {
+            throw new \LogicException(static::class.' requires indexing but defines no indexBatch().');
+        }
 
         return true;
     }
@@ -562,6 +572,14 @@ abstract class AbstractImporter
     public function getDeletedItemsCount(): int
     {
         return $this->deletedItemsCount;
+    }
+
+    /**
+     * Whether the batch contains work for the post-import linking stage.
+     */
+    protected function shouldLinkBatch(ImportJobBatchContract $batch): bool
+    {
+        return $this->isLinkingRequired();
     }
 
     /**

@@ -18,6 +18,7 @@ return [
     'not-supported'                    => ':attribute ei tue seuraavia arvoja (:unsupported).',
     'seperator-not-supported'          => 'Vain , tai ; tai | on tuettu erottimena.',
     'file-type'                        => 'Tiedoston tyyppi on oltava csv,xls,xlsx',
+    'file-name-comma'                  => 'Kentän :attribute tiedostonimi ei saa sisältää pilkkua.',
     'file-mime-extension-mismatch'     => 'Tiedostopääte ja MIME-tyyppi eivät täsmää kentälle :attribute. Tiedostopääte on :extension ja MIME-tyyppi on :mimeType.',
     'file-not-exists'                  => 'Valittu tiedosto ei ole olemassa :value kentälle :attribute.',
     'pdf-active-content'               => 'PDF sisältää upotettuja komentosarjoja tai toimintoja, eikä sitä voi ladata.',
@@ -26,6 +27,8 @@ return [
     'password-whitespace-only'         => 'Kenttä :attribute ei voi koostua pelkistä välilyönneistä.',
     'hideable-sections'                => ':attribute sisältää osion, jota ei voi piilottaa.',
     'active-content-detected'          => ':attribute-tiedostoa ei voitu ladata, koska se sisältää aktiivista sisältöä (:reason).',
+    'uploaded-file-not-allowed'        => ':attribute ei saa sisältää ladattuja tiedostoja. Lataa tiedostot sen sijaan mediarajapinnan kautta.',
+    'swatch-path-outside-directory'    => 'Kentän :attribute on osoitettava tiedostoon hakemistossa attribute_option/.',
     'active-content-reasons'           => [
         'embedded_javascript_or_action' => 'upotettu JavaScript tai automaattisesti suoritettava PDF-toiminto',
         'embedded_vba_macro'            => 'upotettu VBA-makro',
