@@ -122,7 +122,7 @@ class DashboardController extends Controller
 
         $changes = (array) $changeset->getAttribute('changes');
 
-        if (isset($changes['product_id'], $changes['generated'], $changes['previous_values']['channel']) && ! isset($changes['applied_values'])) {
+        if (isset($changes['product_id'], $changes['generated']) && ! isset($changes['applied_values'])) {
             return $this->rollbackLegacy($id);
         }
 

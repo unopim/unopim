@@ -16,6 +16,6 @@ final class CustomInstructions
     {
         $instructions = trim((string) core()->getConfigData('general.magic_ai.agentic_pim.custom_instructions'));
 
-        return substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $instructions), 0, self::MAX_LENGTH);
+        return mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $instructions), 0, self::MAX_LENGTH, 'UTF-8');
     }
 }

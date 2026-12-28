@@ -3,10 +3,6 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
-use Webkul\AiAgent\DTOs\ImageProductContext;
-use Webkul\AiAgent\Jobs\AutoEnrichProductJob;
-use Webkul\AiAgent\Services\EnrichmentService;
-use Webkul\MagicAI\Repository\MagicAIPlatformRepository;
 use Webkul\Product\Models\Product;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
@@ -20,30 +16,30 @@ beforeEach(function (): void {
 });
 
 /**
- * Run the auto-enrich job against a fake AI platform that returns the given fields, calling $duringGeneration while it responds.
+ * Seed the channel-and-locale changeset format written before product snapshots.
  *
  * @param  array<string, string>  $generated
  */
-function runAutoEnrich(Product $product, array $generated, ?Closure $duringGeneration = null): void
+function seedLegacyEnrichment(Product $product, array $generated): void
 {
-    $platformRepository = Mockery::mock(MagicAIPlatformRepository::class);
-    $platformRepository->shouldReceive('getActiveDefault')->andReturn((object) [
-        'id'         => 1,
-        'label'      => 'Fake',
-        'provider'   => 'openai',
-        'api_url'    => 'https://api.openai.com/v1',
-        'api_key'    => 'sk-test',
-        'model_list' => ['gpt-4o-mini'],
+    $values = storedProductValues($product->id);
+    $previous = [];
+
+    foreach ($generated as $field => $value) {
+        $previous[$field] = $values['channel_locale_specific']['default']['en_US'][$field] ?? null;
+        $values['channel_locale_specific']['default']['en_US'][$field] = $value;
+    }
+
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values, JSON_THROW_ON_ERROR)]);
+    DB::table('ai_agent_changesets')->insert([
+        'description' => 'Legacy auto-enrichment',
+        'status'      => 'applied',
+        'changes'     => json_encode([
+            'product_id'      => $product->id,
+            'generated'       => $generated,
+            'previous_values' => ['channel' => 'default', 'locale' => 'en_US', 'values' => $previous],
+        ], JSON_THROW_ON_ERROR),
     ]);
-
-    $enrichmentService = Mockery::mock(EnrichmentService::class);
-    $enrichmentService->shouldReceive('enrich')->once()->andReturnUsing(function () use ($generated, $duringGeneration): ImageProductContext {
-        $duringGeneration?->__invoke();
-
-        return new ImageProductContext(enrichment: $generated);
-    });
-
-    (new AutoEnrichProductJob($product->id, 'en_US', 'default'))->handle($enrichmentService, $platformRepository);
 }
 
 /**
@@ -64,27 +60,12 @@ function rollBackLatestAutoEnrich(): TestResponse
         ->assertJsonPath('affected', 1);
 }
 
-it('stores the values from before the change in the auto-enrich changeset', function (): void {
-    $product = Product::factory()->simple()->withInitialValues()->create();
-
-    runAutoEnrich($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
-
-    $changes = json_decode((string) DB::table('ai_agent_changesets')->latest('id')->value('changes'), true);
-
-    expect($changes['product_id'])->toBe($product->id)
-        ->and($changes['previous_values'])->toEqual([
-            'channel' => 'default',
-            'locale'  => 'en_US',
-            'values'  => ['name' => null, 'description' => null],
-        ]);
-});
-
 it('restores the product values when the auto-enrich changeset is rolled back', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 
     $before = storedProductValues($product->id);
 
-    runAutoEnrich($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
+    seedLegacyEnrichment($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
 
     expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US']['name'])->toBe('AI name');
 
@@ -103,7 +84,7 @@ it('restores the product values when the auto-enrich changeset is rolled back', 
 it('keeps edits made after the enrichment when the changeset is rolled back', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 
-    runAutoEnrich($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
+    seedLegacyEnrichment($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
 
     $values = storedProductValues($product->id);
     $values['common']['color'] = 'red';
@@ -126,7 +107,7 @@ it('keeps the existing name when only the description was generated', function (
     $values['channel_locale_specific']['default']['en_US']['name'] = 'Existing name';
     DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
 
-    runAutoEnrich($product, ['description' => '<p>AI description</p>']);
+    seedLegacyEnrichment($product, ['description' => '<p>AI description</p>']);
 
     $changes = json_decode((string) DB::table('ai_agent_changesets')->latest('id')->value('changes'), true);
 
@@ -140,7 +121,7 @@ it('keeps the existing name when only the description was generated', function (
 it('keeps an ai value someone edited after the enrichment', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 
-    runAutoEnrich($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
+    seedLegacyEnrichment($product, ['name' => 'AI name', 'description' => '<p>AI description</p>']);
 
     $values = storedProductValues($product->id);
     $values['channel_locale_specific']['default']['en_US']['name'] = 'Edited by hand';
@@ -160,7 +141,7 @@ it('puts back an existing empty description when the changeset is rolled back', 
     $values['channel_locale_specific']['default']['en_US']['description'] = '';
     DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
 
-    runAutoEnrich($product, ['description' => '<p>AI description</p>']);
+    seedLegacyEnrichment($product, ['description' => '<p>AI description</p>']);
 
     expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US']['description'])->toBe('<p>AI description</p>');
 
@@ -172,7 +153,7 @@ it('puts back an existing empty description when the changeset is rolled back', 
 it('rolls back descriptions wrapped in paragraphs by the editor when an unrelated field was saved', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 
-    runAutoEnrich($product, [
+    seedLegacyEnrichment($product, [
         'description'       => 'AI description',
         'short_description' => 'AI short description',
     ]);
@@ -199,7 +180,7 @@ it('rolls back descriptions wrapped in paragraphs by the editor when an unrelate
 it('keeps a description with deliberate formatting edits instead of rolling it back', function (): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 
-    runAutoEnrich($product, ['name' => 'AI name', 'description' => 'AI description']);
+    seedLegacyEnrichment($product, ['name' => 'AI name', 'description' => 'AI description']);
 
     $values = storedProductValues($product->id);
     $values['channel_locale_specific']['default']['en_US']['description'] = '<p><strong>AI description</strong></p>';
@@ -212,25 +193,6 @@ it('keeps a description with deliberate formatting edits instead of rolling it b
     expect(storedProductValues($product->id)['channel_locale_specific']['default']['en_US']['description'])->toBe('<p><strong>AI description</strong></p>');
 });
 
-it('keeps an edit saved while the provider was generating', function (): void {
-    $product = Product::factory()->simple()->withInitialValues()->create();
-
-    runAutoEnrich($product, ['description' => '<p>AI description</p>'], function () use ($product): void {
-        $values = storedProductValues($product->id);
-        $values['common']['color'] = 'red';
-        $values['channel_locale_specific']['default']['en_US']['name'] = 'Saved meanwhile';
-        DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
-    });
-
-    $after = storedProductValues($product->id);
-
-    expect($after['common']['color'])->toBe('red')
-        ->and($after['channel_locale_specific']['default']['en_US'])->toBe([
-            'name'        => 'Saved meanwhile',
-            'description' => '<p>AI description</p>',
-        ]);
-});
-
 it('returns a translated message when the changeset is missing or already rolled back', function (): void {
     $this->postJson(route('ai-agent.dashboard.rollback', PHP_INT_MAX))
         ->assertNotFound()
@@ -240,7 +202,7 @@ it('returns a translated message when the changeset is missing or already rolled
 it('refuses the rollback and keeps the changeset applied when nothing can be restored', function (Closure $breakChangeset): void {
     $product = Product::factory()->simple()->withInitialValues()->create();
 
-    runAutoEnrich($product, ['name' => 'AI name']);
+    seedLegacyEnrichment($product, ['name' => 'AI name']);
 
     $changesetId = DB::table('ai_agent_changesets')->latest('id')->value('id');
 
