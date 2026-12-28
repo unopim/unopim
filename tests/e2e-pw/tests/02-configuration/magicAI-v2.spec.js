@@ -493,49 +493,40 @@ test('9.1 - Add Platform with valid OpenAI API key fetches models automatically'
   await adminPage.locator('.icon-cancel').click();
 });
 
-test('9.2 - Fetched model list includes known OpenAI models', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
-  test.setTimeout(60000);
-
+async function fetchOpenAiModels(adminPage) {
   await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
   await adminPage.getByRole('button', { name: 'Add Platform' }).first().click();
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
+  const responsePromise = adminPage.waitForResponse(response =>
+    response.request().method() === 'POST' && response.url().endsWith('/fetch-models')
+  );
   await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
   await adminPage.locator('input[name="label"]').click();
+  const response = await responsePromise;
+  expect(response.ok()).toBeTruthy();
+  const { models } = await response.json();
+  expect(models.length).toBeGreaterThan(0);
+  return models;
+}
 
-  await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
-
-  await expect(adminPage.locator('#app').getByText('gpt-4o', { exact: true })).toBeVisible();
-  await expect(adminPage.locator('#app').getByText('gpt-image-1', { exact: true })).toBeVisible();
-
-  await adminPage.locator('.icon-cancel').click();
+test('9.2 - Fetched OpenAI models appear in the model list', async ({ adminPage }) => {
+  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
+  test.setTimeout(60000);
+  const models = await fetchOpenAiModels(adminPage);
+  await expect(adminPage.getByRole('checkbox', { name: models[0], exact: true })).toBeVisible();
 });
 
 test('9.3 - Model search filters the model checkbox list', async ({ adminPage }) => {
   test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
-
-  await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
-  await adminPage.getByRole('button', { name: 'Add Platform' }).first().click();
-  await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
-  await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
-
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
-  await adminPage.locator('input[name="label"]').click();
-
-  await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
-
-  const searchInput = adminPage.getByPlaceholder('Search models...');
-  await searchInput.fill('gpt-image');
-
-  await expect(adminPage.locator('#app').getByText('gpt-image-1', { exact: true })).toBeVisible();
-
-  const gpt4oVisible = await adminPage.getByRole('checkbox', { name: 'gpt-4o', exact: true }).isVisible().catch(() => false);
-  expect(gpt4oVisible).toBe(false);
-
-  await adminPage.locator('.icon-cancel').click();
+  const models = await fetchOpenAiModels(adminPage);
+  const search = adminPage.getByPlaceholder('Search models...');
+  await search.fill(models[0]);
+  await expect(adminPage.getByRole('checkbox', { name: models[0], exact: true })).toBeVisible();
+  await search.fill(models.join('_') + '_absent');
+  await expect(adminPage.locator('.grid.grid-cols-2 label input[type="checkbox"]')).toHaveCount(0);
 });
 
 test('9.4 - Selecting a model adds it as a tag chip', async ({ adminPage }) => {
