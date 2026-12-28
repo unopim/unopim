@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => '產品',
+            'filters'    => [
+                'clear-blank-values'      => '清除空白儲存格對應的現有值',
+                'clear-blank-values-info' => '啟用後，匯入檔案中的空白儲存格會清除相應的現有產品屬性值。停用後，保留現有值。匯入檔案中未包含的欄位保持不變。',
+            ],
             'validation' => [
                 'invalid-unit' => '單位「:unit」不是測量屬性「:attribute」的有效單位。',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => '配置屬性需要用於建立產品模型',
                     'configurable-attributes-wrong-type'       => '僅支持類型選擇屬性，不基於位置或渠道，可以作為配置屬性',
                     'variant-configurable-attribute-not-found' => '變量配置屬性: :code 需要建立',
+                    'value-skipped-for-level'                  => ':sku:已略過 :code 的值,因為它屬於其他變體層級。',
                     'not-unique-variant-product'               => '已存在具有相同配置屬性的產品。',
                     'channel-not-exist'                        => '此頻道不存在。',
                     'locale-not-in-channel'                    => '此位置未在頻道中選擇。',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => '無法刪除與渠道相關的根分類',
+                    'used-by-products'              => '此分類或其子分類已指派給商品，無法刪除。',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => '屬性選項代碼 :code 已被使用。',
                     'code_not_found_to_delete' => '未找到要刪除的屬性選項代碼。',
                     'ambiguous-code-to-delete' => '選項代碼 :code 存在於多個屬性中；請新增 attribute_code。',
+                    'used-by-products'         => '屬性選項 :code 正被商品使用，無法刪除。',
                     'locale-not-exist'         => '區域設置“:code”不存在。',
                     'invalid-attribute'        => '屬性“:code”不存在。',
                 ],
@@ -324,5 +331,6 @@ return [
         'trailing-rows-ignored'    => '從第 :row 行開始的列在 :columns 欄中皆沒有值，已被略過。',
         'module-disabled'          => ':type 工作類型屬於已關閉的平台模組，因此無法執行。',
         'search-index-out-of-sync' => '無法為 :count 個已刪除的產品更新搜尋索引。請執行產品重建索引，將其從搜尋中移除。',
+        'buffer-requeued'          => '恢復時找不到匯出緩衝區，因此正在重新匯出 :count 個已處理的批次。',
     ],
 ];

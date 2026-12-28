@@ -41,8 +41,9 @@ abstract class RunJob implements ShouldQueue
     /**
      * Bind a slice to its run and apply the configured worker timeout.
      */
-    public function __construct(public SmartImportRun $run)
-    {
+    public function __construct(
+        public SmartImportRun $run
+    ) {
         $this->timeout = (int) config('smart_import.limits.job_seconds');
     }
 

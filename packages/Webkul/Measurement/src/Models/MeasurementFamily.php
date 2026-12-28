@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Measurement\Contracts\MeasurementFamily as MeasurementFamilyContract;
@@ -22,7 +23,7 @@ use Webkul\Measurement\Database\Factories\MeasurementFamilyFactory;
     'labels',
     'units',
 ])]
-class MeasurementFamily extends Model implements HistoryAuditable, MeasurementFamilyContract
+class MeasurementFamily extends Model implements HasBaselineHistoryRelations, HistoryAuditable, MeasurementFamilyContract
 {
     use HasFactory, HistoryTrait;
 
@@ -276,5 +277,20 @@ class MeasurementFamily extends Model implements HistoryAuditable, MeasurementFa
         }
 
         $relation->where('locale', $locale)->get()->each->delete();
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * The inverse `unit` is loaded so each unit translation and conversion resolves its family without a query.
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'translations',
+            'units',
+            'units.translations.unit',
+            'units.conversions.unit',
+        ];
     }
 }

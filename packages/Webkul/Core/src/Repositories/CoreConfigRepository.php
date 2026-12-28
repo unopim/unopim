@@ -22,9 +22,6 @@ class CoreConfigRepository extends Repository
         return CoreConfig::class;
     }
 
-    /**
-     * Create.
-     */
     public function create(array $data): void
     {
         Event::dispatch('core.configuration.save.before');
@@ -46,14 +43,14 @@ class CoreConfigRepository extends Repository
                 $field = core()->getConfigField($fieldName);
 
                 // Fall back to default_value, else empty string so explicitly cleared fields are persisted.
-                if (is_null($value)) {
+                if ($value === null) {
                     $value = isset($field['default_value']) && $field['default_value'] !== '' ? $field['default_value'] : '';
                 }
 
                 if (($field['type'] ?? null) === 'password' && is_string($value) && preg_match('/^\*+$/', $value)) {
                     $original = core()->getConfigData($fieldName);
 
-                    if (! is_null($original)) {
+                    if ($original !== null) {
                         $value = $original;
                     }
                 }
@@ -145,18 +142,39 @@ class CoreConfigRepository extends Repository
     }
 
     /**
-     * Flatten submitted form data into config codes and their values.
+     * Flatten submitted fields while preserving values declared as arrays.
+     *
+     * @param  string  $method
+     * @return array
      */
-    public function recursiveArray(array $formData, string $method): array
+    public function recursiveArray(array $formData, $method)
+    {
+        $fields = [];
+
+        foreach (['core', 'system_settings'] as $registry) {
+            foreach (config($registry, []) as $group) {
+                foreach ($group['fields'] ?? [] as $field) {
+                    $fields[$group['key'].'.'.$field['name']] = true;
+                }
+            }
+        }
+
+        return $this->flattenFields($formData, $method, $fields);
+    }
+
+    /**
+     * Stop at declared fields so list values retain their configuration key.
+     */
+    private function flattenFields(array $formData, string $method, array $fields): array
     {
         $data = [];
 
         foreach ($formData as $name => $value) {
             $path = $method.'.'.$name;
 
-            if (is_array($value) && ! core()->getConfigField($path)) {
-                $data += $this->recursiveArray($value, $path);
-            } elseif (str_contains($method, '.') || core()->getConfigField($path)) {
+            if (is_array($value) && ! isset($fields[$path])) {
+                $data += $this->flattenFields($value, $path, $fields);
+            } elseif (str_contains($method, '.') || isset($fields[$path])) {
                 $data[$path] = $value;
             }
         }

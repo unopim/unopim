@@ -97,49 +97,31 @@ class Column
         $this->databaseColumnName = $databaseColumnName ?: $this->index;
     }
 
-    /**
-     * Get the database column name.
-     */
     public function getDatabaseColumnName(): mixed
     {
         return $this->databaseColumnName;
     }
 
-    /**
-     * Set form input type.
-     */
     public function setFormInputType(string $formInputType): void
     {
         $this->formInputType = $formInputType;
     }
 
-    /**
-     * Get form input type.
-     */
     public function getFormInputType(): ?string
     {
         return $this->formInputType;
     }
 
-    /**
-     * Set form options.
-     */
     public function setFormOptions(array $formOptions): void
     {
         $this->formOptions = $formOptions;
     }
 
-    /**
-     * Get form options.
-     */
     public function getFormOptions(): ?array
     {
         return $this->formOptions;
     }
 
-    /**
-     * Get boolean options.
-     */
     public function getBooleanOptions(): array
     {
         return [
@@ -154,9 +136,6 @@ class Column
         ];
     }
 
-    /**
-     * Get range options.
-     */
     public function getRangeOptions(string $format = 'Y-m-d'): array
     {
         return [

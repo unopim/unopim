@@ -14,7 +14,9 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
      * @param  mixed  $gridData
      * @return void
      */
-    public function __construct(protected $gridData = []) {}
+    public function __construct(
+        protected $gridData = []
+    ) {}
 
     /**
      * generator to create large excel files without loading everything in memory at once with generator

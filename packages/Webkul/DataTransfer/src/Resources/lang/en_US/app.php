@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Products',
+            'filters'    => [
+                'clear-blank-values'      => 'Clear Existing Values for Blank Cells',
+                'clear-blank-values-info' => 'When enabled, blank cells in the imported file clear the corresponding existing product attribute values. When disabled, existing values are kept. Columns not included in the import file remain unchanged.',
+            ],
             'validation' => [
                 'invalid-unit' => 'The unit ":unit" is not a valid unit for the ":attribute" measurement attribute.',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Configurable attributes are required for creating product model',
                     'configurable-attributes-wrong-type'       => 'Only select type attributes which are not locale or channel based are allowed to be configurable attributes for a configurable product',
                     'variant-configurable-attribute-not-found' => 'Variant configurable attribute :code is required for creating',
+                    'value-skipped-for-level'                  => ':sku: the :code value was skipped because it belongs to another variant level.',
                     'not-unique-variant-product'               => 'A product with same configurable attributes already exists.',
                     'channel-not-exist'                        => 'This channel does not exist.',
                     'locale-not-in-channel'                    => 'This locale is not selected in the channel.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'You cannot delete the root category that is associated with a channel',
+                    'used-by-products'              => 'This category or one of its child categories is assigned to products and cannot be deleted.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Attribute option code :code is already in use.',
                     'code_not_found_to_delete' => 'Attribute option code not found for deletion.',
                     'ambiguous-code-to-delete' => 'Option code :code exists on more than one attribute; add attribute_code.',
+                    'used-by-products'         => 'Attribute option :code is used by products and cannot be deleted.',
                     'locale-not-exist'         => 'Locale ":code" does not exist.',
                     'invalid-attribute'        => 'Attribute ":code" does not exist.',
                 ],
@@ -324,5 +331,6 @@ return [
         'trailing-rows-ignored'    => 'Rows from row :row onward have no value in any of the columns :columns and were ignored.',
         'module-disabled'          => 'The :type job type belongs to a platform module that is switched off, so it cannot run.',
         'search-index-out-of-sync' => 'Search index could not be updated for :count deleted products. Run the product reindex to remove them from search.',
+        'buffer-requeued'          => 'The export buffer was not found on resume, so :count already processed batches are being exported again.',
     ],
 ];

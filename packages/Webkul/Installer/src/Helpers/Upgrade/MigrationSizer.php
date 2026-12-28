@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\Schema;
  */
 class MigrationSizer
 {
-    public function __construct(protected MigrationInspector $migrations) {}
+    public function __construct(
+        protected MigrationInspector $migrations
+    ) {}
 
     /**
      * @return array{tables: array<string, int>, pending: array<int, array{name: string, irreversible: bool}>, seconds: int}

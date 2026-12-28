@@ -12,6 +12,7 @@ use Webkul\Core\Eloquent\TranslatableModel;
 use Webkul\Core\Helpers\ClientValidationRules;
 use Webkul\Core\Rules\Decimal;
 use Webkul\Core\Rules\FileOrImageValidValue;
+use Webkul\HistoryControl\Contracts\HasBaselineHistoryRelations;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 
@@ -28,7 +29,7 @@ use Webkul\HistoryControl\Traits\HistoryTrait;
     'value_per_locale',
     'regex_pattern',
 ])]
-class CategoryField extends TranslatableModel implements CategoryFieldContract, HistoryContract
+class CategoryField extends TranslatableModel implements CategoryFieldContract, HasBaselineHistoryRelations, HistoryContract
 {
     use HasFactory;
     use HistoryTrait;
@@ -246,5 +247,15 @@ class CategoryField extends TranslatableModel implements CategoryFieldContract, 
         }
 
         return 'common->'.$this->code;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function historyBaselineRelations(): array
+    {
+        return [
+            'options',
+        ];
     }
 }

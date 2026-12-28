@@ -114,6 +114,32 @@ it('reports a created product with its rendered templates', function (): void {
     expect($changes['added']['common']['tpl_wh_title'])->toBe('LAMP deal');
 });
 
+it('renders inherited templates with the new variant values within the webhook byte budget', function (int $budget, string $expectedLocalizedTitle): void {
+    $this->templateAttribute('tpl_wh_local_title', ['value_per_locale' => 1]);
+
+    $parent = Product::factory()->configurable()->create(['values' => [
+        'common'          => ['tpl_wh_title' => 'Color is {{ tpl_wh_color }}'],
+        'locale_specific' => ['en_US' => ['tpl_wh_local_title' => '{{ tpl_wh_color | upper }}']],
+    ]]);
+
+    $variant = Product::factory()->simple()->create([
+        'parent_id' => $parent->id,
+        'values'    => ['common' => ['tpl_wh_color' => 'Graphite']],
+    ]);
+
+    app()->instance(ProductValuesRenderer::class, app(ProductValuesRenderer::class, ['maxBatchRenderedBytes' => $budget]));
+
+    $changes = app(WebhookService::class)->getCreatedProductChangesForWebhook($variant);
+
+    expect($changes['added']['common'])->toMatchArray([
+        'tpl_wh_color' => 'Graphite',
+        'tpl_wh_title' => 'Color is Graphite',
+    ])->and($changes['added']['locale_specific']['en_US']['tpl_wh_local_title'])->toBe($expectedLocalizedTitle);
+})->with([
+    'both templates fit'            => [1000, 'GRAPHITE'],
+    'the title exhausts the budget' => [17, '{{ tpl_wh_color | upper }}'],
+]);
+
 it('renders a template of the variant with the values it inherits', function (): void {
     $parent = Product::factory()->configurable()->create(['values' => ['common' => ['tpl_wh_name' => 'Lamp']]]);
 

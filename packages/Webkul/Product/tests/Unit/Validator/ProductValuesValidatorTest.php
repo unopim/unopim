@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Validation\ValidationException;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Type\AbstractType;
@@ -228,3 +229,22 @@ describe('validateOnlyExistingSectionData', function () {
         ]);
     })->throws(ValidationException::class);
 });
+
+it('localizes the family error and identifies the nested field', function (string $locale, string $message): void {
+    app()->setLocale($locale);
+    $family = AttributeFamily::factory()->create();
+
+    try {
+        $this->validator->validateOnlyExistingSectionData(
+            data: ['channel_locale_specific' => ['default' => ['en_US' => ['outside_family' => 'value']]]],
+            attributeFamilyId: $family->id,
+        );
+        $this->fail('Expected the unrelated attribute to be rejected.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors()['channel_locale_specific.default.en_US.outside_family'][0])
+            ->toContain($message, 'outside_family', $family->code);
+    }
+})->with([
+    ['fr_FR', 'ne fait pas partie'],
+    ['de_DE', 'gehört nicht zur Produktfamilie'],
+]);

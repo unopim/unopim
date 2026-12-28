@@ -45,3 +45,10 @@ it('preserves scalar siblings of array fields in either order', function (bool $
 
     expect($values)->toEqual(['test.first.items' => ['a', 'b'], 'test.first.value' => 'one']);
 })->with([true, false]);
+
+it('keeps system settings multiselect values under the declared field code', function (): void {
+    config()->set('system_settings', [['key' => 'options.general', 'fields' => [['name' => 'items', 'type' => 'multiselect']]]]);
+
+    expect(app(CoreConfigRepository::class)->recursiveArray(['general' => ['items' => ['a', 'b']]], 'options'))
+        ->toBe(['options.general.items' => ['a', 'b']]);
+});

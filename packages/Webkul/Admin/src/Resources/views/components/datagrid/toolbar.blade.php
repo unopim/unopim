@@ -1,4 +1,4 @@
-<template v-if="isLoading && ! isScopeChanging">
+<template v-if="showLoadingPlaceholders && ! isScopeChanging">
     <x-admin::shimmer.datagrid.toolbar />
 </template>
 
@@ -463,7 +463,7 @@
                             type="button"
                             class="transparent-button justify-center self-center text-sm disabled:cursor-not-allowed disabled:opacity-50"
                             data-clear-all-filters
-                            :disabled="! hasAppliedFilters()"
+                            :disabled="! hasAppliedFilters() && ! appliedViewId"
                             @click="clearAllFilters()"
                         >
                             @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
