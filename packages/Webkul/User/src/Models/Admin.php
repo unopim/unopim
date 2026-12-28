@@ -468,8 +468,6 @@ class Admin extends Authenticatable implements AdminContract, HistoryAuditable, 
     }
 
     /**
-     * Send the password reset notification.
-     *
      * @param  string  $token
      */
     public function sendPasswordResetNotification($token): void

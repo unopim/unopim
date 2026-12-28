@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Producten',
+            'filters'    => [
+                'clear-blank-values'      => 'Bestaande waarden wissen bij lege cellen',
+                'clear-blank-values-info' => 'Indien ingeschakeld, wissen lege cellen in het geïmporteerde bestand de bijbehorende bestaande productattribuutwaarden. Indien uitgeschakeld, blijven bestaande waarden behouden. Kolommen die niet in het importbestand staan, blijven ongewijzigd.',
+            ],
             'validation' => [
                 'invalid-unit' => 'De eenheid ":unit" is geen geldige eenheid voor het meetkenmerk ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Configureerbare attributen zijn vereist voor het aanmaken van een productmodel.',
                     'configurable-attributes-wrong-type'       => 'Alleen attributen die niet op taalinstellingen of kanalen zijn gebaseerd, mogen configureerbare attributen zijn voor een configureerbaar product.',
                     'variant-configurable-attribute-not-found' => 'Configureerbaar attribuut :code is vereist voor het aanmaken van de variant.',
+                    'value-skipped-for-level'                  => ':sku: de waarde van :code is overgeslagen omdat deze bij een ander variantniveau hoort.',
                     'not-unique-variant-product'               => 'Er bestaat al een product met dezelfde configureerbare attributen.',
                     'channel-not-exist'                        => 'Dit kanaal bestaat niet.',
                     'locale-not-in-channel'                    => 'Deze taalinstelling is niet geselecteerd in het kanaal.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'Je kunt de hoofdcategorie die aan een kanaal is gekoppeld niet verwijderen.',
+                    'used-by-products'              => 'Deze categorie of een van haar subcategorieën is aan producten toegewezen en kan niet worden verwijderd.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'Attribuutoptiecode :code is al in gebruik.',
                     'code_not_found_to_delete' => 'Attribuutoptiecode niet gevonden voor verwijdering.',
                     'ambiguous-code-to-delete' => 'Optiecode :code bestaat bij meer dan één attribuut; voeg attribute_code toe.',
+                    'used-by-products'         => 'Attribuutoptie :code wordt door producten gebruikt en kan niet worden verwijderd.',
                     'locale-not-exist'         => 'Landinstelling ":code" bestaat niet.',
                     'invalid-attribute'        => 'Attribuut ":code" bestaat niet.',
                 ],
@@ -324,5 +331,6 @@ return [
         'trailing-rows-ignored'    => 'Rijen vanaf rij :row hebben geen waarde in de kolommen :columns en zijn genegeerd.',
         'module-disabled'          => 'Het taaktype :type hoort bij een platformmodule die is uitgeschakeld en kan daarom niet worden uitgevoerd.',
         'search-index-out-of-sync' => 'De zoekindex kon niet worden bijgewerkt voor :count verwijderde producten. Voer de productherindexering uit om ze uit de zoekresultaten te verwijderen.',
+        'buffer-requeued'          => 'De exportbuffer is bij het hervatten niet gevonden, dus :count al verwerkte batches worden opnieuw geëxporteerd.',
     ],
 ];

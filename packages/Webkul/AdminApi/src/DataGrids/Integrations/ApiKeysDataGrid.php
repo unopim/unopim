@@ -19,8 +19,6 @@ class ApiKeysDataGrid extends DataGrid
     protected $primaryColumn = 'api_id';
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -110,8 +108,6 @@ class ApiKeysDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

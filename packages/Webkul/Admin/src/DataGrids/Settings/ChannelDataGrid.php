@@ -10,8 +10,6 @@ use Webkul\DataGrid\DataGrid;
 class ChannelDataGrid extends DataGrid
 {
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()

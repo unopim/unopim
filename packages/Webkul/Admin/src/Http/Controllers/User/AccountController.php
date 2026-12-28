@@ -9,16 +9,21 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\AccountForm;
+use Webkul\Admin\Traits\ResolvesLandingUrl;
 use Webkul\Core\Filesystem\FileStorer;
 
 class AccountController extends Controller
 {
+    use ResolvesLandingUrl;
+
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct(protected FileStorer $fileStorer) {}
+    public function __construct(
+        protected FileStorer $fileStorer
+    ) {}
 
     /**
      * Show the form for creating a new resource.
@@ -36,7 +41,7 @@ class AccountController extends Controller
             'formId'                  => 'account-edit-form',
             'formAction'              => route('admin.account.update'),
             'pageTitle'               => trans('admin::app.account.edit.title'),
-            'backUrl'                 => route('admin.dashboard.index'),
+            'backUrl'                 => $this->findAllowedLandingUrl() ?? route('admin.session.create'),
             'backLabel'               => trans('admin::app.account.edit.back-btn'),
             'saveLabel'               => trans('admin::app.account.edit.save-btn'),
         ]);

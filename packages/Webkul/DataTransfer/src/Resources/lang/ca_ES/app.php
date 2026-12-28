@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Productes',
+            'filters'    => [
+                'clear-blank-values'      => 'Esborra els valors existents de les cel·les buides',
+                'clear-blank-values-info' => 'Quan està activat, les cel·les buides del fitxer importat esborren els valors d\'atribut de producte existents corresponents. Quan està desactivat, es conserven els valors existents. Les columnes no incloses al fitxer d\'importació no es modifiquen.',
+            ],
             'validation' => [
                 'invalid-unit' => 'La unitat ":unit" no és una unitat vàlida per a l\'atribut de mesura ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Són necessaris els atributs configurables per crear el model de producte',
                     'configurable-attributes-wrong-type'       => 'Només els atributs del tipus seleccionat que no siguin basats en la localització o el canal són permetuts com a atributs configurables per a un producte configurable',
                     'variant-configurable-attribute-not-found' => 'L\'atribut configurable variant: :code és necessari per crear',
+                    'value-skipped-for-level'                  => ':sku: s\'ha omès el valor de :code perquè pertany a un altre nivell de variant.',
                     'not-unique-variant-product'               => 'Ja existeix un producte amb els mateixos atributs configurables.',
                     'channel-not-exist'                        => 'Aquest canal no existeix.',
                     'locale-not-in-channel'                    => 'Aquesta localització no està seleccionada al canal.',
@@ -42,6 +47,7 @@ return [
             'validation' => [
                 'errors' => [
                     'channel-related-category-root' => 'No pots eliminar la categoria arrel associada amb un canal',
+                    'used-by-products'              => 'Aquesta categoria o alguna de les seves subcategories està assignada a productes i no es pot eliminar.',
                 ],
             ],
         ],
@@ -107,6 +113,7 @@ return [
                     'duplicate-code'           => 'El codi d\'opció d\'atribut :code ja està en ús.',
                     'code_not_found_to_delete' => 'Codi d\'opció d\'atribut no trobat per a supressió.',
                     'ambiguous-code-to-delete' => 'El codi d\'opció :code existeix en més d\'un atribut; afegiu attribute_code.',
+                    'used-by-products'         => 'L\'opció d\'atribut :code la fan servir productes i no es pot eliminar.',
                     'locale-not-exist'         => 'L\'idioma ":code" no existeix.',
                     'invalid-attribute'        => 'L\'atribut ":code" no existeix.',
                 ],
@@ -324,5 +331,6 @@ return [
         'trailing-rows-ignored'    => 'S\'han ignorat les files a partir de la fila :row perquè no tenen cap valor a les columnes :columns.',
         'module-disabled'          => 'El tipus de tasca :type pertany a un mòdul de la plataforma que està desactivat, per això no es pot executar.',
         'search-index-out-of-sync' => 'No s’ha pogut actualitzar l’índex de cerca per a :count productes eliminats. Executeu la reindexació de productes per treure’ls de la cerca.',
+        'buffer-requeued'          => 'No s\'ha trobat la memòria intermèdia de l\'exportació en reprendre-la, per això es tornen a exportar :count lots ja processats.',
     ],
 ];

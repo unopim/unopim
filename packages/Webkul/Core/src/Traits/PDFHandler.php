@@ -9,12 +9,9 @@ use Illuminate\Support\Str;
 
 trait PDFHandler
 {
-    /**
-     * Download PDF.
-     */
     protected function downloadPDF(string $html, ?string $fileName = null): Response
     {
-        if (is_null($fileName)) {
+        if ($fileName === null) {
             $fileName = Str::random(32);
         }
 
@@ -26,8 +23,6 @@ trait PDFHandler
     }
 
     /**
-     * Adjust arabic and persian content.
-     *
      * @return string
      */
     protected function adjustArabicAndPersianContent(string $html): string|array

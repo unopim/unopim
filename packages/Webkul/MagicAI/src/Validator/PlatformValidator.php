@@ -7,6 +7,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\MagicAI\Rules\SafeProviderExtras;
+use Webkul\MagicAI\Support\ModelRecommender;
 use Webkul\Webhook\Validators\SafeWebhookUrl;
 
 /**
@@ -88,11 +89,18 @@ class PlatformValidator
      */
     public function modelNamesError(string $models): ?string
     {
-        $invalid = $this->invalidModelNames($this->splitModels($models));
+        $names = $this->splitModels($models);
+        $invalid = $this->invalidModelNames($names);
 
-        return $invalid === []
+        if ($invalid !== []) {
+            return trans('admin::app.configuration.platform.message.invalid-model-names', ['names' => implode(', ', $invalid)]);
+        }
+
+        $unsupported = array_filter($names, ModelRecommender::isUnsupported(...));
+
+        return $unsupported === []
             ? null
-            : trans('admin::app.configuration.platform.message.invalid-model-names', ['names' => implode(', ', $invalid)]);
+            : trans('admin::app.configuration.platform.message.unsupported-models', ['names' => implode(', ', $unsupported)]);
     }
 
     /**

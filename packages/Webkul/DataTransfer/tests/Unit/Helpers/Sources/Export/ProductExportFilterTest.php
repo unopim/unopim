@@ -44,9 +44,11 @@ describe('Product export structural filters', function () {
         $this->familyA = AttributeFamily::factory()->create(['code' => 'fam_a']);
         $this->familyB = AttributeFamily::factory()->create(['code' => 'fam_b']);
 
-        $this->p1 = makeProduct('SKU-1', $this->familyA->id, ['common' => ['sku' => 'SKU-1', 'color' => 'black'], 'categories' => ['cat_x']]);
-        $this->p2 = makeProduct('SKU-2', $this->familyB->id, ['common' => ['sku' => 'SKU-2', 'color' => 'white'], 'categories' => ['cat_y']]);
-        $this->p3 = makeProduct('SKU-3', $this->familyA->id, ['common' => ['sku' => 'SKU-3', 'color' => 'black'], 'categories' => ['cat_x', 'cat_y']]);
+        Attribute::factory()->withOptionCodes(['black', 'white'])->create(['code' => 'export_color', 'type' => 'select']);
+
+        $this->p1 = makeProduct('SKU-1', $this->familyA->id, ['common' => ['sku' => 'SKU-1', 'export_color' => 'black'], 'categories' => ['cat_x']]);
+        $this->p2 = makeProduct('SKU-2', $this->familyB->id, ['common' => ['sku' => 'SKU-2', 'export_color' => 'white'], 'categories' => ['cat_y']]);
+        $this->p3 = makeProduct('SKU-3', $this->familyA->id, ['common' => ['sku' => 'SKU-3', 'export_color' => 'black'], 'categories' => ['cat_x', 'cat_y']]);
 
         Product::where('id', $this->p1->id)->update(['updated_at' => now()->subDay()]);
         Product::where('id', $this->p2->id)->update(['updated_at' => now()->subDays(30)]);
@@ -69,13 +71,13 @@ describe('Product export structural filters', function () {
     });
 
     it('filters by a custom common attribute value', function () {
-        expect(filteredSkus(['custom_attributes' => [['attribute' => 'color', 'value' => 'black']]]))
+        expect(filteredSkus(['custom_attributes' => [['attribute' => 'export_color', 'value' => 'black']]]))
             ->toContain('SKU-1', 'SKU-3')->not->toContain('SKU-2');
     });
 
     it('combines custom attribute filters with AND semantics', function () {
         $filters = ['custom_attributes' => [
-            ['attribute' => 'color', 'value' => 'black'],
+            ['attribute' => 'export_color', 'value' => 'black'],
             ['attribute' => 'sku', 'value' => 'SKU-3'],
         ]];
 
@@ -153,7 +155,7 @@ describe('Product export multi-value custom attribute filter', function () {
     beforeEach(function () {
         $this->family = AttributeFamily::factory()->create(['code' => 'fam_multi']);
 
-        Attribute::factory()->create(['code' => 'colors_multi', 'type' => 'multiselect']);
+        Attribute::factory()->withOptionCodes(['red', 'blue', 'darkred', 'green'])->create(['code' => 'colors_multi', 'type' => 'multiselect']);
 
         $this->matching = makeProduct('MUL-1', $this->family->id, ['common' => ['sku' => 'MUL-1', 'colors_multi' => 'red,blue']]);
         $this->substring = makeProduct('MUL-2', $this->family->id, ['common' => ['sku' => 'MUL-2', 'colors_multi' => 'darkred']]);
@@ -231,7 +233,7 @@ describe('Product export attribute condition operators', function () {
 
         Attribute::factory()->create(['code' => 'unit_price', 'type' => 'price']);
         Attribute::factory()->create(['code' => 'release_on', 'type' => 'date']);
-        Attribute::factory()->create(['code' => 'maker', 'type' => 'select']);
+        Attribute::factory()->withOptionCodes(['nike', 'adidas'])->create(['code' => 'maker', 'type' => 'select']);
 
         $this->p1 = makeProduct('OPS-1', $this->family->id, ['common' => [
             'sku' => 'OPS-1', 'unit_price' => ['USD' => '10'], 'release_on' => '2024-01-10', 'maker' => 'nike', 'tagline' => 'Air Max runner',

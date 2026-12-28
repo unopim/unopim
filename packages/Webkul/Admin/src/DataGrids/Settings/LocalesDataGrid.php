@@ -18,8 +18,6 @@ class LocalesDataGrid extends DataGrid
     protected $searchPlaceholder = 'admin::app.components.datagrid.toolbar.search_by.code';
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -97,8 +95,6 @@ class LocalesDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -129,8 +125,6 @@ class LocalesDataGrid extends DataGrid
     }
 
     /**
-     * Prepare the mass actions
-     *
      * @return void
      */
     public function prepareMassActions()

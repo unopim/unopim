@@ -14,7 +14,9 @@ class AssociationTargets
     /**
      * Resolve related SKUs through the configured product model.
      */
-    public function __construct(protected ProductRepository $productRepository) {}
+    public function __construct(
+        protected ProductRepository $productRepository
+    ) {}
 
     /**
      * Read exact SKU tokens without copying a supplier's entire cell into a second array.

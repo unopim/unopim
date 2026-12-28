@@ -37,7 +37,9 @@ class ImportTrackBatch implements ShouldQueue
      *
      * @param  mixed  $importBatch
      */
-    public function __construct(protected $importBatch) {}
+    public function __construct(
+        protected $importBatch
+    ) {}
 
     /**
      * Execute the job.

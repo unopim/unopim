@@ -68,8 +68,6 @@ class Configurable extends AbstractType
     }
 
     /**
-     * Get default variant id.
-     *
      * @return int
      */
     public function getDefaultVariantId()
@@ -78,8 +76,6 @@ class Configurable extends AbstractType
     }
 
     /**
-     * Set default variant id.
-     *
      * @param  int  $defaultVariantId
      */
     public function setDefaultVariantId($defaultVariantId): void
@@ -225,6 +221,8 @@ class Configurable extends AbstractType
 
         foreach ($data['variants'] ?? [] as $variantId => $variantData) {
             if (Str::contains($variantId, 'variant_')) {
+                unset($variantData['parent_id']);
+
                 $variant = $this->createVariant($product, $productSuperAttributes, $variantData, $uniqueAttributes);
 
                 Event::dispatch('catalog.product.create.after', $variant);
@@ -450,8 +448,6 @@ class Configurable extends AbstractType
     }
 
     /**
-     * Update variant.
-     *
      * @param  int  $id
      * @return \Webkul\Product\Contracts\Product
      */
@@ -540,8 +536,6 @@ class Configurable extends AbstractType
     }
 
     /**
-     * Copy relationships.
-     *
      * @param  Product  $product
      * @return void
      */
@@ -598,8 +592,6 @@ class Configurable extends AbstractType
     }
 
     /**
-     * Compare options.
-     *
      * @param  array  $options1
      * @param  array  $options2
      */
