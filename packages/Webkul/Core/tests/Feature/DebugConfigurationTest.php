@@ -1,6 +1,7 @@
 <?php
 
 use Fruitcake\LaravelDebugbar\LaravelDebugbar;
+use Fruitcake\LaravelDebugbar\ServiceProvider as LaravelDebugbarServiceProvider;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -175,7 +176,9 @@ it('disables the bar before injecting responses outside the web group', function
 
 it('checks IP restrictions before every debug bar controller', function (): void {
     seedDebug('0', '');
-    config(['debugbar.enabled' => true, 'app.debug_allowed_ips' => '10.0.0.5']);
+    config(['debugbar.force_allow_enable' => true, 'debugbar.enabled' => true, 'app.debug_allowed_ips' => '10.0.0.5']);
+    app()->register(LaravelDebugbarServiceProvider::class, force: true);
+    Route::getRoutes()->refreshNameLookups();
     app(LaravelDebugbar::class)->enable();
 
     $route = Route::getRoutes()->getByName('debugbar.openhandler');
