@@ -110,7 +110,9 @@ it('announces the products whose completeness was calculated', function () {
     Event::assertDispatched('completeness.product.calculate.after');
 });
 
-it('stays quiet when a recalculation changes no score', function () {
+it('stays quiet when a recalculation changes no score', function (): void {
+    ChannelProxy::factory()->create();
+
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     Event::fake(['completeness.product.calculate.after']);
@@ -118,4 +120,18 @@ it('stays quiet when a recalculation changes no score', function () {
     ProductCompletenessJob::dispatchSync([$this->product->id]);
 
     Event::assertNotDispatched('completeness.product.calculate.after');
+});
+
+it('announces a change when removing the last setting deletes stored scores', function (): void {
+    ProductCompletenessJob::dispatchSync([$this->product->id]);
+
+    expect(completenessRows($this->product->id))->not->toBeEmpty();
+
+    CompletenessSettingProxy::where('family_id', $this->product->attribute_family_id)->delete();
+    Event::fake(['completeness.product.calculate.after']);
+
+    ProductCompletenessJob::dispatchSync([$this->product->id]);
+
+    expect(completenessRows($this->product->id))->toBeEmpty();
+    Event::assertDispatched('completeness.product.calculate.after');
 });
