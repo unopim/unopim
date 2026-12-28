@@ -117,9 +117,6 @@ class Core
         return $this->channelRepository->with('translations')->all();
     }
 
-    /**
-     * Set the current channel.
-     */
     public function setCurrentChannel(Channel $channel): void
     {
         $this->currentChannel = $channel;
@@ -155,9 +152,6 @@ class Core
         return $this->defaultChannel = $this->channelRepository->first();
     }
 
-    /**
-     * Set the default channel.
-     */
     public function setDefaultChannel(Channel $channel): void
     {
         $this->defaultChannel = $channel;
@@ -420,8 +414,6 @@ class Core
     }
 
     /**
-     * Converts to base price.
-     *
      * @param  float  $amount
      * @param  string  $targetCurrencyCode
      * @return string
@@ -456,7 +448,7 @@ class Core
      */
     public function currency($amount = 0): string|false
     {
-        if (is_null($amount)) {
+        if ($amount === null) {
             $amount = 0;
         }
 
@@ -509,7 +501,7 @@ class Core
      */
     public function formatPrice($price, $currencyCode = null): string|false
     {
-        if (is_null($price)) {
+        if ($price === null) {
             $price = 0;
         }
 
@@ -548,7 +540,7 @@ class Core
      */
     public function formatBasePrice($price, $isEncoded = false)
     {
-        if (is_null($price)) {
+        if ($price === null) {
             $price = 0;
         }
 
@@ -607,7 +599,7 @@ class Core
      */
     public function formatDate($date = null, string $format = 'd-m-Y H:i:s'): string
     {
-        if (is_null($date)) {
+        if ($date === null) {
             $date = Date::now();
         }
 
@@ -625,7 +617,7 @@ class Core
      */
     public function formatDateWithTimeZone($date = null, string $format = 'd-m-Y H:i:s'): string
     {
-        if (is_null($date)) {
+        if ($date === null) {
             $date = Date::now();
         }
 
@@ -745,8 +737,6 @@ class Core
     }
 
     /**
-     * Get config field.
-     *
      * @param  string  $fieldName
      */
     public function getConfigField($fieldName): ?array
@@ -768,9 +758,6 @@ class Core
         return null;
     }
 
-    /**
-     * Convert to associative array.
-     */
     public function convertToAssociativeArray(array $items): array
     {
         foreach ($items as $key1 => $level1) {
@@ -817,7 +804,7 @@ class Core
      */
     public function array_set(array &$array, $key, array $value): array
     {
-        if (is_null($key)) {
+        if ($key === null) {
             return $array = $value;
         }
 
@@ -843,9 +830,6 @@ class Core
         return $array;
     }
 
-    /**
-     * Convert empty strings to null.
-     */
     public function convertEmptyStringsToNull(array $array): array
     {
         foreach ($array as $key => $value) {
@@ -899,9 +883,6 @@ class Core
         return $this->taxCategoriesById[$id] = null;
     }
 
-    /**
-     * Get sender email details.
-     */
     public function getSenderEmailDetails(): array
     {
         $senderName = $this->getConfigData('emails.configure.email_settings.sender_name') ?: config('mail.from.name');
@@ -914,9 +895,6 @@ class Core
         ];
     }
 
-    /**
-     * Get Admin email details.
-     */
     public function getAdminEmailDetails(): array
     {
         $adminName = $this->getConfigData('emails.configure.email_settings.admin_name')
@@ -932,9 +910,6 @@ class Core
         ];
     }
 
-    /**
-     * Array merge.
-     */
     protected function arrayMerge(array &$array1, array &$array2): array
     {
         $merged = $array1;
@@ -1004,8 +979,6 @@ class Core
     }
 
     /**
-     * Get default config.
-     *
      * @param  string  $field
      * @return mixed
      */

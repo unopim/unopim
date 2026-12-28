@@ -59,9 +59,6 @@ class Handler extends ExceptionHandler
         return redirect()->guest(route('admin.session.create'));
     }
 
-    /**
-     * Handle the authentication exception.
-     */
     private function handleAuthenticationException(): void
     {
         $this->renderable(function (AuthenticationException $exception, Request $request) {

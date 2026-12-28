@@ -11,7 +11,7 @@ it('queues a completeness resync for the whole variant subtree', function () {
     Queue::fake();
 
     $parent = Product::factory()->configurable()->create([
-        'values' => ['common' => ['brand' => 'Nike']],
+        'values' => ['common' => ['fixture_brand' => 'Nike']],
     ]);
 
     Product::factory()->count(2)->create(['parent_id' => $parent->id]);

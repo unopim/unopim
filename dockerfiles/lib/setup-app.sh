@@ -16,18 +16,26 @@ setup_app() {
 
     if [ "${UNOPIM_SKIP_MIGRATIONS:-false}" = "true" ]; then
         echo "→ UNOPIM_SKIP_MIGRATIONS=true — schema is managed outside the container."
-        touch "$lock_file"
-
-        return 0
+        php artisan unopim:install:mark-complete --if-populated --no-interaction || return 1
+    else
+        _setup_schema "$lock_file" || return 1
+        php artisan unopim:install:mark-complete --no-interaction || return 1
     fi
+
+    echo 'Your UnoPim App is Successfully Installed' > "${root}/storage/installed" || return 1
+    touch "$lock_file"
+}
+
+_setup_schema() {
+    local lock_file="$1"
 
     if php artisan migrate:status --no-interaction >/dev/null 2>&1; then
         echo "→ Applying pending migrations..."
-        php artisan migrate --force --no-interaction
+        php artisan migrate --force --no-interaction || return 1
     else
         echo "→ First-time setup — migrating and seeding..."
-        php artisan migrate --force --no-interaction
-        php artisan db:seed --force --no-interaction
+        php artisan migrate --force --no-interaction || return 1
+        php artisan db:seed --force --no-interaction || return 1
     fi
 
     php artisan storage:link --relative --no-interaction >/dev/null 2>&1 || true
@@ -39,9 +47,6 @@ setup_app() {
         php artisan unopim:product:index --no-interaction || true
         php artisan unopim:category:index --no-interaction || true
     fi
-
-    echo 'Your UnoPim App is Successfully Installed' > "${root}/storage/installed"
-    touch "$lock_file"
 }
 
 # Waits for at least yellow cluster health so the first index build does not

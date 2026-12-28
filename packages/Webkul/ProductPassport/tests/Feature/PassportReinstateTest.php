@@ -29,6 +29,26 @@ it('refuses to publish a locale into a withdrawn passport', function (): void {
     Bus::assertNotDispatched(PublishPassportForProductChannelJob::class);
 });
 
+it('refuses to publish a locale into a redacted passport and says it cannot be published again', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $admin = $this->loginWithPermissions('all');
+
+    resolve(Publisher::class)->redactAll($publication, $admin->id, 'erasure request');
+
+    Bus::fake();
+
+    $this->postJson(route('admin.catalog.passports.publish', $publication->product_id), [
+        'channel_id' => $publication->channel_id,
+        'locale_ids' => [$version->locale_id],
+    ])
+        ->assertStatus(422)
+        ->assertJsonPath('message', trans('passport::app.publications.publish-redacted'));
+
+    Bus::assertNotDispatched(PublishPassportForProductChannelJob::class);
+});
+
 it('mints no version for another locale while the passport is withdrawn', function (): void {
     $version = $this->publishedPassportFixture();
     $publication = $version->publication;

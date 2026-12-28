@@ -11,11 +11,10 @@ class VariantStructureDataGrid extends DataGrid
 {
     protected $sortColumn = 'id';
 
-    public function __construct(protected int $familyId) {}
+    public function __construct(
+        protected int $familyId
+    ) {}
 
-    /**
-     * Prepare query builder.
-     */
     public function prepareQueryBuilder(): Builder
     {
         $queryBuilder = DB::table('variant_structures')
@@ -65,9 +64,6 @@ class VariantStructureDataGrid extends DataGrid
         )";
     }
 
-    /**
-     * Prepare columns.
-     */
     public function prepareColumns(): void
     {
         $this->addColumn([
@@ -145,9 +141,6 @@ class VariantStructureDataGrid extends DataGrid
         ]);
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         if (bouncer()->hasPermission('catalog.families.variant-structures.edit')) {

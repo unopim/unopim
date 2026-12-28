@@ -18,6 +18,7 @@ it('renders the styled UnoPim 404 page for an unknown web route', function () {
     $response->assertNotFound();
     $response->assertViewIs('admin::errors.index');
     $response->assertViewHas('errorCode', 404);
+    $response->assertSee('data-error-code="404"', false);
     $response->assertSeeText(trans('admin::app.errors.404.title'));
 });
 

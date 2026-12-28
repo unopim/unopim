@@ -103,28 +103,31 @@ test('3.1 - Dark mode toggle icon is visible in header', async ({ adminPage }) =
   await expect(darkToggle.first()).toBeVisible();
 });
 
-test('3.2 - Clicking dark mode toggle switches the icon', async ({ adminPage }) => {
-  await adminPage.waitForLoadState('networkidle');
-  const darkIcon = adminPage.locator('.icon-dark');
-  const lightIcon = adminPage.locator('.icon-light');
+test('3.2 - Theme toggle switches the icon and tooltip in both modes', async ({ adminPage }) => {
+  const moon = adminPage.locator('.unopim-header .icon-dark');
+  const sun = adminPage.locator('.unopim-header .icon-light');
 
-  const wasDark = await darkIcon.isVisible().catch(() => false);
-
-  // Click the toggle
-  const toggle = adminPage.locator('.icon-dark, .icon-light').first();
-  await toggle.click();
-
-  if (wasDark) {
-    // Should now show light icon
-    await expect(lightIcon).toBeVisible();
-  } else {
-    // Should now show dark icon
-    await expect(darkIcon).toBeVisible();
+  if (await sun.isVisible()) {
+    await sun.click();
   }
 
-  // Toggle back to restore original state
-  const toggleBack = adminPage.locator('.icon-dark, .icon-light').first();
-  await toggleBack.click();
+  await expect(moon).toHaveAttribute('title', 'Switch to Dark Theme');
+  await moon.click();
+  await expect(sun).toHaveAttribute('title', 'Switch to Light Theme');
+  await sun.click();
+  await expect(moon).toHaveAttribute('title', 'Switch to Dark Theme');
+});
+
+test('3.3 - Theme tooltip follows changes to the system preference in auto mode', async ({ adminPage }) => {
+  await adminPage.emulateMedia({ colorScheme: 'light' });
+  await adminPage.context().addCookies([
+    { name: 'dark_mode', value: 'auto', url: new URL(adminPage.url()).origin },
+  ]);
+  await adminPage.reload();
+
+  await expect(adminPage.locator('.unopim-header .icon-dark')).toHaveAttribute('title', 'Switch to Dark Theme');
+  await adminPage.emulateMedia({ colorScheme: 'dark' });
+  await expect(adminPage.locator('.unopim-header .icon-light')).toHaveAttribute('title', 'Switch to Light Theme');
 });
 
 });

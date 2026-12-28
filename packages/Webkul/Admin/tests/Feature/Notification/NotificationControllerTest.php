@@ -130,8 +130,8 @@ it('should mark all notifications as read', function () {
     foreach (range(1, 3) as $i) {
         $notification = Notification::create([
             'type'        => 'export',
-            'title'       => "Notification $i",
-            'description' => "Description $i",
+            'title'       => "Notification {$i}",
+            'description' => "Description {$i}",
         ]);
 
         UserNotification::create([
@@ -159,8 +159,8 @@ it('should return total unread count in response', function () {
     foreach (range(1, 5) as $i) {
         $notification = Notification::create([
             'type'        => 'export',
-            'title'       => "Notification $i",
-            'description' => "Description $i",
+            'title'       => "Notification {$i}",
+            'description' => "Description {$i}",
         ]);
 
         UserNotification::create([

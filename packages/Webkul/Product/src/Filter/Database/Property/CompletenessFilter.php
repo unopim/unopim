@@ -61,18 +61,18 @@ class CompletenessFilter extends AbstractPropertyFilter
         $column = DB::getQueryGrammar()->wrap(sprintf('%s.%s', $this->getSearchTablePath($options), self::COLUMN));
 
         if ($comparison = self::COMPARISONS[$operator->value] ?? null) {
-            $this->queryBuilder->whereRaw("$column $comparison ?", [(float) $this->scalarValue($value)]);
+            $this->queryBuilder->whereRaw("{$column} {$comparison} ?", [(float) $this->scalarValue($value)]);
 
             return $this;
         }
 
         match ($operator) {
-            FilterOperators::RANGE => $this->queryBuilder->whereRaw("$column BETWEEN ? AND ?", [
+            FilterOperators::RANGE => $this->queryBuilder->whereRaw("{$column} BETWEEN ? AND ?", [
                 (float) ($value[0] ?? 0),
                 (float) ($value[1] ?? 0),
             ]),
-            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("$column IS NULL"),
-            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("$column IS NOT NULL"),
+            FilterOperators::IS_EMPTY     => $this->queryBuilder->whereRaw("{$column} IS NULL"),
+            FilterOperators::IS_NOT_EMPTY => $this->queryBuilder->whereRaw("{$column} IS NOT NULL"),
             default                       => $this,
         };
 
