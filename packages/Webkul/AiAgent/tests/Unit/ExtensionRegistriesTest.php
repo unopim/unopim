@@ -90,7 +90,9 @@ function namedTool(string $name): Tool
 {
     return new class($name) implements Tool
     {
-        public function __construct(private string $toolName) {}
+        public function __construct(
+            private string $toolName
+        ) {}
 
         public function name(): string
         {

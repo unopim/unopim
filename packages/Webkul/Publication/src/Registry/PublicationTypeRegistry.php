@@ -11,7 +11,9 @@ class PublicationTypeRegistry
     /** @var array<string, PublicationType>|null */
     private ?array $types = null;
 
-    public function __construct(private readonly Repository $config) {}
+    public function __construct(
+        private readonly Repository $config
+    ) {}
 
     /**
      * @return array<string, PublicationType>

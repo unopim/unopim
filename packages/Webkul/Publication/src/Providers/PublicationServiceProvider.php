@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Webkul\HistoryControl\Traits\RegistersBaselineHistoryModels;
 use Webkul\Publication\DataTransferObjects\PublicationType;
 use Webkul\Publication\Events\PublicationPublished;
 use Webkul\Publication\Events\PublicationRedacted;
@@ -32,11 +33,15 @@ use Webkul\Publication\Services\Gs1DigitalLink;
 
 class PublicationServiceProvider extends ServiceProvider
 {
+    use RegistersBaselineHistoryModels;
+
     /**
      * Registers the request-scoped publication type registry.
      */
     public function register(): void
     {
+        $this->registerBaselineHistoryModels(__DIR__.'/../Config/history_baseline.php');
+
         $this->app->scoped(PublicationTypeRegistry::class);
     }
 
@@ -81,7 +86,7 @@ class PublicationServiceProvider extends ServiceProvider
         $router->aliasMiddleware('publication.ratelimit', PublicationRateLimit::class);
         $router->aliasMiddleware('publication.headers', SecurePublicHeaders::class);
 
-        RateLimiter::for('publication', function (Request $request) {
+        RateLimiter::for('publication', function (Request $request): array {
             return [
                 Limit::perMinute((int) (core()->getConfigData('general.publication.settings.rate_limit') ?? 60))->by($request->ip()),
                 Limit::perMinute((int) config('publication.global_rate_limit'))->by('publication-global'),

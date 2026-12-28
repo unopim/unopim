@@ -76,7 +76,7 @@ it('keeps every link value pointed at a field its association type declares', fu
 
                 foreach ($used as $code) {
                     if (! in_array($code, $codesByType[$typeCode] ?? [], true)) {
-                        $unknown[] = "$sku uses $typeCode.$code";
+                        $unknown[] = "{$sku} uses {$typeCode}.{$code}";
                     }
                 }
             }

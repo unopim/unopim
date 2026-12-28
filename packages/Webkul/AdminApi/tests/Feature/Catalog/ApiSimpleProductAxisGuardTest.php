@@ -17,7 +17,7 @@ beforeEach(function () {
 
 it('rejects a REST PUT that changes an ancestor-owned attribute value', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'rest_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'rest_color_'.uniqid(), 'type' => 'select']);
     $material = Attribute::factory()->create(['code' => 'rest_material_'.uniqid(), 'type' => 'text']);
 
     $structure = VariantStructure::create([
@@ -82,7 +82,7 @@ it('allows and persists an own-axis rename through the REST PUT path', function 
 
 it('rejects a REST PATCH that changes an ancestor-owned attribute value', function () {
     $family = AttributeFamily::factory()->create();
-    $color = Attribute::factory()->create(['code' => 'rest3_color_'.uniqid(), 'type' => 'select']);
+    $color = Attribute::factory()->withOptionCodes(['red'])->create(['code' => 'rest3_color_'.uniqid(), 'type' => 'select']);
     $material = Attribute::factory()->create(['code' => 'rest3_material_'.uniqid(), 'type' => 'text']);
 
     $structure = VariantStructure::create([

@@ -31,8 +31,6 @@ class ChannelRepository extends Repository
     }
 
     /**
-     * Create.
-     *
      * @return Channel
      */
     public function create(array $data)
@@ -91,8 +89,6 @@ class ChannelRepository extends Repository
     }
 
     /**
-     * Update.
-     *
      * @param  int  $id
      * @return Channel
      */
@@ -128,8 +124,6 @@ class ChannelRepository extends Repository
     }
 
     /**
-     * Delete.
-     *
      * @param  int  $id
      * @return mixed
      */
@@ -209,7 +203,7 @@ class ChannelRepository extends Repository
 
             return [
                 'code'  => $channel->code,
-                'label' => empty($channelLabel) ? "[$channel->code]" : $channelLabel,
+                'label' => empty($channelLabel) ? "[{$channel->code}]" : $channelLabel,
             ];
         });
     }

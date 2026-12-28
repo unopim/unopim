@@ -9,7 +9,9 @@ use Webkul\User\Repositories\AdminRepository;
 
 class ApiUserProvisioner
 {
-    public function __construct(protected AdminRepository $adminRepository) {}
+    public function __construct(
+        protected AdminRepository $adminRepository
+    ) {}
 
     /**
      * @return array{admin: Admin, password: string}

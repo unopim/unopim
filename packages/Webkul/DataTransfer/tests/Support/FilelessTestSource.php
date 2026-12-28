@@ -8,8 +8,9 @@ class FilelessTestSource extends AbstractSource
 {
     protected int $position = 0;
 
-    public function __construct(protected array $rows = [])
-    {
+    public function __construct(
+        protected array $rows = []
+    ) {
         $first = reset($this->rows);
 
         $this->columnNames = is_array($first) ? array_keys($first) : [];

@@ -22,7 +22,9 @@ class Storage
     /**
      * Create a new helper instance.
      */
-    public function __construct(protected RoleRepository $roleRepository) {}
+    public function __construct(
+        protected RoleRepository $roleRepository
+    ) {}
 
     /**
      * Initialize storage

@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Attributtet ":attribute" kan ikke brukes i en mal fordi typen ikke støttes.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Attributtet «:attribute» er ikke en del av produktfamilien «:family».',
+        'parent-family-mismatch'  => 'Det underordnede produktet må tilhøre samme familie som det overordnede produktet.',
+    ],
 ];

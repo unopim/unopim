@@ -251,7 +251,7 @@ class JobExecuteCommand extends Command
         ) - mb_strlen($runTime) - 31, 0);
 
         $this->output->write(' '.str_repeat('<fg=gray>.</>', $dots));
-        $this->output->write(" <fg=gray>$runTime</>");
+        $this->output->write(" <fg=gray>{$runTime}</>");
 
         $this->output->writeln(match ($status) {
             'success'                  => ' <fg=green;options=bold>DONE</>',

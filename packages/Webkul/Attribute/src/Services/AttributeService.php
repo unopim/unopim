@@ -15,7 +15,9 @@ class AttributeService
     /**
      * Create service object
      */
-    public function __construct(private readonly AttributeRepository $attributeRepository) {}
+    public function __construct(
+        private readonly AttributeRepository $attributeRepository
+    ) {}
 
     /**
      * Get Attribute object throught attribute code

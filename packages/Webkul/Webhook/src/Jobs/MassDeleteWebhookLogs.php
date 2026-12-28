@@ -14,7 +14,9 @@ class MassDeleteWebhookLogs implements ShouldQueue
     /**
      * @param  array<int>  $logIds
      */
-    public function __construct(protected array $logIds) {}
+    public function __construct(
+        protected array $logIds
+    ) {}
 
     public function handle(LogsRepository $logsRepository): void
     {

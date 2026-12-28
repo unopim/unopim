@@ -21,8 +21,6 @@ class AttributeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -93,7 +91,7 @@ class AttributeDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'sortable'   => true,
-            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[$row->type]"),
+            'closure'    => fn ($row) => trans($this->typeConfig[$row->type]['name'] ?? "[{$row->type}]"),
         ]);
 
         $this->addColumn([
@@ -157,8 +155,6 @@ class AttributeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()
@@ -188,8 +184,6 @@ class AttributeDataGrid extends DataGrid
     }
 
     /**
-     * Prepare mass actions.
-     *
      * @return void
      */
     public function prepareMassActions()

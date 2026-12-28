@@ -107,9 +107,9 @@ it('rejects a green threshold that is not above the red threshold', function (st
 it('rejects thresholds that are missing or outside 0 to 100', function (array $payload, string $field) {
     $this->put(route('admin.settings.system.update', ['key' => 'system.completeness']), [
         'system' => ['completeness' => $payload],
-    ])->assertSessionHasErrors("system.completeness.$field");
+    ])->assertSessionHasErrors("system.completeness.{$field}");
 
-    $this->assertDatabaseMissing('core_config', ['code' => "system.completeness.$field"]);
+    $this->assertDatabaseMissing('core_config', ['code' => "system.completeness.{$field}"]);
 })->with([
     'green above 100'   => [['green_from' => '101', 'red_below' => '50'], 'green_from'],
     'red below zero'    => [['green_from' => '80', 'red_below' => '-1'], 'red_below'],

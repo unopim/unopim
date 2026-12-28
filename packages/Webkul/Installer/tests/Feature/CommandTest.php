@@ -3,7 +3,9 @@
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
+use Webkul\Installer\Console\Commands\DefaultUser;
 use Webkul\Installer\Console\Commands\Installer;
+use Webkul\Installer\Http\Requests\AdminCredentialsRequest;
 use Webkul\User\Models\Admin;
 
 uses(DatabaseTransactions::class);
@@ -81,6 +83,67 @@ it('should ask for name if name option is not provided in the command', function
         ->expectsQuestion('Set the Name for User', 'New User')
         ->assertExitCode(0);
 });
+
+it('should warn and ask for the name again when the name option is invalid', function (string $name): void {
+    $this->artisan('unopim:user:create', [
+        '--name'      => $name,
+        '--email'     => 'name.limit.'.uniqid().'@example.com',
+        '--password'  => 'securepassword',
+        '--ui_locale' => 'en_US',
+        '--timezone'  => 'UTC',
+    ])
+        ->expectsOutputToContain(DefaultUser::nameError($name))
+        ->expectsQuestion('Set the Name for User', 'Valid Name')
+        ->assertExitCode(0);
+})->with([
+    'one character'         => 'A',
+    'only spaces'           => '    ',
+    'one char among spaces' => '  A  ',
+    'one over the maximum'  => fn (): string => str_repeat('a', AdminCredentialsRequest::NAME_MAX_LENGTH + 1),
+]);
+
+it('should fail without creating a user when the name option is invalid in non-interactive mode', function (): void {
+    $email = 'name.silent.'.uniqid().'@example.com';
+
+    $this->artisan('unopim:user:create', [
+        '--name'           => 'A',
+        '--email'          => $email,
+        '--password'       => 'securepassword',
+        '--ui_locale'      => 'en_US',
+        '--timezone'       => 'UTC',
+        '--no-interaction' => true,
+    ])->assertFailed();
+
+    expect(Admin::where('email', $email)->exists())->toBeFalse();
+});
+
+it('validates a user name for both command prompts', function (string $name, bool $valid): void {
+    expect(DefaultUser::nameError($name) === null)->toBe($valid);
+})->with([
+    'too short'    => ['A', false],
+    'too long'     => [fn (): string => str_repeat('a', 61), false],
+    'markup'       => ['<b>Jane</b>', false],
+    'at the limit' => [fn (): string => str_repeat('a', 60), true],
+    'apostrophe'   => ["O'Brien", true],
+    'normal'       => ['Jane Doe', true],
+]);
+
+it('should accept names exactly at the minimum and maximum length', function (string $name): void {
+    $email = 'name.edge.'.uniqid().'@example.com';
+
+    $this->artisan('unopim:user:create', [
+        '--name'      => $name,
+        '--email'     => $email,
+        '--password'  => 'securepassword',
+        '--ui_locale' => 'en_US',
+        '--timezone'  => 'UTC',
+    ])->assertExitCode(0);
+
+    expect(Admin::where('email', $email)->value('name'))->toBe($name);
+})->with([
+    'minimum' => fn (): string => str_repeat('a', AdminCredentialsRequest::NAME_MIN_LENGTH),
+    'maximum' => fn (): string => str_repeat('a', AdminCredentialsRequest::NAME_MAX_LENGTH),
+]);
 
 it('should ask for password if password option is not provided in the command', function () {
     $this->artisan('unopim:user:create', [
@@ -257,4 +320,24 @@ it('should validate database prefix in unopim:install command', function () {
         ->expectsQuestion('Please enter your database username', 'root')
         ->expectsQuestion('Please enter your database password', 'root')
         ->assertExitCode(0);
+});
+
+it('should reject an invalid admin name, email and password in unopim:install command', function (): void {
+    $command = new class extends Installer
+    {
+        public function credentialError(string $field, string $value, array $rules): ?string
+        {
+            return $this->firstCredentialError($field, $value, $rules);
+        }
+    };
+
+    expect($command->credentialError('admin', 'Bad<Name>', AdminCredentialsRequest::nameRules()))->not->toBeNull()
+        ->and($command->credentialError('admin', 'Admin User', AdminCredentialsRequest::nameRules()))->toBeNull()
+        ->and($command->credentialError('email', 'not-an-email', AdminCredentialsRequest::emailRules()))->not->toBeNull()
+        ->and($command->credentialError('email', 'admin@example.com', AdminCredentialsRequest::emailRules()))->toBeNull()
+        ->and($command->credentialError('password', 'short', AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', '1234567', AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', '12345678', AdminCredentialsRequest::passwordRules()))->toBeNull()
+        ->and($command->credentialError('password', str_repeat('é', 40), AdminCredentialsRequest::passwordRules()))->not->toBeNull()
+        ->and($command->credentialError('password', 'securepassword', AdminCredentialsRequest::passwordRules()))->toBeNull();
 });

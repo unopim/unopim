@@ -213,7 +213,7 @@
                                             v-model="form.api_url"
                                             :label="trans('admin::app.configuration.platform.fields.api-url')"
                                             ::readonly="form.is_managed"
-                                            @input="onApiUrlInput($event)"
+                                            @input="onCatalogInput(onApiUrlEntered)"
                                         />
                                     </div>
                                     <x-admin::form.control-group.help>@lang('admin::app.configuration.platform.fields.api-url-hint')</x-admin::form.control-group.help>
@@ -234,7 +234,7 @@
                                             :label="trans('admin::app.configuration.platform.fields.api-key')"
                                             ::readonly="form.is_managed"
                                             @change="onApiKeyEntered()"
-                                            @input="onApiKeyInput($event)"
+                                            @input="onCatalogInput(onApiKeyEntered)"
                                         />
                                     </div>
                                     <p v-if="fetchingModels" class="mt-1 text-xs text-primary-600">@lang('admin::app.configuration.platform.fetching-models')...</p>
@@ -277,6 +277,12 @@
                                             <button v-if="! form.is_managed" type="button" @click="removeModel(index)" class="hover:text-danger" :aria-label="'@lang('admin::app.configuration.platform.fields.remove-model')'.replace(':model', model)" :title="'@lang('admin::app.configuration.platform.fields.remove-model')'.replace(':model', model)">&times;</button>
                                         </span>
                                     </div>
+
+                                    <p
+                                        v-if="modelWarning"
+                                        v-text="modelWarning"
+                                        class="mb-2 text-xs text-amber-700 dark:text-amber-300"
+                                    ></p>
 
                                     <div v-if="fetchedModels.length && ! form.is_managed">
                                         <input
@@ -366,11 +372,14 @@
                     return {
                         isEditing: false,
                         saving: false,
+                        modelRequestId: 0,
                         fetchingModels: false,
                         fetchError: '',
                         customModel: '',
                         modelSearch: '',
                         selectedModels: [],
+                        automaticModels: [],
+                        applyRecommendations: false,
                         fetchedModels: [],
                         hasOtherDefault: {{ $hasDefault ? 'true' : 'false' }},
                         platformCount: {{ $platformCount }},
@@ -400,6 +409,18 @@
                         return count;
                     },
 
+                    modelWarning() {
+                        if (this.form.is_managed || this.fetchingModels) {
+                            return '';
+                        }
+
+                        const unverified = this.selectedModels.filter(model => ! this.fetchedModels.includes(model));
+
+                        return unverified.length
+                            ? @json(trans('admin::app.configuration.platform.message.unverified-models')).replace(':names', unverified.join(', '))
+                            : '';
+                    },
+
                     filteredModels() {
                         if (!this.modelSearch.trim()) {
                             return this.fetchedModels;
@@ -408,6 +429,16 @@
                         return this.fetchedModels.filter(m => m.toLowerCase().includes(search));
                     },
 
+                },
+
+                watch: {
+                    selectedModels: {
+                        deep: true,
+                        handler() {
+                            this.automaticModels = this.automaticModels.filter(model => this.selectedModels.includes(model));
+                            this.$refs.modalform.setFieldError('models', undefined);
+                        },
+                    },
                 },
 
                 methods: {
@@ -421,16 +452,31 @@
                     },
 
                     resetForm() {
+                        this.$refs.modalform.resetForm();
+                        this.resetModelPicker();
                         this.form = {
                             id: null, label: '', provider: '', api_url: '', api_key: '',
                             azure_deployment: 'gpt-4o', azure_api_version: '2024-10-21',
                             is_default: false, is_managed: false, status: true,
                         };
+                    },
+
+                    resetModelPicker() {
+                        this.invalidateCatalog();
                         this.selectedModels = [];
-                        this.fetchedModels = [];
+                        this.applyRecommendations = false;
                         this.customModel = '';
                         this.modelSearch = '';
+                    },
+
+                    invalidateCatalog() {
+                        clearTimeout(this._modelInputTimer);
+                        this.modelRequestId++;
+                        this.fetchingModels = false;
                         this.fetchError = '';
+                        this.fetchedModels = [];
+                        this.selectedModels = this.selectedModels.filter(model => ! this.automaticModels.includes(model));
+                        this.automaticModels = [];
                     },
 
                     onProviderChange(value = null) {
@@ -447,10 +493,8 @@
                         if (!this.isEditing) {
                             this.form.label = this.providerLabels[this.form.provider] || this.form.provider;
                         }
-                        this.selectedModels = [];
-                        this.fetchedModels = [];
+                        this.resetModelPicker();
                         this.form.api_url = this.providerDefaultUrls[this.form.provider] || '';
-                        this.fetchError = '';
                     },
 
                     onApiKeyEntered() {
@@ -461,13 +505,10 @@
 
                     // Debounced auto-fetch so models load as soon as the user pastes/types an API key,
                     // without waiting for a blur/change event (Issue #761).
-                    onApiKeyInput(event) {
-                        if (this._apiKeyInputTimer) {
-                            clearTimeout(this._apiKeyInputTimer);
-                        }
-                        this._apiKeyInputTimer = setTimeout(() => {
-                            this.onApiKeyEntered();
-                        }, 500);
+                    onCatalogInput(callback) {
+                        this.invalidateCatalog();
+                        this.applyRecommendations = true;
+                        this._modelInputTimer = setTimeout(callback, 500);
                     },
 
                     onApiUrlEntered() {
@@ -487,17 +528,11 @@
                         this.fetchModels();
                     },
 
-                    onApiUrlInput(event) {
-                        if (this._apiUrlInputTimer) {
-                            clearTimeout(this._apiUrlInputTimer);
-                        }
-
-                        this._apiUrlInputTimer = setTimeout(() => {
-                            this.onApiUrlEntered();
-                        }, 500);
-                    },
-
                     fetchModels() {
+                        clearTimeout(this._modelInputTimer);
+                        const requestId = ++this.modelRequestId;
+
+                        this.fetchedModels = [];
                         this.fetchingModels = true;
                         this.fetchError = '';
 
@@ -509,6 +544,10 @@
                             api_url: requestedUrl || undefined,
                             id: this.form.id || undefined,
                         }).then((response) => {
+                            if (requestId !== this.modelRequestId) {
+                                return;
+                            }
+
                             this.fetchingModels = false;
                             let models = response.data.models || [];
                             let recommended = response.data.recommended || [];
@@ -522,14 +561,20 @@
                                 this.form.api_url = response.data.api_url;
                             }
 
-                            if (models.length && this.selectedModels.length === 0) {
-                                this.selectedModels = recommended.filter(m => models.includes(m));
+                            if (models.length && (this.applyRecommendations || ! this.selectedModels.length)) {
+                                this.automaticModels = recommended.filter(model => models.includes(model) && ! this.selectedModels.includes(model));
+                                this.selectedModels.push(...this.automaticModels);
+                                this.applyRecommendations = false;
                             }
 
                             if (!models.length) {
                                 this.fetchError = "@lang('admin::app.configuration.platform.errors.no-models-returned')";
                             }
                         }).catch(error => {
+                            if (requestId !== this.modelRequestId) {
+                                return;
+                            }
+
                             this.fetchingModels = false;
                             this.fetchError = error.response?.data?.message || "@lang('admin::app.configuration.platform.errors.fetch-failed')";
                         });
@@ -670,6 +715,7 @@
                     },
 
                     editModal(url) {
+                        this.resetForm();
                         this.isEditing = true;
                         this.$axios.get(url).then((response) => {
                             let data = response.data.data;
@@ -686,7 +732,6 @@
                                 is_default: data.is_default, is_managed: data.is_managed, status: data.status,
                             };
                             this.selectedModels = data.models ? data.models.split(',').map(m => m.trim()).filter(m => m) : [];
-                            this.fetchedModels = [];
                             this.$refs.platformModal.toggle();
                             this.fetchModels();
                         });

@@ -6,14 +6,27 @@ use Webkul\MagicAI\Jobs\SaveTranslatedAllAttributesJob;
 use Webkul\MagicAI\Jobs\SaveTranslatedDataJob;
 use Webkul\Product\Models\Product;
 
+/**
+ * Seed an applied auto-enrich changeset whose generated name is still on the product.
+ */
 function appliedRollbackChangeset(Product $product): int
 {
+    $values = $product->values ?? [];
+    $values['channel_locale_specific']['default']['en_US']['name'] = 'AI name';
+
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+
     return DB::table('ai_agent_changesets')->insertGetId([
         'user_id'        => null,
         'description'    => 'AI edit',
         'changes'        => json_encode([
             'product_id'      => $product->id,
-            'previous_values' => ['common' => ['sku' => 'rolled-back-sku']],
+            'generated'       => ['name' => 'AI name'],
+            'previous_values' => [
+                'channel' => 'default',
+                'locale'  => 'en_US',
+                'values'  => ['name' => null],
+            ],
         ]),
         'status'         => 'applied',
         'affected_count' => 1,
@@ -91,8 +104,14 @@ it('denies writing AI agent settings through the generic configuration route', f
     ]);
 });
 
-it('allows writing AI agent settings with the AI agent settings permission', function () {
-    $this->loginWithPermissions(permissions: ['dashboard', 'configuration', 'ai-agent', 'ai-agent.general']);
+it('allows writing AI agent settings with the AI agent settings permission', function (): void {
+    $this->loginWithPermissions(permissions: [
+        'dashboard',
+        'configuration',
+        'ai-agent',
+        'ai-agent.general',
+        'ai-agent.general.agentic-pim',
+    ]);
 
     $this->post(route('admin.configuration.store', ['slug' => 'general', 'slug2' => 'magic_ai']), [
         'general' => ['magic_ai' => ['agentic_pim' => ['custom_instructions' => 'Allowed install rule']]],

@@ -18,8 +18,11 @@ class FetchMedia extends RunJob
      *
      * @param  array{0: int, 1: int, 2: int, 3: int}|null  $writing  Where writing the import file goes on, once all images are fetched
      */
-    public function __construct(SmartImportRun $run, public int $after = 0, public ?array $writing = null)
-    {
+    public function __construct(
+        SmartImportRun $run,
+        public int $after = 0,
+        public ?array $writing = null
+    ) {
         parent::__construct($run);
     }
 

@@ -3,8 +3,6 @@
 namespace Webkul\DataTransfer\Contracts\Validator\JobInstances;
 
 /**
- * Interface JobValidator
- *
  * This interface defines the contract for validating job instance data.
  */
 interface JobValidator
