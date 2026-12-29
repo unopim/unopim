@@ -80,11 +80,21 @@ it('refuses to issue a carrier for a withdrawn or redacted passport and records 
         ->assertDontSee(trans('passport::app.publications.carrier.issue'));
 })->with(['withdrawn', 'redacted']);
 
-it('refuses a carrier for a redacted release of a published passport and hides its issue button', function (): void {
+it('refuses a carrier for a redacted release and issues the newer release whose QR opens the new content', function (): void {
     $first = $this->publishedPassportFixture();
     $publication = $first->publication;
 
-    PublicationReleaseProxy::modelClass()::factory()->create(['publication_id' => $publication->id, 'sequence' => 2]);
+    $product = $publication->product;
+    $materialCode = array_key_first($product->values['locale_specific'][$first->locale->code]);
+
+    $product->values = array_replace_recursive($product->values, [
+        'locale_specific' => [$first->locale->code => [$materialCode => 'recycled steel']],
+    ]);
+    $product->save();
+
+    $second = resolve(Publisher::class)->publish($product, $publication->channel, $first->locale, 'dpp');
+
+    expect($second->release->sequence)->toBe(2);
 
     $admin = $this->loginWithPermissions('all');
 
@@ -101,7 +111,21 @@ it('refuses a carrier for a redacted release of a published passport and hides i
         ->assertSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
         ->assertDontSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
 
-    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))->assertOk();
+    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/svg+xml');
+
+    $issuance = PublicationCarrierIssuanceProxy::modelClass()::query()
+        ->where('publication_id', $publication->id)
+        ->where('release_id', $second->release_id)
+        ->firstOrFail();
+
+    expect($issuance->target)->toEndWith('/p/'.$publication->uuid.'/r/2');
+
+    $this->followingRedirects()
+        ->get((string) parse_url($issuance->target, PHP_URL_PATH))
+        ->assertOk()
+        ->assertSee('recycled steel');
 });
 
 it('pages the versions, the releases and the issued carriers on the versions page', function (): void {
