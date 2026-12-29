@@ -46,7 +46,7 @@ describe('Gravatar revalidation', function () {
         Http::assertNothingSent();
     });
 
-    it('renders the admin header and caches a miss when a proxy refuses the Gravatar lookup', function () {
+    it('renders the admin header and caches a miss when a proxy refuses the Gravatar lookup', function (): void {
         $admin = Admin::factory()->create([
             'email'        => 'blocked@example.com',
             'image'        => null,
@@ -55,7 +55,7 @@ describe('Gravatar revalidation', function () {
         $hash = hash('sha256', $admin->email);
 
         Http::fake([
-            "gravatar.com/avatar/{$hash}*" => fn () => throw Http::failedRequest('', 403),
+            "gravatar.com/avatar/{$hash}*" => fn (): never => throw Http::failedRequest('', 403),
         ]);
 
         $this->loginAsAdmin($admin);
@@ -67,7 +67,7 @@ describe('Gravatar revalidation', function () {
         expect(Cache::get("admin.gravatar.{$hash}")['found'])->toBeFalse();
     });
 
-    it('preserves the cached avatar when a proxy refuses revalidation', function () {
+    it('preserves the cached avatar when a proxy refuses revalidation', function (): void {
         $hash = hash('sha256', 'blocked-refresh@example.com');
 
         Cache::put("admin.gravatar.{$hash}", gravatarCacheEntry([
@@ -75,7 +75,7 @@ describe('Gravatar revalidation', function () {
         ]), 86400);
 
         Http::fake([
-            "gravatar.com/avatar/{$hash}*" => fn () => throw Http::failedRequest('', 403),
+            "gravatar.com/avatar/{$hash}*" => fn (): never => throw Http::failedRequest('', 403),
         ]);
 
         Admin::refreshStaleGravatarPayload($hash);
