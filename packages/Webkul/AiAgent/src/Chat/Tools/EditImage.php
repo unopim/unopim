@@ -14,6 +14,7 @@ use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Concerns\RequestsImageModel;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
+use Webkul\AiAgent\Services\ProductWriterService;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Core\Filesystem\FileStorer;
 use Webkul\Core\Helpers\Database\GrammarQueryManager;
@@ -137,7 +138,7 @@ class EditImage implements PimTool
                     file_put_contents($tempPath, base64_decode($imageData->image));
 
                     // Save edited image back to the product
-                    $saveResult = $this->outer->saveToProduct($product, $resolvedAttribute, $resolvedIndex, $scope, $tempPath, $repo);
+                    $saveResult = $this->outer->saveToProduct($product, $resolvedAttribute, $resolvedIndex, $scope, $tempPath, $repo, $this->context);
 
                     $result = [
                         'edited'       => true,
@@ -173,32 +174,35 @@ class EditImage implements PimTool
      */
     public function resolveSourceImage(ChatContext $context, Product $product, ?string $attributeCode, int $imageIndex): array
     {
+        $attr = $this->resolveImageAttribute($product, $attributeCode);
+        $scope = $attr instanceof Attribute ? $this->getAttributeScope($attr) : 'common';
+
+        if ($scope === 'channel_locale_specific'
+            && ! resolve(ProductWriterService::class)->channelHasLocale($context->channel, $context->locale)) {
+            return ['error' => "Locale {$context->locale} is not enabled on channel {$context->channel}"];
+        }
+
         // If user uploaded an image in chat, use that
         if ($context->hasImages()) {
             $path = $context->firstImagePath();
 
             if ($path && file_exists($path)) {
-                $attr = $this->resolveImageAttribute($product, $attributeCode);
-
                 return [
                     'path'      => $path,
                     'attribute' => $attr,
                     'index'     => $imageIndex,
-                    'scope'     => $attr instanceof Attribute ? $this->getAttributeScope($attr) : 'common',
+                    'scope'     => $scope,
                 ];
             }
         }
 
         // Otherwise fetch from product
-        $attr = $this->resolveImageAttribute($product, $attributeCode);
-
         if (! $attr instanceof Attribute) {
             return ['error' => 'No image or gallery attribute found for this product. Specify the attribute code explicitly.'];
         }
 
-        $scope = $this->getAttributeScope($attr);
-        $channelCode = core()->getRequestedChannelCode();
-        $localeCode = $context->locale ?? core()->getRequestedLocaleCode();
+        $channelCode = $context->channel;
+        $localeCode = $context->locale;
 
         $value = $attr->getValueFromProductValues(
             $product->values ?? [],
@@ -288,10 +292,15 @@ class EditImage implements PimTool
     /**
      * Save the edited image back to the product.
      */
-    public function saveToProduct(Product $product, ?Attribute $attribute, int $imageIndex, string $scope, string $tempPath, $repo): array
+    public function saveToProduct(Product $product, ?Attribute $attribute, int $imageIndex, string $scope, string $tempPath, $repo, ChatContext $context): array
     {
         if (! $attribute instanceof Attribute) {
             return ['error' => 'Cannot save — no attribute resolved.'];
+        }
+
+        if ($scope === 'channel_locale_specific'
+            && ! resolve(ProductWriterService::class)->channelHasLocale($context->channel, $context->locale)) {
+            return ['error' => "Locale {$context->locale} is not enabled on channel {$context->channel}"];
         }
 
         $fileStorer = resolve(FileStorer::class);
@@ -308,8 +317,8 @@ class EditImage implements PimTool
         }
 
         $values = $product->values ?? [];
-        $channelCode = core()->getRequestedChannelCode();
-        $localeCode = core()->getRequestedLocaleCode();
+        $channelCode = $context->channel;
+        $localeCode = $context->locale;
 
         if ($attribute->type === 'gallery') {
             $currentValue = $attribute->getValueFromProductValues($values, $channelCode, $localeCode);

@@ -414,7 +414,7 @@ it('keeps the served models cached when saving the edited image fails', function
 
     $tool = new class extends EditImage
     {
-        public function saveToProduct(Product $product, ?Attribute $attribute, int $imageIndex, string $scope, string $tempPath, $repo): array
+        public function saveToProduct(Product $product, ?Attribute $attribute, int $imageIndex, string $scope, string $tempPath, $repo, ChatContext $context): array
         {
             @unlink($tempPath);
 

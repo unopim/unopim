@@ -384,5 +384,32 @@ it('does not count a SKU as updated when every locale map entry is skipped', fun
     ]);
 
     expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'])->toBe(["No changes applied to SKU {$this->product->sku}"])
+        ->and($this->product->fresh()->values)->toEqual($before);
+});
+
+it('explains a skipped locale map on an attribute that is not per locale', function (): void {
+    $before = $this->product->fresh()->values;
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode(['brand' => ['en_US' => 'Nike']]),
+    ]);
+
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'])->toBe(["No changes applied to SKU {$this->product->sku}"])
+        ->and($this->product->fresh()->values)->toEqual($before);
+});
+
+it('explains an array for an attribute outside the family', function (): void {
+    $before = $this->product->fresh()->values;
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode(['outside_family' => ['en_US' => 'Value']]),
+    ]);
+
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'])->toBe(["No changes applied to SKU {$this->product->sku}"])
         ->and($this->product->fresh()->values)->toEqual($before);
 });

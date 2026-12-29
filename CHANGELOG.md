@@ -57,6 +57,7 @@
 
 ## Bug fixes
 
+- Fixed AI chat tools writing locale- and channel-scoped product values to the wrong locale or to channels that do not have that locale. The chat now sends the page's locale and channel to every tool, and a channel-and-locale value is written only where the channel has that locale; otherwise the tool returns an error.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
 - Applying, clearing, searching or switching saved filters in admin grids now refreshes results in place instead of replacing the toolbar and rows with loading placeholders. Clear All in the filter panel keeps the panel open while the unfiltered results load.
 - Fixed the admin theme toggle tooltip to show which theme will be applied when clicked.

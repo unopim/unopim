@@ -116,6 +116,8 @@ class UpdateProduct implements PimTool
                         continue;
                     }
 
+                    $errorCount = count($errors);
+
                     $productId = data_get($product, 'id');
                     $familyId = data_get($product, 'attribute_family_id');
                     $familyAttributes = $this->writerService->getFamilyAttributesPublic($familyId);
@@ -267,6 +269,10 @@ class UpdateProduct implements PimTool
                     }
 
                     if (! $applied) {
+                        if (count($errors) === $errorCount) {
+                            $errors[] = "No changes applied to SKU {$s}";
+                        }
+
                         continue;
                     }
 

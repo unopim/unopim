@@ -384,10 +384,20 @@ class CreateProduct implements PimTool
                                         $vValue = $priceObj;
                                     }
 
+                                    $isText = \in_array($vMeta['type'], ['text', 'textarea'], true);
+
                                     if ($vMeta['value_per_channel'] && $vMeta['value_per_locale']) {
-                                        foreach ($allChannels as $channel) {
-                                            foreach ($channel->locales as $locale) {
-                                                $variantValues['channel_locale_specific'][$channel->code][$locale->code][$vCode] = $vValue;
+                                        if ($isText) {
+                                            foreach ($allChannels as $channel) {
+                                                if ($channel->locales->contains('code', $this->context->locale)) {
+                                                    $variantValues['channel_locale_specific'][$channel->code][$this->context->locale][$vCode] = $vValue;
+                                                }
+                                            }
+                                        } else {
+                                            foreach ($allChannels as $channel) {
+                                                foreach ($channel->locales as $locale) {
+                                                    $variantValues['channel_locale_specific'][$channel->code][$locale->code][$vCode] = $vValue;
+                                                }
                                             }
                                         }
                                     } elseif ($vMeta['value_per_channel']) {
@@ -395,8 +405,12 @@ class CreateProduct implements PimTool
                                             $variantValues['channel_specific'][$channel->code][$vCode] = $vValue;
                                         }
                                     } elseif ($vMeta['value_per_locale']) {
-                                        foreach (core()->getAllActiveLocales() as $locale) {
-                                            $variantValues['locale_specific'][$locale->code][$vCode] = $vValue;
+                                        if ($isText) {
+                                            $variantValues['locale_specific'][$this->context->locale][$vCode] = $vValue;
+                                        } else {
+                                            foreach (core()->getAllActiveLocales() as $locale) {
+                                                $variantValues['locale_specific'][$locale->code][$vCode] = $vValue;
+                                            }
                                         }
                                     } else {
                                         $variantValues['common'][$vCode] = $vValue;
