@@ -3,8 +3,9 @@
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Webkul\Product\Models\Product;
 use Webkul\Publication\Contracts\LotReleaseResolver;
 use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Events\PublicationPublished;
@@ -16,6 +17,14 @@ use Webkul\Publication\Models\PublicationRelease;
 use Webkul\Publication\Models\PublicationVersion;
 use Webkul\Publication\Services\NullLotReleaseResolver;
 use Webkul\Publication\Services\Publisher;
+
+/**
+ * Return the key of the GTIN attribute in the product's common values.
+ */
+function gtinAttributeCode(Product $product, string $gtin): string
+{
+    return (string) array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === $gtin));
+}
 
 it('binds the null lot resolver by default so qualified scans behave like unqualified ones', function (): void {
     expect(resolve(LotReleaseResolver::class))->toBeInstanceOf(NullLotReleaseResolver::class);
@@ -36,6 +45,9 @@ it('routes a scanned lot to the release the bound resolver names', function (): 
 
     app()->bind(LotReleaseResolver::class, fn (): LotReleaseResolver => new class implements LotReleaseResolver
     {
+        /**
+         * Route lot L1 to the first release and every other lot to the live passport.
+         */
         public function resolve(Publication $publication, ?string $lot, ?string $serial): ?PublicationRelease
         {
             return $lot === 'L1' ? $publication->releases()->where('sequence', 1)->first() : null;
@@ -55,6 +67,9 @@ it('hands the resolver the lot and the serial from the route on all three qualif
         /** @var list<array{0: ?string, 1: ?string}> */
         public array $calls = [];
 
+        /**
+         * Record the lot and serial the route hands over, resolving no release.
+         */
         public function resolve(Publication $publication, ?string $lot, ?string $serial): ?PublicationRelease
         {
             $this->calls[] = [$lot, $serial];
@@ -78,6 +93,9 @@ it('lands a lot the bound resolver does not know on the live passport rather tha
 
     app()->bind(LotReleaseResolver::class, fn (): LotReleaseResolver => new class implements LotReleaseResolver
     {
+        /**
+         * Resolve no release so the scan falls back to the live passport.
+         */
         public function resolve(Publication $publication, ?string $lot, ?string $serial): ?PublicationRelease
         {
             return null;
@@ -100,7 +118,7 @@ it('keeps resolving a gtin the publication carried before a correction', functio
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -121,7 +139,7 @@ it('resolves a retired gtin to the publication that carried it most recently', f
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931', 2);
     $publications = [$versions[0]->publication->fresh(), $versions[1]->publication->fresh()];
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -151,7 +169,7 @@ it('prefers a published carrier of a retired gtin over a newer one that was with
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931', 2);
     $publications = [$versions[0]->publication->fresh(), $versions[1]->publication->fresh()];
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -267,7 +285,7 @@ it('stops resolving a revoked gtin from the history', function (): void {
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -285,21 +303,21 @@ it('keeps a revoked history row append-only apart from the revocation itself', f
 
     $row = $versions[0]->publication->fresh()->gtins()->first();
 
-    expect(fn () => $row->update(['gtin' => '10614141000415']))->toThrow(ImmutableVersionException::class)
-        ->and(fn () => $row->delete())->toThrow(ImmutableVersionException::class);
+    expect(fn (): bool => $row->update(['gtin' => '10614141000415']))->toThrow(ImmutableVersionException::class)
+        ->and(fn (): ?bool => $row->delete())->toThrow(ImmutableVersionException::class);
 
     $row = $row->fresh();
     $row->revoke();
 
     expect($row->fresh()->revoked_at)->not->toBeNull()
-        ->and(fn () => $row->fresh()->forceFill(['revoked_at' => null])->save())->toThrow(ImmutableVersionException::class);
+        ->and(fn (): ?bool => $row->fresh()->forceFill(['revoked_at' => null])->save())->toThrow(ImmutableVersionException::class);
 });
 
 it('revokes a retired gtin through the artisan command', function (): void {
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -330,7 +348,7 @@ it('rejects a malformed publication uuid in the revoke command', function (strin
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -378,6 +396,9 @@ it('warns and falls back to live when the lot resolver returns a release of anot
     {
         public function __construct(private readonly PublicationRelease $release) {}
 
+        /**
+         * Always return the other publication's release.
+         */
         public function resolve(Publication $publication, ?string $lot, ?string $serial): ?PublicationRelease
         {
             return $this->release;
@@ -411,7 +432,7 @@ it('refreshes recorded_at when a publication takes a gtin back, leaving a revoca
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $republishWith = function (string $gtin) use ($product, $gtinCode, $channels, $versions): void {
         $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => $gtin]]);
@@ -447,7 +468,7 @@ it('backfills only well-formed gtins into the history', function (): void {
 
     $migration = require base_path('packages/Webkul/Publication/src/Database/Migrations/2026_09_04_000013_create_publication_gtins_table.php');
 
-    (fn () => $this->backfill())->call($migration);
+    (fn (): mixed => $this->backfill())->call($migration);
 
     expect(DB::table('publication_gtins')->where('publication_id', $wellFormed)->pluck('gtin')->all())->toBe(['4006381333931'])
         ->and(DB::table('publication_gtins')->where('publication_id', $malformed)->exists())->toBeFalse();
@@ -472,7 +493,7 @@ it('rolls the gtin update back when the history write fails, so the next publish
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
 
     $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
     $product->save();
@@ -485,7 +506,7 @@ it('rolls the gtin update back when the history write fails, so the next publish
         }
     });
 
-    expect(fn () => resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))
+    expect(fn (): mixed => resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))
         ->toThrow(RuntimeException::class);
 
     expect($publication->fresh()->gtin)->toBe('4006381333931')
@@ -517,7 +538,7 @@ it('logs how many publications the history backfill skipped for a malformed gtin
 
     Log::spy();
 
-    (fn () => $this->backfill())->call($migration);
+    (fn (): mixed => $this->backfill())->call($migration);
 
     Log::shouldHaveReceived('warning')
         ->withArgs(fn (string $message, array $context): bool => str_contains($message, 'skipped') && $context['skipped'] === 1)
