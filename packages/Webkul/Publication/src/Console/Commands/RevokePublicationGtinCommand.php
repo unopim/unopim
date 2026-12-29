@@ -39,7 +39,7 @@ class RevokePublicationGtinCommand extends Command
 
         $uuid = $this->option('publication');
 
-        if ($uuid !== null && ! Str::isUuid($uuid)) {
+        if (($uuid !== null && ! Str::isUuid($uuid)) || ($uuid === null && $this->input->hasParameterOption('--publication'))) {
             $this->components->error('The publication must be a valid UUID.');
 
             return self::FAILURE;

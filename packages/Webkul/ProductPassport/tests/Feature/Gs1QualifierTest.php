@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -16,6 +17,7 @@ use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Models\PublicationRelease;
 use Webkul\Publication\Models\PublicationVersion;
 use Webkul\Publication\Services\NullLotReleaseResolver;
+use Symfony\Component\Process\Process;
 use Webkul\Publication\Services\Publisher;
 
 /**
@@ -344,7 +346,7 @@ it('rejects a malformed gtin in the revoke command', function (): void {
     $this->artisan('unopim:publication:revoke-gtin', ['gtin' => 'not-a-gtin'])->assertFailed();
 });
 
-it('rejects a malformed publication uuid in the revoke command', function (string $uuid): void {
+it('rejects a malformed publication uuid in the revoke command', function (?string $uuid): void {
     [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
@@ -355,15 +357,46 @@ it('rejects a malformed publication uuid in the revoke command', function (strin
 
     resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp');
 
-    $this->artisan('unopim:publication:revoke-gtin', [
+    $parameters = [
         'gtin'          => '4006381333931',
         '--publication' => $uuid,
-    ])
+    ];
+
+    $this->artisan('unopim:publication:revoke-gtin', $parameters)
         ->expectsOutputToContain('The publication must be a valid UUID.')
         ->assertFailed();
 
     expect($publication->gtins()->where('gtin', '4006381333931')->first()->revoked_at)->toBeNull();
-})->with(['not-a-uuid', '0']);
+
+    $exitCode = Artisan::call('unopim:publication:revoke-gtin', $parameters);
+
+    expect($exitCode)->toBe(1)
+        ->and(Artisan::output())->toContain('The publication must be a valid UUID.')
+        ->and($publication->gtins()->where('gtin', '4006381333931')->first()->revoked_at)->toBeNull();
+})->with([
+    'not-a-uuid' => ['not-a-uuid'],
+    'zero'       => ['0'],
+    'empty'      => [''],
+    'bare'       => [null],
+]);
+
+it('rejects a bare or empty publication option on the command line', function (string $option): void {
+    $process = new Process([
+        PHP_BINARY,
+        'artisan',
+        'unopim:publication:revoke-gtin',
+        '00000000',
+        $option,
+    ], base_path());
+
+    $process->run();
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getOutput().$process->getErrorOutput())->toContain('The publication must be a valid UUID.');
+})->with([
+    'bare'  => ['--publication'],
+    'empty' => ['--publication='],
+]);
 
 it('does not resolve a serial containing an encoded slash, a known limitation of the route grammar', function (): void {
     $this->publishGtinPassport('4006381333931');
