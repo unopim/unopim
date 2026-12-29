@@ -112,7 +112,7 @@ it('refuses a carrier for a redacted release and issues the newer release whose 
         ->assertSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
         ->assertDontSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
 
-    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
+    $response = $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
         ->assertOk()
         ->assertHeader('Content-Type', 'image/svg+xml');
 
@@ -121,7 +121,8 @@ it('refuses a carrier for a redacted release and issues the newer release whose 
         ->where('release_id', $second->release_id)
         ->firstOrFail();
 
-    expect($issuance->target)->toEndWith('/p/'.$publication->uuid.'/r/2');
+    expect($issuance->target)->toEndWith('/p/'.$publication->uuid.'/r/2')
+        ->and($response->getContent())->toBe(resolve(CarrierSvg::class)->render($issuance->target));
 
     $this->followingRedirects()
         ->get((string) parse_url($issuance->target, PHP_URL_PATH))

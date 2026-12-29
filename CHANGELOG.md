@@ -2,7 +2,7 @@
 
 ## Security
 
-- The publication base URL setting now rejects query strings and fragments, keeping the release path in the URL path.
+- The publication base URL setting now accepts only an http(s) URL without markup characters, query strings or fragments. Correct a saved value that does not match before issuing QR codes.
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - The web installer limits database and Elasticsearch connection checks to five requests per minute per IP address combined. Installation preparation has a separate limit of five requests per minute per IP address.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
