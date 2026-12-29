@@ -219,6 +219,69 @@ it('refuses a bulk_edit transform on a channel-and-locale attribute on an Englis
         ->and($product->fresh()->values)->toEqual($before);
 });
 
+it('rejects bulk_edit when changes_json does not decode to an array', function (): void {
+    $englishOnlyChannel = makeToolLocaleScopeChannel('en_US');
+    $family = makeToolLocaleScopeFamily(['name']);
+
+    $product = Product::factory()->simple()->create([
+        'attribute_family_id' => $family->id,
+        'status'              => 1,
+    ]);
+    $before = $product->fresh()->values;
+
+    $result = runToolLocaleScopeTool(
+        BulkEdit::class,
+        aiAgentToolContext(
+            ['catalog', 'catalog.products', 'catalog.products.edit', 'catalog.products.bulk_edit'],
+            'de_DE',
+            false,
+            $englishOnlyChannel->code,
+        ),
+        [
+            'filter_by'       => 'family',
+            'filter_value'    => $family->code,
+            'changes_json'    => '5',
+            'transforms_json' => json_encode(['name' => ['action' => 'append', 'value' => ' Neu']]),
+        ],
+    );
+
+    expect($result['error'] ?? '')->toBe('changes_json and transforms_json must be JSON objects')
+        ->and($result)->not->toHaveKey('result')
+        ->and($product->fresh()->values)->toEqual($before);
+});
+
+it('rejects bulk_edit when transforms_json does not decode to an array next to a status change', function (): void {
+    $englishOnlyChannel = makeToolLocaleScopeChannel('en_US');
+    $family = makeToolLocaleScopeFamily(['name']);
+
+    $product = Product::factory()->simple()->create([
+        'attribute_family_id' => $family->id,
+        'status'              => 1,
+    ]);
+    $before = $product->fresh()->values;
+
+    $result = runToolLocaleScopeTool(
+        BulkEdit::class,
+        aiAgentToolContext(
+            ['catalog', 'catalog.products', 'catalog.products.edit', 'catalog.products.bulk_edit'],
+            'de_DE',
+            false,
+            $englishOnlyChannel->code,
+        ),
+        [
+            'filter_by'       => 'family',
+            'filter_value'    => $family->code,
+            'changes_json'    => json_encode(['status' => 'inactive']),
+            'transforms_json' => '{not json',
+        ],
+    );
+
+    expect($result['error'] ?? '')->toBe('changes_json and transforms_json must be JSON objects')
+        ->and($result)->not->toHaveKey('result')
+        ->and((int) $product->fresh()->status)->toBe(1)
+        ->and($product->fresh()->values)->toEqual($before);
+});
+
 it('allows bulk_edit status, common, channel-only and locale-only changes on an English-only channel', function (): void {
     $englishOnlyChannel = makeToolLocaleScopeChannel('en_US');
     $common = makeToolLocaleScopeAttribute(false, false);

@@ -74,6 +74,10 @@ class BulkEdit implements PimTool
                 $changes = $changes_json ? json_decode($changes_json, true) : [];
                 $transforms = $transforms_json ? json_decode($transforms_json, true) : [];
 
+                if (! is_array($changes) || ! is_array($transforms)) {
+                    return json_encode(['error' => 'changes_json and transforms_json must be JSON objects']);
+                }
+
                 if (empty($changes) && empty($transforms)) {
                     return json_encode(['error' => 'Either changes_json or transforms_json is required']);
                 }
