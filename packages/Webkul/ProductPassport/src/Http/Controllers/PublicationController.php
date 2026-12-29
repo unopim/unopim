@@ -470,7 +470,9 @@ class PublicationController extends Controller
 
         try {
             $content = $svg->render($target);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            report($exception);
+
             return $this->carrierRefused($publication, trans('passport::app.publications.carrier.render-failed'));
         }
 

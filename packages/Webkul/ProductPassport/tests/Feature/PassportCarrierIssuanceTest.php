@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Log;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Publication\Models\PublicationCarrierIssuanceProxy;
 use Webkul\Publication\Models\PublicationReleaseProxy;
@@ -256,10 +257,16 @@ it('refuses to issue a carrier when rendering throws an unexpected error and rec
         }
     });
 
+    Log::spy();
+
     $this->from(route('admin.catalog.passports.versions', $publication->id))
         ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
         ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
         ->assertSessionHas('error', trans('passport::app.publications.carrier.render-failed'));
+
+    Log::shouldHaveReceived('error')
+        ->withArgs(fn (string $message): bool => $message === 'drawing failed')
+        ->once();
 
     expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
 });
