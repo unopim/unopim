@@ -14,7 +14,7 @@ class PublicationSettingsValidator implements ConfigValidator
     /**
      * Validate the posted publication settings server-side. Neither save route runs the per-field `validation`
      * string, and the base URL is printed into issued QR codes and shown in the admin, so it must be an http(s)
-     * URL without markup characters (blank falls back to `app.url`).
+     * URL without markup characters, query strings or fragments (blank falls back to `app.url`).
      *
      * The value checked is the one the save path stores: both routes flatten the request with `Arr::dot()` and
      * let a later key win, so a literal dotted key beside the nested one would otherwise replace the validated
@@ -33,7 +33,7 @@ class PublicationSettingsValidator implements ConfigValidator
         $nested = collect(array_keys($flat))->contains(fn (string $code): bool => str_starts_with($code, self::BASE_URL_CODE.'.'));
 
         $validator = Validator::make(['base_url' => $nested ? [] : ($flat[self::BASE_URL_CODE] ?? null)], [
-            'base_url' => ['nullable', 'string', 'url:http,https', 'regex:/\A[^\s<>"\'`{}\\\\]*\z/'],
+            'base_url' => ['nullable', 'string', 'url:http,https', 'regex:/\A[^?#\s<>"\'`{}\\\\]*\z/'],
         ], [], [
             'base_url' => trans('publication::app.configuration.publication.settings.base-url'),
         ]);

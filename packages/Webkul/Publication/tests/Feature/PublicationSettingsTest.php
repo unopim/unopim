@@ -91,6 +91,8 @@ it('rejects a base url that is not an http or https url when saving the publicat
     'ftp scheme'         => ['ftp://dpp.example.com'],
     'markup in the path' => ['https://dpp.example.com/<img src=x onerror=alert(1)>'],
     'quote in the path'  => ['https://dpp.example.com/"onmouseover="alert(1)'],
+    'query string'       => ['https://dpp.example.com/?tenant=acme'],
+    'fragment'           => ['https://dpp.example.com/#top'],
 ]);
 
 it('saves an https base url and lets the field stay empty', function (): void {
