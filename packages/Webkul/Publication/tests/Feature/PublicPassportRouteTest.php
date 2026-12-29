@@ -122,7 +122,6 @@ it('accepts an uppercase uuid on every public route', function (): void {
     $this->get('/p/'.$uuid.'/r/1')->assertRedirect('/p/'.$uuid.'/r/1/'.$locale);
     $this->get('/p/'.$uuid.'/r/1/'.$locale)->assertOk();
 });
-});
 
 it('404s everything when the global kill switch is off, regardless of channel setting', function (): void {
     $version = $this->publishedPassportFixture();
