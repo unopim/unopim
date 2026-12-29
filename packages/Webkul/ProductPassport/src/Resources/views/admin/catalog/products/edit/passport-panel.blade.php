@@ -47,6 +47,7 @@
             data-product-id="{{ $product->id }}"
             data-current-locale-id="{{ $passportCurrentLocaleId }}"
             data-current-locale-code="{{ core()->getRequestedLocaleCode() }}"
+            data-channel-id="{{ $passportChannel->id }}"
             data-channel-code="{{ $passportChannel->code }}"
             data-republish-url="{{ $passportRepublishUrl }}"
             class="grid gap-2.5"
@@ -487,7 +488,6 @@
 <script>
     (function () {
         var publishRoute = '{{ route('admin.catalog.passports.publish', $product->id) }}';
-        var channelId    = {{ $passportChannel->id }};
         var csrfToken    = '{{ csrf_token() }}';
 
         var pollInterval = 2000;
@@ -497,7 +497,7 @@
             window.app.config.globalProperties.$emitter?.emit('add-flash', { type: type, message: message });
         }
 
-        window.addEventListener('passport:readiness', function (event) {
+        function onReadiness(event) {
             var rows = (event.detail && event.detail.rows) || [];
             var variants = (event.detail && event.detail.variants) || {};
             var publishLabel = @json(trans('passport::app.catalog.products.edit.passport.publish'));
@@ -545,7 +545,7 @@
                 all.title = everyReady ? allLabel : blockedLabel;
                 all.dataset.localeIds = JSON.stringify(rows.filter(function (row) { return row.ready; }).map(function (row) { return row.locale_id; }));
             }
-        });
+        }
 
         function focusField(field) {
             setTimeout(function () {
@@ -589,7 +589,7 @@
             return true;
         }
 
-        document.addEventListener('click', function (event) {
+        function onFieldLinkClick(event) {
             var link = event.target.closest ? event.target.closest('a[data-passport-field-link]') : null;
             var panel = document.getElementById('passport-panel');
 
@@ -628,7 +628,7 @@
             window.revealInvalidField(field);
 
             focusField(field);
-        });
+        }
 
         var publishedLocaleIds = new Set(@json($passportPublishedIds));
         var summaryLabel = @json(trans('passport::app.catalog.products.edit.passport.published-summary', ['total' => $passportRows->count()]));
@@ -720,6 +720,13 @@
         }
 
         function publish(button, localeIds) {
+            var panel = document.getElementById('passport-panel');
+            var channelId = panel ? parseInt(panel.dataset.channelId, 10) : NaN;
+
+            if (! channelId) {
+                return;
+            }
+
             button.disabled = true;
             button.dataset.busy = '1';
 
@@ -815,7 +822,7 @@
             });
         }
 
-        document.addEventListener('click', function (event) {
+        function onPanelClick(event) {
             var rollback = event.target.closest('.passport-republish-btn');
 
             if (rollback && ! rollback.disabled) {
@@ -849,7 +856,29 @@
                     publish(all, ids);
                 }
             }
-        });
+        }
+
+        if (typeof window.__passportPanelCleanup === 'function') {
+            window.__passportPanelCleanup();
+        }
+
+        function cleanup() {
+            window.removeEventListener('passport:readiness', onReadiness);
+            document.removeEventListener('click', onFieldLinkClick);
+            document.removeEventListener('click', onPanelClick);
+            document.removeEventListener('unopim:navigate:before', cleanup);
+
+            if (window.__passportPanelCleanup === cleanup) {
+                delete window.__passportPanelCleanup;
+            }
+        }
+
+        window.__passportPanelCleanup = cleanup;
+
+        window.addEventListener('passport:readiness', onReadiness);
+        document.addEventListener('click', onFieldLinkClick);
+        document.addEventListener('click', onPanelClick);
+        document.addEventListener('unopim:navigate:before', cleanup);
     })();
 </script>
 @endPushOnce
