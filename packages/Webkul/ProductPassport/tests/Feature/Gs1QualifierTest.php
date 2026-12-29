@@ -358,11 +358,13 @@ it('re-runs the gtin history migration without failing on the existing table or 
 });
 
 it('rolls the gtin update back when the history write fails, so the next publish retries it', function (): void {
-    [, , $versions] = $this->publishGtinPassport('4006381333931');
+    [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
     $publication = $versions[0]->publication->fresh();
 
-    $version = $versions[0]->replicate();
-    $version->payload = ['identifier' => ['gtin' => '10614141000415']];
+    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+
+    $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
+    $product->save();
 
     $failing = true;
 
@@ -372,18 +374,26 @@ it('rolls the gtin update back when the history write fails, so the next publish
         }
     });
 
-    expect(fn () => resolve(SyncPublicationGtin::class)->handle(new PublicationPublished($publication, $version)))
+    expect(fn () => resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))
         ->toThrow(RuntimeException::class);
 
     expect($publication->fresh()->gtin)->toBe('4006381333931')
         ->and(PublicationGtinProxy::modelClass()::query()->where('gtin', '10614141000415')->exists())->toBeFalse();
 
+    $live = '/p/'.$publication->uuid.'/'.$versions[0]->locale->code;
+
+    $this->get('/01/4006381333931')->assertRedirect($live);
+    $this->get('/01/10614141000415')->assertNotFound();
+
     $failing = false;
 
-    resolve(SyncPublicationGtin::class)->handle(new PublicationPublished($publication->fresh(), $version));
+    expect(resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))->toBeNull();
 
     expect($publication->fresh()->gtin)->toBe('10614141000415')
         ->and($publication->gtins()->where('gtin', '10614141000415')->exists())->toBeTrue();
+
+    $this->get('/01/4006381333931')->assertRedirect($live);
+    $this->get('/01/10614141000415')->assertRedirect($live);
 });
 
 it('logs how many publications the history backfill skipped for a malformed gtin', function (): void {

@@ -111,6 +111,12 @@ class Publisher
             $current = $publication->currentVersion($locale->id);
 
             if ($current?->checksum === $checksum) {
+                $gtin = $current->payload['identifier']['gtin'] ?? null;
+
+                if ($gtin !== null && $gtin !== '' && $publication->gtin !== $gtin) {
+                    DB::afterCommit(fn () => PublicationPublished::dispatch($publication, $current));
+                }
+
                 return null;
             }
 
