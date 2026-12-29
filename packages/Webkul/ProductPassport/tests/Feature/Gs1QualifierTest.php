@@ -326,6 +326,27 @@ it('rejects a malformed gtin in the revoke command', function (): void {
     $this->artisan('unopim:publication:revoke-gtin', ['gtin' => 'not-a-gtin'])->assertFailed();
 });
 
+it('rejects a malformed publication uuid in the revoke command', function (string $uuid): void {
+    [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
+    $publication = $versions[0]->publication->fresh();
+
+    $gtinCode = array_key_first(array_filter($product->values['common'], fn (mixed $value): bool => $value === '4006381333931'));
+
+    $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
+    $product->save();
+
+    resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp');
+
+    $this->artisan('unopim:publication:revoke-gtin', [
+        'gtin'          => '4006381333931',
+        '--publication' => $uuid,
+    ])
+        ->expectsOutputToContain('The publication must be a valid UUID.')
+        ->assertFailed();
+
+    expect($publication->gtins()->where('gtin', '4006381333931')->first()->revoked_at)->toBeNull();
+})->with(['not-a-uuid', '0']);
+
 it('does not resolve a serial containing an encoded slash, a known limitation of the route grammar', function (): void {
     $this->publishGtinPassport('4006381333931');
 

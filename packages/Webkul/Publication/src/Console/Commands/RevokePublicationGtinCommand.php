@@ -6,6 +6,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Services\Gs1DigitalLink;
 
@@ -36,11 +37,19 @@ class RevokePublicationGtinCommand extends Command
             return self::FAILURE;
         }
 
+        $uuid = $this->option('publication');
+
+        if ($uuid !== null && ! Str::isUuid($uuid)) {
+            $this->components->error('The publication must be a valid UUID.');
+
+            return self::FAILURE;
+        }
+
         $rows = PublicationGtinProxy::modelClass()::query()
             ->with('publication')
             ->where('gtin', $gtin)
             ->whereNull('revoked_at')
-            ->when($this->option('publication'), fn (Builder $query, string $uuid): Builder => $query->whereHas('publication', fn (Builder $publication): Builder => $publication->where('uuid', $uuid)))
+            ->when($uuid !== null, fn (Builder $query): Builder => $query->whereHas('publication', fn (Builder $publication): Builder => $publication->where('uuid', $uuid)))
             ->get();
 
         if ($rows->isEmpty()) {
