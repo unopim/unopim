@@ -19,9 +19,9 @@ class ProductPrompt extends AbstractPrompt
     /**
      * Gets the singleton instance of AIModel.
      */
-    public static function getInstance(): ProductPrompt
+    public static function getInstance(): self
     {
-        if (! self::$instance instanceof ProductPrompt) {
+        if (! self::$instance instanceof self) {
             self::$instance = new self(resolve(ProductRepository::class), resolve(AttributeRepository::class));
         }
 
