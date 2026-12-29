@@ -2,6 +2,7 @@
 
 ## Security
 
+- The publication base URL setting now rejects query strings and fragments, keeping the release path in the URL path.
 - Category API returns 422 instead of 500 when `additional_data` or its `common` / `locale_specific` parts are not arrays, and asks for files to go through the media endpoint.
 - The web installer limits database and Elasticsearch connection checks to five requests per minute per IP address combined. Installation preparation has a separate limit of five requests per minute per IP address.
 - Attribute option `swatch_value` must point to a file in `attribute_option/` on the API and in the attribute option import; media delete endpoints only remove files in the object's own folder.
@@ -36,6 +37,7 @@
 ## New features
 
 - Public passport URLs now support historical releases at `/{prefix}/{uuid}/r/{sequence}/{locale}`.
+- Admins with the passport publish permission can issue a printable QR code for a publication release from its version history page. The new `publication_carrier_issuances` table records the exact link encoded, who issued it and when; rolling back its migration deletes that issuance history.
 - Product import has a **Clear Existing Values for Blank Cells** option. When it is on, a blank cell in an attribute column clears the stored value for that channel and locale, and a `variant_group` row with a blank axis cell is rejected. It is off by default, so blank cells keep the stored value. Values a row cannot set because another variant level owns them are listed in the `error` column of the downloadable report.
 - The web installer can enable Elasticsearch, test the connection, and index categories and products after seeding, including any sample data.
 - The product grid's quick search reads the attribute codes it looks in from `products.search_fields`, so an EAN, a GTIN or a supplier article number can be searched from the one search box. An attribute marked `is_filterable` could already be filtered by substring on its own grid column with the `contains` operator; this saves adding the column and picking the operator, and covers identifier attributes that are not filterable, such as the seeded `product_number`. The SKU and the name are still searched by default, codes that do not resolve to a text attribute are skipped, and at most ten are searched.
