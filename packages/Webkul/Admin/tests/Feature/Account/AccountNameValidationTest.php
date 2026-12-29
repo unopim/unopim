@@ -2,6 +2,9 @@
 
 use Webkul\User\Models\Admin;
 
+/**
+ * Build a profile update with the submitted name and the admin's current email.
+ */
 function accountNamePayload(Admin $admin, mixed $name): array
 {
     return [
@@ -9,6 +12,20 @@ function accountNamePayload(Admin $admin, mixed $name): array
         'email'        => $admin->email,
         'timezone'     => 'Asia/Kolkata',
         'ui_locale_id' => $admin->ui_locale_id ?: 1,
+    ];
+}
+
+/**
+ * Build a user edit request that preserves the target's password and status.
+ */
+function userNamePayload(Admin $user, string $name): array
+{
+    return [
+        ...accountNamePayload($user, $name),
+        'id'       => $user->id,
+        'role_id'  => $user->role_id,
+        'password' => null,
+        'status'   => $user->status,
     ];
 }
 
@@ -36,7 +53,7 @@ dataset('names user form rejects', [
     'period' => ['Dr. Smith'],
 ]);
 
-it('rejects a new account name outside the user form rule', function (string $name) {
+it('rejects a new account name outside the user form rule', function (string $name): void {
     $admin = $this->loginAsAdmin();
     $previous = $admin->name;
 
@@ -47,7 +64,7 @@ it('rejects a new account name outside the user form rule', function (string $na
     expect($admin->fresh()->name)->toBe($previous);
 })->with('rejected account names');
 
-it('rejects a name that is not a string', function () {
+it('rejects a name that is not a string', function (): void {
     $admin = $this->loginAsAdmin();
 
     $this->putJson(route('admin.account.update'), accountNamePayload($admin, ['Jane']))
@@ -55,7 +72,7 @@ it('rejects a name that is not a string', function () {
         ->assertJsonValidationErrors('name');
 });
 
-it('saves a normal account name', function () {
+it('saves a normal account name', function (): void {
     $admin = $this->loginAsAdmin();
 
     $this->put(route('admin.account.update'), accountNamePayload($admin, 'Jane Doe'))
@@ -64,43 +81,37 @@ it('saves a normal account name', function () {
     expect($admin->fresh()->name)->toBe('Jane Doe');
 });
 
-it('accepts every name the user form accepts', function (string $name) {
+it('accepts every name the user form accepts', function (string $name): void {
     $admin = $this->loginAsAdmin();
 
     $this->putJson(route('admin.account.update'), accountNamePayload($admin, $name))
-        ->assertJsonMissingValidationErrors('name');
+        ->assertOk();
+
+    expect($admin->fresh()->name)->toBe($name);
 
     $other = Admin::factory()->create(['ui_locale_id' => $admin->ui_locale_id ?: 1]);
 
-    $this->putJson(route('admin.settings.users.update'), [
-        'id'           => $other->id,
-        'name'         => $name,
-        'email'        => $other->email,
-        'role_id'      => $other->role_id,
-        'timezone'     => 'Asia/Kolkata',
-        'ui_locale_id' => $other->ui_locale_id,
-    ])->assertJsonMissingValidationErrors('name');
+    $this->putJson(route('admin.settings.users.update'), userNamePayload($other, $name))
+        ->assertOk();
+
+    expect($other->fresh()->name)->toBe($name);
 })->with('names user form accepts');
 
-it('rejects a new name the user form rejects', function (string $name) {
+it('rejects a new name the user form rejects', function (string $name): void {
     $admin = $this->loginAsAdmin();
 
     $this->putJson(route('admin.account.update'), accountNamePayload($admin, $name))
+        ->assertUnprocessable()
         ->assertJsonValidationErrors('name');
 
     $other = Admin::factory()->create(['ui_locale_id' => $admin->ui_locale_id ?: 1]);
 
-    $this->putJson(route('admin.settings.users.update'), [
-        'id'           => $other->id,
-        'name'         => $name,
-        'email'        => $other->email,
-        'role_id'      => $other->role_id,
-        'timezone'     => 'Asia/Kolkata',
-        'ui_locale_id' => $other->ui_locale_id,
-    ])->assertJsonValidationErrors('name');
+    $this->putJson(route('admin.settings.users.update'), userNamePayload($other, $name))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('name');
 })->with('names user form rejects');
 
-it('still saves the profile when a stored name predates the rule', function (string $name) {
+it('still saves the profile when a stored name predates the rule', function (string $name): void {
     $admin = $this->loginAsAdmin();
     $admin->forceFill(['name' => $name])->save();
 
@@ -115,7 +126,7 @@ it('still saves the profile when a stored name predates the rule', function (str
         ->and($admin->timezone)->toBe('Europe/Amsterdam');
 })->with('names user form rejects');
 
-it('renders a stored name in the page heading with v-pre so the admin app never compiles it', function () {
+it('renders a stored name in the page heading with v-pre so the admin app never compiles it', function (): void {
     $admin = $this->loginAsAdmin();
 
     $admin->forceFill(['name' => '{{ 7 * 7 }}'])->save();
