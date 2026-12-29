@@ -35,6 +35,7 @@
 
 ## New features
 
+- Public passport URLs now support historical releases at `/{prefix}/{uuid}/r/{sequence}/{locale}`.
 - Product import has a **Clear Existing Values for Blank Cells** option. When it is on, a blank cell in an attribute column clears the stored value for that channel and locale, and a `variant_group` row with a blank axis cell is rejected. It is off by default, so blank cells keep the stored value. Values a row cannot set because another variant level owns them are listed in the `error` column of the downloadable report.
 - The web installer can enable Elasticsearch, test the connection, and index categories and products after seeding, including any sample data.
 - The product grid's quick search reads the attribute codes it looks in from `products.search_fields`, so an EAN, a GTIN or a supplier article number can be searched from the one search box. An attribute marked `is_filterable` could already be filtered by substring on its own grid column with the `contains` operator; this saves adding the column and picking the operator, and covers identifier attributes that are not filterable, such as the seeded `product_number`. The SKU and the name are still searched by default, codes that do not resolve to a text attribute are skipped, and at most ten are searched.
@@ -75,6 +76,7 @@
 
 ## Bug fixes
 
+- The live passport page now returns `410 Gone` when its current version is redacted, even if the publication remains Published.
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 - Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
