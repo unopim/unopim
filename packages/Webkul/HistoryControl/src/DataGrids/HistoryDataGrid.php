@@ -73,7 +73,7 @@ class HistoryDataGrid extends DataGrid
             'searchable' => false,
             'filterable' => false,
             'sortable'   => false,
-            'closure'    => fn ($row): string => '<span>'.$row->user.'</span>',
+            'closure'    => fn (object $row): string => '<span>'.$row->user.'</span>',
         ]);
 
     }

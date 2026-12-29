@@ -5,7 +5,8 @@ use Symfony\Component\Finder\Finder;
 it('only uses icons defined in the admin stylesheet', function (): void {
     $css = file_get_contents(base_path('packages/Webkul/Admin/src/Resources/assets/css/app.css'));
 
-    preg_match_all('/\.(icon-[a-z0-9-]+)/', $css, $defined);
+    preg_match_all('/\.(icon-[a-z0-9-]+)::?before\s*\{\s*content\s*:\s*["\x27][^"\x27]+["\x27]/', $css, $defined);
+    $defined[1][] = 'icon-mask';
 
     // The installer ships its own stylesheet and icon font.
     $files = Finder::create()
