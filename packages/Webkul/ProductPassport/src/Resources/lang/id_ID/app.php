@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Kode QR hanya dapat dibuat untuk paspor yang telah diterbitkan.',
             'release-redacted'       => 'Kode QR tidak dapat dibuat untuk rilis yang kontennya telah dihapus.',
             'public-access-disabled' => 'Kode QR tidak dapat diterbitkan saat publikasi publik dinonaktifkan untuk kanal ini.',
+            'render-failed'          => 'Kode QR tidak dapat dibuat. Persingkat URL dasar paspor dan coba lagi.',
             'title'                  => 'Kode QR yang dibuat',
             'issued-at'              => 'Dibuat pada',
             'issued-by'              => 'Dibuat oleh',

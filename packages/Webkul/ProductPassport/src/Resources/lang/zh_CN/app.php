@@ -112,6 +112,7 @@ return [
             'not-issuable'           => '只能为已发布的护照生成二维码。',
             'release-redacted'       => '无法为内容已被删除的发布生成二维码。',
             'public-access-disabled' => '此渠道已关闭公开发布时，无法签发二维码。',
+            'render-failed'          => '无法生成二维码。请缩短护照基础 URL 后重试。',
             'title'                  => '已生成的二维码',
             'issued-at'              => '生成时间',
             'issued-by'              => '生成人',

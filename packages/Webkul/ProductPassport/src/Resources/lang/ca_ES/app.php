@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Només es pot emetre un codi QR per a un passaport publicat.',
             'release-redacted'       => 'No es pot emetre un codi QR per a una publicació el contingut de la qual s\'ha esborrat.',
             'public-access-disabled' => 'No es pot emetre un codi QR mentre la publicació pública està desactivada per a aquest canal.',
+            'render-failed'          => 'No s\'ha pogut generar el codi QR. Escurça l\'URL base del passaport i torna-ho a provar.',
             'title'                  => 'Codis QR emesos',
             'issued-at'              => 'Emès el',
             'issued-by'              => 'Emès per',

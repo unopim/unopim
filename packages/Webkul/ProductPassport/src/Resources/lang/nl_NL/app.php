@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Een QR-code kan alleen worden uitgegeven voor een gepubliceerd paspoort.',
             'release-redacted'       => 'Er kan geen QR-code worden uitgegeven voor een publicatie waarvan de inhoud is gewist.',
             'public-access-disabled' => 'Er kan geen QR-code worden uitgegeven zolang openbare publicatie voor dit kanaal is uitgeschakeld.',
+            'render-failed'          => 'De QR-code kon niet worden gegenereerd. Verkort de basis-URL van het paspoort en probeer het opnieuw.',
             'title'                  => 'Uitgegeven QR-codes',
             'issued-at'              => 'Uitgegeven op',
             'issued-by'              => 'Uitgegeven door',

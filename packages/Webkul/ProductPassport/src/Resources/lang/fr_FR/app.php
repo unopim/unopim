@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Un code QR ne peut être émis que pour un passeport publié.',
             'release-redacted'       => 'Un code QR ne peut pas être émis pour une publication dont le contenu a été effacé.',
             'public-access-disabled' => 'Un code QR ne peut pas être émis tant que la publication publique est désactivée pour ce canal.',
+            'render-failed'          => 'Le code QR n\'a pas pu être généré. Raccourcissez l\'URL de base du passeport et réessayez.',
             'title'                  => 'Codes QR émis',
             'issued-at'              => 'Émis le',
             'issued-by'              => 'Émis par',

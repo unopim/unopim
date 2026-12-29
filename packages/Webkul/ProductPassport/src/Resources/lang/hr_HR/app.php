@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'QR kod može se izdati samo za objavljenu putovnicu proizvoda.',
             'release-redacted'       => 'QR kod ne može se izdati za izdanje čiji je sadržaj izbrisan.',
             'public-access-disabled' => 'QR kod se ne može izdati dok je javno objavljivanje isključeno za ovaj kanal.',
+            'render-failed'          => 'QR kod nije moguće generirati. Skratite osnovni URL putovnice i pokušajte ponovno.',
             'title'                  => 'Izdani QR kodovi',
             'issued-at'              => 'Izdano',
             'issued-by'              => 'Izdao',

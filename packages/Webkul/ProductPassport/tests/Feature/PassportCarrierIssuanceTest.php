@@ -175,6 +175,25 @@ it('404s an out-of-range release sequence at the router and records nothing', fu
     expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
 })->with(['2147483648', '9999999999', '0', 'abc']);
 
+it('refuses to issue a carrier when the target cannot be rendered and records nothing', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $this->loginWithPermissions('all');
+
+    CoreConfig::query()->updateOrCreate(
+        ['code' => 'general.publication.settings.base_url', 'channel_code' => $publication->channel->code, 'locale_code' => null],
+        ['value' => 'https://dpp.example.com/'.str_repeat('a', 3500)],
+    );
+
+    $this->from(route('admin.catalog.passports.versions', $publication->id))
+        ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.render-failed'));
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+});
+
 it('refuses to issue a carrier while the channel public tier is off and records nothing', function (): void {
     $version = $this->publishedPassportFixture();
     $publication = $version->publication;

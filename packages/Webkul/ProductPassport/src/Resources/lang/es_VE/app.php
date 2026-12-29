@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Solo se puede emitir un código QR para un pasaporte publicado.',
             'release-redacted'       => 'No se puede emitir un código QR para una publicación cuyo contenido fue borrado.',
             'public-access-disabled' => 'No se puede emitir un código QR mientras la publicación pública esté desactivada para este canal.',
+            'render-failed'          => 'No se pudo generar el código QR. Acorta la URL base del pasaporte e inténtalo de nuevo.',
             'title'                  => 'Códigos QR emitidos',
             'issued-at'              => 'Emitido el',
             'issued-by'              => 'Emitido por',

@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Kod QR można wygenerować tylko dla opublikowanego paszportu.',
             'release-redacted'       => 'Nie można wygenerować kodu QR dla publikacji, której treść została usunięta.',
             'public-access-disabled' => 'Nie można wystawić kodu QR, gdy publikowanie publiczne jest wyłączone dla tego kanału.',
+            'render-failed'          => 'Nie można wygenerować kodu QR. Skróć podstawowy adres URL paszportu i spróbuj ponownie.',
             'title'                  => 'Wygenerowane kody QR',
             'issued-at'              => 'Data wygenerowania',
             'issued-by'              => 'Wygenerował',

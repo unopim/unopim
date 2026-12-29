@@ -2,6 +2,7 @@
 
 namespace Webkul\ProductPassport\Http\Controllers;
 
+use BaconQrCode\Exception\WriterException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -441,7 +442,8 @@ class PublicationController extends Controller
     }
 
     /**
-     * Issues a printable carrier for one release: records exactly what is encoded, then returns the SVG.
+     * Issues a printable carrier for one release: renders the SVG before recording the issuance, so a target
+     * too large for a QR code is refused without leaving a record behind, then returns the rendered SVG.
      * The record, not the image, is the durable answer to "which QR code is in the manual and what did it point at".
      *
      * Issuing is refused while the channel's public tier is off, like publishing, since the printed code would
@@ -459,15 +461,23 @@ class PublicationController extends Controller
 
         abort_if($release === null, 404);
 
+        $target = $issuer->targetFor($publication, $release);
+
         try {
-            $issuance = $issuer->issue($publication, $release, auth()->guard('admin')->id());
+            $content = $svg->render($target);
+        } catch (WriterException) {
+            return $this->carrierRefused($publication, trans('passport::app.publications.carrier.render-failed'));
+        }
+
+        try {
+            $issuer->issue($publication, $release, auth()->guard('admin')->id(), $target);
         } catch (CarrierNotIssuableException $exception) {
             return $this->carrierRefused($publication, trans($exception->releaseRedacted
                 ? 'passport::app.publications.carrier.release-redacted'
                 : 'passport::app.publications.carrier.not-issuable'));
         }
 
-        return response($svg->render($issuance->target), 200, [
+        return response($content, 200, [
             'Content-Type'        => 'image/svg+xml',
             'Content-Disposition' => 'attachment; filename="passport-'.$publication->uuid.'-r'.$release->sequence.'.svg"',
             'Cache-Control'       => 'private, no-store',

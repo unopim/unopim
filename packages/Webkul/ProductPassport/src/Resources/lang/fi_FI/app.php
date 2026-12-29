@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'QR-koodin voi luoda vain julkaistulle tuotepassille.',
             'release-redacted'       => 'QR-koodia ei voi luoda julkaisulle, jonka sisältö on poistettu.',
             'public-access-disabled' => 'QR-koodia ei voi myöntää, kun julkinen julkaisu on pois päältä tälle kanavalle.',
+            'render-failed'          => 'QR-koodia ei voitu luoda. Lyhennä passin perus-URL ja yritä uudelleen.',
             'title'                  => 'Luodut QR-koodit',
             'issued-at'              => 'Luotu',
             'issued-by'              => 'Luoja',

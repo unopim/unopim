@@ -112,6 +112,7 @@ return [
             'not-issuable'           => 'Chỉ có thể phát hành mã QR cho hộ chiếu đã được xuất bản.',
             'release-redacted'       => 'Không thể phát hành mã QR cho bản phát hành có nội dung đã bị xóa.',
             'public-access-disabled' => 'Không thể phát hành mã QR khi tính năng xuất bản công khai đang tắt cho kênh này.',
+            'render-failed'          => 'Không thể tạo mã QR. Hãy rút ngắn URL cơ sở của hộ chiếu và thử lại.',
             'title'                  => 'Mã QR đã phát hành',
             'issued-at'              => 'Phát hành lúc',
             'issued-by'              => 'Người phát hành',
