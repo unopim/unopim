@@ -4,7 +4,9 @@ namespace Webkul\Publication\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 use Webkul\Publication\Services\CarrierSvg;
 use Webkul\Publication\Services\Gs1DigitalLink;
 use Webkul\Publication\Services\PublicationResolver;
@@ -39,7 +41,18 @@ class PublicationCarrierController extends Controller
         $target = $this->gs1->for($publication)
             ?: route('publication.public.'.$type.'.show', ['uuid' => $uuid]);
 
-        return response($this->svg->render($target))
+        try {
+            $content = $this->svg->render($target);
+        } catch (Throwable $exception) {
+            Log::error('Publication carrier could not be rendered', [
+                'publication_id' => $publication->id,
+                'exception'      => $exception,
+            ]);
+
+            return response()->view('publication::errors.404', [], 404);
+        }
+
+        return response($content)
             ->header('Content-Type', 'image/svg+xml')
             ->header('Cache-Control', 'public, max-age=0, s-maxage=86400, must-revalidate');
     }
