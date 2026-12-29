@@ -476,6 +476,18 @@ cd /var/www/unopim/releases/2.1.6
 php artisan up
 ```
 
+### Publication GTIN history
+
+Rolling back the `2026_09_04_000013_create_publication_gtins_table` migration drops the table that records every GTIN a publication has carried. Re-running the migration only backfills each publication's current GTIN, so an earlier GTIN that was replaced by a correction stops resolving and returns 404 again. Back up the history before rolling back or re-running migrations, either with the full database dump or by exporting the table:
+
+```bash
+# MySQL
+mysqldump -u your_db_user -p your_db_name publication_gtins > storage/app/upgrade-backups/publication_gtins.sql
+
+# PostgreSQL
+pg_dump -U your_db_user -t publication_gtins your_db_name > storage/app/upgrade-backups/publication_gtins.sql
+```
+
 ---
 
 <a name="how-long"></a>
