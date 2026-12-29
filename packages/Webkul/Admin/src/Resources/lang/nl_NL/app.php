@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attribuutoptie succesvol verwijderd',
+            'in-use'               => 'Deze attribuutoptie is aan een product toegewezen. Haal de optie uit alle producten voordat je deze verwijdert.',
             'swatch-not-found'     => 'Geen staalafbeelding gevonden voor deze optie.',
             'create-success'       => 'Attribuutoptie succesvol aangemaakt.',
             'update-success'       => 'Attribuutoptie succesvol bijgewerkt.',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => 'Status bijwerken',
                     'delete-failed'       => 'Dit associatietype kan niet worden verwijderd.',
                     'mass-delete-success' => 'Geselecteerde associatietypen succesvol verwijderd.',
+                    'mass-delete-partial' => 'De beschikbare associatietypen zijn verwijderd. Er zijn :count overgeslagen omdat ze beveiligd of al verwijderd waren.',
                     'mass-delete-failed'  => 'Geselecteerde associatietypen kunnen niet worden verwijderd.',
                     'mass-update-success' => 'Succesvol bijgewerkt.',
+                    'mass-update-partial' => 'De overige associatietypen zijn bijgewerkt. Aantal overgeslagen, eerder verwijderde typen: :count.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => 'Kan het systeemassociatietype niet verwijderen.',
             'unknown-fields'    => 'Associatietype-veld met code ":fields" kon niet worden gevonden.',
             'not-found'         => 'Associatietype met code ":code" kon niet worden gevonden.',
+            'record-not-found'  => 'Associatietype niet gevonden.',
             'immutable-fields'  => 'De volgende velden kunnen niet worden gewijzigd: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Modellen konden niet worden opgehaald',
                 'fetch-models-http-error'             => 'Het endpoint op :host gaf HTTP :status terug.',
                 'fetch-models-unreachable'            => 'Het endpoint op :host is niet bereikbaar.',
+                'unsupported-models'                  => 'Verwijder deze verouderde of niet-ondersteunde modellen voordat u opslaat: :names.',
+                'unverified-models'                   => 'Deze modellen konden niet worden geverifieerd en werken mogelijk niet: :names.',
                 'invalid-model-names'                 => 'Ongeldige modelnamen: :names. Modelnamen moeten beginnen met een letter of cijfer en mogen alleen letters, cijfers, koppeltekens, punten, dubbele punten en schuine strepen bevatten.',
                 'managed-connection-locked'           => 'Deze API-sleutel kan alleen worden gebruikt met de eigen provider en het eigen endpoint.',
                 'managed-models-only'                 => 'Deze API-sleutel kan alleen deze modellen gebruiken: :allowed.',
@@ -3108,6 +3114,7 @@ return [
         'passports'                => 'Productpaspoorten',
         'publish'                  => 'Publiceren',
         'withdraw'                 => 'Intrekken',
+        'redact'                   => 'Definitief wissen (onomkeerbaar)',
         'addresses'                => 'Adressen',
         'attribute-families'       => 'Attribuutsets',
         'attribute-groups'         => 'Attribuutgroepen',

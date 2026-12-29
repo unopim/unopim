@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Đã xếp hàng xuất bản hộ chiếu. Đã bỏ qua :count hộ chiếu bị thu hồi.',
         'publish-none-publishable'    => 'Không có gì được xếp hàng: cần khôi phục :count hộ chiếu bị thu hồi trước khi xuất bản.',
         'publish-withdrawn'           => 'Hộ chiếu này đã bị thu hồi. Hãy khôi phục trước khi xuất bản một ngôn ngữ.',
+        'publish-redacted'            => 'Hộ chiếu này đã bị xóa nội dung và không thể xuất bản lại.',
         'public-access-disabled'      => 'Xuất bản công khai đang tắt cho kênh này, nên hộ chiếu đã xuất bản sẽ trả về lỗi 404. Hãy bật trong Cấu hình → Xuất bản → Cài đặt rồi xuất bản lại.',
         'mass-withdraw-queued'        => 'Đã xếp hàng thu hồi cho :count hộ chiếu.',
         'mass-reinstate-queued'       => 'Đã xếp hàng khôi phục cho :count hộ chiếu.',

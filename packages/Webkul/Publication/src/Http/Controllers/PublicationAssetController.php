@@ -25,7 +25,9 @@ class PublicationAssetController extends Controller
         'txt'  => 'text/plain',
     ];
 
-    public function __construct(private readonly PublicationResolver $resolver) {}
+    public function __construct(
+        private readonly PublicationResolver $resolver
+    ) {}
 
     /**
      * Serves a private-disk document, but only a path a current, unredacted version's payload references.

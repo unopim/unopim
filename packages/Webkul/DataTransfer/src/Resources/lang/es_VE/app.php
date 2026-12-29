@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Productos',
+            'filters'    => [
+                'clear-blank-values'      => 'Borrar valores existentes en celdas vacías',
+                'clear-blank-values-info' => 'Cuando está activado, las celdas vacías del archivo importado borran los valores de atributo de producto existentes correspondientes. Cuando está desactivado, los valores existentes se conservan. Las columnas no incluidas en el archivo de importación no se modifican.',
+            ],
             'validation' => [
                 'invalid-unit' => 'La unidad ":unit" no es una unidad válida para el atributo de medida ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Se requieren atributos configurables para crear el modelo de producto',
                     'configurable-attributes-wrong-type'       => 'Solo los atributos de tipo que no se basan en la ubicación o el canal pueden ser atributos configurables para un producto configurable',
                     'variant-configurable-attribute-not-found' => 'Atributo configurable de variante: :code es necesario para crear',
+                    'value-skipped-for-level'                  => ':sku: se omitió el valor de :code porque pertenece a otro nivel de variante.',
                     'not-unique-variant-product'               => 'Ya existe un producto con los mismos atributos configurables.',
                     'channel-not-exist'                        => 'Este canal no existe.',
                     'locale-not-in-channel'                    => 'Este idioma no está seleccionado en el canal.',

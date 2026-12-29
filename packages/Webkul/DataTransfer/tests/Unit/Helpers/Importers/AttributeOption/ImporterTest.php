@@ -332,7 +332,7 @@ describe('importBatch', function () {
         $storage->shouldReceive('get')->with('opt')->andReturn(9);
 
         $repo->shouldReceive('usedByProducts')->once()->with([9])->andReturn([]);
-        $repo->shouldReceive('deleteWhere')->once()->with([['id', 'IN', [9]]]);
+        $repo->shouldReceive('delete')->once()->with(9)->andReturn(true);
 
         $batchRepo->shouldReceive('update')->andReturn($batch);
 

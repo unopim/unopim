@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Webkul\Core\RequestMemo;
+use Webkul\Installer\Helpers\DatabaseManager;
 
 /**
  * Reproduces the `.env` reset incident: on an installed instance whose marker
@@ -46,6 +48,22 @@ it('proves the DB is installed even though both seal signals are absent', functi
     expect(config('app.key'))->not->toBeEmpty();
     expect(file_exists($this->marker))->toBeFalse();
     expect(DB::table('core_config')->where('code', 'installer.installed')->exists())->toBeFalse();
+});
+
+it('recognizes a populated database configured without an environment file', function (): void {
+    $originalBase = base_path();
+    $base = storage_path('framework/testing/'.uniqid('server-env-'));
+    mkdir($base);
+
+    try {
+        app()->setBasePath($base);
+        app()->forgetInstance(RequestMemo::class);
+
+        expect(resolve(DatabaseManager::class)->isInstalled())->toBeTrue();
+    } finally {
+        app()->setBasePath($originalBase);
+        rmdir($base);
+    }
 });
 
 it('forbids env-file-setup when the live DB is installed but marker and flag are absent', function () {

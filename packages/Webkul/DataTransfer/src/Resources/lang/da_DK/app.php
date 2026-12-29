@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produkter',
+            'filters'    => [
+                'clear-blank-values'      => 'Ryd eksisterende værdier for tomme celler',
+                'clear-blank-values-info' => 'Når aktiveret, rydder tomme celler i den importerede fil de tilsvarende eksisterende produktattributværdier. Når deaktiveret, bevares eksisterende værdier. Kolonner, der ikke er med i importfilen, forbliver uændrede.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Enheden ":unit" er ikke en gyldig enhed for måleattributten ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Konfigurerbare attributter kræves for at oprette produktmodel',
                     'configurable-attributes-wrong-type'       => 'Kun valg af typen attributter, som ikke er lokation eller kanalbaserede, er tilladt som konfigurerbare attributter for en konfigurerbar produkt',
                     'variant-configurable-attribute-not-found' => 'Variant konfigurerbart attribut: :code er nødvendigt for at oprette',
+                    'value-skipped-for-level'                  => ':sku: værdien for :code blev sprunget over, fordi den tilhører et andet variantniveau.',
                     'not-unique-variant-product'               => 'Produkt med samme konfigurerbare attributter eksisterer allerede.',
                     'channel-not-exist'                        => 'Dette kanal eksisterer ikke.',
                     'locale-not-in-channel'                    => 'Denne lokation er ikke valgt i kanalen.',

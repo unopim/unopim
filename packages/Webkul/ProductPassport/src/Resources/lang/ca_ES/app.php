@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'S’ha programat la publicació. S’han omès :count passaports retirats.',
         'publish-none-publishable'    => 'No s’ha programat res: cal restablir :count passaports retirats abans de publicar.',
         'publish-withdrawn'           => 'Aquest passaport està retirat. Restabliu-lo abans de publicar una llengua.',
+        'publish-redacted'            => 'Aquest passaport està redactat i no es pot tornar a publicar.',
         'public-access-disabled'      => 'La publicació pública està desactivada per a aquest canal, de manera que un passaport publicat retornaria un 404. Activa-la a Configuració → Publicació → Configuració i torna a publicar.',
         'mass-withdraw-queued'        => 'S’ha programat la retirada de :count passaports.',
         'mass-reinstate-queued'       => 'S’ha programat el restabliment de :count passaports.',

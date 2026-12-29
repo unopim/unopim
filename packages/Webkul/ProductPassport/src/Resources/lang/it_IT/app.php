@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Pubblicazione in coda. :count passaporti ritirati sono stati saltati.',
         'publish-none-publishable'    => 'Nulla è stato messo in coda: :count passaporti ritirati devono essere ripristinati prima della pubblicazione.',
         'publish-withdrawn'           => 'Questo passaporto è ritirato. Ripristinalo prima di pubblicare una lingua.',
+        'publish-redacted'            => 'Questo passaporto è oscurato e non può essere pubblicato di nuovo.',
         'public-access-disabled'      => 'La pubblicazione pubblica è disattivata per questo canale, quindi un passaporto pubblicato restituirebbe un 404. Attivala in Configurazione → Pubblicazione → Impostazioni, poi pubblica.',
         'mass-withdraw-queued'        => 'Ritiro in coda per :count passaporti.',
         'mass-reinstate-queued'       => 'Ripristino in coda per :count passaporti.',

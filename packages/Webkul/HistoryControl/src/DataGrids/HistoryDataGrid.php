@@ -21,8 +21,6 @@ class HistoryDataGrid extends DataGrid
     protected $entityId;
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -80,9 +78,6 @@ class HistoryDataGrid extends DataGrid
 
     }
 
-    /**
-     * Prepare actions.
-     */
     public function prepareActions(): void
     {
         if (bouncer()->hasPermission('history.view')) {
@@ -100,9 +95,6 @@ class HistoryDataGrid extends DataGrid
         }
     }
 
-    /**
-     * Calculate time ago.
-     */
     public function calculateTimeAgo($dateTime): string
     {
         $time = strtotime((string) $dateTime);
@@ -119,37 +111,37 @@ class HistoryDataGrid extends DataGrid
             $ago = round($diff / $second);
             $timeUnit = $ago > 1 ? 'seconds' : 'second';
 
-            return $ago." $timeUnit ago";
+            return $ago." {$timeUnit} ago";
         }
         if ($diff < $hour) {
             $ago = round($diff / $minute);
             $timeUnit = $ago > 1 ? 'minutes' : 'minute';
 
-            return $ago." $timeUnit ago";
+            return $ago." {$timeUnit} ago";
         }
         if ($diff < $day) {
             $ago = round($diff / $hour);
             $timeUnit = $ago > 1 ? 'hours' : 'hour';
 
-            return $ago." $timeUnit ago";
+            return $ago." {$timeUnit} ago";
         }
         if ($diff < $month) {
             $ago = round($diff / $day);
             $timeUnit = $ago > 1 ? 'days' : 'day';
 
-            return $ago." $timeUnit ago";
+            return $ago." {$timeUnit} ago";
         }
 
         if ($diff < $year) {
             $ago = round($diff / $month);
             $timeUnit = $ago > 1 ? 'months' : 'month';
 
-            return $ago." $timeUnit ago";
+            return $ago." {$timeUnit} ago";
         }
         $ago = round($diff / $year);
         $timeUnit = $ago > 1 ? 'years' : 'year';
 
-        return $ago." $timeUnit ago";
+        return $ago." {$timeUnit} ago";
     }
 
     /**

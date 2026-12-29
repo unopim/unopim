@@ -423,10 +423,8 @@ class ProductController extends ApiController
      * @param  array  $data  The input data containing variant and super attribute information.
      * @return Product The updated or created variant product.
      */
-    protected function createOrUpdateVariant(array $data): mixed
+    protected function createOrUpdateVariant(array $data, Product $parentProduct): mixed
     {
-        $parentProduct = $this->findParentProductOr404($data['parent']);
-
         if ($parentProduct->type === ProductType::VariantGroup->value) {
             return $this->createVariantUnderGroup($parentProduct, $data);
         }

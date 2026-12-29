@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Pasaport yayımlama kuyruğa alındı. :count geri çekilmiş pasaport atlandı.',
         'publish-none-publishable'    => 'Hiçbir şey kuyruğa alınmadı: yayımlamadan önce :count geri çekilmiş pasaport eski durumuna getirilmelidir.',
         'publish-withdrawn'           => 'Bu pasaport geri çekilmiş. Bir yerel ayarı yayımlamadan önce geri alın.',
+        'publish-redacted'            => 'Bu pasaport karartıldı ve yeniden yayımlanamaz.',
         'public-access-disabled'      => 'Bu kanal için genel yayın kapalı; yayınlanan bir pasaport 404 döndürür. Yapılandırma → Yayın → Ayarlar bölümünden açın, ardından yayınlayın.',
         'mass-withdraw-queued'        => ':count pasaport için geri çekme kuyruğa alındı.',
         'mass-reinstate-queued'       => ':count pasaport için geri alma kuyruğa alındı.',

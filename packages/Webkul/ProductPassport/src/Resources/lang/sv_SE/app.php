@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publicering har köats. :count indragna pass hoppades över.',
         'publish-none-publishable'    => 'Inget köades: :count indragna pass måste återställas före publicering.',
         'publish-withdrawn'           => 'Detta pass är indraget. Återställ det innan du publicerar ett språk.',
+        'publish-redacted'            => 'Detta pass är maskerat och kan inte publiceras igen.',
         'public-access-disabled'      => 'Offentlig publicering är avstängd för den här kanalen, så ett publicerat pass skulle ge 404. Slå på den under Konfiguration → Publicering → Inställningar och publicera sedan.',
         'mass-withdraw-queued'        => 'Indragning har köats för :count pass.',
         'mass-reinstate-queued'       => 'Återställning har köats för :count pass.',

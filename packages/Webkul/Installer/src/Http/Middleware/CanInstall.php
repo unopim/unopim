@@ -4,24 +4,18 @@ namespace Webkul\Installer\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 use Webkul\Installer\Helpers\DatabaseManager;
 use Webkul\Installer\Http\Controllers\InstallerController;
 
 class CanInstall
 {
     /**
-     * Handles Requests for Installer middleware.
-     *
-     * @return void
+     * Redirect requests outside the installer to setup until installation is complete.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
-        if (Str::contains(rawurldecode($request->getPathInfo()), '/install')) {
-            if ($this->isInstallationCompleted()) {
-                return to_route('admin.dashboard.index');
-            }
-        } elseif (! $this->isAlreadyInstalled()) {
+        if (! $request->is('install', 'install/*') && ! $this->isAlreadyInstalled()) {
             return to_route('installer.index');
         }
 
@@ -34,7 +28,7 @@ class CanInstall
      * For other deployments, installation is considered complete when either the `storage/installed` marker exists or
      * the persistent `installer.installed` DB flag is set — both written only at
      * the true end of the install flow ({@see InstallerController::adminConfigSetup()},
-     * or {@see InstallerController::seedSampleData()} when demo data is requested).
+     * or {@see InstallerController::processInstall()} for the web wizard).
      * The DB flag seals the installer even if the ephemeral marker is lost, while
      * a merely populated `admins` table is intentionally not enough: the seeder
      * inserts the default admin (id 1) *before* those steps run.

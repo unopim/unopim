@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Het attribuut ":attribute" kan niet in een sjabloon worden gebruikt omdat het type niet wordt ondersteund.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Het kenmerk ‘:attribute’ maakt geen deel uit van de productfamilie ‘:family’.',
+        'parent-family-mismatch'  => 'Het onderliggende product moet tot dezelfde familie behoren als het bovenliggende product.',
+    ],
 ];

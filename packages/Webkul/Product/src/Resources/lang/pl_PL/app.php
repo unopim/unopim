@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Atrybutu ":attribute" nie można użyć w szablonie, ponieważ jego typ nie jest obsługiwany.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Atrybut „:attribute” nie należy do rodziny produktów „:family”.',
+        'parent-family-mismatch'  => 'Produkt podrzędny musi należeć do tej samej rodziny co produkt nadrzędny.',
+    ],
 ];

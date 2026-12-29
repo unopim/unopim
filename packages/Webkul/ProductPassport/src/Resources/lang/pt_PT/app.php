@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Publicação em fila. :count passaportes retirados foram ignorados.',
         'publish-none-publishable'    => 'Nada foi colocado em fila: :count passaportes retirados têm de ser repostos antes da publicação.',
         'publish-withdrawn'           => 'Este passaporte está retirado. Restabeleça-o antes de publicar um idioma.',
+        'publish-redacted'            => 'Este passaporte foi ocultado e não pode ser publicado novamente.',
         'public-access-disabled'      => 'A publicação pública está desativada para este canal, pelo que um passaporte publicado devolveria 404. Ative-a em Configuração → Publicação → Definições e publique novamente.',
         'mass-withdraw-queued'        => 'Retirada em fila para :count passaportes.',
         'mass-reinstate-queued'       => 'Restabelecimento em fila para :count passaportes.',

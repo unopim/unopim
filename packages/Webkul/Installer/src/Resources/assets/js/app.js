@@ -98,9 +98,38 @@ import Axios from "./plugins/axios";
  * Global components registration;
  */
 import { Field, Form, ErrorMessage } from "vee-validate";
+import Multiselect from "vue-multiselect";
+import { dropdownPlacement } from "./utils/dropdown";
 
 app.component("VForm", Form);
 app.component("VField", Field);
+app.component("VMultiselect", {
+    extends: Multiselect,
+
+    methods: {
+        adjustPosition() {
+            const panel = this.useTeleport ? null : this.$el.closest(".overflow-y-auto");
+            const placement = dropdownPlacement(
+                this.$el.getBoundingClientRect(),
+                panel?.getBoundingClientRect(),
+                window.innerHeight,
+                this.maxHeight,
+            );
+
+            this.preferredOpenDirection = placement.direction;
+            this.optimizedHeight = placement.height;
+        },
+    },
+
+    watch: {
+        ready(ready) {
+            if (ready && this.useTeleport && this.isAbove) {
+                this.dropdownStyles.top = `${this.$el.getBoundingClientRect().top + window.scrollY}px`;
+                this.dropdownStyles.transform = "translateY(-100%)";
+            }
+        },
+    },
+});
 app.component("VErrorMessage", ErrorMessage);
 
 

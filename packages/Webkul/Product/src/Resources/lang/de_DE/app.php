@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Das Attribut ":attribute" kann nicht in einer Vorlage verwendet werden, da sein Typ nicht unterstützt wird.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Das Attribut „:attribute“ gehört nicht zur Produktfamilie „:family“.',
+        'parent-family-mismatch'  => 'Das untergeordnete Produkt muss zur selben Familie wie das übergeordnete Produkt gehören.',
+    ],
 ];

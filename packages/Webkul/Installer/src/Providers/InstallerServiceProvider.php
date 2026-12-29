@@ -11,8 +11,8 @@ use Webkul\Installer\Console\Commands\PurgeUnusedImages as PurgeUnusedImagesComm
 use Webkul\Installer\Console\Commands\RecordBaselineHistory as RecordBaselineHistoryCommand;
 use Webkul\Installer\Console\Commands\SeedDemoData as SeedDemoDataCommand;
 use Webkul\Installer\Console\Commands\Upgrade as UpgradeCommand;
-use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\Installer\Http\Middleware\Locale;
+use Webkul\Installer\Http\Middleware\RedirectIfInstalled;
 use Webkul\Installer\Listeners\Installer;
 
 class InstallerServiceProvider extends ServiceProvider
@@ -22,7 +22,7 @@ class InstallerServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->app['router']->middlewareGroup('install', [CanInstall::class]);
+        $this->app['router']->middlewareGroup('install', [RedirectIfInstalled::class]);
 
         $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
 
