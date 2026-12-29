@@ -221,7 +221,8 @@ it('rejects a locale map with an unknown key, names the key and writes nothing',
         'changes_json' => json_encode([$code => ['de_DE' => 'x', 'typo' => 'y']]),
     ]);
 
-    expect($result['result']['errors'])->toHaveCount(1)
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'])->toHaveCount(1)
         ->and($result['result']['errors'][0])->toContain('typo')
         ->and($result['result']['errors'][0])->toContain('active locales')
         ->and(data_get($this->product->fresh()->values, "locale_specific.de_DE.{$code}"))->toBeNull();
@@ -280,7 +281,8 @@ it('reports an error instead of writing when no channel has the target locale', 
         'locale'       => 'de_DE',
     ]);
 
-    expect($result['result']['errors'][0])->toContain('not enabled on any channel')
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'][0])->toContain('not enabled on any channel')
         ->and(data_get($this->product->fresh()->values, 'channel_locale_specific'))->toBeEmpty();
 });
 
@@ -294,6 +296,93 @@ it('reports an error for a locale map entry when no channel has that locale', fu
         'changes_json' => json_encode([$code => ['de_DE' => 'Deutsch']]),
     ]);
 
-    expect($result['result']['errors'][0])->toContain('de_DE')->toContain('not enabled on any channel')
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'][0])->toContain('de_DE')->toContain('not enabled on any channel')
         ->and(data_get($this->product->fresh()->values, 'channel_locale_specific'))->toBeEmpty();
+});
+
+it('rejects an array for a text attribute without counting the SKU as updated', function (): void {
+    $code = $this->localeAttribute->code;
+    $before = $this->product->fresh()->values;
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => ['nested' => 'value']]),
+    ]);
+
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'][0])->toContain('expected string but got array')
+        ->and($this->product->fresh()->values)->toEqual($before);
+});
+
+it('rejects a select value without a matching option and does not count the SKU as updated', function (): void {
+    $selectAttribute = Attribute::factory()->create([
+        'type'              => 'select',
+        'value_per_locale'  => false,
+        'value_per_channel' => false,
+    ]);
+
+    DB::table('attribute_group_mappings')->insert([
+        'attribute_id'              => $selectAttribute->id,
+        'attribute_family_group_id' => DB::table('attribute_family_group_mappings')
+            ->where('attribute_family_id', $this->product->attribute_family_id)
+            ->value('id'),
+        'position'                  => 1002,
+    ]);
+
+    $before = $this->product->fresh()->values;
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$selectAttribute->code => '!!!']),
+    ]);
+
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'][0])->toContain("No matching option for {$selectAttribute->code}")
+        ->and($this->product->fresh()->values)->toEqual($before);
+});
+
+it('reports an unknown SKU as zero updated', function (): void {
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => 'MISSING-SKU-593',
+        'changes_json' => json_encode([$this->localeAttribute->code => 'Text']),
+    ]);
+
+    expect($result['result']['updated'])->toBe(0)
+        ->and($result['result']['errors'][0])->toContain('SKU not found: MISSING-SKU-593');
+});
+
+it('saves and counts one SKU once when one change applies and another is rejected', function (): void {
+    $goodCode = $this->localeAttribute->code;
+    $rejectedCode = $this->channelLocaleAttribute->code;
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([
+            $goodCode     => 'Good text',
+            $rejectedCode => ['de_DE' => 'Deutsch', 'typo' => 'bad'],
+        ]),
+    ]);
+
+    $values = $this->product->fresh()->values;
+
+    expect($result['result']['updated'])->toBe(1)
+        ->and($result['result']['errors'][0])->toContain('typo')
+        ->and(data_get($values, "locale_specific.en_US.{$goodCode}"))->toBe('Good text')
+        ->and(data_get($values, 'channel_locale_specific'))->toBeNull();
+});
+
+it('does not count a SKU as updated when every locale map entry is skipped', function (): void {
+    $code = $this->localeAttribute->code;
+
+    $this->product->forceFill(['values' => ['locale_specific' => ['en_US' => [$code => 'English copy']]]])->save();
+    $before = $this->product->fresh()->values;
+
+    $result = runUpdateProductLocaleTool(aiAgentToolContext($this->editPermissions), [
+        'sku'          => $this->product->sku,
+        'changes_json' => json_encode([$code => ['en_US' => '', 'de_DE' => '0']]),
+    ]);
+
+    expect($result['result']['updated'])->toBe(0)
+        ->and($this->product->fresh()->values)->toEqual($before);
 });

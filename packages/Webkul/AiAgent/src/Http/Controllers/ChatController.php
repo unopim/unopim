@@ -272,9 +272,11 @@ class ChatController extends Controller
         $context = $request->input('context', []);
         $message = $request->input('message', '');
 
-        // Catalog scope: the widget's page locale and channel win when they exist and
-        // are active, so every tool writes to a real scope; otherwise the framework's
-        // resolution (request input > admin catalog scope > default channel) applies.
+        // Catalog scope: the page locale and channel each win when valid (active locale,
+        // existing channel) and otherwise fall back independently to the framework's
+        // resolution (request input > admin catalog scope > default channel). This does
+        // not check that the channel supports the locale; tools that write scoped values
+        // validate the pair themselves.
         $pageLocale = $this->activeLocaleCode($context['locale'] ?? null);
         $locale = $pageLocale ?? $this->resolveActiveLocaleCode(null);
         $channel = $this->resolveExistingChannelCode($context['channel'] ?? null);

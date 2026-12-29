@@ -3,7 +3,6 @@
 namespace Webkul\AiAgent\Chat\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Collection;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\Chat\ChatContext;
@@ -13,7 +12,6 @@ use Webkul\AiAgent\Jobs\TranslateProductValuesJob;
 use Webkul\AiAgent\Services\ProductWriterService;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Repositories\AttributeRepository;
-use Webkul\Core\Models\Channel;
 use Webkul\Product\Repositories\ProductRepository;
 
 class UpdateProduct implements PimTool
@@ -60,6 +58,10 @@ class UpdateProduct implements PimTool
 
             /**
              * Apply the requested attribute changes to each SKU and report the outcome.
+             *
+             * Auto-translation fans out only for a chat with no catalog scope. A named or
+             * page-scoped locale is a deliberate target, so translating it over the others
+             * would undo the edit the user just asked for.
              */
             public function handle(Request $request): string
             {
@@ -91,15 +93,12 @@ class UpdateProduct implements PimTool
                 $requestedLocale = trim($request->string('locale')->toString());
                 $targetLocale = $requestedLocale !== '' ? $requestedLocale : (string) $this->context->locale;
 
-                // Auto-translation fans out only for a chat with no catalog scope. A named or
-                // page-scoped locale is a deliberate target, so translating it over the others
-                // would undo the edit the user just asked for.
                 $fansOutTranslation = $requestedLocale === '' && ! $this->context->localeFromPage;
 
                 $allChannels = core()->getAllChannels();
 
-                // Whether any channel offers the target locale, resolved once for every SKU.
-                $targetLocaleInChannels = $this->isLocaleOnAnyChannel($allChannels, $targetLocale);
+                // Whether any channel offers the target locale, checked once before the SKU loop.
+                $targetLocaleInChannels = $this->writerService->isLocaleOnAnyChannel($allChannels, $targetLocale);
 
                 if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
                     return json_encode([
@@ -123,11 +122,13 @@ class UpdateProduct implements PimTool
 
                     $values = $product->values ?? [];
                     $translatableFields = [];
+                    $applied = false;
 
                     foreach ($changes as $code => $value) {
                         if ($code === 'status') {
                             $product->status = \in_array(strtolower((string) $value), ['1', 'active', 'yes', 'on', 'enabled'], true) ? 1 : 0;
                             $product->save();
+                            $applied = true;
 
                             continue;
                         }
@@ -168,7 +169,7 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                                        if (! $this->isLocaleOnAnyChannel($allChannels, (string) $localeCode)) {
+                                        if (! $this->writerService->isLocaleOnAnyChannel($allChannels, (string) $localeCode)) {
                                             $errors[] = "{$code}: locale {$localeCode} is not enabled on any channel (SKU {$s})";
 
                                             continue;
@@ -177,10 +178,12 @@ class UpdateProduct implements PimTool
                                         foreach ($allChannels as $ch) {
                                             if ($ch->locales->contains('code', $localeCode)) {
                                                 $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
+                                                $applied = true;
                                             }
                                         }
                                     } elseif ($meta['value_per_locale']) {
                                         $values['locale_specific'][$localeCode][$code] = $localeValue;
+                                        $applied = true;
                                     }
                                 }
 
@@ -201,6 +204,7 @@ class UpdateProduct implements PimTool
                         if (! isset($familyAttributes[$code])) {
                             if (is_string($value) || is_numeric($value) || is_bool($value)) {
                                 $values['common'][$code] = $value;
+                                $applied = true;
                             }
 
                             continue;
@@ -239,6 +243,7 @@ class UpdateProduct implements PimTool
                             foreach ($allChannels as $ch) {
                                 if ($ch->locales->contains('code', $targetLocale)) {
                                     $values['channel_locale_specific'][$ch->code][$targetLocale][$code] = $value;
+                                    $applied = true;
                                 }
                             }
                             if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
@@ -247,15 +252,22 @@ class UpdateProduct implements PimTool
                         } elseif ($meta['value_per_channel']) {
                             foreach ($allChannels as $ch) {
                                 $values['channel_specific'][$ch->code][$code] = $value;
+                                $applied = true;
                             }
                         } elseif ($meta['value_per_locale']) {
                             $values['locale_specific'][$targetLocale][$code] = $value;
+                            $applied = true;
                             if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
                         } else {
                             $values['common'][$code] = $value;
+                            $applied = true;
                         }
+                    }
+
+                    if (! $applied) {
+                        continue;
                     }
 
                     $productRepo->updateWithValues(['values' => $values], $productId);
@@ -301,18 +313,6 @@ class UpdateProduct implements PimTool
                 return resolve(AttributeRepository::class)
                     ->findWhereIn('code', $codes, ['value_per_locale'])
                     ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleBasedAttribute());
-            }
-
-            /**
-             * Determine whether any of the channels offers the locale.
-             *
-             * @param  Collection<int, Channel>  $channels
-             */
-            protected function isLocaleOnAnyChannel(Collection $channels, string $localeCode): bool
-            {
-                return $channels->contains(
-                    fn (Channel $channel): bool => $channel->locales->contains('code', $localeCode)
-                );
             }
 
             /**

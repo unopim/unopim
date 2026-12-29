@@ -7,6 +7,7 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\DTOs\CredentialConfig;
 use Webkul\AiAgent\Http\Client\AiApiClient;
 use Webkul\AiAgent\Services\EnrichmentService;
+use Webkul\AiAgent\Services\ProductWriterService;
 use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -14,6 +15,7 @@ class GenerateContent extends ProductTool
 {
     public function __construct(
         protected EnrichmentService $enrichmentService,
+        protected ProductWriterService $writerService,
         ProductRepository $productRepository,
     ) {
         parent::__construct($productRepository);
@@ -52,6 +54,12 @@ class GenerateContent extends ProductTool
             return json_encode([
                 'error'        => "Product not found: {$sku}",
                 'did_you_mean' => $this->closestSkus($sku),
+            ]);
+        }
+
+        if (! $this->writerService->channelHasLocale($this->context->channel, $this->context->locale)) {
+            return json_encode([
+                'error' => "Locale {$this->context->locale} is not enabled on channel {$this->context->channel}",
             ]);
         }
 

@@ -63,6 +63,12 @@ class BulkEdit implements PimTool
                     return $denied;
                 }
 
+                if (! $this->writerService->channelHasLocale($this->context->channel, $this->context->locale)) {
+                    return json_encode([
+                        'error' => "Locale {$this->context->locale} is not enabled on channel {$this->context->channel}",
+                    ]);
+                }
+
                 $filter_by = $request->string('filter_by')->toString() ?: 'all';
                 $filter_value = $request->string('filter_value')->toString() ?: null;
                 $changes_json = $request->string('changes_json')->toString() ?: null;
