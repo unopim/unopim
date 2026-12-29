@@ -33,6 +33,7 @@
 - Datagrid exports (CSV, XLS and XLSX, including the queued "select all matching" export) escape text cells starting with `=`, `+`, `-` or `@`, so a stored value cannot run as a spreadsheet formula. Upgrade note: such text now exports wrapped in single quotes, for example a SKU `-ABC-1` as `'-ABC-1'`; the UnoPim importer removes them again. Numbers, negative ones included, are unchanged.
 - Admin routes that no ACL entry names are now denied to custom roles instead of open to every signed-in user. Data endpoints behind the selects, category tree, attribute families, completeness, measurements, passport preview and job stats now require a permission of the page that uses them. Extensions must name their routes in `acl` or `route_access`, see [UPGRADE.md](UPGRADE.md#classify-custom-admin-routes).
 - The web installer deletes `storage/app/installer-state.json`, which holds the administrator password in plain text, as soon as the administrator is created instead of at the end of the install. If the file cannot be deleted, the error is reported and the installer asks you to remove it.
+- My Account now applies the user form's name validation when an admin changes their name. Admins can keep an existing name and still update other profile fields. The dashboard and passport history display stored admin names as literal text. Extensions that use Vue markup in `x-admin::heading` should pass it through the slot because string titles now render as literal text.
 
 ## New features
 
