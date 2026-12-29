@@ -6,7 +6,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Webkul\Attribute\Models\AttributeFamilyProxy;
+use Webkul\Core\Models\ChannelProxy;
+use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Models\ProductProxy;
 use Webkul\Publication\Contracts\LotReleaseResolver;
 use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Events\PublicationPublished;
@@ -559,6 +563,52 @@ it('rolls the gtin update back when the history write fails, so the next publish
 
     $this->get('/01/4006381333931')->assertRedirect($live);
     $this->get('/01/10614141000415')->assertRedirect($live);
+});
+
+it('does not redispatch the publish event when every locale gtin is already in the history', function (): void {
+    $gtinAttribute = $this->passportSourceAttribute(['value_per_locale' => 1]);
+    $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create();
+
+    $this->passportTemplateFor($family, [
+        'dpp_gtin' => ['attribute' => $gtinAttribute, 'label' => 'GTIN', 'role' => 'gtin'],
+    ]);
+
+    $channel = ChannelProxy::factory()->create();
+    $firstLocale = $channel->locales()->first() ?: tap(Locale::factory()->create(), fn ($locale) => $channel->locales()->attach($locale));
+    $secondLocale = Locale::factory()->create();
+    $channel->locales()->attach($secondLocale);
+
+    $product = ProductProxy::factory()->create([
+        'attribute_family_id' => $family->id,
+        'values'              => ['locale_specific' => [
+            $firstLocale->code  => [$gtinAttribute->code => '4006381333931'],
+            $secondLocale->code => [$gtinAttribute->code => '10614141000415'],
+        ]],
+    ]);
+
+    $this->enablePublicTier($channel->code);
+    $this->enablePassportPublishing($channel->code);
+
+    resolve(Publisher::class)->publish($product, $channel, $firstLocale, 'dpp');
+    $second = resolve(Publisher::class)->publish($product, $channel, $secondLocale, 'dpp');
+    $publication = $second->publication->fresh();
+
+    expect($publication->gtins()->orderBy('gtin')->pluck('gtin')->all())->toBe(['10614141000415', '4006381333931']);
+
+    $events = 0;
+    $gtinBefore = $publication->gtin;
+
+    Event::listen(PublicationPublished::class, function () use (&$events): void {
+        $events++;
+    });
+
+    foreach (range(1, 3) as $round) {
+        expect(resolve(Publisher::class)->publish($product, $channel, $firstLocale, 'dpp'))->toBeNull()
+            ->and(resolve(Publisher::class)->publish($product, $channel, $secondLocale, 'dpp'))->toBeNull();
+    }
+
+    expect($events)->toBe(0)
+        ->and($publication->fresh()->gtin)->toBe($gtinBefore);
 });
 
 it('logs how many publications the history backfill skipped for a malformed gtin', function (): void {
