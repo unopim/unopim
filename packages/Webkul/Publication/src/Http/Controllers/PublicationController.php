@@ -141,6 +141,10 @@ class PublicationController extends Controller
             return $this->notFound();
         }
 
+        if (! Str::isUuid($uuid)) {
+            return $this->notFound();
+        }
+
         $publication = $this->resolveEnabledPublication($uuid, $type);
 
         if ($publication === null) {
