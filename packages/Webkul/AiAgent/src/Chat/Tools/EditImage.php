@@ -34,8 +34,10 @@ class EditImage implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected EditImage $outer)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected EditImage $outer
+            ) {
                 parent::__construct($context);
             }
 

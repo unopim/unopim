@@ -24,7 +24,9 @@ class AssociationCheck implements RowCheck
     /**
      * Use the catalog to resolve target SKUs that are absent from the upload.
      */
-    public function __construct(protected Catalog $catalog) {}
+    public function __construct(
+        protected Catalog $catalog
+    ) {}
 
     /**
      * Check association targets against staged and existing products.

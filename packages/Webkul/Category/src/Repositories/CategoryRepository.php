@@ -30,8 +30,10 @@ class CategoryRepository extends Repository
      */
     const MAX_DESCENDANTS = 5000;
 
-    public function __construct(Container $app, protected FileStorer $fileStorer)
-    {
+    public function __construct(
+        Container $app,
+        protected FileStorer $fileStorer
+    ) {
         parent::__construct($app);
     }
 
@@ -263,8 +265,6 @@ class CategoryRepository extends Repository
     }
 
     /**
-     * Get root categories.
-     *
      * @return Collection
      */
     public function getRootCategories()
@@ -275,8 +275,6 @@ class CategoryRepository extends Repository
     }
 
     /**
-     * Get child categories.
-     *
      * @return Collection
      */
     public function getChildCategories(int $parentId, int $categoryId = 0)
@@ -349,8 +347,6 @@ class CategoryRepository extends Repository
     }
 
     /**
-     * get visible category tree.
-     *
      * @param  int  $id
      * @return Collection
      */

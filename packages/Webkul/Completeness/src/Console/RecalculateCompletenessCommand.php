@@ -19,8 +19,9 @@ class RecalculateCompletenessCommand extends Command
 {
     protected const BATCH_SIZE = 1000;
 
-    public function __construct(protected ProductRepository $productRepository)
-    {
+    public function __construct(
+        protected ProductRepository $productRepository
+    ) {
         parent::__construct();
     }
 

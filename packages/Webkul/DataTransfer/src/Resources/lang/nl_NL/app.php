@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Producten',
+            'filters'    => [
+                'clear-blank-values'      => 'Bestaande waarden wissen bij lege cellen',
+                'clear-blank-values-info' => 'Indien ingeschakeld, wissen lege cellen in het geïmporteerde bestand de bijbehorende bestaande productattribuutwaarden. Indien uitgeschakeld, blijven bestaande waarden behouden. Kolommen die niet in het importbestand staan, blijven ongewijzigd.',
+            ],
             'validation' => [
                 'invalid-unit' => 'De eenheid ":unit" is geen geldige eenheid voor het meetkenmerk ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Configureerbare attributen zijn vereist voor het aanmaken van een productmodel.',
                     'configurable-attributes-wrong-type'       => 'Alleen attributen die niet op taalinstellingen of kanalen zijn gebaseerd, mogen configureerbare attributen zijn voor een configureerbaar product.',
                     'variant-configurable-attribute-not-found' => 'Configureerbaar attribuut :code is vereist voor het aanmaken van de variant.',
+                    'value-skipped-for-level'                  => ':sku: de waarde van :code is overgeslagen omdat deze bij een ander variantniveau hoort.',
                     'not-unique-variant-product'               => 'Er bestaat al een product met dezelfde configureerbare attributen.',
                     'channel-not-exist'                        => 'Dit kanaal bestaat niet.',
                     'locale-not-in-channel'                    => 'Deze taalinstelling is niet geselecteerd in het kanaal.',

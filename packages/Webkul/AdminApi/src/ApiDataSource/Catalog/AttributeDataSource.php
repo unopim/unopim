@@ -16,7 +16,9 @@ class AttributeDataSource extends ApiDataSource
      *
      * @return void
      */
-    public function __construct(protected AttributeRepository $attributeRepository) {}
+    public function __construct(
+        protected AttributeRepository $attributeRepository
+    ) {}
 
     /**
      * Prepares the query builder for API requests.
