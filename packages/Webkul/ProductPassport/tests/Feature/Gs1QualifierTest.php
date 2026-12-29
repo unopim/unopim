@@ -565,6 +565,70 @@ it('rolls the gtin update back when the history write fails, so the next publish
     $this->get('/01/10614141000415')->assertRedirect($live);
 });
 
+it('retries the gtin sync when a correction is taken back to an earlier gtin', function (bool $revokeEarlier): void {
+    [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
+    $publication = $versions[0]->publication->fresh();
+    $gtinCode = gtinAttributeCode($product, '4006381333931');
+
+    $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '10614141000415']]);
+    $product->save();
+
+    resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp');
+
+    expect($publication->fresh()->gtin)->toBe('10614141000415');
+
+    if ($revokeEarlier) {
+        $publication->gtins()->where('gtin', '4006381333931')->firstOrFail()->revoke();
+    }
+
+    $product->values = array_replace_recursive($product->values, ['common' => [$gtinCode => '4006381333931']]);
+    $product->save();
+
+    $failing = true;
+
+    DB::listen(function (QueryExecuted $query) use (&$failing): void {
+        if ($failing && str_contains($query->sql, 'publication_gtins') && str_starts_with(strtolower($query->sql), 'insert')) {
+            throw new RuntimeException('history write failed');
+        }
+    });
+
+    expect(fn (): mixed => resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))
+        ->toThrow(RuntimeException::class);
+
+    expect($publication->fresh()->gtin)->toBe('10614141000415');
+
+    $failing = false;
+
+    expect(resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))->toBeNull();
+
+    $publication->refresh();
+
+    expect($publication->gtin)->toBe('4006381333931')
+        ->and($publication->gtins()->where('gtin', '4006381333931')->firstOrFail()->revoked_at !== null)->toBe($revokeEarlier);
+
+    $this->get('/01/4006381333931')->assertRedirect('/p/'.$publication->uuid.'/'.$versions[0]->locale->code);
+})->with([
+    'active'  => [false],
+    'revoked' => [true],
+]);
+
+it('does not redispatch the publish event when the publication already carries the gtin but its history row is missing', function (): void {
+    [$product, $channels, $versions] = $this->publishGtinPassport('4006381333931');
+    $publication = $versions[0]->publication->fresh();
+
+    DB::table('publication_gtins')->where('publication_id', $publication->id)->delete();
+
+    $events = 0;
+
+    Event::listen(PublicationPublished::class, function () use (&$events): void {
+        $events++;
+    });
+
+    expect(resolve(Publisher::class)->publish($product, $channels[0], $versions[0]->locale, 'dpp'))->toBeNull()
+        ->and($events)->toBe(0)
+        ->and($publication->gtins()->where('gtin', '4006381333931')->exists())->toBeFalse();
+});
+
 it('does not redispatch the publish event when every locale gtin is already in the history', function (): void {
     $gtinAttribute = $this->passportSourceAttribute(['value_per_locale' => 1]);
     $family = AttributeFamilyProxy::factory()->withMinimalAttributesForProductTypes()->create();

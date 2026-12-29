@@ -92,8 +92,9 @@ class Publisher
     }
 
     /**
-     * An unchanged publish only needs the GTIN sync re-run when a well-formed GTIN of the current version has
-     * never been recorded for this publication, such as after a failed history write.
+     * An unchanged publish re-runs the GTIN sync when the current version carries a well-formed GTIN different
+     * from the publication's stored one, and either that GTIN has no history row yet or no current version
+     * carries the stored GTIN any more. Equal GTINs are not pending, even if the history row is missing.
      */
     private function hasPendingGtinSync(Publication $publication, PublicationVersion $version): bool
     {
@@ -103,7 +104,13 @@ class Publisher
             return false;
         }
 
-        return ! $publication->gtins()->where('gtin', $gtin)->exists();
+        if ($publication->gtin === $gtin) {
+            return false;
+        }
+
+        return ! $publication->gtins()->where('gtin', $gtin)->exists()
+            || ! $publication->versions()->where('is_current', true)->with('payloadRecord')->get()
+                ->contains(fn (PublicationVersion $live): bool => ($live->payload['identifier']['gtin'] ?? null) === $publication->gtin);
     }
 
     /**
