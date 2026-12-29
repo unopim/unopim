@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'Un cod QR poate fi emis doar pentru un pașaport publicat.',
             'release-redacted'       => 'Nu se poate emite un cod QR pentru o publicare al cărei conținut a fost șters.',
             'public-access-disabled' => 'Nu se poate emite un cod QR cât timp publicarea publică este dezactivată pentru acest canal.',
-            'render-failed'          => 'Codul QR nu a putut fi generat. Scurtați adresa URL de bază a pașaportului și încercați din nou.',
+            'render-failed'          => 'Codul QR nu a putut fi creat. Verificați adresa URL de bază a pașaportului în configurație.',
             'title'                  => 'Coduri QR emise',
             'issued-at'              => 'Emis la',
             'issued-by'              => 'Emis de',

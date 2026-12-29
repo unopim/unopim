@@ -492,6 +492,7 @@
 
         var pollInterval = 2000;
         var pollLimit    = 45;
+        var stopped      = false;
 
         function flash(type, message) {
             window.app.config.globalProperties.$emitter?.emit('add-flash', { type: type, message: message });
@@ -662,9 +663,17 @@
 
         {{-- Publishing runs on the queue, so the panel follows the attempt the request created rather than claiming a result the worker has not reached yet. --}}
         function watch(url, button, original, attempt) {
+            if (stopped) {
+                return;
+            }
+
             fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (response) { return response.json(); })
             .then(function (data) {
+                if (stopped) {
+                    return;
+                }
+
                 if (! data.settled) {
                     if (attempt >= pollLimit) {
                         button.textContent = original;
@@ -711,6 +720,10 @@
                 );
             })
             .catch(function () {
+                if (stopped) {
+                    return;
+                }
+
                 button.textContent = original;
                 button.disabled = false;
                 delete button.dataset.busy;
@@ -745,6 +758,10 @@
             })
             .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
             .then(function (result) {
+                if (stopped) {
+                    return;
+                }
+
                 if (! result.ok) {
                     button.textContent = original;
                     button.disabled = false;
@@ -758,6 +775,10 @@
                 watch(result.data.attempt_url, button, original, 1);
             })
             .catch(function () {
+                if (stopped) {
+                    return;
+                }
+
                 button.textContent = original;
                 button.disabled = false;
                 delete button.dataset.busy;
@@ -863,6 +884,8 @@
         }
 
         function cleanup() {
+            stopped = true;
+
             window.removeEventListener('passport:readiness', onReadiness);
             document.removeEventListener('click', onFieldLinkClick);
             document.removeEventListener('click', onPanelClick);

@@ -117,7 +117,7 @@ return [
             'not-issuable'           => 'A QR code can only be issued for a published passport.',
             'release-redacted'       => 'A QR code cannot be issued for a release whose content has been erased.',
             'public-access-disabled' => 'A QR code cannot be issued while public publication is off for this channel.',
-            'render-failed'          => 'The QR code could not be generated. Shorten the passport base URL and try again.',
+            'render-failed'          => 'The QR code could not be made. Check the publication base URL in the configuration.',
             'title'                  => 'Issued QR codes',
             'issued-at'              => 'Issued at',
             'issued-by'              => 'Issued by',

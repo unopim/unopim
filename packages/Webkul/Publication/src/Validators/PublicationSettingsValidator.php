@@ -12,6 +12,24 @@ class PublicationSettingsValidator implements ConfigValidator
     private const BASE_URL_CODE = 'general.publication.settings.base_url';
 
     /**
+     * The form rule for the publication base URL, shared with the carrier issuance check.
+     *
+     * @return list<string>
+     */
+    public static function baseUrlRules(): array
+    {
+        return ['nullable', 'string', 'url:http,https', 'regex:/\A[^?#\s<>"\'`{}\\\\]*\z/'];
+    }
+
+    /**
+     * Whether a stored base URL passes the same rule the settings form enforces.
+     */
+    public static function isValidBaseUrl(?string $baseUrl): bool
+    {
+        return Validator::make(['base_url' => $baseUrl], ['base_url' => self::baseUrlRules()])->passes();
+    }
+
+    /**
      * Validate the posted publication settings server-side. Neither save route runs the per-field `validation`
      * string, and the base URL is printed into issued QR codes and shown in the admin, so it must be an http(s)
      * URL without markup characters, query strings or fragments (blank falls back to `app.url`).
@@ -33,7 +51,7 @@ class PublicationSettingsValidator implements ConfigValidator
         $nested = collect(array_keys($flat))->contains(fn (string $code): bool => str_starts_with($code, self::BASE_URL_CODE.'.'));
 
         $validator = Validator::make(['base_url' => $nested ? [] : ($flat[self::BASE_URL_CODE] ?? null)], [
-            'base_url' => ['nullable', 'string', 'url:http,https', 'regex:/\A[^?#\s<>"\'`{}\\\\]*\z/'],
+            'base_url' => self::baseUrlRules(),
         ], [], [
             'base_url' => trans('publication::app.configuration.publication.settings.base-url'),
         ]);

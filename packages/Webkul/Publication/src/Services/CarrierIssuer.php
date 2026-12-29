@@ -24,19 +24,22 @@ class CarrierIssuer
      * negotiated once at scan time by the entry route, the same way the live carrier works.
      * The base is the per-channel passport base URL, like every other printed link.
      */
+    public function baseUrlFor(Publication $publication): string
+    {
+        return (string) (core()->getConfigData('general.publication.settings.base_url', $publication->channel?->code)
+            ?: config('app.url'));
+    }
+
     public function targetFor(Publication $publication, PublicationRelease $release): string
     {
         $definition = $this->registry->get($publication->type);
-
-        $base = core()->getConfigData('general.publication.settings.base_url', $publication->channel?->code)
-            ?: config('app.url');
 
         $path = route('publication.public.'.$definition->code.'.show.release.entry', [
             'uuid'     => $publication->uuid,
             'sequence' => $release->sequence,
         ], false);
 
-        return rtrim((string) $base, '/').$path;
+        return rtrim($this->baseUrlFor($publication), '/').$path;
     }
 
     /**

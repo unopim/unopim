@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Models\Publication;
 use Webkul\Publication\Models\PublicationGtinProxy;
@@ -36,6 +37,10 @@ class PublicationResolver
      */
     public function findPublication(string $uuid, string $type): ?Publication
     {
+        if (! Str::isUuid($uuid)) {
+            return null;
+        }
+
         return PublicationProxy::modelClass()::query()
             ->where('uuid', $uuid)
             ->where('type', $type)

@@ -94,11 +94,33 @@ it('404s an unknown uuid without leaking the admin error page', function (): voi
         ->and($response->getContent())->not->toContain('layouts.anonymous');
 });
 
-it('404s a malformed uuid on both release routes', function (): void {
-    $version = $this->publishedPassportFixture();
+it('404s a malformed uuid on every public route', function (string $path): void {
+    $this->publishedPassportFixture();
 
-    $this->get('/p/not-a-uuid/r/1')->assertNotFound();
-    $this->get('/p/not-a-uuid/r/1/'.$version->locale->code)->assertNotFound();
+    $this->get($path)->assertNotFound();
+})->with([
+    'redirect'      => '/p/not-a-uuid',
+    'locale page'   => '/p/not-a-uuid/en_US',
+    'carrier'       => '/p/not-a-uuid/carrier',
+    'carrier svg'   => '/p/not-a-uuid/carrier.svg',
+    'asset'         => '/p/not-a-uuid/asset/certificate.pdf',
+    'release entry' => '/p/not-a-uuid/r/1',
+    'release'       => '/p/not-a-uuid/r/1/en_US',
+]);
+
+it('accepts an uppercase uuid on every public route', function (): void {
+    [$version, $path] = $this->passportWithDocumentFixture();
+
+    $uuid = strtoupper($version->publication->uuid);
+    $locale = $version->locale->code;
+
+    $this->get('/p/'.$uuid)->assertRedirect('/p/'.$uuid.'/'.$locale);
+    $this->get('/p/'.$uuid.'/'.$locale)->assertOk();
+    $this->get('/p/'.$uuid.'/carrier')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+    $this->get('/p/'.$uuid.'/carrier.svg')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+    $this->get('/p/'.$uuid.'/asset/'.$path)->assertOk();
+    $this->get('/p/'.$uuid.'/r/1')->assertRedirect('/p/'.$uuid.'/r/1/'.$locale);
+    $this->get('/p/'.$uuid.'/r/1/'.$locale)->assertOk();
 });
 
 it('404s everything when the global kill switch is off, regardless of channel setting', function (): void {

@@ -182,17 +182,17 @@
     @pushOnce('scripts')
     <script>
         (function () {
-            var container = document.getElementById('passport-versions');
+            var csrfToken = '{{ csrf_token() }}';
 
-            if (! container) { return; }
-
-            var republishUrl = container.dataset.republishUrl;
-            var csrfToken    = '{{ csrf_token() }}';
-
-            document.addEventListener('click', function (event) {
+            function onRepublishClick(event) {
                 var button = event.target.closest('.passport-republish-btn');
 
                 if (! button || button.disabled) { return; }
+
+                var container = document.getElementById('passport-versions');
+                var republishUrl = container && container.dataset.republishUrl;
+
+                if (! republishUrl) { return; }
 
                 button.disabled = true;
 
@@ -219,7 +219,25 @@
                     button.textContent = original;
                     button.disabled = false;
                 });
-            });
+            }
+
+            if (typeof window.__passportVersionsCleanup === 'function') {
+                window.__passportVersionsCleanup();
+            }
+
+            function cleanup() {
+                document.removeEventListener('click', onRepublishClick);
+                document.removeEventListener('unopim:navigate:before', cleanup);
+
+                if (window.__passportVersionsCleanup === cleanup) {
+                    delete window.__passportVersionsCleanup;
+                }
+            }
+
+            window.__passportVersionsCleanup = cleanup;
+
+            document.addEventListener('click', onRepublishClick);
+            document.addEventListener('unopim:navigate:before', cleanup);
         })();
     </script>
     @endPushOnce

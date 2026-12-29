@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'Un codice QR può essere emesso solo per un passaporto pubblicato.',
             'release-redacted'       => 'Non è possibile emettere un codice QR per una pubblicazione il cui contenuto è stato cancellato.',
             'public-access-disabled' => 'Non è possibile emettere un codice QR finché la pubblicazione pubblica è disattivata per questo canale.',
-            'render-failed'          => 'Impossibile generare il codice QR. Accorcia l\'URL di base del passaporto e riprova.',
+            'render-failed'          => 'Impossibile creare il codice QR. Controlla l\'URL di base del passaporto nella configurazione.',
             'title'                  => 'Codici QR emessi',
             'issued-at'              => 'Emesso il',
             'issued-by'              => 'Emesso da',

@@ -4,6 +4,7 @@ use Webkul\Core\Models\CoreConfig;
 use Webkul\Publication\Models\PublicationCarrierIssuanceProxy;
 use Webkul\Publication\Models\PublicationReleaseProxy;
 use Webkul\Publication\Models\PublicationVersionProxy;
+use Webkul\Publication\Services\CarrierSvg;
 use Webkul\Publication\Services\Publisher;
 
 it('issues a carrier for a release, returns the svg and records the issuance', function (): void {
@@ -111,7 +112,7 @@ it('refuses a carrier for a redacted release and issues the newer release whose 
         ->assertSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
         ->assertDontSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
 
-    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
+    $response = $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
         ->assertOk()
         ->assertHeader('Content-Type', 'image/svg+xml');
 
@@ -120,7 +121,8 @@ it('refuses a carrier for a redacted release and issues the newer release whose 
         ->where('release_id', $second->release_id)
         ->firstOrFail();
 
-    expect($issuance->target)->toEndWith('/p/'.$publication->uuid.'/r/2');
+    expect($issuance->target)->toEndWith('/p/'.$publication->uuid.'/r/2')
+        ->and($response->getContent())->toBe(resolve(CarrierSvg::class)->render($issuance->target));
 
     $this->followingRedirects()
         ->get((string) parse_url($issuance->target, PHP_URL_PATH))
@@ -209,6 +211,50 @@ it('refuses to issue a carrier when the target cannot be rendered and records no
         ['code' => 'general.publication.settings.base_url', 'channel_code' => $publication->channel->code, 'locale_code' => null],
         ['value' => 'https://dpp.example.com/'.str_repeat('a', 3500)],
     );
+
+    $this->from(route('admin.catalog.passports.versions', $publication->id))
+        ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.render-failed'));
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+});
+
+it('refuses to issue a carrier when the stored base url does not pass the form rule and records nothing', function (string $baseUrl): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $this->loginWithPermissions('all');
+
+    CoreConfig::query()->updateOrCreate(
+        ['code' => 'general.publication.settings.base_url', 'channel_code' => $publication->channel->code, 'locale_code' => null],
+        ['value' => $baseUrl],
+    );
+
+    $this->from(route('admin.catalog.passports.versions', $publication->id))
+        ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.render-failed'));
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+})->with([
+    'query string' => ['https://dpp.example.com/?tenant=acme'],
+    'fragment'     => ['https://dpp.example.com/#top'],
+]);
+
+it('refuses to issue a carrier when rendering throws an unexpected error and records nothing', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $this->loginWithPermissions('all');
+
+    $this->app->instance(CarrierSvg::class, new class extends CarrierSvg
+    {
+        public function render(string $target): string
+        {
+            throw new RuntimeException('drawing failed');
+        }
+    });
 
     $this->from(route('admin.catalog.passports.versions', $publication->id))
         ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))

@@ -82,10 +82,13 @@ function makeElement({ classes = [], dataset = {}, textContent = '' } = {}) {
     };
 }
 
-function createHarness() {
+function createHarness(options = {}) {
     const documentListeners = new Map();
     const windowListeners = new Map();
     const requests = [];
+    const flashes = [];
+    const windowEvents = [];
+    const elements = options.elements ?? {};
 
     const add = (map, type, handler) => {
         const handlers = map.get(type) ?? [];
@@ -118,8 +121,8 @@ function createHarness() {
         getElementById(id) {
             return id === 'passport-panel' ? state.panel : null;
         },
-        querySelector() {
-            return null;
+        querySelector(selector) {
+            return elements[selector] ?? null;
         },
         querySelectorAll() {
             return [];
@@ -139,7 +142,13 @@ function createHarness() {
         app: {
             config: {
                 globalProperties: {
-                    $emitter: { emit() {} },
+                    $emitter: {
+                        emit(type, payload) {
+                            if (type === 'add-flash') {
+                                flashes.push(payload);
+                            }
+                        },
+                    },
                 },
             },
         },
@@ -149,19 +158,29 @@ function createHarness() {
         removeEventListener(type, handler) {
             remove(windowListeners, type, handler);
         },
-        dispatchEvent() {},
+        dispatchEvent(event) {
+            windowEvents.push(event);
+        },
     };
 
     const context = vm.createContext({
         window,
         document,
-        fetch(url, options) {
-            requests.push({ url, body: JSON.parse(options.body) });
+        fetch(url, fetchOptions) {
+            requests.push({
+                url,
+                method: fetchOptions?.method ?? 'GET',
+                body: fetchOptions?.body ? JSON.parse(fetchOptions.body) : null,
+            });
+
+            if (options.fetch) {
+                return options.fetch(url, fetchOptions);
+            }
 
             return new Promise(() => {});
         },
-        setTimeout,
-        clearTimeout,
+        setTimeout: options.setTimeout ?? setTimeout,
+        clearTimeout: options.clearTimeout ?? clearTimeout,
         console,
     });
 
@@ -192,6 +211,8 @@ function createHarness() {
         document,
         window,
         requests,
+        flashes,
+        windowEvents,
         documentListeners,
         windowListeners,
         run,
@@ -254,4 +275,90 @@ test('publishing all locales sends the active channel and drops old handlers too
     assert.equal(harness.requests.length, 1);
     assert.deepEqual(harness.requests[0].body, { channel_id: 3, locale_ids: [39, 58] });
     assert.equal((harness.documentListeners.get('click') ?? []).length, 2);
+});
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+test('a running publish poll stops when the panel navigates away', async () => {
+    const elements = {
+        '[data-passport-version="39"]': makeElement({ textContent: '1' }),
+        '[data-passport-published-at="39"]': makeElement({ textContent: 'old' }),
+        '[data-passport-summary]': makeElement({ textContent: 'summary' }),
+    };
+    const timers = [];
+    let attemptCalls = 0;
+    let attemptHandler = () => Promise.resolve({ ok: true, json: async () => ({ settled: false }) });
+
+    const harness = createHarness({
+        elements,
+        setTimeout(fn) {
+            timers.push(fn);
+
+            return timers.length;
+        },
+        clearTimeout() {},
+        fetch(url, fetchOptions) {
+            if (fetchOptions?.method === 'POST') {
+                return Promise.resolve({ ok: true, json: async () => ({ attempt_url: '/attempt/1' }) });
+            }
+
+            attemptCalls++;
+
+            return attemptHandler();
+        },
+    });
+
+    harness.run(1);
+    harness.click('passport-publish-btn');
+    await flush();
+
+    assert.equal(attemptCalls, 1);
+    assert.equal(timers.length, 1);
+
+    harness.navigateTo(2);
+    timers.shift()();
+    await flush();
+
+    assert.equal(attemptCalls, 1);
+
+    let settleAttempt;
+
+    attemptHandler = () => new Promise((resolve) => {
+        settleAttempt = resolve;
+    });
+
+    harness.click('passport-publish-btn');
+    await flush();
+
+    assert.equal(attemptCalls, 2);
+
+    harness.navigateTo(3);
+    settleAttempt({
+        ok: true,
+        json: async () => ({
+            settled: true,
+            status: 'published',
+            locales: [{ locale_id: 39, version: 99, published: true, published_at: 'new' }],
+        }),
+    });
+    await flush();
+
+    assert.equal(elements['[data-passport-version="39"]'].textContent, '1');
+    assert.equal(elements['[data-passport-published-at="39"]'].textContent, 'old');
+    assert.equal(harness.windowEvents.length, 0);
+    assert.equal(harness.flashes.length, 0);
+
+    let rejectAttempt;
+
+    attemptHandler = () => new Promise((resolve, reject) => {
+        rejectAttempt = reject;
+    });
+
+    harness.click('passport-publish-btn');
+    await flush();
+    harness.navigateTo(4);
+    rejectAttempt(new Error('aborted'));
+    await flush();
+
+    assert.equal(harness.flashes.length, 0);
 });
