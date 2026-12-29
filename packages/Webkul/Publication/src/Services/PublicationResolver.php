@@ -94,11 +94,7 @@ class PublicationResolver
         $passportChannel = core()->getConfigData('general.publication.settings.gs1_passport_channel');
 
         $query = PublicationProxy::modelClass()::query()
-            ->where('type', $type)
-            ->with([
-                'channel.locales',
-                'versions' => fn (Relation $versions): Relation => $versions->where('is_current', true)->with('locale'),
-            ]);
+            ->where('type', $type);
 
         $scope($query);
 
@@ -108,9 +104,25 @@ class PublicationResolver
             $query->orderBy('channel_id');
         }
 
-        $publication = $recency === null
-            ? $query->first()
-            : $query->get()->sortBy(fn (Publication $candidate): int => ($candidate->status === PublicationStatus::Published ? 0 : count($recency)) + (int) array_search($candidate->id, $recency, false))->first();
+        if ($recency === null) {
+            $winnerId = $query->value('id');
+        } else {
+            $rank = array_flip($recency);
+            $fallback = count($recency);
+
+            $winnerId = $query->toBase()
+                ->get(['id', 'status'])
+                ->sortBy(fn (object $candidate): int => ($candidate->status === PublicationStatus::Published->value ? 0 : $fallback) + ($rank[(int) $candidate->id] ?? $fallback))
+                ->first()?->id;
+        }
+
+        $publication = $winnerId === null ? null : PublicationProxy::modelClass()::query()
+            ->whereKey($winnerId)
+            ->with([
+                'channel.locales',
+                'versions' => fn (Relation $versions): Relation => $versions->where('is_current', true)->with('locale'),
+            ])
+            ->first();
 
         if (empty($passportChannel) && $publication !== null) {
             Log::warning('GS1 resolve without designated passport channel', [

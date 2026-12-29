@@ -2,6 +2,8 @@
 
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Webkul\Publication\Contracts\LotReleaseResolver;
 use Webkul\Publication\Enums\PublicationStatus;
@@ -11,6 +13,7 @@ use Webkul\Publication\Listeners\SyncPublicationGtin;
 use Webkul\Publication\Models\Publication;
 use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Models\PublicationRelease;
+use Webkul\Publication\Models\PublicationVersion;
 use Webkul\Publication\Services\NullLotReleaseResolver;
 use Webkul\Publication\Services\Publisher;
 
@@ -171,6 +174,93 @@ it('prefers a published carrier of a retired gtin over a newer one that was with
 
     $this->get('/01/4006381333931')
         ->assertRedirect('/p/'.$publications[1]->uuid.'/'.$versions[1]->locale->code);
+});
+
+it('loads only the winning publication and version when a retired gtin has many withdrawn carriers', function (): void {
+    [, , $versions] = $this->publishGtinPassport('4006381333931');
+    $publication = $versions[0]->publication->fresh();
+
+    DB::table('publications')->where('id', $publication->id)->update(['gtin' => '10614141000415']);
+
+    $now = now();
+    $stamp = $now->toDateTimeString();
+    $later = $now->copy()->addMinute()->toDateTimeString();
+
+    $productRows = [];
+
+    for ($i = 1; $i <= 250; $i++) {
+        $productRows[] = [
+            'sku'         => 'withdrawn-gtin-'.$i,
+            'type'        => 'simple',
+            'values'      => '[]',
+            'created_at'  => $stamp,
+            'updated_at'  => $stamp,
+        ];
+    }
+
+    DB::table('products')->insert($productRows);
+
+    $productIds = DB::table('products')->where('sku', 'like', 'withdrawn-gtin-%')->orderBy('id')->pluck('id')->all();
+
+    $publicationRows = [];
+
+    foreach ($productIds as $productId) {
+        $publicationRows[] = [
+            'uuid'       => (string) Str::uuid(),
+            'product_id' => $productId,
+            'channel_id' => $publication->channel_id,
+            'type'       => 'dpp',
+            'status'     => PublicationStatus::Withdrawn->value,
+            'gtin'       => '10614141000415',
+            'created_at' => $stamp,
+            'updated_at' => $stamp,
+        ];
+    }
+
+    DB::table('publications')->insert($publicationRows);
+
+    $publicationIds = DB::table('publications')->whereIn('product_id', $productIds)->orderBy('id')->pluck('id')->all();
+
+    $versionRows = [];
+    $historyRows = [];
+
+    foreach ($publicationIds as $publicationId) {
+        $versionRows[] = [
+            'publication_id' => $publicationId,
+            'locale_id'      => $versions[0]->locale_id,
+            'version'        => 1,
+            'checksum'       => hash('sha256', 'withdrawn-'.$publicationId),
+            'is_current'     => true,
+            'published_at'   => $stamp,
+            'created_at'     => $stamp,
+            'updated_at'     => $stamp,
+        ];
+
+        $historyRows[] = [
+            'publication_id' => $publicationId,
+            'gtin'           => '4006381333931',
+            'recorded_at'    => $later,
+            'created_at'     => $stamp,
+            'updated_at'     => $stamp,
+        ];
+    }
+
+    DB::table('publication_versions')->insert($versionRows);
+    DB::table('publication_gtins')->insert($historyRows);
+
+    $loaded = ['publications' => 0, 'versions' => 0];
+
+    Event::listen('eloquent.retrieved: '.Publication::class, function () use (&$loaded): void {
+        $loaded['publications']++;
+    });
+    Event::listen('eloquent.retrieved: '.PublicationVersion::class, function () use (&$loaded): void {
+        $loaded['versions']++;
+    });
+
+    $this->get('/01/4006381333931')
+        ->assertRedirect('/p/'.$publication->uuid.'/'.$versions[0]->locale->code);
+
+    expect($loaded)->toBe(['publications' => 1, 'versions' => 1]);
 });
 
 it('stops resolving a revoked gtin from the history', function (): void {
