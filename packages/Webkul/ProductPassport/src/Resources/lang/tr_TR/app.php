@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'QR kodu yalnızca yayımlanmış bir pasaport için oluşturulabilir.',
             'release-redacted'       => 'İçeriği silinmiş bir yayın için QR kodu oluşturulamaz.',
             'public-access-disabled' => 'Bu kanal için herkese açık yayınlama kapalıyken QR kod verilemez.',
-            'render-failed'          => 'QR kodu oluşturulamadı. Pasaport temel URL\'sini kısaltın ve tekrar deneyin.',
+            'render-failed'          => 'QR kodu oluşturulamadı. Yapılandırmadaki pasaport temel URL\'sini kontrol edin.',
             'title'                  => 'Oluşturulan QR kodları',
             'issued-at'              => 'Oluşturulma tarihi',
             'issued-by'              => 'Oluşturan',

@@ -112,7 +112,7 @@ return [
             'not-issuable'           => '只能為已發布的護照產生 QR 碼。',
             'release-redacted'       => '無法為內容已被刪除的發布產生 QR 碼。',
             'public-access-disabled' => '此通路已關閉公開發佈時，無法核發 QR 碼。',
-            'render-failed'          => '無法產生 QR 碼。請縮短護照基礎 URL 後重試。',
+            'render-failed'          => '無法產生 QR 碼。請在設定中檢查護照基礎 URL。',
             'title'                  => '已產生的 QR 碼',
             'issued-at'              => '產生時間',
             'issued-by'              => '產生者',

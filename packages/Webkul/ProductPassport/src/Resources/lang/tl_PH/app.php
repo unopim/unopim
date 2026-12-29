@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'Maaari lamang mag-isyu ng QR code para sa isang na-publish na pasaporte.',
             'release-redacted'       => 'Hindi maaaring mag-isyu ng QR code para sa isang paglalathala na binura na ang nilalaman.',
             'public-access-disabled' => 'Hindi makapag-iisyu ng QR code habang naka-off ang pampublikong paglalathala para sa channel na ito.',
-            'render-failed'          => 'Hindi nagawa ang QR code. Paikliin ang base URL ng pasaporte at subukan muli.',
+            'render-failed'          => 'Hindi magawa ang QR code. Suriin ang base URL ng pasaporte sa configuration.',
             'title'                  => 'Mga na-isyung QR code',
             'issued-at'              => 'Na-isyu noong',
             'issued-by'              => 'Na-isyu ni',

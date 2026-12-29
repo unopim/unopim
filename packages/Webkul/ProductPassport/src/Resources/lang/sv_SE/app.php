@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'En QR-kod kan bara utfärdas för ett publicerat produktpass.',
             'release-redacted'       => 'En QR-kod kan inte utfärdas för en utgåva vars innehåll har raderats.',
             'public-access-disabled' => 'En QR-kod kan inte utfärdas medan offentlig publicering är avstängd för den här kanalen.',
-            'render-failed'          => 'QR-koden kunde inte genereras. Förkorta passets bas-URL och försök igen.',
+            'render-failed'          => 'QR-koden kunde inte skapas. Kontrollera passets bas-URL i konfigurationen.',
             'title'                  => 'Utfärdade QR-koder',
             'issued-at'              => 'Utfärdad',
             'issued-by'              => 'Utfärdad av',

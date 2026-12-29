@@ -2,7 +2,6 @@
 
 namespace Webkul\ProductPassport\Http\Controllers;
 
-use BaconQrCode\Exception\WriterException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -10,6 +9,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
@@ -40,6 +40,7 @@ use Webkul\Publication\Services\CarrierSvg;
 use Webkul\Publication\Services\PublicAccessGate;
 use Webkul\Publication\Services\PublicationResolver;
 use Webkul\Publication\Services\Publisher;
+use Webkul\Publication\Validators\PublicationSettingsValidator;
 
 class PublicationController extends Controller
 {
@@ -461,11 +462,15 @@ class PublicationController extends Controller
 
         abort_if($release === null, 404);
 
+        if (! PublicationSettingsValidator::isValidBaseUrl($issuer->baseUrlFor($publication))) {
+            return $this->carrierRefused($publication, trans('passport::app.publications.carrier.render-failed'));
+        }
+
         $target = $issuer->targetFor($publication, $release);
 
         try {
             $content = $svg->render($target);
-        } catch (WriterException) {
+        } catch (Throwable) {
             return $this->carrierRefused($publication, trans('passport::app.publications.carrier.render-failed'));
         }
 

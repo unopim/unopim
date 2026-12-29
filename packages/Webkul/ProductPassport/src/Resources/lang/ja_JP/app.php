@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'QRコードは公開済みのパスポートに対してのみ発行できます。',
             'release-redacted'       => '内容が消去されたリリースには QR コードを発行できません。',
             'public-access-disabled' => 'このチャネルで公開が無効になっている間は、QR コードを発行できません。',
-            'render-failed'          => 'QRコードを生成できませんでした。パスポートのベースURLを短くして、もう一度お試しください。',
+            'render-failed'          => 'QRコードを作成できませんでした。設定でパスポートのベースURLを確認してください。',
             'title'                  => '発行済みQRコード',
             'issued-at'              => '発行日時',
             'issued-by'              => '発行者',

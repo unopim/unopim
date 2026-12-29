@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'QR 코드는 게시된 제품 여권에 대해서만 발급할 수 있습니다.',
             'release-redacted'       => '내용이 삭제된 릴리스에는 QR 코드를 발급할 수 없습니다.',
             'public-access-disabled' => '이 채널에서 공개 게시가 꺼져 있는 동안에는 QR 코드를 발급할 수 없습니다.',
-            'render-failed'          => 'QR 코드를 생성할 수 없습니다. 여권 기본 URL을 줄인 후 다시 시도하세요.',
+            'render-failed'          => 'QR 코드를 만들 수 없습니다. 설정에서 여권 기본 URL을 확인하세요.',
             'title'                  => '발급된 QR 코드',
             'issued-at'              => '발급 일시',
             'issued-by'              => '발급자',

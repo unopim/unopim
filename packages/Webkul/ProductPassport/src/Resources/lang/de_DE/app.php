@@ -112,7 +112,7 @@ return [
             'not-issuable'           => 'Ein QR-Code kann nur für einen veröffentlichten Produktpass ausgestellt werden.',
             'release-redacted'       => 'Für eine Veröffentlichung, deren Inhalt gelöscht wurde, kann kein QR-Code ausgestellt werden.',
             'public-access-disabled' => 'Ein QR-Code kann nicht ausgestellt werden, solange die öffentliche Veröffentlichung für diesen Kanal deaktiviert ist.',
-            'render-failed'          => 'Der QR-Code konnte nicht erstellt werden. Kürzen Sie die Basis-URL des Produktpasses und versuchen Sie es erneut.',
+            'render-failed'          => 'Der QR-Code konnte nicht erstellt werden. Prüfen Sie die Basis-URL des Produktpasses in der Konfiguration.',
             'title'                  => 'Ausgestellte QR-Codes',
             'issued-at'              => 'Ausgestellt am',
             'issued-by'              => 'Ausgestellt von',
