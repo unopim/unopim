@@ -5,10 +5,13 @@ namespace Webkul\DataTransfer\Helpers\Importers\CategoryField;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Webkul\Category\Models\CategoryField;
 use Webkul\Category\Repositories\CategoryFieldRepository;
+use Webkul\Core\Helpers\StoredValidationTypes;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\Core\Rules\Code;
+use Webkul\Core\Rules\ValidRegexPattern;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
@@ -167,9 +170,13 @@ class Importer extends AbstractImporter
         $isUpdate = $this->categoryFieldStorage->has($rowData['code'])
             || in_array($rowData['code'], $this->categoryFieldCodesInBatch);
 
+        $validationIsRegex = ($rowData['validation'] ?? null) === 'regex';
+
         $validator = Validator::make($rowData, [
-            'code' => ['required', 'string', new Code, $isUpdate ? '' : 'unique:category_fields,code'],
-            'type' => [$isUpdate ? 'nullable' : 'required', 'string', 'in:'.implode(',', self::VALID_TYPES)],
+            'code'          => ['required', 'string', new Code, $isUpdate ? '' : 'unique:category_fields,code'],
+            'type'          => [$isUpdate ? 'nullable' : 'required', 'string', 'in:'.implode(',', self::VALID_TYPES)],
+            'validation'    => ['nullable', 'string', Rule::in(StoredValidationTypes::accepted())],
+            'regex_pattern' => $validationIsRegex ? ['nullable', 'string', new ValidRegexPattern] : ['nullable'],
         ]);
 
         if ($validator->fails()) {

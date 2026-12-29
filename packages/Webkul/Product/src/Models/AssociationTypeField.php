@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Core\Eloquent\TranslatableModel;
 use Webkul\Core\Helpers\ClientValidationRules;
-use Webkul\Core\Rules\Decimal;
 use Webkul\Core\Rules\FileOrImageValidValue;
+use Webkul\Core\Traits\ValidationSettingRules;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Traits\HistoryTrait;
 use Webkul\Product\Contracts\AssociationTypeField as AssociationTypeFieldContract;
@@ -15,6 +15,7 @@ use Webkul\Product\Contracts\AssociationTypeField as AssociationTypeFieldContrac
 class AssociationTypeField extends TranslatableModel implements AssociationTypeFieldContract, HistoryContract
 {
     use HistoryTrait;
+    use ValidationSettingRules;
 
     /** Tags for History */
     protected $historyTags = ['association_type'];
@@ -140,16 +141,7 @@ class AssociationTypeField extends TranslatableModel implements AssociationTypeF
             $validations[] = 'nullable';
         }
 
-        if ($this->validation) {
-            $validations[] = match ($this->validation) {
-                'regex'   => 'regex: "'.$this->regex_pattern.'"',
-                'number'  => 'numeric',
-                'decimal' => new Decimal,
-                default   => $this->validation
-            };
-        }
-
-        return $validations;
+        return [...$validations, ...$this->serverValidationRules()];
     }
 
     /**
@@ -233,16 +225,7 @@ class AssociationTypeField extends TranslatableModel implements AssociationTypeF
             $validations[] = $rule;
         }
 
-        if ($this->validation) {
-            $validations[] = match ($this->validation) {
-                'regex'   => 'regex: "'.$this->regex_pattern.'"',
-                'number'  => 'numeric',
-                'decimal' => new Decimal,
-                default   => $this->validation
-            };
-        }
-
-        return $validations;
+        return [...$validations, ...$this->serverValidationRules()];
     }
 
     /**
