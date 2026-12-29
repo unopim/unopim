@@ -6,6 +6,7 @@ use Closure;
 use Exception;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\ConfigurationUrlParser;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -302,6 +303,18 @@ class DatabaseManager
     }
 
     /**
+     * Resolve URL credentials using the same parser as Laravel's database manager.
+     */
+    public function connectionSettings(): array
+    {
+        try {
+            return (new ConfigurationUrlParser)->parseConfiguration(config('database.connections.'.config('database.default'), []));
+        } catch (\InvalidArgumentException) {
+            return [];
+        }
+    }
+
+    /**
      * Create the configured database if it does not already exist.
      *
      * `migrate` will not create the schema itself. The name is validated
@@ -312,14 +325,15 @@ class DatabaseManager
         $connection = config('database.default');
 
         // Branch on the driver, not the connection name, which may be customized.
-        $driver = config("database.connections.{$connection}.driver", $connection);
+        $settings = $this->connectionSettings();
+        $driver = $settings['driver'] ?? $connection;
 
         // Only server-based drivers need an explicit CREATE DATABASE; skip others (e.g. sqlite).
         if (! in_array($driver, ['mysql', 'mariadb', 'pgsql'], true)) {
             return;
         }
 
-        $database = config("database.connections.{$connection}.database");
+        $database = $settings['database'] ?? null;
 
         if (! $database) {
             return;
@@ -328,7 +342,9 @@ class DatabaseManager
         throw_unless(preg_match('/^\w+$/', (string) $database), Exception::class, "The database name '{$database}' is invalid. Use only letters, numbers, and underscores.");
 
         // Connect without the target database (pgsql needs the "postgres" maintenance db).
-        config(["database.connections.{$connection}.database" => $driver === 'pgsql' ? 'postgres' : null]);
+        $original = config("database.connections.{$connection}");
+        $settings['database'] = $driver === 'pgsql' ? 'postgres' : null;
+        config(["database.connections.{$connection}" => $settings]);
 
         DB::purge($connection);
 
@@ -345,7 +361,7 @@ class DatabaseManager
             }
         } finally {
             // Restore the database selection for the migration.
-            config(["database.connections.{$connection}.database" => $database]);
+            config(["database.connections.{$connection}" => $original]);
 
             DB::purge($connection);
         }
@@ -367,9 +383,6 @@ class DatabaseManager
         return null;
     }
 
-    /**
-     * Storage Link.
-     */
     private function storageLink(): void
     {
         Artisan::call('storage:link', ['--relative' => true]);

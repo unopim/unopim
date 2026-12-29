@@ -22,7 +22,9 @@ class SheetPictures
     /**
      * Store worksheet pictures with their row positions in the run's media library.
      */
-    public function __construct(protected MediaLibrary $library) {}
+    public function __construct(
+        protected MediaLibrary $library
+    ) {}
 
     /**
      * Keep the pictures placed on the sheet's rows as files of the run.

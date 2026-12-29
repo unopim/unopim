@@ -16,8 +16,6 @@ class MagicPromptGrid extends DataGrid
     protected $primaryColumn = 'id';
 
     /**
-     * Prepare query builder.
-     *
      * @return Builder
      */
     public function prepareQueryBuilder()
@@ -29,8 +27,6 @@ class MagicPromptGrid extends DataGrid
     }
 
     /**
-     * Prepare columns.
-     *
      * @return void
      */
     public function prepareColumns()
@@ -125,8 +121,6 @@ class MagicPromptGrid extends DataGrid
     }
 
     /**
-     * Prepare actions.
-     *
      * @return void
      */
     public function prepareActions()

@@ -23,7 +23,9 @@ it('renders the panel into the product edit page for an authorised admin', funct
 
     $this->get(route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => $context->channel->code, 'locale' => $context->locale->code]))
         ->assertOk()
-        ->assertSee('id="passport-panel"', false);
+        ->assertSee('id="passport-panel"', false)
+        ->assertSee('v-passport-actions', false)
+        ->assertSee('passport:publication-updated', false);
 });
 
 it('renders the panel as a drawer card with locales and history tabs', function (): void {
@@ -269,6 +271,34 @@ it('hides DPP guidance and rejects publishing when the channel feature is disabl
         ->and(resolve(Publisher::class)->publish($product, $channel, $complete, 'dpp'))->toBeNull();
 
     $this->assertDatabaseMissing('publications', ['product_id' => $product->id]);
+});
+
+it('tells the admin a redacted passport cannot be published again instead of asking to reinstate it', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $admin = $this->loginWithPermissions('all');
+
+    resolve(Publisher::class)->redactAll($publication, $admin->id, 'erasure request');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $publication->product_id, 'channel' => $publication->channel->code, 'locale' => $version->locale->code]))
+        ->assertOk()
+        ->assertSee('title="'.e(trans('passport::app.publications.publish-redacted')).'"', false)
+        ->assertDontSee('title="'.e(trans('passport::app.publications.publish-withdrawn')).'"', false);
+});
+
+it('asks the admin to reinstate a withdrawn passport before publishing', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    resolve(Publisher::class)->withdraw($publication);
+
+    $this->loginWithPermissions('all');
+
+    $this->get(route('admin.catalog.products.edit', ['id' => $publication->product_id, 'channel' => $publication->channel->code, 'locale' => $version->locale->code]))
+        ->assertOk()
+        ->assertSee('title="'.e(trans('passport::app.publications.publish-withdrawn')).'"', false)
+        ->assertDontSee(trans('passport::app.publications.publish-redacted'));
 });
 
 it('does not render publish controls for an admin with view-only passport access', function (): void {

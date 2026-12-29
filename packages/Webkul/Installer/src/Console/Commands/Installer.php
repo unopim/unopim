@@ -570,9 +570,6 @@ class Installer extends Command
         return null;
     }
 
-    /**
-     * Ask for application details.
-     */
     protected function askForApplicationDetails(): array
     {
         $this->updateEnvVariable(
@@ -825,8 +822,6 @@ class Installer extends Command
     }
 
     /**
-     * Create a admin credentials.
-     *
      * @return mixed
      */
     protected function createAdminCredentials()
@@ -894,7 +889,7 @@ class Installer extends Command
             $this->info('-----------------------------');
             $this->info('Great job, you\'ve done it!');
             $this->info('Congratulations! The installation has successfully completed and UnoPim is ready for use.');
-            $this->info('Please navigate to: '.static::envDefault('APP_URL').'/admin'.' and use the following credentials for authentication:');
+            $this->info('Please navigate to: '.static::envDefault('APP_URL').'/admin and use the following credentials for authentication:');
             $this->info('Email: '.$adminEmail);
             $this->info('Password was securely set for the admin user.');
             $this->info('Cheers!');
@@ -1106,7 +1101,7 @@ class Installer extends Command
             $value = '"'.$value.'"';
         }
 
-        $data = preg_replace("/$key=(.*)/", "$key=$value", $data);
+        $data = preg_replace("/{$key}=(.*)/", "{$key}={$value}", $data);
 
         file_put_contents(base_path('.env'), $data);
     }

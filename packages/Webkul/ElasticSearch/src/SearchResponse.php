@@ -6,7 +6,9 @@ use Webkul\ElasticSearch\Contracts\SearchResponse as SearchResponseContract;
 
 class SearchResponse implements SearchResponseContract
 {
-    public function __construct(protected array $responseData) {}
+    public function __construct(
+        protected array $responseData
+    ) {}
 
     /**
      * Get the raw response data.

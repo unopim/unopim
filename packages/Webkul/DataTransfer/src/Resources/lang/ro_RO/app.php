@@ -13,6 +13,10 @@ return [
     'importers' => [
         'products' => [
             'title'      => 'Produse',
+            'filters'    => [
+                'clear-blank-values'      => 'Șterge valorile existente pentru celulele goale',
+                'clear-blank-values-info' => 'Când este activată, celulele goale din fișierul importat șterg valorile existente corespunzătoare ale atributelor de produs. Când este dezactivată, valorile existente sunt păstrate. Coloanele care nu sunt incluse în fișierul de import rămân neschimbate.',
+            ],
             'validation' => [
                 'invalid-unit' => 'Unitatea ":unit" nu este o unitate validă pentru atributul de măsură ":attribute".',
                 'errors'       => [
@@ -24,6 +28,7 @@ return [
                     'configurable-attributes-not-found'        => 'Atributele configurabile sunt necesare pentru a crea model de produs',
                     'configurable-attributes-wrong-type'       => 'Doar atributele de tip care nu se bazează pe locație sau canal pot fi atribute configurabile pentru un produs configurabil',
                     'variant-configurable-attribute-not-found' => 'Atribut configurabil variant: :code este necesar pentru a crea',
+                    'value-skipped-for-level'                  => ':sku: valoarea pentru :code a fost omisă deoarece aparține altui nivel de variantă.',
                     'not-unique-variant-product'               => 'Un produs cu aceleași atribute configurabile deja există.',
                     'channel-not-exist'                        => 'Canalul acesta nu există.',
                     'locale-not-in-channel'                    => 'Această locație nu este selectată în canal.',

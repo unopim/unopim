@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Catalog;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
@@ -13,6 +14,7 @@ use Webkul\Admin\Http\Requests\AttributeOptionUpdateForm;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Product\Exceptions\ProductOptionInUseException;
 
 class AttributeOptionController extends Controller
 {
@@ -165,22 +167,26 @@ class AttributeOptionController extends Controller
 
         abort_if(! $option, 404);
 
-        if ($this->attributeOptionRepository->isUsedByProducts($option)) {
-            return new JsonResponse([
-                'message' => trans('admin::app.catalog.attributes.edit.option.delete-in-use'),
-            ], JsonResponse::HTTP_BAD_REQUEST);
-        }
-
         try {
-            Event::dispatch('catalog.attribute.option.delete.before', $id);
-
-            $this->attributeOptionRepository->delete($id);
-
-            Event::dispatch('catalog.attribute.option.delete.after', $id);
+            $this->attributeOptionRepository->deleteWithEvents(
+                $id,
+                function () use ($id): void {
+                    Event::dispatch('catalog.attribute.option.delete.before', $id);
+                },
+                function () use ($id): void {
+                    Event::dispatch('catalog.attribute.option.delete.after', $id);
+                },
+            );
 
             return new JsonResponse([
                 'message' => trans('admin::app.catalog.attributes.edit.option.delete-success'),
             ]);
+        } catch (ModelNotFoundException) {
+            abort(404);
+        } catch (ProductOptionInUseException) {
+            return new JsonResponse([
+                'message' => trans('admin::app.catalog.attribute-options.in-use'),
+            ], JsonResponse::HTTP_CONFLICT);
         } catch (\Exception $e) {
             report($e);
 

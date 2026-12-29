@@ -16,7 +16,9 @@ class CategoryFieldDataSource extends ApiDataSource
      *
      * @return void
      */
-    public function __construct(protected CategoryFieldRepository $categoryFieldRepository) {}
+    public function __construct(
+        protected CategoryFieldRepository $categoryFieldRepository
+    ) {}
 
     /**
      * Prepares the query builder for API requests.

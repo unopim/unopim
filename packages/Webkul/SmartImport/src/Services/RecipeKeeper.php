@@ -13,7 +13,9 @@ class RecipeKeeper
     /**
      * Find saved mappings by file fingerprint when recording the choices for a run.
      */
-    public function __construct(protected SmartImportRecipeRepository $recipes) {}
+    public function __construct(
+        protected SmartImportRecipeRepository $recipes
+    ) {}
 
     /**
      * Keep the mapping under its name, or under that of the file.

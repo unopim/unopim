@@ -678,9 +678,6 @@ abstract class AbstractExporter
         ], $id);
     }
 
-    /**
-     * Update summary
-     */
     public function updateSummary(array $summaryData): void
     {
         $summary = $this->export->summary;
