@@ -5,9 +5,6 @@ namespace Webkul\HistoryControl\Traits;
 use OwenIt\Auditing\Auditable;
 use Webkul\Category\Models\CategoryProxy;
 
-/**
- * Trait HistoryTrait
- */
 trait HistoryTrait
 {
     use Auditable {

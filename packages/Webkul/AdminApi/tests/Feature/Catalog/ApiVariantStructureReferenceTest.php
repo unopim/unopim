@@ -57,12 +57,14 @@ it('creates two variant groups that differ only in the second level-1 axis', fun
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vsr1-group-a', $color->code => $colorOption, $brand->code => $firstBrand]],
     ])->assertStatus(201);
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vsr1-group-b', $color->code => $colorOption, $brand->code => $secondBrand]],
     ])->assertStatus(201);
@@ -74,6 +76,34 @@ it('creates two variant groups that differ only in the second level-1 axis', fun
     expect($groups->firstWhere('sku', 'vsr1-group-b')->values['common'][$color->code])->toBe($colorOption);
 });
 
+it('rejects a variant group with a missing or mismatched family', function (bool $missing): void {
+    [, , $color, $brand, , $configurable] = vsrTwoAxisTree('vsrfamily');
+    $sku = 'vsr-family-group';
+    $payload = [
+        'type'   => ProductType::VariantGroup->value,
+        'parent' => $configurable->sku,
+        'values' => ['common' => [
+            'sku'        => $sku,
+            $color->code => $color->options->first()->code,
+            $brand->code => $brand->options->first()->code,
+        ]],
+    ];
+
+    if (! $missing) {
+        $payload['family'] = AttributeFamily::factory()->create()->code;
+    }
+
+    $response = $this->withHeaders($this->headers)->postJson(route('admin.api.configurable_products.store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('family');
+
+    if (! $missing) {
+        $response->assertJsonPath('errors.family.0', trans('product::app.validation.parent-family-mismatch'));
+    }
+
+    $this->assertDatabaseMissing('products', ['sku' => $sku]);
+})->with(['missing family' => true, 'different family' => false]);
+
 it('rejects a variant group whose full level-1 axis tuple already exists', function () {
     [$family, $structure, $color, $brand, $size, $configurable] = vsrTwoAxisTree('vsr2');
 
@@ -82,12 +112,14 @@ it('rejects a variant group whose full level-1 axis tuple already exists', funct
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vsr2-group-a', $color->code => $colorOption, $brand->code => $brandOption]],
     ])->assertStatus(201);
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vsr2-group-b', $color->code => $colorOption, $brand->code => $brandOption]],
     ])->assertStatus(422);
@@ -100,6 +132,7 @@ it('rejects a variant group create that omits one of the level-1 axes', function
 
     $response = $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => $configurable->sku,
         'values' => ['common' => ['sku' => 'vsr3-group-a', $color->code => $color->options->first()->code]],
     ])->assertStatus(422);
@@ -217,6 +250,7 @@ it('builds a full two-level variant tree through the REST API', function () {
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => 'vsr11-config',
         'values' => ['common' => ['sku' => 'vsr11-group', $color->code => $colorOption, $brand->code => $brandOption]],
     ])->assertStatus(201);
@@ -255,6 +289,7 @@ it('resolves a leaf axis from variant attributes over values common, and checks 
 
     $this->withHeaders($this->headers)->json('POST', route('admin.api.configurable_products.store'), [
         'type'   => ProductType::VariantGroup->value,
+        'family' => $family->code,
         'parent' => 'vsr12-config',
         'values' => ['common' => ['sku' => 'vsr12-group', $color->code => $colorOption, $brand->code => $brandOption]],
     ])->assertStatus(201);

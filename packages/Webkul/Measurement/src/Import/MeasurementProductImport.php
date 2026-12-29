@@ -6,7 +6,9 @@ use Webkul\Measurement\Helpers\MeasurementHelper;
 
 class MeasurementProductImport
 {
-    public function __construct(protected MeasurementHelper $helper) {}
+    public function __construct(
+        protected MeasurementHelper $helper
+    ) {}
 
     /**
      * Handle measurement attribute import for product.

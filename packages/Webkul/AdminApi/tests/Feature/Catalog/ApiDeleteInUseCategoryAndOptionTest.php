@@ -32,10 +32,10 @@ it('refuses to delete an attribute option used by a product', function (): void 
 
     $this->withHeaders($this->headers)
         ->json('DELETE', route('admin.api.attribute_options.delete_option', [$attribute->code, $option->code]))
-        ->assertBadRequest()
+        ->assertConflict()
         ->assertJsonFragment([
             'success' => false,
-            'message' => trans('admin::app.catalog.attributes.edit.option.delete-in-use'),
+            'message' => trans('admin::app.catalog.attribute-options.in-use'),
         ]);
 
     $this->assertDatabaseHas($this->getFullTableName(AttributeOption::class), ['id' => $option->id]);
@@ -51,7 +51,8 @@ it('refuses to remove a used option through the attribute update', function (): 
         ->json('PATCH', route('admin.api.attributes.patch', ['code' => $attribute->code]), [
             'options' => [$option->id => ['isNew' => 'false', 'isDelete' => 'true']],
         ])
-        ->assertUnprocessable();
+        ->assertConflict()
+        ->assertJsonPath('message', trans('admin::app.catalog.attribute-options.in-use'));
 
     $this->assertDatabaseHas($this->getFullTableName(AttributeOption::class), ['id' => $option->id]);
 });
@@ -66,7 +67,8 @@ it('refuses to remove a used option sent with a numeric isNew flag', function ()
         ->json('PATCH', route('admin.api.attributes.patch', ['code' => $attribute->code]), [
             'options' => [$option->id => ['isNew' => 1, 'isDelete' => 'true']],
         ])
-        ->assertUnprocessable();
+        ->assertConflict()
+        ->assertJsonPath('message', trans('admin::app.catalog.attribute-options.in-use'));
 
     $this->assertDatabaseHas($this->getFullTableName(AttributeOption::class), ['id' => $option->id]);
 });

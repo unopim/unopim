@@ -791,6 +791,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => 'Attributtvalg slettet',
+            'in-use'               => 'Dette attributtalternativet er tildelt et produkt. Fjern det fra alle produkter før du sletter det.',
             'swatch-not-found'     => 'Fant ingen fargeprøvebilde for dette valget.',
             'create-success'       => 'Attributalternativ opprettet',
             'update-success'       => 'Attributalternativ oppdatert',
@@ -1129,8 +1130,10 @@ return [
                     'update-status'       => 'Oppdater status',
                     'delete-failed'       => 'Denne assosiasjonstypen kan ikke slettes.',
                     'mass-delete-success' => 'Valgte assosiasjonstyper ble slettet',
+                    'mass-delete-partial' => 'Tilgjengelige assosiasjonstyper ble slettet. :count ble hoppet over fordi de var beskyttet eller allerede slettet.',
                     'mass-delete-failed'  => 'Valgte assosiasjonstyper kan ikke slettes.',
                     'mass-update-success' => 'Oppdatert suksessfullt',
+                    'mass-update-partial' => 'De resterende assosiasjonstypene ble oppdatert. Antall allerede slettede typer som ble hoppet over: :count.',
                 ],
             ],
 
@@ -1141,6 +1144,7 @@ return [
             'user-define-error' => 'Kan ikke slette system Assosiasjonstype',
             'unknown-fields'    => 'Assosiasjonstype-felt med kode ":fields" ble ikke funnet',
             'not-found'         => 'Fant ikke assosiasjonstype med kode ":code"',
+            'record-not-found'  => 'Fant ikke assosiasjonstypen.',
             'immutable-fields'  => 'Følgende felter kan ikke endres: :fields.',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => 'Kunne ikke hente modeller',
                 'fetch-models-http-error'             => 'Endepunktet på :host returnerte HTTP :status.',
                 'fetch-models-unreachable'            => 'Endepunktet på :host kunne ikke nås.',
+                'unsupported-models'                  => 'Fjern disse utdaterte modellene eller modellene som ikke støttes, før du lagrer: :names.',
+                'unverified-models'                   => 'Disse modellene kunne ikke bekreftes og fungerer kanskje ikke: :names.',
                 'invalid-model-names'                 => 'Ugyldige modellnavn: :names. Modellnavn må starte med en bokstav eller et tall og kun inneholde bokstaver, tall, bindestreker, punktum, kolon og skråstreker.',
                 'managed-connection-locked'           => 'Denne API-nøkkelen kan bare brukes med sin egen leverandør og sitt eget endepunkt.',
                 'managed-models-only'                 => 'Denne API-nøkkelen kan bare bruke disse modellene: :allowed.',
@@ -3108,6 +3114,7 @@ return [
         'passports'                => 'Produktpass',
         'publish'                  => 'Publiser',
         'withdraw'                 => 'Trekk tilbake',
+        'redact'                   => 'Sladd (irreversibelt)',
         'addresses'                => 'Adresser',
         'attribute-families'       => 'Attributfamilier',
         'attribute-groups'         => 'Attributgrupper',

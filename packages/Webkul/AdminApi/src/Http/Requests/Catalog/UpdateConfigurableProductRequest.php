@@ -28,6 +28,7 @@ class UpdateConfigurableProductRequest extends ApiFormRequest
             'additional'        => ['nullable', 'array'],
             'values'            => ['required', 'array'],
             'values.common.sku' => ['bail', 'required', new Sku],
+            'variants'          => ['nullable', 'array'],
             'associations'      => ['nullable', 'array'],
         ];
     }

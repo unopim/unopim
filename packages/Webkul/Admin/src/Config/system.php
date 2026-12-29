@@ -131,6 +131,7 @@ return [
         'key'    => 'general.magic_ai.agentic_pim',
         'name'   => 'admin::app.configuration.index.general.magic-ai.agentic-pim.title',
         'info'   => 'admin::app.configuration.index.general.magic-ai.agentic-pim.title-info',
+        'acl'    => 'ai-agent.general.agentic-pim',
         'sort'   => 1,
         'fields' => [
             [

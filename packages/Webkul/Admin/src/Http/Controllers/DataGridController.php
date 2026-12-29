@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Crypt;
 
 class DataGridController extends Controller
 {
-    /**
-     * Look up.
-     */
     public function lookUp(): Collection
     {
         /**

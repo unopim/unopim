@@ -91,6 +91,7 @@ return [
         'bulk-publish-queued-skipped' => 'Veröffentlichung eingeplant. :count zurückgezogene Pässe wurden übersprungen.',
         'publish-none-publishable'    => 'Nichts eingeplant: :count zurückgezogene Pässe müssen vor der Veröffentlichung wiederhergestellt werden.',
         'publish-withdrawn'           => 'Dieser Pass ist zurückgezogen. Stellen Sie ihn wieder her, bevor Sie eine Sprache veröffentlichen.',
+        'publish-redacted'            => 'Dieser Pass ist geschwärzt und kann nicht erneut veröffentlicht werden.',
         'public-access-disabled'      => 'Die öffentliche Veröffentlichung ist für diesen Kanal deaktiviert, ein veröffentlichter Pass würde daher 404 zurückgeben. Aktivieren Sie sie unter Konfiguration → Veröffentlichung → Einstellungen und veröffentlichen Sie dann.',
         'mass-withdraw-queued'        => 'Zurückziehen für :count Pässe eingeplant.',
         'mass-reinstate-queued'       => 'Wiederherstellung für :count Pässe eingeplant.',

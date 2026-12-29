@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '属性选项删除成功',
+            'in-use'               => '此属性选项已分配给商品。删除前，请先从所有商品中移除此选项。',
             'swatch-not-found'     => '未找到此选项的色板图片。',
             'create-success'       => '属性选项成功创建了',
             'update-success'       => '属性选项成功更新',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => '更新状态',
                     'delete-failed'       => '该关联类型无法删除。',
                     'mass-delete-success' => '选定的关联类型成功删除',
+                    'mass-delete-partial' => '已删除其余关联类型。已跳过 :count 个受保护或已删除的关联类型。',
                     'mass-delete-failed'  => '所选关联类型无法删除。',
                     'mass-update-success' => '更新成功',
+                    'mass-update-partial' => '已更新其余关联类型，跳过了 :count 个已删除的类型。',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => '无法删除系统关联类型',
             'unknown-fields'    => '无法找到代码为":fields"的关联类型字段',
             'not-found'         => '无法找到代码为":code"的关联类型',
+            'record-not-found'  => '找不到关联类型。',
             'immutable-fields'  => '以下字段无法修改：:fields。',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => '无法获取模型',
                 'fetch-models-http-error'             => ':host 的接口返回了 HTTP :status。',
                 'fetch-models-unreachable'            => '无法连接到 :host 的接口。',
+                'unsupported-models'                  => '保存前，请移除以下已弃用或不受支持的模型：:names。',
+                'unverified-models'                   => '无法验证以下模型，使用时可能会出错：:names。',
                 'invalid-model-names'                 => '无效的模型名称：:names。模型名称必须以字母或数字开头，且仅包含字母、数字、连字符、点、冒号和斜杠。',
                 'managed-connection-locked'           => '此 API 密钥只能用于其自身的提供商和端点。',
                 'managed-models-only'                 => '此 API 密钥只能使用以下模型：:allowed。',
@@ -3108,6 +3114,7 @@ return [
         'passports'                => '产品护照',
         'publish'                  => '发布',
         'withdraw'                 => '撤回',
+        'redact'                   => '删除数据（不可恢复）',
         'addresses'                => '地址',
         'attribute-families'       => '属性家庭',
         'attribute-groups'         => '属性组',

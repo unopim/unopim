@@ -75,7 +75,7 @@ it('never writes a value onto a row the variant structure does not let own it', 
                         continue;
                     }
 
-                    $offenders[] = "{$row->type} {$row->sku} carries $code";
+                    $offenders[] = "{$row->type} {$row->sku} carries {$code}";
                 }
             }
         }

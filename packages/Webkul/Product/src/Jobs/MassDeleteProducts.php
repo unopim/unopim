@@ -14,7 +14,9 @@ class MassDeleteProducts implements ShouldQueue
     /**
      * @param  array<int>  $productIds
      */
-    public function __construct(protected array $productIds) {}
+    public function __construct(
+        protected array $productIds
+    ) {}
 
     public function handle(ProductRepository $productRepository): void
     {
