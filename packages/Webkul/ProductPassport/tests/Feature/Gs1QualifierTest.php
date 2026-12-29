@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Symfony\Component\Process\Process;
 use Webkul\Attribute\Models\AttributeFamilyProxy;
 use Webkul\Core\Models\ChannelProxy;
 use Webkul\Core\Models\Locale;
@@ -21,7 +22,6 @@ use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Models\PublicationRelease;
 use Webkul\Publication\Models\PublicationVersion;
 use Webkul\Publication\Services\NullLotReleaseResolver;
-use Symfony\Component\Process\Process;
 use Webkul\Publication\Services\Publisher;
 
 /**
