@@ -13,7 +13,12 @@ class UploadFile implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(protected $export, protected $filePath, protected $temporaryPath, protected $filters) {}
+    public function __construct(
+        protected $export,
+        protected $filePath,
+        protected $temporaryPath,
+        protected $filters
+    ) {}
 
     /**
      * Execute the job.

@@ -790,6 +790,7 @@ return [
         ],
         'attribute-options' => [
             'delete-success'       => '屬性選項刪除成功',
+            'in-use'               => '此屬性選項已指派給商品。刪除前，請先從所有商品中移除此選項。',
             'swatch-not-found'     => '找不到此選項的色票圖片。',
             'create-success'       => '屬性選項已成功創建',
             'update-success'       => '屬性選項已成功更新',
@@ -1128,8 +1129,10 @@ return [
                     'update-status'       => '更新狀態',
                     'delete-failed'       => '此關聯類型無法刪除。',
                     'mass-delete-success' => '選定的關聯類型已成功刪除',
+                    'mass-delete-partial' => '已刪除其餘關聯類型。已略過 :count 個受保護或已刪除的關聯類型。',
                     'mass-delete-failed'  => '選定的關聯類型無法刪除。',
                     'mass-update-success' => '更新成功',
+                    'mass-update-partial' => '已更新其餘關聯類型，略過了 :count 個已刪除的類型。',
                 ],
             ],
 
@@ -1140,6 +1143,7 @@ return [
             'user-define-error' => '無法刪除系統預設關聯類型',
             'unknown-fields'    => '找不到代碼為":fields"的關聯類型欄位',
             'not-found'         => '找不到代碼為":code"的關聯類型',
+            'record-not-found'  => '找不到關聯類型。',
             'immutable-fields'  => '以下欄位無法修改：:fields。',
 
             'create' => [
@@ -2602,6 +2606,8 @@ return [
                 'fetch-models-fail'                   => '無法取得模型',
                 'fetch-models-http-error'             => ':host 的端點回傳了 HTTP :status。',
                 'fetch-models-unreachable'            => '無法連線到 :host 的端點。',
+                'unsupported-models'                  => '儲存前，請移除下列已淘汰或不受支援的模型：:names。',
+                'unverified-models'                   => '無法驗證下列模型，使用時可能會發生錯誤：:names。',
                 'invalid-model-names'                 => '無效的模型名稱：:names。模型名稱必須以字母或數字開頭，且僅包含字母、數字、連字號、點、冒號和斜線。',
                 'managed-connection-locked'           => '此 API 金鑰只能搭配其專屬的供應商與端點使用。',
                 'managed-models-only'                 => '此 API 金鑰只能使用以下模型：:allowed。',
@@ -3108,6 +3114,7 @@ return [
         'passports'                => '產品護照',
         'publish'                  => '發布',
         'withdraw'                 => '撤回',
+        'redact'                   => '刪除資料（無法復原）',
         'addresses'                => '地址',
         'attribute-families'       => '屬性家庭',
         'attribute-groups'         => '屬性群組',

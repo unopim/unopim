@@ -57,4 +57,9 @@ return [
             'unsupported-attribute'   => 'Atributul ":attribute" nu poate fi folosit într-un șablon deoarece tipul său nu este acceptat.',
         ],
     ],
+
+    'validation' => [
+        'attribute-not-in-family' => 'Atributul „:attribute” nu face parte din familia de produse „:family”.',
+        'parent-family-mismatch'  => 'Produsul secundar trebuie să aparțină aceleiași familii ca produsul părinte.',
+    ],
 ];

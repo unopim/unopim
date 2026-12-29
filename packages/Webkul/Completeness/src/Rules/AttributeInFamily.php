@@ -15,7 +15,9 @@ class AttributeInFamily implements ValidationRule
     /**
      * Bind the rule to the family whose attributes are allowed.
      */
-    public function __construct(private readonly int $familyId) {}
+    public function __construct(
+        private readonly int $familyId
+    ) {}
 
     /**
      * Fail when any given attribute id is not assigned to the family; values the integer rule rejects are left to it, and the rest are checked as the integers it accepts.

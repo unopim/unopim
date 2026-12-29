@@ -10,11 +10,14 @@
             id="passport"
             :title="trans('passport::app.catalog.products.edit.passport.title')"
             icon="icon-file"
-            :summary="trans('passport::app.catalog.products.edit.passport.published-summary', [
-                'published' => $passportPublishedCount,
-                'total'     => $passportRows->count(),
-            ])"
-        />
+        >
+            <span data-passport-summary>
+                {{ trans('passport::app.catalog.products.edit.passport.published-summary', [
+                    'published' => $passportPublishedIds->count(),
+                    'total'     => $passportRows->count(),
+                ]) }}
+            </span>
+        </x-admin::product.section-card>
     </x-slot:toggle>
 
     <x-slot:headerActions>
@@ -27,7 +30,7 @@
                 title="{{ ! $passportPublicAccess
                     ? trans('passport::app.publications.public-access-disabled')
                     : ($passportOffline
-                        ? trans('passport::app.publications.publish-withdrawn')
+                        ? $passportOfflineMessage
                         : ($passportRows->every('ready')
                             ? trans('passport::app.catalog.products.edit.passport.publish-all')
                             : trans('passport::app.catalog.products.edit.passport.publish-blocked'))) }}"
@@ -44,6 +47,7 @@
             data-product-id="{{ $product->id }}"
             data-current-locale-id="{{ $passportCurrentLocaleId }}"
             data-current-locale-code="{{ core()->getRequestedLocaleCode() }}"
+            data-channel-id="{{ $passportChannel->id }}"
             data-channel-code="{{ $passportChannel->code }}"
             data-republish-url="{{ $passportRepublishUrl }}"
             class="grid gap-2.5"
@@ -76,7 +80,7 @@
                     </x-admin::badge>
 
                     <p class="text-xs text-gray-600 dark:text-gray-300">
-                        @lang('passport::app.publications.publish-withdrawn')
+                        {{ $passportOfflineMessage }}
                     </p>
                 </div>
             @endif
@@ -164,7 +168,7 @@
                                                             title="{{ ! $passportPublicAccess
                                                                 ? trans('passport::app.publications.public-access-disabled')
                                                                 : ($passportOffline
-                                                                    ? trans('passport::app.publications.publish-withdrawn')
+                                                                    ? $passportOfflineMessage
                                                                     : ($row['ready']
                                                                         ? trans('passport::app.catalog.products.edit.passport.publish')
                                                                         : trans('passport::app.catalog.products.edit.passport.publish-blocked'))) }}"
@@ -176,54 +180,10 @@
                                                         </button>
                                                     @endif
 
-                                                    @if (! empty($row['operator_link']) || ! empty($row['authority_link']) || ! empty($row['carrier_link']))
-                                                        <x-admin::dropdown
-                                                            position="bottom-right"
-                                                            :teleport="true"
-                                                        >
-                                                            <x-slot:toggle>
-                                                                <button
-                                                                    type="button"
-                                                                    class="icon-chevron-down cursor-pointer rounded-md text-2xl leading-none text-gray-500 transition-all hover:text-primary-600 dark:text-gray-400 dark:hover:text-white"
-                                                                    aria-label="{{ trans('passport::app.catalog.products.edit.passport.actions') }}"
-                                                                ></button>
-                                                            </x-slot>
-
-                                                            <x-slot:menu>
-                                                                @if (! empty($row['operator_link']))
-                                                                    <x-admin::dropdown.menu.item
-                                                                        class="passport-copy-link-btn"
-                                                                        data-link="{{ $row['operator_link'] }}"
-                                                                        data-label="{{ trans('passport::app.catalog.products.edit.passport.copy-operator-link') }}"
-                                                                    >
-                                                                        @lang('passport::app.catalog.products.edit.passport.copy-operator-link')
-                                                                    </x-admin::dropdown.menu.item>
-                                                                @endif
-
-                                                                @if (! empty($row['authority_link']))
-                                                                    <x-admin::dropdown.menu.item
-                                                                        class="passport-copy-link-btn"
-                                                                        data-link="{{ $row['authority_link'] }}"
-                                                                        data-label="{{ trans('passport::app.catalog.products.edit.passport.copy-authority-link') }}"
-                                                                    >
-                                                                        @lang('passport::app.catalog.products.edit.passport.copy-authority-link')
-                                                                    </x-admin::dropdown.menu.item>
-                                                                @endif
-
-                                                                @if (! empty($row['carrier_link']))
-                                                                    <x-admin::dropdown.menu.item>
-                                                                        <a
-                                                                            href="{{ $row['carrier_link'] }}"
-                                                                            download
-                                                                            class="block"
-                                                                        >
-                                                                            @lang('passport::app.catalog.products.edit.passport.download-qr')
-                                                                        </a>
-                                                                    </x-admin::dropdown.menu.item>
-                                                                @endif
-                                                            </x-slot>
-                                                        </x-admin::dropdown>
-                                                    @endif
+                                                    <v-passport-actions
+                                                        :locale-id="{{ $row['locale_id'] }}"
+                                                        :initial-links="{{ \Illuminate\Support\Js::from(\Illuminate\Support\Arr::only($row, ['operator_link', 'authority_link', 'carrier_link'])) }}"
+                                                    ></v-passport-actions>
                                                 </div>
                                             </x-admin::table.td>
                                         </x-admin::table.tbody.tr>
@@ -408,6 +368,27 @@
     </x-admin::badge>
 </script>
 
+<script type="text/x-template" id="v-passport-actions-template">
+    <v-dropdown v-if="links.operator_link || links.authority_link || links.carrier_link" position="bottom-right" :teleport="true">
+        <template v-slot:toggle>
+            <button type="button" class="icon-chevron-down cursor-pointer rounded-md text-2xl leading-none text-gray-500 transition-all hover:text-primary-600 dark:text-gray-400 dark:hover:text-white" aria-label="{{ trans('passport::app.catalog.products.edit.passport.actions') }}"></button>
+        </template>
+        <template v-slot:menu>
+            <ul class="py-4">
+                <li v-if="links.operator_link" class="px-4 py-2 text-sm text-gray-600 transition-all hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-cherry-800">
+                    <button type="button" class="passport-copy-link-btn" :data-link="links.operator_link" data-label="{{ trans('passport::app.catalog.products.edit.passport.copy-operator-link') }}">@lang('passport::app.catalog.products.edit.passport.copy-operator-link')</button>
+                </li>
+                <li v-if="links.authority_link" class="px-4 py-2 text-sm text-gray-600 transition-all hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-cherry-800">
+                    <button type="button" class="passport-copy-link-btn" :data-link="links.authority_link" data-label="{{ trans('passport::app.catalog.products.edit.passport.copy-authority-link') }}">@lang('passport::app.catalog.products.edit.passport.copy-authority-link')</button>
+                </li>
+                <li v-if="links.carrier_link" class="px-4 py-2 text-sm text-gray-600 transition-all hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-cherry-800">
+                    <a :href="links.carrier_link" download class="block">@lang('passport::app.catalog.products.edit.passport.download-qr')</a>
+                </li>
+            </ul>
+        </template>
+    </v-dropdown>
+</script>
+
 <script type="module">
     let inflight = null;
 
@@ -469,12 +450,44 @@
             },
         },
     });
+
+    app.component('v-passport-actions', {
+        template: '#v-passport-actions-template',
+
+        props: {
+            localeId: { type: Number, required: true },
+            initialLinks: { type: Object, required: true },
+        },
+
+        data() {
+            return { links: { ...this.initialLinks } };
+        },
+
+        mounted() {
+            this.updateLinks = ({ detail }) => {
+                const locale = detail?.find((row) => row.locale_id === this.localeId);
+
+                if (locale) {
+                    this.links = {
+                        operator_link: locale.operator_link,
+                        authority_link: locale.authority_link,
+                        carrier_link: locale.carrier_link,
+                    };
+                }
+            };
+
+            window.addEventListener('passport:publication-updated', this.updateLinks);
+        },
+
+        beforeUnmount() {
+            window.removeEventListener('passport:publication-updated', this.updateLinks);
+        },
+    });
 </script>
 
 <script>
     (function () {
         var publishRoute = '{{ route('admin.catalog.passports.publish', $product->id) }}';
-        var channelId    = {{ $passportChannel->id }};
         var csrfToken    = '{{ csrf_token() }}';
 
         var pollInterval = 2000;
@@ -484,7 +497,7 @@
             window.app.config.globalProperties.$emitter?.emit('add-flash', { type: type, message: message });
         }
 
-        window.addEventListener('passport:readiness', function (event) {
+        function onReadiness(event) {
             var rows = (event.detail && event.detail.rows) || [];
             var variants = (event.detail && event.detail.variants) || {};
             var publishLabel = @json(trans('passport::app.catalog.products.edit.passport.publish'));
@@ -532,7 +545,7 @@
                 all.title = everyReady ? allLabel : blockedLabel;
                 all.dataset.localeIds = JSON.stringify(rows.filter(function (row) { return row.ready; }).map(function (row) { return row.locale_id; }));
             }
-        });
+        }
 
         function focusField(field) {
             setTimeout(function () {
@@ -576,7 +589,7 @@
             return true;
         }
 
-        document.addEventListener('click', function (event) {
+        function onFieldLinkClick(event) {
             var link = event.target.closest ? event.target.closest('a[data-passport-field-link]') : null;
             var panel = document.getElementById('passport-panel');
 
@@ -615,12 +628,19 @@
             window.revealInvalidField(field);
 
             focusField(field);
-        });
+        }
+
+        var publishedLocaleIds = new Set(@json($passportPublishedIds));
+        var summaryLabel = @json(trans('passport::app.catalog.products.edit.passport.published-summary', ['total' => $passportRows->count()]));
 
         function applyLocaleState(locales) {
             locales.forEach(function (locale) {
                 var version = document.querySelector('[data-passport-version="' + locale.locale_id + '"]');
                 var publishedAt = document.querySelector('[data-passport-published-at="' + locale.locale_id + '"]');
+
+                if (locale.version) {
+                    publishedLocaleIds.add(locale.locale_id);
+                }
 
                 if (version && locale.version) {
                     version.textContent = locale.version;
@@ -636,6 +656,8 @@
                     publishButton.textContent = @json(trans('passport::app.catalog.products.edit.passport.republish'));
                 }
             });
+
+            document.querySelector('[data-passport-summary]').textContent = summaryLabel.replace(':published', publishedLocaleIds.size);
         }
 
         {{-- Publishing runs on the queue, so the panel follows the attempt the request created rather than claiming a result the worker has not reached yet. --}}
@@ -665,6 +687,7 @@
                 button.textContent = original;
 
                 applyLocaleState(data.locales);
+                window.dispatchEvent(new CustomEvent('passport:publication-updated', { detail: data.locales }));
 
                 if (data.status === 'failed') {
                     flash('error', @json(trans('passport::app.publications.mass-publish.publish-failed')));
@@ -673,7 +696,7 @@
                 }
 
                 if (data.refused) {
-                    flash('error', @json(trans('passport::app.publications.publish-withdrawn')));
+                    flash('error', data.refused_message);
 
                     return;
                 }
@@ -697,6 +720,13 @@
         }
 
         function publish(button, localeIds) {
+            var panel = document.getElementById('passport-panel');
+            var channelId = panel ? parseInt(panel.dataset.channelId, 10) : NaN;
+
+            if (! channelId) {
+                return;
+            }
+
             button.disabled = true;
             button.dataset.busy = '1';
 
@@ -792,7 +822,7 @@
             });
         }
 
-        document.addEventListener('click', function (event) {
+        function onPanelClick(event) {
             var rollback = event.target.closest('.passport-republish-btn');
 
             if (rollback && ! rollback.disabled) {
@@ -826,7 +856,29 @@
                     publish(all, ids);
                 }
             }
-        });
+        }
+
+        if (typeof window.__passportPanelCleanup === 'function') {
+            window.__passportPanelCleanup();
+        }
+
+        function cleanup() {
+            window.removeEventListener('passport:readiness', onReadiness);
+            document.removeEventListener('click', onFieldLinkClick);
+            document.removeEventListener('click', onPanelClick);
+            document.removeEventListener('unopim:navigate:before', cleanup);
+
+            if (window.__passportPanelCleanup === cleanup) {
+                delete window.__passportPanelCleanup;
+            }
+        }
+
+        window.__passportPanelCleanup = cleanup;
+
+        window.addEventListener('passport:readiness', onReadiness);
+        document.addEventListener('click', onFieldLinkClick);
+        document.addEventListener('click', onPanelClick);
+        document.addEventListener('unopim:navigate:before', cleanup);
     })();
 </script>
 @endPushOnce

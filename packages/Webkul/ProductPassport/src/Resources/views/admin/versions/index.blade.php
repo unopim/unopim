@@ -96,7 +96,7 @@
         @endif
     </div>
 
-    <div class="mt-4 bg-white dark:bg-cherry-900 rounded box-shadow overflow-x-auto">
+    <div class="box-shadow mt-4 overflow-x-auto rounded bg-white dark:bg-cherry-900">
         <h2 class="p-4 text-base font-semibold text-gray-800 dark:text-white">@lang('passport::app.publications.releases.title')</h2>
 
         @if ($releases->isEmpty())
@@ -131,7 +131,7 @@
                                     @else
                                         <form method="POST" action="{{ route('admin.catalog.passports.issue_carrier', [$publication->id, $release->sequence]) }}">
                                             @csrf
-                                            <button type="submit" class="text-primary-700 dark:text-primary-300 font-semibold">
+                                            <button type="submit" class="font-semibold text-primary-700 dark:text-primary-300">
                                                 @lang('passport::app.publications.carrier.issue')
                                             </button>
                                         </form>
@@ -147,7 +147,7 @@
         @endif
     </div>
 
-    <div class="mt-4 bg-white dark:bg-cherry-900 rounded box-shadow overflow-x-auto">
+    <div class="box-shadow mt-4 overflow-x-auto rounded bg-white dark:bg-cherry-900">
         <h2 class="p-4 text-base font-semibold text-gray-800 dark:text-white">@lang('passport::app.publications.carrier.title')</h2>
 
         @if ($issuances->isEmpty())

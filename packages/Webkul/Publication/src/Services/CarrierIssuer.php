@@ -50,15 +50,18 @@ class CarrierIssuer
      * not filtered on `redacted_at` in SQL, so a version redacted on its own (which writes only the version
      * row) cannot commit in between either: PostgreSQL only locks the rows a locking read returns.
      *
+     * `$target` is the exact string the caller already rendered, so the stored record matches the printed
+     * code; when omitted, it is computed under the lock as before.
+     *
      * @throws CarrierNotIssuableException
      */
-    public function issue(Publication $publication, PublicationRelease $release, ?int $issuedById = null): PublicationCarrierIssuance
+    public function issue(Publication $publication, PublicationRelease $release, ?int $issuedById = null, ?string $target = null): PublicationCarrierIssuance
     {
         if ((int) $release->publication_id !== (int) $publication->id) {
             throw new InvalidArgumentException('Release '.$release->id.' does not belong to publication '.$publication->id.'.');
         }
 
-        return DB::transaction(function () use ($publication, $release, $issuedById): PublicationCarrierIssuance {
+        return DB::transaction(function () use ($publication, $release, $issuedById, $target): PublicationCarrierIssuance {
             $locked = PublicationProxy::modelClass()::query()->whereKey($publication->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== PublicationStatus::Published) {
@@ -71,7 +74,7 @@ class CarrierIssuer
 
             return $locked->carrierIssuances()->create([
                 'release_id'   => $release->id,
-                'target'       => $this->targetFor($locked, $release),
+                'target'       => $target ?? $this->targetFor($locked, $release),
                 'format'       => 'svg',
                 'issued_at'    => now(),
                 'issued_by_id' => $issuedById,

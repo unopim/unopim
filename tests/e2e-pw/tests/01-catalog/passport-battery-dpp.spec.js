@@ -536,6 +536,43 @@ test.describe.serial('EU battery Digital Product Passport', { tag: '@global-stat
     expect(scrollState.localesScrollWidth).toBeGreaterThan(scrollState.localesClientWidth);
   });
 
+  test('the passport card counts each published locale once without reloading', async ({ page }) => {
+    let locales;
+    let version = 0;
+
+    await page.route('**/passports/publish/' + fixture.product_id, route => {
+      version++;
+      locales = route.request().postDataJSON().locale_ids.map(locale_id => ({ locale_id, version, published: true }));
+
+      return route.fulfill({ json: { attempt_url: '/mock-passport-attempt' } });
+    });
+    await page.route('**/mock-passport-attempt', route => route.fulfill({ json: { settled: true, locales } }));
+
+    await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
+    await closeAgentShell(page);
+
+    const summary = page.locator('[data-passport-summary]');
+    await summary.click();
+
+    const rows = page.locator('[data-passport-version]');
+    const total = fixture.locale_ids.length;
+    await expect(rows).toHaveCount(total);
+
+    const versions = await rows.allTextContents();
+    const afterSingle = 1 + versions.slice(1).filter(value => Number(value) > 0).length;
+    const single = page.locator('.passport-publish-btn').first();
+
+    for (const expectedVersion of [1, 2]) {
+      await single.click();
+      await expect(rows.first()).toHaveText(String(expectedVersion));
+      await expect(summary).toHaveText(`${afterSingle} of ${total} locales published`);
+    }
+
+    await page.locator('.passport-publish-all-btn').click();
+    await expect(rows.first()).toHaveText('3');
+    await expect(summary).toHaveText(`${total} of ${total} locales published`);
+  });
+
   test('publishing exposes the consumer tier only', async ({ page }) => {
     await page.goto(`/admin/catalog/products/edit/${fixture.product_id}`);
     await closeAgentShell(page);

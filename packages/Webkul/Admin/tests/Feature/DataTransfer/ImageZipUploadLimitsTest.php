@@ -16,7 +16,7 @@ function uploadLimitsZip(int $count, ?string $payload = null): string
     $zip->open($path, ZipArchive::CREATE);
 
     for ($i = 0; $i < $count; $i++) {
-        $zip->addFromString("sku-$i.jpg", ($payload ?? uploadLimitsJpeg()).random_bytes(512));
+        $zip->addFromString("sku-{$i}.jpg", ($payload ?? uploadLimitsJpeg()).random_bytes(512));
     }
 
     $zip->close();

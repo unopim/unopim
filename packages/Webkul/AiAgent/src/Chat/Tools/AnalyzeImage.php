@@ -27,8 +27,10 @@ class AnalyzeImage implements PimTool
         {
             use ChecksPermission;
 
-            public function __construct(ChatContext $context, protected VisionService $visionService)
-            {
+            public function __construct(
+                ChatContext $context,
+                protected VisionService $visionService
+            ) {
                 parent::__construct($context);
             }
 

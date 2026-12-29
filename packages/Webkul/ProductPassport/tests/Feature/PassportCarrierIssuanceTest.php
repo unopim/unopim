@@ -80,11 +80,21 @@ it('refuses to issue a carrier for a withdrawn or redacted passport and records 
         ->assertDontSee(trans('passport::app.publications.carrier.issue'));
 })->with(['withdrawn', 'redacted']);
 
-it('refuses a carrier for a redacted release of a published passport and hides its issue button', function (): void {
+it('refuses a carrier for a redacted release and issues the newer release whose QR opens the new content', function (): void {
     $first = $this->publishedPassportFixture();
     $publication = $first->publication;
 
-    PublicationReleaseProxy::modelClass()::factory()->create(['publication_id' => $publication->id, 'sequence' => 2]);
+    $product = $publication->product;
+    $materialCode = array_key_first($product->values['locale_specific'][$first->locale->code]);
+
+    $product->values = array_replace_recursive($product->values, [
+        'locale_specific' => [$first->locale->code => [$materialCode => 'recycled steel']],
+    ]);
+    $product->save();
+
+    $second = resolve(Publisher::class)->publish($product, $publication->channel, $first->locale, 'dpp');
+
+    expect($second->release->sequence)->toBe(2);
 
     $admin = $this->loginWithPermissions('all');
 
@@ -101,7 +111,21 @@ it('refuses a carrier for a redacted release of a published passport and hides i
         ->assertSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
         ->assertDontSee(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]));
 
-    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))->assertOk();
+    $this->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 2]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/svg+xml');
+
+    $issuance = PublicationCarrierIssuanceProxy::modelClass()::query()
+        ->where('publication_id', $publication->id)
+        ->where('release_id', $second->release_id)
+        ->firstOrFail();
+
+    expect($issuance->target)->toEndWith('/p/'.$publication->uuid.'/r/2');
+
+    $this->followingRedirects()
+        ->get((string) parse_url($issuance->target, PHP_URL_PATH))
+        ->assertOk()
+        ->assertSee('recycled steel');
 });
 
 it('pages the versions, the releases and the issued carriers on the versions page', function (): void {
@@ -174,6 +198,25 @@ it('404s an out-of-range release sequence at the router and records nothing', fu
 
     expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
 })->with(['2147483648', '9999999999', '0', 'abc']);
+
+it('refuses to issue a carrier when the target cannot be rendered and records nothing', function (): void {
+    $version = $this->publishedPassportFixture();
+    $publication = $version->publication;
+
+    $this->loginWithPermissions('all');
+
+    CoreConfig::query()->updateOrCreate(
+        ['code' => 'general.publication.settings.base_url', 'channel_code' => $publication->channel->code, 'locale_code' => null],
+        ['value' => 'https://dpp.example.com/'.str_repeat('a', 3500)],
+    );
+
+    $this->from(route('admin.catalog.passports.versions', $publication->id))
+        ->post(route('admin.catalog.passports.issue_carrier', [$publication->id, 1]))
+        ->assertRedirect(route('admin.catalog.passports.versions', $publication->id))
+        ->assertSessionHas('error', trans('passport::app.publications.carrier.render-failed'));
+
+    expect(PublicationCarrierIssuanceProxy::modelClass()::query()->where('publication_id', $publication->id)->exists())->toBeFalse();
+});
 
 it('refuses to issue a carrier while the channel public tier is off and records nothing', function (): void {
     $version = $this->publishedPassportFixture();

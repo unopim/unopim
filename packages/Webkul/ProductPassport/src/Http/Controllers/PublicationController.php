@@ -2,15 +2,19 @@
 
 namespace Webkul\ProductPassport\Http\Controllers;
 
+use BaconQrCode\Exception\WriterException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Core\Models\ChannelProxy;
+use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
 use Webkul\ProductPassport\DataGrids\Catalog\PublicationDataGrid;
+use Webkul\ProductPassport\DataTransferObjects\PassportPublishRefusal;
 use Webkul\ProductPassport\Http\Requests\BulkPublishPassportRequest;
 use Webkul\ProductPassport\Http\Requests\IssueCarrierRequest;
 use Webkul\ProductPassport\Http\Requests\MassPublishPassportRequest;
@@ -20,7 +24,7 @@ use Webkul\ProductPassport\Http\Requests\RepublishPassportVersionRequest;
 use Webkul\ProductPassport\Jobs\BulkPublishPassportsJob;
 use Webkul\ProductPassport\Jobs\BulkTransitionPassportsJob;
 use Webkul\ProductPassport\Services\PassportFeature;
-use Webkul\ProductPassport\Services\PassportReadinessService;
+use Webkul\ProductPassport\Services\PassportPublishGuard;
 use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Enums\PublishAttemptStatus;
 use Webkul\Publication\Exceptions\CarrierNotIssuableException;
@@ -45,8 +49,8 @@ class PublicationController extends Controller
 
     public function __construct(
         private readonly PassportFeature $feature,
-        private readonly PassportReadinessService $readiness,
         private readonly PublicAccessGate $publicAccess,
+        private readonly PassportPublishGuard $publishGuard,
     ) {}
 
     public function index(): View|JsonResponse|BinaryFileResponse
@@ -94,62 +98,15 @@ class PublicationController extends Controller
             trans('passport::app.catalog.products.edit.passport.publishing-disabled'),
         );
 
-        if (! $this->publicAccess->enabledForChannel($channel->code)) {
-            return new JsonResponse([
-                'message' => trans('passport::app.publications.public-access-disabled'),
-            ], 422);
-        }
-
         $localeIds = $request->collect('locale_ids')
-            ->map(fn ($id): int => (int) $id)
+            ->map(fn (mixed $id): int => (int) $id)
             ->values()
             ->all();
 
-        $locales = $channel->locales()
-            ->whereIn('locales.id', $localeIds)
-            ->get();
+        $refusal = $this->publishGuard->refusal($product, $channel, $localeIds);
 
-        $assessments = $this->readiness->assessMany($product, $channel, $locales);
-
-        $blockedLocales = $locales
-            ->map(function ($locale) use ($assessments): array {
-                $assessment = $assessments->get($locale->id);
-
-                return [
-                    'locale_code'    => $locale->code,
-                    'status'         => $assessment->template === null ? 'missing_template' : 'missing_fields',
-                    'missing_fields' => $assessment->missingFields
-                        ->map(fn ($field): array => [
-                            'code'   => $field->code,
-                            'label'  => $field->getTranslatedValueWithFallback('label', $locale->code) ?: $field->code,
-                            'source' => $field->source_type->value,
-                        ])
-                        ->all(),
-                    'ready' => $assessment->isReady(),
-                ];
-            })
-            ->where('ready', false)
-            ->values()
-            ->map(function (array $locale): array {
-                unset($locale['ready']);
-
-                return $locale;
-            });
-
-        if ($blockedLocales->isNotEmpty()) {
-            return new JsonResponse([
-                'message'         => trans('passport::app.catalog.products.edit.passport.publish-blocked'),
-                'errors'          => [
-                    'locale_ids' => [trans('passport::app.catalog.products.edit.passport.publish-blocked')],
-                ],
-                'blocked_locales' => $blockedLocales,
-            ], 422);
-        }
-
-        if (! $this->publicationAcceptsPublishing($product->id, $channel->id)) {
-            return new JsonResponse([
-                'message' => trans('passport::app.publications.publish-withdrawn'),
-            ], 422);
+        if ($refusal instanceof PassportPublishRefusal) {
+            return new JsonResponse($refusal->toArray(), 422);
         }
 
         $adminId = auth()->guard('admin')->id();
@@ -186,27 +143,59 @@ class PublicationController extends Controller
     {
         abort_unless(bouncer()->hasPermission('catalog.passport.view'), 403);
 
-        $versions = PublicationProxy::modelClass()::query()
+        $publication = PublicationProxy::modelClass()::query()
             ->where('product_id', $attempt->product_id)
             ->where('channel_id', $attempt->channel_id)
             ->where('type', $attempt->type)
-            ->first()
+            ->first();
+
+        $canShareLinks = $publication !== null
+            && $attempt->requested_by_id !== null
+            && $attempt->requested_by_id === auth()->guard('admin')->id()
+            && bouncer()->hasPermission('catalog.passport.publish');
+
+        $versions = $publication
             ?->versions()
             ->where('is_current', true)
             ->whereIn('locale_id', $attempt->locale_ids)
             ->get()
             ->keyBy('locale_id');
 
+        $locales = Locale::query()
+            ->whereIn('id', $attempt->locale_ids)
+            ->get()
+            ->keyBy('id');
+
         return new JsonResponse([
-            'status'   => $attempt->status->value,
-            'refused'  => $attempt->wasRefused(),
+            'status'          => $attempt->status->value,
+            'refused'         => $attempt->wasRefused(),
+            'refused_message' => $attempt->wasRefused()
+                ? $this->publishGuard->closedMessage($publication?->status ?? PublicationStatus::Withdrawn)
+                : null,
             'settled'  => $attempt->status->isSettled(),
             'locales'  => collect($attempt->locale_ids)
                 ->map(fn (int $localeId): array => [
-                    'locale_id'    => $localeId,
-                    'version'      => $versions?->get($localeId)?->version,
-                    'published_at' => (string) $versions?->get($localeId)?->published_at,
-                    'published'    => in_array($localeId, $attempt->publishedLocaleIds(), true),
+                    'locale_id'     => $localeId,
+                    'version'       => $versions?->get($localeId)?->version,
+                    'published_at'  => (string) $versions?->get($localeId)?->published_at,
+                    'published'     => in_array($localeId, $attempt->publishedLocaleIds(), true),
+                    'operator_link' => $canShareLinks && $versions?->has($localeId)
+                        ? URL::temporarySignedRoute('publication.public.dpp.show.locale', now()->addDays(30), [
+                            'uuid'   => $publication->uuid,
+                            'locale' => $locales->get($localeId)?->code,
+                            'tier'   => 'operator',
+                        ])
+                        : null,
+                    'authority_link' => $canShareLinks && $versions?->has($localeId)
+                        ? URL::temporarySignedRoute('publication.public.dpp.show.locale', now()->addDays(30), [
+                            'uuid'   => $publication->uuid,
+                            'locale' => $locales->get($localeId)?->code,
+                            'tier'   => 'authority',
+                        ])
+                        : null,
+                    'carrier_link' => $canShareLinks && $versions?->has($localeId)
+                        ? route('publication.public.dpp.carrier', ['uuid' => $publication->uuid])
+                        : null,
                 ])
                 ->values(),
         ]);
@@ -387,21 +376,6 @@ class PublicationController extends Controller
     }
 
     /**
-     * Whether the product's passport for this channel can still take new versions.
-     * A passport that does not exist yet is publishable — publish() creates it.
-     */
-    private function publicationAcceptsPublishing(int $productId, int $channelId): bool
-    {
-        $status = Publication::query()
-            ->where('product_id', $productId)
-            ->where('channel_id', $channelId)
-            ->where('type', 'dpp')
-            ->value('status');
-
-        return ! $status instanceof PublicationStatus || $status->acceptsNewVersions();
-    }
-
-    /**
      * No `redirect_url`: the grid short-circuits on one, skipping the success
      * flash and reloading the very page the action was fired from. Returning the
      * message alone lets the row refresh in place with the confirmation shown.
@@ -468,7 +442,8 @@ class PublicationController extends Controller
     }
 
     /**
-     * Issues a printable carrier for one release: records exactly what is encoded, then returns the SVG.
+     * Issues a printable carrier for one release: renders the SVG before recording the issuance, so a target
+     * too large for a QR code is refused without leaving a record behind, then returns the rendered SVG.
      * The record, not the image, is the durable answer to "which QR code is in the manual and what did it point at".
      *
      * Issuing is refused while the channel's public tier is off, like publishing, since the printed code would
@@ -486,15 +461,23 @@ class PublicationController extends Controller
 
         abort_if($release === null, 404);
 
+        $target = $issuer->targetFor($publication, $release);
+
         try {
-            $issuance = $issuer->issue($publication, $release, auth()->guard('admin')->id());
+            $content = $svg->render($target);
+        } catch (WriterException) {
+            return $this->carrierRefused($publication, trans('passport::app.publications.carrier.render-failed'));
+        }
+
+        try {
+            $issuer->issue($publication, $release, auth()->guard('admin')->id(), $target);
         } catch (CarrierNotIssuableException $exception) {
             return $this->carrierRefused($publication, trans($exception->releaseRedacted
                 ? 'passport::app.publications.carrier.release-redacted'
                 : 'passport::app.publications.carrier.not-issuable'));
         }
 
-        return response($svg->render($issuance->target), 200, [
+        return response($content, 200, [
             'Content-Type'        => 'image/svg+xml',
             'Content-Disposition' => 'attachment; filename="passport-'.$publication->uuid.'-r'.$release->sequence.'.svg"',
             'Cache-Control'       => 'private, no-store',

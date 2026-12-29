@@ -159,9 +159,6 @@ class Importer extends AbstractImporter
         $this->locales = $this->localeRepository->getActiveLocales()->pluck('code')->toArray();
     }
 
-    /**
-     * Validate data.
-     */
     public function validateData(): void
     {
         $this->validColumnNames = array_merge($this->validColumnNames, $this->getCategoryFields());
@@ -211,9 +208,6 @@ class Importer extends AbstractImporter
         return $this->categoryFields;
     }
 
-    /**
-     * Validates row
-     */
     public function validateRow(array $rowData, int $rowNumber): bool
     {
         /**

@@ -94,6 +94,13 @@ it('404s an unknown uuid without leaking the admin error page', function (): voi
         ->and($response->getContent())->not->toContain('layouts.anonymous');
 });
 
+it('404s a malformed uuid on both release routes', function (): void {
+    $version = $this->publishedPassportFixture();
+
+    $this->get('/p/not-a-uuid/r/1')->assertNotFound();
+    $this->get('/p/not-a-uuid/r/1/'.$version->locale->code)->assertNotFound();
+});
+
 it('404s everything when the global kill switch is off, regardless of channel setting', function (): void {
     $version = $this->publishedPassportFixture();
 

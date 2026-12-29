@@ -9,7 +9,9 @@ use Illuminate\Contracts\Config\Repository;
  */
 class MailConfiguration
 {
-    public function __construct(protected Repository $config) {}
+    public function __construct(
+        protected Repository $config
+    ) {}
 
     /**
      * Whether a default mailer and an SMTP host and port are configured.

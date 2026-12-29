@@ -8,7 +8,9 @@ use Webkul\Core\Platform\ModuleGate;
 
 class PlatformModules
 {
-    public function __construct(protected ModuleGate $moduleGate) {}
+    public function __construct(
+        protected ModuleGate $moduleGate
+    ) {}
 
     /**
      * The platform module keys this install can pick from.

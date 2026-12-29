@@ -21,7 +21,9 @@ class AttributeNormalizerFactory
     /** @var array<string, AttributeNormalizerInterface> */
     protected array $instances = [];
 
-    public function __construct(protected Container $app) {}
+    public function __construct(
+        protected Container $app
+    ) {}
 
     /**
      * It is responsible for managing attribute normalizers.

@@ -4,9 +4,6 @@ namespace Webkul\Core\Tests\Concerns;
 
 trait CoreAssertions
 {
-    /**
-     * Assert model wise.
-     */
     public function assertModelWise(array $modelWiseAssertions): void
     {
         foreach ($modelWiseAssertions as $modelClassName => $modelAssertions) {
