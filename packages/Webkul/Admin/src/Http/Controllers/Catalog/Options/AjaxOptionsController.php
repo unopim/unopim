@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Controllers\Catalog\Options;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Http\Controllers\Controller;
@@ -69,7 +70,7 @@ class AjaxOptionsController extends Controller
     ) {}
 
     /**
-     * Fetch and format options for async select and multiselect handlers
+     * Fetch and format options for async select and multiselect handlers.
      */
     public function getOptions(): JsonResponse
     {
@@ -82,8 +83,12 @@ class AjaxOptionsController extends Controller
 
         $queryParams = request()->except(['page', 'perPage', 'query', 'search', 'entityName', 'entity_name', 'attributeId', 'attribute_id']);
 
-        if (! $entityName) {
+        if ($entityName === null || $entityName === '') {
             return new JsonResponse(['options' => [], 'page' => 1, 'lastPage' => 1]);
+        }
+
+        if (! is_string($entityName)) {
+            $this->rejectUnsupportedEntity();
         }
 
         $options = $this->getOptionsByParams($attributeId, $entityName, $page, $query, $queryParams, $perPage);
@@ -326,8 +331,21 @@ class AjaxOptionsController extends Controller
     }
 
     /**
-     * TODO: Add attribute, family, attribute group, category, products support here
-     * Get Repository according to entity name
+     * Report the validation error against the parameter supplied by the client.
+     */
+    private function rejectUnsupportedEntity(): never
+    {
+        $key = request()->input('entityName') !== null ? 'entityName' : 'entity_name';
+        $message = trans('validation.in', ['attribute' => $key]);
+
+        throw new HttpResponseException(new JsonResponse([
+            'message' => $message,
+            'errors'  => [$key => [$message]],
+        ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    /**
+     * Resolve the repository for a supported option source.
      */
     protected function getRepository(string $entityName): Repository
     {
@@ -337,7 +355,7 @@ class AjaxOptionsController extends Controller
             self::ENTITY_ATTRIBUTE_FAMILY      => $this->attributeFamilyRepository,
             self::ENTITY_ATTRIBUTE_GROUP       => $this->attributeGroupRepository,
             self::ENTITY_ATTRIBUTE             => $this->attributeRepository,
-            default                            => throw new \Exception('Not implemented for '.$entityName)
+            default                            => $this->rejectUnsupportedEntity(),
         };
     }
 
