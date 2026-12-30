@@ -61,6 +61,7 @@
 
 ## Improvements
 
+- The attribute family API now loads group codes in one query per page or single-family request, preserving group and attribute order.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
@@ -76,6 +77,7 @@
 
 ## Bug fixes
 
+- The admin options endpoint now returns HTTP 422 for unsupported `entityName` or `entity_name` values. Omitting the entity name still returns an empty page.
 - Product exports include selected image swatches when **With Media** is enabled. Importing the media ZIP restores missing images on existing select and multiselect options. The ZIP uploader, profile editor, CSV uploader and job runner need permission to edit attributes for swatches to be restored.
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 - Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
