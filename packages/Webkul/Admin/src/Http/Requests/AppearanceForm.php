@@ -2,8 +2,10 @@
 
 namespace Webkul\Admin\Http\Requests;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
+use Webkul\Admin\Helpers\CustomCss;
 use Webkul\Admin\Http\Requests\Concerns\RemapsFileArrayErrors;
 use Webkul\Core\Rules\FileMimeExtensionMatch;
 
@@ -52,6 +54,17 @@ class AppearanceForm extends FormRequest
         $faviconRules = $this->imageRules(self::FAVICON_EXTENSIONS, self::FAVICON_MAX_SIZE, false);
 
         return [
+            'custom_css' => [
+                'bail',
+                'nullable',
+                'string',
+                'max:'.CustomCss::MAX_LENGTH,
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (app(CustomCss::class)->sanitize($value) === '' && trim($value) !== '') {
+                        $fail(trans('admin::app.settings.appearance.custom-css-invalid'));
+                    }
+                },
+            ],
             ...$this->uploadRules('logo_image', $logoImageRules),
             ...$this->uploadRules('logo_image_dark', $logoImageRules),
             ...$this->uploadRules('favicon', $faviconRules),

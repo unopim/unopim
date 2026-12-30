@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/fixtures');
-const { clickSaveAndExpect } = require('../../utils/helpers');
+const { clickSave, clickSaveAndExpect } = require('../../utils/helpers');
 const fs = require('fs');
 const path = require('path');
 
@@ -23,6 +23,13 @@ test.describe('Appearance — admin logo', { tag: '@global-state' }, () => {
 
   const gotoSettings = (page) =>
     page.goto(SETTINGS_URL, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+
+  test('rejects external resources before saving appearance', async ({ adminPage }) => {
+    await gotoSettings(adminPage);
+    await adminPage.locator('#custom_css').fill('body { background: url(image.png); }');
+    await clickSave(adminPage, 'Save changes');
+    await expect(adminPage.getByText('Enter valid CSS without external resources.').first()).toBeVisible();
+  });
 
   const logoImage = (page) => page.locator('img[src*="/storage/configuration/"]').first();
   const unsavedBar = (page) => page.getByText('You have unsaved changes');

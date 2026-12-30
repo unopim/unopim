@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Prettus\Repository\Events\RepositoryEntityUpdated;
+use Webkul\Admin\Helpers\CustomCss;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\AppearanceForm;
 use Webkul\Core\Filesystem\FileStorer;
@@ -20,7 +21,8 @@ class AppearanceController extends Controller
      */
     public function __construct(
         protected FileStorer $fileStorer,
-        protected CoreConfigRepository $coreConfigRepository
+        protected CoreConfigRepository $coreConfigRepository,
+        protected CustomCss $customCss
     ) {}
 
     /**
@@ -32,7 +34,7 @@ class AppearanceController extends Controller
     }
 
     /**
-     * Update the light and dark mode logo and favicon.
+     * Update admin branding and custom CSS.
      */
     public function update(AppearanceForm $request): RedirectResponse
     {
@@ -43,6 +45,8 @@ class AppearanceController extends Controller
         $this->handleUpload($request, 'favicon', 'general.design.admin_logo.favicon');
 
         $this->handleUpload($request, 'favicon_dark', 'general.design.admin_logo.favicon_dark');
+
+        $this->handleCustomCss($request);
 
         $this->flushConfigCache();
 
@@ -83,6 +87,37 @@ class AppearanceController extends Controller
         }
 
         $this->clearConfigFile($code);
+    }
+
+    /**
+     * Persist the sanitized custom CSS, or clear it when the field is emptied.
+     */
+    private function handleCustomCss(AppearanceForm $request): void
+    {
+        if (! $request->has('custom_css')) {
+            return;
+        }
+
+        $css = $this->customCss->sanitize($request->input('custom_css'));
+
+        if ($css === '') {
+            CoreConfig::query()
+                ->where('code', CustomCss::CONFIG_CODE)
+                ->whereNull('channel_code')
+                ->whereNull('locale_code')
+                ->delete();
+
+            return;
+        }
+
+        CoreConfig::query()->updateOrCreate(
+            [
+                'code'         => CustomCss::CONFIG_CODE,
+                'channel_code' => null,
+                'locale_code'  => null,
+            ],
+            ['value' => $css]
+        );
     }
 
     /**
