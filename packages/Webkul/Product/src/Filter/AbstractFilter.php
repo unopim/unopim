@@ -2,6 +2,7 @@
 
 namespace Webkul\Product\Filter;
 
+use Illuminate\Database\Query\Builder;
 use Webkul\ElasticSearch\Filter\AbstractFilter as BaseAbstractFilter;
 
 abstract class AbstractFilter extends BaseAbstractFilter
@@ -11,7 +12,7 @@ abstract class AbstractFilter extends BaseAbstractFilter
      */
     public function setQueryManager($queryBuilder): void
     {
-        if (config('elasticsearch.enabled')) {
+        if (config('elasticsearch.enabled') && ! $queryBuilder instanceof Builder) {
             parent::setQueryManager($queryBuilder);
 
             return;

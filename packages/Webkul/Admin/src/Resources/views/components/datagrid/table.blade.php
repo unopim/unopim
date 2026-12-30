@@ -237,6 +237,14 @@
                                         v-text="record[column.index]"
                                     >
                                     </p>
+
+                                    <p
+                                        v-if="column.subtitle && record[column.subtitle]"
+                                        class="truncate text-xs text-gray-500 dark:text-gray-400"
+                                        :title="record[column.subtitle]"
+                                        v-text="record[column.subtitle]"
+                                    >
+                                    </p>
                                 </div>
 
                                 <!-- Actions -->

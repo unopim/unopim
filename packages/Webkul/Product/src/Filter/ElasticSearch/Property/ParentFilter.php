@@ -25,6 +25,10 @@ class ParentFilter extends AbstractPropertyFilter
      */
     public function applyPropertyFilter($property, $operator, $value, $locale = null, $channel = null, $options = []): static
     {
+        if (is_array($locale) && ! empty($locale['include_sub_models'])) {
+            $options['include_sub_models'] = true;
+        }
+
         throw_if($this->queryBuilder === null, \LogicException::class, 'The search query builder is not initialized in the filter.');
 
         if (! in_array($property, $this->supportedProperties)) {
