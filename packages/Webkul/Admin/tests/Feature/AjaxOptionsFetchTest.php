@@ -35,7 +35,6 @@ it('returns an empty options page when the entity name is missing', function ():
         ->assertExactJson(['options' => [], 'page' => 1, 'lastPage' => 1]);
 });
 
-// Contract + N+1 regression for AjaxOptionsController::getOptions (powers searchable multiselects).
 it('returns translated attribute options with the paginated envelope', function (): void {
     $response = get(
         route('admin.catalog.options.fetch-all', ['entityName' => 'attributes']),
