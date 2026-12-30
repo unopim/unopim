@@ -153,6 +153,7 @@
 
                             <template v-if="supportsCategories">
                                 <x-admin::data-transfer.category-tree
+                                    ::info="filterFields.find(field => field.name === 'categories')?.info"
                                     :label="trans('data_transfer::app.exporters.products.filters.categories')"
                                     :value="old('filters.categories') ?? []"
                                 />
