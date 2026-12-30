@@ -160,3 +160,16 @@ it('serializes multiselect control error key with JSON encoding', function (): v
         ->toContain('errors['.json_encode($name, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT).']')
         ->not->toContain("errors['");
 });
+
+it('compiles image control error key without leaking literal @json directive', function (): void {
+    $name = "values[en_US][a'b]";
+
+    $html = Blade::render(
+        '<x-admin::form.control-group.control type="image" :name="$name" />',
+        ['name' => $name]
+    );
+
+    expect($html)
+        ->not->toContain('@json')
+        ->toContain('errors['.e(json_encode($name, 15)).']');
+});

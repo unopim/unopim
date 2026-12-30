@@ -409,7 +409,7 @@
         <x-admin::media.image
             name="{{ $name }}"
             @if ($providedId) id="{{ $providedId }}" @endif
-            ::class='[errors && errors[@json((string) $name)] ? "border !border-red-600 hover:border-red-600" : ""]'
+            ::class="[errors && errors[{{ json_encode((string) $name, 15) }}] ? 'border !border-red-600 hover:border-red-600' : '']"
             {{ $attributes }}
         />
 
