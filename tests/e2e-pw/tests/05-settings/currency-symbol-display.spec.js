@@ -107,7 +107,7 @@ function stripTags(html) {
   return text.trim();
 }
 
-test.describe.serial('Currency symbol shown for product prices', () => {
+test.describe.serial('Currency symbol shown for product prices', { tag: '@global-state' }, () => {
   const uid = generateUid();
   const currencyCode = codeWithoutLocaleSymbol();
   const channelCode = `symbol_${uid}`;
