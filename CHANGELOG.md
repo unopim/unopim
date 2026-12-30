@@ -32,6 +32,7 @@
 - Datagrid exports (CSV, XLS and XLSX, including the queued "select all matching" export) escape text cells starting with `=`, `+`, `-` or `@`, so a stored value cannot run as a spreadsheet formula. Upgrade note: such text now exports wrapped in single quotes, for example a SKU `-ABC-1` as `'-ABC-1'`; the UnoPim importer removes them again. Numbers, negative ones included, are unchanged.
 - Admin routes that no ACL entry names are now denied to custom roles instead of open to every signed-in user. Data endpoints behind the selects, category tree, attribute families, completeness, measurements, passport preview and job stats now require a permission of the page that uses them. Extensions must name their routes in `acl` or `route_access`, see [UPGRADE.md](UPGRADE.md#classify-custom-admin-routes).
 - The web installer deletes `storage/app/installer-state.json`, which holds the administrator password in plain text, as soon as the administrator is created instead of at the end of the install. If the file cannot be deleted, the error is reported and the installer asks you to remove it.
+- My Account now applies the user form's name validation when an admin changes their name. Admins can keep an existing name and still update other profile fields. The dashboard and passport history display stored admin names as literal text. Extensions that use Vue markup in `x-admin::heading` should pass it through the slot because string titles now render as literal text.
 
 ## New features
 
@@ -60,6 +61,7 @@
 
 ## Improvements
 
+- The attribute family API now loads group codes in one query per page or single-family request, preserving group and attribute order.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
@@ -75,11 +77,12 @@
 
 ## Bug fixes
 
-- Fixed AI chat tools writing locale- and channel-scoped product values to the wrong locale or to channels that do not have that locale. The chat now sends the page's locale and channel to every tool, and a channel-and-locale value is written only where the channel has that locale; otherwise the tool returns an error.
+- The admin options endpoint now returns HTTP 422 for unsupported `entityName` or `entity_name` values. Omitting the entity name still returns an empty page.
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 - Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
 - Fixed dashboard figures staying stale for up to an hour after imports, bulk product edits, completeness recalculations and demo data seeding by flushing the cached figures when those writes finish; a completeness recalculation drops only product figures and only when a score changed.
+- Fixed AI chat tools writing locale- and channel-scoped product values to the wrong locale or to channels that do not have that locale. The chat now sends the page's locale and channel to every tool, and a channel-and-locale value is written only where the channel has that locale; otherwise the tool returns an error.
 - Fixed the Agentic PIM chat failing with "Malformed UTF-8 characters" after a long Chinese or other multibyte reply was rated helpful; the system prompt now cuts text by characters, not bytes. The `manage_users` tool also masks emails with a multibyte local part without breaking its reply.
 - Fixed REST API uploads to a product gallery replacing the images already in it. Each upload is now appended to the gallery in its own folder, so two files with the same name are both kept. Integrations that relied on an upload replacing the gallery must now `DELETE` the gallery media first, or `PATCH` the product's gallery value with the full list.
 - Fixed getting or deleting, through the REST API, the media of a gallery saved from the product form returning a server error.
