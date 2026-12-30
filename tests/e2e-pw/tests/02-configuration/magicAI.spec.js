@@ -1,6 +1,8 @@
 const { test, expect } = require('../../utils/fixtures');
 const { clickSave, navigateTo, generateUid, searchInDataGrid, clickSaveAndExpect, clickEditOnRow, closeDropdown } = require('../../utils/helpers');
 
+const { useOpenAiPlatformFixture } = require('../../utils/openai-platform');
+
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 
 const MAGIC_AI_CONFIG_URL = '/admin/magic-ai/settings';
@@ -148,6 +150,10 @@ async function deletePlatform(adminPage, label) {
 }
 
 test.describe('UnoPim Magic AI Test Cases', () => {
+
+test.beforeEach(async ({ adminPage }) => {
+  await useOpenAiPlatformFixture(adminPage);
+});
 
 // SECTION 1: Platform Management
 
