@@ -7,9 +7,12 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Webkul\AdminApi\ApiDataSource;
+use Webkul\AdminApi\Services\ProductAttributeFilterService;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Completeness\Repositories\ProductCompletenessScoreRepository;
 use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\ElasticSearch\Enums\FilterOperators;
 use Webkul\Product\Contracts\ProductValuesRenderer;
 use Webkul\Product\Contracts\VariantValueResolver;
 use Webkul\Product\Database\Eloquent\Builder;
@@ -27,6 +30,15 @@ class ProductDataSource extends ApiDataSource
     protected $sortColumn = 'products.id';
 
     protected ?VariantValueResolver $variantValueResolver = null;
+
+    protected ?ProductAttributeFilterService $attributeFilterService = null;
+
+    /**
+     * Requested attribute value filters, validated and shaped for the filter engine.
+     *
+     * @var list<array{attribute: Attribute, operator: FilterOperators, value: array<int, mixed>, context: array{locale: ?string, channel: ?string}}>
+     */
+    protected array $attributeFilters = [];
 
     protected ?ProductValuesRenderer $productValuesRenderer = null;
 
@@ -52,6 +64,14 @@ class ProductDataSource extends ApiDataSource
     protected function variantValueResolver(): VariantValueResolver
     {
         return $this->variantValueResolver ??= app(VariantValueResolver::class);
+    }
+
+    /**
+     * Resolve the attribute filter service lazily.
+     */
+    protected function attributeFilterService(): ProductAttributeFilterService
+    {
+        return $this->attributeFilterService ??= app(ProductAttributeFilterService::class);
     }
 
     /**
@@ -143,6 +163,43 @@ class ProductDataSource extends ApiDataSource
 
         $this->addFilter('updated_at', $operators, null, 'datetime');
         $this->addFilter('created_at', $operators, null, 'datetime');
+    }
+
+    /**
+     * Keep only the property filters for the column filter pass; attribute filters are
+     * applied separately through the product filter engine.
+     *
+     * @param  array  $requestedParams
+     */
+    public function validateFilterCriterias(mixed $requestedParams): array
+    {
+        return array_intersect_key(parent::validateFilterCriterias($requestedParams), $this->fieldFiltersAndOperators);
+    }
+
+    /**
+     * Validate property filters as before and resolve every other filter key as an attribute code.
+     *
+     * @param  array  $filterParameters
+     *
+     * @throws UnprocessableEntityHttpException
+     */
+    public function validateFilterParameters(mixed $filterParameters): void
+    {
+        parent::validateFilterParameters(array_intersect_key($filterParameters, $this->fieldFiltersAndOperators));
+
+        $this->attributeFilters = $this->attributeFilterService()->resolve(
+            array_diff_key($filterParameters, $this->fieldFiltersAndOperators)
+        );
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function applyAdditionalFilters(mixed $queryBuilder): mixed
+    {
+        $this->attributeFilterService()->apply($queryBuilder, $this->attributeFilters);
+
+        return $queryBuilder;
     }
 
     /**
