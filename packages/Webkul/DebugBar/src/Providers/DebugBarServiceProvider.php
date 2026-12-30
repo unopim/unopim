@@ -6,8 +6,10 @@ use Fruitcake\LaravelDebugbar\LaravelDebugbar;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View;
+use Webkul\Core\Http\Middleware\EnableDebugForAllowedIps;
 use Webkul\DebugBar\DataCollector\ModuleCollector;
 
 class DebugBarServiceProvider extends ServiceProvider
@@ -23,6 +25,15 @@ class DebugBarServiceProvider extends ServiceProvider
         if (! class_exists(LaravelDebugbar::class)) {
             return;
         }
+
+        $this->app['config']->set('debugbar.route_middleware', array_values(array_unique([
+            EnableDebugForAllowedIps::class,
+            ...$this->app['config']->get('debugbar.route_middleware', []),
+        ])));
+
+        $this->app['events']->listen(RequestHandled::class, static function (RequestHandled $event): void {
+            resolve(EnableDebugForAllowedIps::class)->restrictDebugbar($event->request);
+        });
 
         $this->app['config']->set(
             'debugbar.custom_collectors',

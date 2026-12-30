@@ -1,6 +1,13 @@
-(function($) {
+(function () {
+    const csscls = PhpDebugBar.utils.makecsscls('phpdebugbar-widgets-');
 
-    var csscls = PhpDebugBar.utils.makecsscls('phpdebugbar-widgets-');
+    function appendMeta(item, key, title, value) {
+        const meta = document.createElement('span');
+        meta.title = title;
+        meta.classList.add(csscls(key));
+        meta.textContent = value;
+        item.append(meta);
+    }
 
     /**
      * Widget for the displaying all modules
@@ -8,101 +15,92 @@
      * Options:
      *  - data
      */
-    var ModulesWidget = PhpDebugBar.Widgets.ModulesWidget = PhpDebugBar.Widget.extend({
-        className: csscls('modules'),
-        
-        render: function() {
-            this.$list = new PhpDebugBar.Widgets.ListWidget({ itemRenderer: function(li, module) {
-                $('<strong />').addClass(csscls('module')).addClass(csscls('name')).text(module.name).appendTo(li);
+    class ModulesWidget extends PhpDebugBar.Widget {
+        get className() {
+            return csscls('modules');
+        }
 
-                $('<span title="Queries" />').addClass('phpdebugbar-fa phpdebugbar-widgets-queries').text(module.queries.length).appendTo(li);
+        render() {
+            let labels;
 
-                $('<span title="Views" />').addClass('phpdebugbar-fa phpdebugbar-widgets-views').text(module.views.length).appendTo(li);
+            this.list = new PhpDebugBar.Widgets.ListWidget({ itemRenderer(li, module) {
+                const name = document.createElement('strong');
+                name.classList.add(csscls('name'));
+                name.textContent = module.name;
+                li.append(name);
 
-                $('<span title="Models" />').addClass('phpdebugbar-fa phpdebugbar-widgets-models').text(module.models.length).appendTo(li);
-
-                var table = $('<table><tr><th colspan="2">Details</th></tr></table>').addClass(csscls('params')).appendTo(li);
-
-                if (module.models && module.models.length) {
-                    table.append(function () {
-                        var $name = $('<td />').addClass(csscls('name')).html('Models');
-                        var $value = $('<td />').addClass(csscls('value'));
-                        var $span = $('<span />').addClass('phpdebugbar-text-muted');
-
-                        var index = 0;
-                        var $models = new PhpDebugBar.Widgets.ListWidget({ itemRenderer: function(li, binding) {
-                            var $index = $span.clone().text(index++ + '.');
-                            li.append($index, '&nbsp;', binding).removeClass(csscls('list-item')).addClass(csscls('table-list-item'));
-                        }});
-
-                        $models.set('data', module.models);
-
-                        $models.$el
-                            .removeClass(csscls('list'))
-                            .addClass(csscls('table-list'))
-                            .appendTo($value);
-
-                        return $('<tr />').append($name, $value);
-                    });
+                for (const key of ['queries', 'views', 'models']) {
+                    appendMeta(li, key, labels[key], module[key].length);
                 }
 
-                if (module.views && module.views.length) {
-                    table.append(function () {
-                        var $name = $('<td />').addClass(csscls('name')).html('Views');
-                        var $value = $('<td />').addClass(csscls('value'));
+                const table = document.createElement('table');
+                table.classList.add(csscls('params'));
+                const heading = document.createElement('th');
+                heading.colSpan = 2;
+                heading.textContent = labels.details;
+                table.createTHead().insertRow().append(heading);
+                const tbody = document.createElement('tbody');
+                table.append(tbody);
 
-                        var $views = new PhpDebugBar.Widgets.ListWidget({ itemRenderer: function(li, view) {
-                            li.append(view).removeClass(csscls('list-item')).addClass(csscls('table-list-item'));
-                        }});
-
-                        $views.set('data', module.views);
-                        $views.$el
-                            .removeClass(csscls('list'))
-                            .addClass(csscls('table-list'))
-                            .appendTo($value);
-
-                        return $('<tr />').append($name, $value);
-                    });
-                }
-
-                if (module.queries && module.queries.length) {
-                    table.append(function () {
-                        var $name = $('<td />').addClass(csscls('name')).html('Queries');
-                        var $value = $('<td />').addClass(csscls('value'));
-
-                        var $queries = new PhpDebugBar.Widgets.ListWidget({ itemRenderer: function(li, query) {
-                            $('<code />').addClass(csscls('sql')).html(PhpDebugBar.Widgets.highlight(query.sql, 'sql')).appendTo(li);
-
-                            $('<span title="Connection" />').addClass(csscls('database')).text(query.connection).appendTo(li);
-
-                            $('<span title="Duration" />').addClass(csscls('duration')).text(query.duration_str).appendTo(li);
-
-                        }});
-
-                        $queries.set('data', module.queries);
-                        $queries.$el
-                            .removeClass(csscls('list'))
-                            .addClass(csscls('table-list'))
-                            .appendTo($value);
-
-                        return $('<tr />').append($name, $value);
-                    });
-                }
-
-                li.css('cursor', 'pointer').click(function() {
-                    if (table.is(':visible')) {
-                        table.hide();
-                    } else {
-                        table.show();
+                const addRow = (label, items, renderItem) => {
+                    if (!items || !items.length) {
+                        return;
                     }
+
+                    const row = document.createElement('tr');
+                    const nameTd = document.createElement('td');
+                    nameTd.className = csscls('name');
+                    nameTd.textContent = label;
+
+                    const valueTd = document.createElement('td');
+                    valueTd.className = csscls('value');
+
+                    const list = new PhpDebugBar.Widgets.ListWidget({ itemRenderer: renderItem });
+                    list.set('data', items);
+                    valueTd.append(list.el);
+
+                    row.append(nameTd, valueTd);
+                    tbody.append(row);
+                };
+
+                addRow(labels.models, module.models, (item, model) => {
+                    item.textContent = model;
                 });
-            }});
 
-            this.$list.$el.appendTo(this.$el);
+                addRow(labels.views, module.views, (item, view) => {
+                    item.textContent = view;
+                });
 
-            this.bindAttr('data', function(data) {
-                this.$list.set('data', data.modules);
+                addRow(labels.queries, module.queries, (item, query) => {
+                    const sql = document.createElement('code');
+                    sql.classList.add(csscls('sql'));
+                    sql.innerHTML = PhpDebugBar.Widgets.highlight(query.sql, 'sql');
+                    item.append(sql);
+
+                    appendMeta(item, 'database', labels.connection, query.connection);
+                    appendMeta(item, 'duration', labels.duration, query.duration_str);
+                });
+
+                table.hidden = true;
+                li.append(table);
+                li.style.cursor = 'pointer';
+                li.addEventListener('click', (event) => {
+                    if (window.getSelection().type === 'Range' || table.contains(event.target)) {
+                        return;
+                    }
+
+                    table.hidden = !table.hidden;
+                });
+            } });
+
+            this.el.append(this.list.el);
+
+            this.bindAttr('data', function (data) {
+                labels = data.labels;
+                this.list.set('data', data.modules ?? []);
             });
         }
-    });
-})(PhpDebugBar.$);
+    }
+
+    PhpDebugBar.Widgets.ModulesWidget = ModulesWidget;
+})();
