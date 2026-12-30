@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeOption;
@@ -143,6 +144,23 @@ it('should return the attribute datagrid', function () {
         'id'   => $data['records'][0]['id'],
         'code' => $data['records'][0]['code'],
     ]);
+});
+
+it('should show whether each attribute is filterable in the attribute datagrid', function (): void {
+    $this->loginAsAdmin();
+
+    $filterable = Attribute::factory()->create(['is_filterable' => 1]);
+    $hidden = Attribute::factory()->create(['is_filterable' => 0]);
+
+    $gridFor = fn (string $code): TestResponse => $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->json('GET', route('admin.catalog.attributes.index', ['filters' => ['code' => [$code]]]))
+        ->assertOk();
+
+    $response = $gridFor($filterable->code);
+
+    expect(collect($response->json('columns'))->pluck('index'))->toContain('is_filterable')
+        ->and(collect($response->json('records'))->firstWhere('code', $filterable->code)['is_filterable'])->toContain(trans('admin::app.common.yes'))
+        ->and(collect($gridFor($hidden->code)->json('records'))->firstWhere('code', $hidden->code)['is_filterable'])->toContain(trans('admin::app.common.no'));
 });
 
 it('should show the create attribute form', function () {

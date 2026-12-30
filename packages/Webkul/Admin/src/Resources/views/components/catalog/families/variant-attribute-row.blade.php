@@ -23,9 +23,12 @@
 
     <template v-else>
         <button
+            title="@lang('admin::app.common.select')"
+            aria-label="@lang('admin::app.common.select')"
             type="button"
             class="text-2xl leading-none"
             :class="{{ $selection }}.includes(element.code) ? 'icon-checkbox-check text-unopim-primary' : 'icon-checkbox-normal text-gray-500'"
+            :aria-pressed="String({{ $selection }}.includes(element.code))"
             @click.stop="toggleSelected('{{ $selection }}', element.code)"
         >
         </button>
@@ -48,6 +51,8 @@
 
     @if ($removable)
         <button
+            title="@lang('admin::app.common.move-to-common')"
+            aria-label="@lang('admin::app.common.move-to-common')"
             v-else
             type="button"
             class="icon-cancel ml-auto text-lg text-gray-400 hover:text-red-600"

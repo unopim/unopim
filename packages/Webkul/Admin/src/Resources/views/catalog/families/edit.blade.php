@@ -372,9 +372,12 @@
                                 >
                                     <div class="flex items-center gap-2">
                                         <button
+                                            title="@lang('admin::app.common.select-all')"
+                                            aria-label="@lang('admin::app.common.select-all')"
                                             type="button"
                                             class="text-2xl rounded-md cursor-pointer"
                                             :class="pageAllSelected ? 'icon-checkbox-check text-unopim-primary' : 'icon-checkbox-normal text-gray-500'"
+                                            :aria-pressed="String(pageAllSelected)"
                                             @click="selectPage(! pageAllSelected)"
                                         >
                                         </button>

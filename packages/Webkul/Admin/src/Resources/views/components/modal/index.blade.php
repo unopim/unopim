@@ -26,6 +26,7 @@
                 {{ $header }}
 
                 <span
+                    title="@lang('admin::app.components.modal.close')"
                     class="icon-cancel text-3xl cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 hover:rounded-md"
                     role="button"
                     tabindex="0"

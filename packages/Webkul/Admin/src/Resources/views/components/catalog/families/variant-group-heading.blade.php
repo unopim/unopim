@@ -9,9 +9,12 @@
     @click="toggleVariantGroup('{{ $searchKey }}', element.groupCode)"
 >
     <button
+        title="@lang('admin::app.common.expand-collapse')"
+        aria-label="@lang('admin::app.common.expand-collapse')"
         type="button"
         class="icon-chevron-down rounded-md text-xl text-gray-400 transition-all hover:bg-white dark:hover:bg-cherry-900"
         :class="{'-rotate-90': isVariantGroupCollapsed('{{ $searchKey }}', element.groupCode)}"
+        :aria-expanded="String(! isVariantGroupCollapsed('{{ $searchKey }}', element.groupCode))"
         @click.stop="toggleVariantGroup('{{ $searchKey }}', element.groupCode)"
     >
     </button>

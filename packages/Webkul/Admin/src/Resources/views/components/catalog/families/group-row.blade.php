@@ -8,9 +8,12 @@
     @click="groupSelected(element)"
 >
     <button
+        title="@lang('admin::app.common.expand-collapse')"
+        aria-label="@lang('admin::app.common.expand-collapse')"
         type="button"
         class="icon-chevron-down text-xl rounded-md transition-all hover:bg-white dark:hover:bg-cherry-900"
         :class="{'-rotate-90': element.hide}"
+        :aria-expanded="String(! element.hide)"
         @click.stop="toggleGroup(element)"
     >
     </button>

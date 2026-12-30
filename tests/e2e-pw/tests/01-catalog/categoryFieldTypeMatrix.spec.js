@@ -115,7 +115,8 @@ test.describe('Category field — option changes are tracked and saved', () => {
     await adminPage.reload({ waitUntil: 'load' });
     await expect(adminPage.getByText(optionCode).first()).toBeVisible({ timeout: 20000 });
 
-    await adminPage.locator('span.icon-delete').first().click();
+    await expect(adminPage.locator('button:has(span.icon-edit)').first()).toHaveAccessibleName('Edit');
+    await adminPage.locator('button:has(span.icon-delete)').first().press('Space');
     await expect(adminPage.getByText(optionCode).first()).toBeHidden();
 
     await adminPage.getByRole('button', { name: 'Discard' }).first().click();

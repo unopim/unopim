@@ -294,17 +294,23 @@
                                                         </x-admin::table.td>
     
                                                         <x-admin::table.td class="!px-0">
-                                                            <span
-                                                                class="icon-edit p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center"
+                                                            <button
+                                                                type="button"
+                                                                title="@lang('admin::app.common.edit')"
+                                                                aria-label="@lang('admin::app.common.edit')"
                                                                 @click="editOptions(element)"
                                                             >
-                                                            </span>
+                                                                <span class="icon-edit p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-100 dark:hover:bg-gray-800 max-sm:place-self-center" aria-hidden="true"></span>
+                                                            </button>
     
-                                                            <span
-                                                                class="icon-delete p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-50 dark:hover:bg-gray-800  max-sm:place-self-center"
+                                                            <button
+                                                                type="button"
+                                                                title="@lang('admin::app.common.delete')"
+                                                                aria-label="@lang('admin::app.common.delete')"
                                                                 @click="removeOption(element.id)"
                                                             >
-                                                            </span>
+                                                                <span class="icon-delete p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-primary-50 dark:hover:bg-gray-800  max-sm:place-self-center" aria-hidden="true"></span>
+                                                            </button>
                                                         </x-admin::table.td>
                                                     </x-admin::table.thead.tr>
                                                 </template>

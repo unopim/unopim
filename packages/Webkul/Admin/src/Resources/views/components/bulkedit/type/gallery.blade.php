@@ -21,16 +21,24 @@
       />
 
       <div v-if="! locked" class="flex items-center gap-0.5 flex-shrink-0">
-        <span
+        <button type="button"
+          title="@lang('admin::app.common.preview')"
+          aria-label="@lang('admin::app.common.preview')"
           v-if="imageList.length"
           @click="preview"
-          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base icon-view"
-        ></span>
+          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base"
+        >
+            <span class="icon-view cursor-pointer" aria-hidden="true"></span>
+        </button>
 
-        <span
+        <button type="button"
+          title="@lang('admin::app.common.upload')"
+          aria-label="@lang('admin::app.common.upload')"
           @click="triggerUpload"
-          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base icon-edit"
-        ></span>
+          class="cursor-pointer text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 text-base"
+        >
+            <span class="icon-edit cursor-pointer" aria-hidden="true"></span>
+        </button>
       </div>
 
       <input
