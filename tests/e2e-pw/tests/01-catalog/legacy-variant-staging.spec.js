@@ -50,7 +50,8 @@ test('keeps staged variant edits, additions and removals across pages and search
     await expect(panel.locator('input[name="variants[variant_0][sku]"]')).toHaveValue(`${sku}-added`);
 
     await row(1).getByRole('button', { name: 'Edit', exact: true }).click();
-    const editor = adminPage.locator('form').filter({ has: adminPage.locator('input[name="id"][value="1"]') }).filter({ visible: true });
+    const editor = adminPage.locator('[data-drawer-panel]').filter({ has: adminPage.locator('input[name="sku"]') });
+    await expect(editor.locator('input[name="sku"]')).toHaveValue(`${sku}-1`);
     await editor.locator('input[name="sku"]').fill(`${sku}-edited`);
     await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(panel.locator('input[name="variants[1][sku]"]')).toHaveValue(`${sku}-edited`);
