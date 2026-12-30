@@ -11,7 +11,7 @@ it('drops every dashboard cache entry when flushed', function (): void {
         'dashboard.total_configurations',
         'dashboard.product_stats',
         'dashboard.needs_attention',
-        'dashboard.channel_readiness',
+        'dashboard.channel_readiness_by_locale',
     ];
 
     foreach ($keys as $key) {

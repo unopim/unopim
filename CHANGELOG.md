@@ -58,6 +58,7 @@
 - Smart Import (Data Transfer → Smart Import) imports a supplier spreadsheet as it is: it proposes the column mapping, checks every row against the catalog, holds unclear rows with a reason and imports the rest through the core product importer. It reads CSV, TXT, XLSX, XLS, ODS and ZIP files with images, reuses each admin's saved mappings, can create missing attributes, options, categories, locales and currencies behind their own permissions, and imports scheduled feeds with `unopim:smart-import:feed`. With `SMART_IMPORT_AI=true`, columns nothing else matches are mapped through the default Magic AI platform, for admins with the AI permission.
 - Packages can narrow the import grid, the job tracker grid and the dashboard data transfer card through the `data_transfer.imports.grid.query.after`, `data_transfer.tracker.grid.query.after` and `admin.dashboard.data_transfer.query.after` events, and hide a job instance or job track by answering `false` to `data_transfer.job_instance.visible`.
 - New `x-admin::mapping`, `x-admin::mapping.row` and `x-admin::scope-picker` admin components.
+- Channel Readiness on the dashboard links each channel to the products still counting against it, filtered to that channel and locale and the configured readiness threshold.
 
 ## Improvements
 

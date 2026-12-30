@@ -69,7 +69,7 @@ abstract class AbstractFilterableQueryBuilder implements QueryBuilderContract
             );
         }
 
-        $filter->applyPropertyFilter($property, $operator, $value, $context);
+        $filter->applyPropertyFilter($property, $operator, $value, $context['locale'] ?? null, $context['channel'] ?? null, $context);
 
         return $this;
     }
