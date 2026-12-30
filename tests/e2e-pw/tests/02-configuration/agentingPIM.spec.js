@@ -303,8 +303,14 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
 
   // Click outside API key field to trigger model fetch via AJAX
   await adminPageWithWidget.locator('input[name="label"]').click();
-  const chatModel = adminPageWithWidget.getByRole('checkbox', { name: 'gpt-4o', exact: true });
+  const chatModel = adminPageWithWidget.getByRole('checkbox', { name: 'gpt-4.1-mini', exact: true });
+  await expect(chatModel).toBeVisible();
+  const selectedModels = adminPageWithWidget.getByRole('button', { name: /^Remove model / });
+  while (await selectedModels.count()) {
+    await selectedModels.first().click();
+  }
   await chatModel.check();
+  await expect(adminPageWithWidget.locator('input[name="models"]')).toHaveValue('gpt-4.1-mini');
 
   // Mark as default — use JavaScript to check the sr-only checkbox reliably
   await adminPageWithWidget.evaluate(() => {
