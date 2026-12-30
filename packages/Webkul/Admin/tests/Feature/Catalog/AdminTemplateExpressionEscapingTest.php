@@ -119,7 +119,7 @@ it('wraps media field instructions in v-pre', function (): void {
         ['instructions' => $payload]
     );
 
-    expect($html)->toMatch('/<p[^>]*\bv-pre\b[^>]*>'.preg_quote(e($payload), '/').'<\/p>/');
+    expect($html)->toMatch('/<span\s+v-pre>'.preg_quote(e($payload), '/').'<\/span>/');
 });
 
 it('serializes translate button string props as JSON literals', function (): void {
