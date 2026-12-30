@@ -37,7 +37,11 @@ class AttributeFamilyDataSource extends ApiDataSource
         ]);
 
         return $this->attributeFamilyRepository->queryBuilder()
-            ->with('attributeFamilyGroupMappings.attributeGroup:id,code');
+            ->with([
+                'attributeFamilyGroupMappings.attributeGroup:id,code',
+                'attributeFamilyGroupMappings.attributeGroup.translations',
+                'attributeFamilyGroupMappings.customAttributes.translations',
+            ]);
     }
 
     /**
