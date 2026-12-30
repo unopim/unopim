@@ -5,6 +5,7 @@ namespace Webkul\Admin\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
+use Webkul\Core\Rules\AlphaNumericSpace;
 use Webkul\Core\Rules\FileMimeExtensionMatch;
 use Webkul\Core\Rules\PasswordWithoutSurroundingWhitespace;
 
@@ -26,6 +27,12 @@ class AccountForm extends FormRequest
     }
 
     /**
+     * Get the validation rules that apply to the request.
+     *
+     * The name uses the same rule as UserForm. It is only checked when the
+     * name changes, so an admin whose stored name predates the rule can
+     * still save the rest of their profile.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -47,7 +54,12 @@ class AccountForm extends FormRequest
         ];
 
         return [
-            'name'               => 'required',
+            'name'               => [
+                'bail',
+                'required',
+                'string',
+                Rule::when($this->input('name') !== $user?->name, [new AlphaNumericSpace]),
+            ],
             'email'              => ['email', Rule::unique('admins', 'email')->ignore($user?->id, 'id')],
             'password'           => ['nullable', 'confirmed', 'min:'.$passwordMin, new PasswordWithoutSurroundingWhitespace],
             'current_password'   => Rule::when(

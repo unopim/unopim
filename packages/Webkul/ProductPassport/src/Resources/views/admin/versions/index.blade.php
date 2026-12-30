@@ -60,7 +60,7 @@
                             <x-admin::table.td>{{ $version->published_at }}</x-admin::table.td>
 
                             <x-admin::table.td>
-                                {{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}
+                                <span v-pre>{{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</span>
                             </x-admin::table.td>
 
                             <x-admin::table.td>
