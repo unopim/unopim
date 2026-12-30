@@ -12,7 +12,7 @@ return [
         'icon'      => 'icon-done',
         'acl'       => 'configuration.system_settings.completeness',
         'validator' => ScoreThresholdsValidator::class,
-        'sort'      => 6,
+        'sort'      => 7,
         'fields'    => [
             [
                 'name'          => 'green_from',
