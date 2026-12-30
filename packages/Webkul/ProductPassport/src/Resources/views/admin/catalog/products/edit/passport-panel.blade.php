@@ -170,17 +170,18 @@
                                                                                 href="{{ $missingField['action_url'] }}"
                                                                                 class="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-300"
                                                                                 title="{{ trans('passport::app.templates.builder.edit') }}"
+                                                                                v-pre
                                                                             >
                                                                                 {{ $missingField['label'] }}
                                                                             </a>
                                                                         @else
-                                                                            <span class="font-medium text-gray-800 dark:text-white">
+                                                                            <span class="font-medium text-gray-800 dark:text-white" v-pre>
                                                                                 {{ $missingField['label'] }}
                                                                             </span>
                                                                         @endif
 
                                                                         <x-admin::badge variant="neutral">
-                                                                            {{ $missingField['source'] }}
+                                                                            <span v-pre>{{ $missingField['source'] }}</span>
                                                                         </x-admin::badge>
                                                                     </div>
                                                                 @endforeach
@@ -321,7 +322,7 @@
 
                                                 <x-admin::table.td>{{ $version->published_at }}</x-admin::table.td>
 
-                                                <x-admin::table.td>{{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
+                                                <x-admin::table.td v-pre>{{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
 
                                                 <x-admin::table.td>
                                                     @if ($version->redacted_at !== null)

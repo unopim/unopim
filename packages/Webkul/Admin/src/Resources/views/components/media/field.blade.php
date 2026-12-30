@@ -9,7 +9,7 @@
 {{ $slot }}
 
 @if (! empty(trim($instructions)))
-    <p class="mt-1.5 whitespace-pre-line text-xs leading-4 text-gray-500 dark:text-gray-400">{{ $instructions }}</p>
+    <p class="mt-1.5 whitespace-pre-line text-xs leading-4 text-gray-500 dark:text-gray-400" v-pre>{{ $instructions }}</p>
 @endif
 
 {!! view_render_event('unopim.admin.media.'.$type.'.after', ['name' => $name]) !!}

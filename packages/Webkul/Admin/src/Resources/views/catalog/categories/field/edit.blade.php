@@ -220,7 +220,7 @@
                                                     </x-admin::table.th>
     
                                                     @foreach ($locales as $locale)
-                                                        <x-admin::table.th>
+                                                        <x-admin::table.th v-pre>
                                                             {{ $locale->name }}
                                                         </x-admin::table.th>
                                                     @endforeach

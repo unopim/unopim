@@ -1,3 +1,9 @@
+# Unreleased
+
+## Security
+
+- Prevented Vue template evaluation of stored text and attribute expressions in catalog, media instructions, data-transfer, product passport, AI translation, and shared heading/breadcrumb views.
+
 # 3.1.5 — December 22nd, 2026
 
 ## Security

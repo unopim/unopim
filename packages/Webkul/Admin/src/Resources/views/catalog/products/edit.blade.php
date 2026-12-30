@@ -55,7 +55,7 @@
                         >
                             <span class="icon-channel   text-2xl"></span>
 
-                            {{ ! empty($currentChannel->name) ? $currentChannel->name : '[' . $currentChannel->code . ']' }}
+                            <span v-pre>{{ ! empty($currentChannel->name) ? $currentChannel->name : '[' . $currentChannel->code . ']' }}</span>
 
                             <input type="hidden" name="channel" value="{{ $currentChannel->code }}"/>
 
@@ -68,6 +68,7 @@
                             <a
                                 href="?{{ Arr::query(['channel' => $channel->code, 'locale' => $currentLocale?->code]) }}"
                                 class="flex gap-2.5 px-5 py-2 text-base cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 dark:text-white"
+                                v-pre
                             >
                             {{ ! empty($channel->name) ? $channel->name : '[' . $channel->code . ']' }}
                             </a>
@@ -83,7 +84,7 @@
                         >
                             <span class="icon-language text-2xl"></span>
 
-                            {{ $currentLocale?->name }}
+                            <span v-pre>{{ $currentLocale?->name }}</span>
 
                             <input type="hidden" name="locale" value="{{ $currentLocale?->code }}"/>
 
@@ -96,6 +97,7 @@
                             <a
                                 href="?{{ Arr::query(['channel' => $currentChannel->code, 'locale' => $locale->code]) }}"
                                 class="flex gap-2.5 px-5 py-2 text-base cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 dark:text-white {{ $locale->code == $currentLocale?->code ? 'bg-gray-100 dark:bg-cherry-800' : ''}}"
+                                v-pre
                             >
                                 {{ $locale->name }}
                             </a>

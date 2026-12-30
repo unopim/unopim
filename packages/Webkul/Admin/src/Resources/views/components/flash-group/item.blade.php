@@ -51,7 +51,7 @@
             <span
                 class="shrink-0 cursor-pointer text-gray-400 hover:text-gray-700 dark:text-white/40 dark:hover:text-white transition-colors leading-none text-base -mt-0.5"
                 role="button"
-                :aria-label="'{{ trans('admin::app.components.flash-group.close') }}'"
+                :aria-label='@json(trans('admin::app.components.flash-group.close'))'
                 @click="remove"
             >&times;</span>
 

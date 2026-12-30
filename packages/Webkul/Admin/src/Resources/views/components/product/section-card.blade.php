@@ -26,7 +26,7 @@
                 v-if="$productWorkspace?.isDirty('{{ $id }}')"
                 class="unsaved-badge items-center shrink-0"
                 style="display: inline-flex"
-                :title="'{{ trans('admin::app.catalog.products.edit.sections.unsaved') }}'"
+                :title='@json(trans('admin::app.catalog.products.edit.sections.unsaved'))'
             >@lang('admin::app.components.form.unsaved-changes.field-badge')</span>
         </p>
         <p class="text-xs text-gray-500 dark:text-gray-400 truncate">

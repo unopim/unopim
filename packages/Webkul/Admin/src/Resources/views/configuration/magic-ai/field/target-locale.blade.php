@@ -14,8 +14,8 @@
     label="@lang($field['title'])"
     name="{{ $name }}"
     :target-locales="{{$targetlocales}}"
-    :source-locale="'{{$sourceLocale}}'"
-    :target-channel="'{{$targetChannel}}'"
+    :source-locale='@json((string) $sourceLocale)'
+    :target-channel='@json((string) $targetChannel)'
     channel="{{ $channel }}">
 </v-translation-target-locale>
 

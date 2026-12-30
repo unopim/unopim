@@ -182,7 +182,7 @@
                                                 </x-admin::table.th>
 
                                                 @foreach ($locales as $locale)
-                                                    <x-admin::table.th>
+                                                    <x-admin::table.th v-pre>
                                                         {{ $locale->name }}
                                                     </x-admin::table.th>
                                                 @endforeach
@@ -573,7 +573,7 @@
 
                                 @foreach ($locales as $locale)
                                     <x-admin::form.control-group class="w-full mb-2.5">
-                                        <x-admin::form.control-group.label>
+                                        <x-admin::form.control-group.label v-pre>
                                             {{ $locale->name }}
                                         </x-admin::form.control-group.label>
 

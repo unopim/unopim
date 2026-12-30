@@ -7,7 +7,7 @@
             @lang('admin::app.settings.data-transfer.tracker.index.title')
         </a>
 
-        - {{ ucfirst(trans($jobTrack->jobInstance->entity_type)) }} / {{ ucfirst(trans($jobTrack->jobInstance->code)) }}
+        - <span v-pre>{{ ucfirst(trans($jobTrack->jobInstance->entity_type)) }} / {{ ucfirst(trans($jobTrack->jobInstance->code)) }}</span>
     </p>
 
     {!! view_render_event('unopim.admin.settings.data_transfer.tracker.job.header.actions.before', $jobTrack) !!}

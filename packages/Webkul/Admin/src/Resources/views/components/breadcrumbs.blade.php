@@ -33,7 +33,7 @@
         @endforeach
 
         @if ($leafLabel)
-            <span class="text-gray-400 dark:text-gray-500">
+            <span class="text-gray-400 dark:text-gray-500" v-pre>
                 {{ $leafLabel }}
             </span>
         @endif
