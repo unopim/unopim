@@ -36,9 +36,9 @@
 
 ## New features
 
-- Public passport URLs now support historical releases at `/{prefix}/{uuid}/r/{sequence}/{locale}`.
 - Product import has a **Clear Existing Values for Blank Cells** option. When it is on, a blank cell in an attribute column clears the stored value for that channel and locale, and a `variant_group` row with a blank axis cell is rejected. It is off by default, so blank cells keep the stored value. Values a row cannot set because another variant level owns them are listed in the `error` column of the downloadable report.
 - The web installer can enable Elasticsearch, test the connection, and index categories and products after seeding, including any sample data.
+- Public passport URLs now support historical releases at `/{prefix}/{uuid}/r/{sequence}/{locale}`.
 - The product grid's quick search reads the attribute codes it looks in from `products.search_fields`, so an EAN, a GTIN or a supplier article number can be searched from the one search box. An attribute marked `is_filterable` could already be filtered by substring on its own grid column with the `contains` operator; this saves adding the column and picking the operator, and covers identifier attributes that are not filterable, such as the seeded `product_number`. The SKU and the name are still searched by default, codes that do not resolve to a text attribute are skipped, and at most ten are searched.
 - Platform modules let packages run alongside PIM or without it. Packages register modules under `platform_modules`, and switching one off hides its menus, ACL entries, dashboard widgets and API scopes, and makes its named routes return 404. Job types are gated per module: PIM-specific data (products, categories, families, associations) disappears when PIM is off, while the shared admin-data import/export types (attributes, attribute groups and options, channels, locales, currencies, users and roles) stay available. Choose modules in the general platform settings or with `unopim:install --modules`.
 - Packages can deliver their own events through the webhook pipeline with `WebhookService::deliverEvent()` and `deliverEvents()`, signed, SSRF-guarded and logged like product deliveries. The webhook form gains create/update events and a settings render event.
@@ -62,6 +62,7 @@
 
 ## Improvements
 
+- The attribute family API now loads group codes in one query per page or single-family request, preserving group and attribute order.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
@@ -77,9 +78,10 @@
 
 ## Bug fixes
 
-- The live passport page now returns `410 Gone` when its current version is redacted, even if the publication remains Published.
+- The admin options endpoint now returns HTTP 422 for unsupported `entityName` or `entity_name` values. Omitting the entity name still returns an empty page.
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 - Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
+- The live passport page now returns `410 Gone` when its current version is redacted, even if the publication remains Published.
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
 - Fixed dashboard figures staying stale for up to an hour after imports, bulk product edits, completeness recalculations and demo data seeding by flushing the cached figures when those writes finish; a completeness recalculation drops only product figures and only when a score changed.
 - Fixed the Agentic PIM chat failing with "Malformed UTF-8 characters" after a long Chinese or other multibyte reply was rated helpful; the system prompt now cuts text by characters, not bytes. The `manage_users` tool also masks emails with a multibyte local part without breaking its reply.

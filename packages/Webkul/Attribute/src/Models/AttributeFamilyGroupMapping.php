@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\Attribute\Contracts\AttributeFamilyGroupMapping as AttributeFamilyGroupMappingContract;
 use Webkul\HistoryControl\Contracts\HistoryAuditable as HistoryContract;
 use Webkul\HistoryControl\Interfaces\PresentableHistoryInterface;
@@ -25,6 +26,14 @@ class AttributeFamilyGroupMapping extends Model implements AttributeFamilyGroupM
 
     /** Tags for History */
     protected $historyTags = ['attributeFamily'];
+
+    /**
+     * Resolve the group referenced by this family mapping.
+     */
+    public function attributeGroup(): BelongsTo
+    {
+        return $this->belongsTo(AttributeGroupProxy::modelClass(), 'attribute_group_id');
+    }
 
     /**
      * Get the attributes that owns the attribute group.
