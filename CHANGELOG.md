@@ -18,6 +18,7 @@
 - Forgot-password now returns the same generic response and timing for existing and unknown emails, sending the reset mail after the response and only logging a mail-transport failure.
 - The show/hide password controls on the login and reset-password pages are now keyboard-accessible buttons with `aria-pressed`, and their labels point at their fields.
 - Fixed the job tracker archive download listing every file on the private disk when a job track had no file path; it now returns 404.
+- Configuration and System Settings saves now reject a file posted at a config code that is not declared as a `file` or `image` field with a 422 validation error, and store nothing. A stored upload could otherwise replace a validated text value. Packages whose `blade` or custom config fields upload files must declare those fields with `'type' => 'file'` or `'type' => 'image'`.
 - Redacting a passport through the API now needs its own Redact permission instead of Withdraw, and reinstating needs Withdraw instead of Publish, as in the admin panel. Existing integrations are not granted Redact on upgrade and keep their existing Withdraw permissions unchanged; administrators must explicitly grant Redact where needed.
 - Integration API key create, update, credential generation, and password/secret regeneration requests now require the acting role to hold every admin permission behind the key's current and requested scopes (including `catalog.measurements.families` and `catalog.attributes.edit` for shared measurement read, unit permissions and `catalog.attributes.edit` for shared measurement write scopes, and edit permission for shared attribute and category field option write scopes).
 - Preserved literal category name text in the category tree overview and create/edit parent label views.
@@ -31,6 +32,7 @@
 - Datagrid exports (CSV, XLS and XLSX, including the queued "select all matching" export) escape text cells starting with `=`, `+`, `-` or `@`, so a stored value cannot run as a spreadsheet formula. Upgrade note: such text now exports wrapped in single quotes, for example a SKU `-ABC-1` as `'-ABC-1'`; the UnoPim importer removes them again. Numbers, negative ones included, are unchanged.
 - Admin routes that no ACL entry names are now denied to custom roles instead of open to every signed-in user. Data endpoints behind the selects, category tree, attribute families, completeness, measurements, passport preview and job stats now require a permission of the page that uses them. Extensions must name their routes in `acl` or `route_access`, see [UPGRADE.md](UPGRADE.md#classify-custom-admin-routes).
 - The web installer deletes `storage/app/installer-state.json`, which holds the administrator password in plain text, as soon as the administrator is created instead of at the end of the install. If the file cannot be deleted, the error is reported and the installer asks you to remove it.
+- My Account now applies the user form's name validation when an admin changes their name. Admins can keep an existing name and still update other profile fields. The dashboard and passport history display stored admin names as literal text. Extensions that use Vue markup in `x-admin::heading` should pass it through the slot because string titles now render as literal text.
 
 ## New features
 
@@ -158,6 +160,7 @@
 - Fixed a REST category PATCH without a `parent` field moving the category to the root.
 - Fixed REST attribute option endpoints returning 500 on malformed payloads, and an option update changing another attribute's option with the same code.
 - Fixed unknown configuration download paths returning 500 instead of 404.
+- Fixed a configuration save writing the values of every earlier save handled by the same worker again, which under Octane could restore stale settings or fail on a stale upload.
 - Fixed the code generator overwriting the disabled code of an existing attribute or category field option.
 - Fixed generated codes ending in an underscore when the label exceeded 191 characters.
 - Fixed the family form not being marked as changed when attribute groups were reordered.
