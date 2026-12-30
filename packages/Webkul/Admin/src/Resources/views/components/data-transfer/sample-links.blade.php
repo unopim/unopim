@@ -48,7 +48,7 @@
                     target="_blank"
                     class="text-sm text-primary-700 dark:text-sky-500 cursor-pointer transition-all hover:underline"
                 >
-                    {{ $link['label'] }}
+                    <span v-pre>{{ $link['label'] }}</span>
                 </a>
             @endforeach
         </div>

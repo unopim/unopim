@@ -7,6 +7,6 @@
         :data-requirement="$requirement['key']"
         :data-attribute-id="$attributeId"
     >
-        {{ $requirement['label'] }}
+        <span v-pre>{{ $requirement['label'] }}</span>
     </x-admin::badge>
 @endforeach

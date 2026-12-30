@@ -12,7 +12,7 @@
             >
                 @lang('admin::app.settings.data-transfer.imports.import.title')
             </a>
-             - {{ (ucfirst(strtolower($import->entity_type)))."/".(ucfirst(strtolower($import->code))) }}            
+             - <span v-pre>{{ (ucfirst(strtolower($import->entity_type)))."/".(ucfirst(strtolower($import->code))) }}</span>            
         </p>
 
         <div class="flex gap-x-2.5 items-center">
@@ -53,7 +53,7 @@
                             @lang('admin::app.settings.data-transfer.imports.import.profile') :  
                         </span>
 
-                        <span class="text-gray-600 dark:text-white">
+                        <span class="text-gray-600 dark:text-white" v-pre>
                             {{ $import->code }}
                         </span>
                     </p>
@@ -64,7 +64,7 @@
                         <span class="font-bold">
                             @lang('admin::app.settings.data-transfer.imports.import.file_path') :  
                         </span>
-                        <span class="text-gray-600 dark:text-white">
+                        <span class="text-gray-600 dark:text-white" v-pre>
                             {{ $import->file_path }}
                         </span>
                     </p>
@@ -77,7 +77,7 @@
                             @lang('admin::app.settings.data-transfer.imports.import.action') :  
                         </span>
 
-                        <span class="text-gray-600 dark:text-white">
+                        <span class="text-gray-600 dark:text-white" v-pre>
                             @php
                                 $actionConfig = collect(config('import_settings.actions'))->firstWhere('id', $import->action);
                                 $actionTitle = $actionConfig ? __($actionConfig['title']) : __($import->action);
