@@ -32,7 +32,7 @@
             :persist-key="'product-attribute-group.' . $group->code"
         >
             <x-slot:header class="!p-4">
-                <p class="text-base text-gray-800 dark:text-white font-semibold">
+                <p class="text-base text-gray-800 dark:text-white font-semibold" v-pre>
                     {{ $groupLabel }}
                 </p>
             </x-slot>

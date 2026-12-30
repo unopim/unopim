@@ -12,7 +12,7 @@
             >
                 @lang('admin::app.settings.data-transfer.exports.export.title')
             </a>
-             - {{ ucfirst(strtolower(__($export->entity_type))) }} / {{ ucfirst(strtolower(__($export->code))) }}
+             - <span v-pre>{{ ucfirst(strtolower(__($export->entity_type))) }} / {{ ucfirst(strtolower(__($export->code))) }}</span>
             
         </p>
 
@@ -56,7 +56,7 @@
                             @lang('admin::app.settings.data-transfer.exports.export.profile') :  
                         </span>
 
-                        <span class="text-gray-600 dark:text-white">
+                        <span class="text-gray-600 dark:text-white" v-pre>
                             {{ $export->code }}
                         </span>
                     </p>
@@ -69,7 +69,7 @@
                             @lang('admin::app.settings.data-transfer.exports.export.file-format') :  
                         </span>
 
-                        <span class="text-gray-600 dark:text-white">
+                        <span class="text-gray-600 dark:text-white" v-pre>
                             {{ $export->filters['file_format'] }}
                         </span>
                     </p>

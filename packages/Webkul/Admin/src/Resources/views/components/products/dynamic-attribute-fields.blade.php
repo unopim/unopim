@@ -146,7 +146,7 @@
     >
         <div class="inline-flex justify-between w-full">
             <x-admin::form.control-group.label :for="form_control_id($fieldName)">
-                {{ $fieldLabel }}
+                <span v-pre>{{ $fieldLabel }}</span>
 
                 @if ($field->is_required || $isConfigurableAttribute)
                     <span class="required"></span>
@@ -172,7 +172,7 @@
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                         </svg>
-                        {{ $lockLabel }}
+                        <span v-pre>{{ $lockLabel }}</span>
                     </a>
                 @endif
 
@@ -244,6 +244,7 @@
                         <label
                             class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer select-none"
                             for="{{ $field->code . '_' . $option->id }}"
+                            v-pre
                         >
                             {{ $option->translate($currentLocaleCode)?->label ?? "[{$option->code}]" }}
                         </label>

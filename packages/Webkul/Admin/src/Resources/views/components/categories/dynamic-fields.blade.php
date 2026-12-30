@@ -39,7 +39,7 @@
     <x-admin::form.control-group>
         <div class="inline-flex justify-between w-full">
             <x-admin::form.control-group.label :for="form_control_id($fieldName)">
-                {{ $fieldLabel }} 
+                <span v-pre>{{ $fieldLabel }}</span> 
 
                 @if ($field->is_required)
                     <span class="required"></span>
@@ -87,6 +87,7 @@
                         <label
                             class="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer select-none"
                             for="{{ $field->code . '_' . $option->id }}"
+                            v-pre
                         >
                             {{ $option->translate($currentLocaleCode)['label'] ?? "[{$option->code}]" }}
                         </label>
