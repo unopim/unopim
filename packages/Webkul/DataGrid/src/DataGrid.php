@@ -210,6 +210,7 @@ abstract class DataGrid
             url: $massAction['url'],
             options: $massAction['options'] ?? [],
             supportsSelectAll: (bool) ($massAction['supports_select_all'] ?? false),
+            quickExportLabel: $massAction['quick_export_label'] ?? null,
         );
     }
 

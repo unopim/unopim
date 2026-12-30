@@ -41,9 +41,6 @@
                             $supportedType[$type]['route'] = route($value['route']);
                         }
                     }
-
-                    $optionsInJson = json_encode($options);
-
                 @endphp
 
                 <!-- Modal Content -->
@@ -57,13 +54,28 @@
                                 :label="trans('admin::app.settings.data-transfer.exports.export.file-format')"
                                 :value="old('format')"
                                 v-model="format"
-                                :options="$optionsInJson"
+                                ::options="JSON.stringify(formatOptions)"
                                 track-by="id"
                                 label-by="label"
                             >
                             </x-admin::form.control-group.control>
                         </x-admin::form.control-group>
-                        <x-admin::form.control-group v-if="!['csv', 'xls', 'xlsx'].includes(format) && format" class="!mb-0">
+                        <x-admin::form.control-group v-if="profileAction">
+                            <x-admin::form.control-group.label for="quick-export-profile">
+                                @lang('admin::app.settings.data-transfer.exports.export.profile')
+                            </x-admin::form.control-group.label>
+                            <x-admin::form.control-group.control
+                                type="select"
+                                id="quick-export-profile"
+                                name="quick_export_profile"
+                                v-model="profile"
+                                ::options="JSON.stringify(profileAction.options)"
+                                track-by="value"
+                                label-by="label"
+                                :label="trans('admin::app.settings.data-transfer.exports.export.profile')"
+                            />
+                        </x-admin::form.control-group>
+                        <x-admin::form.control-group v-if="!profileAction && !['csv', 'xls', 'xlsx'].includes(format) && format" class="!mb-0">
                             <x-admin::form.control-group.label>
                                 @lang('admin::app.export.with-media')
                             </x-admin::form.control-group.label>
@@ -87,7 +99,7 @@
                         type="button"
                         class="primary-button"
                         @click="download"
-                        :disabled="!format"
+                        :disabled="!format || submitting || (profileAction && (!selectedProfile || !hasSelection))"
                     >
                         @lang('admin::app.export.export')
                     </button>
@@ -105,6 +117,8 @@
             data() {
                 return {
                     format: 'xls',
+                    profile: null,
+                    submitting: false,
 
                     available: null,
 
@@ -120,6 +134,33 @@
                 };
             },
 
+            computed: {
+                profileActions() {
+                    return (this.available?.massActions ?? []).filter(action => action.quickExportLabel && action.options?.length);
+                },
+
+                formatOptions() {
+                    return [...@js($options), ...this.profileActions.map(action => ({
+                        id: action.url,
+                        label: action.quickExportLabel,
+                    }))];
+                },
+
+                profileAction() {
+                    return this.profileActions.find(action => action.url === this.format);
+                },
+
+                selectedProfile() {
+                    const value = this.parseValue(this.profile)?.value ?? this.profile;
+                    return this.profileAction?.options.find(option => String(option.value) === String(value));
+                },
+
+                hasSelection() {
+                    const selection = this.applied?.massActions;
+                    return selection?.meta.allMatching || selection?.indices.length > 0;
+                },
+            },
+
             mounted() {
                 this.registerEvents();
                 this.routes = Object.keys(this.supportedTypes)
@@ -130,9 +171,14 @@
                     }, {});
             },
 
+            beforeUnmount() {
+                this.$emitter.off('change-datagrid', this.updateProperties);
+            },
+
             watch: {
                 format(value) {
                     this.format = this.parseValue(value)?.id ?? this.format;
+                    this.profile = null;
                 }
             },
 
@@ -153,7 +199,31 @@
                  * Built-in formats export "all matching" on the queue from the grid's filters; any other
                  * format receives the resolved id list.
                  */
+                async submitProfile() {
+                    if (!this.selectedProfile || !this.hasSelection || this.submitting) return;
+                    this.submitting = true;
+
+                    try {
+                        const value = this.selectedProfile.value;
+                        const action = this.profileAction;
+                        const selection = await this.resolveSelection(action);
+                        const { data } = await this.$axios.post(action.url, { ...selection, value });
+                        this.$refs.exportModal.toggle();
+                        this.$emitter.emit('add-flash', { type: 'success', message: data.message });
+                        if (data.redirect) this.$navigate(data.redirect);
+                    } catch (error) {
+                        this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
+                    } finally {
+                        this.submitting = false;
+                    }
+                },
+
                 download() {
+                    if (this.profileAction) {
+                        this.submitProfile();
+                        return;
+                    }
+
                     if (this.resolveSelection && this.available?.records?.length) {
                         const queueable = !! this.queueSrc && ['csv', 'xls', 'xlsx'].includes(this.format);
 

@@ -17,5 +17,6 @@ class MassAction
         public mixed $url,
         public array $options = [],
         public bool $supportsSelectAll = false,
+        public ?string $quickExportLabel = null,
     ) {}
 }
