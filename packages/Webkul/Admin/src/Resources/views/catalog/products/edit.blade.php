@@ -68,8 +68,9 @@
                             <a
                                 href="?{{ Arr::query(['channel' => $channel->code, 'locale' => $currentLocale?->code]) }}"
                                 class="flex gap-2.5 px-5 py-2 text-base cursor-pointer hover:bg-primary-50 dark:hover:bg-cherry-800 dark:text-white"
+                                v-pre
                             >
-                            <span v-pre>{{ ! empty($channel->name) ? $channel->name : '[' . $channel->code . ']' }}</span>
+                            {{ ! empty($channel->name) ? $channel->name : '[' . $channel->code . ']' }}
                             </a>
                         @endforeach
                     </x-slot>
