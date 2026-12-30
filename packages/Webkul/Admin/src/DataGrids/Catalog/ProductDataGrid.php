@@ -1345,17 +1345,16 @@ class ProductDataGrid extends DataGrid implements ExportableInterface
             ->all();
     }
 
+    /**
+     * Format product rows with inherited values and managed columns.
+     *
+     * TODO: Share row action formatting with DataGrid so product rows also respect action conditions.
+     */
     public function formatData(): array
     {
         $paginator = $this->paginator->toArray();
-        /**
-         * TODO: need to handle this...
-         */
-        foreach ($this->columns as $column) {
-            $column->input_type = $column->getFormInputType();
 
-            $column->options = $column->getFormOptions();
-        }
+        $this->prepareColumnFilters();
 
         $mergedValuesByProductId = $this->resolveMergedValuesForPage($paginator['data']);
 

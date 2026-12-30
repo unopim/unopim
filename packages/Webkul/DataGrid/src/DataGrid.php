@@ -583,18 +583,22 @@ abstract class DataGrid
         return $this->exportFile;
     }
 
+    /**
+     * Populate the input type and options for each column filter.
+     */
+    protected function prepareColumnFilters(): void
+    {
+        foreach ($this->columns as $column) {
+            $column->input_type = $column->getFormInputType();
+            $column->options = $column->getFormOptions();
+        }
+    }
+
     public function formatData(): array
     {
         $paginator = $this->paginator->toArray();
 
-        /**
-         * TODO: need to handle this...
-         */
-        foreach ($this->columns as $column) {
-            $column->input_type = $column->getFormInputType();
-
-            $column->options = $column->getFormOptions();
-        }
+        $this->prepareColumnFilters();
 
         foreach ($paginator['data'] as $record) {
             $storedRecord = clone $record;
