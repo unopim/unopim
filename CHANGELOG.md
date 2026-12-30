@@ -76,6 +76,7 @@
 
 ## Bug fixes
 
+- Product exports include selected image swatches when **With Media** is enabled. Importing the media ZIP restores missing images on existing select and multiselect options. The ZIP uploader, profile editor, CSV uploader and job runner need permission to edit attributes for swatches to be restored.
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 - Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.

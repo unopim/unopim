@@ -6,9 +6,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
 use Webkul\Attribute\Contracts\Attribute as AttributeContract;
+use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Rules\AttributeTypes;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\DataTransfer\Contracts\JobTrackBatch as JobTrackBatchContract;
 use Webkul\DataTransfer\Enums\ProductExportScope;
@@ -18,6 +20,7 @@ use Webkul\DataTransfer\Helpers\Export;
 use Webkul\DataTransfer\Helpers\Exporters\AbstractExporter;
 use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Formatters\ScopeFilterValue;
+use Webkul\DataTransfer\Helpers\ProductSwatchMedia;
 use Webkul\DataTransfer\Helpers\Sources\Export\ProductCursor;
 use Webkul\DataTransfer\Helpers\Sources\Export\ProductSource;
 use Webkul\DataTransfer\Jobs\Export\File\FlatItemBuffer as FileExportFileBuffer;
@@ -592,14 +595,14 @@ class Exporter extends AbstractExporter
      * from model properties rather than `toArray()`, which triggers Astrotomic Translatable's
      * `getTranslation()` for every configured locale (~8ms/product).
      */
-    public function prepareProducts(JobTrackBatchContract $batch, $filePath): void
+    public function prepareProducts(JobTrackBatchContract $batch, mixed $filePath): void
     {
         $flatIds = array_column($batch->data, 'id');
 
         $productsByIds = $this->getItemsFromIds($flatIds);
 
         $mergedValuesById = $this->variantValueResolver()->resolveBatch(
-            $productsByIds->map(fn ($product): array => [
+            $productsByIds->map(fn (object $product): array => [
                 'id'        => $product->id,
                 'parent_id' => $product->parent_id,
                 'values'    => $product->values,
@@ -607,6 +610,21 @@ class Exporter extends AbstractExporter
         );
 
         $withAssociations = (bool) ($this->getFilters()['with_associations'] ?? false);
+
+        $swatchAttributes = [];
+        $selectedOptions = [];
+
+        if ($this->getFilters()['with_media'] ?? false) {
+            foreach ($this->attributeMeta as $meta) {
+                if (in_array($meta['type'], ['select', 'multiselect'], true)
+                    && $meta['attribute']->swatch_type === SwatchTypeEnum::IMAGE->value
+                    && $this->isAttributeValueExported($meta['code'])) {
+                    $swatchAttributes[$meta['code']] = $meta['attribute'];
+                }
+            }
+        }
+
+        $swatchCodes = array_keys($swatchAttributes);
 
         foreach ($productsByIds as $product) {
             $productValues = $mergedValuesById[$product->id] ?? ($product->values ?? []);
@@ -653,6 +671,13 @@ class Exporter extends AbstractExporter
 
                     $mergedFields = $this->renderTemplateValues($mergedFields, $productValues, $product->sku, $channel, $locale);
 
+                    foreach ($swatchCodes as $code) {
+                        if (isset($mergedFields[$code])) {
+                            $selectedOptions[$code] ??= [];
+                            $selectedOptions[$code] += ProductSwatchMedia::codes($mergedFields[$code]);
+                        }
+                    }
+
                     $values = $this->setAttributesValues($mergedFields, $filePath, $locale);
 
                     $row = array_merge($baseFields, [
@@ -669,7 +694,35 @@ class Exporter extends AbstractExporter
             $this->createdItemsCount++;
         }
 
+        foreach ($selectedOptions as $code => $options) {
+            $this->copySwatches($swatchAttributes[$code], array_values($options), $filePath->getTemporaryPath());
+        }
+
         $this->logTemplateProblems();
+    }
+
+    /**
+     * Copy swatches once per selected option in the batch, using the original codes even for labelled exports.
+     *
+     * @param  list<string>  $codes
+     */
+    private function copySwatches(AttributeContract $attribute, array $codes, string $directory): void
+    {
+        foreach (array_chunk($codes, self::ATTRIBUTE_LOOKUP_CHUNK_SIZE) as $chunk) {
+            $values = $attribute->options()->whereIn('code', $chunk)->whereNotNull('swatch_value')->pluck('swatch_value', 'code');
+
+            foreach ($values as $option => $value) {
+                $folder = ProductSwatchMedia::directory($attribute->code, (string) $option);
+
+                foreach (explode(',', $value) as $index => $path) {
+                    $path = trim($path);
+
+                    if (ConfinedSwatchPath::isImagePath($path)) {
+                        $this->copyMedia($path, $directory.'/'.$folder.'/'.sprintf('%04d-', $index).basename($path));
+                    }
+                }
+            }
+        }
     }
 
     public function getSuperAttributes(array $data): ?string

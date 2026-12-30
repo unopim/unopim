@@ -129,6 +129,33 @@ it('preserves subfolders so same-named images do not collide', function () use (
     Storage::disk('public')->deleteDirectory($path);
 });
 
+it('isolates same-name media uploads and restricts shared swatches to attribute editors', function () use ($onePixelPng): void {
+    Storage::fake('public');
+    $this->freezeTime();
+    $permissions = ['data_transfer', 'data_transfer.imports.edit'];
+    $swatch = 'attribute_option/colour/red/0000-red.png';
+    $upload = function () use ($swatch, $onePixelPng): string {
+        $zip = makeImageZip([$swatch => $onePixelPng, 'product/photo.png' => $onePixelPng]);
+
+        try {
+            return $this->post(route('admin.settings.data_transfer.imports.upload_images_zip'), [
+                'images_zip' => $zip,
+            ])->assertOk()->json('path');
+        } finally {
+            unlink($zip->getPathname());
+        }
+    };
+
+    $this->loginWithPermissions(permissions: [...$permissions, 'catalog.attributes.edit']);
+    $first = $upload();
+    $this->loginWithPermissions(permissions: $permissions);
+    $second = $upload();
+
+    expect($first)->not->toBe($second);
+    Storage::disk('public')->assertExists([$first.'/'.$swatch, $second.'/product/photo.png']);
+    Storage::disk('public')->assertMissing($second.'/'.$swatch);
+});
+
 it('rejects archives exceeding the configured entry-count limit', function () use ($onePixelPng) {
     $this->loginWithPermissions(permissions: ['data_transfer', 'data_transfer.imports.edit']);
     config(['image_import.max_entries' => 2]);

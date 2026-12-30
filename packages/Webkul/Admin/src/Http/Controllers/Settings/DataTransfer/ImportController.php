@@ -14,6 +14,7 @@ use Symfony\Component\Mime\MimeTypes;
 use Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Traits\GatesJobTypes;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\DataTransfer\Contracts\JobInstances as JobInstancesContract;
 use Webkul\DataTransfer\Contracts\JobTrack as JobTrackContract;
 use Webkul\DataTransfer\Contracts\Validator\JobInstances\JobValidator;
@@ -780,7 +781,7 @@ class ImportController extends Controller
         // Build a human-readable folder name from the zip filename
         $baseName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $safeName = preg_replace('/[^a-zA-Z0-9_\-]/', '-', $baseName);
-        $folderName = 'import-images/'.rtrim($safeName, '-').'-'.time();
+        $folderName = 'import-images/'.rtrim(substr($safeName, 0, 180), '-').'-'.Str::random(20);
 
         $zip = new \ZipArchive;
 
@@ -890,6 +891,7 @@ class ImportController extends Controller
         $allowedExtensions = $this->allowedArchiveExtensions();
 
         $fileInfo = new \finfo(FILEINFO_MIME_TYPE);
+        $canUploadSwatches = bouncer()->hasPermission('catalog.attributes.edit');
 
         $extractedCount = 0;
         $totalExtractedBytes = 0;
@@ -905,7 +907,11 @@ class ImportController extends Controller
 
             $remainingBytes = $maxTotalSize > 0 ? $maxTotalSize - $totalExtractedBytes : null;
 
-            $writtenBytes = $this->extractMediaEntry($zip, $entryName, $extractPath, $fileInfo, $remainingBytes, $allowedExtensions);
+            $relative = ltrim(str_replace('\\', '/', $entryName), './');
+            $isSwatch = str_starts_with($relative, ConfinedSwatchPath::DIRECTORY.'/');
+            $writtenBytes = $isSwatch && ! $canUploadSwatches
+                ? null
+                : $this->extractMediaEntry($zip, $entryName, $extractPath, $fileInfo, $remainingBytes, $allowedExtensions);
 
             if ($writtenBytes === null) {
                 $skippedCount++;

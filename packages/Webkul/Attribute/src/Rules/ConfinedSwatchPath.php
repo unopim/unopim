@@ -36,12 +36,22 @@ class ConfinedSwatchPath implements ValidationRule
                 continue;
             }
 
-            if (! str_starts_with($path, self::DIRECTORY.'/') || str_contains($path, '..') || str_contains($path, '\\')) {
+            if (! self::isImagePath($path)) {
                 $fail('core::validation.swatch-path-outside-directory')->translate(['attribute' => $attribute]);
 
                 return;
             }
         }
+    }
+
+    /**
+     * Keep swatch reads and writes inside the upload directory.
+     */
+    public static function isImagePath(string $path): bool
+    {
+        return str_starts_with($path, self::DIRECTORY.'/')
+            && ! str_contains($path, '..')
+            && ! str_contains($path, '\\');
     }
 
     /**
