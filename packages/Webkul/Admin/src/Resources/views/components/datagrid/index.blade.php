@@ -328,6 +328,7 @@
                     if (this.toolbarWidth < 460) {
                         return {
                             'is-stacked':   true,
+                            'is-filter-compact': true,
                             'is-compact':   true,
                             'is-condensed': true,
                             'is-tight':     true,
@@ -336,10 +337,11 @@
                     }
 
                     return {
-                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth + filterWidth,
-                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth + filterWidth,
-                        'is-tight':     this.toolbarWidth < 760 + scopeWidth + filterWidth,
-                        'is-scope-compact': hasScope && this.toolbarWidth < 1400 + filterWidth,
+                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth,
+                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth,
+                        'is-tight':     this.toolbarWidth < 760 + scopeWidth,
+                        'is-filter-compact': filterWidth > 0 && this.toolbarWidth < 1500 + filterWidth,
+                        'is-scope-compact': hasScope && this.toolbarWidth < 1400,
                     };
                 },
 

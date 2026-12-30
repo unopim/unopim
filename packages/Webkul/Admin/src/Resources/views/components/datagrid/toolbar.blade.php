@@ -491,11 +491,13 @@
 
                             <span
                                 class="max-sm:hidden group-[.is-condensed]/toolbar:sr-only"
+                                :class="{ 'sr-only': toolbarLayout['is-filter-compact'] }"
                                 v-text="toolbarColumn.label + ':'"
                             ></span>
 
                             <span
                                 class="max-w-[10rem] truncate group-[.is-condensed]/toolbar:sr-only font-medium text-gray-800 dark:text-white"
+                                :class="{ 'sr-only': toolbarLayout['is-filter-compact'] }"
                                 v-text="toolbarFilterLabel(toolbarColumn)"
                             ></span>
 
