@@ -7,7 +7,6 @@ use Laravel\Ai\Tools\Request;
 use Webkul\AiAgent\DTOs\CredentialConfig;
 use Webkul\AiAgent\Http\Client\AiApiClient;
 use Webkul\AiAgent\Services\EnrichmentService;
-use Webkul\MagicAI\Enums\AiProvider;
 use Webkul\Product\Repositories\ProductRepository;
 
 class GenerateContent extends ProductTool
@@ -64,14 +63,7 @@ class GenerateContent extends ProductTool
 
         try {
             $apiClient = resolve(AiApiClient::class);
-            $apiClient->configure(new CredentialConfig(
-                id: $this->context->platform->id,
-                label: $this->context->platform->label,
-                provider: $this->context->platform->provider,
-                apiUrl: $this->context->platform->api_url ?: AiProvider::from($this->context->platform->provider)->defaultUrl(),
-                apiKey: $this->context->platform->api_key,
-                model: $this->context->model,
-            ));
+            $apiClient->configure(CredentialConfig::fromPlatform($this->context->platform, $this->context->model));
 
             $enriched = $this->enrichmentService->enrich(
                 ctx: $ctx,

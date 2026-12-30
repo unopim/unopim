@@ -2,6 +2,7 @@
 
 namespace Webkul\AiAgent\Chat;
 
+use Webkul\AiAgent\Enums\ApprovalMode;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\User\Models\Admin;
 
@@ -32,6 +33,7 @@ final readonly class ChatContext
      * @param  string|null  $requestId  Identity of one logical send; preserved across transport retries
      * @param  bool  $hasNewImages  Distinguishes a new upload from images retained from earlier turns
      * @param  array  $extensions  Bounded client selections; extensions must resolve and authorize them
+     * @param  ApprovalMode|null  $approval  Overrides the configured approval mode; null reads the configuration
      */
     public function __construct(
         public string $message,
@@ -51,6 +53,7 @@ final readonly class ChatContext
         public ?string $requestId = null,
         public bool $hasNewImages = false,
         public array $extensions = [],
+        public ?ApprovalMode $approval = null,
     ) {
         // Validate locale and channel to prevent SQL injection in JSON_EXTRACT paths.
         if (! preg_match('/^[a-zA-Z0-9_-]+$/', $locale)) {
@@ -76,6 +79,14 @@ final readonly class ChatContext
         }
 
         return $this->user->hasPermission($permission);
+    }
+
+    /**
+     * The approval mode that governs this request's write tools.
+     */
+    public function approvalMode(): ApprovalMode
+    {
+        return $this->approval ?? ApprovalMode::fromConfig();
     }
 
     /**

@@ -6,6 +6,7 @@ use Webkul\AiAgent\Contracts\PipelineStageContract;
 use Webkul\AiAgent\DTOs\AgentPayload;
 use Webkul\AiAgent\DTOs\ImageProductContext;
 use Webkul\AiAgent\Exceptions\PipelineException;
+use Webkul\AiAgent\Support\ConfidenceThreshold;
 
 /**
  * Stage 5 — Evaluates how reliably each enriched attribute was detected
@@ -23,7 +24,7 @@ use Webkul\AiAgent\Exceptions\PipelineException;
  *   visionDetections    — original detection keys (high confidence)
  *
  * Reads from context (optional):
- *   confidenceThreshold  float  Mark for review below this value (default: 0.6)
+ *   confidenceThreshold  float  Mark for review below this value (default: the configured confidence threshold)
  *
  * Writes to metadata:
  *   confidenceScores    array<string, float>  Per-key confidence (0.0 – 1.0)
@@ -66,7 +67,7 @@ class ConfidenceScoreStep implements PipelineStageContract
 
         throw_unless(is_array($enriched), PipelineException::class, 'ConfidenceScoreStep: enrichedAttributes is missing — EnrichmentStep must run first.', self::class);
 
-        $threshold = (float) ($payload->context['confidenceThreshold'] ?? 0.6);
+        $threshold = (float) ($payload->context['confidenceThreshold'] ?? ConfidenceThreshold::fromConfig());
         $enrichedKeys = (array) ($payload->metadata['enrichedKeys'] ?? []);
         $visionDetection = (array) ($payload->metadata['visionDetections'] ?? []);
 

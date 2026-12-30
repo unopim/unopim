@@ -83,3 +83,13 @@ test('batched saves include every message and deletion, even beyond the browser 
     assert.equal(saved.flatMap(x=>x.deleted_message_ids).length,210);
     assert.equal(w.sessions[0].messages.length,50);
 });
+
+test('approved mutations refresh the edit page once through admin navigation', () => {
+    const href = '/admin/catalog/products/edit/1';
+    const {widget: w} = widget([], {window: {location: {pathname: href, href}}, setTimeout: callback => callback()});
+    const visits = [];
+    w.$navigate = url => visits.push(url);
+    w.reloadAfterProposals([{mutated: false}]);
+    w.reloadAfterProposals([{mutated: true}, {mutated: true}]);
+    assert.deepEqual(visits, [href]);
+});

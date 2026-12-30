@@ -77,28 +77,48 @@
                 });
 
                 tribute.attach(this.$refs.promptInput);
+
+                this.tribute = tribute;
+            },
+
+            beforeUnmount() {
+                this.tribute?.detach(this.$refs.promptInput);
             },
 
             methods: {
                 openSuggestions() {
-                    this.prompt += ' @';
+                    const textarea = this.$refs.promptInput;
 
-                    this.$nextTick(() => {
-                        const textarea = this.$refs.promptInput;
+                    if (textarea.value !== '' && ! /\s$/.test(textarea.value)) {
+                        textarea.value += ' ';
+                    }
 
-                        textarea.focus();
-                        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-                        textarea.dispatchEvent(new KeyboardEvent('keydown', { key: '@', bubbles: true }));
-                        textarea.dispatchEvent(new KeyboardEvent('keyup', { key: '@', bubbles: true }));
-                    });
+                    textarea.focus();
+                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+                    this.tribute.showMenuForCollection(textarea);
+
+                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
                 },
 
                 async fetchSuggestionValues(text, cb) {
-                    const response = await fetch(
-                        `{{ route('admin.magic_ai.suggestion_values') }}?query=${encodeURIComponent(text)}&entity_name=${encodeURIComponent(this.entityName)}&locale={{ core()->getRequestedLocaleCode() }}`
-                    );
+                    const params = new URLSearchParams({ query: text, locale: '{{ core()->getRequestedLocaleCode() }}' });
 
-                    cb(await response.json());
+                    if (this.entityName) {
+                        params.set('entity_name', this.entityName);
+                    }
+
+                    try {
+                        const response = await fetch(`{{ route('admin.magic_ai.suggestion_values') }}?${params}`, {
+                            headers: { Accept: 'application/json' },
+                        });
+
+                        const items = response.ok ? await response.json() : [];
+
+                        cb(Array.isArray(items) ? items : []);
+                    } catch {
+                        cb([]);
+                    }
                 },
             },
         });
