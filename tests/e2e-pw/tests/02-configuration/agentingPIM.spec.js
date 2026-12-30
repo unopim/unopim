@@ -282,7 +282,7 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
   const configuredPlatform = adminPageWithWidget.locator('.row')
     .filter({ has: adminPageWithWidget.getByText('OpenAI', { exact: true }) })
     .filter({ has: adminPageWithWidget.getByText('Yes', { exact: true }) })
-    .filter({ has: adminPageWithWidget.getByText('Enable', { exact: true }) });
+    .filter({ has: adminPageWithWidget.getByText('Enabled', { exact: true }) });
   if (await configuredPlatform.count()) {
     return;
   }
