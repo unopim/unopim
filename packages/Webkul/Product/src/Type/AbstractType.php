@@ -142,21 +142,12 @@ abstract class AbstractType
             $productValues[self::CATEGORY_VALUES_KEY] = $data[self::CATEGORY_VALUES_KEY];
         }
 
-        $submittedSections = array_keys(array_filter(
-            [
-                self::RELATED_ASSOCIATION_KEY     => $data[self::RELATED_ASSOCIATION_KEY] ?? null,
-                self::UP_SELLS_ASSOCIATION_KEY    => $data[self::UP_SELLS_ASSOCIATION_KEY] ?? null,
-                self::CROSS_SELLS_ASSOCIATION_KEY => $data[self::CROSS_SELLS_ASSOCIATION_KEY] ?? null,
-            ],
-            fn (mixed $skus): bool => is_array($skus)
-        ));
+        $flatSections = array_filter(array_intersect_key($data, array_flip(self::ASSOCIATION_SECTIONS)), 'is_array');
+        $provided = $data[self::PRODUCT_VALUES_KEY][self::ASSOCIATION_VALUES_KEY] ?? [];
+        $stored = $product->values[self::ASSOCIATION_VALUES_KEY] ?? [];
 
-        if (is_array($productValues[self::ASSOCIATION_VALUES_KEY] ?? null) && ! empty($data[self::PRODUCT_VALUES_KEY])) {
-            $submittedSections = array_merge($submittedSections, array_keys($productValues[self::ASSOCIATION_VALUES_KEY]));
-        }
-
-        if (! isset($productValues[self::ASSOCIATION_VALUES_KEY]) && isset($product->values[self::ASSOCIATION_VALUES_KEY])) {
-            $productValues[self::ASSOCIATION_VALUES_KEY] = $product->values[self::ASSOCIATION_VALUES_KEY];
+        if ($flatSections || $provided || $stored) {
+            $productValues[self::ASSOCIATION_VALUES_KEY] = $flatSections + $provided + $stored;
         }
 
         $unifiedAssociations = $data[self::ASSOCIATION_VALUES_KEY] ?? [];
@@ -172,16 +163,6 @@ abstract class AbstractType
 
             foreach ($legacySkuLists as $section => $skus) {
                 $productValues[self::ASSOCIATION_VALUES_KEY][$section] = $skus;
-            }
-        }
-
-        foreach ([
-            self::UP_SELLS_ASSOCIATION_KEY,
-            self::CROSS_SELLS_ASSOCIATION_KEY,
-            self::RELATED_ASSOCIATION_KEY,
-        ] as $section) {
-            if (! array_key_exists($section, $unifiedAssociations) && is_array($data[$section] ?? null)) {
-                $productValues[self::ASSOCIATION_VALUES_KEY][$section] = $data[$section];
             }
         }
 
@@ -213,7 +194,7 @@ abstract class AbstractType
                 $productValues,
                 array_merge(
                     array_keys($unifiedAssociations),
-                    array_diff(self::ASSOCIATION_SECTIONS, $submittedSections)
+                    self::excludedLegacyAssociationSections($data, $flatSections)
                 )
             );
 
@@ -336,6 +317,16 @@ abstract class AbstractType
                 report($exception);
             }
         }
+    }
+
+    /**
+     * Exclude legacy links omitted from a partial product update.
+     */
+    public static function excludedLegacyAssociationSections(array $data, array $flatSections = []): array
+    {
+        $provided = $data[self::PRODUCT_VALUES_KEY][self::ASSOCIATION_VALUES_KEY] ?? [];
+
+        return array_diff(self::ASSOCIATION_SECTIONS, array_keys($flatSections + $provided));
     }
 
     /**
@@ -909,6 +900,13 @@ abstract class AbstractType
     {
         $product = $this->productRepository->find($id);
 
+        $submitted = $data;
+        $stored = $product->values[self::ASSOCIATION_VALUES_KEY] ?? [];
+
+        if ($stored !== []) {
+            $data[self::PRODUCT_VALUES_KEY][self::ASSOCIATION_VALUES_KEY] = ($data[self::PRODUCT_VALUES_KEY][self::ASSOCIATION_VALUES_KEY] ?? []) + $stored;
+        }
+
         $product->values = $data[self::PRODUCT_VALUES_KEY];
 
         $product->fill($data);
@@ -920,7 +918,7 @@ abstract class AbstractType
         }
 
         if ($product->id) {
-            $this->syncAssociationLinks($product, $product->values ?? []);
+            $this->syncAssociationLinks($product, $product->values ?? [], self::excludedLegacyAssociationSections($submitted));
         }
 
         return $product;
