@@ -279,9 +279,11 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
 
   await adminPageWithWidget.goto('/admin/magic-ai/platforms', { waitUntil: 'networkidle' });
 
-  // Check if platform already exists in the datagrid (before opening modal)
-  const existingPlatform = adminPageWithWidget.locator('span[title="Edit"]');
-  if (await existingPlatform.first().isVisible({ timeout: 3000 }).catch(() => false)) {
+  const configuredPlatform = adminPageWithWidget.locator('.row')
+    .filter({ has: adminPageWithWidget.getByText('OpenAI', { exact: true }) })
+    .filter({ has: adminPageWithWidget.getByText('Yes', { exact: true }) })
+    .filter({ has: adminPageWithWidget.getByText('Enable', { exact: true }) });
+  if (await configuredPlatform.count()) {
     return;
   }
 
