@@ -195,7 +195,7 @@
             :disabled="isTesting"
             @click="runTest"
         >
-            <span v-show="isTesting" class="icon-spinner animate-spin"></span>
+            <span v-show="isTesting" class="icon-refresh animate-spin"></span>
             <span>@lang('webhook::app.webhooks.form.test-btn')</span>
         </button>
     </script>

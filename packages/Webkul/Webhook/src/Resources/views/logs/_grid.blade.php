@@ -93,7 +93,7 @@
                                     v-if="isLoading"
                                     class="flex items-center justify-center px-4 py-8"
                                 >
-                                    <span class="icon-spinner animate-spin text-3xl text-gray-400"></span>
+                                    <span class="icon-refresh animate-spin text-3xl text-gray-400"></span>
                                 </div>
 
                                 <div v-else-if="log" class="px-4 py-3 border-b dark:border-gray-800">

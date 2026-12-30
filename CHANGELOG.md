@@ -187,6 +187,7 @@
 - Fixed deleting a variant structure already deleted in another tab reporting success. It now shows "Variant structure not found."
 - Fixed admins without the attribute family edit permission being able to read any family's groups and their attributes.
 - Fixed Grid requests now return 422 for an invalid page size, page number, sort order, filter value, or an export without a format. Page size is capped at 50, and a very high page number is lowered so it never skips more than 10,000,000 rows. An unknown sort column, and `productIds` on grids other than products, are ignored. Saved product grid views accept a `perPage` up to 50 (was 100).
+- Fixed missing admin icons and corrected arrow directions in translation, mass-action and AI image controls.
 
 ## BC Breaks
 

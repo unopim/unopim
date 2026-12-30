@@ -117,7 +117,7 @@
                         class="flex justify-center py-4"
                         v-if="isLoading"
                     >
-                        <span class="icon-loader text-2xl animate-spin"></span>
+                        <span class="icon-refresh text-2xl animate-spin"></span>
                     </div>
                 </div>
 

@@ -17,7 +17,7 @@
                     <!-- Modal Header -->
                     <x-slot:header>
                         <p class="flex gap-2.5 items-center text-lg text-gray-800 dark:text-white font-bold">
-                            <span class="icon-magic text-2xl text-gray-800 dark:text-white"></span>
+                            <span class="icon-magic-ai text-2xl text-gray-800 dark:text-white"></span>
                             @lang('admin::app.components.tinymce.ai-generation.title')
                         </p>
                     </x-slot>
@@ -228,7 +228,7 @@
                                     </template>
 
                                     <template v-else>
-                                        <span class="icon-magic text-2xl text-primary-700"></span>
+                                        <span class="icon-magic-ai text-2xl text-primary-700"></span>
                                         @lang('admin::app.components.tinymce.ai-generation.generate')
                                     </template>
                                 </button>
@@ -249,7 +249,7 @@
                                     </template>
 
                                     <template v-else>
-                                        <span class="icon-magic text-2xl text-primary-700"></span>
+                                        <span class="icon-magic-ai text-2xl text-primary-700"></span>
                                         @lang('admin::app.components.media.images.ai-generation.regenerate')
                                     </template>
                                 </button>

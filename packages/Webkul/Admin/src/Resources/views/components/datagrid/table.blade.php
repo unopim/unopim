@@ -77,7 +77,7 @@
                                             <span class="flex items-center gap-2">
                                                 <span
                                                     class="text-lg text-primary-600"
-                                                    :class="$parent.isSelectingAllMatching ? 'icon-loader animate-spin' : 'icon-select-all'"
+                                                    :class="$parent.isSelectingAllMatching ? 'icon-refresh animate-spin' : 'icon-checkbox-check'"
                                                 >
                                                 </span>
 
