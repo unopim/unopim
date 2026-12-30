@@ -16,9 +16,9 @@ async function fillTinyMCE(page, editorId, text) {
   await iframe.scrollIntoViewIfNeeded();
   await iframe.waitFor({ state: 'visible', timeout: 10000 });
   const frame = page.frameLocator(`#${editorId}_ifr`);
-  await frame.locator('body[contenteditable="true"]').waitFor({ state: 'visible', timeout: 10000 });
-  await frame.locator('body').click();
-  await page.keyboard.type(text);
+  const body = frame.locator('body[contenteditable="true"]');
+  await body.fill(text);
+  await expect(body).toHaveText(text);
   await page.evaluate((id) => {
     const editor = tinymce.get(id);
     if (editor) {
