@@ -99,6 +99,8 @@ class ConfigurationController extends Controller
 
     /**
      * Whether the admin holds every given ACL key and its module is switched on.
+     * A section reserved for full access, such as the SSO settings, stays hidden
+     * from a custom role even when that role holds the section's own key.
      *
      * @param  array<int, string>  $aclKeys
      */
@@ -106,6 +108,10 @@ class ConfigurationController extends Controller
     {
         foreach ($aclKeys as $aclKey) {
             if (! app(ModuleGate::class)->allowsKey($aclKey) || ! bouncer()->hasPermission($aclKey)) {
+                return false;
+            }
+
+            if ($this->systemSettings->requiresFullAccess($aclKey) && ! $this->systemSettings->currentAdminHasFullAccess()) {
                 return false;
             }
         }
@@ -145,6 +151,12 @@ class ConfigurationController extends Controller
 
             abort_unless(
                 bouncer()->hasPermission($aclKey),
+                403,
+                trans('admin::app.errors.403.message')
+            );
+
+            abort_if(
+                $this->systemSettings->requiresFullAccess($aclKey) && ! $this->systemSettings->currentAdminHasFullAccess(),
                 403,
                 trans('admin::app.errors.403.message')
             );

@@ -12,6 +12,8 @@ class FakeSsoProvider extends AbstractOAuthProvider
 
     public static ?string $email = 'fake-sso-user@example.com';
 
+    public static bool $emailVerified = true;
+
     public function getCode(): string
     {
         return 'fake';
@@ -41,6 +43,6 @@ class FakeSsoProvider extends AbstractOAuthProvider
     {
         return static::$email === null
             ? null
-            : new SsoIdentity(identifier: 'fake-subject-'.static::$email, email: static::$email);
+            : new SsoIdentity(identifier: 'fake-subject-'.static::$email, email: static::$email, emailVerified: static::$emailVerified);
     }
 }
