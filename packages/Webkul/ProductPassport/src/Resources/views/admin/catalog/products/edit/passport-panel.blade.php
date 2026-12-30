@@ -322,7 +322,7 @@
 
                                                 <x-admin::table.td>{{ $version->published_at }}</x-admin::table.td>
 
-                                                <x-admin::table.td>{{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
+                                                <x-admin::table.td v-pre>{{ $version->publishedBy?->name ?? trans('passport::app.publications.versions.system') }}</x-admin::table.td>
 
                                                 <x-admin::table.td>
                                                     @if ($version->redacted_at !== null)

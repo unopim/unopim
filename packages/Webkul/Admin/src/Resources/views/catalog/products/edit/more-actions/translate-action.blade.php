@@ -13,7 +13,7 @@
     :locale-value='@json($localeValue)'
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
-    :model="'{{$model}}'"
+    :model='@json((string) $model)'
 >
 </v-translate-attribute>
 

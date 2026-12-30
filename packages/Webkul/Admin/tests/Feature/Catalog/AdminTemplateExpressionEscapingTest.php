@@ -110,3 +110,53 @@ it('wraps heading title and subtitle in v-pre while leaving slot mode untouched'
         ->not->toContain('v-pre')
         ->toContain('<span>{{ expr }}</span>');
 });
+
+it('wraps media field instructions in v-pre', function (): void {
+    $payload = 'Instructions {{ 7 * 7 }}';
+
+    $html = Blade::render(
+        '<x-admin::media.field :instructions="$instructions"><div>slot</div></x-admin::media.field>',
+        ['instructions' => $payload]
+    );
+
+    expect($html)->toMatch('/<p[^>]*\bv-pre\b[^>]*>'.preg_quote(e($payload), '/').'<\/p>/');
+});
+
+it('serializes translate button string props as JSON literals', function (): void {
+    $field = Attribute::query()->where('code', 'sku')->firstOrFail();
+    $fieldLabel = "Label ' {{ 7 * 7 }}";
+    $value = "Val ' {{ 7 * 7 }}";
+
+    $html = view('admin::catalog.products.edit.fields.translate-button', [
+        'field'                    => $field,
+        'value'                    => $value,
+        'fieldLabel'               => $fieldLabel,
+        'fieldType'                => 'text',
+        'currentLocaleCode'        => 'en_US',
+        'currentChannelCode'       => 'default',
+        'globaltranslationEnabled' => 1,
+        'channelValue'             => 'default',
+        'localeValue'              => 'en_US',
+        'targetChannel'            => 'default',
+        'targetlocales'            => json_encode(['en_US']),
+        'model'                    => "model'x",
+    ])->render();
+
+    expect($html)
+        ->toContain(":field='".json_encode($fieldLabel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)."'")
+        ->toContain(":value='".json_encode(json_encode(e($value)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)."'")
+        ->not->toContain(":field=\"'");
+});
+
+it('serializes multiselect control error key with JSON encoding', function (): void {
+    $name = "values[en_US][a'b]";
+
+    $html = Blade::render(
+        '<x-admin::form.control-group.control type="multiselect" :name="$name" options="[]" />',
+        ['name' => $name]
+    );
+
+    expect($html)
+        ->toContain('errors['.json_encode($name, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT).']')
+        ->not->toContain("errors['");
+});
