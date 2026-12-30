@@ -124,7 +124,7 @@
 
                 <x-admin::media.image
                     name="{{ $fieldName }}"
-                    ::class="[errors && errors['{{ $fieldName }}'] ? 'border !border-red-600 hover:border-red-600' : '']"
+                    ::class='[errors && errors[@json((string) $fieldName)] ? "border !border-red-600 hover:border-red-600" : ""]'
                     :allow-download="true"
                     :full-preview="true"
                     :id="$field->code"
