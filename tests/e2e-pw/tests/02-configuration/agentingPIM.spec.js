@@ -304,12 +304,11 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
   // Click outside API key field to trigger model fetch via AJAX
   await adminPageWithWidget.locator('input[name="label"]').click();
   const chatModel = adminPageWithWidget.getByRole('checkbox', { name: 'gpt-4.1-mini', exact: true });
-  await expect(chatModel).toBeVisible();
-  const selectedModels = adminPageWithWidget.getByRole('button', { name: /^Remove model / });
+  await chatModel.check();
+  const selectedModels = adminPageWithWidget.getByRole('button', { name: /^Remove model (?!gpt-4\.1-mini$)/ });
   while (await selectedModels.count()) {
     await selectedModels.first().click();
   }
-  await chatModel.check();
   await expect(adminPageWithWidget.locator('input[name="models"]')).toHaveValue('gpt-4.1-mini');
 
   // Mark as default — use JavaScript to check the sr-only checkbox reliably
@@ -320,7 +319,11 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
     }
   });
 
+  const connection = adminPageWithWidget.waitForResponse(response =>
+    response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith('/platforms/test-connection')
+  );
   await clickSave(adminPageWithWidget, 'Save');
+  expect((await connection).status(), 'OpenAI platform connection check').toBe(200);
   await expect(adminPageWithWidget.getByText(/saved successfully|created successfully|updated successfully/i)).toBeVisible({ timeout: 30000 });
 });
 
