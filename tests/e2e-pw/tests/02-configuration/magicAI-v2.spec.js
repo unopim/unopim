@@ -1,11 +1,17 @@
 const { test, expect } = require('../../utils/fixtures');
 const { clickSave, generateUid, closeDropdown, visiblePaginationSymbols } = require('../../utils/helpers');
 
+const { platformTestKey, useOpenAiPlatformFixture } = require('../../utils/openai-platform');
+
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 const MAGIC_AI_CONFIG_URL = '/admin/magic-ai/settings';
 const MAGIC_AI_PLATFORM_URL = '/admin/magic-ai/platforms';
 
 test.describe('UnoPim Magic AI v2.1.0 Configuration', () => {
+
+test.beforeEach(async ({ adminPage }) => {
+  await useOpenAiPlatformFixture(adminPage);
+});
 
 // ═════════════════════════════════════════════════
 // SECTION 1: Configuration Page Layout
@@ -472,7 +478,6 @@ test('8.2 - Open Agenting PIM button is visible on Magic AI config page', async 
 // ═════════════════════════════════════════════════
 
 test('9.1 - Add Platform with valid OpenAI API key fetches models automatically', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
 
   await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
@@ -486,7 +491,7 @@ test('9.1 - Add Platform with valid OpenAI API key fetches models automatically'
       discoveryRequests++;
     }
   });
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPage.locator('input[name="api_key"]').fill(platformTestKey);
   const modelCheckbox = adminPage.locator('.grid.grid-cols-2 label input[type="checkbox"]').first();
   await expect(modelCheckbox).toBeVisible({ timeout: 30000 });
   await adminPage.locator('input[name="label"]').click();
@@ -505,7 +510,7 @@ async function fetchOpenAiModels(adminPage) {
   const responsePromise = adminPage.waitForResponse(response =>
     response.request().method() === 'POST' && response.url().endsWith('/fetch-models')
   );
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPage.locator('input[name="api_key"]').fill(platformTestKey);
   await adminPage.locator('input[name="label"]').click();
   const response = await responsePromise;
   expect(response.ok()).toBeTruthy();
@@ -515,14 +520,12 @@ async function fetchOpenAiModels(adminPage) {
 }
 
 test('9.2 - Fetched OpenAI models appear in the model list', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
   const models = await fetchOpenAiModels(adminPage);
   await expect(adminPage.getByRole('checkbox', { name: models[0], exact: true })).toBeVisible();
 });
 
 test('9.3 - Model search filters the model checkbox list', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
   const models = await fetchOpenAiModels(adminPage);
   const search = adminPage.getByPlaceholder('Search models...');
@@ -533,7 +536,6 @@ test('9.3 - Model search filters the model checkbox list', async ({ adminPage })
 });
 
 test('9.4 - Selecting a model adds it as a tag chip', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
 
   await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
@@ -541,7 +543,7 @@ test('9.4 - Selecting a model adds it as a tag chip', async ({ adminPage }) => {
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPage.locator('input[name="api_key"]').fill(platformTestKey);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -560,7 +562,6 @@ test('9.4 - Selecting a model adds it as a tag chip', async ({ adminPage }) => {
 });
 
 test('9.5 - Removing a model tag chip unchecks it in the list', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
 
   await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
@@ -568,7 +569,7 @@ test('9.5 - Removing a model tag chip unchecks it in the list', async ({ adminPa
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPage.locator('input[name="api_key"]').fill(platformTestKey);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -586,7 +587,6 @@ test('9.5 - Removing a model tag chip unchecks it in the list', async ({ adminPa
 });
 
 test('9.6 - Adding a custom model ID via the text input', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
 
   await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
@@ -594,7 +594,7 @@ test('9.6 - Adding a custom model ID via the text input', async ({ adminPage }) 
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPage.locator('input[name="api_key"]').fill(platformTestKey);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -610,7 +610,6 @@ test('9.6 - Adding a custom model ID via the text input', async ({ adminPage }) 
 
 
 test('9.8 - Save platform with valid API key and selected models succeeds', async ({ adminPage }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping credential tests');
   test.setTimeout(60000);
 
   const uid = generateUid();
@@ -623,7 +622,7 @@ test('9.8 - Save platform with valid API key and selected models succeeds', asyn
 
   await adminPage.locator('input[name="label"]').clear();
   await adminPage.locator('input[name="label"]').fill(uniqueLabel);
-  await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPage.locator('input[name="api_key"]').fill(platformTestKey);
   await adminPage.locator('input[name="label"]').click();
 
   await adminPage.locator('input[type="checkbox"]').first().waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
@@ -637,7 +636,7 @@ test('9.8 - Save platform with valid API key and selected models succeeds', asyn
 
   await clickSave(adminPage, 'Save');
   const successMsg = adminPage.getByText(/saved successfully|created successfully/i);
-  await expect(successMsg).toBeVisible({ timeout: 20000 }).catch(() => {});
+  await expect(successMsg).toBeVisible({ timeout: 20000 });
 
   // Cleanup: delete the platform
   await adminPage.goto(MAGIC_AI_PLATFORM_URL, { waitUntil: 'networkidle' });
