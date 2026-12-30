@@ -1,8 +1,12 @@
-# Unreleased
+# 3.1.6 — December 30th, 2026
 
 ## Security
 
 - Prevented Vue template evaluation of stored text and attribute expressions in catalog, media instructions, data-transfer, product passport, AI translation, and shared heading/breadcrumb views.
+
+## Bug fixes
+
+- Completeness recalculations now emit events only for products whose score actually changed.
 
 # 3.1.5 — December 22nd, 2026
 
