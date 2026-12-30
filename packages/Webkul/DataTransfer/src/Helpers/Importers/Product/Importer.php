@@ -147,8 +147,6 @@ class Importer extends AbstractImporter
 
     const ERROR_NOT_FOUND_LOCALE_IN_CHANNEL = 'locale_not_found_in_channel';
 
-    const ERROR_NOT_UNIQUE_VALUE = 'not_unique_value';
-
     const ERROR_PARENT_DOES_NOT_EXIST = 'parent_not_exist';
 
     const ERROR_WRONG_FAMILY_FOR_VARIANT = 'incorrect_family_for_variant';
@@ -248,6 +246,8 @@ class Importer extends AbstractImporter
     protected array $cachedVariantValues = [];
 
     protected array $cachedUniqueValues = [];
+
+    private bool $validationWorker = false;
 
     protected array $channelCachedValues = [];
 
@@ -671,6 +671,7 @@ class Importer extends AbstractImporter
          * These are no longer needed once validation is complete.
          */
         $this->existingUniqueDBValues = [];
+        $this->fileUniqueValues = null;
         $this->cachedUniqueValues = [];
         $this->channelCachedValues = [];
         $this->localeCachedValues = [];
@@ -825,6 +826,7 @@ class Importer extends AbstractImporter
             }
 
             if ($pid === 0) {
+                $this->validationWorker = true;
                 /**
                  * === CHILD PROCESS ===
                  * Reconnect DB (connections can't be shared after fork).
@@ -931,12 +933,7 @@ class Importer extends AbstractImporter
 
         $this->cleanupTempDir($tempDir);
 
-        /**
-         * Re-read source to populate parent state:
-         * - Valid rows: mark in $validatedRows without re-running validation
-         * - Invalid rows: re-validate in parent to capture error details
-         *   (typically <1% of total rows, so overhead is negligible)
-         */
+        // Only the parent sees every worker's rows in source order.
         $source->rewind();
         $idx = 0;
 
@@ -953,13 +950,25 @@ class Importer extends AbstractImporter
                 } elseif (isset($allInvalidRows[$rowNumber])) {
                     $this->validateRow($rowData, $rowNumber);
                 } else {
-                    $this->validatedRows[$rowNumber] = true;
+                    $this->acceptWorkerRow($rowData, $rowNumber);
                 }
             } catch (\InvalidArgumentException) {
             }
 
             $source->next();
             $idx++;
+        }
+    }
+
+    /**
+     * Check file-wide uniqueness for a row that passed worker validation.
+     */
+    protected function acceptWorkerRow(array $rowData, int $rowNumber): void
+    {
+        $this->validatedRows[$rowNumber] = true;
+
+        if (isset($rowData['sku'], $rowData['type'], $rowData[self::ATTRIBUTE_FAMILY_CODE]) && $this->import->action !== Import::ACTION_DELETE) {
+            $this->validatUniqueAttributeValues([...EscapeFormulaOperators::unescapeRow($rowData), 'sku' => $rowData['sku']], $rowNumber);
         }
     }
 
@@ -1458,8 +1467,6 @@ class Importer extends AbstractImporter
             $validator->failed(),
         ));
 
-        $this->validatUniqueAttributeValues([...$validatableRow, 'sku' => $rowData['sku']], $rowNumber);
-
         if ($rowData['type'] == ProductType::Configurable->value && empty($rowData[self::VARIANT_STRUCTURE_CODE])) {
             if (empty($rowData['configurable_attributes'])) {
                 $this->skipRow(
@@ -1510,6 +1517,7 @@ class Importer extends AbstractImporter
         }
 
         $this->isUniqueVariation($rowData, $rowNumber);
+        $this->validatUniqueAttributeValues([...$validatableRow, 'sku' => $rowData['sku']], $rowNumber);
 
         $this->validateVariantGroupAxes($rowData, $rowNumber);
 
@@ -3928,151 +3936,44 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Validate unique product attribute values.
-     *
-     * Optimized: CSV-internal duplicates are checked via in-memory caches.
-     * DB uniqueness is checked against pre-loaded existingUniqueDBValues
-     * instead of running per-row `unique:products,...` DB queries.
+     * Check scoped ownership against the file and preloaded product values.
      */
-    protected function validatUniqueAttributeValues(array $rowData, int $rowNumber)
+    protected function validatUniqueAttributeValues(array $rowData, int $rowNumber): void
     {
+        if ($this->validationWorker) {
+            return;
+        }
+
         $configurableAttributes = [];
 
-        if ($rowData['type'] == ProductType::Configurable->value && ! empty($rowData['configurable_attributes'])) {
-            $configurableAttributes = str_contains($rowData['configurable_attributes'], ',') ? explode(',', $rowData['configurable_attributes'] ?? '') : [$rowData['configurable_attributes']];
-
-            $configurableAttirbutes = array_filter($configurableAttributes, trim(...));
+        if ($rowData['type'] === ProductType::Configurable->value && ! empty($rowData['configurable_attributes'])) {
+            $configurableAttributes = array_map(trim(...), explode(',', $rowData['configurable_attributes']));
         }
 
         $familyAttributes = $this->getProductTypeFamilyAttributes($rowData['type'], $rowData[self::ATTRIBUTE_FAMILY_CODE])->where('is_unique', 1);
-
         $existingProductId = $this->skuStorage->get($rowData['sku'])['id'] ?? null;
 
+        $fields = [];
+
         foreach ($familyAttributes as $attribute) {
-            $hasError = false;
+            $code = $attribute->code;
+            $value = (string) ($rowData[$code] ?? '');
 
-            $attributeCode = $attribute->code;
-
-            if ($configurableAttributes !== [] && in_array($attributeCode, $configurableAttributes)) {
+            if ($code === 'sku' || $value === '' || in_array($code, $configurableAttributes, true)) {
                 continue;
             }
 
-            if (! isset($rowData[$attributeCode])) {
-                continue;
+            $scope = $this->getUniqueScopeKey($attribute, $rowData);
+            $owner = $this->existingUniqueDBValues[$code][$scope][$value] ?? null;
+
+            if ($owner !== null && (int) $owner !== (int) $existingProductId) {
+                $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $code, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $code]));
             }
 
-            if ($attribute->isLocaleAndChannelBasedAttribute()) {
-                foreach ($this->channelLocaleCachedValues[$rowData['channel']][$rowData['locale']] ?? [] as $productData) {
-                    if (! isset($productData[$rowData['channel']][$rowData['locale']][$attributeCode])) {
-                        continue;
-                    }
-
-                    if ($productData[$rowData['channel']][$rowData['locale']][$attributeCode] == $rowData[$attributeCode]) {
-                        $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $attributeCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $attributeCode]));
-
-                        $hasError = true;
-
-                        break;
-                    }
-                }
-
-                if (! $hasError && ! empty($rowData[$attributeCode])) {
-                    $this->channelLocaleCachedValues[$rowData['channel']][$rowData['locale']] = [$attributeCode => $rowData[$attributeCode]];
-                }
-
-                continue;
-            }
-
-            if ($attribute->isChannelBasedAttribute()) {
-                foreach ($this->channelCachedValues[$rowData['channel']] ?? [] as $productData) {
-                    if (! isset($productData[$rowData['channel']][$attributeCode])) {
-                        continue;
-                    }
-
-                    if ($productData[$rowData['channel']][$attributeCode] == $rowData[$attributeCode]) {
-                        $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $attributeCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $attributeCode]));
-
-                        $hasError = true;
-
-                        break;
-                    }
-                }
-
-                if (! $hasError && ! empty($rowData[$attributeCode])) {
-                    $this->channelCachedValues[$rowData['channel']] = [$attributeCode => $rowData[$attributeCode]];
-                }
-
-                continue;
-            }
-
-            if ($attribute->isLocaleBasedAttribute()) {
-                foreach ($this->localeCachedValues[$rowData['locale']] ?? [] as $productData) {
-                    if (! isset($productData[$rowData['locale']][$attributeCode])) {
-                        continue;
-                    }
-
-                    if ($productData[$rowData['locale']][$attributeCode] == $rowData[$attributeCode]) {
-                        $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $attributeCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $attributeCode]));
-
-                        $hasError = true;
-
-                        break;
-                    }
-                }
-
-                if (! $hasError && ! empty($rowData[$attributeCode])) {
-                    $this->localeCachedValues[$rowData['locale']] = [$attributeCode => $rowData[$attributeCode]];
-                }
-
-                continue;
-            }
-
-            foreach ($this->cachedUniqueValues as $sku => $productData) {
-                if (! isset($productData[$attributeCode])) {
-                    continue;
-                }
-
-                if ($productData[$attributeCode] == $rowData[$attributeCode] && $sku != $rowData['sku']) {
-                    $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $attributeCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $attributeCode]));
-
-                    $hasError = true;
-
-                    break;
-                }
-            }
-
-            if (! $hasError && ! empty($rowData[$attributeCode])) {
-                $this->cachedUniqueValues[$rowData['sku']][$attributeCode] = $rowData[$attributeCode];
-            }
+            $fields[$code] = [$scope, $value];
         }
 
-        /**
-         * Check DB uniqueness against pre-loaded values instead of
-         * running per-row `unique:products,...` queries via Validator.
-         */
-        foreach ($familyAttributes as $attribute) {
-            $attributeCode = $attribute->code;
-
-            if ($configurableAttributes !== [] && in_array($attributeCode, $configurableAttributes)) {
-                continue;
-            }
-            if (! isset($rowData[$attributeCode])) {
-                continue;
-            }
-            if (empty($rowData[$attributeCode])) {
-                continue;
-            }
-
-            $scopeKey = $this->getUniqueScopeKey($attribute, $rowData);
-            $value = (string) $rowData[$attributeCode];
-
-            if (
-                isset($this->existingUniqueDBValues[$attributeCode][$scopeKey][$value])
-                && (int) $this->existingUniqueDBValues[$attributeCode][$scopeKey][$value] !== (int) $existingProductId
-            ) {
-                $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $attributeCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $attributeCode]));
-            }
-        }
+        $this->claimUniqueFields($fields, (string) $rowData['sku'], $rowNumber);
     }
 
     /**

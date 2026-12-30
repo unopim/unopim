@@ -42,8 +42,6 @@ class Importer extends AbstractImporter
      */
     public const ERROR_NOT_FOUND_LOCALE = 'locale_not_exist';
 
-    const ERROR_NOT_UNIQUE_VALUE = 'not_unique_value';
-
     const ERROR_RELATED_TO_CHANNEL = 'channel_related_category_root';
 
     const ERROR_USED_BY_PRODUCTS = 'category_used_by_products';
@@ -172,6 +170,7 @@ class Importer extends AbstractImporter
             : [];
 
         parent::validateData();
+        $this->fileUniqueValues = null;
     }
 
     /**
@@ -603,72 +602,23 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Validate unique product attribute values
+     * Validate category field rules before reserving values across the file.
      */
-    protected function validateUniqueValues(array $rowData, int $rowNumber)
+    protected function validateUniqueValues(array $rowData, int $rowNumber): void
     {
         $existingCategoryId = $this->categoryStorage->get($rowData['code']) ?? null;
-
         $validations = [];
+        $scopes = [];
 
-        $uniqueFields = $this->cachedCategoryFields->where('is_unique', 1);
+        foreach ($this->cachedCategoryFields->where('is_unique', 1) as $field) {
+            $code = $field->code;
 
-        foreach ($uniqueFields as $field) {
-            $hasError = false;
-
-            $categoryFieldCode = $field->code;
-
-            if (! isset($rowData[$categoryFieldCode])) {
+            if (! isset($rowData[$code])) {
                 continue;
             }
 
-            if ($field->isLocaleBasedfield()) {
-                foreach ($this->localeCachedValues[$rowData['locale']] ?? [] as $categoryData) {
-                    if (! isset($categoryData[$rowData['locale']][$categoryFieldCode])) {
-                        continue;
-                    }
-
-                    if ($categoryData[$rowData['locale']][$categoryFieldCode] == $rowData[$categoryFieldCode]) {
-                        $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $categoryFieldCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $categoryFieldCode]));
-
-                        $hasError = true;
-
-                        break;
-                    }
-                }
-
-                if (! $hasError) {
-                    if (! empty($rowData[$categoryFieldCode])) {
-                        $this->localeCachedValues[$rowData['locale']] = [$categoryFieldCode => $rowData[$categoryFieldCode]];
-                    }
-
-                    $validations[$categoryFieldCode] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
-                }
-
-                continue;
-            }
-
-            foreach ($this->cachedUniqueValues as $categoryCode => $categoryData) {
-                if (! isset($categoryData[$categoryFieldCode])) {
-                    continue;
-                }
-
-                if ($categoryData[$categoryFieldCode] == $rowData[$categoryFieldCode] && $rowData['code'] != $categoryCode) {
-                    $this->skipRow($rowNumber, self::ERROR_NOT_UNIQUE_VALUE, $categoryFieldCode, trans($this->messages[self::ERROR_NOT_UNIQUE_VALUE], ['code' => $categoryFieldCode]));
-
-                    $hasError = true;
-
-                    break;
-                }
-            }
-
-            if (! $hasError) {
-                if (! empty($rowData[$categoryFieldCode])) {
-                    $this->cachedUniqueValues[$rowData['code']] = [$categoryFieldCode => $rowData[$categoryFieldCode]];
-                }
-
-                $validations[$categoryFieldCode] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
-            }
+            $scopes[$code] = $field->isLocaleBasedfield() ? $rowData['locale'] : 'common';
+            $validations[$code] = $field->getValidationRules($rowData['locale'], $existingCategoryId);
         }
 
         if ($validations === []) {
@@ -685,7 +635,19 @@ class Importer extends AbstractImporter
 
                 $this->skipRow($rowNumber, $errorCode, $categoryFieldCode, current($message));
             }
+
+            return;
         }
+
+        $fields = [];
+
+        foreach ($scopes as $code => $scope) {
+            if ((string) $rowData[$code] !== '') {
+                $fields[$code] = [$scope, (string) $rowData[$code]];
+            }
+        }
+
+        $this->claimUniqueFields($fields, (string) $rowData['code'], $rowNumber);
     }
 
     /**
