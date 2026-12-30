@@ -208,16 +208,13 @@ jobs:
           vendor/bin/pest --parallel --processes=3 --colors=always --testsuite "Api Feature Test,Core Unit Test,DataTransfer Unit Test,User Feature Test,Admin Feature Test"
           vendor/bin/pest --parallel --processes=3 --colors=always --testsuite "Installer Feature Test,ElasticSearch Feature Test,Completeness Feature Test,Product Unit Test,Product Feature Test,Attribute Unit Test,Category Unit Test,Measurement Feature Test,AiAgent Unit Test,AppUrlGuard Unit Test,Webhook Unit Test,AppUrlGuard Feature Test,Resource Unit Test,Resource Feature Test,Publication Feature Test,ProductPassport Feature Test"
 
-  # Fast pull-request signal alongside the full suites: Pest's Test Impact Analysis
-  # runs only the tests reached by the changed files. With no cached graph (or a
-  # stale one) it falls back to the whole suite and records a new graph.
-  # Advisory: the full matrix above is the merge gate; this experiments with
-  # test-impact analysis, whose coverage recording is memory-fragile on the
-  # shared runners.
   pest-impacted:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     name: Pest Tests (impacted)
+    permissions:
+      contents: read
+      actions: read
     continue-on-error: true
 
     services:
@@ -243,6 +240,21 @@ jobs:
           # Impact analysis diffs against the merge base, which needs real history.
           fetch-depth: 0
 
+      - name: Find a test impact baseline for the pull request base
+        id: baseline
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow tia-baseline.yml --commit "$BASE_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ] && git diff --quiet "$BASE_SHA" HEAD -- composer.lock phpunit.xml; then
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" --jq '.artifacts[] | select(.name == "pest-tia-baseline" and .expired == false) | .id')
+            if [ -n "$artifact" ]; then
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              echo "available=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
       - name: Setup PHP
         uses: shivammathur/setup-php@2.37.1
         with:
@@ -254,7 +266,7 @@ jobs:
           ini-values: error_reporting=E_ALL, pcov.exclude="~(vendor|node_modules|storage)~"
           tools: composer:v2
           # The dependency graph is recorded from coverage data.
-          coverage: pcov
+          coverage: ${{ steps.baseline.outputs.available == 'true' && 'pcov' || 'none' }}
 
       - name: Install Composer dependencies
         uses: ramsey/composer-install@v3
@@ -276,19 +288,12 @@ jobs:
       - name: Install Node dependencies
         run: npm install --omit=dev --no-audit --no-fund --no-progress --prefer-offline
 
-      # Pest keeps the graph under $HOME/.pest/tia/<project-key>, not in the workspace.
-      - name: Resolve the test impact graph path
-        id: tia
-        run: echo "path=$(vendor/bin/pest --baseline)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the test impact graph
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.tia.outputs.path }}
-          key: pest-tia-${{ runner.os }}-${{ hashFiles('composer.lock') }}-${{ github.run_id }}
-          restore-keys: |
-            pest-tia-${{ runner.os }}-${{ hashFiles('composer.lock') }}-
-            pest-tia-${{ runner.os }}-
+      - name: Download the matching test impact baseline
+        if: steps.baseline.outputs.available == 'true'
+        env:
+          BASELINE_RUN: ${{ steps.baseline.outputs.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$BASELINE_RUN" --name pest-tia-baseline --dir "$(vendor/bin/pest --baseline)"
 
       - name: Setting Environment
         run: |
@@ -311,17 +316,27 @@ jobs:
       # the spike. The runner already holds /swapfile open, so the extra file
       # goes on /mnt, which is both free and the larger disk.
       - name: Add swap headroom for coverage recording
+        if: steps.baseline.outputs.available == 'true'
         run: |
           sudo rm -f /mnt/swapfile
-          sudo fallocate -l 8G /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
           sudo chmod 600 /mnt/swapfile
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
           swapon --show
 
-      # A second worker doubles the resident coverage map and still gets killed
-      # with the swap in place, so this job trades its parallelism for headroom.
       - name: Running impacted Pest tests
+        if: steps.baseline.outputs.available == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: vendor/bin/pest --parallel --processes=1 --tia --colors=always
+          PEST_MEMORY_LIMIT: '2G'
+        run: php -d memory_limit=2G vendor/bin/pest --tia --colors=always
+
+      - name: Run all tests when a matching baseline is unavailable
+        if: steps.baseline.outputs.available != 'true'
+        run: |
+          suites=$(php -r 'foreach (simplexml_load_file("phpunit.xml")->testsuites->testsuite as $suite) { echo $suite["name"], PHP_EOL; }')
+          test -n "$suites"
+          while IFS= read -r suite; do
+            vendor/bin/pest --parallel --processes=2 --testsuite "$suite" --colors=always
+          done <<< "$suites"

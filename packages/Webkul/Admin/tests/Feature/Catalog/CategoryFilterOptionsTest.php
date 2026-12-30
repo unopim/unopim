@@ -43,7 +43,7 @@ it('returns only the requested codes when hydrating selected values', function (
 it('searches categories by code', function () {
     $this->loginAsAdmin();
 
-    $category = Category::factory()->create();
+    $category = Category::factory()->create(['code' => 'filter-search-target']);
 
     Category::factory()->count(2)->create();
 

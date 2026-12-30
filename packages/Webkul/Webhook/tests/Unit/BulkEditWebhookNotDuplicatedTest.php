@@ -35,7 +35,8 @@ it('still sends the per-product webhook for a normal single-product edit', funct
     ]);
 
     $product = Product::factory()->create();
-    $product->update(['sku' => $product->sku.'-changed']);
+    $this->travel(1)->seconds();
+    $product->update(['status' => false]);
 
     app(ProductListener::class)->afterUpdate($product);
 
