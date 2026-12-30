@@ -76,6 +76,8 @@ class Attribute extends TranslatableModel implements AttributeContract, HasBasel
 
     const MEASUREMENT_FIELD_TYPE = 'measurement';
 
+    const CALCULATED_FIELD_TYPE = 'calculated';
+
     public $translatedAttributes = ['name', 'instructions'];
 
     protected $historyTags = ['attribute'];
