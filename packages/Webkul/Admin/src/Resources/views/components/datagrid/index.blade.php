@@ -323,6 +323,7 @@
                     const hasScope = this.scopeOptions.length > 0;
 
                     const scopeWidth = hasScope ? 80 : 0;
+                    const filterWidth = this.toolbarFilterColumns().length * 240;
 
                     if (this.toolbarWidth < 460) {
                         return {
@@ -335,10 +336,10 @@
                     }
 
                     return {
-                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth,
-                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth,
-                        'is-tight':     this.toolbarWidth < 760 + scopeWidth,
-                        'is-scope-compact': hasScope && this.toolbarWidth < 1400,
+                        'is-compact':   this.toolbarWidth < 1200 + scopeWidth + filterWidth,
+                        'is-condensed': this.toolbarWidth < 1000 + scopeWidth + filterWidth,
+                        'is-tight':     this.toolbarWidth < 760 + scopeWidth + filterWidth,
+                        'is-scope-compact': hasScope && this.toolbarWidth < 1400 + filterWidth,
                     };
                 },
 
