@@ -56,7 +56,7 @@ test('keeps staged variant edits, additions and removals across pages and search
     await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(panel.locator('input[name="variants[1][sku]"]')).toHaveValue(`${sku}-edited`);
     await row(2).getByRole('button', { name: 'Delete', exact: true }).click();
-    await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();
+    await adminPage.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(row(2)).toHaveCount(0);
     await panel.getByRole('button', { name: 'Next Page' }).click();
     await expect(row(12)).toBeVisible();
