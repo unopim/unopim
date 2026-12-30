@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Admin\Http\Resources\Catalog\AssociationTypeFieldResource;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Category\Models\CategoryField;
 use Webkul\Product\Models\AssociationTypeField;
@@ -54,7 +55,7 @@ it('emits the association field regex pattern as an inert JSON string literal', 
         ->and($rules)->not->toContain("'");
 })->with('hostile regex patterns');
 
-it('keeps the media and validation rules as a JSON object', function () {
+it('keeps the media and validation rules as a JSON object', function (): void {
     $image = Attribute::factory()->make(['type' => 'image', 'max_file_size' => 3, 'is_required' => true]);
     $price = Attribute::factory()->make(['type' => 'price', 'validation' => 'number']);
     $plain = Attribute::factory()->make(['type' => 'text', 'validation' => 'email']);
@@ -65,7 +66,7 @@ it('keeps the media and validation rules as a JSON object', function () {
         'size'     => 3072,
         'mimes'    => ['image/bmp', 'image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
     ])
-        ->and(json_decode($price->getValidationsField(), true))->toBe(['decimal' => true, 'numeric' => true])
+        ->and(json_decode($price->getValidationsField(), true))->toBe(['decimal' => true])
         ->and(json_decode($plain->getValidationsField(), true))->toBe(['email' => true])
         ->and($none->getValidationsField())->toBe('{}');
 });
@@ -103,3 +104,10 @@ it('renders a hostile category field regex pattern as an inert rules literal on 
         expect(json_decode($expression, true, flags: JSON_THROW_ON_ERROR))->toBe(['regex' => $pattern]);
     }
 })->with('hostile regex patterns');
+
+it('uses signed decimal validation in the links panel', function (): void {
+    $field = new AssociationTypeField(['type' => 'text', 'validation' => 'number', 'is_required' => true]);
+    $field->setRelation('options', collect());
+
+    expect((new AssociationTypeFieldResource($field))->resolve()['rules'])->toBe(['required' => true, 'decimal' => true]);
+});

@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Resources\Catalog;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Webkul\Core\Helpers\ClientValidationRules;
 
 class AssociationTypeFieldResource extends JsonResource
 {
@@ -57,14 +58,6 @@ class AssociationTypeFieldResource extends JsonResource
             $rules['required'] = true;
         }
 
-        if (! $this->validation) {
-            return $rules;
-        }
-
-        return match ($this->validation) {
-            'regex'  => $rules + ['regex' => $this->regex_pattern],
-            'number' => $rules + ['numeric' => true],
-            default  => $rules + [$this->validation => true],
-        };
+        return $rules + ClientValidationRules::validationRules($this->validation, $this->regex_pattern);
     }
 }
