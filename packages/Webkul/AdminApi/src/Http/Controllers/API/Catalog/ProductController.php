@@ -74,20 +74,6 @@ class ProductController extends ApiController
     }
 
     /**
-     * A section absent from the legacy `values.associations` payload must
-     * stay excluded from `syncAssociationLinks()`, or it reads as "no
-     * links" and the section's `product_associations` rows get deleted.
-     *
-     * @return array<int, string>
-     */
-    private function excludedLegacyAssociationSections(array $data): array
-    {
-        $providedSections = array_keys($data[ProductAbstractType::PRODUCT_VALUES_KEY][ProductAbstractType::ASSOCIATION_VALUES_KEY] ?? []);
-
-        return array_diff(ProductAbstractType::ASSOCIATION_SECTIONS, $providedSections);
-    }
-
-    /**
      * Rich-syncs the resolved `associations` payload to `product_associations`, then
      * mirrors the tuple's legacy section => sku list into `values['associations']`
      * (as `AbstractType::update()` does), so a later request that omits
@@ -117,6 +103,17 @@ class ProductController extends ApiController
 
         $product->values = $values;
         $product->save();
+    }
+
+    /**
+     * Synchronize the association sections supplied by an API write.
+     */
+    private function syncSubmittedAssociations(Product $product, array $data, ?array $richAssociations): void
+    {
+        if ($product->id) {
+            $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], ProductAbstractType::excludedLegacyAssociationSections($data));
+            $this->applyRichAssociations($product, $richAssociations);
+        }
     }
 
     /**
@@ -191,13 +188,7 @@ class ProductController extends ApiController
 
             $product->refresh();
 
-            if ($product->id) {
-                $excludedSections = $this->excludedLegacyAssociationSections($data);
-
-                $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], $excludedSections);
-
-                $this->applyRichAssociations($product, $richAssociations);
-            }
+            $this->syncSubmittedAssociations($product, $data, $richAssociations);
 
             if ($wasDirty) {
                 Event::dispatch('catalog.product.update.after', $product);
@@ -291,13 +282,7 @@ class ProductController extends ApiController
 
             $product->saveOrFail();
 
-            if ($product->id) {
-                $excludedSections = $this->excludedLegacyAssociationSections($data);
-
-                $product->getTypeInstance()->syncAssociationLinks($product, $product->values ?? [], $excludedSections);
-
-                $this->applyRichAssociations($product, $richAssociations);
-            }
+            $this->syncSubmittedAssociations($product, $data, $richAssociations);
 
             if ($wasDirty) {
                 Event::dispatch('catalog.product.update.after', $product);
