@@ -1,6 +1,8 @@
 const { test, expect } = require('../../utils/fixtures');
 const { navigateTo, clickSave } = require('../../utils/helpers');
 
+const { platformTestKey, useOpenAiPlatformFixture } = require('../../utils/openai-platform');
+
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 
 test.describe('UnoPim Agenting PIM Chat Widget', () => {
@@ -274,7 +276,7 @@ test('4.9 - Send button is enabled when input has text', async ({ adminPageWithW
 // ═════════════════════════════════════════════════
 
 test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWithWidget }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping platform setup');
+  await useOpenAiPlatformFixture(adminPageWithWidget);
   test.setTimeout(60000);
 
   await adminPageWithWidget.goto('/admin/magic-ai/platforms', { waitUntil: 'networkidle' });
@@ -299,7 +301,7 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
     await adminPageWithWidget.locator('select[name="provider"]').selectOption({ label: 'OpenAI' });
   }
   await adminPageWithWidget.locator('input[name="label"]').fill('OpenAI Chat Test');
-  await adminPageWithWidget.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPageWithWidget.locator('input[name="api_key"]').fill(platformTestKey);
 
   // Click outside API key field to trigger model fetch via AJAX
   await adminPageWithWidget.locator('input[name="label"]').click();
