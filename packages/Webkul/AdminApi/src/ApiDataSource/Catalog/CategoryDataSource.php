@@ -5,6 +5,8 @@ namespace Webkul\AdminApi\ApiDataSource\Catalog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Webkul\AdminApi\ApiDataSource;
+use Webkul\Category\Models\CategoryProxy;
+use Webkul\Category\Repositories\CategoryFieldRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 
 class CategoryDataSource extends ApiDataSource
@@ -15,6 +17,9 @@ class CategoryDataSource extends ApiDataSource
      * @var ?string
      */
     protected $sortColumn = 'categories.id';
+
+    /** @var array<string, bool> */
+    protected array $fieldLocalizations = [];
 
     /**
      * Create a new DataSource instance.
@@ -43,6 +48,33 @@ class CategoryDataSource extends ApiDataSource
         ]);
 
         return $this->categoryRepository->queryBuilder();
+    }
+
+    /**
+     * Register requested active category fields before validating the filter criteria.
+     */
+    public function validateFilterParameters($filterParameters): void
+    {
+        $this->fieldFiltersAndOperators = array_diff_key($this->fieldFiltersAndOperators, $this->fieldLocalizations);
+        $this->fieldLocalizations = [];
+
+        $fields = array_diff_key($filterParameters, $this->fieldFiltersAndOperators);
+
+        if ($fields !== []) {
+            $categoryFields = app(CategoryFieldRepository::class)
+                ->where('status', 1)
+                ->whereIn('code', array_keys($fields))
+                ->get(['code', 'type', 'value_per_locale']);
+
+            foreach ($categoryFields as $field) {
+                $this->fieldLocalizations[$field->code] = (bool) $field->value_per_locale;
+                $type = in_array($field->type, ['boolean', 'select'], true) ? null : 'string';
+
+                $this->addFilter($field->code, ['='], type: $type);
+            }
+        }
+
+        parent::validateFilterParameters($filterParameters);
     }
 
     /**
@@ -113,12 +145,21 @@ class CategoryDataSource extends ApiDataSource
      */
     public function operatorByFilter($scopeQueryBuilder, $requestedColumn, $value)
     {
+        if (isset($this->fieldLocalizations[$requestedColumn])) {
+            $field = [$requestedColumn => $value['value']];
+            $values = $this->fieldLocalizations[$requestedColumn]
+                ? [CategoryRepository::LOCALE_VALUES_KEY => [core()->getDefaultLocaleCodeFromDefaultChannel() => $field]]
+                : [CategoryRepository::COMMON_VALUES_KEY => $field];
+
+            return $scopeQueryBuilder->whereJsonContains('categories.additional_data', $values);
+        }
+
         $filterTable = isset($this->fieldFiltersAndOperators[$requestedColumn]['filterTable']) ? $this->fieldFiltersAndOperators[$requestedColumn]['filterTable'].'.' : 'categories.';
 
         if ($this->operators['EQUALS'] == $value['operator']) {
             // Apply the 'equals' operator to the query builder.
             if ($requestedColumn == 'parent') {
-                $scopeQueryBuilder->where($filterTable.'parent_id', $this->getParentIdByCode($scopeQueryBuilder, $value['value']));
+                $scopeQueryBuilder->where($filterTable.'parent_id', $this->getParentIdByCode($value['value']));
             } else {
                 $scopeQueryBuilder->where($filterTable.$requestedColumn, $value['value']);
             }
@@ -139,15 +180,11 @@ class CategoryDataSource extends ApiDataSource
     }
 
     /**
-     * Retrieves the ID of a product based on its code.
-     *
-     * @return int|null The ID of the product if found, otherwise null.
+     * Retrieves the parent category ID by code.
      */
-    private function getParentIdByCode($queryBuilder, string $code)
+    private function getParentIdByCode(string $code): int
     {
-        $query = clone $queryBuilder;
-
-        $parentId = $query->where('categories.code', $code)->get()->first()?->id;
+        $parentId = CategoryProxy::query()->where('code', $code)->value('id');
 
         if (! $parentId) {
             throw new ModelNotFoundException(
