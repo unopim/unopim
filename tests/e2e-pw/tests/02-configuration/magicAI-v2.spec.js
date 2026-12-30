@@ -480,15 +480,18 @@ test('9.1 - Add Platform with valid OpenAI API key fetches models automatically'
   await adminPage.locator('input[name="provider"]').first().locator('..').locator('.multiselect__placeholder, .multiselect__single').first().click();
   await adminPage.getByRole('option', { name: 'OpenAI' }).first().click();
 
+  let discoveryRequests = 0;
+  adminPage.on('request', request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/fetch-models')) {
+      discoveryRequests++;
+    }
+  });
   await adminPage.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
-  await adminPage.locator('input[name="label"]').click();
-
   const modelCheckbox = adminPage.locator('.grid.grid-cols-2 label input[type="checkbox"]').first();
-  await modelCheckbox.waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
-
-  const modelCheckboxes = adminPage.locator('.grid.grid-cols-2 label input[type="checkbox"]');
-  const modelCount = await modelCheckboxes.count();
-  expect(modelCount).toBeGreaterThan(0);
+  await expect(modelCheckbox).toBeVisible({ timeout: 30000 });
+  await adminPage.locator('input[name="label"]').click();
+  await adminPage.waitForLoadState('networkidle');
+  expect(discoveryRequests).toBe(1);
 
   await adminPage.locator('.icon-cancel').click();
 });
