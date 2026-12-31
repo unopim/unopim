@@ -56,8 +56,8 @@ whose Security Fixes Until date is in the future), the flow is:
    line
 4. **Coordinated patched releases** for each supported line, published
    on the same day
-5. **GitHub Security Advisory** published with the reporter credited
-   (when the reporter consents)
+5. **Reporter notification** — once the fix is available, we privately
+   tell the reporter which releases include it.
 
 We aim to ship patches within **14 days** of acknowledgement for high
 or critical severity, and **30 days** for medium severity.
