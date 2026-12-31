@@ -1,15 +1,17 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, clickSaveAndExpect } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, submitDataGridSearch, clickSaveAndExpect, confirmDelete } = require('../../../../utils/helpers');
 const path = require('path');
 
-test.describe('Locale Import', () => {
-    // Fixed code (not a per-module uid): the runner can re-evaluate the module per
-    // test, so a uid would differ between Create and Run/Delete and the later tests
-    // would search a code that was never created. CI runs on a fresh DB, so a stable
-    // code cannot collide on the unique constraint.
-    const importCode = 'locale-import-e2e';
+test('Create, run and delete a locale import', async ({ adminPage }) => {
+    const importCode = `locale-import-${generateUid()}`;
+    const row = adminPage.locator('.row').filter({ has: adminPage.getByText(importCode, { exact: true }) });
 
-    test('Create Locale Import', async ({ adminPage }) => {
+    async function findImport() {
+        await navigateTo(adminPage, 'imports');
+        await submitDataGridSearch(adminPage, adminPage.getByRole('textbox', { name: 'Search' }), importCode);
+    }
+
+    await test.step('Create Locale Import', async () => {
         await navigateTo(adminPage, 'imports');
         await adminPage.getByRole('link', { name: 'Create Import' }).click();
 
@@ -25,15 +27,9 @@ test.describe('Locale Import', () => {
         await clickSaveAndExpect(adminPage, 'Save changes', /Import created successfully/i);
     });
 
-    test('Run Locale Import', async ({ adminPage }) => {
-        await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('networkidle');
-
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Import"]').first().click();
-
+    await test.step('Run Locale Import', async () => {
+        await findImport();
+        await row.locator('span[title="Import"]').click();
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
 
         const importNowBtn = adminPage.getByRole('button', { name: 'Import Now' });
@@ -43,16 +39,12 @@ test.describe('Locale Import', () => {
         await expect(adminPage.locator('.overflow-hidden.box-shadow').getByText(/Job queued|Queued|Processing|Completed/i).first()).toBeVisible({ timeout: 20000 });
     });
 
-    test('Delete Locale Import', async ({ adminPage }) => {
-        await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(importCode);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('networkidle');
-
-        const itemRow = adminPage.locator('div', { hasText: importCode });
-        await itemRow.locator('span[title="Delete"]').first().click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
+    await test.step('Delete Locale Import', async () => {
+        await findImport();
+        await row.locator('span[title="Delete"]').click();
+        await confirmDelete(adminPage);
 
         await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible();
+        await expect(row).toHaveCount(0);
     });
 });

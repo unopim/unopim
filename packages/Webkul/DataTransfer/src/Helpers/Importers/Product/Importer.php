@@ -19,10 +19,12 @@ use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use stdClass;
 use Webkul\Attribute\Contracts\Attribute;
+use Webkul\Attribute\Enums\SwatchTypeEnum;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Attribute\Repositories\AttributeOptionRepository;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Rules\ConfinedSwatchPath;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Completeness\Observers\Product as CompletenessProductObserver;
 use Webkul\Core\Facades\ElasticSearch;
@@ -36,6 +38,7 @@ use Webkul\DataTransfer\Helpers\Formatters\EscapeFormulaOperators;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Importers\FieldProcessor;
+use Webkul\DataTransfer\Helpers\ProductSwatchMedia;
 use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Repositories\JobTrackBatchRepository;
 use Webkul\ElasticSearch\Indexing\Normalizer\ProductNormalizer;
@@ -2205,6 +2208,8 @@ class Importer extends AbstractImporter
 
             $this->associationWindow = [];
             $this->saveProducts($products);
+            $this->restoreProductSwatches($batch->data);
+
             if ($this->skippedParents !== []) {
                 $batch->summary = [...($batch->summary ?? []), 'skipped_parents' => $this->skippedParents];
             }
@@ -2244,6 +2249,65 @@ class Importer extends AbstractImporter
     protected function supportsBulkModeToggles(): bool
     {
         return in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
+    }
+
+    /**
+     * Only restore images for submitted options that survived variant ownership checks and later rows in the batch.
+     */
+    private function restoreProductSwatches(array $rows): void
+    {
+        $directory = rtrim((string) $this->import->images_directory_path, '/');
+
+        if (! preg_match('#^import-images/[a-zA-Z0-9_-]+$#D', $directory)
+            || ! Storage::disk('public')->directoryExists($directory.'/'.ConfinedSwatchPath::DIRECTORY)) {
+            return;
+        }
+
+        $this->forgetImportActors();
+
+        if ($error = $this->importPermissionError('catalog.attributes.edit')) {
+            $this->jobLogger?->warning(trans($error), ['permission' => 'catalog.attributes.edit']);
+
+            return;
+        }
+
+        $swatches = array_filter($this->allAttributesByCode, static function (Attribute $attribute): bool {
+            return in_array($attribute->type, ['select', 'multiselect'], true)
+                && $attribute->swatch_type === SwatchTypeEnum::IMAGE->value;
+        });
+
+        if ($swatches === []) {
+            return;
+        }
+
+        $selected = [];
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $saved = Product::query()->whereIn('sku', array_column($chunk, 'sku'))->get(['sku', 'values'])->keyBy('sku');
+
+            foreach ($chunk as $row) {
+                $product = $saved->get($row['sku']);
+
+                if (! $product || isset($this->skippedParents[$row['sku']])) {
+                    continue;
+                }
+
+                $type = $row['type'];
+                $family = $row[self::ATTRIBUTE_FAMILY_CODE];
+                $attributes = $this->getTypeFamilyAttributesByCode($type, $family, $this->getProductTypeFamilyAttributes($type, $family));
+
+                $values = $product->values ?? [];
+
+                foreach (array_intersect_key($row, $swatches, $attributes) as $code => $value) {
+                    $stored = $swatches[$code]->getValueFromProductValues($values, $row['channel'] ?? '', $row['locale'] ?? '');
+                    $requested = ProductSwatchMedia::codes(EscapeFormulaOperators::unescapeValue($value));
+                    $selected[$code] ??= [];
+                    $selected[$code] += array_intersect_key($requested, ProductSwatchMedia::codes($stored));
+                }
+            }
+        }
+
+        app(ProductSwatchMedia::class)->restore($selected, $swatches, $directory);
     }
 
     /**

@@ -129,6 +129,42 @@ it('preserves subfolders so same-named images do not collide', function () use (
     Storage::disk('public')->deleteDirectory($path);
 });
 
+it('isolates same-name media uploads and restricts shared swatches to attribute editors', function () use ($onePixelPng): void {
+    Storage::fake('public');
+    $this->freezeTime();
+    $permissions = ['data_transfer', 'data_transfer.imports.edit'];
+    $swatch = 'attribute_option/colour/red/0000-red.png';
+    $upload = function () use ($swatch, $onePixelPng): string {
+        $zip = makeImageZip([
+            $swatch                                        => $onePixelPng,
+            '././attribute_option/colour/red/0001-red.png' => $onePixelPng,
+            '/attribute_option/colour/red/0002-red.png'    => $onePixelPng,
+            './/attribute_option/colour/red/0003-red.png'  => $onePixelPng,
+            '.attribute_option/photo.png'                  => $onePixelPng,
+            'product/photo.png'                            => $onePixelPng,
+        ]);
+
+        try {
+            return $this->post(route('admin.settings.data_transfer.imports.upload_images_zip'), [
+                'images_zip' => $zip,
+            ])->assertOk()->json('path');
+        } finally {
+            unlink($zip->getPathname());
+        }
+    };
+
+    $this->loginWithPermissions(permissions: [...$permissions, 'catalog.attributes.edit']);
+    $first = $upload();
+    $this->loginWithPermissions(permissions: $permissions);
+    $second = $upload();
+
+    expect($first)->not->toBe($second);
+    $disk = Storage::disk('public');
+    $disk->assertExists([$first.'/'.$swatch, $second.'/product/photo.png', $second.'/.attribute_option/photo.png']);
+    expect($disk->allFiles($first.'/attribute_option'))->toHaveCount(4)
+        ->and($disk->allFiles($second.'/attribute_option'))->toBeEmpty();
+});
+
 it('rejects archives exceeding the configured entry-count limit', function () use ($onePixelPng) {
     $this->loginWithPermissions(permissions: ['data_transfer', 'data_transfer.imports.edit']);
     config(['image_import.max_entries' => 2]);
