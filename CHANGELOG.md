@@ -62,6 +62,7 @@
 ## Improvements
 
 - The attribute family API now loads group codes in one query per page or single-family request, preserving group and attribute order.
+- The Type dropdown on import and export forms sorts translated labels using the admin locale.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
