@@ -10,19 +10,19 @@ use Webkul\DataTransfer\Queue\Worker;
  * $options) from 13.32. composer.json allows both, so a fixed argument list raises an
  * ArgumentCountError on half of the supported range and aborts every queued job.
  */
-it('passes the timeout handler the argument list the installed framework declares', function () {
+it('passes the timeout handler the argument list the installed framework declares', function (): void {
     $worker = new class extends Worker
     {
         public array $captured = [];
 
         public function __construct() {}
 
-        public function register($job, WorkerOptions $options): void
+        public function register(mixed $job, WorkerOptions $options): void
         {
             $this->registerJobTimeoutHandler('database', 'default', $job, $options);
         }
 
-        protected function registerTimeoutHandler(...$arguments)
+        protected function registerTimeoutHandler(mixed ...$arguments): void
         {
             $this->captured = $arguments;
         }
@@ -32,11 +32,7 @@ it('passes the timeout handler the argument list the installed framework declare
 
     $worker->register(null, $options);
 
-    $captured = $worker->captured;
+    $arity = (new ReflectionMethod(BaseWorker::class, 'registerTimeoutHandler'))->getNumberOfParameters();
 
-    expect($captured)->toHaveCount(
-        (new ReflectionMethod(BaseWorker::class, 'registerTimeoutHandler'))->getNumberOfParameters()
-    );
-
-    expect(end($captured))->toBe($options);
+    expect($worker->captured)->toBe(array_slice(['database', 'default', null, $options], -$arity));
 });
