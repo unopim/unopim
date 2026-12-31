@@ -1,5 +1,5 @@
 const { test, expect } = require('../../../../utils/fixtures');
-const { navigateTo, generateUid, clickSaveAndExpect } = require('../../../../utils/helpers');
+const { navigateTo, generateUid, clickSaveAndExpect, findDataGridRow, deleteImport } = require('../../../../utils/helpers');
 
 /**
  * Helper: Create a channel import job with given code and file.
@@ -15,22 +15,6 @@ async function createChannelImport(adminPage, code, filePath = 'assets/channels.
     const fileInput = adminPage.locator('input[type="file"]').first();
     await fileInput.setInputFiles(filePath);
     await clickSaveAndExpect(adminPage, 'Save changes', /Import created successfully/i);
-}
-
-/**
- * Helper: Delete an import job by code via search + delete action.
- */
-async function deleteImport(adminPage, code) {
-    await navigateTo(adminPage, 'imports');
-    await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
-    await adminPage.keyboard.press('Enter');
-    await adminPage.waitForLoadState('domcontentloaded');
-    const deleteBtn = adminPage.locator('span[title="Delete"]').first();
-    if (await deleteBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await deleteBtn.click();
-        await adminPage.getByRole('button', { name: 'Delete' }).click();
-        await expect(adminPage.locator('#app').getByText(/Import deleted successfully/i)).toBeVisible({ timeout: 20000 });
-    }
 }
 
 test.describe('UnoPim Channel Import Jobs', () => {
@@ -71,23 +55,15 @@ test.describe('UnoPim Channel Import Jobs', () => {
         await createChannelImport(adminPage, code);
 
         await navigateTo(adminPage, 'imports');
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('domcontentloaded');
+        const itemRow = await findDataGridRow(adminPage, code);
 
-        const itemRow = adminPage.locator('div', { hasText: code });
-
-        await itemRow.locator('span[title="Import"]').first().click();
+        await itemRow.getByTitle('Import', { exact: true }).click();
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/import/);
         await adminPage.goBack();
         await adminPage.waitForLoadState('domcontentloaded');
 
-        await adminPage.getByRole('textbox', { name: 'Search' }).fill(code);
-        await adminPage.keyboard.press('Enter');
-        await adminPage.waitForLoadState('domcontentloaded');
-
-        const itemRow2 = adminPage.locator('div', { hasText: code });
-        await itemRow2.locator('span[title="Edit"]').first().click();
+        const itemRow2 = await findDataGridRow(adminPage, code);
+        await itemRow2.getByTitle('Edit', { exact: true }).click();
         await expect(adminPage).toHaveURL(/\/admin\/data-transfer\/imports\/edit/);
         await adminPage.goBack();
         await adminPage.waitForLoadState('domcontentloaded');
