@@ -686,6 +686,12 @@
     @apply text-gray-400;
 }
 
+/* Keep the dialog and its backdrop above the sticky headers and sidebar
+   so wheel events cannot reach the page while a dialog is open. */
+body.tox-dialog__disable-scroll .tox.tox-tinymce-aux {
+    z-index: 10003;
+}
+
 /* Dialogs render into a body-level sink with the Oxide skin's own palette, so
    they keep the stock blue chrome and controls regardless of the admin theme. */
 body .tox .tox-dialog-wrap__backdrop {

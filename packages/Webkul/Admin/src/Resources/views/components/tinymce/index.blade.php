@@ -277,6 +277,33 @@
         let editorPurifier = null;
 
         /**
+         * Keep pasted plain text readable in both the source dialog and the rich text view.
+         * A template parses fragments inertly, so literal document tags such as <body>
+         * in prose do not turn a plain-text paste into an HTML fragment.
+         */
+        const formatSourceText = value => {
+            if (! value.includes('\n')) {
+                return value;
+            }
+
+            const fragment = document.createElement('template');
+            fragment.innerHTML = value;
+
+            if (fragment.content.childElementCount) {
+                return value;
+            }
+
+            const text = document.createElement('div');
+            text.textContent = value.replace(/\r\n?/g, '\n')
+                .replace(/\t/g, '    ')
+                .replace(/^ +| {2,}/gm, spaces => '\u00a0'.repeat(spaces.length));
+
+            return text.innerHTML.split(/\n{2,}/)
+                .map(paragraph => '<p>' + paragraph.replace(/\n/g, '<br>\n') + '</p>')
+                .join('\n\n');
+        };
+
+        /**
          * A DOMPurify instance of the editor's own, so its embed and link hooks never reach other sanitizers,
          * enforcing the same rules the server applies on save.
          */
@@ -533,9 +560,59 @@
                         convert_unsafe_embeds: true,
 
                         setup: editor => {
+                            const withoutIndentation = html => html.replace(/>([^<>]*)</g, (_, text) => '>' + text.trim() + '<');
+                            let source = '';
+                            let normalized = '';
+
+                            let sourceDialog = null;
+
+                            editor.on('OpenWindow', ({ dialog }) => {
+                                if (typeof dialog.getData?.().code === 'string') {
+                                    sourceDialog = dialog;
+                                }
+                            });
+
+                            editor.on('CloseWindow', ({ dialog }) => {
+                                if (dialog === sourceDialog) {
+                                    sourceDialog = null;
+                                }
+                            });
+
                             editor.on('BeforeSetContent', (e) => {
+                                if (sourceDialog && ! e.selection && e.format === 'html') {
+                                    e.content = formatSourceText(e.content);
+                                }
+
                                 if (e.format !== 'raw') {
                                     e.content = self.sanitizeEditorHtml(e.content);
+                                }
+
+                                if (! e.selection) {
+                                    source = e.format === 'html' ? e.content : '';
+                                }
+                            });
+
+                            editor.on('SetContent', (e) => {
+                                if (e.selection) {
+                                    return;
+                                }
+
+                                const previous = normalized;
+                                normalized = editor.getContent({ no_events: true });
+
+                                if (! source || withoutIndentation(source) !== withoutIndentation(normalized)) {
+                                    source = normalized;
+                                }
+
+                                if (editor.initialized && ! e.load && e.format === 'html'
+                                    && previous === normalized && source !== editor.getElement().value) {
+                                    syncContent();
+                                }
+                            });
+
+                            editor.on('GetContent', (e) => {
+                                if (! e.selection && e.format === 'html' && e.content === normalized) {
+                                    e.content = source;
                                 }
                             });
 
@@ -564,7 +641,7 @@
                                 });
                             }
 
-                            editor.on('keyup change input', () => {
+                            const syncContent = () => {
                                 this.field.onInput(editor.getContent());
 
                                 // TinyMCE lives in an iframe and only writes its hidden
@@ -581,7 +658,9 @@
                                         detail: { name: el.name },
                                     }));
                                 }
-                            });
+                            };
+
+                            editor.on('keyup change input', syncContent);
                         },
                     });
                 },
