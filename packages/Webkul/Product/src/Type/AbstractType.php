@@ -504,7 +504,7 @@ abstract class AbstractType
                 && $attribute?->type === 'textarea'
                 && $attribute->enable_wysiwyg
             ) {
-                $values[$field] = $fieldValue = $this->purifyText($fieldValue);
+                $values[$field] = $fieldValue = $this->purifyRenderedHtml($fieldValue);
             }
 
             if (is_array($fieldValue)) {
