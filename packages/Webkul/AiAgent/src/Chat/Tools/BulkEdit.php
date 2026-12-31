@@ -10,6 +10,8 @@ use Webkul\AiAgent\Chat\ChatContext;
 use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\AiAgent\Services\ProductWriterService;
+use Webkul\Attribute\Contracts\Attribute;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Helpers\Database\GrammarQueryManager;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -74,8 +76,36 @@ class BulkEdit implements PimTool
                 $changes = $changes_json ? json_decode($changes_json, true) : [];
                 $transforms = $transforms_json ? json_decode($transforms_json, true) : [];
 
+                if (! is_array($changes) || ! is_array($transforms)) {
+                    return json_encode(['error' => 'changes_json and transforms_json must be JSON objects']);
+                }
+
                 if (empty($changes) && empty($transforms)) {
                     return json_encode(['error' => 'Either changes_json or transforms_json is required']);
+                }
+
+                $codes = array_values(array_unique(array_merge(
+                    array_keys(array_filter(
+                        $changes,
+                        fn (mixed $value, int|string $code): bool => $code !== 'status',
+                        ARRAY_FILTER_USE_BOTH
+                    )),
+                    array_keys(array_filter(
+                        $transforms,
+                        fn (mixed $transform): bool => is_array($transform) && ! empty($transform['action'])
+                    )),
+                )));
+
+                if ($codes !== []) {
+                    $writesPair = resolve(AttributeRepository::class)
+                        ->findWhereIn('code', $codes, ['value_per_channel', 'value_per_locale'])
+                        ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleAndChannelBasedAttribute());
+
+                    if ($writesPair && ! $this->writerService->channelHasLocale($this->context->channel, $this->context->locale)) {
+                        return json_encode([
+                            'error' => "Locale {$this->context->locale} is not enabled on channel {$this->context->channel}",
+                        ]);
+                    }
                 }
 
                 $limit = min(max($limit, 1), 100);
@@ -112,13 +142,13 @@ class BulkEdit implements PimTool
                     try {
                         $values = json_decode((string) $p->values, true) ?? [];
                         $familyAttrs = $this->writerService->getFamilyAttributesPublic($p->attribute_family_id);
-                        $statusChanged = false;
+                        $applied = false;
 
                         foreach ($changes as $code => $value) {
                             if ($code === 'status') {
                                 $statusValue = \in_array(strtolower((string) $value), ['1', 'active', 'yes', 'on', 'enabled'], true) ? 1 : 0;
                                 DB::table('products')->where('id', $p->id)->update(['status' => $statusValue]);
-                                $statusChanged = true;
+                                $applied = true;
 
                                 continue;
                             }
@@ -154,6 +184,8 @@ class BulkEdit implements PimTool
                             } else {
                                 $values['common'][$code] = $value;
                             }
+
+                            $applied = true;
                         }
 
                         // Apply transforms (append/prepend/replace on existing values)
@@ -208,6 +240,12 @@ class BulkEdit implements PimTool
                             } else {
                                 $values['common'][$code] = $newValue;
                             }
+
+                            $applied = true;
+                        }
+
+                        if (! $applied) {
+                            continue;
                         }
 
                         $repo->updateWithValues(['values' => $values], $p->id);

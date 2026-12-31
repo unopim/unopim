@@ -3,7 +3,9 @@
 use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\Core\Models\Locale;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
 
 /**
  * Task 6 / Gap 1 (AdminApi programmatic path):
@@ -29,6 +31,42 @@ function assertAssociationLinkExists(int $productId, string $typeCode, int $rela
             ->where('product_associations.related_product_id', $relatedProductId)
             ->exists()
     )->toBeTrue("Expected a product_associations row for product {$productId}, type {$typeCode}, related {$relatedProductId}.");
+}
+
+/**
+ * Create a product with an English and German value for one per-locale attribute.
+ *
+ * @return array{0: Product, 1: AttributeFamily, 2: Attribute}
+ */
+function apiLocaleAssociationProduct(): array
+{
+    Locale::where('code', 'de_DE')->update(['status' => 1]);
+
+    DB::table('channel_locales')->insertOrIgnore([
+        'channel_id' => core()->getDefaultChannel()->id,
+        'locale_id'  => Locale::where('code', 'de_DE')->value('id'),
+    ]);
+
+    $family = AttributeFamily::where('code', 'default')->firstOrFail();
+
+    $attribute = Attribute::factory()->create([
+        'type'              => 'text',
+        'value_per_locale'  => true,
+        'value_per_channel' => false,
+    ]);
+
+    $family->attributeFamilyGroupMappings->firstOrFail()->customAttributes()->attach($attribute);
+
+    $product = Product::factory()->simple()->create();
+
+    $values = $product->values ?? [];
+    $values['common']['sku'] = $product->sku;
+    $values['locale_specific']['en_US'][$attribute->code] = 'English';
+    $values['locale_specific']['de_DE'][$attribute->code] = 'Alt';
+
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+
+    return [$product->fresh(), $family, $attribute];
 }
 
 it('dual-writes associations to the link table via the PUT update API', function () {
@@ -132,4 +170,72 @@ it('dual-writes associations to the link table via the PATCH partial update API'
     expect(DB::table('product_associations')->where('product_id', $product->id)->count())->toBe(1);
 
     assertAssociationLinkExists($product->id, 'related_products', $related->id);
+});
+
+it('keeps association links when an API update writes one locale without associations', function () {
+    [$product, $family, $attribute] = apiLocaleAssociationProduct();
+
+    $related = Product::factory()->simple()->create();
+
+    app(ProductRepository::class)->update(['related_products' => [$related->sku]], $product->id);
+
+    $values = $product->fresh()->values;
+    unset($values['associations']);
+    DB::table('products')->where('id', $product->id)->update(['values' => json_encode($values)]);
+
+    $this->withHeaders($this->headers)
+        ->json('PATCH', route('admin.api.products.patch', ['sku' => $product->sku]), [
+            'values' => [
+                'common' => [
+                    'sku' => $product->sku,
+                ],
+                'locale_specific' => [
+                    'de_DE' => [$attribute->code => 'Deutsch'],
+                ],
+            ],
+        ])
+        ->assertStatus(200)
+        ->assertJsonFragment(['success' => true]);
+
+    $fresh = $product->fresh();
+
+    expect($fresh->values['locale_specific']['de_DE'][$attribute->code] ?? null)->toBe('Deutsch')
+        ->and($fresh->values['locale_specific']['en_US'][$attribute->code] ?? null)->toBe('English');
+
+    assertAssociationLinkExists($product->id, 'related_products', $related->id);
+});
+
+it('updates one locale and supplied associations through the API', function () {
+    [$product, $family, $attribute] = apiLocaleAssociationProduct();
+
+    $oldRelated = Product::factory()->simple()->create();
+    $newRelated = Product::factory()->simple()->create();
+
+    app(ProductRepository::class)->update(['related_products' => [$oldRelated->sku]], $product->id);
+
+    $this->withHeaders($this->headers)
+        ->json('PATCH', route('admin.api.products.patch', ['sku' => $product->sku]), [
+            'values' => [
+                'common' => [
+                    'sku' => $product->sku,
+                ],
+                'locale_specific' => [
+                    'de_DE' => [$attribute->code => 'Deutsch'],
+                ],
+                'associations' => [
+                    'related_products' => [$newRelated->sku],
+                ],
+            ],
+        ])
+        ->assertStatus(200)
+        ->assertJsonFragment(['success' => true]);
+
+    $fresh = $product->fresh();
+
+    expect($fresh->values['locale_specific']['de_DE'][$attribute->code] ?? null)->toBe('Deutsch')
+        ->and($fresh->values['locale_specific']['en_US'][$attribute->code] ?? null)->toBe('English');
+
+    expect(DB::table('product_associations')->where('product_id', $product->id)->count())->toBe(1);
+
+    assertAssociationLinkExists($product->id, 'related_products', $newRelated->id);
 });

@@ -10,6 +10,8 @@ use Webkul\AiAgent\Chat\Concerns\ChecksPermission;
 use Webkul\AiAgent\Chat\Contracts\PimTool;
 use Webkul\AiAgent\Jobs\TranslateProductValuesJob;
 use Webkul\AiAgent\Services\ProductWriterService;
+use Webkul\Attribute\Contracts\Attribute;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Product\Repositories\ProductRepository;
 
 class UpdateProduct implements PimTool
@@ -40,17 +42,27 @@ class UpdateProduct implements PimTool
 
             public function description(): string
             {
-                return 'Update product attributes by SKU. Pass changes as JSON in changes_json.';
+                return 'Update product attributes by SKU. Pass changes as JSON in changes_json. '
+                    .'For attributes that hold a value per locale (name, description, ...), pass "locale" '
+                    .'to choose which locale is written; without it the conversation locale is used.';
             }
 
             public function schema(JsonSchema $schema): array
             {
                 return [
                     'sku'          => $schema->string()->description('Product SKU to update (can be comma-separated for bulk)'),
-                    'changes_json' => $schema->string()->description('JSON string of attribute_code => new_value pairs to update (e.g. {"name": "New Name", "price": 29.99, "color": "Red"})'),
+                    'changes_json' => $schema->string()->description('JSON string of attribute_code => new_value pairs to update (e.g. {"name": "New Name", "price": 29.99, "color": "Red"}). A per-locale attribute may also take a locale map, e.g. {"description": {"en_US": "...", "de_DE": "..."}}'),
+                    'locale'       => $schema->string()->description('Locale code to write locale-scoped attributes to (e.g. de_DE). Defaults to the conversation locale. Attributes that are not per-locale ignore this.'),
                 ];
             }
 
+            /**
+             * Apply the requested attribute changes to each SKU and report the outcome.
+             *
+             * Auto-translation fans out only for a chat with no catalog scope. A named or
+             * page-scoped locale is a deliberate target, so translating it over the others
+             * would undo the edit the user just asked for.
+             */
             public function handle(Request $request): string
             {
                 if ($denied = $this->denyUnlessAllowed($this->context, 'catalog.products.edit')) {
@@ -78,6 +90,23 @@ class UpdateProduct implements PimTool
                 $currencies = $this->writerService->getActiveCurrencyCodes();
                 $activeLocaleCodes = array_flip(core()->getAllActiveLocales()->pluck('code')->all());
 
+                $requestedLocale = trim($request->string('locale')->toString());
+                $targetLocale = $requestedLocale !== '' ? $requestedLocale : (string) $this->context->locale;
+
+                $fansOutTranslation = $requestedLocale === '' && ! $this->context->localeFromPage;
+
+                $allChannels = core()->getAllChannels();
+
+                // Whether any channel offers the target locale, checked once before the SKU loop.
+                $targetLocaleInChannels = $this->writerService->isLocaleOnAnyChannel($allChannels, $targetLocale);
+
+                if (! isset($activeLocaleCodes[$targetLocale]) && $this->writesToTargetLocale($changes, $activeLocaleCodes)) {
+                    return json_encode([
+                        'error'          => "Unknown or inactive locale: {$targetLocale}",
+                        'active_locales' => array_keys($activeLocaleCodes),
+                    ]);
+                }
+
                 foreach ($skus as $s) {
                     $product = $productRepo->findOneByField('sku', $s);
 
@@ -87,18 +116,21 @@ class UpdateProduct implements PimTool
                         continue;
                     }
 
+                    $errorCount = count($errors);
+
                     $productId = data_get($product, 'id');
                     $familyId = data_get($product, 'attribute_family_id');
                     $familyAttributes = $this->writerService->getFamilyAttributesPublic($familyId);
 
                     $values = $product->values ?? [];
                     $translatableFields = [];
-                    $allChannels = core()->getAllChannels();
+                    $applied = false;
 
                     foreach ($changes as $code => $value) {
                         if ($code === 'status') {
                             $product->status = \in_array(strtolower((string) $value), ['1', 'active', 'yes', 'on', 'enabled'], true) ? 1 : 0;
                             $product->save();
+                            $applied = true;
 
                             continue;
                         }
@@ -106,8 +138,21 @@ class UpdateProduct implements PimTool
                         // LLM sometimes passes locale-keyed objects like {"ar_AE": "text"}.
                         // Detect and route each locale value to the correct bucket.
                         if (is_array($value) && $value !== []) {
-                            $localeKeys = array_keys($value);
-                            $looksLikeLocaleMap = isset($activeLocaleCodes[(string) ($localeKeys[0] ?? '')]);
+                            $looksLikeLocaleMap = $this->isLocaleMap($value, $activeLocaleCodes);
+
+                            if (! $looksLikeLocaleMap) {
+                                $unknownLocaleKeys = array_values(array_filter(
+                                    array_keys($value),
+                                    fn (int|string $localeKey): bool => ! isset($activeLocaleCodes[(string) $localeKey])
+                                ));
+
+                                if (\count($unknownLocaleKeys) < \count($value)) {
+                                    $errors[] = "{$code}: unknown or inactive locale keys ".implode(', ', $unknownLocaleKeys)
+                                        ." on SKU {$s}; active locales: ".implode(', ', array_keys($activeLocaleCodes));
+
+                                    continue;
+                                }
+                            }
 
                             if ($looksLikeLocaleMap && isset($familyAttributes[$code])) {
                                 $meta = $familyAttributes[$code];
@@ -126,11 +171,21 @@ class UpdateProduct implements PimTool
                                         continue;
                                     }
                                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
+                                        if (! $this->writerService->isLocaleOnAnyChannel($allChannels, (string) $localeCode)) {
+                                            $errors[] = "{$code}: locale {$localeCode} is not enabled on any channel (SKU {$s})";
+
+                                            continue;
+                                        }
+
                                         foreach ($allChannels as $ch) {
-                                            $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
+                                            if ($ch->locales->contains('code', $localeCode)) {
+                                                $values['channel_locale_specific'][$ch->code][$localeCode][$code] = $localeValue;
+                                                $applied = true;
+                                            }
                                         }
                                     } elseif ($meta['value_per_locale']) {
                                         $values['locale_specific'][$localeCode][$code] = $localeValue;
+                                        $applied = true;
                                     }
                                 }
 
@@ -151,6 +206,7 @@ class UpdateProduct implements PimTool
                         if (! isset($familyAttributes[$code])) {
                             if (is_string($value) || is_numeric($value) || is_bool($value)) {
                                 $values['common'][$code] = $value;
+                                $applied = true;
                             }
 
                             continue;
@@ -180,24 +236,44 @@ class UpdateProduct implements PimTool
 
                         // Route to correct bucket — source locale + translate others
                         if ($meta['value_per_channel'] && $meta['value_per_locale']) {
-                            foreach ($allChannels as $ch) {
-                                $values['channel_locale_specific'][$ch->code][$this->context->locale][$code] = $value;
+                            if (! $targetLocaleInChannels) {
+                                $errors[] = "{$code}: locale {$targetLocale} is not enabled on any channel (SKU {$s})";
+
+                                continue;
                             }
-                            if (\in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
+
+                            foreach ($allChannels as $ch) {
+                                if ($ch->locales->contains('code', $targetLocale)) {
+                                    $values['channel_locale_specific'][$ch->code][$targetLocale][$code] = $value;
+                                    $applied = true;
+                                }
+                            }
+                            if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
                         } elseif ($meta['value_per_channel']) {
                             foreach ($allChannels as $ch) {
                                 $values['channel_specific'][$ch->code][$code] = $value;
+                                $applied = true;
                             }
                         } elseif ($meta['value_per_locale']) {
-                            $values['locale_specific'][$this->context->locale][$code] = $value;
-                            if (\in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
+                            $values['locale_specific'][$targetLocale][$code] = $value;
+                            $applied = true;
+                            if ($fansOutTranslation && \in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
                                 $translatableFields[$code] = $value;
                             }
                         } else {
                             $values['common'][$code] = $value;
+                            $applied = true;
                         }
+                    }
+
+                    if (! $applied) {
+                        if (count($errors) === $errorCount) {
+                            $errors[] = "No changes applied to SKU {$s}";
+                        }
+
+                        continue;
                     }
 
                     $productRepo->updateWithValues(['values' => $values], $productId);
@@ -205,7 +281,7 @@ class UpdateProduct implements PimTool
 
                     // Dispatch translation for text fields
                     if ($translatableFields !== []) {
-                        dispatch(new TranslateProductValuesJob(productId: $productId, sourceLocale: $this->context->locale, fieldsToTranslate: $translatableFields, channel: $this->context->channel))->delay(now()->addSeconds(3));
+                        dispatch(new TranslateProductValuesJob(productId: $productId, sourceLocale: $targetLocale, fieldsToTranslate: $translatableFields, channel: $this->context->channel))->delay(now()->addSeconds(3));
                     }
                 }
 
@@ -216,6 +292,45 @@ class UpdateProduct implements PimTool
                         'errors'  => $errors === [] ? null : $errors,
                     ],
                 ]);
+            }
+
+            /**
+             * Determine whether any change would be written to the target locale.
+             *
+             * Only a per-locale attribute given a plain value lands in the target locale;
+             * a locale map names its own locales and every other attribute ignores the
+             * locale, so an inactive page locale must not block a price or status update.
+             *
+             * @param  array<string, mixed>  $changes
+             * @param  array<string, int>  $activeLocaleCodes
+             */
+            protected function writesToTargetLocale(array $changes, array $activeLocaleCodes): bool
+            {
+                $codes = array_keys(array_filter(
+                    $changes,
+                    fn (mixed $value, int|string $code): bool => $code !== 'status' && ! (is_array($value) && $this->isLocaleMap($value, $activeLocaleCodes)),
+                    ARRAY_FILTER_USE_BOTH
+                ));
+
+                if ($codes === []) {
+                    return false;
+                }
+
+                return resolve(AttributeRepository::class)
+                    ->findWhereIn('code', $codes, ['value_per_locale'])
+                    ->contains(fn (Attribute $attribute): bool => $attribute->isLocaleBasedAttribute());
+            }
+
+            /**
+             * Determine whether a value is a locale map: a non-empty array whose keys are all active locales.
+             *
+             * @param  array<int|string, mixed>  $value
+             * @param  array<string, int>  $activeLocaleCodes
+             */
+            protected function isLocaleMap(array $value, array $activeLocaleCodes): bool
+            {
+                return $value !== []
+                    && array_all(array_keys($value), fn (int|string $localeKey): bool => isset($activeLocaleCodes[(string) $localeKey]));
             }
         };
     }

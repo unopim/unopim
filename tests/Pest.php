@@ -200,7 +200,7 @@ function submitMultipartForm(string $uri, string $method, array $parameters, arr
  *
  * @param  array<int, string>  $permissions
  */
-function aiAgentToolContext(array $permissions): ChatContext
+function aiAgentToolContext(array $permissions, string $locale = 'en_US', bool $localeFromPage = false, string $channel = 'default'): ChatContext
 {
     $role = Role::factory()->create([
         'permission_type' => 'custom',
@@ -213,14 +213,15 @@ function aiAgentToolContext(array $permissions): ChatContext
         productId: null,
         productSku: null,
         productName: null,
-        locale: 'en_US',
-        channel: 'default',
+        locale: $locale,
+        channel: $channel,
         platform: new MagicAIPlatform(['provider' => 'openai', 'models' => 'gpt-4o']),
         model: 'gpt-4o',
         uploadedImagePaths: [],
         uploadedFilePaths: [],
         currentPage: null,
         user: Admin::factory()->create(['role_id' => $role->id]),
+        localeFromPage: $localeFromPage,
     );
 }
 

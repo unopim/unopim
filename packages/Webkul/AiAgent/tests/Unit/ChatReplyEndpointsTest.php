@@ -6,6 +6,7 @@ use Webkul\AiAgent\Jobs\ChatReplyJob;
 use Webkul\AiAgent\Models\ChatReply;
 use Webkul\AiAgent\Repositories\ChatReplyRepository;
 use Webkul\Core\Models\CoreConfig;
+use Webkul\Core\Models\Locale;
 use Webkul\MagicAI\Models\MagicAIPlatform;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
@@ -58,6 +59,31 @@ it('queues a reply for the conversation and returns its id', function () {
 
     Queue::assertPushed(ChatReplyJob::class, 1);
 });
+
+it('marks the queued context as page-scoped only for an active page locale', function (?string $pageLocale, bool $fromPage) {
+    Queue::fake();
+
+    Locale::where('code', 'en_US')->update(['status' => 1]);
+    Locale::where('code', 'nl_NL')->update(['status' => 0]);
+
+    $this->postJson(route('ai-agent.chat.send-async'), array_filter([
+        'message'         => 'Find red shoes',
+        'conversation_id' => 'session_42',
+        'request_id'      => (string) Str::uuid(),
+        'context'         => $pageLocale ? ['locale' => $pageLocale] : null,
+    ]))->assertOk();
+
+    Queue::assertPushed(ChatReplyJob::class, function (ChatReplyJob $job) use ($pageLocale, $fromPage): bool {
+        $context = (new ReflectionProperty($job, 'context'))->getValue($job);
+
+        return $context['localeFromPage'] === $fromPage
+            && ($fromPage ? $context['locale'] === $pageLocale : true);
+    });
+})->with([
+    'active page locale'   => ['en_US', true],
+    'inactive page locale' => ['nl_NL', false],
+    'no page scope'        => [null, false],
+]);
 
 it('validates the conversation id before storing a reply', function (string $conversationId) {
     Queue::fake();

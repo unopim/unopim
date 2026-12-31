@@ -3,10 +3,12 @@
 namespace Webkul\AiAgent\Services;
 
 use Illuminate\Http\File;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\AiAgent\DTOs\ImageProductContext;
 use Webkul\Core\Filesystem\FileStorer;
+use Webkul\Core\Models\Channel;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -484,6 +486,28 @@ class ProductWriterService
     public function getActiveCurrencyCodes(): array
     {
         return $this->getActiveCurrencies();
+    }
+
+    /**
+     * Determine whether any of the channels offers the locale.
+     *
+     * @param  Collection<int, Channel>  $channels
+     */
+    public function isLocaleOnAnyChannel(Collection $channels, string $localeCode): bool
+    {
+        return $channels->contains(
+            fn (Channel $channel): bool => $channel->locales->contains('code', $localeCode)
+        );
+    }
+
+    /**
+     * Determine whether the given channel offers the locale.
+     */
+    public function channelHasLocale(string $channelCode, string $localeCode): bool
+    {
+        $channel = core()->getAllChannels()->firstWhere('code', $channelCode);
+
+        return $channel !== null && $channel->locales->contains('code', $localeCode);
     }
 
     /**

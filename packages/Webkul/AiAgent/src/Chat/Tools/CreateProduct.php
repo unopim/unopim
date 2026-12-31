@@ -131,23 +131,6 @@ class CreateProduct implements PimTool
 
                 $repo = resolve(ProductRepository::class);
 
-                if ($type === ProductType::Configurable->value && $super_attributes) {
-                    $superAttrCodes = array_map(trim(...), explode(',', $super_attributes));
-
-                    $product = $repo->create([
-                        'sku'                 => $sku,
-                        'type'                => ProductType::Configurable->value,
-                        'attribute_family_id' => $familyId,
-                        'super_attributes'    => $superAttrCodes,
-                    ]);
-                } else {
-                    $product = $repo->create([
-                        'sku'                 => $sku,
-                        'type'                => ProductType::Simple->value,
-                        'attribute_family_id' => $familyId,
-                    ]);
-                }
-
                 $familyAttributes = $this->writerService->getFamilyAttributesPublic($familyId);
 
                 if (! empty($allAttrs['estimated_price']) && empty($allAttrs['price'])) {
@@ -182,8 +165,9 @@ class CreateProduct implements PimTool
                 $currencies = $this->writerService->getActiveCurrencyCodes();
 
                 $allChannels = core()->getAllChannels();
+                $localeInAnyChannel = $this->writerService->isLocaleOnAnyChannel($allChannels, $this->context->locale);
 
-                $values = $product->values ?? [];
+                $values = [];
                 $values['common']['sku'] = $sku;
                 $values['common']['url_key'] = Str::slug($name);
 
@@ -222,8 +206,16 @@ class CreateProduct implements PimTool
                     }
 
                     if ($meta['value_per_channel'] && $meta['value_per_locale']) {
+                        if (! $localeInAnyChannel) {
+                            return json_encode([
+                                'error' => "{$code}: locale {$this->context->locale} is not enabled on any channel",
+                            ]);
+                        }
+
                         foreach ($allChannels as $channel) {
-                            $values['channel_locale_specific'][$channel->code][$this->context->locale][$code] = $value;
+                            if ($channel->locales->contains('code', $this->context->locale)) {
+                                $values['channel_locale_specific'][$channel->code][$this->context->locale][$code] = $value;
+                            }
                         }
 
                         if (\in_array($meta['type'], ['text', 'textarea'], true) && is_string($value)) {
@@ -279,6 +271,25 @@ class CreateProduct implements PimTool
                         $values['categories'] = array_values(array_unique($matched));
                     }
                 }
+
+                if ($type === ProductType::Configurable->value && $super_attributes) {
+                    $superAttrCodes = array_map(trim(...), explode(',', $super_attributes));
+
+                    $product = $repo->create([
+                        'sku'                 => $sku,
+                        'type'                => ProductType::Configurable->value,
+                        'attribute_family_id' => $familyId,
+                        'super_attributes'    => $superAttrCodes,
+                    ]);
+                } else {
+                    $product = $repo->create([
+                        'sku'                 => $sku,
+                        'type'                => ProductType::Simple->value,
+                        'attribute_family_id' => $familyId,
+                    ]);
+                }
+
+                $values = array_replace_recursive($product->values ?? [], $values);
 
                 $imageAttachError = null;
 
@@ -375,10 +386,20 @@ class CreateProduct implements PimTool
                                         $vValue = $priceObj;
                                     }
 
+                                    $isText = \in_array($vMeta['type'], ['text', 'textarea'], true);
+
                                     if ($vMeta['value_per_channel'] && $vMeta['value_per_locale']) {
-                                        foreach ($allChannels as $channel) {
-                                            foreach ($channel->locales as $locale) {
-                                                $variantValues['channel_locale_specific'][$channel->code][$locale->code][$vCode] = $vValue;
+                                        if ($isText) {
+                                            foreach ($allChannels as $channel) {
+                                                if ($channel->locales->contains('code', $this->context->locale)) {
+                                                    $variantValues['channel_locale_specific'][$channel->code][$this->context->locale][$vCode] = $vValue;
+                                                }
+                                            }
+                                        } else {
+                                            foreach ($allChannels as $channel) {
+                                                foreach ($channel->locales as $locale) {
+                                                    $variantValues['channel_locale_specific'][$channel->code][$locale->code][$vCode] = $vValue;
+                                                }
                                             }
                                         }
                                     } elseif ($vMeta['value_per_channel']) {
@@ -386,8 +407,12 @@ class CreateProduct implements PimTool
                                             $variantValues['channel_specific'][$channel->code][$vCode] = $vValue;
                                         }
                                     } elseif ($vMeta['value_per_locale']) {
-                                        foreach (core()->getAllActiveLocales() as $locale) {
-                                            $variantValues['locale_specific'][$locale->code][$vCode] = $vValue;
+                                        if ($isText) {
+                                            $variantValues['locale_specific'][$this->context->locale][$vCode] = $vValue;
+                                        } else {
+                                            foreach (core()->getAllActiveLocales() as $locale) {
+                                                $variantValues['locale_specific'][$locale->code][$vCode] = $vValue;
+                                            }
                                         }
                                     } else {
                                         $variantValues['common'][$vCode] = $vValue;
