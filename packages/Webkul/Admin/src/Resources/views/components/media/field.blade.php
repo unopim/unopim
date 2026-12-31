@@ -9,7 +9,7 @@
 {{ $slot }}
 
 @if (! empty(trim($instructions)))
-    <x-admin::form.control-group.help class="whitespace-pre-line">{{ $instructions }}</x-admin::form.control-group.help>
+    <x-admin::form.control-group.help class="whitespace-pre-line"><span v-pre>{{ $instructions }}</span></x-admin::form.control-group.help>
 @endif
 
 {!! view_render_event('unopim.admin.media.'.$type.'.after', ['name' => $name]) !!}

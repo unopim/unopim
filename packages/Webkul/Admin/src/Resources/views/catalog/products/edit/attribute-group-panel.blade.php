@@ -35,7 +35,7 @@
                 class="!p-4 sticky top-[var(--product-group-top,0px)] z-[996] rounded-t bg-white dark:bg-cherry-900"
                 data-attribute-group-header
             >
-                <p class="text-base text-gray-800 dark:text-white font-semibold">
+                <p class="text-base text-gray-800 dark:text-white font-semibold" v-pre>
                     {{ $groupLabel }}
                 </p>
             </x-slot>

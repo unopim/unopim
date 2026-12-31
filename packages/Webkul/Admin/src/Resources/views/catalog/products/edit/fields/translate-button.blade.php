@@ -13,7 +13,7 @@
     :channel-target="{{ json_encode($targetChannel) }}"
     :target-locales="{{$targetlocales}}"
     :id='@json((string) $field->code)'
-    :value="'{{ json_encode(e($value)) }}'"
+    :value='@json(json_encode(e($value)))'
     :field='@json((string) $fieldLabel)'
     :field-type='@json((string) $fieldType)'
     :model='@json((string) $model)'

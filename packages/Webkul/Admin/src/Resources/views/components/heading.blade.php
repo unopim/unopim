@@ -19,6 +19,6 @@
     <{{ $as }} class="{{ $titleClass }} text-gray-800 dark:text-slate-50" @if (is_string($title)) v-pre @endif>{{ $title ?? $slot }}</{{ $as }}>
 
     @if ($subtitle)
-        <p class="text-sm text-gray-600 dark:text-gray-300 leading-[140%]">{{ $subtitle }}</p>
+        <p class="text-sm text-gray-600 dark:text-gray-300 leading-[140%]" v-pre>{{ $subtitle }}</p>
     @endif
 </div>

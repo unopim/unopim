@@ -23,7 +23,7 @@
             <label class="flex gap-1 items-center mb-1.5 text-xs text-gray-800 dark:text-white font-medium">
                 @lang('admin::app.catalog.products.edit.product-info.family')
             </label>
-            <div class="w-full py-2.5 px-3 border rounded-md text-sm bg-gray-100 text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 focus:border-gray-400 dark:bg-cherry-800 dark:border-gray-600">
+            <div class="w-full py-2.5 px-3 border rounded-md text-sm bg-gray-100 text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 focus:border-gray-400 dark:bg-cherry-800 dark:border-gray-600" v-pre>
                 {{ $product->attribute_family_id ? (! empty($product->attribute_family->name) ? $product->attribute_family->name : $product->attribute_family->code) : '—' }}
             </div>
         </div>
@@ -42,7 +42,7 @@
                 <label class="flex gap-1 items-center mb-1.5 text-xs text-gray-800 dark:text-white font-medium">
                     @lang('admin::app.catalog.products.edit.product-info.parent')
                 </label>
-                <div class="w-full py-2.5 px-3 border rounded-md text-sm bg-gray-100 text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 focus:border-gray-400 dark:bg-cherry-800 dark:border-gray-600">
+                <div class="w-full py-2.5 px-3 border rounded-md text-sm bg-gray-100 text-gray-600 dark:text-gray-300 transition-all hover:border-gray-400 focus:border-gray-400 dark:bg-cherry-800 dark:border-gray-600" v-pre>
                     {{ $product->parent->sku ?? '—' }}
                 </div>
             </div>
