@@ -907,7 +907,7 @@ class ImportController extends Controller
 
             $remainingBytes = $maxTotalSize > 0 ? $maxTotalSize - $totalExtractedBytes : null;
 
-            $relative = ltrim(str_replace('\\', '/', $entryName), './');
+            $relative = $this->mediaEntryPath($entryName);
             $isSwatch = str_starts_with($relative, ConfinedSwatchPath::DIRECTORY.'/');
             $writtenBytes = $isSwatch && ! $canUploadSwatches
                 ? null
@@ -934,11 +934,19 @@ class ImportController extends Controller
         ];
     }
 
+    /**
+     * Use the same relative path for swatch permissions and extraction, preserving dot-prefixed names.
+     */
+    private function mediaEntryPath(string $entryName): string
+    {
+        return preg_replace('#^(?:\.?/)+#', '', str_replace('\\', '/', $entryName));
+    }
+
     protected function extractMediaEntry(\ZipArchive $zip, string $entryName, string $extractPath, \finfo $fileInfo, ?int $remainingBytes, array $allowedExtensions): ?int
     {
         $maxEntrySize = (int) config('image_import.max_entry_size', 15 * 1024 * 1024);
 
-        $relativePath = ltrim(str_replace('\\', '/', $entryName), '/');
+        $relativePath = $this->mediaEntryPath($entryName);
 
         if ($relativePath === '' || str_contains($relativePath, '../')) {
             return null;

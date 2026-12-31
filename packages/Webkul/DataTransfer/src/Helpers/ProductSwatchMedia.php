@@ -3,6 +3,7 @@
 namespace Webkul\DataTransfer\Helpers;
 
 use Illuminate\Http\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Contracts\AttributeOption;
@@ -71,8 +72,11 @@ class ProductSwatchMedia
         $paths = array_map('trim', explode(',', (string) $option->swatch_value));
         $stored = [];
 
+        $entries = $source->files($directory);
+        sort($entries, SORT_STRING);
+
         try {
-            foreach ($source->files($directory) as $entry) {
+            foreach ($entries as $entry) {
                 if (! preg_match('/^(\d{4})-/', basename($entry), $match)) {
                     continue;
                 }
@@ -105,7 +109,12 @@ class ProductSwatchMedia
                 $paths[$index] = $path;
 
                 if (strlen(implode(',', $paths)) > 255) {
-                    throw new \LengthException('The imported swatch paths exceed the attribute option column length.');
+                    Log::warning('Skipped swatch import because the combined image paths exceed 255 characters.', [
+                        'attribute_id' => $option->attribute_id,
+                        'option_id'    => $option->id,
+                    ]);
+
+                    return;
                 }
             }
 

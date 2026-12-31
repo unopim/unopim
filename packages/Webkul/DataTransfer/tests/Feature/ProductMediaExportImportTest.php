@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Models\Attribute;
@@ -10,6 +11,7 @@ use Webkul\DataTransfer\Helpers\Exporters\Product\Exporter;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Helpers\Importers\FieldProcessor;
 use Webkul\DataTransfer\Helpers\Importers\Product\Importer;
+use Webkul\DataTransfer\Helpers\ProductSwatchMedia;
 use Webkul\DataTransfer\Jobs\Export\File\JSONFileBuffer;
 use Webkul\DataTransfer\Jobs\Export\File\LocalTemporaryFile;
 use Webkul\DataTransfer\Models\JobInstances;
@@ -241,6 +243,59 @@ describe('product media export', function () {
 });
 
 describe('product media import', function () {
+    it('restores numbered swatches in order when the disk lists them in reverse', function (): void {
+        config(['filesystems.default' => 'private']);
+        $media = Storage::fake('private');
+        $disk = Storage::fake('public');
+        $attribute = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'image']);
+        $option = $attribute->options()->create(['code' => 'red']);
+        $directory = 'import-images/test/'.ProductSwatchMedia::directory($attribute->code, 'red');
+        $first = UploadedFile::fake()->image('first.png', 1, 1)->get();
+        $second = UploadedFile::fake()->image('second.png', 2, 2)->get();
+        $disk->put($directory.'/0000-first.png', $first);
+        $disk->put($directory.'/0001-second.png', $second);
+
+        $source = Mockery::mock($disk)->makePartial();
+        $source->shouldReceive('files')->once()->with($directory)->andReturn(array_reverse($disk->files($directory)));
+        Storage::set('public', $source);
+
+        app(ProductSwatchMedia::class)->restore([$attribute->code => ['red']], [$attribute->code => $attribute], 'import-images/test');
+
+        $paths = explode(',', $option->refresh()->swatch_value);
+        expect($paths)->toHaveCount(2)
+            ->and($media->get($paths[0]))->toBe($first)
+            ->and($media->get($paths[1]))->toBe($second);
+    });
+
+    it('logs an oversized swatch and cleans up only its files while restoring other options', function (): void {
+        config(['filesystems.default' => 'private']);
+        $media = Storage::fake('private');
+        $source = Storage::fake('public');
+        $attribute = Attribute::factory()->create(['type' => 'select', 'swatch_type' => 'image']);
+        $oversized = $attribute->options()->create(['code' => 'red', 'swatch_value' => 'attribute_option/original.png']);
+        $valid = $attribute->options()->create(['code' => 'blue']);
+        $image = UploadedFile::fake()->image('swatch.png')->get();
+        $media->put('attribute_option/original.png', $image);
+        $directory = 'import-images/test/'.ProductSwatchMedia::directory($attribute->code, 'red');
+
+        foreach (range(1, 4) as $index) {
+            $source->put($directory.'/000'.$index.'-red.png', $image);
+        }
+
+        $source->put('import-images/test/'.ProductSwatchMedia::directory($attribute->code, 'blue').'/0000-blue.png', $image);
+        Log::spy();
+
+        app(ProductSwatchMedia::class)->restore([$attribute->code => ['red', 'blue']], [$attribute->code => $attribute], 'import-images/test');
+
+        expect($oversized->refresh()->swatch_value)->toBe('attribute_option/original.png')
+            ->and($media->get($valid->refresh()->swatch_value))->toBe($image)
+            ->and($media->allFiles('attribute_option'))->toEqualCanonicalizing(['attribute_option/original.png', $valid->swatch_value]);
+
+        Log::shouldHaveReceived('warning')->once()->withArgs(
+            fn (string $message, array $context): bool => $context['option_id'] === $oversized->id
+        );
+    });
+
     it('round trips image swatches through the uploaded product media ZIP', function (string $type, bool $authorized, bool $superseded): void {
         $admin = $this->loginWithPermissions('all');
         $track = mediaImportJobTrack();

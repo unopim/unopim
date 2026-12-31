@@ -124,8 +124,6 @@ test.describe('Login and logout — session hardening', () => {
     const { context, page } = await guestPage(browser);
     await signIn(page, email, password);
 
-    await page.waitForLoadState('networkidle');
-
     const tokenBefore = await page.locator('input[name="_token"]').first().inputValue();
 
     await page.evaluate(() => document.getElementById('adminLogout').submit());
