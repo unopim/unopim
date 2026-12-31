@@ -18,6 +18,15 @@ it('orders job types by translated label and preserves their IDs', function (): 
     ]);
 });
 
+it('sorts Å before Z in English and keeps numeric registry IDs', function (): void {
+    app()->setLocale('en');
+
+    expect(array_column(JobTypeOptions::from([
+        42 => ['title' => 'Zoner'],
+        17 => ['title' => 'Återförsäljare'],
+    ]), 'id'))->toBe([17, 42]);
+});
+
 it('sorts Å after Z in Swedish', function (): void {
     app()->setLocale('sv');
 
