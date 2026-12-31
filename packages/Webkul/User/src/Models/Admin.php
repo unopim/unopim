@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -318,7 +319,7 @@ class Admin extends Authenticatable implements AdminContract, HistoryAuditable, 
                     'If-Modified-Since' => ($cached['found'] ?? false) ? ($cached['last_modified'] ?? null) : null,
                 ]))
                 ->get("https://gravatar.com/avatar/{$hash}?s=200&d=404");
-        } catch (ConnectionException) {
+        } catch (ConnectionException|RequestException) {
             return self::putGravatarPayload($hash, $cached ?? self::gravatarMiss());
         }
 
