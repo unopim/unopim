@@ -64,42 +64,42 @@ class AttributeFactory extends Factory
         ];
     }
 
-    public function validation_numeric(): AttributeFactory
+    public function validation_numeric(): self
     {
         return $this->state(fn (array $attributes): array => [
             'validation' => 'numeric',
         ]);
     }
 
-    public function validation_email(): AttributeFactory
+    public function validation_email(): self
     {
         return $this->state(fn (array $attributes): array => [
             'validation' => 'email',
         ]);
     }
 
-    public function validation_decimal(): AttributeFactory
+    public function validation_decimal(): self
     {
         return $this->state(fn (array $attributes): array => [
             'validation' => 'decimal',
         ]);
     }
 
-    public function validation_url(): AttributeFactory
+    public function validation_url(): self
     {
         return $this->state(fn (array $attributes): array => [
             'validation' => 'url',
         ]);
     }
 
-    public function required(): AttributeFactory
+    public function required(): self
     {
         return $this->state(fn (array $attributes): array => [
             'is_required' => true,
         ]);
     }
 
-    public function unique(): AttributeFactory
+    public function unique(): self
     {
         return $this->state(fn (array $attributes): array => [
             'is_unique' => true,

@@ -59,7 +59,7 @@ class Tree
      */
     public static function create($callback = null): self
     {
-        $tree = new Tree;
+        $tree = new self;
 
         if ($callback) {
             $callback($tree);
