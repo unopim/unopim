@@ -82,6 +82,22 @@ test.describe('Export filter fields — reusable input components', () => {
     expect(products.currencies.depends_on).toEqual({ field: 'channels', as: 'channels' });
   });
 
+  test('category tree shows the help supplied by the selected exporter', async ({ adminPage }) => {
+    await openCreateExport(adminPage);
+    const help = 'Export products assigned to these categories.';
+    await adminPage.evaluate((text) => {
+      const registry = Object.values(window.unopim.fieldSets).find(set => set.products);
+      registry.products.find(field => field.name === 'categories').info = text;
+    }, help);
+    await selectEntityType(adminPage, 'Products');
+    const control = adminPage.getByRole('button', { name: help, exact: true });
+    await expect(control).toBeVisible();
+    await control.focus();
+    await expect(control).toBeFocused();
+    await selectEntityType(adminPage, 'Categories');
+    await expect(control).toHaveCount(0);
+  });
+
   test('switching entity type swaps the rendered filter fields', async ({ adminPage }) => {
     await openCreateExport(adminPage);
 

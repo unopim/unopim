@@ -45,7 +45,9 @@
                 @php
                     $exportFilters = $export->filters ?? [];
 
-                    $fieldNames = collect($exporterConfig[$export->entity_type]['filters']['fields'] ?? [])->pluck('name');
+                    $fields = collect($exporterConfig[$export->entity_type]['filters']['fields'] ?? []);
+                    $fieldNames = $fields->pluck('name');
+                    $categoryInfo = $fields->firstWhere('name', 'categories')['info'] ?? null;
                     $scopeFields = $fieldNames->intersect(['channels', 'locales', 'currencies', 'attributes']);
                     $productFilterFields = $fieldNames->intersect(['attribute_families', 'categories', 'completeness', 'time_condition', 'status', 'sku']);
                     $outputFields = $fieldNames->intersect(['file_format', 'with_media', 'with_associations', 'header_row', 'use_labels', 'date_format', 'file_path']);
@@ -177,6 +179,7 @@
 
                                 @if ($supportsCategories)
                                     <x-admin::data-transfer.category-tree
+                                        :info="$categoryInfo ? trans($categoryInfo) : null"
                                         :label="trans('data_transfer::app.exporters.products.filters.categories')"
                                         :value="$exportFilters['categories'] ?? []"
                                     />

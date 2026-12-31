@@ -69,12 +69,12 @@
                 <span v-text="field.label"></span>
 
                 <button
-                    v-if="field.info"
+                    v-if="helpText"
                     type="button"
                     class="icon-information align-middle text-base leading-none text-gray-500 dark:text-gray-300 cursor-pointer"
                     :id="inputId + '-info'"
-                    :title="field.info"
-                    :aria-label="field.info"
+                    :title="helpText"
+                    :aria-label="helpText"
                 ></button>
             </x-admin::form.control-group.label>
 
@@ -94,7 +94,7 @@
                     :errors="errors"
                     :disabled="disabled"
                     :context="context"
-                    :aria-describedby="field.info ? inputId + '-info' : null"
+                    :aria-describedby="helpText ? inputId + '-info' : null"
                     @update:model-value="onInput($event, veeField)"
                 />
             </v-field>
@@ -144,6 +144,7 @@
 
             props: {
                 field:      { type: Object, required: true },
+                info:       { type: String, default: null },
                 modelValue: { default: null },
                 namePrefix: { type: String, default: '' },
                 disabled:   { type: Boolean, default: false },
@@ -153,6 +154,10 @@
             emits: ['update:modelValue'],
 
             computed: {
+                helpText() {
+                    return this.info ?? this.field.info;
+                },
+
                 qualifiedName() {
                     return this.namePrefix
                         ? `${this.namePrefix}[${this.field.name}]`
