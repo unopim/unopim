@@ -2,9 +2,16 @@
 
 namespace Webkul\Publication\Services;
 
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Webkul\Publication\Enums\PublicationStatus;
 use Webkul\Publication\Models\Publication;
+use Webkul\Publication\Models\PublicationGtinProxy;
 use Webkul\Publication\Models\PublicationProxy;
+use Webkul\Publication\Models\PublicationRelease;
 use Webkul\Publication\Models\PublicationVersion;
 
 class PublicationResolver
@@ -30,12 +37,16 @@ class PublicationResolver
      */
     public function findPublication(string $uuid, string $type): ?Publication
     {
+        if (! Str::isUuid($uuid)) {
+            return null;
+        }
+
         return PublicationProxy::modelClass()::query()
             ->where('uuid', $uuid)
             ->where('type', $type)
             ->with([
                 'channel.locales',
-                'versions' => fn ($query) => $query->where('is_current', true)->with('locale'),
+                'versions' => fn (Relation $versions): Relation => $versions->where('is_current', true)->with('locale'),
             ])
             ->first();
     }
@@ -43,26 +54,82 @@ class PublicationResolver
     /**
      * Resolves a GTIN (non-unique across channels) to one publication via the designated passport channel,
      * falling back to the lowest channel_id with a logged warning when unset.
+     *
+     * When no publication carries the GTIN today, the history of GTINs publications carried earlier is
+     * consulted, so carriers printed under a since-corrected GTIN keep resolving. History rows that were revoked
+     * are skipped. Among several earlier carriers a Published one is preferred, then the most recent: a scan
+     * should land on a live passport while one exists, not on a newer carrier that has since been withdrawn.
      */
     public function findByGtin(string $gtin, string $type): ?Publication
+    {
+        $publication = $this->findByGtinWhere($gtin, $type, fn (Builder $query): Builder => $query->where('gtin', $gtin));
+
+        if ($publication !== null) {
+            return $publication;
+        }
+
+        $carriers = PublicationGtinProxy::modelClass()::query()
+            ->where('gtin', $gtin)
+            ->whereNull('revoked_at')
+            ->orderByDesc('recorded_at')
+            ->orderByDesc('id')
+            ->pluck('publication_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($carriers === []) {
+            return null;
+        }
+
+        return $this->findByGtinWhere($gtin, $type, fn (Builder $query): Builder => $query->whereIn('id', $carriers), $carriers);
+    }
+
+    /**
+     * Shared GS1 lookup: designated passport channel first, else lowest channel_id with a logged warning.
+     *
+     * `$recency` lists publication ids most recent carrier first. It picks among the candidates in PHP so the
+     * outcome does not depend on how MySQL and PostgreSQL order ties: Published candidates first, then by recency.
+     *
+     * @param  Closure(Builder): Builder  $scope
+     * @param  list<int>|null  $recency
+     */
+    private function findByGtinWhere(string $gtin, string $type, Closure $scope, ?array $recency = null): ?Publication
     {
         $passportChannel = core()->getConfigData('general.publication.settings.gs1_passport_channel');
 
         $query = PublicationProxy::modelClass()::query()
-            ->where('gtin', $gtin)
-            ->where('type', $type)
-            ->with([
-                'channel.locales',
-                'versions' => fn ($query) => $query->where('is_current', true)->with('locale'),
-            ]);
+            ->where('type', $type);
+
+        $scope($query);
 
         if (! empty($passportChannel)) {
-            return $query->whereHas('channel', fn ($channel) => $channel->where('code', $passportChannel))->first();
+            $query->whereHas('channel', fn (Builder $channel): Builder => $channel->where('code', $passportChannel));
+        } else {
+            $query->orderBy('channel_id');
         }
 
-        $publication = $query->orderBy('channel_id')->first();
+        if ($recency === null) {
+            $winnerId = $query->value('id');
+        } else {
+            $rank = array_flip($recency);
+            $fallback = count($recency);
 
-        if ($publication !== null) {
+            $winnerId = $query->toBase()
+                ->get(['id', 'status'])
+                ->sortBy(fn (object $candidate): int => ($candidate->status === PublicationStatus::Published->value ? 0 : $fallback) + ($rank[(int) $candidate->id] ?? $fallback))
+                ->first()?->id;
+        }
+
+        $publication = $winnerId === null ? null : PublicationProxy::modelClass()::query()
+            ->whereKey($winnerId)
+            ->with([
+                'channel.locales',
+                'versions' => fn (Relation $versions): Relation => $versions->where('is_current', true)->with('locale'),
+            ])
+            ->first();
+
+        if (empty($passportChannel) && $publication !== null) {
             Log::warning('GS1 resolve without designated passport channel', [
                 'gtin'       => $gtin,
                 'channel_id' => $publication->channel_id,
@@ -73,15 +140,33 @@ class PublicationResolver
     }
 
     /**
+     * Finds one release of the publication by its per-publication sequence.
+     */
+    public function findRelease(Publication $publication, int $sequence): ?PublicationRelease
+    {
+        return $publication->releases()->where('sequence', $sequence)->first();
+    }
+
+    /**
      * Resolves the best-match current version by explicit locale, falling back to Accept-Language preference.
      */
     public function resolveVersion(Publication $publication, ?string $localeCode, ?string $acceptLanguage): ?PublicationVersion
     {
-        $currentByLocale = $publication->versions->keyBy(fn (PublicationVersion $version): string => $version->locale->code);
+        return $this->pickVersion($publication, $publication->versions, $localeCode, $acceptLanguage);
+    }
+
+    /**
+     * The same locale negotiation over any set of versions, one per locale (e.g. a release's `versionsAsOf()`).
+     *
+     * @param  iterable<PublicationVersion>  $versions
+     */
+    public function pickVersion(Publication $publication, iterable $versions, ?string $localeCode, ?string $acceptLanguage): ?PublicationVersion
+    {
+        $byLocale = collect($versions)->keyBy(fn (PublicationVersion $version): string => $version->locale->code);
 
         foreach ($this->localePreference($publication, $localeCode, $acceptLanguage) as $code) {
-            if ($currentByLocale->has($code)) {
-                return $currentByLocale->get($code);
+            if ($byLocale->has($code)) {
+                return $byLocale->get($code);
             }
         }
 

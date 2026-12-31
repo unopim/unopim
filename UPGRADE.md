@@ -476,6 +476,20 @@ cd /var/www/unopim/releases/2.1.6
 php artisan up
 ```
 
+### Publication GTIN history
+
+Rolling back `2026_09_04_000013_create_publication_gtins_table` deletes the GTIN history. Migrating again restores only current GTINs, so replaced ones return 404. Export the table first (add your `DB_PREFIX` to its name) and import the file after migrating again.
+
+```bash
+# MySQL
+mysqldump -u your_db_user -p your_db_name publication_gtins > storage/app/upgrade-backups/publication_gtins.sql
+mysql -u your_db_user -p your_db_name < storage/app/upgrade-backups/publication_gtins.sql
+
+# PostgreSQL
+pg_dump --clean --if-exists -U your_db_user -t publication_gtins your_db_name > storage/app/upgrade-backups/publication_gtins.sql
+psql -U your_db_user -d your_db_name -f storage/app/upgrade-backups/publication_gtins.sql
+```
+
 ---
 
 <a name="how-long"></a>

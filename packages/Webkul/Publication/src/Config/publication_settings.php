@@ -14,16 +14,19 @@
 |
 */
 
+use Webkul\Publication\Validators\PublicationSettingsValidator;
+
 return [
     [
         'key'  => 'general',
         'name' => 'admin::app.settings.system-settings.system.title',
         'sort' => 1,
     ], [
-        'key'    => 'general.publication.settings',
-        'name'   => 'publication::app.configuration.publication.settings.title',
-        'sort'   => 1,
-        'fields' => [
+        'key'       => 'general.publication.settings',
+        'name'      => 'publication::app.configuration.publication.settings.title',
+        'validator' => PublicationSettingsValidator::class,
+        'sort'      => 1,
+        'fields'    => [
             [
                 'name'  => 'enabled',
                 'title' => 'publication::app.configuration.publication.settings.enabled',

@@ -30,6 +30,7 @@ class Publisher
     public function __construct(
         private readonly PublicationTypeRegistry $registry,
         private readonly PublicationRepository $publications,
+        private readonly Gs1DigitalLink $gs1,
     ) {}
 
     /**
@@ -91,6 +92,28 @@ class Publisher
     }
 
     /**
+     * An unchanged publish re-runs the GTIN sync when the current version carries a well-formed GTIN different
+     * from the publication's stored one, and either that GTIN has no history row yet or no current version
+     * carries the stored GTIN any more. Equal GTINs are not pending, even if the history row is missing.
+     */
+    private function hasPendingGtinSync(Publication $publication, PublicationVersion $version): bool
+    {
+        $gtin = $version->payload['identifier']['gtin'] ?? null;
+
+        if (! is_string($gtin) || ! $this->gs1->isWellFormed($gtin)) {
+            return false;
+        }
+
+        if ($publication->gtin === $gtin) {
+            return false;
+        }
+
+        return ! $publication->gtins()->where('gtin', $gtin)->exists()
+            || ! $publication->versions()->where('is_current', true)->with('payloadRecord')->get()
+                ->contains(fn (PublicationVersion $live): bool => ($live->payload['identifier']['gtin'] ?? null) === $publication->gtin);
+    }
+
+    /**
      * Stores $payload as the new current version for $locale unless its checksum matches the current one.
      *
      * @param  array<string, mixed>  $payload
@@ -111,6 +134,10 @@ class Publisher
             $current = $publication->currentVersion($locale->id);
 
             if ($current?->checksum === $checksum) {
+                if ($this->hasPendingGtinSync($publication, $current)) {
+                    DB::afterCommit(fn () => PublicationPublished::dispatch($publication, $current));
+                }
+
                 return null;
             }
 
