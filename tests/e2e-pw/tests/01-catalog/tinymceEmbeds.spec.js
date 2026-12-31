@@ -77,3 +77,110 @@ test.describe('Rich text video embeds and new window links', () => {
     }
   });
 });
+
+test('retains source indentation and blank lines after a formatting-only product edit', async ({ adminPage }) => {
+  const sku = `source-${generateUid()}`;
+  const original = '<p>Details</p>\n<ul>\n<li>First</li>\n<li>Second</li>\n</ul>';
+  const source = '<p>\n    Details\n</p>\n\n<ul>\n    <li>First</li>\n    <li>Second</li>\n</ul>';
+
+  try {
+    const id = await createEditableSimpleProduct(adminPage, sku, `Source ${sku}`);
+    const url = `/admin/catalog/products/edit/${id}`;
+
+    await gotoPage(adminPage, url);
+    await richTextEditor(adminPage);
+
+    const open = adminPage.getByRole('button', { name: 'Source code' }).first();
+    const dialog = adminPage.locator('.tox-dialog');
+    const textarea = dialog.getByRole('textbox');
+
+    for (const html of [original, source]) {
+      await open.click();
+      await textarea.fill(html);
+      await dialog.getByRole('button', { name: 'Save' }).click();
+      await open.click();
+      await expect(textarea).toHaveValue(html);
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+      await clickSave(adminPage, 'Save Product');
+      await expect(adminPage.locator('#app').getByText(/Product updated successfully/i)).toBeVisible({ timeout: 20000 });
+      await gotoPage(adminPage, url);
+      await richTextEditor(adminPage);
+    }
+
+    await open.click();
+    await expect(textarea).toHaveValue(source);
+
+    await adminPage.setViewportSize({ width: 1280, height: 500 });
+    await textarea.fill(source.repeat(80));
+    await textarea.evaluate(el => el.scrollTop = 0);
+    const main = adminPage.locator('#main-content');
+    const scrollTop = () => main.evaluate(el => el.scrollTop);
+    const initial = await scrollTop();
+    const header = adminPage.locator('.js-sticky-header');
+    const box = await header.boundingBox();
+    const y = box.y + box.height / 2;
+
+    await adminPage.mouse.move(640, y);
+    await adminPage.mouse.wheel(0, 300);
+    await expect.poll(() => textarea.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    expect(await scrollTop()).toBe(initial);
+
+    await adminPage.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await adminPage.mouse.wheel(0, initial > 0 ? -300 : 300);
+    await expect.poll(scrollTop).not.toBe(initial);
+  } finally {
+    await deleteProductBySku(adminPage, sku);
+  }
+});
+
+test('preserves multiline plain text pasted into Source code across product saves', async ({ adminPage }) => {
+  const sku = `paste-${generateUid()}`;
+  const text = [
+    '## Summary:',
+    'Click the "Source code" button (<>) in the editor toolbar.',
+    '',
+    '## Test Environment:',
+    '- UnoPim Version: 3.x',
+    '- Mode: Production',
+    '',
+    'Possible cause (from code, not confirmed)',
+    '- Opening a TinyMCE dialog adds tox-dialog__disable-scroll to <body>.',
+    '  Check step\u00a04.',
+  ].join('\n');
+
+  try {
+    const id = await createEditableSimpleProduct(adminPage, sku, `Paste ${sku}`);
+    const url = `/admin/catalog/products/edit/${id}`;
+    await gotoPage(adminPage, url);
+    const { id: editorId } = await richTextEditor(adminPage);
+    const open = adminPage.getByRole('button', { name: 'Source code' }).first();
+    const dialog = adminPage.locator('.tox-dialog');
+    const textarea = dialog.getByRole('textbox');
+
+    await open.click();
+    await textarea.fill(text);
+    await dialog.getByRole('button', { name: 'Save' }).click();
+
+    const checkLines = async () => {
+      const visible = await adminPage.evaluate(id => tinymce.get(id).getBody().innerText, editorId);
+      expect(visible.replaceAll('\u00a0', ' ')).toBe(text.replaceAll('\u00a0', ' '));
+      await open.click();
+      const html = await textarea.inputValue();
+      expect(html).toContain('## Summary:<br>\nClick');
+      expect(html).toContain('</p>\n\n<p>## Test Environment:');
+      expect(html).toContain('&lt;body&gt;');
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    };
+
+    await checkLines();
+    await clickSave(adminPage, 'Save Product');
+    await expect(adminPage.locator('#app').getByText(/Product updated successfully/i)).toBeVisible({ timeout: 20000 });
+    await gotoPage(adminPage, url);
+    await richTextEditor(adminPage, editorId);
+    await checkLines();
+  } finally {
+    await deleteProductBySku(adminPage, sku);
+  }
+});
