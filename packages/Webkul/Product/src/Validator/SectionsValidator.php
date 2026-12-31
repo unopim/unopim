@@ -19,6 +19,8 @@ class SectionsValidator extends ValuesValidator
 
     /**
      * Validation rules to be used on the data
+     *
+     * @return KeyExistsRule[]
      */
     protected function generateRules(mixed $data, ?string $productId, array $options): array
     {

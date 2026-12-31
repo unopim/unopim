@@ -30,6 +30,8 @@ class MeasurementFamilyValidator
 
     /**
      * Validation rules for updating a family.
+     *
+     * @return array<string, array<int, string>>
      */
     public static function updateRules(): array
     {

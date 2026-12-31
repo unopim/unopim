@@ -108,6 +108,9 @@ class BulkProductCompletenessJob implements ShouldBeUnique, ShouldQueue
         return $allIds;
     }
 
+    /**
+     * @return ProductCompletenessJob[]
+     */
     protected function buildChunkedJobs(array $productIds): array
     {
         $jobs = [];

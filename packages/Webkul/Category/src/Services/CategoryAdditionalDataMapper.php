@@ -8,6 +8,7 @@ class CategoryAdditionalDataMapper
      * Retrieves common fields from the given data array.
      *
      *
+     * @param  array<string, mixed>  $data
      * @return array
      */
     public function getCommonFields(array $data)
@@ -27,6 +28,7 @@ class CategoryAdditionalDataMapper
      * Retrieves locale-specific fields from the given data array.
      *
      * @param  string  $locale
+     * @param  array<string, mixed>  $data
      * @return array
      */
     public function getLocaleSpecificFields(array $data, $locale)

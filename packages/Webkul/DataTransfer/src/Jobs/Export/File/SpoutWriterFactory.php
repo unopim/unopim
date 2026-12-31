@@ -19,6 +19,8 @@ final class SpoutWriterFactory
     public const string XLSX = 'Xlsx';
 
     /**
+     * @param  array<string, mixed>  $normalizedOptions
+     *
      * @throws \InvalidArgumentException
      */
     public static function createWriter(string $type, array $normalizedOptions = []): WriterInterface
