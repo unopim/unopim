@@ -505,6 +505,7 @@ test.describe('Product Listing Features', () => {
     await navigateTo(adminPage, 'products');
     await adminPage.getByRole('button', { name: 'Quick Export' }).click();
     await expect(adminPage.locator('#app').getByText('Download')).toBeVisible();
+    await expect(adminPage.locator('#quick-export-profile')).toHaveCount(0);
   });
 
   test('32a - should download XLS file via quick export without errors', async ({ adminPage }) => {
