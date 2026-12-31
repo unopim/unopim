@@ -64,14 +64,6 @@
                                         @lang('admin::app.settings.data-transfer.exports.create.type')
                                     </x-admin::form.control-group.label>
 
-                                    @php
-                                        $options = [];
-                                        foreach ($exporterConfig as $index => $export) {
-                                            $options[] = ['id' => $index, 'label' => trans($export['title'])];
-                                        }
-                                        $optionsJson = json_encode($options);
-                                    @endphp
-
                                     <x-admin::form.control-group.control
                                         type="select"
                                         name="entity_type"
@@ -81,7 +73,7 @@
                                         ref="exportType"
                                         rules="required"
                                         :label="trans('admin::app.settings.data-transfer.exports.create.type')"
-                                        :options="$optionsJson"
+                                        :options="json_encode(\Webkul\Admin\Helpers\JobTypeOptions::from($exporterConfig))"
                                         track-by="id"
                                         label-by="label"
                                     >

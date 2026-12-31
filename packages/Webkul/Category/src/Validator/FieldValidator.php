@@ -93,7 +93,7 @@ abstract class FieldValidator
      * This function generates validation rules for input fields based on the given fields and request data.
      *
      * @param  QueueableCollection  $existsFields  A collection of existing fields to be validated.
-     * @param  array  $requestData  The request data containing additional data to be validated.
+     * @param  array<string, mixed>  $requestData  The request data containing additional data to be validated.
      * @param  int|null  $id  The ID of the record being validated (optional).
      * @return array An array of validation rules for the input fields.
      */

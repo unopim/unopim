@@ -42,7 +42,7 @@ class ProductFactory extends Factory
         ];
     }
 
-    public function withInitialValues(): ProductFactory
+    public function withInitialValues(): self
     {
         return $this->state(fn (array $attributes): array => [
             'values' => [
@@ -56,7 +56,7 @@ class ProductFactory extends Factory
     /**
      * Simple state.
      */
-    public function simple(): ProductFactory
+    public function simple(): self
     {
         return $this->state(fn (array $attributes): array => [
             'type' => ProductType::Simple->value,
@@ -66,7 +66,7 @@ class ProductFactory extends Factory
     /**
      * Configurable state.
      */
-    public function configurable(): ProductFactory
+    public function configurable(): self
     {
         return $this->state(fn (array $attributes): array => [
             'type' => ProductType::Configurable->value,
@@ -76,7 +76,7 @@ class ProductFactory extends Factory
     /**
      * For configurable product with variant option attributes
      */
-    public function withConfigurableAttributes(): ProductFactory
+    public function withConfigurableAttributes(): self
     {
         return $this->afterCreating(function (Product $product): void {
             if ($product->type === ProductType::Configurable->value) {
@@ -88,7 +88,7 @@ class ProductFactory extends Factory
     /**
      * Add variant product to configurable product
      */
-    public function withVariantProduct(): ProductFactory
+    public function withVariantProduct(): self
     {
         return $this->afterCreating(function (Product $product): void {
             if ($product->type === ProductType::Configurable->value) {

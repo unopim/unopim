@@ -19,9 +19,9 @@ class CategoryPrompt extends AbstractPrompt
     /**
      * Gets the singleton instance of AIModel.
      */
-    public static function getInstance(): CategoryPrompt
+    public static function getInstance(): self
     {
-        if (! self::$instance instanceof CategoryPrompt) {
+        if (! self::$instance instanceof self) {
             self::$instance = new self(resolve(CategoryRepository::class), resolve(CategoryFieldRepository::class));
         }
 

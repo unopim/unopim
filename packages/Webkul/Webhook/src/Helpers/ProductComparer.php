@@ -89,6 +89,8 @@ class ProductComparer
 
     /**
      * Handle common keys diff
+     *
+     * @param  array<string, mixed>  $diff
      */
     protected static function computeCommonDiff(array &$diff, array $oldCommon, array $newCommon): void
     {
@@ -114,6 +116,9 @@ class ProductComparer
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $diff
+     */
     protected static function computeDiffForSection(array &$diff, array $oldSection, array $newSection, string $sectionName): void
     {
         if ($sectionName === static::$channelAndLocaleSpecific) {
@@ -151,6 +156,8 @@ class ProductComparer
 
     /**
      * Handle channel_locale_specific section
+     *
+     * @param  array<string, mixed>  $diff
      */
     protected static function computeChannelLocaleDiff(array &$diff, array $oldSection, array $newSection, string $sectionName): void
     {
@@ -188,6 +195,8 @@ class ProductComparer
 
     /**
      * Handle other sections
+     *
+     * @param  array<string, mixed>  $diff
      */
     protected static function computeOtherSectionDiff(array &$diff, mixed $oldSection, mixed $newSection, string $sectionName): void
     {

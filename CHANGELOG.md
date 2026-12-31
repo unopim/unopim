@@ -62,6 +62,7 @@
 ## Improvements
 
 - The attribute family API now loads group codes in one query per page or single-family request, preserving group and attribute order.
+- The Type dropdown on import and export forms sorts translated labels using the admin locale.
 - `ProductAssociationRepository::syncFromSkuList()` resolves SKUs 1000 at a time instead of in one query.
 - The web installer validates database settings and connectivity before migration and reports errors at the database step.
 - AI chat and media-scan upload limits are configurable through `AI_AGENT_CHAT_MAX_FILE_KB` and `MEDIA_SCAN_MAX_FILE_SIZE_KB`, keeping the 100 MB default.
@@ -77,8 +78,9 @@
 
 ## Bug fixes
 
+- The rich text editor preserves indentation in HTML and line breaks in plain text pasted into Source code. Its dialogs cover sticky headers so scrolling stays inside the popup. Product saves keep escaped HTML examples as text.
 - The admin options endpoint now returns HTTP 422 for unsupported `entityName` or `entity_name` values. Omitting the entity name still returns an empty page.
-- Admin pages stay accessible when a proxy blocks Gravatar requests. The header shows the cached avatar or the user's initial.
+- Product exports include selected image swatches when **With Media** is enabled. Importing the media ZIP restores missing images on existing select and multiselect options. The ZIP uploader, profile editor, CSV uploader and job runner need permission to edit attributes for swatches to be restored.
 - Product REST API create, update, and partial update requests now return HTTP 422 when a submitted product value uses an attribute outside the product’s family. The validation error identifies the affected field.
 - Magic AI filters known unsupported models during discovery and rejects them on save and connection test. If an existing platform contains one of these models, remove it before saving changes.
 - Fixed saving a product without an associations payload deleting links already stored in `product_associations`; only the association sections the save carries are synced now, and an explicitly empty section still clears its links.
@@ -91,6 +93,7 @@
 - Fixed the API passport publish endpoint returning 202 for requests the admin refuses. It now returns 422, like the admin, and rejects locales that do not belong to the channel. A redacted passport is refused with its own message instead of being told to reinstate, which a redacted passport cannot be.
 - The Job Tracker details page now shows a circled exclamation mark beside job and validation failure messages in light and dark mode.
 - Fixed password reset, sign-in after opening Forgot password, and the My Account Back link sending users to a hidden Dashboard. They now use the first admin page the user can access when no valid return page is available.
+- Admin pages stay accessible when a proxy blocks Gravatar requests. The header shows the cached avatar or the user's initial.
 - The `product.created` webhook now includes each variant’s own SKU, assigned values, inherited attributes and resolved categories in `changes.added` for both admin creation and bulk imports. Imports capture these values before queuing delivery.
 - Product webhooks identify the immediate parent SKU in `parent` and the root configurable SKU in `variant_structure.parent_sku` for variants. Each list in `variant_structure.axis_order` gives the configured order of the axis codes in `variant_structure.axes` for that level. Configurable products without a variant structure list their axis codes alphabetically under `level_1`.
 - Admin avatar requests and OAuth token requests from the same IP address now use separate rate limit counters. Loading avatars could previously block token requests with HTTP 429. Both rate limits remain unchanged.

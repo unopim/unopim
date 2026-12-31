@@ -68,6 +68,9 @@ class Toolbar
             ->firstOrFail();
     }
 
+    /**
+     * @param  array<string, mixed>  $params
+     */
     public function getOrder(array $params = []): array
     {
         if (! isset($params['sort'])) {
@@ -104,6 +107,9 @@ class Toolbar
         return $this->getAvailableLimits()->first();
     }
 
+    /**
+     * @param  array<string, mixed>  $params
+     */
     public function getLimit(array $params): int
     {
         /**
@@ -137,6 +143,9 @@ class Toolbar
         return core()->getConfigData('catalog.products.storefront.mode') ?? 'grid';
     }
 
+    /**
+     * @param  array<string, mixed>  $params
+     */
     public function getMode(array $params): string
     {
         /**

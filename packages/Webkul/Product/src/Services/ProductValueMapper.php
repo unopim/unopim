@@ -10,6 +10,7 @@ class ProductValueMapper
     /**
      * Retrieves and formats the common fields for a product.
      *
+     * @param  array<string, mixed>  $data
      * @return array
      */
     public function getCommonFields(array $data)
@@ -27,6 +28,7 @@ class ProductValueMapper
     /**
      * Retrieves and formats the locale-specific fields for a product.
      *
+     * @param  array<string, mixed>  $data
      * @return array
      */
     public function getLocaleSpecificFields(array $data, string $locale)
@@ -44,6 +46,7 @@ class ProductValueMapper
     /**
      * Retrieves and formats the channel-specific fields for a product.
      *
+     * @param  array<string, mixed>  $data
      * @return array
      */
     public function getChannelSpecificFields(array $data, string $channel)
@@ -61,6 +64,7 @@ class ProductValueMapper
     /**
      * Retrieves and formats the channel-locale-specific fields for a product.
      *
+     * @param  array<string, mixed>  $data
      * @return array
      */
     public function getChannelLocaleSpecificFields(array $data, string $channel, string $locale)
@@ -152,6 +156,8 @@ class ProductValueMapper
 
     /**
      * Retrieves and formats the categories associated with a product.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function getCategories(array $data): ?string
     {
@@ -168,6 +174,8 @@ class ProductValueMapper
 
     /**
      * Retrieves and formats the associated products for a given data row and type.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function getAssociations(array $data, string $type): ?string
     {
