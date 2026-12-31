@@ -298,7 +298,7 @@
                 .replace(/\t/g, '    ')
                 .replace(/^ +| {2,}/gm, spaces => '\u00a0'.repeat(spaces.length));
 
-            return text.innerHTML.split('\n\n')
+            return text.innerHTML.split(/\n{2,}/)
                 .map(paragraph => '<p>' + paragraph.replace(/\n/g, '<br>\n') + '</p>')
                 .join('\n\n');
         };
@@ -560,8 +560,6 @@
                         convert_unsafe_embeds: true,
 
                         setup: editor => {
-                            // Compare only whitespace around text nodes. Keep TinyMCE's output
-                            // whenever it changes the markup or the text itself.
                             const withoutIndentation = html => html.replace(/>([^<>]*)</g, (_, text) => '>' + text.trim() + '<');
                             let source = '';
                             let normalized = '';
@@ -606,8 +604,6 @@
                                     source = normalized;
                                 }
 
-                                // Formatting-only edits leave the undo level unchanged, so TinyMCE
-                                // does not emit Change for the form's normal input handler.
                                 if (editor.initialized && ! e.load && e.format === 'html'
                                     && previous === normalized && source !== editor.getElement().value) {
                                     syncContent();

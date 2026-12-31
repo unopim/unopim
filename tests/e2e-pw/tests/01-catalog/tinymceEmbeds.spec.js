@@ -160,7 +160,7 @@ test('preserves multiline plain text pasted into Source code across product save
     const textarea = dialog.getByRole('textbox');
 
     await open.click();
-    await textarea.fill(text);
+    await textarea.fill(text.replace('\n\n', '\n\n\n'));
     await dialog.getByRole('button', { name: 'Save' }).click();
 
     const checkLines = async () => {
