@@ -454,6 +454,12 @@
                     },
 
                     onApiKeyEntered() {
+                        if (!this._apiKeyInputTimer) {
+                            return;
+                        }
+
+                        clearTimeout(this._apiKeyInputTimer);
+                        this._apiKeyInputTimer = null;
                         if (this.form.api_key && this.form.api_key.length >= 10 && !this.form.api_key.match(/^\*+$/)) {
                             this.fetchModels();
                         }
