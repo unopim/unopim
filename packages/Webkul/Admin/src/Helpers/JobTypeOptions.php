@@ -17,7 +17,12 @@ class JobTypeOptions
         $options = [];
 
         foreach ($types as $id => $type) {
-            $options[] = ['id' => $id, 'label' => trans($type['title'])];
+            $label = trans($type['title']);
+
+            $options[] = [
+                'id'    => $id,
+                'label' => is_string($label) ? $label : $type['title'],
+            ];
         }
 
         $collator = new Collator(app()->getLocale());

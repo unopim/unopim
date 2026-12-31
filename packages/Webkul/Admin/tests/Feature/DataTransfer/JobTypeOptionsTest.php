@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
 use Webkul\Admin\Helpers\JobTypeOptions;
+use Webkul\DataTransfer\Models\JobInstances;
 
 it('orders job types by translated label and preserves their IDs', function (): void {
     app()->setLocale('fr');
@@ -36,19 +38,54 @@ it('sorts Å after Z in Swedish', function (): void {
     ]), 'id'))->toBe(['zones', 'resellers']);
 });
 
-it('renders the job type options in label order', function (string $registry, string $route): void {
+it('uses the title key when a translation resolves to a group', function (): void {
+    app()->setLocale('fr');
+    Lang::addLines(['jobs.extension' => 'Extension'], 'en');
+    Lang::addLines(['jobs.extension.title' => 'Extension', 'jobs.products' => 'Produits'], 'fr');
+
+    expect(JobTypeOptions::from([
+        'products'  => ['title' => 'jobs.products'],
+        'extension' => ['title' => 'jobs.extension'],
+    ]))->toBe([
+        ['id' => 'extension', 'label' => 'jobs.extension'],
+        ['id' => 'products', 'label' => 'Produits'],
+    ]);
+});
+
+it('orders the entity type select and keeps the default or saved selection', function (string $type, string $action): void {
     $this->loginAsAdmin();
 
+    $registry = $type.'ers';
+    config([$registry => Arr::only(config($registry), ['products', 'categories', 'attributes'])]);
     config([
         "{$registry}.products.title"   => 'Middle products',
         "{$registry}.categories.title" => 'Zulu categories',
         "{$registry}.attributes.title" => 'Alpha attributes',
     ]);
 
-    $this->get(route($route))
+    $parameters = [];
+
+    if ($action === 'edit') {
+        $factory = $type === 'import' ? JobInstances::factory()->importJob() : JobInstances::factory()->exportJob();
+        $parameters['id'] = $factory->entityProduct()->create()->id;
+    }
+
+    $html = $this->get(route("admin.settings.data_transfer.{$type}s.{$action}", $parameters))
         ->assertOk()
-        ->assertSeeInOrder(['Alpha attributes', 'Middle products', 'Zulu categories']);
-})->with([
-    'import' => ['importers', 'admin.settings.data_transfer.imports.create'],
-    'export' => ['exporters', 'admin.settings.data_transfer.exports.create'],
-]);
+        ->getContent();
+
+    expect(preg_match('/(?<field><v-field\b[^>]*>)\s*<v-select-handler\b[^>]*name="entity_type"[^>]*\boptions="(?<options>[^"]+)"/', $html, $matches))->toBe(1);
+
+    expect(json_decode(html_entity_decode($matches['options']), true, flags: JSON_THROW_ON_ERROR))->toBe([
+        ['id' => 'attributes', 'label' => 'Alpha attributes'],
+        ['id' => 'products', 'label' => 'Middle products'],
+        ['id' => 'categories', 'label' => 'Zulu categories'],
+    ]);
+
+    if ($action === 'create') {
+        expect($matches['field'])->toContain('v-model="entityType"')
+            ->and($html)->toContain('entityType: "categories"');
+    } else {
+        expect($matches['field'])->toContain('value="products"');
+    }
+})->with(['import', 'export'])->with(['create', 'edit']);
