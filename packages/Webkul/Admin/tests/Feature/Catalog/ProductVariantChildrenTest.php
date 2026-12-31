@@ -4,9 +4,12 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Webkul\Admin\Http\Controllers\Catalog\ProductController;
+use Webkul\Attribute\Contracts\Attribute as AttributeContract;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Product\Contracts\DisplayImageSource;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\VariantStructure;
@@ -133,6 +136,94 @@ it('lists a variant_group\'s direct simple children when parent_id is passed', f
         ->and($options[0]['id'])->toBe($leaf->id)
         ->and($options[0]['axisValues'])->toHaveKey($sizeCode)
         ->and($options[0]['sku'])->toBe($leaf->sku);
+});
+
+it('shows the configurable\'s inherited image on a variant_group child with none of its own', function (): void {
+    [$configurable, $color, , $colorCode] = makeConfigurableForVariantChildren();
+
+    Storage::fake('public');
+
+    $imageAttribute = Attribute::factory()->create(['code' => 'image_'.Str::random(8), 'type' => 'image']);
+
+    $family = $configurable->attribute_family;
+    $family->factory()->linkAttributeGroupToFamily($family);
+    $family->refresh();
+    $family->factory()->linkAttributesToFamily($family, $imageAttribute);
+
+    $configurable->values = array_merge($configurable->values ?? [], [
+        'common' => array_merge($configurable->values['common'] ?? [], [$imageAttribute->code => 'product/configurable/image.jpg']),
+    ]);
+    $configurable->save();
+
+    $redOptionCode = $color->options->first()->code;
+
+    $group = $configurable->getTypeInstance()->createVariantGroup($configurable->refresh(), [
+        'group_axis_code'   => $colorCode,
+        'group_axis_option' => $redOptionCode,
+        'group_values'      => [],
+        'sku'               => $configurable->sku.'-'.$redOptionCode,
+    ]);
+
+    $admin = Admin::factory()->create();
+
+    $response = $this->actingAs($admin, 'admin')
+        ->getJson(route('admin.catalog.products.variant_children', $configurable->id).'?'.http_build_query([
+            'axis' => $colorCode,
+        ]))
+        ->assertOk();
+
+    $options = $response->json('options');
+
+    expect($options)->toHaveCount(1)
+        ->and($options[0]['id'])->toBe($group->id)
+        ->and($options[0]['image'])->toBe(Storage::url('product/configurable/image.jpg'));
+});
+
+it('routes the variant list and the variant tree images through the bound display image resolver', function (): void {
+    [$configurable, $color, , $colorCode, $sizeCode] = makeConfigurableForVariantChildren();
+
+    $source = new class implements DisplayImageSource
+    {
+        public function url(AttributeContract $attribute, mixed $value): ?string
+        {
+            return 'https://dam.example.test/assets/'.$value;
+        }
+    };
+
+    app()->instance($source::class, $source);
+
+    config(['product_display_image' => ['asset' => ['source' => $source::class, 'sort' => 10]]]);
+
+    $asset = Attribute::factory()->create(['code' => 'asset_'.Str::lower(Str::random(8)), 'type' => 'text']);
+    $asset->forceFill(['type' => 'asset'])->saveQuietly();
+
+    $family = $configurable->attribute_family;
+    $family->factory()->linkAttributeGroupToFamily($family);
+    $family->refresh();
+    $family->factory()->linkAttributesToFamily($family, $asset);
+
+    $configurable->values = array_merge($configurable->values ?? [], [
+        'common' => array_merge($configurable->values['common'] ?? [], [$asset->code => '42']),
+    ]);
+    $configurable->save();
+
+    $group = $configurable->getTypeInstance()->createVariantGroup($configurable->refresh(), [
+        'group_axis_code'   => $colorCode,
+        'group_axis_option' => $color->options->first()->code,
+        'group_values'      => [],
+        'sku'               => $configurable->sku.'-'.$color->options->first()->code,
+    ]);
+
+    $response = $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson(route('admin.catalog.products.variant_children', $configurable->id).'?'.http_build_query(['axis' => $colorCode]))
+        ->assertOk();
+
+    expect($response->json('options.0.image'))->toBe('https://dam.example.test/assets/42');
+
+    $nodes = (new ReflectionMethod(ProductController::class, 'buildVariantNodeAncestry'))
+        ->invoke(app(ProductController::class), $configurable, $group->refresh(), [$colorCode, $sizeCode]);
+
+    expect($nodes[(string) $group->id]['image'])->toBe('https://dam.example.test/assets/42');
 });
 
 it('paginates children according to page/perPage', function () {

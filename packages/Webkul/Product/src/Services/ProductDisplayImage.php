@@ -80,10 +80,10 @@ class ProductDisplayImage implements DisplayImageResolver
     }
 
     /**
-     * Return the URL of the first image in the product's own values, or else on its variants.
-     *
-     * Unlike candidates() this reads no inherited parent values, so each node of a variant
-     * tree shows its own image.
+     * Return the URL of the first image in the product's own values, then its variants',
+     * and only as a last resort the value inherited from a configurable ancestor — so a
+     * variant group with its own representative variant photos never gets outranked by a
+     * generic ancestor image. Never writes the inherited value back onto the product.
      *
      * @param  Collection<int, Attribute>|null  $attributes
      */
@@ -93,7 +93,19 @@ class ProductDisplayImage implements DisplayImageResolver
 
         $own = collect($this->resolveValues($product->values ?? [], $channel, $locale, $attributes))->pluck('url')->filter()->first();
 
-        return $own ?: $this->variantUrl($product, $channel, $locale, $attributes);
+        if ($own) {
+            return $own;
+        }
+
+        if ($variantUrl = $this->variantUrl($product, $channel, $locale, $attributes)) {
+            return $variantUrl;
+        }
+
+        if (! $product->parent_id) {
+            return null;
+        }
+
+        return collect($this->resolveValues($this->variantValueResolver->resolve($product), $channel, $locale, $attributes))->pluck('url')->filter()->first();
     }
 
     /**
