@@ -1,6 +1,8 @@
 const { test, expect } = require('../../utils/fixtures');
 const { navigateTo, clickSave } = require('../../utils/helpers');
 
+const { platformTestKey, useOpenAiPlatformFixture } = require('../../utils/openai-platform');
+
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 
 test.describe('UnoPim Agenting PIM Chat Widget', () => {
@@ -274,14 +276,16 @@ test('4.9 - Send button is enabled when input has text', async ({ adminPageWithW
 // ═════════════════════════════════════════════════
 
 test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWithWidget }) => {
-  test.skip(!OPENAI_API_KEY, 'OPENAI_API_KEY not set — skipping platform setup');
+  await useOpenAiPlatformFixture(adminPageWithWidget);
   test.setTimeout(60000);
 
   await adminPageWithWidget.goto('/admin/magic-ai/platforms', { waitUntil: 'networkidle' });
 
-  // Check if platform already exists in the datagrid (before opening modal)
-  const existingPlatform = adminPageWithWidget.locator('span[title="Edit"]');
-  if (await existingPlatform.first().isVisible({ timeout: 3000 }).catch(() => false)) {
+  const configuredPlatform = adminPageWithWidget.locator('.row')
+    .filter({ has: adminPageWithWidget.getByText('OpenAI', { exact: true }) })
+    .filter({ has: adminPageWithWidget.getByText('Yes', { exact: true }) })
+    .filter({ has: adminPageWithWidget.getByText('Enabled', { exact: true }) });
+  if (await configuredPlatform.count()) {
     return;
   }
 
@@ -297,13 +301,17 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
     await adminPageWithWidget.locator('select[name="provider"]').selectOption({ label: 'OpenAI' });
   }
   await adminPageWithWidget.locator('input[name="label"]').fill('OpenAI Chat Test');
-  await adminPageWithWidget.locator('input[name="api_key"]').fill(OPENAI_API_KEY);
+  await adminPageWithWidget.locator('input[name="api_key"]').fill(platformTestKey);
 
   // Click outside API key field to trigger model fetch via AJAX
   await adminPageWithWidget.locator('input[name="label"]').click();
-  // Wait for models to auto-load after AJAX fetch (models auto-select recommended or first 3)
-  const modelTag = adminPageWithWidget.locator('.rounded-full.bg-violet-100').first();
-  await modelTag.waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+  const chatModel = adminPageWithWidget.getByRole('checkbox', { name: 'gpt-4.1-mini', exact: true });
+  await chatModel.check();
+  const selectedModels = adminPageWithWidget.getByRole('button', { name: /^Remove model (?!gpt-4\.1-mini$)/ });
+  while (await selectedModels.count()) {
+    await selectedModels.first().click();
+  }
+  await expect(adminPageWithWidget.locator('input[name="models"]')).toHaveValue('gpt-4.1-mini');
 
   // Mark as default — use JavaScript to check the sr-only checkbox reliably
   await adminPageWithWidget.evaluate(() => {
@@ -313,7 +321,11 @@ test('5.0 - Setup: Create OpenAI platform for chat tests', async ({ adminPageWit
     }
   });
 
+  const connection = adminPageWithWidget.waitForResponse(response =>
+    response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith('/platforms/test-connection')
+  );
   await clickSave(adminPageWithWidget, 'Save');
+  expect((await connection).status(), 'OpenAI platform connection check').toBe(200);
   await expect(adminPageWithWidget.getByText(/saved successfully|created successfully|updated successfully/i)).toBeVisible({ timeout: 30000 });
 });
 
