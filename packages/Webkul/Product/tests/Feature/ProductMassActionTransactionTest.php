@@ -70,14 +70,14 @@ it('removes product media once a mass delete commits', function () {
     Storage::assertMissing('product/'.$product->id.'/image.jpg');
 });
 
-it('loads product ids for a mass delete batch with one query', function () {
+it('loads product ids for a mass delete batch with one query', function (): void {
     $products = Product::factory()->simple()->count(3)->create();
-    $productIds = $products->modelKeys();
+    $productIds = array_reverse($products->modelKeys());
     $deletedIds = [];
 
     $missingId = ((int) Product::max('id')) + 1;
 
-    Event::listen('catalog.product.delete.before', function ($productId) use (&$deletedIds): void {
+    Event::listen('catalog.product.delete.before', function (int $productId) use (&$deletedIds): void {
         $deletedIds[] = $productId;
     });
 
@@ -97,7 +97,7 @@ it('loads product ids for a mass delete batch with one query', function () {
     }
 
     $batchedLookupQueries = collect($queries)
-        ->filter(function ($query): bool {
+        ->filter(function (array $query): bool {
             $sql = strtolower($query['query']);
 
             return str_starts_with(ltrim($sql), 'select')
@@ -106,9 +106,39 @@ it('loads product ids for a mass delete batch with one query', function () {
         })
         ->count();
 
+    $pointLookups = collect($queries)
+        ->filter(fn (array $query): bool => preg_match('/^\s*select\b.*\bfrom\s+["`]?\w*products["`]?\s+where\b.*\bid["`]?\s*=\s*\?/i', $query['query']) === 1);
+
     expect($batchedLookupQueries)->toBe(1)
+        ->and($pointLookups)->toHaveCount(count($productIds))
         ->and($deletedIds)->toBe($productIds)
         ->and(Product::whereIn('id', $productIds)->exists())->toBeFalse();
+});
+
+it('skips a variant already deleted by its parent in the same mass delete batch', function (): void {
+    Storage::fake();
+
+    $parent = Product::factory()->configurable()->create();
+    $variant = Product::factory()->simple()->create(['parent_id' => $parent->id]);
+    $unrelated = Product::factory()->simple()->create();
+    $productIds = [$parent->id, $variant->id, $unrelated->id];
+
+    $beforeIds = [];
+    $afterIds = [];
+
+    Event::listen('catalog.product.delete.before', function (int $productId) use (&$beforeIds): void {
+        $beforeIds[] = $productId;
+    });
+
+    Event::listen('catalog.product.delete.after', function (int $productId) use (&$afterIds): void {
+        $afterIds[] = $productId;
+    });
+
+    app(ProductRepository::class)->massDelete($productIds);
+
+    expect(Product::whereIn('id', $productIds)->exists())->toBeFalse()
+        ->and($beforeIds)->toBe([$parent->id, $unrelated->id])
+        ->and($afterIds)->toBe([$parent->id, $unrelated->id]);
 });
 
 it('fires the after events of a mass action only once its chunk has committed', function () {

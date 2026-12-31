@@ -112,10 +112,12 @@ class ProductRepository extends Repository
     public function massDelete(array $productIds): void
     {
         Event::defer(fn () => DB::transaction(function () use ($productIds): void {
-            $products = $this->find($productIds, ['id'])->keyBy('id');
+            $products = $this->find($productIds, ['id', 'parent_id'])->keyBy('id');
 
             foreach ($productIds as $productId) {
-                if (! $products->pull($productId)) {
+                $product = $products->pull($productId);
+
+                if (! $product || ($product->parent_id !== null && ! $this->find($productId, ['id']))) {
                     continue;
                 }
 
