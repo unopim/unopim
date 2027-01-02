@@ -143,7 +143,7 @@ return [
             ],
         ],
         'currencies' => [
-            'title'   => 'Mga Pera',
+            'title'   => 'Para Birimleri',
             'filters' => [
                 'status' => 'Durum',
                 'enable' => 'Etkin',
@@ -151,10 +151,10 @@ return [
             ],
             'validation' => [
                 'errors' => [
-                    'duplicate-code'              => 'Currency code \'%s\' was already imported in this batch.',
-                    'code-not-found-to-delete'    => 'Currency with code \'%s\' not found in the system.',
+                    'duplicate-code'              => 'Para birimi kodu \'%s\' bu partide zaten içe aktarılmış.',
+                    'code-not-found-to-delete'    => 'Sistemde \'%s\' koduna sahip para birimi bulunamadı.',
                     'invalid-status'              => 'Durum 0 veya 1 olmalıdır (veya varsayılan etkin için boş).',
-                    'channel-related-locale-root' => 'You cannot delete the locale with code :code because it is associated with a channel.',
+                    'channel-related-locale-root' => ':code koduna sahip para birimini silemezsiniz çünkü bir kanala bağlıdır.',
                 ],
             ],
         ],
@@ -162,8 +162,8 @@ return [
             'title'      => 'Roller',
             'validation' => [
                 'errors' => [
-                    'duplicate-name'           => 'Duplicate role name found.',
-                    'name-not-found-to-delete' => 'Role with the specified name not found to delete.',
+                    'duplicate-name'           => 'Yinelenen rol adı bulundu.',
+                    'name-not-found-to-delete' => 'Belirtilen ada sahip silinecek rol bulunamadı.',
                 ],
             ],
         ],
@@ -176,9 +176,9 @@ return [
             ],
             'validation' => [
                 'errors' => [
-                    'email-not-found-to-delete' => 'User with specified email not found to delete.',
-                    'invalid-role'              => 'Invalid role name found.',
-                    'invalid-locale'            => 'Invalid UI locale code found.',
+                    'email-not-found-to-delete' => 'Belirtilen e-posta adresine sahip silinecek kullanıcı bulunamadı.',
+                    'invalid-role'              => 'Geçersiz rol adı bulundu.',
+                    'invalid-locale'            => 'Geçersiz arayüz dili kodu bulundu.',
                 ],
             ],
         ],
@@ -194,11 +194,11 @@ return [
             'with-media'             => 'Medya ile',
             'with-associations'      => 'İlişkilendirmelerle',
             'with-associations-info' => 'Eski up_sells, cross_sells ve related_products SKU liste sütunlarını dışa aktarıma dahil et',
-            'header-row'             => 'Header Row',
-            'header-row-info'        => 'Write attribute codes as the first line',
-            'use-labels'             => 'Use Labels',
-            'use-labels-info'        => 'Export readable labels instead of codes',
-            'date-format'            => 'Date Format',
+            'header-row'             => 'Başlık Satırı',
+            'header-row-info'        => 'Öznitelik kodlarını ilk satır olarak yaz',
+            'use-labels'             => 'Etiketleri Kullan',
+            'use-labels-info'        => 'Kodlar yerine okunabilir etiketleri dışa aktar',
+            'date-format'            => 'Tarih Biçimi',
             'date-format-options'    => [
                 'yyyy-mm-dd'       => 'YYYY-MM-DD',
                 'dd-mm-yyyy'       => 'DD-MM-YYYY',
@@ -219,7 +219,7 @@ return [
             'invalid-currencies' => 'Seçilen para birimlerinin tümü, seçilen kanallar için kullanılabilir değil.',
             'filters'            => [
                 'channels'             => 'Kanallar',
-                'channels-info'        => 'Values are exported for each selected channel\'s scope. Leave empty to export every channel.',
+                'channels-info'        => 'Değerler, seçilen her kanalın kapsamı için dışa aktarılır. Tüm kanalları dışa aktarmak için boş bırakın.',
                 'currencies'           => 'Para birimleri',
                 'currencies-info'      => 'Fiyat öznitelikleri, seçilen her para birimi için dışa aktarılır. Tüm kanal para birimlerini dışa aktarmak için boş bırakın.',
                 'locales'              => 'Yerel ayarlar',
@@ -251,7 +251,7 @@ return [
                     'all'     => 'Tümü',
                 ],
                 'sku'              => 'SKU',
-                'sku-info'         => 'Comma separated SKUs to export, e.g. SKU001, SKU002, SKU003. Leave empty to export every product.',
+                'sku-info'         => 'Dışa aktarılacak SKU\'lar, virgül veya boşlukla ayrılmış; örn. SKU001, SKU002 SKU003. Tüm ürünleri dışa aktarmak için boş bırakın.',
                 'identifiers'      => 'Tanımlayıcılar',
                 'identifiers-info' => 'Yalnızca bu ürünleri dışa aktarmak için her satıra bir SKU / tanımlayıcı yapıştırın. Tüm ürünleri dışa aktarmak için boş bırakın.',
             ],
@@ -293,7 +293,7 @@ return [
             'title' => 'Kanallar',
         ],
         'currencies' => [
-            'title' => 'Mga Pera',
+            'title' => 'Para Birimleri',
         ],
         'roles' => [
             'title' => 'Roller',

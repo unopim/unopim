@@ -131,7 +131,7 @@ return [
                     'show-title'     => 'Webhook Kayıt Detayları',
                     'sent-payload'   => 'Gönderilen Veri',
                     'response'       => 'Yanıt',
-                    'back'           => 'Back to Logs',
+                    'back'           => 'Günlüklere Dön',
                     'no-payload'     => 'Bu kayıt için hiçbir veri kaydedilmedi.',
                     'load-failed'    => 'Günlük detayları yüklenemedi.',
                     'delete-success' => 'Webhook günlükleri başarıyla silindi',

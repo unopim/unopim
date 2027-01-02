@@ -268,7 +268,7 @@ return [
                 'sample-data-label' => 'Örnek ürünleri ve demo verilerini yükle',
                 'packages'          => [
                     'dam' => [
-                        'label'        => 'Digital Asset Management (DAM)',
+                        'label'        => 'Dijital Varlık Yönetimi (DAM)',
                         'description'  => 'Ürün görsellerinizi ve medya varlıklarınızı merkezileştirin, düzenleyin ve yeniden kullanın.',
                     ],
                 ],

@@ -104,7 +104,7 @@ return [
             'provider-placeholder' => 'Sağlayıcı seçin',
             'api-url'              => 'API URL',
             'api-url-placeholder'  => 'ör. https://api.openai.com/v1',
-            'api-key'              => 'API Key',
+            'api-key'              => 'API Anahtarı',
             'api-key-placeholder'  => 'API anahtarınızı girin',
             'model'                => 'Model',
             'model-placeholder'    => 'ör. gpt-4o, claude-sonnet-4-20250514',
